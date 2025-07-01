@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
 
 export const appRoutes: Routes = [
+    { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
+    { path: 'auth', loadChildren: () => import('@/pages/auth/auth.routes') },
     {
         path: '',
         component: AppLayout,
@@ -17,7 +19,7 @@ export const appRoutes: Routes = [
                 data: { breadcrumb: 'UI Kit' },
                 loadChildren: () => import('@/pages/uikit/uikit.routes')
             },
-           
+            
             {
                 path: 'pages',
                 data: { breadcrumb: 'Pages' },
@@ -28,7 +30,7 @@ export const appRoutes: Routes = [
                 data: { breadcrumb: 'Apps' },
                 loadChildren: () => import('./app/apps/apps.routes')
             },
-          
+            
             {
                 path: 'blocks',
                 data: { breadcrumb: 'Prime Blocks' },
@@ -45,7 +47,6 @@ export const appRoutes: Routes = [
             },
         ]
     },
-    { path: 'auth', loadChildren: () => import('@/pages/auth/auth.routes') },
     {
         path: 'landing',
         loadComponent: () => import('@/pages/landing/landing').then((c) => c.Landing)
