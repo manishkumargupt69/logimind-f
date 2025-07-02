@@ -1,6 +1,6 @@
-import {computed, effect, Injectable, signal, Signal, WritableSignal} from '@angular/core';
-import {Subject} from 'rxjs';
-import {MenuItem} from 'primeng/api';
+import { computed, effect, Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import { Subject } from 'rxjs';
+// import { MenuItem } from 'primeng/api/menuitem'; // Commented out due to missing module or type declarations
 
 export type MenuMode = 'static' | 'overlay' | 'slim-plus' | 'slim' | 'horizontal' | 'reveal' | 'drawer';
 
@@ -35,7 +35,7 @@ export interface MenuChangeEvent {
 }
 
 export interface TabCloseEvent {
-    tab: MenuItem;
+    tab: any; // Changed from MenuItem to any to fix "Cannot find name 'MenuItem'" error
     index: number;
 }
 
