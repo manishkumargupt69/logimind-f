@@ -1,0 +1,127 @@
+<div class="table-wrapper">
+  <!-- Confirm Dialog with close (×) support -->
+  <p-confirmDialog closable="true" [style]="{ width: '400px' }"></p-confirmDialog>
+  <!-- Header Section -->
+  <div class="header-container">
+    <h2 class="heading">REGION</h2>
+    <!-- Action Buttons -->
+    <div class="action-toolbar">
+      <div class="button-wrapper">
+        <button pButton icon="pi pi-plus" class="icon-only-button" pTooltip="Add" tooltipPosition="top"
+          (click)="addData()"></button>
+      </div>
+      <div class="button-wrapper">
+        <button pButton icon="pi pi-eye" class="icon-only-button" pTooltip="View" tooltipPosition="top"
+          (click)="getData()"></button>
+      </div>
+      <div class="button-wrapper">
+        <button pButton icon="pi pi-pencil" class="icon-only-button" pTooltip="Edit" tooltipPosition="top"
+          (click)="editData()"></button>
+      </div>
+      <div class="button-wrapper">
+        <button pButton icon="pi pi-trash" class="icon-only-button" pTooltip="Delete" tooltipPosition="top"
+          (click)="confirmDelete(selectedRow?.id)"></button>
+      </div>
+    </div>
+  </div>
+
+
+  
+  <div class="table-responsive  table-scroll-container"
+       [style.height]="tableHeight"
+
+
+  infiniteScroll
+  [infiniteScrollDistance]="2"
+  [infiniteScrollThrottle]="300"
+  [scrollWindow]="false"
+  (scrolled)="loadMore()" >
+    <!-- PrimeNG Table -->
+    <p-table     [value]="region"
+    [scrollable]="true"
+    scrollHeight="tableHeight"
+    [selectionMode]="'single'"
+    [(selection)]="selectedRow">
+      <ng-template pTemplate="header">
+     <tr>
+  <th>
+    Name
+    <p-sortIcon field="name" (click)="changeSort('name')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('name')"></i>
+    <div *ngIf="showColumnFilters['name']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['name']" (input)="onColumnFilterChange('name')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Code Type
+    <p-sortIcon field="codeType" (click)="changeSort('codeType')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('codeType')"></i>
+    <div *ngIf="showColumnFilters['codeType']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['codeType']" (input)="onColumnFilterChange('codeType')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Client Id
+    <p-sortIcon field="clientId" (click)="changeSort('clientId')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('clientId')"></i>
+    <div *ngIf="showColumnFilters['clientId']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['clientId']" (input)="onColumnFilterChange('clientId')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Creator
+    <p-sortIcon field="createdBy" (click)="changeSort('createdBy')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('createdBy')"></i>
+    <div *ngIf="showColumnFilters['createdBy']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['createdBy']" (input)="onColumnFilterChange('createdBy')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Creator On
+    <p-sortIcon field="createdAt" (click)="changeSort('createdAt')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('createdAt')"></i>
+    <div *ngIf="showColumnFilters['createdAt']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['createdAt']" (input)="onColumnFilterChange('createdAt')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Modifier
+    <p-sortIcon field="updateBy" (click)="changeSort('updateBy')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('updateBy')"></i>
+    <div *ngIf="showColumnFilters['updateBy']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['updateBy']" (input)="onColumnFilterChange('updateBy')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Modifier On
+    <p-sortIcon field="updateAt" (click)="changeSort('updateAt')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('updateAt')"></i>
+    <div *ngIf="showColumnFilters['updateAt']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['updateAt']" (input)="onColumnFilterChange('updateAt')" placeholder="Search..." />
+    </div>
+  </th>
+  <th>
+    Role
+    <p-sortIcon field="createdByRole" (click)="changeSort('createdByRole')"></p-sortIcon>
+    <i class="pi pi-filter" style="cursor:pointer; margin-left:6px;" (click)="toggleFilterInput('createdByRole')"></i>
+    <div *ngIf="showColumnFilters['createdByRole']" style="margin-top:4px;">
+      <input type="text" [(ngModel)]="columnFilters['createdByRole']" (input)="onColumnFilterChange('createdByRole')" placeholder="Search..." />
+    </div>
+  </th>
+</tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-user>
+        <tr [pSelectableRow]="user">
+          <td>{{ user.name }}</td>
+          <td>{{ user.clientId }}</td>
+          <td>{{ user.createdBy }}</td>
+          <td>{{ user.createdAt }}</td>
+          <td>{{ user.updateBy }}</td>
+          <td>{{ user.updateAt }}</td>
+          <td>{{ user.createdByRole }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
