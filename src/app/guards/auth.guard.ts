@@ -4,11 +4,11 @@ import { CanActivate, CanLoad, Router, Route, UrlSegment, ActivatedRouteSnapshot
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate, CanLoad {
   constructor(private router: Router) {}
-
+  
   isLoggedIn(): boolean {
     // Replace with your real authentication check
-    // return !!localStorage.getItem('token');
-    return true;
+    console.log('Checking if user is logged in...', localStorage?.getItem('authToken'));
+    return !!localStorage.getItem('authToken');
   }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
