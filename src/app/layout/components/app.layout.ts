@@ -31,7 +31,27 @@ import { MessageService } from 'primeng/api';
         </div>
         <app-configurator />
         <p-toast />
-    `,
+    `, styles: [`
+    .layout-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .layout-content-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .layout-content {
+      flex: 1;
+      overflow: auto;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem; 
+    }
+  `],
     providers: [MessageService]
 })
 export class AppLayout implements OnDestroy {
