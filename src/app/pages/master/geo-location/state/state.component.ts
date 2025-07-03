@@ -3,13 +3,11 @@ import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { GeoServiceService } from '../geo-service.service';
+
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AgGridModule } from 'ag-grid-angular';
-import { JsonPipe } from '@angular/common';
-
-
 
 @Component({
   selector: 'app-state',
@@ -18,8 +16,7 @@ import { JsonPipe } from '@angular/common';
     AgGridModule,
     ButtonModule,
     TooltipModule,
-    ConfirmDialogModule,
-    JsonPipe
+    ConfirmDialogModule
   ],
   providers: [ConfirmationService],
   templateUrl: './state.component.html',
@@ -34,20 +31,22 @@ export class StateListComponent implements OnInit {
 
   rowData: any[] = [];
   selectedRow: any = null;
-  gridApi: any;
-  gridColumnApi: any;
 
   columnDefs = [
-    { field: 'name', headerName: 'Name' },
-    { field: 'code', headerName: 'State Code' },
-    { field: 'regionName', headerName: 'Region Name' },
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'code', headerName: 'State Code', filter: true, sortable: true },
+    { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
     {
       headerName: 'Country Name',
-      valueGetter: (params: any) => params.data?.country?.name
+      valueGetter: (params: any) => params.data?.country?.name,
+      filter: true,
+      sortable: true
     },
     {
       headerName: 'Country Code',
-      valueGetter: (params: any) => params.data?.country?.code
+      valueGetter: (params: any) => params.data?.country?.code,
+      filter: true,
+      sortable: true
     },
     { field: 'clientId', headerName: 'Client Id' },
     { field: 'createdBy', headerName: 'Creator' },
@@ -57,25 +56,28 @@ export class StateListComponent implements OnInit {
     { field: 'createdByRole', headerName: 'Role' }
   ];
 
+  defaultColDef = {
+    resizable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150
+  };
+
   ngOnInit() {
     this.getData();
   }
 
   getData() {
     this.geoService.getStates().subscribe({
-      next: (response) => {
-        const res = response as { data?: { data?: any[] } };
-        this.rowData = res?.data?.data || [];
+      next: (response: any) => {
+        this.rowData = response?.data?.data || [];
+        console.log('Row Data:', this.rowData);
       },
       error: (err) => {
         console.error('Error fetching states:', err);
       }
     });
-  }
-
-  onGridReady(params: any) {
-    this.gridApi = params.api;
-    this.gridColumnApi = params.columnApi;
   }
 
   onRowClicked(event: any) {
