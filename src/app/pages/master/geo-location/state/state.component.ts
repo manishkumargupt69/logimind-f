@@ -8,6 +8,10 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AgGridModule } from 'ag-grid-angular';
+import { themeQuartz } from 'ag-grid-community';
+import { ModuleRegistry } from 'ag-grid-community'; 
+
+ModuleRegistry.registerModules([ ]); 
 
 @Component({
   selector: 'app-state',
@@ -31,9 +35,10 @@ export class StateListComponent implements OnInit {
 
   rowData: any[] = [];
   selectedRow: any = null;
+  rowSelection :any = 'multiple'; // or 'single' for single selection
 
   columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'name', headerName: 'Name', filter: true, sortable: true ,checkboxSelection: true,headerCheckboxSelection: true},
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
     {
@@ -48,21 +53,24 @@ export class StateListComponent implements OnInit {
       filter: true,
       sortable: true
     },
-    { field: 'clientId', headerName: 'Client Id' },
+    { field: 'clientId', headerName: 'Client Id' ,checkboxSelection: true,headerCheckboxSelection: true},
     { field: 'createdBy', headerName: 'Creator' },
     { field: 'createdAt', headerName: 'Created On' },
     { field: 'updateBy', headerName: 'Modifier' },
     { field: 'updateAt', headerName: 'Modified On' },
     { field: 'createdByRole', headerName: 'Role' }
   ];
-
   defaultColDef = {
     resizable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    // checkboxSelection: true,           // Checkbox in each row
+    // headerCheckboxSelection: true,     // 
   };
+
+  public theme = themeQuartz.withParams({ accentColor: 'blue' });
 
   ngOnInit() {
     this.getData();
