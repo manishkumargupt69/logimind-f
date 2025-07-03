@@ -1,26 +1,28 @@
-import {Component, ElementRef, inject, ViewChild} from '@angular/core';
+import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 // import {MegaMenuItem} from 'primeng/api';
-import {RouterModule} from '@angular/router';
-import {CommonModule} from '@angular/common';
-import {StyleClassModule} from 'primeng/styleclass';
-import {LayoutService} from '@/layout/service/layout.service';
-import {Ripple} from 'primeng/ripple';
+import { Router, RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { StyleClassModule } from 'primeng/styleclass';
+import { LayoutService } from '@/layout/service/layout.service';
+import { Ripple } from 'primeng/ripple';
 // import {InputText} from 'primeng/inputtext';
-import {ButtonModule} from 'primeng/button';
-import {FormsModule} from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { FormsModule } from '@angular/forms';
 // import {MegaMenuModule} from 'primeng/megamenu';
-import {BadgeModule} from 'primeng/badge';
-import {OverlayBadge} from 'primeng/overlaybadge';
+import { BadgeModule } from 'primeng/badge';
+import { OverlayBadge } from 'primeng/overlaybadge';
 import { Menu, MenuModule } from 'primeng/menu';
+import { AuthService } from '@/pages/auth/auth.service';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
-    imports: [RouterModule,MenuModule, CommonModule, StyleClassModule, FormsModule, Ripple, ButtonModule, BadgeModule ,
-    
+    imports: [RouterModule, MenuModule, CommonModule, StyleClassModule, FormsModule, Ripple, ButtonModule, BadgeModule,
+
         ButtonModule,
-       
-        ],
+
+    ],
     template: `
         <div class="layout-topbar-start">
             <a class="layout-topbar-logo" routerLink="/">
@@ -112,8 +114,10 @@ import { Menu, MenuModule } from 'primeng/menu';
                                
                                 <li>
                                     <a class="cursor-pointer flex items-center hover:bg-emphasis duration-150 transition-all px-4 py-2" pRipple>
-                                        <i class="pi pi-power-off mr-2"></i>
-                                        <span>Logout</span>
+                                      <button class="p-link" (click)="logout()" >
+                                        <i class="pi pi-power-off pi-fw"></i>
+                                         <span>log</span>
+                                        </button>
                                     </a>
                                 </li>
                             </ul>
@@ -139,12 +143,15 @@ import { Menu, MenuModule } from 'primeng/menu';
 })
 export class AppTopbar {
     layoutService = inject(LayoutService);
-  
+    auth = inject(AuthService);
+
+
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
     @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
 
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
+    constructor(private router: Router, private http: HttpClient) { }
 
     // model: MegaMenuItem[] = [
     //     {
@@ -216,8 +223,8 @@ export class AppTopbar {
     onMenuButtonClick() {
         this.layoutService.onMenuToggle();
     }
-  
-    
+
+
     setLanguage(lang: string) {
         // Switch language logic
     }
@@ -248,5 +255,22 @@ export class AppTopbar {
 
     onTopbarMenuToggle() {
         this.layoutService.layoutState.update((val) => ({ ...val, topbarMenuActive: !val.topbarMenuActive }));
+    }
+
+    logout() {
+        const token = this.auth.getToken();
+        this.http.post('http://34.100.253.156:5012/auth/logout', {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        }).subscribe({
+            next: () => {
+                this.auth.removeToken();
+                this.router.navigate(['auth/login']);
+            },
+            error: (err) => {
+                console.error('Logout failed:', err);
+                this.auth.removeToken(); // Even if API fails, still remove token
+                this.router.navigate(['auth/login']);
+            }
+        });
     }
 }

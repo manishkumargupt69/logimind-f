@@ -19,7 +19,9 @@ export class AuthService {
   }
 
   removeToken() {
-    localStorage.removeItem(this.tokenKey);
+    console.log('Removing token from localStorage');
+     localStorage.removeItem(this.tokenKey);
+    sessionStorage.clear();
   }
 
   constructor() {}
