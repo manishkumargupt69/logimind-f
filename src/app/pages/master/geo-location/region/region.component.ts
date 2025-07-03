@@ -1,6 +1,6 @@
 import { Component, inject, ViewEncapsulation } from '@angular/core';
 import { Router } from '@angular/router';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
@@ -53,11 +53,22 @@ export class RegionListComponent {
 
   selectedRow: any = null;
 
+
   ngOnInit() {
     this.setTableHeight();
     window.addEventListener('resize', this.setTableHeight.bind(this));
     this.loadMore();
   }
+
+  onGlobalFilter(table: Table, event: Event) {
+  const input = (event.target as HTMLInputElement).value;
+  table.filterGlobal(input, 'contains');
+}
+
+clearFilters(table: Table) {
+  table.clear();
+}
+
 
   ngOnDestroy() {
     window.removeEventListener('resize', this.setTableHeight.bind(this));
