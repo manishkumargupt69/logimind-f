@@ -1,0 +1,54 @@
+<!-- Confirm Dialog -->
+<!-- <p-confirmDialog closable="true" [style]="{ width: '400px' }"></p-confirmDialog> -->
+
+<!-- Header -->
+<!-- <div class="header-container">
+  <h2 class="heading">STATE</h2>
+  <div class="action-toolbar">
+    <div class="button-wrapper">
+      <button
+        pButton
+        icon="pi pi-plus"
+        label="Add"
+        class="p-button-success"
+        (click)="addData()"
+        pTooltip="Add New State"
+        tooltipPosition="top"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-pencil"
+        label="Edit"
+        class="p-button-warning"
+        (click)="editData()"
+        pTooltip="Edit Selected State"
+        tooltipPosition="top"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-trash"
+        label="Delete"
+        class="p-button-danger"
+        (click)="confirmDelete(selectedRow?.id)"
+        pTooltip="Delete Selected State"
+        tooltipPosition="top"
+      ></button>
+    </div>
+  </div>
+</div> -->
+
+<!-- AG Grid Table -->
+<div class="table-responsive" style="height: 600px;">
+<!-- {{rowData | json}}   -->
+{{columnDefs | json}}  
+
+<ag-grid-angular
+  style="width: 100%; height: 500px;"
+    class="ag-theme-alpine"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    rowSelection="single"
+    (gridReady)="onGridReady($event)"
+    (rowClicked)="onRowClicked($event)">
+  </ag-grid-angular>
+</div>
