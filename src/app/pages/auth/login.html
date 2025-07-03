@@ -1,0 +1,24 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <h2 class="title">Welcome</h2>
+
+    <form (ngSubmit)="onLogin()">
+      <div class="form-fields">
+        <div class="input-wrapper">
+          <i class="pi pi-envelope input-icon"></i>
+          <input pInputText class="input" type="email" name="userId" [(ngModel)]="loginForm.userId" placeholder="E-mail"
+            required />
+        </div>
+
+        <div class="input-wrapper">
+          <i class="pi pi-key input-icon"></i>
+          <input pInputText class="input" type="password" name="password" [(ngModel)]="loginForm.password"
+            placeholder="Password" required />
+        </div>
+
+        <button class="login-btn" type="submit">Login</button>
+      </div>
+    </form>
+    <p>Already have an account? <a routerLink="/signup">SignUp</a></p>
+  </div>
+</div>

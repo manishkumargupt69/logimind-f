@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
+import { AuthGuard } from './app/guards/auth.guard';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -12,38 +13,45 @@ export const appRoutes: Routes = [
             {
                 path: 'dashboards',
                 data: { breadcrumb: 'Analytics Dashboard' },
-                loadChildren: () => import('@/pages/dashboard/dashboard.routes')
+                loadChildren: () => import('@/pages/dashboard/dashboard.routes'),
+                canLoad: [AuthGuard]
             },
             {
                 path: 'uikit',
                 data: { breadcrumb: 'UI Kit' },
-                loadChildren: () => import('@/pages/uikit/uikit.routes')
+                loadChildren: () => import('@/pages/uikit/uikit.routes'),
+                canLoad: [AuthGuard]
             },
             
             {
                 path: 'pages',
                 data: { breadcrumb: 'Pages' },
-                loadChildren: () => import('@/pages/pages.routes')
+                loadChildren: () => import('@/pages/pages.routes'),
+                canLoad: [AuthGuard]
             },
             {
                 path: 'apps',
                 data: { breadcrumb: 'Apps' },
-                loadChildren: () => import('./app/apps/apps.routes')
+                loadChildren: () => import('./app/apps/apps.routes'),
+                canLoad: [AuthGuard]
             },
             
             {
                 path: 'blocks',
                 data: { breadcrumb: 'Prime Blocks' },
-                loadChildren: () => import('@/pages/blocks/blocks.routes')
+                loadChildren: () => import('@/pages/blocks/blocks.routes'),
+                canLoad: [AuthGuard]
             },
             {
                 path: 'profile',
                 data: { breadcrumb: 'User Management' },
-                loadChildren: () => import('@/pages/usermanagement/usermanagement.routes')
+                loadChildren: () => import('@/pages/usermanagement/usermanagement.routes'),
+                canLoad: [AuthGuard]
             },
             {
                 path: 'master',
-                loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES)
+                loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES),
+                canLoad: [AuthGuard]
             },
         ]
     },

@@ -51,6 +51,11 @@ export class AppMenu {
                     icon: 'pi pi-fw pi-globe',
                     items: [
                         {
+                            label: 'region',
+                            icon: 'pi pi-fw pi-globe',
+                            routerLink: ['/master/geo-location/region']
+                        },
+                        {
                             label: 'State',
                             icon: 'pi pi-fw pi-map-marker',
                             routerLink: ['/master/geo-location/state']
@@ -60,7 +65,36 @@ export class AppMenu {
                             icon: 'pi pi-fw pi-map-marker',
                             routerLink: ['/master/geo-location/district']
                         },
-                       
+                        {
+                            label: 'Country',
+                            icon: 'pi pi-fw pi-globe',
+                            routerLink: ['/master/geo-location/country']
+                        }, {
+                            label: 'City',
+                            icon: 'pi pi-fw pi-building',
+                            routerLink: ['/master/geo-location/city']
+                        },
+                        {
+                            label: 'Zone',
+                            icon: 'pi pi-fw pi-compass',
+                            routerLink: ['/master/geo-location/zone']
+                        },
+                        {
+                            label: 'Sub-Zone',
+                            icon: 'pi pi-fw pi-sitemap',
+                            routerLink: ['/master/geo-location/sub-zone']
+                        },
+                        {
+                            label: 'Postal Code',
+                            icon: 'pi pi-fw pi-envelope',
+                            routerLink: ['/master/geo-location/postal-code']
+                        },
+                        {
+                            label: 'Suburb',
+                            icon: 'pi pi-fw pi-home',
+                            routerLink: ['/master/geo-location/Suburb']
+                        }
+
                     ]
                 },
                 {
@@ -72,7 +106,7 @@ export class AppMenu {
                             icon: 'pi pi-fw pi-user',
                             // routerLink: ['/master/geo-location/state']
                         },
-                       
+
                         {
                             label: 'Module',
                             icon: 'pi pi-fw pi-folder',
@@ -83,11 +117,11 @@ export class AppMenu {
                             icon: 'pi pi-fw pi-sliders-h',
                             // routerLink: ['/master/geo-location/district']
                         },
-                       
+
                     ]
                 },
-              
-                
+
+
             ]
         },
         // {
@@ -172,13 +206,13 @@ export class AppMenu {
         //         }
         //     ]
         // },
-       
-       
+
+
         // {
         //     label: 'Pages',
         //     icon: 'pi pi-fw pi-briefcase',
         //     items: [
-              
+
         //         {
         //             label: 'Auth',
         //             icon: 'pi pi-fw pi-user',
@@ -240,13 +274,13 @@ export class AppMenu {
         //                 // }
         //             ]
         //         },
-             
-               
-               
-               
+
+
+
+
         //     ]
         // },
-       
-       
+
+
     ];
 }
