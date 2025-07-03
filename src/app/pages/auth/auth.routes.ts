@@ -1,11 +1,12 @@
 import {Routes} from '@angular/router';
 
 export default [
+    { path: '', redirectTo: 'auth/login', pathMatch: 'full' }, 
+    { path: 'login', loadComponent: () => import('./login').then((c) => c.Login) },
     { path: 'error', loadComponent: () => import('./error').then((c) => c.Error) },
     { path: 'error2', loadComponent: () => import('./error2').then((c) => c.Error2) },
     { path: 'access', loadComponent: () => import('./accessdenied').then((c) => c.AccessDenied) },
     { path: 'access2', loadComponent: () => import('./accessdenied2').then((c) => c.AccessDenied2) },
-    { path: 'login', loadComponent: () => import('./login').then((c) => c.Login) },
     
     { path: 'forgotpassword', loadComponent: () => import('./forgotpassword').then((c) => c.ForgotPassword) },
     { path: 'register', loadComponent: () => import('./register').then((c) => c.Register) },
