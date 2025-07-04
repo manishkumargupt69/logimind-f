@@ -1,24 +1,36 @@
 <div class="login-wrapper">
-  <div class="login-card">
-    <h2 class="title">Welcome</h2>
+  <div class="login-card new-layout">
 
-    <form (ngSubmit)="onLogin()">
-      <div class="form-fields">
-        <div class="input-wrapper">
-          <i class="pi pi-envelope input-icon"></i>
-          <input pInputText class="input" type="email" name="userId" [(ngModel)]="loginForm.userId" placeholder="E-mail"
-            required />
+    <div class="login-image">
+      <img src="/images/tmsLogin.png" alt="Truck Login" />
+    </div>
+
+    <div class="login-form">
+      <h2 class="title">Management System</h2>
+
+      <form (ngSubmit)="onLogin()">
+        <div class="form-fields">
+          <div class="input-wrapper">
+            <i class="pi pi-envelope input-icon"></i>
+            <input pInputText class="input" type="email" name="userId" [(ngModel)]="loginForm.userId"
+              placeholder="E-mail" required />
+          </div>
+
+          <div class="input-wrapper">
+            <i class="pi pi-key input-icon"></i>
+            <input pInputText class="input" type="password" name="password" [(ngModel)]="loginForm.password"
+              placeholder="Password" required />
+          </div>
+          <div>
+            <button class="login-btn" type="submit">Login</button>
+          </div>
         </div>
 
-        <div class="input-wrapper">
-          <i class="pi pi-key input-icon"></i>
-          <input pInputText class="input" type="password" name="password" [(ngModel)]="loginForm.password"
-            placeholder="Password" required />
-        </div>
+        <p style="margin: 1rem; text-align: right; color: #2e7d32">
+          forgot password?
+        </p>
+      </form>
+    </div>
 
-        <button class="login-btn" type="submit">Login</button>
-      </div>
-    </form>
-    <p>Already have an account? <a routerLink="/signup">SignUp</a></p>
   </div>
 </div>
