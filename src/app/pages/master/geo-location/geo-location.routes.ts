@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { GeoLocationComponent } from './geo-location.component';
-import { StateComponent } from './state/state.component';
+import { StateListComponent } from './state/state.component';
 import { DistrictComponent } from './district/district.component';
 import { RegionListComponent } from './region/region.component';
 import { CountryComponent } from './country/country.component';
@@ -16,7 +16,7 @@ export const GEO_LOCATION_ROUTES: Routes = [
     path: '',
     component: GeoLocationComponent,
     children: [
-      { path: 'state', component: StateComponent },
+      { path: 'state', component: StateListComponent },
       { path: 'district', component: DistrictComponent },
       { path: 'region', component: RegionListComponent},
       { path: 'country', component: CountryComponent },
