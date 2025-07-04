@@ -7,7 +7,6 @@ export class AuthGuard implements CanActivate, CanLoad {
   
   isLoggedIn(): boolean {
     // Replace with your real authentication check
-    console.log('Checking if user is logged in...', localStorage?.getItem('authToken'));
     return !!localStorage.getItem('authToken');
   }
 

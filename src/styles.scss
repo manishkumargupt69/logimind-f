@@ -1,5 +1,20 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global Styles Entry Point */
+
+/* Tailwind CSS (only if configured properly) */
 @use './tailwind.css';
+
+/* Layout and Theme */
 @use './assets/layout/layout.scss';
-@use 'primeicons/primeicons.css';
 @use './assets/demo/demo.scss';
+
+/* PrimeIcons */
+@use 'primeicons/primeicons.css';
+
+// /* AG Grid CSS (use @import for plain CSS files) */
+// @import 'ag-grid-community/styles/ag-grid.css';
+// @import 'ag-grid-community/styles/ag-theme-alpine.css';
+
+// /* Optional: Debug grid visibility */
+// .ag-theme-alpine {
+//   min-height: 400px !important;
+// }
