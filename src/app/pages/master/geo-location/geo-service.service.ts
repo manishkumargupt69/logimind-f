@@ -26,13 +26,8 @@ export class GeoServiceService {
 
   // sate service
   
-  getStates(): Observable<any> {
-    return this.http.post(`${environment.baseUrl}state/get`, {
-      include: {
-        region: true,
-        country: true
-      }
-    });
+  getStates(payload:any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}state/get`, payload);
   }
 
 deleteState(id: string): Observable<{ status: string; data: any }> {

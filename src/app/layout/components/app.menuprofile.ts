@@ -1,25 +1,27 @@
-import {Component, computed, effect, ElementRef, inject, OnDestroy, Renderer2} from '@angular/core';
-import {animate, style, transition, trigger} from '@angular/animations';
-import {LayoutService} from '@/layout/service/layout.service';
-import {TooltipModule} from 'primeng/tooltip';
-import {ButtonModule} from 'primeng/button';
-import {CommonModule} from '@angular/common';
-import {RouterModule} from '@angular/router';
-import {Subscription} from "rxjs";
+import { Component, computed, effect, ElementRef, inject, OnDestroy, Renderer2 } from '@angular/core';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { LayoutService } from '@/layout/service/layout.service';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { Subscription } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
     selector: '[app-menu-profile]',
     standalone: true,
     imports: [CommonModule, TooltipModule, ButtonModule, RouterModule],
     template: `
-    <!-- <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
+    <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
             <img src="/images/avatar/amyelsner.png" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>Amy Elsner</strong>
                 <small>Webmaster</small>
             </span>
             <i class="layout-menu-profile-toggler pi pi-fw" [ngClass]="{ 'pi-angle-down': menuProfilePosition() === 'start' || isHorizontal(), 'pi-angle-up': menuProfilePosition() === 'end' && !isHorizontal() }"></i>
-        </button> -->
+        </button>
 
         <ul *ngIf="menuProfileActive()" [@menu]="isHorizontal() ? 'overlay' : 'inline'">
           
@@ -29,8 +31,8 @@ import {Subscription} from "rxjs";
                     <span>Profile</span>
                 </button>
             </li>
-           
-            <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['/auth/login2']">
+            
+            <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['auth/login']">
                 <button class="p-link">
                     <i class="pi pi-power-off pi-fw"></i>
                     <span>Logout</span>
@@ -51,7 +53,6 @@ import {Subscription} from "rxjs";
 })
 export class AppMenuProfile implements OnDestroy {
     layoutService = inject(LayoutService);
-
     renderer = inject(Renderer2);
 
     el = inject(ElementRef);
@@ -68,31 +69,31 @@ export class AppMenuProfile implements OnDestroy {
 
     outsideClickListener: any;
 
-    constructor() {
+    constructor(private httpProviderService: HttpClient) {
         this.subscription = this.layoutService.overlayOpen$.subscribe(() => {
-            if(this.isHorizontal() && this.menuProfileActive()) {
-                this.layoutService.layoutState.update(value => ({...value, menuProfileActive: false}))
+            if (this.isHorizontal() && this.menuProfileActive()) {
+                this.layoutService.layoutState.update(value => ({ ...value, menuProfileActive: false }))
             }
         })
 
         effect(() => {
-            if(this.isHorizontal() && this.menuProfileActive() && !this.outsideClickListener) {
+            if (this.isHorizontal() && this.menuProfileActive() && !this.outsideClickListener) {
                 this.bindOutsideClickListener();
             }
 
-            if(!this.menuProfileActive() && this.isHorizontal()) {
+            if (!this.menuProfileActive() && this.isHorizontal()) {
                 this.unbindOutsideClickListener();
             }
         })
     }
 
     bindOutsideClickListener() {
-        if(this.isHorizontal()) {
+        if (this.isHorizontal()) {
             this.outsideClickListener = this.renderer.listen(document, 'click', (event: MouseEvent) => {
-                if(this.menuProfileActive()) {
+                if (this.menuProfileActive()) {
                     const isOutsideClicked = !(this.el.nativeElement.isSameNode(event.target) || this.el.nativeElement.contains(event.target))
-                    if(isOutsideClicked) {
-                        this.layoutService.layoutState.update(value => ({...value, menuProfileActive: false}))
+                    if (isOutsideClicked) {
+                        this.layoutService.layoutState.update(value => ({ ...value, menuProfileActive: false }))
                     }
                 }
             })
@@ -100,13 +101,13 @@ export class AppMenuProfile implements OnDestroy {
     }
 
     unbindOutsideClickListener() {
-        if(this.outsideClickListener) {
+        if (this.outsideClickListener) {
             this.outsideClickListener();
             this.outsideClickListener = null;
         }
     }
 
-    ngOnDestroy(){
+    ngOnDestroy() {
         this.subscription.unsubscribe();
         this.unbindOutsideClickListener();
     }
@@ -114,4 +115,5 @@ export class AppMenuProfile implements OnDestroy {
     toggleMenu() {
         this.layoutService.onMenuProfileToggle();
     }
+
 }
