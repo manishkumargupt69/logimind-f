@@ -38,7 +38,7 @@ export class StateListComponent implements OnInit {
   rowSelection :any = 'multiple'; // or 'single' for single selection
 
   columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true ,checkboxSelection: true,headerCheckboxSelection: true},
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
     {
@@ -53,7 +53,7 @@ export class StateListComponent implements OnInit {
       filter: true,
       sortable: true
     },
-    { field: 'clientId', headerName: 'Client Id' ,checkboxSelection: true,headerCheckboxSelection: true},
+    { field: 'clientId', headerName: 'Client Id' },
     { field: 'createdBy', headerName: 'Creator' },
     { field: 'createdAt', headerName: 'Created On' },
     { field: 'updateBy', headerName: 'Modifier' },
@@ -62,22 +62,33 @@ export class StateListComponent implements OnInit {
   ];
   defaultColDef = {
     resizable: true,
+    editable:true,
     sortable: true,
     filter: true,
     flex: 1,
     minWidth: 150,
-    // checkboxSelection: true,           // Checkbox in each row
-    // headerCheckboxSelection: true,     // 
   };
 
   public theme = themeQuartz.withParams({ accentColor: 'blue' });
+
+  gridOptions :any= {
+    rowSelection: {
+      mode: 'multiRow',      // or 'singleRow'
+      checkboxes: true,      // enables row checkboxes
+      headerCheckbox: true   // enables header "select all" checkbox
+    }
+  };
 
   ngOnInit() {
     this.getData();
   }
 
   getData() {
-    this.geoService.getStates().subscribe({
+    const payload ={
+      "page": 1,
+      "limit": 10
+    }
+    this.geoService.getStates(payload).subscribe({
       next: (response: any) => {
         this.rowData = response?.data?.data || [];
         console.log('Row Data:', this.rowData);
