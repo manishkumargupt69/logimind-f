@@ -84,7 +84,11 @@ export class StateListComponent implements OnInit {
   }
 
   getData() {
-    this.geoService.getStates().subscribe({
+    const payload ={
+      "page": 1,
+      "limit": 10
+    }
+    this.geoService.getStates(payload).subscribe({
       next: (response: any) => {
         this.rowData = response?.data?.data || [];
         console.log('Row Data:', this.rowData);
