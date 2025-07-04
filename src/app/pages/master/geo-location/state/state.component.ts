@@ -9,7 +9,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AgGridModule } from 'ag-grid-angular';
 import { themeQuartz } from 'ag-grid-community';
-import { ModuleRegistry } from 'ag-grid-community'; 
+import { ModuleRegistry } from 'ag-grid-community';
+import { FormsModule } from '@angular/forms';
+import { GlobalSearchComponent } from '../../../../shared/global-search.component';
 
 ModuleRegistry.registerModules([ ]); 
 
@@ -20,7 +22,9 @@ ModuleRegistry.registerModules([ ]);
     AgGridModule,
     ButtonModule,
     TooltipModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    FormsModule,
+    GlobalSearchComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './state.component.html',
@@ -36,6 +40,7 @@ export class StateListComponent implements OnInit {
   rowData: any[] = [];
   selectedRow: any = null;
   rowSelection :any = 'multiple'; // or 'single' for single selection
+  searchString: string = '';
 
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -83,14 +88,15 @@ export class StateListComponent implements OnInit {
     this.getData();
   }
 
-  getData() {
-    const payload ={
+  getData(search: string = '') {
+    const payload = {
       "page": 1,
-      "limit": 10
-    }
+      "limit": 50,
+      ...(search ? { "search": { "name": search } } : {})
+    };
     this.geoService.getStates(payload).subscribe({
       next: (response: any) => {
-        this.rowData = response?.data?.data || [];
+        this.rowData = response?.data?.states || [];
         console.log('Row Data:', this.rowData);
       },
       error: (err) => {
@@ -136,5 +142,10 @@ export class StateListComponent implements OnInit {
       next: () => this.getData(),
       error: (err) => console.error('Delete failed:', err)
     });
+  }
+
+  onSearch(search: string) {
+    this.searchString = search;
+    this.getData(this.searchString);
   }
 }
