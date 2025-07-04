@@ -7,8 +7,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from "rxjs";
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environment/environment';
-import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
     selector: '[app-menu-profile]',
@@ -32,9 +31,8 @@ import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint';
                     <span>Profile</span>
                 </button>
             </li>
-           
             
-            <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['/auth/login2']">
+            <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['auth/login']">
                 <button class="p-link">
                     <i class="pi pi-power-off pi-fw"></i>
                     <span>Logout</span>
@@ -55,7 +53,6 @@ import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint';
 })
 export class AppMenuProfile implements OnDestroy {
     layoutService = inject(LayoutService);
-    quickCode: any[] = [];
     renderer = inject(Renderer2);
 
     el = inject(ElementRef);
@@ -119,23 +116,4 @@ export class AppMenuProfile implements OnDestroy {
         this.layoutService.onMenuProfileToggle();
     }
 
-    fetchQuickCode() {
-        this.httpProviderService.post<{ status: string, data: any }>(`${environment.baseUrl}${GENERAL_CODE_ENDPOINTS.GET_ALL}`, {
-            "filters": {
-                "codeType": "Language"
-            },
-            "select": {
-                "codeValue": true
-            }
-        }).subscribe(
-            response => {
-                if (response) {
-                    this.quickCode = response.data.data;
-                }
-            },
-            error => {
-                console.log(error);
-            },
-        );
-    }
 }

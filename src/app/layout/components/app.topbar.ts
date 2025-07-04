@@ -14,13 +14,17 @@ import { OverlayBadge } from 'primeng/overlaybadge';
 import { Menu, MenuModule } from 'primeng/menu';
 import { AuthService } from '@/pages/auth/auth.service';
 import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environment/environment';
+import { DropdownModule } from 'primeng/dropdown';
+import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint'; 
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
     imports: [RouterModule, MenuModule, CommonModule, StyleClassModule, FormsModule, Ripple, ButtonModule, BadgeModule,
         ButtonModule,
-        MegaMenuModule
+        MegaMenuModule,
+        DropdownModule
     ],
     template: `
         <div class="layout-topbar-start">
@@ -134,6 +138,12 @@ import { HttpClient } from '@angular/common/http';
                              <span>Upload Profile</span>
                    </button>
                 </li>
+                <li  class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+                <p-dropdown [options]="quickCode" optionLabel="codeValue" >
+                      <i class="pi pi-globe pi-fw"></i>
+                   <span>Language</span>
+                 </p-dropdown>
+                </li>
                   <li>
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
@@ -166,7 +176,12 @@ import { HttpClient } from '@angular/common/http';
 export class AppTopbar {
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
+    quickCode: any[] = [];
 
+    ngOnInit() {
+        this.fetchLanguage();
+    }
+    
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/avatar/amyelsner.png'; // Default image
 
@@ -321,4 +336,25 @@ export class AppTopbar {
             }
         });
     }
+
+    
+        fetchLanguage() {
+            this.http.post<{ status: string, data: any }>(`${environment.baseUrl}${GENERAL_CODE_ENDPOINTS.GET_ALL}`, {
+                "filters": {
+                    "codeType": "Language"
+                },
+                "select": {
+                    "codeValue": true
+                }
+            }).subscribe(
+                response => {
+                    if (response) {
+                        this.quickCode = response.data.data;
+                    }
+                },
+                error => {
+                    console.log(error);
+                },
+            );
+        }
 }
