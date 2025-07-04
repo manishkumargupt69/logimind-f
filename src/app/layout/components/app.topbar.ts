@@ -109,16 +109,13 @@ import { HttpClient } from '@angular/common/http';
                         <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
                             <img src="/images/avatar/amyelsner.png" alt="avatar" class="w-8 h-8" />
                         </a>
-                        <div class="hidden">
-                            <ul class="list-none p-0 m-0">
-                               
+                       <div class="hidden">
+                            <ul class="list-none p-0 m-0">   
                                 <li>
-                                    <a class="cursor-pointer flex items-center hover:bg-emphasis duration-150 transition-all px-4 py-2" pRipple>
-                                      <button class="p-link" (click)="logout()" >
-                                        <i class="pi pi-power-off pi-fw"></i>
-                                         <span>log</span>
-                                        </button>
-                                    </a>
+                                    <button class="p-link cursor-pointer flex items-center hover:bg-emphasis duration-150 transition-all px-4 py-2" (click)="logout()" pRipple>
+                                      <i class="pi pi-power-off pi-fw"></i>
+                                       <span>Logout</span>
+                                    </button>
                                 </li>
                             </ul>
                         </div>
