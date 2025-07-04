@@ -16,7 +16,7 @@ import { AuthService } from '@/pages/auth/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { DropdownModule } from 'primeng/dropdown';
-import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint'; 
+import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
     selector: '[app-topbar]',
@@ -136,14 +136,28 @@ import { GENERAL_CODE_ENDPOINTS } from '@/apiEndPoint';
                              (click)="openImageOptions()">
                              <i class="pi pi-camera mr-2"></i>
                              <span>Upload Profile</span>
-                   </button>
-                </li>
-                <li  class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
-                <p-dropdown [options]="quickCode" optionLabel="codeValue" >
-                      <i class="pi pi-globe pi-fw"></i>
-                   <span>Language</span>
-                 </p-dropdown>
-                </li>
+                        </button>
+                     </li>
+                     
+                     <!-- <li>
+                     <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                             (click)="fetchLanguage()">
+                             <i class="fas fa-language"></i>
+                             <span>Change Language</span>
+                        </button>
+                     </li> -->
+                <!-- <li>
+                  <div class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+                    <i class="pi pi-globe pi-fw mr-2"></i>
+                    <p-dropdown
+                      class="flex-1"
+                      [options]="quickCode"
+                      optionLabel="codeValue"
+                      [(ngModel)]="selectedLanguage"
+                      dropdownIcon="pi pi-chevron-down" >
+                    </p-dropdown>
+                  </div>
+                </li> -->
                   <li>
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
@@ -177,13 +191,17 @@ export class AppTopbar {
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
     quickCode: any[] = [];
+    errorMessage: string = '';
+    selectedLanguage: any = null;
+    
+
 
     ngOnInit() {
         this.fetchLanguage();
     }
-    
+
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-    userImage: string = '/images/avatar/amyelsner.png'; // Default image
+    userImage: string = '/images/tmsLogin.png';
 
 
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
@@ -282,14 +300,25 @@ export class AppTopbar {
     // }
 
     onFileSelected(event: any) {
+        this.errorMessage = '';
         const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e: any) => {
-                this.userImage = e.target.result;
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+        const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!validImageTypes.includes(file.type)) {
+            this.errorMessage = 'Only JPG, PNG, or WEBP images are allowed.';
+            return;
         }
+        const maxSizeInMB = 3;
+        const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+        if (file.size > maxSizeInBytes) {
+            this.errorMessage = `File size should not exceed ${maxSizeInMB} MB.`;
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e: any) => {
+            this.userImage = e.target.result;
+        };
+        reader.readAsDataURL(file);
     }
 
     // onRightMenuButtonClick() {
@@ -337,24 +366,25 @@ export class AppTopbar {
         });
     }
 
-    
-        fetchLanguage() {
-            this.http.post<{ status: string, data: any }>(`${environment.baseUrl}${GENERAL_CODE_ENDPOINTS.GET_ALL}`, {
-                "filters": {
-                    "codeType": "Language"
-                },
-                "select": {
-                    "codeValue": true
+
+    fetchLanguage() {
+        this.http.post<{ status: string, data: any }>(`${environment.baseUrl}${GENERAL_CODE_ENDPOINTS.GET_ALL}`, {
+            "filters": {
+                "codeType": "Language"
+            },
+            "select": {
+                "codeValue": true
+            }
+        }).subscribe(
+            response => {
+                if (response) {
+                    this.quickCode = response.data.data;
+                    this.selectedLanguage = this.quickCode.find(lang => lang.codeValue === 'English');
                 }
-            }).subscribe(
-                response => {
-                    if (response) {
-                        this.quickCode = response.data.data;
-                    }
-                },
-                error => {
-                    console.log(error);
-                },
-            );
-        }
+            },
+            error => {
+                console.log(error);
+            },
+        );
+    }
 }
