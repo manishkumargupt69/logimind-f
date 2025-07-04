@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, ViewChild } from '@angular/core';
-// import {MegaMenuItem} from 'primeng/api';
+import { MegaMenuItem } from 'primeng/api';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -8,7 +8,7 @@ import { Ripple } from 'primeng/ripple';
 // import {InputText} from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { FormsModule } from '@angular/forms';
-// import {MegaMenuModule} from 'primeng/megamenu';
+import { MegaMenuModule } from 'primeng/megamenu';
 import { BadgeModule } from 'primeng/badge';
 import { OverlayBadge } from 'primeng/overlaybadge';
 import { Menu, MenuModule } from 'primeng/menu';
@@ -19,9 +19,8 @@ import { HttpClient } from '@angular/common/http';
     selector: '[app-topbar]',
     standalone: true,
     imports: [RouterModule, MenuModule, CommonModule, StyleClassModule, FormsModule, Ripple, ButtonModule, BadgeModule,
-
         ButtonModule,
-
+        MegaMenuModule
     ],
     template: `
         <div class="layout-topbar-start">
@@ -51,7 +50,7 @@ import { HttpClient } from '@angular/common/http';
 
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
-                <!-- <p-megamenu [model]="model" styleClass="layout-megamenu" breakpoint="0px"></p-megamenu> -->
+                <p-megamenu [model]="model" styleClass="layout-megamenu" breakpoint="0px"></p-megamenu>
             </div>
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
@@ -70,9 +69,8 @@ import { HttpClient } from '@angular/common/http';
                         <button class="app-config-button" (click)="toggleConfigSidebar()">
                             <i class="pi pi-cog"></i>
                         </button>
-                    </li>
-                   
-                    <!-- <li>
+                    </li>                
+                    <li>
                         <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
                             <i class="pi pi-table"></i>
                         </a>
@@ -104,11 +102,12 @@ import { HttpClient } from '@angular/common/http';
                                 </div>
                             </div>
                         </div>
-                    </li> -->
-                    <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <img src="/images/avatar/amyelsner.png" alt="avatar" class="w-8 h-8" />
-                        </a>
+                    </li>
+                    <!-- <li>
+                    <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
+                          leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+                  <img [src]="userImage" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                      </a>
                        <div class="hidden">
                             <ul class="list-none p-0 m-0">   
                                 <li>
@@ -119,12 +118,38 @@ import { HttpClient } from '@angular/common/http';
                                 </li>
                             </ul>
                         </div>
-                    </li>
+                    </li> -->
                     <li>
+                    <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
+                          leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+                  <img [src]="userImage" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                      </a>
+
+                  <div class="hidden">
+                    <ul class="list-none p-0 m-0">
+                             <li>
+                       <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                             (click)="openImageOptions()">
+                             <i class="pi pi-camera mr-2"></i>
+                             <span>Upload Profile</span>
+                   </button>
+                </li>
+                  <li>
+                <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                        (click)="logout()" pRipple>
+                    <i class="pi pi-power-off mr-2"></i>
+                    <span>Logout</span>
+                </button>
+                    </li>
+                </ul>
+                </div> 
+                    <input type="file" accept="image/*" #fileInput hidden (change)="onFileSelected($event)" />
+                    </li>
+                    <!-- <li>
                         <a (click)="onRightMenuButtonClick()">
                             <i class="pi pi-arrow-left"></i>
                         </a>
-                    </li>
+                    </li> -->
                 </ul>
             </div>
         </div>
@@ -142,6 +167,9 @@ export class AppTopbar {
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
 
+    @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+    userImage: string = '/images/avatar/amyelsner.png'; // Default image
+
 
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
@@ -150,85 +178,108 @@ export class AppTopbar {
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     constructor(private router: Router, private http: HttpClient) { }
 
-    // model: MegaMenuItem[] = [
-    //     {
-    //         label: 'UI KIT',
-    //         items: [
-    //             [
-    //                 {
-    //                     label: 'UI KIT 1',
-    //                     items: [
-    //                         { label: 'Form Layout', icon: 'pi pi-fw pi-id-card', to: '/uikit/formlayout' },
-    //                         { label: 'Input', icon: 'pi pi-fw pi-check-square', to: '/uikit/input' },
-    //                         { label: 'Float Label', icon: 'pi pi-fw pi-bookmark', to: '/uikit/floatlabel' },
-    //                         { label: 'Button', icon: 'pi pi-fw pi-mobile', to: '/uikit/button' },
-    //                         { label: 'File', icon: 'pi pi-fw pi-file', to: '/uikit/file' }
-    //                     ]
-    //                 }
-    //             ],
-    //             [
-    //                 {
-    //                     label: 'UI KIT 2',
-    //                     items: [
-    //                         { label: 'Table', icon: 'pi pi-fw pi-table', to: '/uikit/table' },
-    //                         { label: 'List', icon: 'pi pi-fw pi-list', to: '/uikit/list' },
-    //                         { label: 'Tree', icon: 'pi pi-fw pi-share-alt', to: '/uikit/tree' },
-    //                         { label: 'Panel', icon: 'pi pi-fw pi-tablet', to: '/uikit/panel' },
-    //                         { label: 'Chart', icon: 'pi pi-fw pi-chart-bar', to: '/uikit/charts' }
-    //                     ]
-    //                 }
-    //             ],
-    //             [
-    //                 {
-    //                     label: 'UI KIT 3',
-    //                     items: [
-    //                         { label: 'Overlay', icon: 'pi pi-fw pi-clone', to: '/uikit/overlay' },
-    //                         { label: 'Media', icon: 'pi pi-fw pi-image', to: '/uikit/media' },
-    //                         { label: 'Menu', icon: 'pi pi-fw pi-bars', to: '/uikit/menu' },
-    //                         { label: 'Message', icon: 'pi pi-fw pi-comment', to: '/uikit/message' },
-    //                         { label: 'Misc', icon: 'pi pi-fw pi-circle-off', to: '/uikit/misc' }
-    //                     ]
-    //                 }
-    //             ]
-    //         ]
-    //     },
-    //     {
-    //         label: 'UTILITIES',
-    //         items: [
-    //             [
-    //                 {
-    //                     label: 'UTILITIES 1',
-    //                     items: [
-    //                         {
-    //                             label: 'Buy Now',
-    //                             icon: 'pi pi-fw pi-shopping-cart',
-    //                             url: 'https://www.primefaces.org/store',
-    //                             target: '_blank'
-    //                         },
-    //                         {
-    //                             label: 'Documentation',
-    //                             icon: 'pi pi-fw pi-info-circle',
-    //                             to: '/documentation'
-    //                         }
-    //                     ]
-    //                 }
-    //             ]
-    //         ]
-    //     }
-    // ];
+    model: MegaMenuItem[] = [
+        //     {
+        //         label: 'UI KIT',
+        //         items: [
+        //             [
+        //                 {
+        //                     label: 'UI KIT 1',
+        //                     items: [
+        //                         { label: 'Form Layout', icon: 'pi pi-fw pi-id-card', to: '/uikit/formlayout' },
+        //                         { label: 'Input', icon: 'pi pi-fw pi-check-square', to: '/uikit/input' },
+        //                         { label: 'Float Label', icon: 'pi pi-fw pi-bookmark', to: '/uikit/floatlabel' },
+        //                         { label: 'Button', icon: 'pi pi-fw pi-mobile', to: '/uikit/button' },
+        //                         { label: 'File', icon: 'pi pi-fw pi-file', to: '/uikit/file' }
+        //                     ]
+        //                 }
+        //             ],
+        //             [
+        //                 {
+        //                     label: 'UI KIT 2',
+        //                     items: [
+        //                         { label: 'Table', icon: 'pi pi-fw pi-table', to: '/uikit/table' },
+        //                         { label: 'List', icon: 'pi pi-fw pi-list', to: '/uikit/list' },
+        //                         { label: 'Tree', icon: 'pi pi-fw pi-share-alt', to: '/uikit/tree' },
+        //                         { label: 'Panel', icon: 'pi pi-fw pi-tablet', to: '/uikit/panel' },
+        //                         { label: 'Chart', icon: 'pi pi-fw pi-chart-bar', to: '/uikit/charts' }
+        //                     ]
+        //                 }
+        //             ],
+        //             [
+        //                 {
+        //                     label: 'UI KIT 3',
+        //                     items: [
+        //                         { label: 'Overlay', icon: 'pi pi-fw pi-clone', to: '/uikit/overlay' },
+        //                         { label: 'Media', icon: 'pi pi-fw pi-image', to: '/uikit/media' },
+        //                         { label: 'Menu', icon: 'pi pi-fw pi-bars', to: '/uikit/menu' },
+        //                         { label: 'Message', icon: 'pi pi-fw pi-comment', to: '/uikit/message' },
+        //                         { label: 'Misc', icon: 'pi pi-fw pi-circle-off', to: '/uikit/misc' }
+        //                     ]
+        //                 }
+        //             ]
+        //         ]
+        //     },
+        {
+            label: 'FINANCIAL_YEAR',
+            items: [
+                [
+                    { label: '2023-2024', icon: 'pi pi-fw pi-calendar', to: '/financial-year/2023-2024' },
+                    { label: '2024-2025', icon: 'pi pi-fw pi-calendar', to: '/financial-year/2024-2025' },
+                    { label: '2025-2026', icon: 'pi pi-fw pi-calendar', to: '/financial-year/2025-2026' },
+                ]
+            ]
+        },
+        {
+            label: 'COMPANY',
+            items: [
+                [
+                    {
+                        label: 'UTILITIES 1',
+                        items: [
+                            {
+                                label: 'Buy Now',
+                                icon: 'pi pi-fw pi-shopping-cart',
+                                target: '_blank'
+                            },
+                            {
+                                label: 'Documentation',
+                                icon: 'pi pi-fw pi-info-circle',
+                                to: '/documentation'
+                            }
+                        ]
+                    }
+                ]
+            ]
+        }
+    ];
 
     onMenuButtonClick() {
         this.layoutService.onMenuToggle();
     }
 
-
-    setLanguage(lang: string) {
-        // Switch language logic
+    openImageOptions() {
+        this.fileInput.nativeElement.click();
     }
 
-    onRightMenuButtonClick() {
-        this.layoutService.openRightMenu();
+    // setLanguage(lang: string) {
+    //     // Switch language logic
+    // }
+
+    onFileSelected(event: any) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e: any) => {
+                this.userImage = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
     }
+
+    // onRightMenuButtonClick() {
+    //     this.layoutService.openRightMenu();
+    // }
 
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
