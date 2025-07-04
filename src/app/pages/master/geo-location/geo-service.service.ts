@@ -22,4 +22,23 @@ export class GeoServiceService {
       `${environment.baseUrl}${REGION_ENDPOINTS}${id}`
     );
   }
+
+
+  // sate service
+  
+  getStates(): Observable<any> {
+    return this.http.post(`${environment.baseUrl}state/get`, {
+      include: {
+        region: true,
+        country: true
+      }
+    });
+  }
+
+deleteState(id: string): Observable<{ status: string; data: any }> {
+  return this.http.delete<{ status: string; data: any }>(
+    `${environment.baseUrl}state/delete/${id}`
+  );
+}
+
 }
