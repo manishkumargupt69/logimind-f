@@ -12,8 +12,9 @@ import { themeQuartz } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
 import { FormsModule } from '@angular/forms';
 import { GlobalSearchComponent } from '../../../../shared/global-search.component';
+import { PaginationComponent } from 'src/app/shared/pagination/pagination.component';
 
-ModuleRegistry.registerModules([ ]); 
+ModuleRegistry.registerModules([]);
 
 @Component({
   selector: 'app-state',
@@ -24,7 +25,8 @@ ModuleRegistry.registerModules([ ]);
     TooltipModule,
     ConfirmDialogModule,
     FormsModule,
-    GlobalSearchComponent
+    GlobalSearchComponent,
+    PaginationComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './state.component.html',
@@ -39,8 +41,14 @@ export class StateListComponent implements OnInit {
 
   rowData: any[] = [];
   selectedRow: any = null;
-  rowSelection :any = 'multiple'; // or 'single' for single selection
   searchString: string = '';
+
+  // Pagination state
+  page: number = 1;
+  limit: number = 10;
+  totalItems: number = 30; // change this when real total comes from API
+
+  rowSelection: any = 'multiple';
 
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -65,22 +73,23 @@ export class StateListComponent implements OnInit {
     { field: 'updateAt', headerName: 'Modified On' },
     { field: 'createdByRole', headerName: 'Role' }
   ];
+
   defaultColDef = {
     resizable: true,
-    editable:true,
+    editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150,
+    minWidth: 150
   };
 
-  public theme = themeQuartz.withParams({ accentColor: 'blue' });
+  theme = themeQuartz.withParams({ accentColor: 'blue' });
 
-  gridOptions :any= {
+  gridOptions: any = {
     rowSelection: {
-      mode: 'multiRow',      // or 'singleRow'
-      checkboxes: true,      // enables row checkboxes
-      headerCheckbox: true   // enables header "select all" checkbox
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
     }
   };
 
@@ -88,20 +97,21 @@ export class StateListComponent implements OnInit {
     this.getData();
   }
 
-  getData(search: string = '') {
-    const payload = {
-      "page": 1,
-      "limit": 50,
-      ...(search ? { "search": { "name": search } } : {})
+  getData() {
+    const payload: any = {
+      page: this.page,
+      limit: this.limit,
+      ...(this.searchString ? { search: { name: this.searchString } } : {})
     };
+
     this.geoService.getStates(payload).subscribe({
       next: (response: any) => {
         this.rowData = response?.data?.states || [];
-        console.log('Row Data:', this.rowData);
+        if (response?.data?.total) {
+          this.totalItems = response.data.total;
+        }
       },
-      error: (err) => {
-        console.error('Error fetching states:', err);
-      }
+      error: (err) => console.error('Error fetching states:', err)
     });
   }
 
@@ -146,6 +156,13 @@ export class StateListComponent implements OnInit {
 
   onSearch(search: string) {
     this.searchString = search;
-    this.getData(this.searchString);
+    this.page = 1;
+    this.getData();
+  }
+
+  goToPage(newPage: number) {
+    this.page = newPage;
+    this.getData();
   }
 }
+ 

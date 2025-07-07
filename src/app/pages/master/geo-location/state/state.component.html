@@ -36,21 +36,33 @@
     </div>
   </div>
 </div> -->
-
+<!-- Search --><!-- Search Bar -->
 <div style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px; width: 100%; justify-content: flex-end;">
   <app-global-search [placeholder]="'Search...'" (search)="onSearch($event)"></app-global-search>
 </div>
 
-<div  style="width: 100%; height: 500px;">
+<!-- AG Grid Table -->
+<div style="width: 100%; height: 500px;">
   <ag-grid-angular
     style="width: 100%; height: 100%;"
     [rowData]="rowData"
     [columnDefs]="columnDefs"
-    [pagination]="true"
-    [paginationPageSize]="50"
     [defaultColDef]="defaultColDef"
     [gridOptions]="gridOptions"
+    [rowSelection]="rowSelection"
+    [pagination]="false"  
     [theme]="theme"
-    (rowClicked)="onRowClicked($event)">
+    (rowClicked)="onRowClicked($event)"
+  >
   </ag-grid-angular>
+</div>
+
+<!-- Shared Pagination Component -->
+<div style="margin-top: 16px; display: flex; justify-content: center;">
+  <app-pagination
+    [totalItems]="totalItems"
+    [itemsPerPage]="limit"
+    [currentPage]="page"
+    (pageChange)="goToPage($event)">
+  </app-pagination>
 </div>
