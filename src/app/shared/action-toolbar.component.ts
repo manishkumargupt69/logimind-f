@@ -1,0 +1,34 @@
+import { NgIf } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
+
+@Component({
+  selector: 'app-action-toolbar',
+  standalone: true,
+  imports: [ButtonModule, TooltipModule,NgIf],
+  template: `
+    <div class="action-toolbar" style="display: flex; gap: 8px; align-items: center;">
+      <button *ngIf="showAdd" pButton icon="pi pi-plus" class="icon-only-button" pTooltip="Add" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
+      <button *ngIf="showView" pButton icon="pi pi-eye" class="icon-only-button" pTooltip="View" tooltipPosition="top" [disabled]="!enableView" (click)="view.emit()"></button>
+      <button *ngIf="showEdit" pButton icon="pi pi-pencil" class="icon-only-button" pTooltip="Edit" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
+      <button *ngIf="showDelete" pButton icon="pi pi-trash" class="icon-only-button" pTooltip="Delete" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
+    </div>
+  `
+})
+export class ActionToolbarComponent {
+  @Input() showAdd = true;
+  @Input() showView = true;
+  @Input() showEdit = true;
+  @Input() showDelete = true;
+
+  @Input() enableAdd = false;
+  @Input() enableView = true;
+  @Input() enableEdit = false;
+  @Input() enableDelete = false;
+
+  @Output() add = new EventEmitter<void>();
+  @Output() view = new EventEmitter<void>();
+  @Output() edit = new EventEmitter<void>();
+  @Output() delete = new EventEmitter<void>();
+} 

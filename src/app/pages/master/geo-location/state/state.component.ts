@@ -1,54 +1,31 @@
-import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
-import { GeoServiceService } from '../geo-service.service';
-
-import { ButtonModule } from 'primeng/button';
-import { TooltipModule } from 'primeng/tooltip';
+import { MasterListComponent } from 'src/app/shared/master-list.component';
+import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { AgGridModule } from 'ag-grid-angular';
-import { themeQuartz } from 'ag-grid-community';
-import { ModuleRegistry } from 'ag-grid-community';
-import { FormsModule } from '@angular/forms';
-import { GlobalSearchComponent } from '../../../../shared/global-search.component';
-import { PaginationComponent } from 'src/app/shared/pagination/pagination.component';
-
-ModuleRegistry.registerModules([]);
+// import { themeQuartz } from 'ag-grid-community';
+// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-state',
   standalone: true,
-  imports: [
-    AgGridModule,
-    ButtonModule,
-    TooltipModule,
-    ConfirmDialogModule,
-    FormsModule,
-    GlobalSearchComponent,
-    PaginationComponent
-  ],
-  providers: [ConfirmationService],
-  templateUrl: './state.component.html',
-  styleUrls: ['./state.component.scss'],
+  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService,],
+  templateUrl: 'state.component.html',
+  styleUrls: ['state.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class StateListComponent implements OnInit {
+export class StateListComponent {
+  private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-  private router = inject(Router);
 
   rowData: any[] = [];
-  selectedRow: any = null;
-  searchString: string = '';
-
-  // Pagination state
-  page: number = 1;
-  limit: number = 10;
-  totalItems: number = 30; // change this when real total comes from API
-
-  rowSelection: any = 'multiple';
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '' };
 
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -73,7 +50,6 @@ export class StateListComponent implements OnInit {
     { field: 'updateAt', headerName: 'Modified On' },
     { field: 'createdByRole', headerName: 'Role' }
   ];
-
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -82,10 +58,9 @@ export class StateListComponent implements OnInit {
     flex: 1,
     minWidth: 150
   };
-
-  theme = themeQuartz.withParams({ accentColor: 'blue' });
-
-  gridOptions: any = {
+  
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
@@ -94,75 +69,60 @@ export class StateListComponent implements OnInit {
   };
 
   ngOnInit() {
-    this.getData();
+    this.getData(this.lastPayload);
   }
 
-  getData() {
-    const payload: any = {
-      page: this.page,
-      limit: this.limit,
-      ...(this.searchString ? { search: { name: this.searchString } } : {})
+  onTablePayload(payload: any) {
+    this.lastPayload = payload;
+    this.getData(payload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {})
     };
-
-    this.geoService.getStates(payload).subscribe({
-      next: (response: any) => {
-        this.rowData = response?.data?.states || [];
-        if (response?.data?.total) {
-          this.totalItems = response.data.total;
-        }
-      },
-      error: (err) => console.error('Error fetching states:', err)
+    this.geoService.getStates(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.states || [];
+      this.totalItems = response?.data?.totalRecords || 0;
     });
-  }
-
-  onRowClicked(event: any) {
-    this.selectedRow = event.data;
   }
 
   addData() {
     this.router.navigate(['/state-form']);
   }
 
-  editData() {
-    if (this.selectedRow) {
-      this.router.navigate(['/state-form'], {
-        queryParams: { id: this.selectedRow.id }
-      });
+  editData(row: any) {
+    if (row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
     } else {
-      alert('Please select a row to edit.');
+      this.router.navigate(['/state-form'], { queryParams: { id: row.id } });
     }
   }
 
-  confirmDelete(id: string): void {
+  confirmDelete(id: any) {
+    console.log('Delete called with id:', id);
     if (!id) {
       this.utilityService.openSnackBar('Please select a row to delete.');
       return;
     }
-
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this state?',
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
-      accept: () => this.deleteData(id)
+      accept: () => {
+        this.geoService.deleteState(id).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      }
     });
   }
-
-  deleteData(id: string) {
-    this.geoService.deleteState(id).subscribe({
-      next: () => this.getData(),
-      error: (err) => console.error('Delete failed:', err)
-    });
-  }
-
-  onSearch(search: string) {
-    this.searchString = search;
-    this.page = 1;
-    this.getData();
-  }
-
-  goToPage(newPage: number) {
-    this.page = newPage;
-    this.getData();
-  }
+  
 }
  
