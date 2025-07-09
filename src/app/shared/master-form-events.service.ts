@@ -1,0 +1,10 @@
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class MasterFormEventsService {
+  // The payload includes the master type and the value (if any)
+  formSubmit$ = new Subject<{ master: string, value: any ,id?:string}>();
+  formCancel$ = new Subject<{ master: string }>();
+  formReset$ = new Subject<{ master: string }>();
+} 

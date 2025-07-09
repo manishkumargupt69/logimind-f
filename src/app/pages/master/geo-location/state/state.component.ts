@@ -5,8 +5,11 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
+
 
 @Component({
   selector: 'app-state',
@@ -22,11 +25,14 @@ export class StateListComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
-
+  regions:any[]=[]
+  countries:any[]=[]
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
@@ -59,7 +65,6 @@ export class StateListComponent {
     minWidth: 150
   };
   
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -68,37 +73,89 @@ export class StateListComponent {
     }
   };
 
+  fields = [
+    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+    { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+    { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+    { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
+  ];
+
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'state') {
+        console.log(event,'event')
+        this.handleFormSubmit(event.value ,event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'state') {
+        this.handleFormCancel();
+      }
+    });
+    this.formEvents.formReset$.subscribe(event => {
+      if (event.master === 'state') {
+        this.handleFormReset();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = payload;
     this.getData(payload);
+     
   }
 
-  getData(payload: any) {
+  async getData(payload: any) {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {})
     };
     this.geoService.getStates(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.states || [];
+      this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+     // Fetch options from API
+      this.geoService.getOptions('region/get').subscribe(response =>  {
+      this.regions  = response?.data?.data || [];
+    });
+
+     this.geoService.getOptions('country/get').subscribe(response =>  {
+      this.countries  = response?.data?.data || [];
     });
   }
 
-  addData() {
-    this.router.navigate(['/state-form']);
+  async addData() {
+  
+
+    this.router.navigate(['/master-form'], {
+      state: {
+        master: 'state',
+        initialValue: {},
+        options: { regions: this.regions,countries: this.countries },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/state-form'], { queryParams: { id: row.id } });
+      return;
     }
+   
+    // Before navigating, resolve your options:
+  
+
+    this.router.navigate(['/master-form'], {
+      state: {
+        master: 'state',
+        initialValue: row,
+        options: { regions: this.regions,countries: this.countries },
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -123,6 +180,34 @@ export class StateListComponent {
       }
     });
   }
-  
+
+  handleFormSubmit(value: any,id:any) {
+    if (id) {
+      // Update
+      this.geoService.updateState(id, value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/state']);
+        }
+      });
+    } else {
+      // Add
+      console.log(value,'value')
+      this.geoService.addState(value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/state']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/state']);
+  }
+
+  handleFormReset() {
+    // Optionally reset logic or show a message
+  }
 }
  

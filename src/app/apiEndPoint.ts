@@ -13,10 +13,10 @@ export const COUNTRY_ENDPOINTS = {
 };
 
 export const STATE_ENDPOINTS = {
-    ADD: `state/add`,
-    GET_ALL: `state/get`,
-    UPDATE: `state/update`,
-    DELETE: `state/delete`
+    ADD: `state/add-state`,
+    GET_ALL: `state/search-state`,
+    UPDATE: `state/update-state`,
+    DELETE: `state/delete-state`
 };
 
 export const DISTRICT_ENDPOINTS = {
