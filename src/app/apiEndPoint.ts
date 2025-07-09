@@ -250,3 +250,7 @@ export const LOGIN_ENDPOINTS = {
 export const LOGOUT_ENDPOINTS = {
     LOGOUT : `auth/logout`
 }
+
+export const LANGUAGE_ENDPOINTS = {
+    GET_ALL: `language/get`
+ }
