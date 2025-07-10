@@ -29,26 +29,17 @@ export class StateListComponent {
   private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
   regions:any[]=[]
   countries:any[]=[]
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
-    {
-      headerName: 'Country Name',
-      valueGetter: (params: any) => params.data?.country?.name,
-      filter: true,
-      sortable: true
-    },
-    {
-      headerName: 'Country Code',
-      valueGetter: (params: any) => params.data?.country?.code,
-      filter: true,
-      sortable: true
-    },
+    { headerName: 'Country Name', valueGetter: (params: any) => params.data?.country?.name, filter: true, sortable: true },
+    { headerName: 'Country Code', valueGetter: (params: any) => params.data?.country?.code, filter: true, sortable: true },
     { field: 'clientId', headerName: 'Client Id' },
     { field: 'createdBy', headerName: 'Creator' },
     { field: 'createdAt', headerName: 'Created On' },
@@ -56,21 +47,23 @@ export class StateListComponent {
     { field: 'updateAt', headerName: 'Modified On' },
     { field: 'createdByRole', headerName: 'Role' }
   ];
+
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+     suppressSorting: false,
+     suppressFilterSync: true,      
   };
-  
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
-      headerCheckbox: true
-    }
+      headerCheckbox: true,
+    },
   };
 
   fields = [
@@ -101,17 +94,21 @@ export class StateListComponent {
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
-     
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
-  async getData(payload: any) {
-    const apiPayload = {
+  getData(payload: any) {
+    // Build API params including sort if present
+    const apiPayload: any = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
+
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
@@ -159,7 +156,6 @@ export class StateListComponent {
   }
 
   confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
     if (!id) {
       this.utilityService.openSnackBar('Please select a row to delete.');
       return;
@@ -170,14 +166,10 @@ export class StateListComponent {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.geoService.deleteState(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
+          next: () => this.getData(this.lastPayload),
+          error: err => console.error('Delete API error:', err),
         });
-      }
+      },
     });
   }
 
