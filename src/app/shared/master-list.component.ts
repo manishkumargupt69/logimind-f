@@ -5,7 +5,9 @@ import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 import { environment } from 'src/environment/environment';
 import { AgGridModule } from 'ag-grid-angular';
-import { themeQuartz } from 'ag-grid-community';
+import { themeQuartz, SortChangedEvent } from 'ag-grid-community';
+import { GridApi } from 'ag-grid-community';
+
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
@@ -33,6 +35,7 @@ ModuleRegistry.registerModules([]);
     <div style="width: 100%; height: 500px;" >
       <ag-grid-angular style="width: 100%; height: 500px;"
         [theme]="theme"
+        
         [rowData]="rowData"
         [columnDefs]="columnDefs"
         [defaultColDef]="defaultColDef"
@@ -40,7 +43,9 @@ ModuleRegistry.registerModules([]);
         [rowSelection]="rowSelection"
         pagination="false"
         (rowClicked)="onRowClicked($event)"
-        (selectionChanged)="onSelectionChanged($event)">
+        (selectionChanged)="onSelectionChanged($event)"
+        (sortChanged)="onSortChanged($event)">
+          (filterChanged)="onFilterChanged($event)">
       </ag-grid-angular>
     </div>
 
@@ -55,7 +60,8 @@ ModuleRegistry.registerModules([]);
   `
 })
 export class MasterListComponent implements OnInit, OnChanges {
- theme = themeQuartz.withParams({ accentColor: 'blue' });
+  theme = themeQuartz.withParams({ accentColor: 'blue' });
+
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
   @Input() columnDefs: any[] = [];
@@ -64,6 +70,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() rowSelection: any;
   @Input() page: number = 1;
   @Input() limit: number = 10;
+
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -72,13 +79,13 @@ export class MasterListComponent implements OnInit, OnChanges {
   // Internal state
   searchString: string = '';
   selectedRow: any = null;
+  private sortModel: any;
 
   constructor(private http: HttpClient) {}
-  ngOnInit() {
-  }
+
+  ngOnInit() {}
 
   ngOnChanges(changes: SimpleChanges) {
-    // Only refresh if the important inputs have changed and are defined
     if (
       (changes['rowData'] && this.rowData) ||
       (changes['columnDefs'] && this.columnDefs && this.columnDefs.length) ||
@@ -94,11 +101,18 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   emitPayload() {
-    this.payloadChange.emit({
+    const payload: any = {
       search: this.searchString,
       page: this.page,
-      limit: this.limit
-    });
+      limit: this.limit,
+    };
+
+    if (this.sortModel) {
+      payload.sortBy = this.sortModel.colId;
+      payload.sortOrder = this.sortModel.sort;
+    }
+
+    this.payloadChange.emit(payload);
   }
 
   onSearch(search: string) {
@@ -108,19 +122,27 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onRowClicked(event: any) {
-    console.log(event,'event')
     this.selectedRow = event.data;
   }
 
   onSelectionChanged(event: any) {
-    const api = event.api || event; // ag-grid passes the grid API
+    const api = event.api || event;
     const selectedRows = api.getSelectedRows();
     this.selectedRow = selectedRows.length ? selectedRows[0] : null;
-    console.log('Selection changed:', selectedRows);
   }
 
   goToPage(newPage: number) {
     this.page = newPage;
     this.emitPayload();
   }
-} 
+
+onSortChanged(event: any) {
+  const sortedColumns = event.columns.filter((col: any) => col.sort);
+  this.sortModel = sortedColumns.length ? { colId: sortedColumns[0].colId, sort: sortedColumns[0].sort } : null;
+  this.page = 1;
+  this.emitPayload();
+}
+
+
+
+}
