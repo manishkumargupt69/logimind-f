@@ -110,11 +110,11 @@ export class StateListComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
      // Fetch options from API
-      this.geoService.getOptions('region/get').subscribe(response =>  {
+      this.geoService.getOptions('region/search-region').subscribe(response =>  {
       this.regions  = response?.data?.data || [];
     });
 
-     this.geoService.getOptions('country/get').subscribe(response =>  {
+     this.geoService.getOptions('country/search-country').subscribe(response =>  {
       this.countries  = response?.data?.data || [];
     });
   }
@@ -151,19 +151,25 @@ export class StateListComponent {
     });
   }
 
-  confirmDelete(id: any) {
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this state?',
+      message: `Are you sure you want to delete ${ids.length} state(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteState(id).subscribe({
-          next: () => this.getData(this.lastPayload),
-          error: err => console.error('Delete API error:', err),
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteState(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
         });
       },
     });

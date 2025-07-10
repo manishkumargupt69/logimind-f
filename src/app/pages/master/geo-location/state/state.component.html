@@ -100,7 +100,11 @@ AG Grid Table -->
 [limit]="lastPayload.limit"
 (add)="addData()"
 (edit)="editData($event)"
-(delete)="confirmDelete($event?.id)"
+(delete)="confirmDelete($event)"
+[showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>
 
