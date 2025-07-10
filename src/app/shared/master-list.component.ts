@@ -7,6 +7,9 @@ import { environment } from 'src/environment/environment';
 import { AgGridModule } from 'ag-grid-angular';
 import { themeQuartz, SortChangedEvent } from 'ag-grid-community';
 import { GridApi } from 'ag-grid-community';
+import { CommonModule } from '@angular/common';
+import { ExportButtonsComponent } from './export-button.component';
+
 
 
 import type { RowSelectionOptions } from 'ag-grid-community';
@@ -16,9 +19,9 @@ ModuleRegistry.registerModules([]);
 @Component({
   selector: 'app-master-list',
   standalone: true,
-  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent],
+  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent, CommonModule, ExportButtonsComponent],
   template: `
-    <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
       <app-action-toolbar
         [enableAdd]="true"
         [enableView]="true"
@@ -30,12 +33,14 @@ ModuleRegistry.registerModules([]);
         (delete)="delete.emit(selectedRow)">
       </app-action-toolbar>
       <app-global-search (search)="onSearch($event)"></app-global-search>
-    </div>
+ 
 
-    <div style="width: 100%; height: 500px;" >
+   </div>
+<div style="width: 100%; height: 400px; overflow: visible; position: relative;">
       <ag-grid-angular style="width: 100%; height: 500px;"
-        [theme]="theme"
-        
+          [ngClass]="theme.className"
+    [ngStyle]="theme.style"
+    style="width: 100%; height: 100%;"
         [rowData]="rowData"
         [columnDefs]="columnDefs"
         [defaultColDef]="defaultColDef"
@@ -50,18 +55,27 @@ ModuleRegistry.registerModules([]);
       </ag-grid-angular>
     </div>
 
-    <div style="margin-top: 16px; display: flex; justify-content: center;">
-      <app-pagination
+    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+<app-export-buttons
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  (limitChange)="onExportLimitChange($event)">
+</app-export-buttons>
+    <app-pagination
         [totalItems]="totalItems"
         [itemsPerPage]="limit"
         [currentPage]="page"
         (pageChange)="goToPage($event)">
       </app-pagination>
+
     </div>
   `
 })
 export class MasterListComponent implements OnInit, OnChanges {
-  theme = themeQuartz.withParams({ accentColor: 'blue' });
+theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
+  className: string;
+  style: { [key: string]: string };
+};
 
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
@@ -187,6 +201,11 @@ onFilterChanged(event: any) {
   this.lastFilterModel = filterModel;
   this.page = 1;
   this.emitPayload(filterModel);
+}
+onExportLimitChange(limit: number | 'all') {
+  this.limit = limit === 'all' ? this.totalItems : limit;
+  this.page = 1;
+  this.emitPayload(); // this will trigger backend call
 }
 
 

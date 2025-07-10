@@ -22,7 +22,7 @@ import { MessageService } from 'primeng/api';
             <div app-right-menu></div>
             <div app-sidebar></div>
             <div class="layout-content-wrapper">
-                <div app-breadcrumb></div>
+                <!-- <div app-breadcrumb></div> -->
                 <div class="layout-content">
                     <router-outlet></router-outlet>
                 </div>
@@ -48,8 +48,8 @@ import { MessageService } from 'primeng/api';
     .layout-content {
       flex: 1;
       overflow: auto;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem; 
+    //   padding: 1.5rem;
+    //   margin-bottom: 1.5rem; 
     }
   `],
     providers: [MessageService]
