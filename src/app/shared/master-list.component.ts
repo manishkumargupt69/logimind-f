@@ -7,7 +7,7 @@ import { environment } from 'src/environment/environment';
 import { AgGridModule } from 'ag-grid-angular';
 import { themeQuartz, SortChangedEvent } from 'ag-grid-community';
 import { GridApi } from 'ag-grid-community';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgIf } from '@angular/common';
 import { ExportButtonsComponent } from './export-button.component';
 
 
@@ -19,10 +19,11 @@ ModuleRegistry.registerModules([]);
 @Component({
   selector: 'app-master-list',
   standalone: true,
-  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent, CommonModule, ExportButtonsComponent],
+  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent, CommonModule, ExportButtonsComponent,NgIf],
   template: `
     <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
       <app-action-toolbar
+        *ngIf="showActionToolbar"
         [enableAdd]="true"
         [enableView]="true"
         [enableEdit]="selectedRow"
@@ -32,7 +33,7 @@ ModuleRegistry.registerModules([]);
         (edit)="edit.emit(selectedRow)"
         (delete)="delete.emit(selectedRow)">
       </app-action-toolbar>
-      <app-global-search (search)="onSearch($event)"></app-global-search>
+      <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
  
 
    </div>
@@ -57,11 +58,13 @@ ModuleRegistry.registerModules([]);
 
     <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
 <app-export-buttons
+  *ngIf="showExportButtons"
   [rowData]="rowData"
   [columnDefs]="columnDefs"
   (limitChange)="onExportLimitChange($event)">
 </app-export-buttons>
     <app-pagination
+        *ngIf="showPagination"
         [totalItems]="totalItems"
         [itemsPerPage]="limit"
         [currentPage]="page"
@@ -85,6 +88,10 @@ theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
   @Input() rowSelection: any;
   @Input() page: number = 1;
   @Input() limit: number = 10;
+  @Input() showActionToolbar: boolean = true;
+  @Input() showGlobalSearch: boolean = true;
+  @Input() showExportButtons: boolean = true;
+  @Input() showPagination: boolean = true;
 
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();

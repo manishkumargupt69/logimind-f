@@ -110,11 +110,11 @@ export class StateListComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
      // Fetch options from API
-      this.geoService.getOptions('region/get').subscribe(response =>  {
+      this.geoService.getOptions('region/search-region').subscribe(response =>  {
       this.regions  = response?.data?.data || [];
     });
 
-     this.geoService.getOptions('country/get').subscribe(response =>  {
+     this.geoService.getOptions('country/search-country').subscribe(response =>  {
       this.countries  = response?.data?.data || [];
     });
   }

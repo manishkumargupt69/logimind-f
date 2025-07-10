@@ -6,7 +6,6 @@ import { AppTopbar } from './app.topbar';
 import { AppFooter } from './app.footer';
 import { LayoutService } from '@/layout/service/layout.service';
 import { AppConfigurator } from './app.configurator';
-import { AppBreadcrumb } from './app.breadcrumb';
 import { AppSidebar } from './app.sidebar';
 import { AppRightMenu } from '@/layout/components/app.rightmenu';
 import { Toast } from 'primeng/toast';
@@ -15,7 +14,7 @@ import { MessageService } from 'primeng/api';
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppConfigurator, AppBreadcrumb, AppRightMenu, Toast],
+    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppConfigurator, AppRightMenu, Toast],
     template: `
         <div class="layout-container" [ngClass]="containerClass()">
             <div app-topbar></div>
