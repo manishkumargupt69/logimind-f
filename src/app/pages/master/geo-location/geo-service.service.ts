@@ -37,6 +37,9 @@ export class GeoServiceService {
   getStates(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${STATE_ENDPOINTS['GET_ALL']}`, payload);
   }
+  getOptions(apiEndPoint:string): Observable<any> {
+    return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${apiEndPoint}`,{});
+  }
 
   deleteState(id: string): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
@@ -112,5 +115,17 @@ export class GeoServiceService {
 
 
 
+
+updateState(id: string,data:any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${STATE_ENDPOINTS['UPDATE']}/${id}`,data
+  );
+}
+
+addState(data:any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${STATE_ENDPOINTS['ADD']}`,data
+  );
+}
 
 }

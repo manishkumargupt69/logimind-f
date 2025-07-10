@@ -1,0 +1,139 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { CommonModule, JsonPipe, NgClass } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextarea } from 'primeng/inputtextarea';
+import { DropdownModule } from 'primeng/dropdown';
+import { CheckboxModule } from 'primeng/checkbox';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { CalendarModule } from 'primeng/calendar';
+import { PasswordModule } from 'primeng/password';
+import { ButtonModule } from 'primeng/button';
+
+@Component({
+  selector: 'app-dynamic-form',
+  standalone: true,
+  imports: [
+    CommonModule, ReactiveFormsModule,
+    InputTextModule, InputTextarea, DropdownModule,
+    CheckboxModule, RadioButtonModule, CalendarModule,
+    PasswordModule, ButtonModule 
+  ],
+  template: `
+    <div class="card max-w-5xl mx-auto mt-8 p-8">
+      <div
+        [ngClass]="{
+          'bg-green-50 border-green-400 text-green-700': submitLabel === 'Add',
+          'bg-blue-50 border-blue-400 text-blue-700': submitLabel === 'Update'
+        }"
+        class="mb-6 px-6 py-3 rounded-md border-l-4 flex items-center"
+      >
+        <span class="text-base font-semibold tracking-wide">
+          {{ pageTitle }}
+        </span>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ng-container *ngFor="let field of fields">
+            <div *ngIf="!field.hidden" class="mb-4">
+              <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">{{ field.label }} <span *ngIf="isRequired(field)">*</span></label>
+              <!-- Text -->
+              <input *ngIf="field.type === 'text'" pInputText [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" [maxlength]="field.maxLength" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+              <!-- Textarea -->
+              <textarea *ngIf="field.type === 'textarea'" pInputTextarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></textarea>
+              <!-- Select -->
+              <p-dropdown
+                *ngIf="field.type === 'select'"
+                [id]="field.name"
+                [formControlName]="field.name"
+                [options]="field.options"
+                [optionLabel]="field.optionLabel"
+                [optionValue]="field.optionValue"
+                [placeholder]="field.placeholder"
+                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2">
+              </p-dropdown>
+              <!-- Checkbox -->
+              <p-checkbox *ngIf="field.type === 'checkbox'" [inputId]="field.name" [formControlName]="field.name" binary="true" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-checkbox>
+              <!-- Radio -->
+              <div *ngIf="field.type === 'radio'">
+                <div *ngFor="let opt of field.options" class="p-field-radiobutton">
+                  <p-radioButton [inputId]="field.name + '_' + opt.value" [formControlName]="field.name" [value]="opt.value" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-radioButton>
+                  <label [for]="field.name + '_' + opt.value">{{opt.label}}</label>
+                </div>
+              </div>
+              <!-- Date -->
+              <p-calendar *ngIf="field.type === 'date'" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-calendar>
+              <!-- Number -->
+              <input *ngIf="field.type === 'number'" pInputText type="number" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+              <!-- Email -->
+              <input *ngIf="field.type === 'email'" pInputText type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+              <!-- Password -->
+              <input *ngIf="field.type === 'password'" pPassword [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+              <!-- File -->
+              <input *ngIf="field.type === 'file'" type="file" [id]="field.name" [formControlName]="field.name" [multiple]="field.multiple" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+              <!-- Validation errors -->
+              <div *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched" class="p-error" style="font-size: 0.9em;">
+                <span *ngIf="form.get(field.name)?.errors?.['required']">Required</span>
+                <span *ngIf="form.get(field.name)?.errors?.['maxlength']">Too long</span>
+                <span *ngIf="form.get(field.name)?.errors?.['minlength']">Too short</span>
+                <span *ngIf="form.get(field.name)?.errors?.['email']">Invalid email</span>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="mt-8 flex gap-4">
+          <button pButton type="submit" [label]="submitLabel" [disabled]="form.invalid" class="p-button-primary"></button>
+          <button *ngIf="showCancel" pButton type="button" (click)="onCancel()" label="{{cancelLabel}}" class="p-button-secondary"></button>
+          <button *ngIf="showReset" pButton type="button" (click)="onReset()" label="{{resetLabel}}" class="p-button-secondary"></button>
+        </div>
+      </form>
+    </div>
+  `
+})
+export class DynamicFormComponent implements OnInit, OnChanges {
+  @Input() fields: any[] = [];
+  @Input() initialValue: any = {};
+  @Input() submitLabel: string = 'Save';
+  @Input() cancelLabel: string = 'Cancel';
+  @Input() showCancel: boolean = false;
+  @Input() showReset: boolean = false;
+  @Input() resetLabel: string = 'Reset';
+  @Input() master: string = ''; // Added master input
+
+  @Output() formSubmit = new EventEmitter<any>();
+  @Output() formCancel = new EventEmitter<void>();
+  @Output() formReset = new EventEmitter<void>();
+
+  form!: FormGroup;
+
+  ngOnInit() { this.buildForm(); }
+  ngOnChanges() { this.buildForm(); }
+
+  buildForm() {
+    const group: any = {};
+    for (const field of this.fields) {
+      group[field.name] = [
+        this.initialValue[field.name] || field.defaultValue || (field.type === 'checkbox' ? false : ''),
+        field.validators || []
+      ];
+    }
+    this.form = new FormBuilder().group(group);
+  }
+
+  onSubmit() {
+    if (this.form.valid) this.formSubmit.emit(this.form.value);
+    else this.form.markAllAsTouched();
+  }
+  onCancel() { this.formCancel.emit(); }
+  onReset() { this.form.reset(); this.formReset.emit(); }
+
+  isRequired(field: any) {
+    return field.validators?.some((v: any) => v === Validators.required);
+  }
+
+  get pageTitle(): string {
+    const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
+    return `${this.submitLabel} ${masterLabel}`;
+  }
+} 
