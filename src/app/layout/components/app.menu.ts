@@ -29,23 +29,91 @@ export class AppMenu {
                     label: 'Dashboard',
                     icon: 'pi pi-fw pi-chart-pie',
                     routerLink: ['/dashboards/analytics']
-                },
-                // {
-                //     label: 'Sales Dashboard',
-                //     icon: 'pi pi-fw pi-home',
-                //     routerLink: ['/dashboards/sales']
-                // },
-                // {
-                //     label: 'SaaS Dashboard',
-                //     icon: 'pi pi-fw pi-bolt',
-                //     routerLink: ['/dashboards/saas']
-                // }
+                }
             ]
         },
         {
             label: 'Master',
             icon: 'pi pi-th-large',
             items: [
+                {
+                    label: 'Client',
+                    icon: 'pi pi-fw pi-users',
+                    items: [
+                        {
+                            label: 'Client',
+                            icon: 'pi pi-fw pi-user',
+                            routerLink: ['/master/client/client']
+                        }
+                    ]
+                },
+                {
+                    label: 'Config',
+                    icon: 'pi pi-fw pi-cog',
+                    items: [
+                        {
+                            label: 'Language',
+                            icon: 'pi pi-fw pi-language',
+                            routerLink: ['/master/config/language']
+                        },
+                        {
+                            label: 'Financial Year',
+                            icon: 'pi pi-calendar',
+                            routerLink: ['/master/config/financial-year']
+                        },
+                        {
+                            label: 'System Level',
+                            icon: 'pi pi-sliders-h',
+                            routerLink: ['/master/config/system-level']
+                        },
+                        {
+                            label: 'Process Level',
+                            icon: 'pi pi-sitemap',
+                            routerLink: ['/master/config/process-level']
+                        },
+                        {
+                            label: 'Job',
+                            icon: 'pi pi-briefcase',
+                            routerLink: ['/master/config/job']
+                        }
+                    ]
+                },
+                {
+                    label: 'Org',
+                    icon: 'pi pi-fw pi-sitemap',
+                    items: [
+                        {
+                            label: 'User',
+                            icon: 'pi pi-fw pi-user',
+                            routerLink: ['/master/org/user']
+                        },
+                        {
+                            label: 'Company',
+                            icon: 'pi pi-fw pi-building',
+                            routerLink: ['/master/org/company']
+                        },
+                        {
+                            label: 'Role',
+                            icon: 'pi pi-fw pi-id-card',
+                            routerLink: ['/master/org/role']
+                        },
+                        {
+                            label: 'User Role',
+                            icon: 'pi pi-fw pi-users',
+                            routerLink: ['/master/org/user-role']
+                        },
+                        {
+                            label: 'Role Component',
+                            icon: 'pi pi-fw pi-th-large',
+                            routerLink: ['/master/org/role-component']
+                        },
+                        {
+                            label: 'Component',
+                            icon: 'pi pi-fw pi-cog',
+                            routerLink: ['/master/org/component']
+                        }
+                    ]
+                },
                 {
                     label: 'Geo',
                     icon: 'pi pi-fw pi-globe',
@@ -54,6 +122,11 @@ export class AppMenu {
                             label: 'region',
                             icon: 'pi pi-fw pi-globe',
                             routerLink: ['/master/geo-location/region']
+                        },
+                        {
+                            label: 'Country',
+                            icon: 'pi pi-fw pi-globe',
+                            routerLink: ['/master/geo-location/country']
                         },
                         {
                             label: 'State',
@@ -66,10 +139,6 @@ export class AppMenu {
                             routerLink: ['/master/geo-location/district']
                         },
                         {
-                            label: 'Country',
-                            icon: 'pi pi-fw pi-globe',
-                            routerLink: ['/master/geo-location/country']
-                        }, {
                             label: 'City',
                             icon: 'pi pi-fw pi-building',
                             routerLink: ['/master/geo-location/city']
@@ -85,43 +154,61 @@ export class AppMenu {
                             routerLink: ['/master/geo-location/sub-zone']
                         },
                         {
+                            label: 'Suburb',
+                            icon: 'pi pi-fw pi-home',
+                            routerLink: ['/master/geo-location/Suburb']
+                        },
+                        {
                             label: 'Postal Code',
                             icon: 'pi pi-fw pi-envelope',
                             routerLink: ['/master/geo-location/postal-code']
                         },
-                        {
-                            label: 'Suburb',
-                            icon: 'pi pi-fw pi-home',
-                            routerLink: ['/master/geo-location/Suburb']
-                        }
 
                     ]
                 },
                 {
-                    label: 'Role',
-                    icon: 'pi pi-fw pi-shield',
+                    label: 'General Code',
+                    icon: 'pi pi-fw pi-code',
                     items: [
                         {
-                            label: 'User',
-                            icon: 'pi pi-fw pi-user',
-                            // routerLink: ['/master/geo-location/state']
-                        },
-
-                        {
-                            label: 'Module',
-                            icon: 'pi pi-fw pi-folder',
-                            // routerLink: ['/master/geo-location/district']
-                        },
-                        {
-                            label: 'Component',
-                            icon: 'pi pi-fw pi-sliders-h',
-                            // routerLink: ['/master/geo-location/district']
-                        },
-
+                            label: 'General Code',
+                            icon: 'pi pi-fw pi-plus-circle',
+                            routerLink: ['/master/general-code/general-code']
+                        }
                     ]
                 },
-
-
+                {
+                    label: 'GHU',
+                    icon: 'pi pi-fw pi-database',
+                    items: [
+                        {
+                            label: 'GHU',
+                            icon: 'pi pi-fw pi-database',
+                            routerLink: ['/master/ghu/ghu']
+                        },
+                        {
+                           label: 'Cus GHU Map',
+                           icon: 'pi pi-fw pi-map',
+                           routerLink: ['/master/ghu/cus-ghu-map']
+                        }
+                    ]
+                },
+                {
+                    label: 'Party',
+                    icon: 'pi pi-fw pi-users',
+                    items: [
+                        {
+                            label: 'Customer',
+                            icon: 'pi pi-fw pi-database',
+                            routerLink: ['/master/party/customer']
+                        },
+                        {
+                           label: 'Vendor',
+                           icon: 'pi pi-fw pi-briefcase',
+                           routerLink: ['/master/party/vendor']
+                        }
+                    ]
+                }
             ]
         },
         // {

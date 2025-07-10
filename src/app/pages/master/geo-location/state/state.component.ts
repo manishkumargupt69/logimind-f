@@ -38,14 +38,20 @@ export class StateListComponent {
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
-    { headerName: 'Country Name', valueGetter: (params: any) => params.data?.country?.name, filter: true, sortable: true },
-    { headerName: 'Country Code', valueGetter: (params: any) => params.data?.country?.code, filter: true, sortable: true },
-    { field: 'clientId', headerName: 'Client Id' },
-    { field: 'createdBy', headerName: 'Creator' },
-    { field: 'createdAt', headerName: 'Created On' },
-    { field: 'updateBy', headerName: 'Modifier' },
-    { field: 'updateAt', headerName: 'Modified On' },
-    { field: 'createdByRole', headerName: 'Role' }
+    {
+      field: 'countryId',
+      headerName: 'Country Name',
+      valueGetter: (params: any) => params.data?.country?.name,
+      filter: true,
+      sortable: true
+    },
+    {
+      field: 'countryCode',
+      headerName: 'Country Code',
+      valueGetter: (params: any) => params.data?.country?.code,
+      filter: true,
+      sortable: true
+    }
   ];
 
   defaultColDef = {
@@ -58,6 +64,8 @@ export class StateListComponent {
      suppressSorting: false,
      suppressFilterSync: true,      
   };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -75,23 +83,11 @@ export class StateListComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'state') {
-        console.log(event,'event')
-        this.handleFormSubmit(event.value ,event?.id);
-      }
-    });
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'state') {
-        this.handleFormCancel();
-      }
-    });
-    this.formEvents.formReset$.subscribe(event => {
-      if (event.master === 'state') {
-        this.handleFormReset();
-      }
-    });
   }
+
+  
+
+ 
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
