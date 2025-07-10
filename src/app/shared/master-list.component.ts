@@ -44,8 +44,9 @@ ModuleRegistry.registerModules([]);
         pagination="false"
         (rowClicked)="onRowClicked($event)"
         (selectionChanged)="onSelectionChanged($event)"
-        (sortChanged)="onSortChanged($event)">
-          (filterChanged)="onFilterChanged($event)">
+        (sortChanged)="onSortChanged($event)"
+       (filterChanged)="onFilterChanged($event)">
+>
       </ag-grid-angular>
     </div>
 
@@ -80,6 +81,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   searchString: string = '';
   selectedRow: any = null;
   private sortModel: any;
+  private lastFilterModel: any = {};
+
 
   constructor(private http: HttpClient) {}
 
@@ -100,7 +103,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
   }
 
-  emitPayload() {
+  emitPayload(filterModel: any = this.lastFilterModel) {  
     const payload: any = {
       search: this.searchString,
       page: this.page,
@@ -111,9 +114,45 @@ export class MasterListComponent implements OnInit, OnChanges {
       payload.sortBy = this.sortModel.colId;
       payload.sortOrder = this.sortModel.sort;
     }
+      if (filterModel) {
+    payload.filters = this.parseFilterModel(filterModel);
+  }
 
     this.payloadChange.emit(payload);
   }
+parseFilterModel(model: any): any {
+  const parsed: any = {};
+
+  for (const field in model) {
+    const f = model[field];
+
+    // Multiple conditions (AND/OR)
+    if (f.operator) {
+      const conditions = f.conditions.map((cond: any) => {
+        if (cond.type === 'blank') return { blank: true };
+        if (cond.type === 'notBlank') return { blank: false };
+        return { [cond.type]: cond.filter };
+      });
+
+      parsed[field] = {
+        mode: f.operator.toUpperCase(), // OR / AND
+        conditions
+      };
+    } else {
+      // Single condition
+      if (f.type === 'blank') {
+        parsed[field] = { blank: true };
+      } else if (f.type === 'notBlank') {
+        parsed[field] = { blank: false };
+      } else {
+        parsed[field] = { [f.type]: f.filter };
+      }
+    }
+  }
+
+  return parsed;
+}
+
 
   onSearch(search: string) {
     this.searchString = search;
@@ -143,6 +182,12 @@ onSortChanged(event: any) {
   this.emitPayload();
 }
 
+onFilterChanged(event: any) {
+  const filterModel = event.api.getFilterModel();
+  this.lastFilterModel = filterModel;
+  this.page = 1;
+  this.emitPayload(filterModel);
+}
 
 
 }

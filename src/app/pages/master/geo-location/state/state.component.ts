@@ -48,7 +48,8 @@ export class StateListComponent {
     filter: true,
     flex: 1,
     minWidth: 150,
-     suppressSorting: false
+     suppressSorting: false,
+     suppressFilterSync: true,      
   };
 
   gridOptions = {
@@ -76,6 +77,7 @@ export class StateListComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
 
     this.geoService.getStates(apiPayload).subscribe(response => {
