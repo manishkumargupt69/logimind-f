@@ -100,7 +100,7 @@ AG Grid Table -->
 [limit]="lastPayload.limit"
 (add)="addData()"
 (edit)="editData($event)"
-(delete)="confirmDelete($event?.id)"
+(delete)="confirmDelete($event)"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>
 

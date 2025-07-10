@@ -115,7 +115,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   onSelectionChanged(event: any) {
     const api = event.api || event; // ag-grid passes the grid API
     const selectedRows = api.getSelectedRows();
-    this.selectedRow = selectedRows.length ? selectedRows[0] : null;
+    this.selectedRow = selectedRows.length ? selectedRows : null;
     console.log('Selection changed:', selectedRows);
   }
 

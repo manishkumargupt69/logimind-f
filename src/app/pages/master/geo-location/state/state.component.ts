@@ -158,18 +158,19 @@ export class StateListComponent {
     });
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this state?',
+      message: `Are you sure you want to delete ${ids.length} state(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteState(id).subscribe({
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteState(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },
