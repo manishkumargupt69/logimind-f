@@ -29,8 +29,9 @@ export class StateListComponent {
   private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
   regions:any[]=[]
   countries:any[]=[]
   columnDefs = [
@@ -38,39 +39,39 @@ export class StateListComponent {
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
     {
+      field: 'countryId',
       headerName: 'Country Name',
       valueGetter: (params: any) => params.data?.country?.name,
       filter: true,
       sortable: true
     },
     {
+      field: 'countryCode',
       headerName: 'Country Code',
       valueGetter: (params: any) => params.data?.country?.code,
       filter: true,
       sortable: true
-    },
-    { field: 'clientId', headerName: 'Client Id' },
-    { field: 'createdBy', headerName: 'Creator' },
-    { field: 'createdAt', headerName: 'Created On' },
-    { field: 'updateBy', headerName: 'Modifier' },
-    { field: 'updateAt', headerName: 'Modified On' },
-    { field: 'createdByRole', headerName: 'Role' }
+    }
   ];
+
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+     suppressSorting: false,
+     suppressFilterSync: true,      
   };
-  
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
-      headerCheckbox: true
-    }
+      headerCheckbox: true,
+    },
   };
 
   fields = [
@@ -82,36 +83,28 @@ export class StateListComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'state') {
-        console.log(event,'event')
-        this.handleFormSubmit(event.value ,event?.id);
-      }
-    });
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'state') {
-        this.handleFormCancel();
-      }
-    });
-    this.formEvents.formReset$.subscribe(event => {
-      if (event.master === 'state') {
-        this.handleFormReset();
-      }
-    });
   }
+
+  
+
+ 
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
-     
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
-  async getData(payload: any) {
-    const apiPayload = {
+  getData(payload: any) {
+    // Build API params including sort if present
+    const apiPayload: any = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
+
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
@@ -178,7 +171,7 @@ export class StateListComponent {
             console.error('Delete API error:', err);
           }
         });
-      }
+      },
     });
   }
 

@@ -5,7 +5,12 @@ import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 import { environment } from 'src/environment/environment';
 import { AgGridModule } from 'ag-grid-angular';
-import { themeQuartz } from 'ag-grid-community';
+import { themeQuartz, SortChangedEvent } from 'ag-grid-community';
+import { GridApi } from 'ag-grid-community';
+import { CommonModule } from '@angular/common';
+import { ExportButtonsComponent } from './export-button.component';
+
+
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
@@ -14,9 +19,9 @@ ModuleRegistry.registerModules([]);
 @Component({
   selector: 'app-master-list',
   standalone: true,
-  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent],
+  imports: [AgGridModule, ActionToolbarComponent, GlobalSearchComponent, PaginationComponent, CommonModule, ExportButtonsComponent],
   template: `
-    <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
       <app-action-toolbar
         [enableAdd]="true"
         [enableView]="true"
@@ -28,11 +33,14 @@ ModuleRegistry.registerModules([]);
         (delete)="delete.emit(selectedRow)">
       </app-action-toolbar>
       <app-global-search (search)="onSearch($event)"></app-global-search>
-    </div>
+ 
 
-    <div style="width: 100%; height: 500px;" >
+   </div>
+<div style="width: 100%; height: 400px; overflow: visible; position: relative;">
       <ag-grid-angular style="width: 100%; height: 500px;"
-        [theme]="theme"
+          [ngClass]="theme.className"
+    [ngStyle]="theme.style"
+    style="width: 100%; height: 100%;"
         [rowData]="rowData"
         [columnDefs]="columnDefs"
         [defaultColDef]="defaultColDef"
@@ -40,22 +48,35 @@ ModuleRegistry.registerModules([]);
         [rowSelection]="rowSelection"
         pagination="false"
         (rowClicked)="onRowClicked($event)"
-        (selectionChanged)="onSelectionChanged($event)">
+        (selectionChanged)="onSelectionChanged($event)"
+        (sortChanged)="onSortChanged($event)"
+       (filterChanged)="onFilterChanged($event)">
+>
       </ag-grid-angular>
     </div>
 
-    <div style="margin-top: 16px; display: flex; justify-content: center;">
-      <app-pagination
+    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+<app-export-buttons
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  (limitChange)="onExportLimitChange($event)">
+</app-export-buttons>
+    <app-pagination
         [totalItems]="totalItems"
         [itemsPerPage]="limit"
         [currentPage]="page"
         (pageChange)="goToPage($event)">
       </app-pagination>
+
     </div>
   `
 })
 export class MasterListComponent implements OnInit, OnChanges {
- theme = themeQuartz.withParams({ accentColor: 'blue' });
+theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
+  className: string;
+  style: { [key: string]: string };
+};
+
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
   @Input() columnDefs: any[] = [];
@@ -64,6 +85,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() rowSelection: any;
   @Input() page: number = 1;
   @Input() limit: number = 10;
+
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -72,13 +94,15 @@ export class MasterListComponent implements OnInit, OnChanges {
   // Internal state
   searchString: string = '';
   selectedRow: any = null;
+  private sortModel: any;
+  private lastFilterModel: any = {};
+
 
   constructor(private http: HttpClient) {}
-  ngOnInit() {
-  }
+
+  ngOnInit() {}
 
   ngOnChanges(changes: SimpleChanges) {
-    // Only refresh if the important inputs have changed and are defined
     if (
       (changes['rowData'] && this.rowData) ||
       (changes['columnDefs'] && this.columnDefs && this.columnDefs.length) ||
@@ -93,13 +117,56 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
   }
 
-  emitPayload() {
-    this.payloadChange.emit({
+  emitPayload(filterModel: any = this.lastFilterModel) {  
+    const payload: any = {
       search: this.searchString,
       page: this.page,
-      limit: this.limit
-    });
+      limit: this.limit,
+    };
+
+    if (this.sortModel) {
+      payload.sortBy = this.sortModel.colId;
+      payload.sortOrder = this.sortModel.sort;
+    }
+      if (filterModel) {
+    payload.filters = this.parseFilterModel(filterModel);
   }
+
+    this.payloadChange.emit(payload);
+  }
+parseFilterModel(model: any): any {
+  const parsed: any = {};
+
+  for (const field in model) {
+    const f = model[field];
+
+    // Multiple conditions (AND/OR)
+    if (f.operator) {
+      const conditions = f.conditions.map((cond: any) => {
+        if (cond.type === 'blank') return { blank: true };
+        if (cond.type === 'notBlank') return { blank: false };
+        return { [cond.type]: cond.filter };
+      });
+
+      parsed[field] = {
+        mode: f.operator.toUpperCase(), // OR / AND
+        conditions
+      };
+    } else {
+      // Single condition
+      if (f.type === 'blank') {
+        parsed[field] = { blank: true };
+      } else if (f.type === 'notBlank') {
+        parsed[field] = { blank: false };
+      } else {
+        parsed[field] = { [f.type]: f.filter };
+      }
+    }
+  }
+
+  return parsed;
+}
+
 
   onSearch(search: string) {
     this.searchString = search;
@@ -108,19 +175,38 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onRowClicked(event: any) {
-    console.log(event,'event')
     this.selectedRow = event.data;
   }
 
   onSelectionChanged(event: any) {
-    const api = event.api || event; // ag-grid passes the grid API
+    const api = event.api || event;
     const selectedRows = api.getSelectedRows();
     this.selectedRow = selectedRows.length ? selectedRows : null;
-    console.log('Selection changed:', selectedRows);
   }
 
   goToPage(newPage: number) {
     this.page = newPage;
     this.emitPayload();
   }
-} 
+
+onSortChanged(event: any) {
+  const sortedColumns = event.columns.filter((col: any) => col.sort);
+  this.sortModel = sortedColumns.length ? { colId: sortedColumns[0].colId, sort: sortedColumns[0].sort } : null;
+  this.page = 1;
+  this.emitPayload();
+}
+
+onFilterChanged(event: any) {
+  const filterModel = event.api.getFilterModel();
+  this.lastFilterModel = filterModel;
+  this.page = 1;
+  this.emitPayload(filterModel);
+}
+onExportLimitChange(limit: number | 'all') {
+  this.limit = limit === 'all' ? this.totalItems : limit;
+  this.page = 1;
+  this.emitPayload(); // this will trigger backend call
+}
+
+
+}
