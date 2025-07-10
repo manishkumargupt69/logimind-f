@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
 import { AuthGuard } from './app/guards/auth.guard';
+import { MasterFormComponent } from 'src/app/shared/master-form.component';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -53,6 +54,10 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES),
                 canLoad: [AuthGuard]
             },
+            {
+                path: 'master-form',
+                component: MasterFormComponent
+              }
         ]
     },
     {
