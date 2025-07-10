@@ -1,1 +1,15 @@
-<p>zone works!</p>
+<p-confirmDialog></p-confirmDialog>
+
+<app-master-list
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+(add)="addData()"
+(edit)="editData($event)"
+(delete)="confirmDelete($event?.id)"
+(payloadChange)="onTablePayload($event)">
+</app-master-list>

@@ -32,23 +32,19 @@ export class StateListComponent {
     { field: 'code', headerName: 'State Code', filter: true, sortable: true },
     { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
     {
+      field: 'countryId',
       headerName: 'Country Name',
       valueGetter: (params: any) => params.data?.country?.name,
       filter: true,
       sortable: true
     },
     {
+      field: 'countryCode',
       headerName: 'Country Code',
       valueGetter: (params: any) => params.data?.country?.code,
       filter: true,
       sortable: true
-    },
-    { field: 'clientId', headerName: 'Client Id' },
-    { field: 'createdBy', headerName: 'Creator' },
-    { field: 'createdAt', headerName: 'Created On' },
-    { field: 'updateBy', headerName: 'Modifier' },
-    { field: 'updateAt', headerName: 'Modified On' },
-    { field: 'createdByRole', headerName: 'Role' }
+    }
   ];
   defaultColDef = {
     resizable: true,
@@ -58,7 +54,7 @@ export class StateListComponent {
     flex: 1,
     minWidth: 150
   };
-  
+
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
@@ -81,10 +77,11 @@ export class StateListComponent {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      include: { country: true }
     };
     this.geoService.getStates(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.states || [];
+      this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
@@ -123,6 +120,5 @@ export class StateListComponent {
       }
     });
   }
-  
+
 }
- 
