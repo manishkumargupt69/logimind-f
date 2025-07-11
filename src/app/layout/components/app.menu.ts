@@ -129,7 +129,7 @@ export class AppMenu {
                     icon: 'pi pi-fw pi-globe',
                     items: [
                         {
-                            label: 'region',
+                            label: 'Region',
                             icon: 'pi pi-fw pi-globe',
                             routerLink: ['/master/geo-location/region']
                         },
@@ -177,7 +177,7 @@ export class AppMenu {
                     ]
                 },
                 {
-                    label: 'General Code',
+                    label: 'Quick Code',
                     icon: 'pi pi-fw pi-code',
                     items: [
                         {

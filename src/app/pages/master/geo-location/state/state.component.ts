@@ -32,8 +32,8 @@ export class StateListComponent {
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   totalItems: number = 0;
-  regions:any[]=[]
-  countries:any[]=[]
+  regions: any[] = []
+  countries: any[] = []
   columnDefs: any[] = [];
 
   defaultColDef = {
@@ -43,8 +43,8 @@ export class StateListComponent {
     filter: true,
     flex: 1,
     minWidth: 150,
-     suppressSorting: false,
-     suppressFilterSync: true,      
+    suppressSorting: false,
+    suppressFilterSync: true,
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -67,8 +67,8 @@ export class StateListComponent {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'state') {
-        console.log(event,'event')
-        this.handleFormSubmit(event.value ,event?.id);
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
       }
     });
     this.formEvents.formCancel$.subscribe(event => {
@@ -76,7 +76,7 @@ export class StateListComponent {
         this.handleFormCancel();
       }
     });
-   
+
   }
 
 
@@ -94,6 +94,7 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { country: true }
     };
 
     this.geoService.getStates(apiPayload).subscribe(response => {
@@ -114,17 +115,17 @@ export class StateListComponent {
       });
     });
     // Fetch options from API
-    this.geoService.getOptions('region/search-region').subscribe(response =>  {
-      this.regions  = response?.data?.data || [];
+    this.geoService.getOptions('region/search-region').subscribe(response => {
+      this.regions = response?.data?.data || [];
     });
 
-    this.geoService.getOptions('country/search-country').subscribe(response =>  {
-      this.countries  = response?.data?.data || [];
+    this.geoService.getOptions('country/search-country').subscribe(response => {
+      this.countries = response?.data?.data || [];
     });
   }
 
   async addData() {
-  this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master-form'], {
       state: {
         master: 'state',
         initialValue: {},
@@ -176,7 +177,7 @@ export class StateListComponent {
     });
   }
 
-  handleFormSubmit(value: any,id:any) {
+  handleFormSubmit(value: any, id: any) {
     if (id) {
       // Update
       this.geoService.updateState(id, value).subscribe({
@@ -187,7 +188,7 @@ export class StateListComponent {
       });
     } else {
       // Add
-      console.log(value,'value')
+      console.log(value, 'value')
       this.geoService.addState(value).subscribe({
         next: () => {
           // Optionally show a success message
@@ -202,4 +203,4 @@ export class StateListComponent {
   }
 
 }
- 
+
