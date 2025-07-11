@@ -11,17 +11,29 @@ export class GeoServiceService {
   constructor(private http: HttpClient) { }
 
   // region api
-  getRegions(payload: any): Observable<any> {
+  getRegion(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${REGION_ENDPOINTS['GET_ALL']}`, payload);
   }
 
- deleteRegions(ids: string[]): Observable<{ status: string; data: any }> {
+ deleteRegion(ids: string[]): Observable<{ status: string; data: any }> {
   return this.http.post<{ status: string; data: any }>(
     `${environment.baseUrl}${REGION_ENDPOINTS['DELETE']}`,
     ids
   );
 }
 
+
+  updateRegion(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${REGION_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addRegion(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${REGION_ENDPOINTS['ADD']}`,data
+    );
+  }
 
   // country api
   getCountry(payload: any): Observable<any> {
@@ -35,6 +47,18 @@ deleteCountry(ids: string[]): Observable<{ status: string; data: any }> {
   );
 }
 
+
+  updateCountry(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${COUNTRY_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addCountry(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${COUNTRY_ENDPOINTS['ADD']}`,data
+    );
+  }
 
 
   // state api
@@ -51,6 +75,18 @@ deleteCountry(ids: string[]): Observable<{ status: string; data: any }> {
     );
   }
 
+  updateState(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${STATE_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addState(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${STATE_ENDPOINTS['ADD']}`,data
+    );
+  }
+
   // district api
   getDistrict(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${DISTRICT_ENDPOINTS['GET_ALL']}`, payload);
@@ -64,6 +100,18 @@ deleteDistrict(ids: string[]): Observable<{ status: string; data: any }> {
 }
 
 
+  updateDistrict(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${DISTRICT_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addDistrict(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${DISTRICT_ENDPOINTS['ADD']}`,data
+    );
+  }
+
   // city api
   getCity(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CITY_ENDPOINTS['GET_ALL']}`, payload);
@@ -74,6 +122,18 @@ deleteCity(ids: any[]): Observable<{ status: string; data: any }> {
     `${environment.baseUrl}${CITY_ENDPOINTS['DELETE']}`, ids
   );
 }
+
+  updateCity(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CITY_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addCity(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CITY_ENDPOINTS['ADD']}`,data
+    );
+  }
 
   // zone api
   getZone(payload: any): Observable<any> {
@@ -88,6 +148,18 @@ deleteCity(ids: any[]): Observable<{ status: string; data: any }> {
 }
 
 
+  updateZone(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${ZONE_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addZone(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${ZONE_ENDPOINTS['ADD']}`,data
+    );
+  }
+
   // sub_zone api
   getSubZone(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SUB_ZONE_ENDPOINTS['GET_ALL']}`, payload);
@@ -101,6 +173,18 @@ deleteCity(ids: any[]): Observable<{ status: string; data: any }> {
 }
 
 
+  updateSubZone(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SUB_ZONE_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addSubZone(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SUB_ZONE_ENDPOINTS['ADD']}`,data
+    );
+  }
+
   // suburb api
   getSuburb(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SUBURB_ENDPOINTS['GET_ALL']}`, payload);
@@ -112,6 +196,18 @@ deleteSuburb(ids: string[]): Observable<{ status: string; data: any }> {
   );
 }
 
+
+  updateSuburb(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SUBURB_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addSuburb(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SUBURB_ENDPOINTS['ADD']}`,data
+    );
+  }
 
   // postal code api
   getPostalCode(payload: any): Observable<any> {
@@ -126,19 +222,16 @@ deletePostalCode(ids: string[]): Observable<{ status: string; data: any }> {
 }
 
 
-
-
-
-updateState(id: string,data:any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${STATE_ENDPOINTS['UPDATE']}/${id}`,data
-  );
-}
-
-addState(data:any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${STATE_ENDPOINTS['ADD']}`,data
-  );
-}
+  updatePostalCode(id: string,data:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${POSTALCODE_ENDPOINTS['UPDATE']}/${id}`,data
+    );
+  }
+  
+  addPostalCode(data:any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${POSTALCODE_ENDPOINTS['ADD']}`,data
+    );
+  }
 
 }
