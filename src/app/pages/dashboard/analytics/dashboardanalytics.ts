@@ -2,25 +2,32 @@ import { Component } from '@angular/core';
 import {MegaMenuModule} from 'primeng/megamenu';
 
 import {MegaMenuItem} from 'primeng/api';
+import { MonthlyComparisonWidget } from './components/monthlycomparisonwidget';
+import { InsightsWidget } from './components/insightswidget';
+import { StatsWidget } from './components/statswidget';
+import { StoresWidget } from './components/storeswidget';
+import { TopSearchesWidget } from './components/topsearcheswidget';
+import { AnalyticsTableWidget } from './components/analyticstablewidget';
+import { ExpensesWidget } from './components/expenseswidget';
+import { RatingsWidget } from './components/ratingswidget';
 
 @Component({
     selector: 'app-dashboard-analytics',
     standalone: true,
-    // imports: [MonthlyComparisonWidget, InsightsWidget, StatsWidget, StoresWidget, TopSearchesWidget, AnalyticsTableWidget, ExpensesWidget, RatingsWidget],
-    imports: [MegaMenuModule],
+    imports: [MonthlyComparisonWidget,MegaMenuModule, InsightsWidget, StatsWidget, StoresWidget, TopSearchesWidget, AnalyticsTableWidget, ExpensesWidget, RatingsWidget],
     template: `<div class="grid grid-cols-12 gap-8">
-        <!-- <div class="col-span-12 md:col-span-8">
+        <div class="col-span-12 md:col-span-8">
             <monthly-comparison-widget />
         </div>
         <div class="col-span-12 md:col-span-4">
             <insights-widget />
-        </div> -->
-        <!-- <stats-widget /> -->
+        </div>
+        <stats-widget />
         <div class="col-span-12 md:col-span-12">
-            <!-- <stores-widget /> -->
+            <stores-widget />
               <p-megamenu [model]="model" styleClass="layout-megamenu" breakpoint="0px"></p-megamenu>
         </div>
-        <!-- <div class="col-span-12 md:col-span-6">
+        <div class="col-span-12 md:col-span-6">
             <top-searches-widget />
         </div>
         <div class="col-span-12 md:col-span-6">
@@ -31,7 +38,7 @@ import {MegaMenuItem} from 'primeng/api';
         </div>
         <div class="col-span-12 md:col-span-8">
             <ratings-widget />
-        </div> -->
+        </div>
     </div>`
 })
 export class DashboardAnalytics {
