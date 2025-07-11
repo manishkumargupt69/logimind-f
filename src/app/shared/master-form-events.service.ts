@@ -5,6 +5,6 @@ import { Subject } from 'rxjs';
 export class MasterFormEventsService {
   // The payload includes the master type and the value (if any)
   formSubmit$ = new Subject<{ master: string, value: any ,id?:string}>();
-  formCancel$ = new Subject<{ master: string }>();
+  formCancel$ = new Subject<{ master: string ,value: any}>();
   formReset$ = new Subject<{ master: string }>();
 } 

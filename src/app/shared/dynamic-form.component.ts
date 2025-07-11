@@ -82,28 +82,28 @@ import { ButtonModule } from 'primeng/button';
             </div>
           </ng-container>
         </div>
-        <div class="mt-8 flex gap-4">
-          <button pButton type="submit" [label]="submitLabel" [disabled]="form.invalid" class="p-button-primary"></button>
-          <button *ngIf="showCancel" pButton type="button" (click)="onCancel()" label="{{cancelLabel}}" class="p-button-secondary"></button>
-          <button *ngIf="showReset" pButton type="button" (click)="onReset()" label="{{resetLabel}}" class="p-button-secondary"></button>
+        <div class="mt-8 flex justify-between items-center gap-4">
+        <div class="flex gap-2">
+          <button *ngIf="showCancel" pButton type="button" (click)="onCancel()" [label]="cancelLabel" class="p-button-secondary"></button>
+          <button *ngIf="showReset" pButton type="button" (click)="onReset()" [label]="resetLabel" class="p-button-secondary"></button>
         </div>
+        <button pButton type="submit" [label]="submitLabel" [disabled]="form.invalid" class="p-button-primary"></button>
+      </div>
       </form>
     </div>
-  `
-})
+  `})
 export class DynamicFormComponent implements OnInit, OnChanges {
   @Input() fields: any[] = [];
   @Input() initialValue: any = {};
   @Input() submitLabel: string = 'Save';
   @Input() cancelLabel: string = 'Cancel';
-  @Input() showCancel: boolean = false;
-  @Input() showReset: boolean = false;
+  @Input() showCancel: boolean = true;
+  @Input() showReset: boolean = true;
   @Input() resetLabel: string = 'Reset';
   @Input() master: string = ''; // Added master input
 
   @Output() formSubmit = new EventEmitter<any>();
-  @Output() formCancel = new EventEmitter<void>();
-  @Output() formReset = new EventEmitter<void>();
+  @Output() formCancel = new EventEmitter<any>();
 
   form!: FormGroup;
 
@@ -112,6 +112,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   buildForm() {
     const group: any = {};
+    console.log(this.initialValue , this.fields)
+
     for (const field of this.fields) {
       group[field.name] = [
         this.initialValue[field.name] || field.defaultValue || (field.type === 'checkbox' ? false : ''),
@@ -125,8 +127,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.form.valid) this.formSubmit.emit(this.form.value);
     else this.form.markAllAsTouched();
   }
-  onCancel() { this.formCancel.emit(); }
-  onReset() { this.form.reset(); this.formReset.emit(); }
+  onCancel() { this.formCancel.emit('true'); }
+  onReset() { this.form.reset(); }
 
   isRequired(field: any) {
     return field.validators?.some((v: any) => v === Validators.required);
