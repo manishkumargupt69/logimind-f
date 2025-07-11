@@ -25,7 +25,7 @@ export class CityComponent {
   
     rowData: any[] = [];
     totalItems: number = 0;
-    lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   
     columnDefs = [
       { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -76,7 +76,9 @@ export class CityComponent {
         page: payload.page,
         limit: payload.limit,
         ...(payload.search ? { search: { name: payload.search } } : {}),
-        include: { district: true, state: true }
+        include: { district: true, state: true },
+           ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
       };
       this.geoService.getCity(apiPayload).subscribe(response => {
         this.rowData = response?.data?.data || [];
@@ -95,28 +97,31 @@ export class CityComponent {
         this.router.navigate(['/city-form'], { queryParams: { id: row.id } });
       }
     }
-  
-    confirmDelete(id: any) {
-      console.log('Delete called with id:', id);
-      if (!id) {
-        this.utilityService.openSnackBar('Please select a row to delete.');
-        return;
-      }
-      this.confirmationService.confirm({
-        message: 'Are you sure you want to delete this city?',
-        header: 'Delete Confirmation',
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.geoService.deleteCity(id).subscribe({
-            next: (response) => {
-              this.getData(this.lastPayload);
-            },
-            error: (err) => {
-              console.error('Delete API error:', err);
-            }
-          });
+ confirmDelete(ids: any[]) {
+  if (!ids || !ids.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${ids.length} state(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      const idArray = ids.map((row: any) => row.id);
+        console.log('IDs sent to deleteCity:', idArray);
+
+      this.geoService.deleteCity(idArray).subscribe({
+        next: (response) => {
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
         }
       });
-    }
+    },
+  });
+}
+
   
   }

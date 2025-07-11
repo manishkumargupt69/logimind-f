@@ -29,6 +29,16 @@ export class AppMenu {
                     label: 'Dashboard',
                     icon: 'pi pi-fw pi-chart-pie',
                     routerLink: ['/dashboards/analytics']
+                },
+                {
+                    label: 'Sales Dashboard',
+                    icon: 'pi pi-fw pi-chart-line',
+                    routerLink: ['/dashboards/sales']
+                },
+                {
+                    label: 'Saas Dashboard',
+                    icon: 'pi pi-fw pi-chart-bar',
+                    routerLink: ['/dashboards/saas']
                 }
             ]
         },

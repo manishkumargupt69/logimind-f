@@ -24,7 +24,7 @@ export class CountryComponent {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -65,7 +65,9 @@ export class CountryComponent {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
     this.geoService.getCountry(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -85,28 +87,31 @@ export class CountryComponent {
     }
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this country?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.geoService.deleteCountry(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  confirmDelete(ids: any[]) {
+  console.log('Delete called with ids:', ids);
+  if (!ids || !ids.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${ids.length} country(ies)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      const idArray = ids.map((row: any) => row.id);
+      this.geoService.deleteCountry(idArray).subscribe({
+        next: (response) => {
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+        }
+      });
+    }
+  });
+}
+
 
 
 }
