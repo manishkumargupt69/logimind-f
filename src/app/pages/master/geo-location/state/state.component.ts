@@ -178,20 +178,27 @@ export class StateListComponent {
   }
 
   handleFormSubmit(value: any, id: any) {
+    // Find the region name from the regions array
+    const regionObj = this.regions.find(r => r.id === value.regionId);
+    const regionName = regionObj ? regionObj.name : '';
+
+    // Add regionName to the payload
+    const payload = {
+      ...value,
+      regionName
+    };
+
     if (id) {
       // Update
-      this.geoService.updateState(id, value).subscribe({
+      this.geoService.updateState(id, payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/state']);
         }
       });
     } else {
       // Add
-      console.log(value, 'value')
-      this.geoService.addState(value).subscribe({
+      this.geoService.addState(payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/state']);
         }
       });
