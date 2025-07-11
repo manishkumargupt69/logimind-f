@@ -1,16 +1,39 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { AuthService } from '@/pages/auth/auth.service';
 
-export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = localStorage.getItem('authToken');
+@Injectable()
+export class AuthInterceptor implements HttpInterceptor {
+  constructor(private utilityService: UtilityService, private auth:AuthService) {}
 
-  if (token) {
-    const clonedRequest = req.clone({
-      setHeaders: {
-        Authorization: `${token}`
-      }
-    });
-    return next(clonedRequest);
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const token = localStorage.getItem('authToken');
+    let clonedRequest = req;
+    if (token) {
+      clonedRequest = req.clone({
+        setHeaders: {
+          Authorization: `${token}`
+        }
+      });
+    }
+
+    return next.handle(clonedRequest).pipe(
+      catchError((error: HttpErrorResponse) => {
+        const message = error?.error?.message || error?.message || 'An error occurred';
+        if (error.status === 500) {
+          this.utilityService.openSnackBar(message);
+        } else if (error.status === 404) {
+          this.utilityService.openSnackBar(message);
+          // window.location.href = '/dashboards';
+        } else if (error.status === 401) {
+          this.utilityService.openSnackBar(message);
+          this.auth.logoutFunction();
+        }
+        return throwError(() => error);
+      })
+    );
   }
-
-  return next(req);
-};
+}

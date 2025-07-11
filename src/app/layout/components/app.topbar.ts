@@ -229,20 +229,7 @@ export class AppTopbar {
     }
 
     logout() {
-        const token = this.auth.getToken();
-        this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
-            headers: { Authorization: `Bearer ${token}` }
-        }).subscribe({
-            next: () => {
-                this.auth.removeToken();
-                this.router.navigate(['auth/login']);
-            },
-            error: (err) => {
-                console.error('Logout failed:', err);
-                this.auth.removeToken(); // Even if API fails, still remove token
-                this.router.navigate(['auth/login']);
-            }
-        });
+        this.auth.logoutFunction();
     }
 
     fetchLanguage() {
