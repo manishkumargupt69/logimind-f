@@ -63,7 +63,7 @@ export class RegionListComponent {
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {})
     };
-    this.geoService.getRegions(apiPayload).subscribe(response => {
+    this.geoService.getRegion(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -92,7 +92,7 @@ export class RegionListComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteRegions(id).subscribe({
+        this.geoService.deleteRegion(id).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },
