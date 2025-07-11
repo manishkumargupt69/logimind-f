@@ -24,7 +24,7 @@ export class SuburbComponent {
     
       rowData: any[] = [];
       totalItems: number = 0;
-      lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
     
       columnDefs = [
         { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -75,6 +75,8 @@ export class SuburbComponent {
           page: payload.page,
           limit: payload.limit,
           ...(payload.search ? { search: { name: payload.search } } : {}),
+          ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+          ...(payload.filters ? { filters: payload.filters } : {}),
           include: { city: true, subZone: true }
         };
         this.geoService.getSuburb(apiPayload).subscribe(response => {
@@ -95,26 +97,29 @@ export class SuburbComponent {
         }
       }
     
-      confirmDelete(id: any) {
-        console.log('Delete called with id:', id);
-        if (!id) {
-          this.utilityService.openSnackBar('Please select a row to delete.');
-          return;
+     confirmDelete(ids: any[]) {
+  console.log('Delete called with ids:', ids);
+  if (!ids || !ids.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${ids.length} suburb(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      const idArray = ids.map((row: any) => row.id);
+      this.geoService.deleteSuburb(idArray).subscribe({
+        next: (response) => {
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
         }
-        this.confirmationService.confirm({
-          message: 'Are you sure you want to delete this suburb?',
-          header: 'Delete Confirmation',
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.geoService.deleteSuburb(id).subscribe({
-              next: (response) => {
-                this.getData(this.lastPayload);
-              },
-              error: (err) => {
-                console.error('Delete API error:', err);
-              }
-            });
-          }
-        });
-      }
+      });
+    }
+  });
+}
+
   }
