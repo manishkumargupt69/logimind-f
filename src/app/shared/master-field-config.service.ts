@@ -46,6 +46,19 @@ export class MasterFieldConfigService {
         }
       ];
     }
+    if (master === 'region') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Name'
+        }
+      ]
+    }
+   
     // Add more master configs as needed
     return [];
   }

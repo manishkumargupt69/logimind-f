@@ -18,110 +18,110 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   encapsulation: ViewEncapsulation.None
 })
 export class CityComponent {
-    private router = inject(Router);
-    private confirmationService = inject(ConfirmationService);
-    private utilityService = inject(UtilityService);
-    private geoService = inject(GeoServiceService);
-  
-    rowData: any[] = [];
-    totalItems: number = 0;
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private geoService = inject(GeoServiceService);
+
+  rowData: any[] = [];
+  totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  
-    columnDefs = [
-      { field: 'name', headerName: 'Name', filter: true, sortable: true },
-      {
-        field: 'districtId',
-        headerName: 'DIstrict',
-        valueGetter: (params: any) => params.data?.district?.name,
-        filter: true,
-        sortable: true
-      },
-      {
-        field: 'stateId',
-        headerName : 'State',
-        valueGetter: (params: any) => params.data?.state?.name,
-        filter: true,
-        sortable: true
-      }
-    ];
-    defaultColDef = {
-      resizable: true,
-      editable: true,
-      sortable: true,
+
+  columnDefs = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    {
+      field: 'districtId',
+      headerName: 'DIstrict',
+      valueGetter: (params: any) => params.data?.district?.name,
       filter: true,
-      flex: 1,
-      minWidth: 150
-    };
-  
-    // theme = themeQuartz.withParams({ accentColor: 'blue' });
-    gridOptions = {
-      rowSelection: {
-        mode: 'multiRow',
-        checkboxes: true,
-        headerCheckbox: true
-      }
-    };
-  
-    ngOnInit() {
-      this.getData(this.lastPayload);
+      sortable: true
+    },
+    {
+      field: 'stateId',
+      headerName: 'State',
+      valueGetter: (params: any) => params.data?.state?.name,
+      filter: true,
+      sortable: true
     }
-  
-    onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
+  ];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150
+  };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
     }
-  
-    getData(payload: any) {
-      const apiPayload = {
-        page: payload.page,
-        limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {}),
-        include: { district: true, state: true },
-           ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
-      };
-      this.geoService.getCity(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-    }
-  
-    addData() {
-      this.router.navigate(['/city-form']);
-    }
-  
-    editData(row: any) {
-      if (row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/city-form'], { queryParams: { id: row.id } });
-      }
-    }
- confirmDelete(ids: any[]) {
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+  };
+
+  ngOnInit() {
+    this.getData(this.lastPayload);
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} state(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
+  onTablePayload(payload: any) {
+    this.lastPayload = payload;
+    this.getData(payload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      include: { district: true, state: true },
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+    };
+    this.geoService.getCity(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  addData() {
+    this.router.navigate(['/city-form']);
+  }
+
+  editData(row: any) {
+    if (row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+    } else {
+      this.router.navigate(['/city-form'], { queryParams: { id: row.id } });
+    }
+  }
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} state(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
         console.log('IDs sent to deleteCity:', idArray);
 
-      this.geoService.deleteCity(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-        }
-      });
-    },
-  });
-}
-
-  
+        this.geoService.deleteCity(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      },
+    });
   }
+
+
+}
