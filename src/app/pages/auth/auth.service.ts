@@ -8,19 +8,21 @@ import { environment } from 'src/environment/environment';
   providedIn: 'root'
 })
 export class AuthService {
-  private tokenKey = 'authToken';
+  private tokenKey = 'loginInfo';
 
-  saveToken(token: string) {
-    if (!token) {
+  saveLoginInfo(loginInfo: any) {
+    if (!loginInfo?.token) {
       console.error('Attempted to save an empty token');
       return;
     }
-    localStorage.setItem(this.tokenKey, token);
+    localStorage.setItem(this.tokenKey, JSON.stringify(loginInfo));
   }
 
-  getToken() {
-    return localStorage.getItem(this.tokenKey);
+  getLoginInfo() {
+    const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
+    return loginInfo
   }
+ 
 
   removeToken() {
     console.log('Removing token from localStorage');
@@ -28,9 +30,9 @@ export class AuthService {
     sessionStorage.clear();
   }
   logoutFunction(){
-    const token = this.getToken();
+    const loginInfo = this.getLoginInfo();
         this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${loginInfo?.token}` }
         }).subscribe({
             next: () => {
                 this.removeToken();

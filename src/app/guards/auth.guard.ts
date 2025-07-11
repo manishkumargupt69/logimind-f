@@ -6,8 +6,8 @@ export class AuthGuard implements CanActivate, CanLoad {
   constructor(private router: Router) {}
   
   isLoggedIn(): boolean {
-    // Replace with your real authentication check
-    return !!localStorage.getItem('authToken');
+     const loginInfo = JSON.parse(localStorage.getItem('loginInfo')!!);// Replace with your real authentication check
+    return loginInfo?.token!!
   }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {

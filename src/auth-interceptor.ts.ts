@@ -10,7 +10,8 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private utilityService: UtilityService, private auth:AuthService) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const token = localStorage.getItem('authToken');
+    const loginInfo = JSON.parse(localStorage.getItem('loginInfo')!!);
+    const token = loginInfo?.token
     let clonedRequest = req;
     if (token) {
       clonedRequest = req.clone({
