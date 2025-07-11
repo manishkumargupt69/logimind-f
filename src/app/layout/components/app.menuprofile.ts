@@ -4,10 +4,13 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { TooltipModule } from 'primeng/tooltip';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Subscription } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { DropdownModule } from 'primeng/dropdown';
+import { AuthService } from '@/pages/auth/auth.service';
+import { environment } from 'src/environment/environment';
+import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
     selector: '[app-menu-profile]',
@@ -33,8 +36,9 @@ import { DropdownModule } from 'primeng/dropdown';
             </li>
             
             <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['auth/login']">
-                <button class="p-link">
-                    <i class="pi pi-power-off pi-fw"></i>
+                <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                        (click)="logout()" pRipple>
+                    <i class="pi pi-power-off mr-2"></i>
                     <span>Logout</span>
                 </button>
             </li>
@@ -54,6 +58,8 @@ import { DropdownModule } from 'primeng/dropdown';
 export class AppMenuProfile implements OnDestroy {
     layoutService = inject(LayoutService);
     renderer = inject(Renderer2);
+    auth = inject(AuthService);
+    
 
     el = inject(ElementRef);
 
@@ -69,7 +75,7 @@ export class AppMenuProfile implements OnDestroy {
 
     outsideClickListener: any;
 
-    constructor(private httpProviderService: HttpClient) {
+    constructor(private http: HttpClient , private router : Router) {
         this.subscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (this.isHorizontal() && this.menuProfileActive()) {
                 this.layoutService.layoutState.update(value => ({ ...value, menuProfileActive: false }))
@@ -114,6 +120,23 @@ export class AppMenuProfile implements OnDestroy {
 
     toggleMenu() {
         this.layoutService.onMenuProfileToggle();
+    }
+
+    logout() {
+        const token = this.auth.getToken();
+        this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        }).subscribe({
+            next: () => {
+                this.auth.removeToken();
+                this.router.navigate(['auth/login']);
+            },
+            error: (err) => {
+                console.error('Logout failed:', err);
+                this.auth.removeToken(); // Even if API fails, still remove token
+                this.router.navigate(['auth/login']);
+            }
+        });
     }
 
 }
