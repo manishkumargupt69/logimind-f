@@ -65,7 +65,7 @@ export class RegionListComponent {
          ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
        ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
-    this.geoService.getRegions(apiPayload).subscribe(response => {
+    this.geoService.getRegion(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -96,7 +96,7 @@ export class RegionListComponent {
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
       const idArray = ids.map((row: any) => row.id);
-      this.geoService.deleteRegions(idArray).subscribe({
+      this.geoService.deleteRegion(idArray).subscribe({
         next: (response) => {
           this.getData(this.lastPayload);
         },
