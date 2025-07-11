@@ -191,11 +191,11 @@ export const VENDOR_ENDPOINTS = {
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
-    ADD: `transportRoute/add-transportRoute`,
-    GET_ALL: `transportRoute/search-transportRoute`,
-    UPDATE: `transportRoute/update-transportRoute`,
-    DELETE: `transportRoute/delete-transportRoute`,
-    GET_DETAIL:`transportRoute/deatils-transportRoute`
+    ADD: `transportRoute/add-transport`,
+    GET_ALL: `transportRoute/search-transport`,
+    UPDATE: `transportRoute/update-transport`,
+    DELETE: `transportRoute/delete-transport`,
+    GET_DETAIL:`transportRoute/deatils-transport`
 };
 
 export const SERVICE_NETWORK_ENDPOINTS = {
@@ -231,11 +231,11 @@ export const ITEM_ENDPOINTS = {
 };
 
 export const PACKING_MATERIAL_ENDPOINTS = {
-    ADD: `packingMaterial/add-packingMaterial`,
-    GET_ALL: `packingMaterial/search-packingMaterial`,
-    UPDATE: `packingMaterial/update-packingMaterial`,
-    DELETE: `packingMaterial/delete-packingMaterial`,
-    GET_DETAIL:`packingMaterial/deatils-packingMaterial`
+    ADD: `packingMaterial/add-packing`,
+    GET_ALL: `packingMaterial/search-packing`,
+    UPDATE: `packingMaterial/update-packing`,
+    DELETE: `packingMaterial/delete-packing`,
+    GET_DETAIL:`packingMaterial/deatils-packing`
 };
 
 export const OEM_ENDPOINTS = {
