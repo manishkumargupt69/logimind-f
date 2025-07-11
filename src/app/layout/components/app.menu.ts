@@ -208,6 +208,63 @@ export class AppMenu {
                            routerLink: ['/master/party/vendor']
                         }
                     ]
+                },
+                {
+                    label: 'Item',
+                    icon: 'pi pi-fw pi-warehouse',
+                    items: [
+                        {
+                            label: 'Article',
+                            icon: 'pi pi-fw pi-file',
+                            routerLink: ['/master/item/article']
+                        },
+                        {
+                            label: 'Item',
+                            icon: 'pi pi-fw pi-tag',
+                            routerLink: ['/master/item/item']
+                        },
+                        {
+                            label: 'Packing Material',
+                            icon: 'pi pi-fw pi-box',
+                            routerLink: ['/master/item/packing-material']
+                        },                                                
+                        {
+                            label: 'Oem',
+                            icon: 'pi pi-fw pi-wrench',
+                            routerLink: ['/master/item/oem']
+                        },    
+                        {
+                            label: 'Equipment',
+                            icon: 'pi pi-fw pi-cog',
+                            routerLink: ['/master/item/equipment']
+                        }                      
+                    ]
+                },
+                {
+                    label: 'Network',
+                    icon: 'pi pi-fw pi-sitemap',
+                    items: [
+                        {
+                            label: 'Transport Route',
+                            icon: 'pi pi-fw pi-share-alt',
+                            routerLink: ['/master/network/transport-route']
+                        },
+                        {
+                           label: 'Service Network',
+                           icon: 'pi pi-fw pi-sitemap',
+                           routerLink: ['/master/network/service-network']
+                        },
+                        {
+                            label: 'Location',
+                            icon: 'pi pi-fw pi-map-marker',
+                            routerLink: ['/master/network/location']
+                        },
+                        {
+                            label: 'Ship Point',
+                            icon: 'pi pi-fw pi-send',
+                            routerLink: ['/master/network/ship-point']
+                        },                                                
+                    ]
                 }
             ]
         },
