@@ -88,8 +88,6 @@ AG Grid Table -->
   (delete)="confirmDelete($event?.id)">
 </app-master-list> -->
 
- 
-
 <app-master-list
 [rowData]="rowData"
 [columnDefs]="columnDefs"
@@ -102,9 +100,9 @@ AG Grid Table -->
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
 [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>
 

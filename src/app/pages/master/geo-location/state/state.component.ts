@@ -34,25 +34,7 @@ export class StateListComponent {
   totalItems: number = 0;
   regions:any[]=[]
   countries:any[]=[]
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'code', headerName: 'State Code', filter: true, sortable: true },
-    { field: 'regionName', headerName: 'Region Name', filter: true, sortable: true },
-    {
-      field: 'countryId',
-      headerName: 'Country Name',
-      valueGetter: (params: any) => params.data?.country?.name,
-      filter: true,
-      sortable: true
-    },
-    {
-      field: 'countryCode',
-      headerName: 'Country Code',
-      valueGetter: (params: any) => params.data?.country?.code,
-      filter: true,
-      sortable: true
-    }
-  ];
+  columnDefs: any[] = [];
 
   defaultColDef = {
     resizable: true,
@@ -83,11 +65,20 @@ export class StateListComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'state') {
+        console.log(event,'event')
+        this.handleFormSubmit(event.value ,event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'state') {
+        this.handleFormCancel();
+      }
+    });
+   
   }
 
-  
-
- 
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
@@ -102,31 +93,42 @@ export class StateListComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
+      ...(payload.filters ? { filters: payload.filters } : {}),
     };
 
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+      // Set columnDefs from TableSetting and add valueGetter if needed
+      const tableSetting = Array.isArray(response?.data?.TableSetting?.settings)
+        ? response.data.TableSetting.settings
+        : [];
+      this.columnDefs = tableSetting.map((col: any) => {
+        if (col.directValue === false) {
+          return {
+            ...col,
+            valueGetter: (params: any) => params.data?.[col.field]?.name
+          };
+        }
+        return col;
+      });
     });
-     // Fetch options from API
-      this.geoService.getOptions('region/search-region').subscribe(response =>  {
+    // Fetch options from API
+    this.geoService.getOptions('region/search-region').subscribe(response =>  {
       this.regions  = response?.data?.data || [];
     });
 
-     this.geoService.getOptions('country/search-country').subscribe(response =>  {
+    this.geoService.getOptions('country/search-country').subscribe(response =>  {
       this.countries  = response?.data?.data || [];
     });
   }
 
   async addData() {
-  
-
-    this.router.navigate(['/master-form'], {
+  this.router.navigate(['/master-form'], {
       state: {
         master: 'state',
         initialValue: {},
-        options: { regions: this.regions,countries: this.countries },
+        options: { regions: this.regions, countries: this.countries },
         returnUrl: this.router.url
       }
     });
@@ -137,15 +139,14 @@ export class StateListComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-   
     // Before navigating, resolve your options:
-  
-
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
       state: {
         master: 'state',
-        initialValue: row,
-        options: { regions: this.regions,countries: this.countries },
+        initialValue: selected,
+        options: { regions: this.regions, countries: this.countries },
         returnUrl: this.router.url
       }
     });
@@ -200,8 +201,5 @@ export class StateListComponent {
     this.router.navigate(['/master/geo-location/state']);
   }
 
-  handleFormReset() {
-    // Optionally reset logic or show a message
-  }
 }
  

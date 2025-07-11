@@ -48,9 +48,7 @@ export class MasterFormComponent {
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
   formCancel() {
-    this.formEvents.formCancel$.next({ master: this.master });
+    this.formEvents.formCancel$.next({ master: this.master , value:true });
   }
-  formReset() {
-    this.formEvents.formReset$.next({ master: this.master });
-  }
+ 
 } 
