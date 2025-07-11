@@ -15,9 +15,17 @@ import {LayoutService} from "@/layout/service/layout.service";
             <button pButton icon="pi pi-facebook" rounded text severity="secondary"></button>
             <button pButton icon="pi pi-twitter" rounded text severity="secondary"></button>
         </div>`,
-    host: {
-        class: 'layout-footer'
+      styles: [`
+    :host {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0rem 1.5rem;
+      background-color: var(--surface-card);
     }
+  `],
+
+    
 })
 export class AppFooter {
     layoutService = inject(LayoutService);

@@ -1,137 +1,15 @@
+<p-confirmDialog></p-confirmDialog>
 
-<!-- Global Search + Clear Filters -->
-<div class="flex justify-between items-center flex-col sm:flex-row mb-3">
-  <button
-    pButton
-    label="Clear"
-    class="p-button-outlined mb-2"
-    icon="pi pi-filter-slash"
-    (click)="clearFilters(dtRegion)"
-  ></button>
-
-<div class="search-input-wrapper">
-  <i class="pi pi-search"></i>
-  <input
-    pInputText
-    type="text"
-    (input)="onGlobalFilter(dtRegion, $event)"
-    placeholder="Search keyword"
-  />
-</div>
-
-</div>
-
-<div
-  class="table-responsive table-scroll-container"
-  [style.height]="tableHeight"
-  infiniteScroll
-  [infiniteScrollDistance]="2"
-  [infiniteScrollThrottle]="300"
-  [scrollWindow]="false"
-  (scrolled)="loadMore()"
->
-  <!-- PrimeNG Table -->
-  <p-table
-    #dtRegion
-    [value]="region"
-    [scrollable]="true"
-    scrollHeight="tableHeight"
-    [selectionMode]="'single'"
-    [(selection)]="selectedRow"
-    [rowHover]="true"
-    [showGridlines]="true"
-    
-    [globalFilterFields]="[
-      'name',
-      'codeType',
-      'clientId',
-      'createdBy',
-      'createdAt',
-      'updateBy',
-      'updateAt',
-      'createdByRole'
-    ]"
-  >
-    <!-- Table Header with Filters -->
-    <ng-template pTemplate="header">
-      <tr>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Name
-            <p-columnFilter field="name" display="menu" placeholder="Search by name" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Code Type
-            <p-columnFilter field="codeType" display="menu" placeholder="Search by code type" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Client ID
-            <p-columnFilter field="clientId" display="menu" placeholder="Search by client ID" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Creator
-            <p-columnFilter field="createdBy" display="menu" placeholder="Search by creator" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Created On
-            <p-columnFilter type="date" field="createdAt" display="menu" placeholder="mm/dd/yyyy" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Modifier
-            <p-columnFilter field="updateBy" display="menu" placeholder="Search by modifier" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Modified On
-            <p-columnFilter type="date" field="updateAt" display="menu" placeholder="mm/dd/yyyy" />
-          </div>
-        </th>
-        <th style="min-width: 12rem">
-          <div class="flex justify-between items-center">
-            Role
-            <p-columnFilter field="createdByRole" display="menu" placeholder="Search by role" />
-          </div>
-        </th>
-      </tr>
-    </ng-template>
-
-    <!-- Table Body -->
-    <ng-template pTemplate="body" let-user>
-      <tr [pSelectableRow]="user">
-        <td>{{ user.name }}</td>
-        <td>{{ user.codeType }}</td>
-        <td>{{ user.clientId }}</td>
-        <td>{{ user.createdBy }}</td>
-        <td>{{ user.createdAt | date: 'MM/dd/yyyy' }}</td>
-        <td>{{ user.updateBy }}</td>
-        <td>{{ user.updateAt | date: 'MM/dd/yyyy' }}</td>
-        <td>{{ user.createdByRole }}</td>
-      </tr>
-    </ng-template>
-
-    <!-- No Data Message -->
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="8">No region records found.</td>
-      </tr>
-    </ng-template>
-
-    <!-- Loading Message -->
-    <ng-template pTemplate="loadingbody">
-      <tr>
-        <td colspan="8">Loading region data. Please wait.</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
+<app-master-list
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+(add)="addData()"
+(edit)="editData($event)"
+(delete)="confirmDelete($event)"
+(payloadChange)="onTablePayload($event)">
+</app-master-list>

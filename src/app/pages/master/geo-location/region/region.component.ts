@@ -1,230 +1,112 @@
-import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Table, TableModule } from 'primeng/table';
-import { ButtonModule } from 'primeng/button';
-import { PaginatorModule } from 'primeng/paginator';
-import { TooltipModule } from 'primeng/tooltip';
-import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
+import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { InfiniteScrollModule } from 'ngx-infinite-scroll';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-import { GeoServiceService } from '../geo-service.service';
+import { ConfirmationService } from 'primeng/api';
+// import { themeQuartz } from 'ag-grid-community';
+// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-region-list',
   standalone: true,
-  imports: [
-    TableModule,
-    ButtonModule,
-    PaginatorModule,
-    InfiniteScrollModule,
-    TooltipModule,
-    ConfirmDialogModule,
-    CommonModule,
-    FormsModule
-  ],
+  imports: [MasterListComponent, ConfirmDialogModule],
   providers: [ConfirmationService],
   templateUrl: './region.component.html',
   styleUrls: ['./region.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
 export class RegionListComponent {
+ private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
-  utilityService = inject(UtilityService);
-  geoService = inject(GeoServiceService);
-  router = inject(Router);
+  private utilityService = inject(UtilityService);
+  private geoService = inject(GeoServiceService);
 
-  region: any[] = [];
-  page = 0;
-  pageSize = 10;
-  loading = false;
-  hasMore = true;
-  sortBy: string = 'createdAt';
-  sortOrder: 'asc' | 'desc' = 'desc';
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnFilters: { [key: string]: string } = {};
-  showColumnFilters: { [key: string]: boolean } = {};
-  debounceTimers: { [key: string]: any } = {};
-
-  tableHeight = '400px';
-
-  selectedRow: any = null;
-
+  columnDefs = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+  ];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150
+  };
+  
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
 
   ngOnInit() {
-    this.setTableHeight();
-    window.addEventListener('resize', this.setTableHeight.bind(this));
-    this.loadMore();
+    this.getData(this.lastPayload);
   }
 
-  onGlobalFilter(table: Table, event: Event) {
-  const input = (event.target as HTMLInputElement).value;
-  table.filterGlobal(input, 'contains');
-}
-
-clearFilters(table: Table) {
-  table.clear();
-}
-
-
-  ngOnDestroy() {
-    window.removeEventListener('resize', this.setTableHeight.bind(this));
+  onTablePayload(payload: any) {
+    this.lastPayload = payload;
+    this.getData(payload);
   }
 
-  setTableHeight() {
-    const offset = 250; // Adjust based on your layout
-    this.tableHeight = `${window.innerHeight - offset}px`;
-  }
-
-  toggleFilterInput(column: string) {
-    this.showColumnFilters[column] = !this.showColumnFilters[column];
-  }
-
-  onColumnFilterChange(column: string) {
-    if (this.debounceTimers[column]) {
-      clearTimeout(this.debounceTimers[column]);
-    }
-    this.debounceTimers[column] = setTimeout(() => {
-      const value = this.columnFilters[column] || '';
-      if (value.length === 0 || value.length >= 3) {
-        this.page = 0;
-        this.region = [];
-        this.hasMore = true;
-        this.loadMore();
-      }
-      // If length 1 or 2, do nothing (no API call)
-    }, 500);
-  }
-
-  loadMore() {
-    if (this.loading || !this.hasMore) return;
-
-    this.loading = true;
-
-    const search: { [key: string]: string } = {};
-    Object.keys(this.columnFilters).forEach(key => {
-      const value = this.columnFilters[key] || '';
-      if (value.length >= 3 || value.length === 0) {
-        search[key] = value;
-      }
-    });
-
-    const payload: any = {
-      page: this.page + 1,
-      limit: this.pageSize,
-      sortBy: this.sortBy,
-      sortOrder: this.sortOrder
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+       ...(payload.filters ? { filters: payload.filters } : {}) ,
     };
-
-    if (
-      Object.values(search).some(val => val.length >= 3) ||
-      Object.values(search).some(val => val.length === 0)
-    ) {
-      payload.search = search;
-    }
-
-    this.geoService.getRegions(payload).subscribe({
-      next: (response) => {
-        const newEntries = response?.data?.data || [];
-        console.log("Fetched page:", this.page + 1, "Count:", newEntries.length);
-
-        if (newEntries.length > 0) {
-          this.region = [...this.region, ...newEntries];
-          this.page++;
-
-          if (newEntries.length < this.pageSize) {
-            this.hasMore = false;
-          }
-        } else {
-          this.hasMore = false;
-        }
-
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
+    this.geoService.getRegions(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
     });
-  }
-
-  changeSort(field: string) {
-    if (this.sortBy === field) {
-      this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortBy = field;
-      this.sortOrder = 'asc';
-    }
-    this.page = 0;
-    this.region = [];
-    this.hasMore = true;
-    this.loadMore();
-  }
-
-  getData() {
-    this.geoService.getRegions({}).subscribe(
-      response => {
-        console.log(response);
-        if (response) {
-          this.region = response.data.data;
-        }
-      },
-      error => {
-        console.log(error);
-      }
-    );
   }
 
   addData() {
     this.router.navigate(['/region-form']);
   }
 
-  editData(): void {
-    if (this.selectedRow) {
-      const selectedId = this.selectedRow.id;
-      this.router.navigate(['/region-form'], { queryParams: { id: selectedId } });
+  editData(row: any) {
+    if (row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
     } else {
-      alert('Please select a row to edit.');
+      this.router.navigate(['/region-form'], { queryParams: { id: row.id } });
     }
   }
 
-  confirmDelete(id: string): void {
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this country?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      closable: true,
-      accept: () => {
-        this.deleteData(id);
-      },
-      reject: () => {
-        console.log('Delete action was rejected.');
-      }
-    });
+  confirmDelete(ids: any[]) {
+  console.log('Delete called with ids:', ids);
+  if (!ids || !ids.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
 
-  deleteData(id: string) {
-    this.geoService.deleteRegion(id).subscribe(
-      response => {
-        console.log(response);
-        if (response) {
-          this.getData();
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${ids.length} region(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      const idArray = ids.map((row: any) => row.id);
+      this.geoService.deleteRegions(idArray).subscribe({
+        next: (response) => {
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
         }
-      },
-      error => {
-        console.log(error);
-      }
-    );
-  }
+      });
+    },
+  });
+}
 
-  selectRow(row: any) {
-    this.selectedRow = row;
-    console.log(row);
-  }
+
 }
