@@ -32,7 +32,7 @@ export class Login {
           console.log('Error', res.message);
           alert(res.message);
         } else {
-            this.authService.saveToken(res?.data?.token);
+            this.authService.saveLoginInfo(res?.data);
             this.router.navigate(['/dashboards']);
         }
       },
@@ -41,6 +41,5 @@ export class Login {
         alert(err.message);
       }
     });
-    // console.log("Retrieved Token:", localStorage.getItem("authToken"));
   }
 }
