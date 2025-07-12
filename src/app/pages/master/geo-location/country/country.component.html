@@ -1,6 +1,5 @@
 <p-confirmDialog></p-confirmDialog>
 
-
 <app-master-list
 [rowData]="rowData"
 [columnDefs]="columnDefs"
@@ -12,5 +11,9 @@
 (add)="addData()"
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
+[showActionToolbar]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>

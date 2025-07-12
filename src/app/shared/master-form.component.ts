@@ -35,7 +35,7 @@ export class MasterFormComponent {
     if (nav?.extras?.info) {
       this.master = nav.extras.info['master'];
       const options = nav.extras.info['options'] || {};
-      this.fields = this.configService.getFields(this.master, options.regions, options.countries);
+      this.fields = this.configService.getFields(this.master, options.regions, options.countries, options.states);
       this.initialValue = nav.extras.info['initialValue'] || {};
       this.submitLabel = this.initialValue && Object.keys(this.initialValue).length ? 'Update' : 'Add';
     } else {

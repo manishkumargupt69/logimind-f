@@ -68,7 +68,6 @@ export class RegionListComponent {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
