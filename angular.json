@@ -3,7 +3,7 @@
     "version": 1,
     "newProjectRoot": "projects",
     "projects": {
-        "ultima-ng": {
+        "tms": {
             "projectType": "application",
             "schematics": {
                 "@schematics/angular:component": {
@@ -17,7 +17,7 @@
                 "build": {
                     "builder": "@angular-devkit/build-angular:application",
                     "options": {
-                        "outputPath": "dist/ultima-ng",
+                        "outputPath": "dist/tms",
                         "index": "src/index.html",
                         "browser": "src/main.ts",
                         "polyfills": [
@@ -64,10 +64,10 @@
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "configurations": {
                         "production": {
-                            "buildTarget": "ultima-ng:build:production"
+                            "buildTarget": "tms:build:production"
                         },
                         "development": {
-                            "buildTarget": "ultima-ng:build:development"
+                            "buildTarget": "tms:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
