@@ -15,9 +15,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${USER_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteUser(id: string): Observable<{ status: string; data: any }> {
+  deleteUser(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateUser(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addUser(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -26,9 +38,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteRole(id: string): Observable<{ status: string; data: any }> {
+  deleteRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${ROLE_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateRole(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${ROLE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addRole(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${ROLE_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -37,9 +61,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCompany(id: string): Observable<{ status: string; data: any }> {
+  deleteCompany(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateCompany(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${COMPANY_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addCompany(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${COMPANY_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -48,9 +84,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${USER_ROLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteUserRole(id: string): Observable<{ status: string; data: any }> {
+  deleteUserRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${USER_ROLE_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateUserRole(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_ROLE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addUserRole(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_ROLE_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -59,9 +107,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteRoleComponent(id: string): Observable<{ status: string; data: any }> {
+  deleteRoleComponent(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateRoleComponent(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addRoleComponent(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -70,9 +130,21 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteComponent(id: string): Observable<{ status: string; data: any }> {
+  deleteComponent(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${COMPONENT_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateComponent(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addComponent(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
 

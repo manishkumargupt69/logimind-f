@@ -5,105 +5,175 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { filter } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-company',
-  standalone:true,
-  providers: [ConfirmationService], 
-  imports: [MasterListComponent,ConfirmDialogModule],
+  standalone: true,
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './company.component.html',
   styleUrl: './company.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class CompanyComponent {
-    private router = inject(Router);
-    private confirmationService = inject(ConfirmationService);
-    private utilityService = inject(UtilityService);
-    private orgService = inject(OrgService);
-  
-    rowData: any[] = [];
-    totalItems: number = 0;
-    lastPayload: any = { page: 1, limit: 10, search: '' };
-  
-    columnDefs = [
-      { field: 'name', headerName: 'Name', filter: true, sortable: true },
-      { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
-      { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-    ];
-    defaultColDef = {
-      resizable: true,
-      editable: true,
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 150
-    };
-  
-    // theme = themeQuartz.withParams({ accentColor: 'blue' });
-    gridOptions = {
-      rowSelection: {
-        mode: 'multiRow',
-        checkboxes: true,
-        headerCheckbox: true
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private orgService = inject(OrgService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
+  columnDefs = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
+    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
+  ];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
+  };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  fields = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'address1', headerName: 'Address', filter: true, sortable: true },
+    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
+    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
+  ]
+
+  ngOnInit() {
+    this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'company') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
       }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'company') {
+        this.handleFormCancel();
+      }
+    });
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
     };
-  
-    ngOnInit() {
-      this.getData(this.lastPayload);
+    this.orgService.getCompany(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'company',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
     }
-  
-    onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'company',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
     }
-  
-    getData(payload: any) {
-      const apiPayload = {
-        page: payload.page,
-        limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {})
-      };
-      this.orgService.getCompany(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} company(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.orgService.deleteCompany(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      },
+    });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.orgService.updateCompany(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/org/company']);
+        }
       });
-    }
-  
-    addData() {
-      this.router.navigate(['/company-form']);
-    }
-  
-    editData(row: any) {
-      if (row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/company-form'], { queryParams: { id: row.id } });
-      }
-    }
-  
-    confirmDelete(id: any) {
-      console.log('Delete called with id:', id);
-      if (!id) {
-        this.utilityService.openSnackBar('Please select a row to delete.');
-        return;
-      }
-      this.confirmationService.confirm({
-        message: 'Are you sure you want to delete this company?',
-        header: 'Delete Confirmation',
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.orgService.deleteCompany(id).subscribe({
-            next: (response) => {
-              this.getData(this.lastPayload);
-            },
-            error: (err) => {
-              console.error('Delete API error:', err);
-            }
-          });
+    } else {
+      // Add
+      this.orgService.addCompany(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/org/company']);
         }
       });
     }
-  
   }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/org/company']);
+  }
+
+}

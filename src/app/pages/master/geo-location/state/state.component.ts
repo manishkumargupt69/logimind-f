@@ -7,6 +7,7 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -27,6 +28,7 @@ export class StateListComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService)
 
   rowData: any[] = [];
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -115,18 +117,18 @@ export class StateListComponent {
       });
     });
     // Fetch options from API
-    this.geoService.getOptions('region/search-region').subscribe(response => {
+    this.masterService.getOptions('region/search-region').subscribe(response => {
       this.regions = response?.data?.data || [];
     });
 
-    this.geoService.getOptions('country/search-country').subscribe(response => {
+    this.masterService.getOptions('country/search-country').subscribe(response => {
       this.countries = response?.data?.data || [];
     });
   }
 
   async addData() {
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'state',
         initialValue: {},
         options: { regions: this.regions, countries: this.countries },
@@ -144,7 +146,7 @@ export class StateListComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'state',
         initialValue: selected,
         options: { regions: this.regions, countries: this.countries },
@@ -210,4 +212,3 @@ export class StateListComponent {
   }
 
 }
-
