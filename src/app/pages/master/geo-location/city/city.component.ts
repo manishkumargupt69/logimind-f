@@ -7,6 +7,7 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -26,7 +27,7 @@ export class CityComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-
+  private masterService = inject(MasterService);
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -36,7 +37,7 @@ export class CityComponent {
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
       field: 'districtId',
-      headerName: 'DIstrict',
+      headerName: 'District',
       valueGetter: (params: any) => params.data?.district?.name,
       filter: true,
       sortable: true
@@ -104,11 +105,11 @@ export class CityComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.geoService.getOptions('state/search-state').subscribe(response => {
+    this.masterService.getOptions('state/search-state').subscribe(response => {
       this.states = response?.data?.data || [];
     });
 
-    this.geoService.getOptions('district/search-district').subscribe(response => {
+    this.masterService.getOptions('district/search-district').subscribe(response => {
       this.districts = response?.data?.data || [];
     });
   }
