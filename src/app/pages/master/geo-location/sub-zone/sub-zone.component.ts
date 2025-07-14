@@ -5,6 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -12,108 +14,174 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   selector: 'app-sub-zone',
   standalone: true,
   providers: [ConfirmationService,],
-  imports: [MasterListComponent,ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './sub-zone.component.html',
   styleUrl: './sub-zone.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class SubZoneComponent {
-    private router = inject(Router);
-    private confirmationService = inject(ConfirmationService);
-    private utilityService = inject(UtilityService);
-    private geoService = inject(GeoServiceService);
-  
-    rowData: any[] = [];
-    totalItems: number = 0;
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+
+  rowData: any[] = [];
+  totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  
-    columnDefs = [
-      { field: 'name', headerName: 'Name', filter: true, sortable: true },
-      {
-        field: 'zoneId',
-        headerName: 'Zone',
-        valueGetter: (params: any) => params.data?.zone?.name,
-        filter: true,
-        sortable: true
-      }
-    ];
-    defaultColDef = {
-      resizable: true,
-      editable: true,
-      sortable: true,
+  zones: any[] = [];
+  columnDefs = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    {
+      field: 'zoneId',
+      headerName: 'Zone',
+      valueGetter: (params: any) => params.data?.zone?.name,
       filter: true,
-      flex: 1,
-      minWidth: 150
-    };
-  
-    // theme = themeQuartz.withParams({ accentColor: 'blue' });
-    gridOptions = {
-      rowSelection: {
-        mode: 'multiRow',
-        checkboxes: true,
-        headerCheckbox: true
+      sortable: true
+    }
+  ];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
+  };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  fields = [
+    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
+  ]
+
+  ngOnInit() {
+    this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'subzone') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
       }
-    };
-  
-    ngOnInit() {
-      this.getData(this.lastPayload);
-    }
-  
-    onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
-    }
-  
-    getData(payload: any) {
-      const apiPayload = {
-        page: payload.page,
-        limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {}),
-            ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-          ...(payload.filters ? { filters: payload.filters } : {}) ,
-        include: { zone: true }
-      };
-      this.geoService.getSubZone(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-    }
-  
-    addData() {
-      this.router.navigate(['/subzone-form']);
-    }
-  
-    editData(row: any) {
-      if (row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/subzone-form'], { queryParams: { id: row.id } });
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'subzone') {
+        this.handleFormCancel();
       }
-    }
-  
- confirmDelete(ids: any[]) {
-  console.log('Delete called with ids:', ids);
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    });
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} subzone(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
-      this.geoService.deleteSubZone(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      include: { zone: true }
+    };
+    this.geoService.getSubZone(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+    this.geoService.getOptions('zone/search-zone').subscribe(response => {
+      this.zones = response?.data?.data || [];
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'subzone',
+        initialValue: {},
+        options: { zones: this.zones },
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'subzone',
+        initialValue: selected,
+        options: { zones: this.zones },
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} subzone(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteSubZone(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      }
+    });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.geoService.updateSubZone(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/sub-zone']);
+        }
+      });
+    } else {
+      // Add
+      this.geoService.addSubZone(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/sub-zone']);
         }
       });
     }
-  });
-}
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/sub-zone']);
+  }
 
 }

@@ -126,7 +126,7 @@ export class StateListComponent {
 
   async addData() {
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'state',
         initialValue: {},
         options: { regions: this.regions, countries: this.countries },
@@ -144,7 +144,7 @@ export class StateListComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'state',
         initialValue: selected,
         options: { regions: this.regions, countries: this.countries },
@@ -210,4 +210,3 @@ export class StateListComponent {
   }
 
 }
-

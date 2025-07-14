@@ -31,12 +31,12 @@ export class MasterFormComponent {
     private configService: MasterFieldConfigService,
     private formEvents: MasterFormEventsService
   ) {
-    const nav = this.router.getCurrentNavigation();
-    if (nav?.extras?.state) {
-      this.master = nav.extras.state['master'];
-      const options = nav.extras.state['options'] || {};
-      this.fields = this.configService.getFields(this.master, options.regions, options.countries);
-      this.initialValue = nav.extras.state['initialValue'] || {};
+    const nav: any = this.router.getCurrentNavigation();
+    if (nav?.extras?.info) {
+      this.master = nav.extras.info['master'];
+      const options = nav.extras.info['options'] || {};
+      this.fields = this.configService.getFields(this.master, options.regions, options.countries, options.states, options.districts, options.cities, options.zones, options.subzones, options.suburbs);
+      this.initialValue = nav.extras.info['initialValue'] || {};
       this.submitLabel = this.initialValue && Object.keys(this.initialValue).length ? 'Update' : 'Add';
     } else {
       this.router.navigate(['/dashboards']);
@@ -48,7 +48,7 @@ export class MasterFormComponent {
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
   formCancel() {
-    this.formEvents.formCancel$.next({ master: this.master , value:true });
+    this.formEvents.formCancel$.next({ master: this.master, value: true });
   }
- 
+
 } 
