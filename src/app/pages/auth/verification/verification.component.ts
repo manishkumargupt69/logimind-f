@@ -1,0 +1,103 @@
+import {Component} from '@angular/core';
+import {ButtonModule} from 'primeng/button';
+import {Ripple} from 'primeng/ripple';
+import {RouterModule, Router} from '@angular/router';
+import {FormsModule} from '@angular/forms';
+import { AuthService } from '../auth.service';
+
+@Component({
+    selector: 'app-verification',
+    standalone: true,
+    imports: [ButtonModule, Ripple, RouterModule, FormsModule],
+    templateUrl: './verification.component.html',
+    styleUrls: ['./verification.component.scss']
+})
+export class Verification {
+    otpValues: string[] = ["", "", "", "", "", ""];
+    otpSent: boolean = false;
+    resendTimer: number = 60;
+    timerInterval: any;
+    expiryTime: number | null = null;
+    constructor(private authService: AuthService, private router: Router) {
+        this.startResendTimer();
+    }
+
+    startResendTimer() {
+        this.otpSent = false;
+        this.resendTimer = 60;
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+            this.resendTimer--;
+            if (this.resendTimer <= 0) {
+                this.otpSent = true;
+                clearInterval(this.timerInterval);
+            }
+        }, 1000);
+    }
+
+    startResendTimerFromExpiry(expiryTime: number) {
+        this.otpSent = false;
+        this.expiryTime = expiryTime;
+        if (this.timerInterval) clearInterval(this.timerInterval);
+
+        const updateTimer = () => {
+            const now = Date.now();
+            this.resendTimer = Math.max(Math.ceil((expiryTime - now) / 1000), 0);
+            if (this.resendTimer <= 0) {
+                this.otpSent = true;
+                clearInterval(this.timerInterval);
+            }
+        };
+
+        updateTimer();
+        this.timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    onInput(event: any, index: number, nextInput: any) {
+        let value = event.target.value.replace(/[^0-9]/g, ''); // Remove non-digits
+        if (value.length > 1) value = value.charAt(0); // Only one digit
+        this.otpValues[index] = value;
+        event.target.value = value;
+        if (value && nextInput) {
+            nextInput.focus();
+        }
+    }
+
+    onKeyDown(event: KeyboardEvent, index: number, currentInput: any, prevInput: any) {
+        if (event.key === 'Backspace' && !this.otpValues[index] && prevInput) {
+            prevInput.focus();
+        }
+    }
+
+    get isOtpComplete() {
+        return this.otpValues.every(v => v.length === 1);
+    }
+
+    onSubmit() {
+        const otp = this.otpValues.join("");
+        if (otp.length !== 6) return;
+        const payload = {
+            mobile: this.authService.getMobileNumber(),
+            otp
+        }
+        this.authService.verifyOtp(payload).subscribe({
+            next: () => {
+               
+                this.router.navigate(['/auth/newpassword']);
+                // this.authService.removeMobileNumber();
+            },
+            error: (err) => {
+               
+            }
+        });
+    }
+
+    onResend() {
+        this.otpValues = ["", "", "", "", "", ""];
+        this.startResendTimer();
+    }
+
+    ngOnDestroy() {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+    }
+} 

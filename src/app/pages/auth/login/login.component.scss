@@ -50,11 +50,39 @@
 .form-fields {
     display: flex;
     flex-direction: column;
-    gap: 1.2rem;
+    gap: 0.3rem;
 }
 
 .input-wrapper {
     position: relative;
+    .input-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+        font-size: 18px;
+        z-index: 2;
+    }
+    .input {
+        padding-left: 36px; // Space for the icon
+        padding-right: 36px; // Space for the show/hide button
+        width: 100%;
+    }
+    .show-hide-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        img {
+            width: 24px;
+            height: 24px;
+        }
+    }
 }
 
 i {
@@ -77,6 +105,11 @@ i {
 .input:focus {
     border-color: #9ea2a6;
     box-shadow: 0 0 0 2px rgba(144, 175, 205, 0.2);
+}
+
+input.ng-invalid.ng-touched,
+input.ng-invalid.ng-dirty {
+  border: 1.5px solid #e53935 !important;
 }
 
 .login-btn {
@@ -134,4 +167,4 @@ i {
     .login-btn {
         width: 90%;
     }
-}
+} 

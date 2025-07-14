@@ -20,8 +20,8 @@ import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
     <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
             <img src="/images/avatar/amyelsner.png" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
-                <strong>Amy Elsner</strong>
-                <small>Webmaster</small>
+                <strong>{{userData?.name}}</strong>
+                <small>{{userData?.role}}</small>
             </span>
             <i class="layout-menu-profile-toggler pi pi-fw" [ngClass]="{ 'pi-angle-down': menuProfilePosition() === 'start' || isHorizontal(), 'pi-angle-up': menuProfilePosition() === 'end' && !isHorizontal() }"></i>
         </button>
@@ -74,8 +74,10 @@ export class AppMenuProfile implements OnDestroy {
     subscription!: Subscription;
 
     outsideClickListener: any;
+    loginInfo:any;
+    userData:any;
 
-    constructor(private http: HttpClient , private router : Router) {
+    constructor(private http: HttpClient , private router : Router , private authService : AuthService) {
         this.subscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (this.isHorizontal() && this.menuProfileActive()) {
                 this.layoutService.layoutState.update(value => ({ ...value, menuProfileActive: false }))
@@ -91,6 +93,8 @@ export class AppMenuProfile implements OnDestroy {
                 this.unbindOutsideClickListener();
             }
         })
+        this.loginInfo = this.authService.getLoginInfo();
+        this.userData = this.loginInfo.userData
     }
 
     bindOutsideClickListener() {
