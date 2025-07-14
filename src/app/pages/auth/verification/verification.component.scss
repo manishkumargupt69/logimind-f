@@ -1,0 +1,29 @@
+.card {
+  border-radius: 2rem;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  background: var(--surface-card, #fff);
+}
+
+.login-btn {
+  background: var(--primary-color, #1976d2);
+  color: #fff;
+}
+
+h1 {
+  color: var(--primary-color, #1976d2);
+}
+
+.otp-box {
+  width: 3rem;
+  height: 3rem;
+  text-align: center;
+  font-size: 1.5rem;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.otp-box:focus {
+  border-color: var(--primary-color, #1976d2);
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+} 

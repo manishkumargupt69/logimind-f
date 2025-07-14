@@ -1,5 +1,8 @@
 export const LOGIN_ENDPOINTS = {
-    LOGIN : `auth/login`
+    LOGIN : `auth/login`,
+    GENERATE_OTP:`public/otpgenerate`,
+    OTP_VERIFY :`public/verify-otp`,
+    NEW_PASSWORD :`public/forgot-password`
 }
 
 export const LOGOUT_ENDPOINTS = {

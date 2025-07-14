@@ -9,7 +9,11 @@
 
 /* PrimeIcons */
 @use 'primeicons/primeicons.css';
-
+.error-text {
+    color: #F25C05;
+    font-size: 0.8em;
+    margin-bottom: 2px;
+  }
 // /* AG Grid CSS (use @import for plain CSS files) */
 // @import 'ag-grid-community/styles/ag-grid.css';
 // @import 'ag-grid-community/styles/ag-theme-alpine.css';
