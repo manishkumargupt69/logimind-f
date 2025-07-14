@@ -229,40 +229,18 @@ export class AppTopbar {
     }
 
     logout() {
-        const token = this.auth.getToken();
-        this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
-            headers: { Authorization: `Bearer ${token}` }
-        }).subscribe({
-            next: () => {
-                this.auth.removeToken();
-                this.router.navigate(['auth/login']);
-            },
-            error: (err) => {
-                console.error('Logout failed:', err);
-                this.auth.removeToken(); // Even if API fails, still remove token
-                this.router.navigate(['auth/login']);
-            }
-        });
+        this.auth.logoutFunction();
     }
 
     fetchLanguage() {
-        this.http.post<{ status: string, data: any }>(`${environment.baseUrl}${LANGUAGE_ENDPOINTS.GET_ALL}`, {}).subscribe(
-            response => {
-                if (response) {
-                    this.quickCode = response.data.data.map((lang: any) => ({
-                        ...lang,
-                        flag: this.mapLanguageToFlag(lang.code)
-                    }));
-                    this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0];
-                    console.log("Language selected:", this.selectedLanguage);
-                    console.log("Languages:", this.quickCode);
-                }
-            },
-            error => {
-                console.log(error);
-            },
-        );
+        const loginInfo = this.auth.getLoginInfo();
+        this.quickCode = loginInfo?.languageData?.map((lang: any) => ({
+            ...lang,
+            flag: this.mapLanguageToFlag(lang.code)
+        }));
+        this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0];      
     }
+    
     mapLanguageToFlag(code: string): string {
         const map: Record<string, string> = {
             en: 'us', // English -> US flag
@@ -279,30 +257,24 @@ export class AppTopbar {
     }
 
     financialYear() {
-        this.http.post<{ status: string, data: any }>(`${environment.baseUrl}financialYear/get`, {}).subscribe(
-            response => {
-                if (response && response.data?.data) {
-                    this.year = response.data.data;
-                    console.log("Year:", this.year);
-                    const today = new Date();
-                    const currentFY = this.getFinancialYearCode(today);
+        const loginInfo =  this.auth.getLoginInfo()
+        this.year = loginInfo?.financialYear;
+        console.log("Year:", this.year);
+        const today = new Date();
+        const currentFY = this.getFinancialYearCode(today);
 
-                    // ✅ Try to find that code in the API response
-                    const match = this.year.find((y: any) => y.code === currentFY);
+        // ✅ Try to find that code in the API response
+        const match = this.year.find((y: any) => y.code === currentFY);
 
-                    // ✅ If found, set selectedYear; else fallback to first one
-                    if (match) {
-                        this.selectedYear = match.code;
-                    } else {
-                        this.selectedYear = this.year[0]?.code || '';
-                    }
-                    this.updateMenuModel(); // Update the menu model after fetching financial years
-                }
-            },
-            error => {
-                console.log(error);
-            }
-        );
+        // ✅ If found, set selectedYear; else fallback to first one
+        if (match) {
+            this.selectedYear = match.code;
+        } else {
+            this.selectedYear = this.year[0]?.code || '';
+        }
+        this.updateMenuModel(); // Update the menu model after fetching financial years
+                
+        
     }
 
     FetchCompany() {
