@@ -1,4 +1,4 @@
-import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
+import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
@@ -9,6 +9,29 @@ import { environment } from 'src/environment/environment';
 })
 export class AuthService {
   private tokenKey = 'loginInfo';
+  private mobileNumber: string | null = null;
+
+  setMobileNumber(mobile: string) {
+    this.mobileNumber = mobile;
+    sessionStorage.setItem('otpMobile', mobile);
+  }
+
+  getMobileNumber(): string | null {
+    return this.mobileNumber || sessionStorage.getItem('otpMobile');
+  }
+
+  removeMobileNumber() {
+    this.mobileNumber = null;
+    sessionStorage.removeItem('otpMobile');
+  }
+
+  verifyOtp(data:any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['OTP_VERIFY']}`, data);
+  }
+
+  sendOtp(mobile: string) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, { mobile });
+  }
 
   saveLoginInfo(loginInfo: any) {
     if (!loginInfo?.token) {
@@ -25,9 +48,8 @@ export class AuthService {
  
 
   removeToken() {
-    console.log('Removing token from localStorage');
      localStorage.removeItem(this.tokenKey);
-    sessionStorage.clear();
+     sessionStorage.clear();
   }
   logoutFunction(){
     const loginInfo = this.getLoginInfo();
@@ -44,6 +66,10 @@ export class AuthService {
                 this.router.navigate(['auth/login']);
             }
         });
+  }
+
+  resetPassword(data: any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_PASSWORD']}`, data);
   }
 
   constructor(private http: HttpClient,private router: Router,) {}
