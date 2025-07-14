@@ -31,11 +31,11 @@ export class MasterFormComponent {
     private configService: MasterFieldConfigService,
     private formEvents: MasterFormEventsService
   ) {
-    const nav:any = this.router.getCurrentNavigation();
+    const nav: any = this.router.getCurrentNavigation();
     if (nav?.extras?.info) {
       this.master = nav.extras.info['master'];
       const options = nav.extras.info['options'] || {};
-      this.fields = this.configService.getFields(this.master, options.regions, options.countries, options.states);
+      this.fields = this.configService.getFields(this.master, options.regions, options.countries, options.states, options.districts, options.cities, options.zones, options.subzones, options.suburbs);
       this.initialValue = nav.extras.info['initialValue'] || {};
       this.submitLabel = this.initialValue && Object.keys(this.initialValue).length ? 'Update' : 'Add';
     } else {
@@ -48,7 +48,7 @@ export class MasterFormComponent {
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
   formCancel() {
-    this.formEvents.formCancel$.next({ master: this.master , value:true });
+    this.formEvents.formCancel$.next({ master: this.master, value: true });
   }
- 
+
 } 

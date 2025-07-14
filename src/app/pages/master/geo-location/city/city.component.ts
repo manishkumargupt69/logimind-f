@@ -5,6 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -22,11 +24,14 @@ export class CityComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  districts: any[] = [];
+  states: any[] = [];
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
@@ -50,7 +55,9 @@ export class CityComponent {
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -64,11 +71,22 @@ export class CityComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'city') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'city') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
@@ -79,24 +97,51 @@ export class CityComponent {
       include: { district: true, state: true },
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
     };
     this.geoService.getCity(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+
+    this.geoService.getOptions('state/search-state').subscribe(response => {
+      this.states = response?.data?.data || [];
+    });
+
+    this.geoService.getOptions('district/search-district').subscribe(response => {
+      this.districts = response?.data?.data || [];
+    });
   }
 
   addData() {
-    this.router.navigate(['/city-form']);
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'city',
+        initialValue: {},
+        options: { states: this.states, districts: this.districts },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/city-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'city',
+        initialValue: selected,
+        options: { states: this.states, districts: this.districts },
+        returnUrl: this.router.url
+      }
+    });
   }
+
   confirmDelete(ids: any[]) {
     if (!ids || !ids.length) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
@@ -104,7 +149,7 @@ export class CityComponent {
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} state(s)?`,
+      message: `Are you sure you want to delete ${ids.length} city(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
@@ -123,5 +168,31 @@ export class CityComponent {
     });
   }
 
+  handleFormSubmit(value: any, id: any) {
+
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.geoService.updateCity(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/city']);
+        }
+      });
+    } else {
+      // Add
+      this.geoService.addCity(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/city']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/city']);
+  }
 
 }
