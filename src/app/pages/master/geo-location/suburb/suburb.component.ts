@@ -7,6 +7,7 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -25,6 +26,7 @@ export class SuburbComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -106,11 +108,11 @@ export class SuburbComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.geoService.getOptions('city/search-city').subscribe(response => {
+    this.masterService.getOptions('city/search-city').subscribe(response => {
       this.cities = response?.data?.data || [];
     });
 
-    this.geoService.getOptions('subzone/search-subzone').subscribe(response => {
+    this.masterService.getOptions('subzone/search-subzone').subscribe(response => {
       this.subzones = response?.data?.data || [];
     });
   }

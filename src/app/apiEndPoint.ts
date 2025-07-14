@@ -295,7 +295,7 @@ export const LANGUAGE_ENDPOINTS = {
  }
 
 export const FINANCIAL_YEAR ={
-    ADD: `financialYear/get-financialYear`,
+    ADD: `financialYear/add-financialYear`,
     GET_ALL: `financialYear/search-financialYear`,
     UPDATE: `financialYear/update-financialYear`,
     DELETE: `financialYear/delete-financialYear`,

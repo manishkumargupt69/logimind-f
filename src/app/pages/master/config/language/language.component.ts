@@ -5,6 +5,8 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -18,15 +20,16 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   encapsulation: ViewEncapsulation.None
 })
 export class LanguageComponent {
-
     private router = inject(Router);
     private confirmationService = inject(ConfirmationService);
     private utilityService = inject(UtilityService);
-    private configService = inject(ConfigService);
+    private config_Service = inject(ConfigService);
+    private formEvents =inject(MasterFormEventsService);
+    private configService = inject(MasterFieldConfigService);
   
     rowData: any[] = [];
     totalItems: number = 0;
-    lastPayload: any = { page: 1, limit: 10, search: '' };
+    lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   
     columnDefs = [
       { field: 'code', headerName: 'Code', filter: true, sortable: true },
@@ -39,7 +42,9 @@ export class LanguageComponent {
       sortable: true,
       filter: true,
       flex: 1,
-      minWidth: 150
+      minWidth: 150,
+      suppressSorting: false,
+      suppressFilterSync: true,  
     };
   
     // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -51,51 +56,87 @@ export class LanguageComponent {
       }
     };
   
+    fields = [
+      { field: 'code', headerName: 'Code', filter: true, sortable: true },
+      { field: 'name', headerName: 'Name', filter: true, sortable: true },
+      { field: 'nativeName', headerName: 'Native Name', filter: true, sortable: true }
+    ]
     ngOnInit() {
       this.getData(this.lastPayload);
+      this.formEvents.formSubmit$.subscribe(event => {
+        if (event.master === 'language') {
+          console.log(event, 'event')
+          this.handleFormSubmit(event.value, event?.id);
+        }
+      });
+      this.formEvents.formCancel$.subscribe(event => {
+        if (event.master === 'language') {
+          this.handleFormCancel();
+        }
+      });
+  
     }
   
     onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
+      this.lastPayload = { ...this.lastPayload, ...payload };
+      this.getData(this.lastPayload);
     }
   
     getData(payload: any) {
       const apiPayload = {
         page: payload.page,
         limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {})
+        ...(payload.search ? { search: { name: payload.search } } : {}),
+        ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+        ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+        ...(payload.filters ? { filters: payload.filters } : {})  
       };
-      this.configService.getLanguage(apiPayload).subscribe(response => {
+      this.config_Service.getLanguage(apiPayload).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
     }
   
-    addData() {
-      this.router.navigate(['/language-form']);
+    async addData() {
+      this.router.navigate(['/master-form'], {
+        info: {
+          master: 'language',
+          initialValue: {},
+          returnUrl: this.router.url
+        }
+      });
     }
   
-    editData(row: any) {
-      if (row) {
+    async editData(row: any) {
+      if (!row) {
         this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/language-form'], { queryParams: { id: row.id } });
-      }
-    }
-  
-    confirmDelete(id: any) {
-      console.log('Delete called with id:', id);
-      if (!id) {
-        this.utilityService.openSnackBar('Please select a row to delete.');
         return;
       }
+      // Before navigating, resolve your options:
+      const selected = Array.isArray(row) ? row[0] : row;
+      console.log(selected, 'row');
+      this.router.navigate(['/master-form'], {
+        info: {
+          master: 'language',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      });
+    }
+  
+    confirmDelete(ids: any[]) {
+      if (!ids || !ids.length) {
+        this.utilityService.openSnackBar('Please select at least one row to delete.');
+        return;
+      }
+  
       this.confirmationService.confirm({
-        message: 'Are you sure you want to delete this language?',
+        message: `Are you sure you want to delete ${ids.length} language(s)?`,
         header: 'Delete Confirmation',
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
-          this.configService.deleteLanguage(id).subscribe({
+          const idArray = ids.map((row: any) => row.id);
+          this.config_Service.deleteLanguage(idArray).subscribe({
             next: (response) => {
               this.getData(this.lastPayload);
             },
@@ -103,8 +144,33 @@ export class LanguageComponent {
               console.error('Delete API error:', err);
             }
           });
-        }
+        },
       });
     }
   
+    handleFormSubmit(value: any, id: any) {
+      const payload = {
+        ...value
+      };
+  
+      if (id) {
+        // Update
+        this.config_Service.updateLanguage(id, payload).subscribe({
+          next: () => {
+            this.router.navigate(['/master/config/language']);
+          }
+        });
+      } else {
+        // Add
+        this.config_Service.addLanguage(payload).subscribe({
+          next: () => {
+            this.router.navigate(['/master/config/language']);
+          }
+        });
+      }
+    }
+  
+    handleFormCancel() {
+      this.router.navigate(['/master/config/language']);
+    }
   }

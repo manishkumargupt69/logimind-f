@@ -7,6 +7,7 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -26,6 +27,7 @@ export class PostalCodeComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService)
 
   rowData: any[] = [];
   suburbs: any[] = [];
@@ -99,7 +101,7 @@ export class PostalCodeComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.geoService.getOptions('suburb/search-suburb').subscribe(response => {
+    this.masterService.getOptions('suburb/search-suburb').subscribe(response => {
       this.suburbs = response?.data?.data || [];
     });
   }
