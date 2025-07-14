@@ -5,6 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -18,102 +20,167 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   encapsulation: ViewEncapsulation.None
 })
 export class PostalCodeComponent {
-    private router = inject(Router);
-    private confirmationService = inject(ConfirmationService);
-    private utilityService = inject(UtilityService);
-    private geoService = inject(GeoServiceService);
-  
-    rowData: any[] = [];
-    totalItems: number = 0;
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+
+  rowData: any[] = [];
+  suburbs: any[] = [];
+  totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  
-    columnDefs = [
-      { field: 'code', headerName: 'Code', filter: true, sortable: true },
-      {
-        field: 'suburbId',
-        headerName: 'Suburb',
-        valueGetter: (params: any) => params.data?.suburb?.name,
-        filter: true,
-        sortable: true
-      }
-    ];
-    defaultColDef = {
-      resizable: true,
-      editable: true,
-      sortable: true,
+
+  columnDefs = [
+    { field: 'code', headerName: 'Code', filter: true, sortable: true },
+    {
+      field: 'suburbId',
+      headerName: 'Suburb',
+      valueGetter: (params: any) => params.data?.suburb?.name,
       filter: true,
-      flex: 1,
-      minWidth: 150
-    };
-  
-    // theme = themeQuartz.withParams({ accentColor: 'blue' });
-    gridOptions = {
-      rowSelection: {
-        mode: 'multiRow',
-        checkboxes: true,
-        headerCheckbox: true
+      sortable: true
+    }
+  ];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
+  };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  fields = [
+    { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
+  ]
+  ngOnInit() {
+    this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'postalCode') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
       }
-    };
-  
-    ngOnInit() {
-      this.getData(this.lastPayload);
-    }
-  
-    onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
-    }
-  
-    getData(payload: any) {
-      const apiPayload = {
-        page: payload.page,
-        limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {}),
-           ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
-        include: { suburb: true }
-      };
-      this.geoService.getPostalCode(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-    }
-  
-    addData() {
-      this.router.navigate(['/postalCode-form']);
-    }
-  
-    editData(row: any) {
-      if (row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/postalCode-form'], { queryParams: { id: row.id } });
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'postalCode') {
+        this.handleFormCancel();
       }
-    }
-  
-   confirmDelete(ids: any[]) {
-  console.log('Delete called with ids:', ids);
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    });
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} postal code(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
-      this.geoService.deletePostalCode(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { suburb: true }
+    };
+    this.geoService.getPostalCode(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+    this.geoService.getOptions('suburb/search-suburb').subscribe(response => {
+      this.suburbs = response?.data?.data || [];
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'postalCode',
+        initialValue: {},
+        options: { suburbs: this.suburbs },
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'postalCode',
+        initialValue: selected,
+        options: { suburbs: this.suburbs },
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} postal code(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deletePostalCode(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      }
+    });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.geoService.updatePostalCode(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/postal-code']);
+        }
+      });
+    } else {
+      // Add
+      this.geoService.addPostalCode(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/postal-code']);
         }
       });
     }
-  });
-}
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/postal-code']);
+  }
 
 }
