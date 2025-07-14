@@ -5,6 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -21,6 +23,8 @@ export class CountryComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -30,9 +34,9 @@ export class CountryComponent {
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     { field: 'code', headerName: 'Code', filter: true, sortable: true },
     { field: 'currency', headerName: 'Currency', filter: true, sortable: true },
-    { field: 'callingCode', headerName: 'Currency Code', filter: true, sortable: true },
-    { field: 'continent', headerName: 'Currency Symbol', filter: true, sortable: true },
-    { field: 'timezone', headerName: 'Currency Name', filter: true, sortable: true },
+    { field: 'callingCode', headerName: 'Calling Code', filter: true, sortable: true },
+    { field: 'continent', headerName: 'Continent', filter: true, sortable: true },
+    { field: 'timezone', headerName: 'Timezone', filter: true, sortable: true },
   ];
   defaultColDef = {
     resizable: true,
@@ -52,13 +56,33 @@ export class CountryComponent {
     }
   };
 
+  fields = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'code', headerName: 'Code', filter: true, sortable: true },
+    { field: 'currency', headerName: 'Currency', filter: true, sortable: true },
+    { field: 'callingCode', headerName: 'Currency Code', filter: true, sortable: true },
+    { field: 'continent', headerName: 'Currency Symbol', filter: true, sortable: true },
+    { field: 'timezone', headerName: 'Currency Name', filter: true, sortable: true }
+  ]
+
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'country') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'country') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
@@ -66,8 +90,9 @@ export class CountryComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {})
     };
     this.geoService.getCountry(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -75,42 +100,80 @@ export class CountryComponent {
     });
   }
 
-  addData() {
-    this.router.navigate(['/country-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'country',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/country-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      state: {
+        master: 'country',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(ids: any[]) {
-  console.log('Delete called with ids:', ids);
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    console.log('Delete called with ids:', ids);
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} country(ies)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteCountry(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      }
+    });
   }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} country(ies)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
-      this.geoService.deleteCountry(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
+  handleFormSubmit(value: any, id: any) {
+    if (id) {
+      // Update
+      this.geoService.updateCountry(id, value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/country']);
+        }
+      });
+    } else {
+      // Add
+      console.log(value, 'value')
+      this.geoService.addCountry(value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/country']);
         }
       });
     }
-  });
-}
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/country']);
+  }
 
 
 

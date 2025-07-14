@@ -5,6 +5,9 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -22,11 +25,13 @@ export class DistrictComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService)
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  states: any[] = [];
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
@@ -43,7 +48,9 @@ export class DistrictComponent {
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -55,13 +62,28 @@ export class DistrictComponent {
     }
   };
 
+  fields = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true }
+    ]
+
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'district') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'district') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
@@ -69,52 +91,97 @@ export class DistrictComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: { state: true }
     };
     this.geoService.getDistrict(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+    this.masterService.getOptions('state/search-state').subscribe(response => {
+      this.states = response?.data?.data || [];
+    });
   }
 
-  addData() {
-    this.router.navigate(['/district-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'district',
+        initialValue: {},
+        options: { states: this.states},
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/district-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'district',
+        initialValue: selected,
+        options: { regions: this.states},
+        returnUrl: this.router.url
+      }
+    });
   }
 
- confirmDelete(ids: any[]) {
-  console.log('Delete called with ids:', ids);
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+  confirmDelete(ids: any[]) {
+    console.log('Delete called with ids:', ids);
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} district(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteDistrict(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      }
+    });
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} district(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
-      this.geoService.deleteDistrict(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+      };
+
+    if (id) {
+      // Update
+      this.geoService.updateDistrict(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/district']);
+        }
+      });
+    } else {
+      // Add
+      this.geoService.addDistrict(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/geo-location/district']);
         }
       });
     }
-  });
-}
+  }
 
-
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/district']);
+  }
 }

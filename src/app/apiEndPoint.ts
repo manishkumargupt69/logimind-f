@@ -1,5 +1,8 @@
 export const LOGIN_ENDPOINTS = {
-    LOGIN : `auth/login`
+    LOGIN : `auth/login`,
+    GENERATE_OTP:`public/otpgenerate`,
+    OTP_VERIFY :`public/verify-otp`,
+    NEW_PASSWORD :`public/forgot-password`
 }
 
 export const LOGOUT_ENDPOINTS = {
@@ -295,7 +298,7 @@ export const LANGUAGE_ENDPOINTS = {
  }
 
 export const FINANCIAL_YEAR ={
-    ADD: `financialYear/get-financialYear`,
+    ADD: `financialYear/add-financialYear`,
     GET_ALL: `financialYear/search-financialYear`,
     UPDATE: `financialYear/update-financialYear`,
     DELETE: `financialYear/delete-financialYear`,

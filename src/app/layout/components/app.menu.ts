@@ -181,8 +181,8 @@ export class AppMenu {
                     icon: 'pi pi-fw pi-code',
                     items: [
                         {
-                            label: 'General Code',
-                            icon: 'pi pi-fw pi-plus-circle',
+                            label: 'Quick Code',
+                            icon: 'pi pi-clone',
                             routerLink: ['/master/general-code/general-code']
                         }
                     ]

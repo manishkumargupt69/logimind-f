@@ -15,9 +15,21 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${LANGUAGE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteLanguage(id: string): Observable<{ status: string; data: any }> {
+  deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateLanguage(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${LANGUAGE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addLanguage(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${LANGUAGE_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -26,9 +38,21 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${FINANCIAL_YEAR['GET_ALL']}`, payload);
   }
 
-  deleteFinancialYear(id: string): Observable<{ status: string; data: any }> {
+  deleteFinancialYear(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${FINANCIAL_YEAR['DELETE']}/${id}`
+    );
+  }
+
+  updateFinancialYear(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${FINANCIAL_YEAR['UPDATE']}/${id}`, data
+    );
+  }
+
+  addFinancialYear(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${FINANCIAL_YEAR['ADD']}`, data
     );
   }
 
@@ -37,9 +61,21 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteSystemLevel(id: string): Observable<{ status: string; data: any }> {
+  deleteSystemLevel(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateSystemLevel(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addSystemLevel(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -48,9 +84,21 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteProcessLevel(id: string): Observable<{ status: string; data: any }> {
+  deleteProcessLevel(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateProcessLevel(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addProcessLevel(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -59,9 +107,21 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${JOB_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteJob(id: string): Observable<{ status: string; data: any }> {
+  deleteJob(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${JOB_ENDPOINTS['DELETE']}/${id}`
+    );
+  }
+
+  updateJob(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${JOB_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addJob(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${JOB_ENDPOINTS['ADD']}`, data
     );
   }
 }

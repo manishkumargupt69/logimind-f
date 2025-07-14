@@ -1,0 +1,83 @@
+<div class="login-wrapper">
+  <div class="login-card new-layout">
+
+    <div class="login-image">
+      <img src="/images/tmsLogin.png" alt="Truck Login" />
+    </div>
+
+    <div class="login-form">
+      <h2 class="title">Management System</h2>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <div class="form-fields">
+          <div class="input-wrapper" style="position: relative;">
+            <i class="pi pi-envelope input-icon"></i>
+            <input
+              pInputText
+              class="input"
+              [ngClass]="{'input-error': (submitted || loginFormControl['emailId'].touched) && loginFormControl['emailId'].invalid}"
+              type="email"
+              name="emailId"
+              formControlName="emailId"
+              placeholder="E-mail"
+              required
+              id="userIdInput"
+              (focus)="onFocusEvent('userIdInput')"
+            />
+          </div>
+          <div style="min-height: 5px; align-items: start;">
+            <span *ngIf="(submitted || loginFormControl['emailId'].touched) && loginFormControl['emailId'].invalid">
+              <span *ngIf="loginFormControl['emailId'].errors?.['required']" class="error-text" role="alert">Invalid Email</span>
+              <span *ngIf="loginFormControl['emailId'].errors?.['pattern']" class="error-text" role="alert">Invalid Email</span>
+            </span>
+          </div>
+
+          <div class="mb-2 eye">
+            <div class="input-wrapper" style="position: relative;">
+              <i class="pi pi-key input-icon"></i>
+              <input
+                pInputText
+                [type]="!show ? 'password' : 'text'"
+                class="input"
+                id="exampleInputPassword1"
+                (focus)="onFocusEvent('exampleInputPassword1')"
+                formControlName="password"
+                placeholder="Password"
+                autocomplete="off"
+                style="padding-right: 30px;"
+                (keydown.enter)="onLogin();show=false"
+              />
+             
+            <span *ngIf="submitted">
+              <span class="error-text" *ngIf="(loginFormControl['password'].touched || submitted) && loginFormControl['password'].errors?.['required']">
+                Enter a valid Password
+              </span>
+            </span>
+              <button
+                type="button"
+                class="show-hide-btn"
+                (click)="showPassword()"
+                tabindex="-1"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; padding: 0; cursor: pointer;"
+              >
+                <img [src]="show ? '/images/show.svg' : '/images/hide.svg'" alt="Show/Hide Password" style="width: 24px; height: 24px;">
+              </button>
+            </div>
+            
+          </div>
+
+          <div>
+            <button class="login-btn" type="submit">Login</button>
+          </div>
+        </div>
+
+        <p style="margin: 1rem; text-align: center; color: #2e7d32">
+          <a routerLink="/auth/forgotpassword" style="color: #2e7d32; text-decoration: underline; cursor: pointer;">
+            forgot password?
+          </a>
+        </p>
+      </form>
+    </div>
+
+  </div>
+</div> 

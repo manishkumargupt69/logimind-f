@@ -5,6 +5,8 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ClientService } from '../client.service';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -22,6 +24,8 @@ export class ClientComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private clientService = inject(ClientService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -39,7 +43,9 @@ export class ClientComponent {
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -51,20 +57,41 @@ export class ClientComponent {
     }
   };
 
+  fields = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
+    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
+  ]
+
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'client') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'client') {
+        this.handleFormCancel();
+      }
+    });
+
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
     };
     this.clientService.getClient(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -72,30 +99,48 @@ export class ClientComponent {
     });
   }
 
-  addData() {
-    this.router.navigate(['/client-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'client',
+        initialValue: {},
+        // options: { regions: this.regions, countries: this.countries },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/client-form'], { queryParams: { id: row.id } });
-    }
-  }
-
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
       return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'client',
+        initialValue: selected,
+        // options: { regions: this.regions, countries: this.countries },
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this client?',
+      message: `Are you sure you want to delete ${ids.length} client(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.clientService.deleteClient(id).subscribe({
+        const idArray = ids.map((row: any) => row.id);
+        this.clientService.deleteClient(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },
@@ -103,8 +148,34 @@ export class ClientComponent {
             console.error('Delete API error:', err);
           }
         });
-      }
+      },
     });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.clientService.updateClient(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/client/client']);
+        }
+      });
+    } else {
+      // Add
+      this.clientService.addClient(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/client/client']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/client/client']);
   }
 
 }
