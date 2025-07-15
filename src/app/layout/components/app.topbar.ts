@@ -90,35 +90,35 @@ import { COMPANY_ENDPOINTS, LANGUAGE_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEn
                      </li>
                      
                      <li>
-  <button
-    type="button"
-    class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-  >
-    <i class="pi pi-globe mr-2"></i>
-    <span>Language</span>
-    <span
-      #langTarget
-      class="ml-auto flex items-center"
-      (click)="langOverlay.toggle($event)"
-    >
-      <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
-      {{ selectedLanguage?.name }}
-    </span>
-  </button>
-</li>
+            <button
+                type="button"
+                class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+            >
+                <i class="pi pi-globe mr-2"></i>
+                <span>Language</span>
+                <span
+                #langTarget
+                class="ml-auto flex items-center"
+                (click)="langOverlay.toggle($event)"
+                >
+                <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
+                {{ selectedLanguage?.name }}
+                </span>
+            </button>
+            </li>
 
-<p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
-  <div class="w-48 max-h-60 overflow-y-auto py-2">
-    <div *ngFor="let lang of quickCode"
-         class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
-         (click)="selectLanguage(lang); langOverlay.hide()">
-      <span class="fi fi-{{ lang.flag }}"></span>
-      <span>{{ lang.name }}</span>
-      <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-    </div>
-  </div>
-</p-overlayPanel>
- <li>
+            <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
+            <div class="w-48 max-h-60 overflow-y-auto py-2">
+                <div *ngFor="let lang of quickCode"
+                    class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
+                    (click)="selectLanguage(lang); langOverlay.hide()">
+                <span class="fi fi-{{ lang.flag }}"></span>
+                <span>{{ lang.name }}</span>
+                <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                </div>
+            </div>
+            </p-overlayPanel>
+            <li>
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
                     <i class="pi pi-power-off mr-2"></i>
@@ -152,6 +152,7 @@ export class AppTopbar {
     company: any[] = [];
     selectedYear: string = '';
     selectedCompany: string = '';
+    loginInfo = this.auth.getLoginInfo();
     getFinancialYearCode(date: Date): string {
         const year = date.getFullYear();
         const month = date.getMonth() + 1; // Months are zero-indexed in JavaScript
@@ -233,8 +234,7 @@ export class AppTopbar {
     }
 
     fetchLanguage() {
-        const loginInfo = this.auth.getLoginInfo();
-        this.quickCode = loginInfo?.languageData?.map((lang: any) => ({
+        this.quickCode = this.loginInfo?.languageData?.map((lang: any) => ({
             ...lang,
             flag: this.mapLanguageToFlag(lang.code)
         }));
@@ -257,8 +257,7 @@ export class AppTopbar {
     }
 
     financialYear() {
-        const loginInfo =  this.auth.getLoginInfo()
-        this.year = loginInfo?.financialYear;
+        this.year = this.loginInfo?.financialYear;
         console.log("Year:", this.year);
         const today = new Date();
         const currentFY = this.getFinancialYearCode(today);
@@ -278,20 +277,10 @@ export class AppTopbar {
     }
 
     FetchCompany() {
-        this.http.post<{ status: string, data: any }>(`${environment.baseUrl}${COMPANY_ENDPOINTS.GET_ALL}`, {}).subscribe(
-            response => {
-                if (response) {
-                    this.company = response.data.data;
+                    this.company = this.loginInfo?.userData?.userCompany;
                     this.updateMenuModel();
-                    console.log("Company fetched:", this.company);
                 }
-            },
-            error => {
-                console.log(error);
-            },
-        );
-    }
-
+           
     updateMenuModel() {
         this.model = [
             {

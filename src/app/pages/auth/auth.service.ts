@@ -10,6 +10,7 @@ import { environment } from 'src/environment/environment';
 export class AuthService {
   private tokenKey = 'loginInfo';
   private mobileNumber: string | null = null;
+  private otpExpiry: number | null = null;
 
   setMobileNumber(mobile: string) {
     this.mobileNumber = mobile;
@@ -29,8 +30,8 @@ export class AuthService {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['OTP_VERIFY']}`, data);
   }
 
-  sendOtp(mobile: string) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, { mobile });
+  sendOtp(data:any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`,  data);
   }
 
   saveLoginInfo(loginInfo: any) {
@@ -70,6 +71,14 @@ export class AuthService {
 
   resetPassword(data: any) {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_PASSWORD']}`, data);
+  }
+
+  setOtpExpiry(expiry: number) {
+    this.otpExpiry = expiry;
+  }
+
+  getOtpExpiry(): number | null {
+    return this.otpExpiry;
   }
 
   constructor(private http: HttpClient,private router: Router,) {}
