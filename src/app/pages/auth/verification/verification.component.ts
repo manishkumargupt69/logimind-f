@@ -15,11 +15,18 @@ import { AuthService } from '../auth.service';
 export class Verification {
     otpValues: string[] = ["", "", "", "", "", ""];
     otpSent: boolean = false;
-    resendTimer: number = 60;
+    resendTimer: number = 0;
     timerInterval: any;
     expiryTime: number | null = null;
-    constructor(private authService: AuthService, private router: Router) {
-        this.startResendTimer();
+    constructor(private authService: AuthService, private router: Router) {}
+
+    ngOnInit() {
+        const expiry = this.authService.getOtpExpiry();
+        if (expiry) {
+            this.startResendTimerFromExpiry(expiry);
+        } else {
+            this.startResendTimer(); // fallback if expiry is missing
+        }
     }
 
     startResendTimer() {
