@@ -96,7 +96,13 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { country: true }
+      include: {
+        country: {
+          select: {
+            name: true,
+          }
+        }
+      }
     };
 
     this.geoService.getStates(apiPayload).subscribe(response => {

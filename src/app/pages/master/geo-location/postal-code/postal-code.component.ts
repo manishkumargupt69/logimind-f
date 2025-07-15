@@ -91,16 +91,23 @@ export class PostalCodeComponent {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
+      include: {
+        suburb: {
+          select: { "name": true }
+        }
+      },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { suburb: true }
+
     };
+
     this.geoService.getPostalCode(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+
     this.masterService.getOptions('suburb/search-suburb').subscribe(response => {
       this.suburbs = response?.data?.data || [];
     });
