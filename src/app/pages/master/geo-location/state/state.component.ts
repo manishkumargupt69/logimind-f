@@ -58,12 +58,12 @@ export class StateListComponent {
     },
   };
 
-  fields = [
-    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  ];
+  // fields = [
+  //   { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
+  // ];
 
   ngOnInit() {
     this.getData(this.lastPayload);
