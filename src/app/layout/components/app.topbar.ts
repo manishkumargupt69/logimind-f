@@ -24,9 +24,12 @@ import { MegaMenuItem } from 'primeng/api';
         FormsModule
     ],
     template: `
-        <div class="layout-topbar-start">
+        <div class="layout-topbar-start" style="padding-left:0.5rem;">
             <a class="layout-topbar-logo" routerLink="/">
-              <p>TMS</p>
+              <span style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
+                <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
+              </span>
+              <p style="display:inline; vertical-align:middle;">TMS</p>
                 <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim">
                 </svg>
             </a>
