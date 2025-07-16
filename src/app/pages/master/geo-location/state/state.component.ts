@@ -45,8 +45,8 @@ export class StateListComponent {
     filter: true,
     flex: 1,
     minWidth: 150,
-    suppressSorting: false,
-    suppressFilterSync: true,
+     suppressSorting: false,
+     suppressFilterSync: true,      
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
