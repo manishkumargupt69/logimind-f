@@ -94,7 +94,11 @@ export class ZoneComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      include: { city: true }
+      include: {
+        city: {
+          select: { name: true }
+        }
+      }
     };
     this.geoService.getZone(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -110,7 +114,7 @@ export class ZoneComponent {
       info: {
         master: 'zone',
         initialValue: {},
-        options: { cities: this.cities},
+        options: { cities: this.cities },
         returnUrl: this.router.url
       }
     });
@@ -128,7 +132,7 @@ export class ZoneComponent {
       info: {
         master: 'zone',
         initialValue: selected,
-        options: { cities: this.cities},
+        options: { cities: this.cities },
         returnUrl: this.router.url
       }
     });

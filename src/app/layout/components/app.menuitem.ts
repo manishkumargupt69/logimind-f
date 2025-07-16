@@ -1,13 +1,13 @@
-import {Component, computed, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {NavigationEnd, Router, RouterModule} from '@angular/router';
-import {animate, AnimationEvent, state, style, transition, trigger} from '@angular/animations';
-import {Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
-import {TooltipModule} from 'primeng/tooltip';
-import {CommonModule} from '@angular/common';
-import {RippleModule} from 'primeng/ripple';
-import {LayoutService} from '@/layout/service/layout.service';
-import {DomHandler} from "primeng/dom";
+import { Component, computed, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { animate, AnimationEvent, state, style, transition, trigger } from '@angular/animations';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { TooltipModule } from 'primeng/tooltip';
+import { CommonModule } from '@angular/common';
+import { RippleModule } from 'primeng/ripple';
+import { LayoutService } from '@/layout/service/layout.service';
+import { DomHandler } from "primeng/dom";
 
 @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -129,6 +129,8 @@ export class AppMenuitem implements OnInit, OnDestroy {
 
     key: string = '';
 
+    @Output() menuClicked = new EventEmitter<void>();
+
     get submenuAnimation() {
         if (this.layoutService.isDesktop() && (this.layoutService.isHorizontal() || this.layoutService.isSlim() || this.layoutService.isSlimPlus())) {
             return this.active ? 'visible' : 'hidden';
@@ -232,7 +234,7 @@ export class AppMenuitem implements OnInit, OnDestroy {
             if (this.layoutService.isHorizontal()) {
                 const width = left + oWidth + scrollbarWidth;
                 overlay.style.left = vWidth < width ? `${left - (width - vWidth)}px` : `${left}px`;
-            } else if ( this.layoutService.isSlim() || this.layoutService.isSlimPlus()) {
+            } else if (this.layoutService.isSlim() || this.layoutService.isSlimPlus()) {
                 const topOffset = top - topbarHeight;
                 const height = topOffset + oHeight + topbarHeight;
                 overlay.style.top = vHeight < height ? `${topOffset - (height - vHeight)}px` : `${topOffset}px`;
@@ -285,6 +287,10 @@ export class AppMenuitem implements OnInit, OnDestroy {
         }
 
         this.layoutService.onMenuStateChange({ key: this.key });
+
+        if (this.item.menuClick) {
+            this.layoutService.onMenuToggle();
+        }
     }
 
     onMouseEnter() {
