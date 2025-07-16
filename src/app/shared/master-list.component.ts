@@ -164,6 +164,7 @@ ngOnInit() {
 
       if (this.gridApi && !this.hasAppliedSavedSettings) {
         this.applySettingsToGrid(this.columnSettings);
+        
         this.hasAppliedSavedSettings = true;
       }
     },
