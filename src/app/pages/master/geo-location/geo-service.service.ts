@@ -8,10 +8,10 @@ import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, DISTRICT_ENDPOINTS, POSTALCODE_ENDPO
 export interface ColumnSettingDto {
   field: string;
   headerName: string;
-  hide: boolean;       
+  hide: boolean;
   filter: boolean;
   sortable: boolean;
-directValue: boolean | null;
+  directValue: boolean | null;
 }
 
 export interface TableSettingDto {
@@ -233,10 +233,24 @@ export class GeoServiceService {
     );
   }
 
-addState(data:any): Observable<{ status: string; data: any }> {
+  addPostalCode(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${POSTALCODE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+getTableSettings(tableName: string): Observable<{ status: string; data: any }> {
   return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${STATE_ENDPOINTS['ADD']}`,data
+    `${environment.baseUrl}tableSetting/search-tableSetting`,
+    { tableName }
   );
 }
+updateTableSettings(settingId: string, settings: TableSettingDto): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/update-tableSetting/${settingId}`,
+    settings
+  );
+}
+
 
 }

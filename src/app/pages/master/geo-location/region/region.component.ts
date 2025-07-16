@@ -5,6 +5,8 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -18,17 +20,18 @@ import { ConfirmationService } from 'primeng/api';
   encapsulation: ViewEncapsulation.None
 })
 export class RegionListComponent {
- private router = inject(Router);
+  private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
   columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'name', headerName: 'Name', filter: true, sortable: true }
   ];
   defaultColDef = {
     resizable: true,
@@ -38,7 +41,7 @@ export class RegionListComponent {
     flex: 1,
     minWidth: 150
   };
-  
+
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
@@ -48,65 +51,121 @@ export class RegionListComponent {
     }
   };
 
+  fields = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true }
+  ];
+
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'region') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'region') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
-    const apiPayload = {
+    // Build API params including sort if present
+    const apiPayload: any = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-       ...(payload.filters ? { filters: payload.filters } : {}) ,
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
     };
-    this.geoService.getRegions(apiPayload).subscribe(response => {
+    this.geoService.getRegion(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-  addData() {
-    this.router.navigate(['/region-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'region',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/region-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      state: {
+        master: 'region',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(ids: any[]) {
-  console.log('Delete called with ids:', ids);
-  if (!ids || !ids.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    console.log('Delete called with ids:', ids);
+    if (!ids || !ids.length) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} region(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const idArray = ids.map((row: any) => row.id);
+        this.geoService.deleteRegion(idArray).subscribe({
+          next: (response) => {
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+          }
+        });
+      },
+    });
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${ids.length} region(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      const idArray = ids.map((row: any) => row.id);
-      this.geoService.deleteRegions(idArray).subscribe({
-        next: (response) => {
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
+  handleFormSubmit(value: any, id: any) {
+    if (id) {
+      // Update
+      this.geoService.updateRegion(id, value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/region']);
         }
       });
-    },
-  });
-}
+    } else {
+      // Add
+      console.log(value, 'value')
+      this.geoService.addRegion(value).subscribe({
+        next: () => {
+          // Optionally show a success message
+          this.router.navigate(['/master/geo-location/region']);
+        }
+      });
+    }
+  }
 
+  handleFormCancel() {
+    this.router.navigate(['/master/geo-location/region']);
+  }
 
 }
