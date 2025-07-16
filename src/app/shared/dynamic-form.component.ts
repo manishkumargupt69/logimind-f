@@ -24,8 +24,8 @@ import { ButtonModule } from 'primeng/button';
     <div class="card max-w-5xl mx-auto mt-8 p-8">
       <div
         [ngClass]="{
-          'bg-green-50 border-green-400 text-green-700': submitLabel === 'Add',
-          'bg-blue-50 border-blue-400 text-blue-700': submitLabel === 'Update'
+          'bg-green-50 border-green-400 text-green-700': submitLabel.startsWith('Add'),
+          'bg-blue-50 border-blue-400 text-blue-700': submitLabel.startsWith('Update')
         }"
         class="mb-6 px-6 py-3 rounded-md border-l-4 flex items-center"
       >

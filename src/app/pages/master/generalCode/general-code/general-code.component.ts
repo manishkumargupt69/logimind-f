@@ -172,7 +172,7 @@ export class GeneralCodeComponent {
   }
 
   handleFormCancel() {
-    this.router.navigate(['/master/general-code/general-codee']);
+    this.router.navigate(['/master/general-code/general-code']);
   }
 
 }
