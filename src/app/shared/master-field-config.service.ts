@@ -340,14 +340,6 @@ export class MasterFieldConfigService {
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required],
           placeholder: 'Pwd Hash',
-        },
-        {
-          name: 'employeeCode',
-          label: 'Employee Code',
-          type: 'text',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern('^[a-zA-Z0-9 ]*$')],
-          placeholder: 'Employee Code'
         }
       ]
     }
