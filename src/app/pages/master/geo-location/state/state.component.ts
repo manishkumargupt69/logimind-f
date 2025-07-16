@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { CommonModule } from '@angular/common';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -15,7 +16,7 @@ import { MasterService } from '../../master.service';
 @Component({
   selector: 'app-state',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
   providers: [ConfirmationService,],
   templateUrl: 'state.component.html',
   styleUrls: ['state.component.scss'],
@@ -107,6 +108,8 @@ export class StateListComponent {
 
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
+      console.log('🧩 Final columnDefs set to:', this.columnDefs);
+
       this.totalItems = response?.data?.totalRecords || 0;
       // Set columnDefs from TableSetting and add valueGetter if needed
       const tableSetting = Array.isArray(response?.data?.TableSetting?.settings)
