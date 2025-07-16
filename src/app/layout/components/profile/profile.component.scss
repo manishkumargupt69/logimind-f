@@ -1,0 +1,89 @@
+.profile-card {
+    max-width: 700px;
+    margin: 2rem auto;
+    display: flex;
+    justify-content: center;
+    background-color: #dfe2d7;
+    background-size: cover;
+    align-items: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    border-radius: 2rem !important;
+  }
+  
+  .profile-content {
+    width: 100%;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  
+  .profile-pic-section {
+    min-width: 120px;
+    margin-right: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+.p-grid.p-align-center {
+  align-items: flex-start;
+}
+
+.profile-pic-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-right: 2rem;
+  margin-left: 0;
+}
+
+.profile-pic {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #e0e0e0;
+  background: #fff;
+  display: block;
+}
+
+.camera-icon {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  border-radius: 50%;
+  border: 2px solid #e0e0e0;
+  padding: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s;
+}
+
+.camera-icon:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.profile-form .flex {
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .profile-card {
+    padding: 1rem 0.5rem;
+    margin: 1rem;
+  }
+  .profile-content {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
+  .profile-pic-wrapper {
+    margin-right: 0;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+} 

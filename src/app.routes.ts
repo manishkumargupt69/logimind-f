@@ -45,9 +45,7 @@ export const appRoutes: Routes = [
             },
             {
                 path: 'profile',
-                data: { breadcrumb: 'User Management' },
-                loadChildren: () => import('@/pages/usermanagement/usermanagement.routes'),
-                canLoad: [AuthGuard]
+                loadComponent: () => import('./app/layout/components/profile/profile.component').then(m => m.ProfileComponent)
             },
             {
                 path: 'master',

@@ -1,0 +1,50 @@
+<p-card class="profile-card">
+  <div class="profile-content flex flex-row items-start">
+    <!-- Left: Profile Image Upload -->
+    <div class="profile-pic-section flex flex-col items-center justify-center mr-8">
+      <div class="profile-pic-wrapper relative">
+        <img
+          class="profile-pic"
+          [src]="imagePreview || '/images/default-image.png'"
+          alt="Profile Picture"
+        />
+        <input
+          type="file"
+          id="profile-upload"
+          accept=".png,.jpg,.jpeg"
+          class="d-none"
+          (change)="docsInputChangeHandler($event)"
+        />
+        <img
+          src="/images/camera-blue.svg"
+          class="camera-icon"
+          (click)="imageInputClickHandler($event)"
+          alt="Change"
+        />
+      </div>
+    </div>
+    <!-- Right: Form Fields -->
+    <div class="flex-1">
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="p-fluid profile-form">
+        <div class="flex flex-wrap -mx-2">
+          <div class="w-full md:w-1/2 px-2 mb-4">
+            <label for="name" class="block mb-1">Name</label>
+            <input pInputText id="name" formControlName="name" class="p-inputtext-lg w-full" />
+          </div>
+          <div class="w-full md:w-1/2 px-2 mb-4">
+            <label for="mobile" class="block mb-1">Mobile</label>
+            <input pInputText id="mobile" formControlName="mobile" class="p-inputtext-lg w-full" />
+          </div>
+          <div class="w-full md:w-1/2 px-2 mb-4">
+            <label for="email" class="block mb-1">Email</label>
+            <input pInputText id="email" formControlName="email" class="p-inputtext-lg w-full" />
+          </div>
+          <div class="w-full md:w-1/2 px-2 mb-4 flex items-end">
+            <button pButton type="submit" label="Update Profile" [disabled]="profileForm.invalid || loading" class="p-mt-2 w-full"></button>
+          </div>
+          <div *ngIf="error" class="p-error w-full px-2">{{ error }}</div>
+        </div>
+      </form>
+    </div>
+  </div>
+</p-card> 
