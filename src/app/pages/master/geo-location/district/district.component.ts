@@ -94,7 +94,11 @@ export class DistrictComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      include: { state: true }
+      include: {
+        state: {
+          select: { "name": true }
+        }
+      },
     };
     this.geoService.getDistrict(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

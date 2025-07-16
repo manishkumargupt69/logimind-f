@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { Select } from 'primeng/select';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -61,9 +62,6 @@ export class SuburbComponent {
     suppressFilterSync: true
   };
 
-  fields = [
-    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  ]
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
@@ -102,7 +100,13 @@ export class SuburbComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      include: { city: true, subZone: true }
+      include: {
+        city: {
+          select: { name: true }
+        }, subZone: {
+          select: { name: true }
+        }
+      }
     };
     this.geoService.getSuburb(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
