@@ -132,67 +132,73 @@ export class MasterListComponent implements OnInit, OnChanges {
     private geoService: GeoServiceService
   ) {}
 
-ngOnInit() {
-  if (!this.tableKey) return;
 
-  this.geoService.getTableSettings(this.tableKey).subscribe({
-    next: (res) => {
-      const responseData = res?.data?.data?.[0];
-      const settings = responseData?.settings || [];
-      this.settingId = responseData?.id || null;
 
-      if (!settings.length) {
-        // No saved settings: default all visible
-        this.columnSettings = this.columnDefs.map(col => ({
-          field: col.field || '',
-          headerName: col.headerName || col.field || '',
-          visible: true
-        }));
 
-        this.saveSettingsToRemote(this.columnSettings);
-      } else {
-        // Map saved settings (note: saved `hide` means hidden, so visible = !hide)
-        this.columnSettings = settings.map((s: ColumnSettingDto) => ({
-          field: s.field,
-          headerName: s.headerName || s.field,
-          visible: s.hide === false
-        }));
-      }
+private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
+  const columnState = this.gridApi?.getColumnState?.() || [];
 
-      this.isSettingsLoaded = true;
-      this.cdr.detectChanges();
-
-      if (this.gridApi && !this.hasAppliedSavedSettings) {
-        this.applySettingsToGrid(this.columnSettings);
-        
-        this.hasAppliedSavedSettings = true;
-      }
-    },
-    error: (err) => {
-      console.error('❌ Failed to load settings:', err);
-    }
+  return columnState.map((state, index) => {
+    const match = settings.find(s => s.field === state.colId);
+    return {
+      field: state.colId,
+      headerName: match?.headerName || state.colId,
+      hide: state.hide ?? false,
+      filter: true,
+      sortable: true,
+      directValue: null,
+      order: index, // ✅ This is important
+      width: state.width ?? null
+    };
   });
 }
 
+private finishInit() {
+  this.isSettingsLoaded = true;
+  this.cdr.detectChanges();
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['page']) {
-      this.page = changes['page'].currentValue;
-    }
-    if (changes['limit']) {
-      this.limit = changes['limit'].currentValue;
-    }
-
-    if (
-      changes['columnDefs'] &&
-      this.columnDefs?.length &&
-      this.isSettingsLoaded &&
-      !this.hasAppliedSavedSettings
-    ) {
-      this.applySettingsToGrid(this.columnSettings);
-      this.hasAppliedSavedSettings = true;
-    }
+  if (this.gridApi && !this.hasAppliedSavedSettings) {
+    this.applySettingsToGrid(this.columnSettings);
+    this.hasAppliedSavedSettings = true;
   }
+}
+
+ngOnInit() {
+  this.loadTableSettings();
+}
+
+
+
+
+ngOnChanges(changes: SimpleChanges) {
+  if (changes['tableKey'] && !changes['tableKey'].firstChange) {
+        console.log('tableKey changed, reloading settings for:', this.tableKey);
+
+    // Table key changed — reset setting ID and reload settings
+    this.settingId = null;
+    this.hasAppliedSavedSettings = false;
+    this.isSettingsLoaded = false;
+    this.loadTableSettings();
+  }
+
+  if (changes['page']) {
+    this.page = changes['page'].currentValue;
+  }
+  if (changes['limit']) {
+    this.limit = changes['limit'].currentValue;
+  }
+
+  if (
+    changes['columnDefs'] &&
+    this.columnDefs?.length &&
+    this.isSettingsLoaded &&
+    !this.hasAppliedSavedSettings
+  ) {
+    this.applySettingsToGrid(this.columnSettings);
+    this.hasAppliedSavedSettings = true;
+  }
+}
+
 
 onGridReady(params: any) {
   this.gridApi = params.api;
@@ -340,12 +346,13 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
 
     const columnState = this.gridApi.getColumnState();
 
-    const settings: ColumnSetting[] = columnState.map(state => {
+    const settings: ColumnSetting[] = columnState.map((state,index) => {
       const colDef = this.columnDefs.find(c => c.field === state.colId);
       return {
         field: state.colId,
         headerName: colDef?.headerName || state.colId,
-        visible: !state.hide
+        visible: !state.hide,
+        order : index
       };
     });
 
@@ -355,19 +362,28 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
     this.saveSettingsToRemote(settings);
   }
 
-  private saveSettingsToRemote(settings: ColumnSetting[]) {
-    if (!this.settingId) {
-      console.warn('⚠️ Cannot save: setting ID is missing');
-      return;
-    }
+private saveSettingsToRemote(settings: ColumnSetting[]) {
+  const dtoSettings = this.mapToDto(settings);
 
-    const dtoSettings = this.mapToDto(settings);
+  const payload: TableSettingDto = {
+    tableName: this.tableKey,
+    settings: dtoSettings
+  };
 
-    const payload: TableSettingDto = {
-      tableName: this.tableKey,
-      settings: dtoSettings
-    };
-
+  if (!this.settingId) {
+    // If no settingId, create new setting
+    this.geoService.createTableSetting(payload).subscribe({
+      next: (res:any) => {
+        console.log('✅ New settings created remotely');
+        // Save the new ID returned from API so you can update later
+        this.settingId = res.data.id; 
+      },
+      error: (err:any) => {
+        console.error('❌ Failed to create settings remotely', err);
+      }
+    });
+  } else {
+    // Otherwise update existing setting
     this.geoService.updateTableSettings(this.settingId, payload).subscribe({
       next: () => {
         console.log('✅ Settings saved remotely');
@@ -377,45 +393,121 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
       }
     });
   }
+}
+resetSettings() {
+  this.settingId = null;  // Clear the ID so next save will create new
+  this.columnSettings = this.columnDefs.map(col => ({
+    field: col.field || '',
+    headerName: col.headerName || col.field || '',
+    visible: true
+  }));
+  this.applySettingsToGrid(this.columnSettings);
+}
+
+
 
 applySettingsToGrid(settings: ColumnSetting[]) {
   console.log('🔧 Applying settings:', settings);
 
-  // Set visibility live with API for each column
+  // Set visibility
   settings.forEach(setting => {
     if (setting.field) {
-      console.log(`-- setColumnsVisible: field=${setting.field}, visible=${setting.visible}`);
-this.gridApi.setColumnsVisible([setting.field], setting.visible);
+      this.gridApi.setColumnsVisible([setting.field], setting.visible);
     }
   });
 
-  // Update header names only, do NOT update hide here!
+  // Apply column order
+ const orderedColumnFields = settings
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  .map(s => s.field);
+
+for (let i = orderedColumnFields.length - 1; i >= 0; i--) {
+  const col = orderedColumnFields[i];
+  this.gridApi.moveColumns([col], 0);
+}
+  // Apply header names (not hiding)
   const updatedDefs = this.columnDefs.map(col => {
     const match = settings.find(s => s.field === col.field);
     return {
       ...col,
       headerName: match?.headerName || col.headerName,
-      // Do not set 'hide' property here
     };
   });
 
   this.columnDefs = [...updatedDefs];
   this.columnSettings = settings;
   this.cdr.detectChanges();
+
+  this.gridApi.refreshHeader();
+  this.gridApi.refreshCells({ force: true });
+}
+
+
+loadTableSettings() {
+  if (!this.tableKey) return;
+
+  this.settingId = null;
+  this.hasAppliedSavedSettings = false;
+  this.isSettingsLoaded = false;
+
+  this.geoService.getTableSettings(this.tableKey).subscribe({
+    next: (res) => {
+      const allSettings = res?.data?.data || [];
+
+      // Now API should return only the relevant setting, so just pick the first
+      const settingForCurrentTable = allSettings[0];
+
+      if (settingForCurrentTable) {
+        console.log(`🧩 Found saved settings for ${this.tableKey}`, settingForCurrentTable);
+        this.settingId = settingForCurrentTable.id;
+
+        this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+          field: s.field,
+          headerName: s.headerName || s.field,
+          visible: s.hide === false,
+          order: s.order ?? null
+        }));
+
+        this.finishInit();
+      } else {
+        console.log(`⚠️ No saved settings found for ${this.tableKey}, creating default settings`);
+
+        this.columnSettings = this.columnDefs.map((col, index) => ({
+          field: col.field || '',
+          headerName: col.headerName || col.field || '',
+          visible: true,
+          order: index // Keep correct order
+        }));
+
+        const payload = {
+          tableName: this.tableKey,
+          settings: this.mapToDto(this.columnSettings),
+        };
+
+        this.geoService.createTableSetting(payload).subscribe({
+          next: (res) => {
+            console.log(`✅ Default settings created for ${this.tableKey}`, res);
+            this.settingId = res?.data?.id;
+            this.finishInit();
+          },
+          error: (err) => {
+            console.error(`❌ Failed to create default setting for ${this.tableKey}`, err);
+            this.finishInit();
+          },
+        });
+      }
+    },
+    error: (err) => {
+      console.error(`❌ Failed to load settings for ${this.tableKey}`, err);
+      this.finishInit();
+    },
+  });
 }
 
 
 
-  private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
-    return settings.map(setting => ({
-      field: setting.field,
-      headerName: setting.headerName,
-      hide: !setting.visible,
-      filter: true,
-      sortable: true,
-      directValue: null
-    }));
-  }
+
+
 }
 
 
