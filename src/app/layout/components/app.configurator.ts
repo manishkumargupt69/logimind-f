@@ -10,6 +10,8 @@ import { Router } from '@angular/router';
 import { DrawerModule } from 'primeng/drawer';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { OrgService } from '@/pages/master/org/org.service';
+import { AuthService } from '@/pages/auth/auth.service';
 
 const presets = {
     Material
@@ -202,6 +204,14 @@ export class AppConfigurator {
     layoutService: LayoutService = inject(LayoutService);
 
     primeng = inject(PrimeNG);
+
+    orgService: OrgService = inject(OrgService);
+
+    authService = inject(AuthService);
+
+    get userId(): string {
+        return this.authService.getLoginInfo()?.userData?.id || '';
+    }
 
     themeOptions = [
         { name: 'Light', value: false },
@@ -398,6 +408,7 @@ export class AppConfigurator {
             ...config,
             menuMode: val
         }));
+        this.updateUserThemeSettings();
     }
 
     get menuTheme(): string {
@@ -409,6 +420,7 @@ export class AppConfigurator {
             ...config,
             menuTheme: val
         }));
+        this.updateUserThemeSettings();
     }
 
     get topbarTheme(): string {
@@ -420,6 +432,7 @@ export class AppConfigurator {
             ...config,
             topbarTheme: val
         }));
+        this.updateUserThemeSettings();
     }
 
     get menuProfilePosition() {
@@ -431,6 +444,7 @@ export class AppConfigurator {
             ...config,
             menuProfilePosition: val
         }));
+        this.updateUserThemeSettings();
     }
 
     get darkTheme(): boolean {
@@ -443,6 +457,7 @@ export class AppConfigurator {
             menuTheme: _val ? 'dark' : 'light',
             darkTheme: _val
         }));
+        this.updateUserThemeSettings();
     }
 
     get visible() {
@@ -475,11 +490,32 @@ export class AppConfigurator {
         return palettes;
     });
 
+    updateUserThemeSettings() {
+        const themeData = {
+            primary: this.layoutService.layoutConfig().primary,
+            surface: this.layoutService.layoutConfig().surface,
+            menuTheme: this.layoutService.layoutConfig().menuTheme,
+            topbarTheme: this.layoutService.layoutConfig().topbarTheme,
+            darkTheme: this.layoutService.layoutConfig().darkTheme,
+            menuMode: this.layoutService.layoutConfig().menuMode,
+            menuProfilePosition: this.layoutService.layoutConfig().menuProfilePosition
+        };
+        this.orgService.updateUser(this.userId, themeData).subscribe({
+            next: (response) => {
+                console.log('User theme updated:', response);
+            },
+            error: (err) => {
+                console.error('Update user theme error:', err);
+            }
+        });
+    }
+
     onLayoutThemeChange(theme: string) {
         this.layoutService.layoutConfig.update((state) => ({
             ...state,
             layoutTheme: theme
         }));
+        this.updateUserThemeSettings();
     }
 
     getPresetExt() {
@@ -585,7 +621,7 @@ export class AppConfigurator {
             }));
         }
         this.applyTheme(type, color);
-
+        this.updateUserThemeSettings();
         event.stopPropagation();
     }
 
