@@ -69,11 +69,6 @@ export class RoleComponentComponent {
     }
   };
 
-  fields = [
-    { name: 'roleId', label: 'Role', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'componentId', label: 'Component', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-  ];
-
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.subscribe(event => {
@@ -102,7 +97,13 @@ export class RoleComponentComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { component: true, role: true }
+      include: {
+        component: {
+          select: { componentName: true }
+        }, role: {
+          select: { roleName: true }
+        }
+      }
     };
     this.orgService.getRoleComponent(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -110,11 +111,10 @@ export class RoleComponentComponent {
     });
     this.masterService.getOptions('role/search-role').subscribe(response => {
       this.roles = response?.data?.data || [];
-      console.log('role',this.roles)
     });
     this.masterService.getOptions('component/search-component').subscribe(response => {
       this.components = response?.data?.data || [];
-      console.log('component',this.components)
+      console.log('component', this.components)
     });
   }
 
@@ -123,6 +123,7 @@ export class RoleComponentComponent {
       info: {
         master: 'roleComponent',
         initialValue: {},
+        options: { roles: this.roles, components: this.components },
         returnUrl: this.router.url
       }
     });
@@ -140,6 +141,7 @@ export class RoleComponentComponent {
       info: {
         master: 'roleComponent',
         initialValue: selected,
+        options: { roles: this.roles, components: this.components },
         returnUrl: this.router.url
       }
     });
