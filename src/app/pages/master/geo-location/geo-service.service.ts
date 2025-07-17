@@ -11,8 +11,12 @@ export interface ColumnSettingDto {
   hide: boolean;
   filter: boolean;
   sortable: boolean;
-  directValue: boolean | null;
+  directValue: any;
+  order?: number | null;
+  width?: number | null;
+  
 }
+
 
 export interface TableSettingDto {
   tableName: string;
@@ -242,13 +246,20 @@ export class GeoServiceService {
 getTableSettings(tableName: string): Observable<{ status: string; data: any }> {
   return this.http.post<{ status: string; data: any }>(
     `${environment.baseUrl}tableSetting/search-tableSetting`,
-    { tableName }
+    { filters: { tableName } }
   );
 }
+
 updateTableSettings(settingId: string, settings: TableSettingDto): Observable<{ status: string; data: any }> {
   return this.http.put<{ status: string; data: any }>(
     `${environment.baseUrl}tableSetting/update-tableSetting/${settingId}`,
     settings
+  );
+}
+createTableSetting(setting: TableSettingDto): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/add-tableSetting`,
+    setting
   );
 }
 
