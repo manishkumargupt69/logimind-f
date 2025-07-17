@@ -10,6 +10,7 @@ export interface ColumnSetting {
   field: string;
   headerName: string;
   visible: boolean;
+    order?: number | null; 
 }
 
 @Component({
