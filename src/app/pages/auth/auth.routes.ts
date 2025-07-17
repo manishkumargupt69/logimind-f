@@ -1,5 +1,6 @@
 import {Routes} from '@angular/router';
 import { OtpFlowGuard } from '../../guards/otp-flow.guard';
+import { AuthGuard } from '../../guards/auth.guard';
 
 export default [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' }, 
@@ -12,6 +13,7 @@ export default [
     { path: 'forgotpassword', loadComponent: () => import('./forgot-password/forgot-password/forgot-password.component').then((c) => c.ForgotPasswordComponent) },
     { path: 'register', loadComponent: () => import('./register').then((c) => c.Register) },
     { path: 'newpassword', loadComponent: () => import('./newpassword/newpassword.component').then((c) => c.NewPassword), canActivate: [OtpFlowGuard] },
+    { path: 'reset-password', loadComponent: () => import('./newpassword/newpassword.component').then((c) => c.NewPassword), canActivate: [AuthGuard] },
     { path: 'verification', loadComponent: () => import('./verification/verification.component').then((c) => c.Verification), canActivate: [OtpFlowGuard] },
     { path: 'lockscreen', loadComponent: () => import('./lockscreen').then((c) => c.LockScreen) },
     { path: '**', redirectTo: '/notfound' }

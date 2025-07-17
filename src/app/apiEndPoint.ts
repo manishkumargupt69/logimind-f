@@ -2,7 +2,10 @@ export const LOGIN_ENDPOINTS = {
     LOGIN : `auth/login`,
     GENERATE_OTP:`public/otpgenerate`,
     OTP_VERIFY :`public/verify-otp`,
-    NEW_PASSWORD :`public/forgot-password`
+    NEW_PASSWORD :`public/forgot-password`,
+    UPDATE_USER_PROFILE:'user/update-user',
+    GET_USER_PROFILE_DEATILS:'user/details-user',
+    PROFILE_PIC_GET:'user/signed-url?path='
 }
 
 export const LOGOUT_ENDPOINTS = {
