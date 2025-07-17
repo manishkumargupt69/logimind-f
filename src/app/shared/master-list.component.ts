@@ -163,7 +163,8 @@ private finishInit() {
   }
 }
 
-ngOnInit() {
+ngOnInit() {console.log('ColumnDefs:', this.columnDefs);
+
   this.loadTableSettings();
 }
 
@@ -341,26 +342,35 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
 }
 
 
-  private saveColumnSettingsRemote() {
-    if (!this.gridApi || !this.tableKey) return;
+private saveColumnSettingsRemote() {
+  if (!this.gridApi || !this.tableKey) return;
 
-    const columnState = this.gridApi.getColumnState();
+  const columnState = this.gridApi.getColumnState();
 
-    const settings: ColumnSetting[] = columnState.map((state,index) => {
-      const colDef = this.columnDefs.find(c => c.field === state.colId);
-      return {
-        field: state.colId,
-        headerName: colDef?.headerName || state.colId,
-        visible: !state.hide,
-        order : index
-      };
-    });
+  const newSettings: ColumnSetting[] = columnState.map((state, index) => {
+    const colDef = this.columnDefs.find(c => c.field === state.colId);
+    return {
+      field: state.colId,
+      headerName: colDef?.headerName || state.colId,
+      visible: !state.hide,
+      order: index
+    };
+  });
 
-    this.columnSettings = settings;
-    this.cdr.detectChanges();
+  // 🔍 Compare with previous settings
+  const isChanged = JSON.stringify(this.columnSettings) !== JSON.stringify(newSettings);
 
-    this.saveSettingsToRemote(settings);
+  if (!isChanged) {
+    console.log('🛑 No changes detected in column settings. Skipping update.');
+    return;
   }
+
+  // ✅ Changes detected — update
+  this.columnSettings = newSettings;
+  this.cdr.detectChanges();
+  this.saveSettingsToRemote(newSettings);
+}
+
 
 private saveSettingsToRemote(settings: ColumnSetting[]) {
   const dtoSettings = this.mapToDto(settings);
