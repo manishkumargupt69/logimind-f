@@ -306,8 +306,6 @@ onGridReady(params: any) {
   }
 
 applyColumnSettings(updatedSettings: ColumnSetting[]) {
-  console.log('🟢 applyColumnSettings called with:', updatedSettings);
-
   this.showColumnSettings = false;
 
   updatedSettings.forEach(setting => {
@@ -356,7 +354,6 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
 
   private saveSettingsToRemote(settings: ColumnSetting[]) {
     if (!this.settingId) {
-      console.warn('⚠️ Cannot save: setting ID is missing');
       return;
     }
 
@@ -372,18 +369,14 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
         console.log('✅ Settings saved remotely');
       },
       error: (err) => {
-        console.error('❌ Failed to save settings remotely', err);
       }
     });
   }
 
 applySettingsToGrid(settings: ColumnSetting[]) {
-  console.log('🔧 Applying settings:', settings);
-
   // Set visibility live with API for each column
   settings.forEach(setting => {
     if (setting.field) {
-      console.log(`-- setColumnsVisible: field=${setting.field}, visible=${setting.visible}`);
 this.gridApi.setColumnsVisible([setting.field], setting.visible);
     }
   });

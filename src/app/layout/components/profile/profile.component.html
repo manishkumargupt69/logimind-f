@@ -1,7 +1,11 @@
+<div class="text-center">
+  <h2 class="mt-1 text-primary font-semibold text-2xl">Personal Details</h2>
+  <p class="text-gray-600 layout-menuitem-text text-lg">Provide more details to strengthen your profile</p>
+</div>
 <p-card class="profile-card">
-  <div class="profile-content flex flex-row items-start">
+  <div class="profile-inner-bg" style="max-width:900px; margin:auto;">
     <!-- Left: Profile Image Upload -->
-    <div class="profile-pic-section flex flex-col items-center justify-center mr-8">
+    <div class="profile-pic-section flex flex-col items-center justify-center mr-8" style="width:180px;">
       <div class="profile-pic-wrapper relative">
         <img
           class="profile-pic"
@@ -24,7 +28,7 @@
       </div>
     </div>
     <!-- Right: Form Fields -->
-    <div class="flex-1">
+    <div class="flex-1" style="max-width:600px;">
       <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="p-fluid profile-form">
         <div class="flex flex-wrap -mx-2">
           <div class="w-full md:w-1/2 px-2 mb-4">
@@ -39,8 +43,9 @@
             <label for="email" class="block mb-1">Email</label>
             <input pInputText id="email" formControlName="email" class="p-inputtext-lg w-full" />
           </div>
-          <div class="w-full md:w-1/2 px-2 mb-4 flex items-end">
+          <div class="w-full md:w-1/2 px-2 mb-4 flex items-end gap-2">
             <button pButton type="submit" label="Update Profile" [disabled]="profileForm.invalid || loading" class="p-mt-2 w-full"></button>
+            <button pButton type="button" label="Cancel" class="p-mt-2 w-full p-button-secondary" routerLink="/dashboards"></button>
           </div>
           <div *ngIf="error" class="p-error w-full px-2">{{ error }}</div>
         </div>

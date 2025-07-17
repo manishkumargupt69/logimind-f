@@ -7,6 +7,8 @@ import { AuthService } from '@/pages/auth/auth.service';
 import { CommonFunctionService } from '@/shared/common-function.service';
 import { extensionObj } from '@/shared/constant-data';
 import { CardModule } from 'primeng/card';
+import { UtilityService } from '@/layout/service/utility.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
@@ -28,7 +30,7 @@ export class ProfileComponent implements OnInit {
   loading = false;
   error: string = '';
   loginInfo :any;
-  constructor(private fb: FormBuilder, private authService: AuthService,private commonService:CommonFunctionService) {
+  constructor(private fb: FormBuilder, private utilityService :UtilityService ,private authService: AuthService,private commonService:CommonFunctionService,private router: Router,) {
     this.profileForm = this.fb.group({
       name: ['', Validators.required],
       mobile: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
@@ -106,7 +108,8 @@ export class ProfileComponent implements OnInit {
       next: (res: any) => {
         this.loading = false;
         this.profileDetail();
-
+        this.commonService.updateProfileUserData(res?.data)
+        this.utilityService.openSnackBar('Information updated sucessfully');
         // --- Update localStorage with new profile info ---
         const loginData = localStorage.getItem('loginDataInfo');
         if (loginData) {
@@ -115,12 +118,11 @@ export class ProfileComponent implements OnInit {
             parsed.userData.name = this.profileForm.value.name;
             parsed.userData.email = this.profileForm.value.email;
             parsed.userData.mobile = this.profileForm.value.mobile;
-            // If your API returns the new profile image URL, update it as well:
-            // parsed.userData.profile = res?.data?.profilePicUrl || parsed.userData.profile;
             localStorage.setItem('loginDataInfo', JSON.stringify(parsed));
+
           } catch (e) {}
         }
-        // --- Optionally, trigger a refresh in menu/profile via a shared service if needed ---
+        this.router.navigate(['/dashboards'])
       },
       error: () => {
         this.error = 'Failed to update profile.';
