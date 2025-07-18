@@ -24,16 +24,9 @@ export class AppComponent implements OnInit {
                 next: (res) => {
                     const user = res?.data?.data?.[0];
                     if (user) {
-                        this.layoutService.layoutConfig.update((config) => ({
-                            ...config,
-                            primary: user.primary || config.primary,
-                            surface: user.surface || config.surface,
-                            menuTheme: user.menuTheme || config.menuTheme,
-                            topbarTheme: user.topbarTheme || config.topbarTheme,
-                            darkTheme: user.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
-                            menuMode: user.menuMode || config.menuMode,
-                            menuProfilePosition: user.menuProfilePosition || config.menuProfilePosition,
-                        }));
+                        this.layoutService.layoutConfig.update((config) =>
+                            this.getUpdatedThemeConfig(config, user)
+                        );
                         localStorage.setItem('userData', JSON.stringify({ ...userData, ...user }));
                     } else {
                         this.applyThemeFromLocal(userData);
@@ -51,16 +44,22 @@ export class AppComponent implements OnInit {
 
     private applyThemeFromLocal(userData: any) {
         if (userData) {
-            this.layoutService.layoutConfig.update((config) => ({
-                ...config,
-                primary: userData.primary || config.primary,
-                surface: userData.surface || config.surface,
-                menuTheme: userData.menuTheme || config.menuTheme,
-                topbarTheme: userData.topbarTheme || config.topbarTheme,
-                darkTheme: userData.darkTheme !== undefined ? userData.darkTheme : config.darkTheme,
-                menuMode: userData.menuMode || config.menuMode,
-                menuProfilePosition: userData.menuProfilePosition || config.menuProfilePosition,
-            }));
+            this.layoutService.layoutConfig.update((config) =>
+                this.getUpdatedThemeConfig(config, userData)
+            );
         }
+    }
+
+    private getUpdatedThemeConfig(config: any, user: any) {
+        return {
+            ...config,
+            primary: user?.primary || config.primary,
+            surface: user?.surface || config.surface,
+            menuTheme: user?.menuTheme || config.menuTheme,
+            topbarTheme: user?.topbarTheme || config.topbarTheme,
+            darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
+            menuMode: user?.menuMode || config.menuMode,
+            menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
+        };
     }
 }
