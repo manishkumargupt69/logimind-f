@@ -18,7 +18,7 @@ import { AppConfigurator } from '@/layout/components/app.configurator';
                         <img src="/images/pages/error.png" class="w-full" alt="" />
                     </div>
                     <div class="text-muted-color pb-12">Something went wrong.</div>
-                    <button pButton pRipple label="GO BACK TO DASHBOARD" [routerLink]="['/']" text></button>
+                    <button pButton pRipple label="GO BACK TO DASHBOARD" [routerLink]="['/dashboards']" text></button>
                 </div>
             </div>
         </div>

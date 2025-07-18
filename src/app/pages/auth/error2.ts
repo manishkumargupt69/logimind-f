@@ -18,7 +18,7 @@ import {AppConfigurator} from "@/layout/components/app.configurator";
                 <span class="text-surface-700 dark:text-surface-100">Something went wrong.</span>
             </div>
             <div class="flex justify-center mt-12">
-                <button pButton pRipple label="BACK TO DASHBOARD" [routerLink]="['/']" class="!bg-indigo-500 !text-white" text></button>
+                <button pButton pRipple label="BACK TO DASHBOARD" [routerLink]="['/dashboards']" class="!bg-indigo-500 !text-white" text></button>
             </div>
         </div>
         <div [style]="{ backgroundImage: 'url(/images/pages/error-bg.jpg)' }" class="hidden lg:flex flex-1 items-center justify-center bg-cover">

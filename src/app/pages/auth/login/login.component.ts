@@ -71,7 +71,6 @@ export class Login {
         if (res.status === "error") {
           this.authService.removeToken();
           console.log('Error', res.message);
-          alert(res.message);
         } else {
             this.authService.saveLoginInfo(res?.data);
             this.router.navigate(['/dashboards']);
@@ -79,7 +78,6 @@ export class Login {
       },
       error: (err) => {
         console.error('HTTP Error', err);
-        alert(err.message);
       }
     });
   }

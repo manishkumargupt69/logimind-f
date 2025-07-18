@@ -314,8 +314,6 @@ onGridReady(params: any) {
   }
 
 applyColumnSettings(updatedSettings: ColumnSetting[]) {
-  console.log('🟢 applyColumnSettings called with:', updatedSettings);
-
   this.showColumnSettings = false;
 
   updatedSettings.forEach(setting => {
@@ -399,7 +397,6 @@ private saveSettingsToRemote(settings: ColumnSetting[]) {
         console.log('✅ Settings saved remotely');
       },
       error: (err) => {
-        console.error('❌ Failed to save settings remotely', err);
       }
     });
   }
