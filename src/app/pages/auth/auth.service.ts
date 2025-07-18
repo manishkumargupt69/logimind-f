@@ -39,9 +39,21 @@ export class AuthService {
       console.error('Attempted to save an empty token');
       return;
     }
-    localStorage.setItem(this.tokenKey, JSON.stringify(loginInfo));
+    localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
+    this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
+      next: (res:any) => {
+        console.log(res?.data)
+        localStorage.setItem('ProfileImage',res?.signedUrl);
+      },
+      error: (err) => {
+        console.error('HTTP Error', err);
+      }
+    });
   }
+  setProfilePic(picPath:string){
+    return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
 
+  }
   getLoginInfo() {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
@@ -79,6 +91,12 @@ export class AuthService {
 
   getOtpExpiry(): number | null {
     return this.otpExpiry;
+  }
+  updateUserProfile(data:any,id:string){
+    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
+  }
+  getUserDetail(id:string){
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`,{});
   }
 
   constructor(private http: HttpClient,private router: Router,) {}

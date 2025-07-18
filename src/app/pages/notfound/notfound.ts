@@ -18,7 +18,7 @@ import {AppConfigurator} from "@/layout/components/app.configurator";
                     <img src="/images/pages/404.png" class="w-full" alt="" />
                 </div>
                 <div class="text-muted-color pb-12">Requested resource is not available.</div>
-                <button pButton pRipple text label="GO BACK TO DASHBOARD" [routerLink]="['/']"></button>
+                <button pButton pRipple text label="GO BACK TO DASHBOARD" [routerLink]="['/dashboards']"></button>
             </div>
         </div>
     </div>

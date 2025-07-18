@@ -12,6 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
+import { CommonFunctionService } from '@/shared/common-function.service';
 
 @Component({
     selector: '[app-topbar]',
@@ -70,20 +71,14 @@ import { MegaMenuItem } from 'primeng/api';
                         </div>
                     </li>
                     <li>
-                    <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
-                          leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                  <img [src]="userImage" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
-                      </a>
+                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
+                            leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+                            <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                        </a>
 
                   <div class="hidden">
                     <ul class="list-none p-0 m-0">
-                             <li>
-                       <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-                             (click)="openImageOptions()">
-                             <i class="pi pi-camera mr-2"></i>
-                             <span>Upload Profile</span>
-                        </button>
-                     </li>
+                          
                      
                      <li>
             <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
@@ -150,14 +145,21 @@ import { MegaMenuItem } from 'primeng/api';
                     <i class="pi pi-power-off mr-2"></i>
                     <span>Logout</span>
                 </button>
-            </li>
-            </ul>
-            </div> 
-            <input type="file" accept="image/*" #fileInput hidden (change)="onFileSelected($event)" />
-            </li>
-            </ul>
-        </div>
-    </div>
+                    </li>
+            <li>
+                <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                        pRipple
+                        (click)="router.navigate(['/auth/reset-password'])">
+                    <i class="pi pi-key mr-2"></i>
+                    <span>Reset password</span>
+                </button>
+                    </li>
+                </ul>
+                </div> 
+                    </li>
+                    </ul>
+                </div>
+                  </div>
     `,
     host: {
         class: 'layout-topbar'
@@ -195,6 +197,7 @@ export class AppTopbar {
         this.fetchLanguage();
         this.financialYear();
         this.FetchCompany();
+        this.setProfileImage();
     }
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -203,7 +206,12 @@ export class AppTopbar {
     @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
-    constructor(private router: Router, private http: HttpClient) { }
+
+    constructor(public router: Router, private http: HttpClient,private commonService:CommonFunctionService) {
+        this.commonService.profileImage$.subscribe(url => {
+            this.profileImageUrl = url;
+        });
+    }
 
     model: MegaMenuItem[] = [];
 
@@ -214,28 +222,30 @@ export class AppTopbar {
     openImageOptions() {
         this.fileInput.nativeElement.click();
     }
-
-    onFileSelected(event: any) {
-        this.errorMessage = '';
-        const file = event.target.files[0];
-        if (!file) return;
-        const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (!validImageTypes.includes(file.type)) {
-            this.errorMessage = 'Only JPG, PNG, or WEBP images are allowed.';
-            return;
-        }
-        const maxSizeInMB = 3;
-        const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-        if (file.size > maxSizeInBytes) {
-            this.errorMessage = `File size should not exceed ${maxSizeInMB} MB.`;
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = (e: any) => {
-            this.userImage = e.target.result;
-        };
-        reader.readAsDataURL(file);
+    getProfileImage(): string {
+        return this.commonService.getProfileImage();
     }
+    // onFileSelected(event: any) {
+    //     this.errorMessage = '';
+    //     const file = event.target.files[0];
+    //     if (!file) return;
+    //     const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    //     if (!validImageTypes.includes(file.type)) {
+    //         this.errorMessage = 'Only JPG, PNG, or WEBP images are allowed.';
+    //         return;
+    //     }
+    //     const maxSizeInMB = 3;
+    //     const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+    //     if (file.size > maxSizeInBytes) {
+    //         this.errorMessage = `File size should not exceed ${maxSizeInMB} MB.`;
+    //         return;
+    //     }
+    //     const reader = new FileReader();
+    //     reader.onload = (e: any) => {
+    //         this.userImage = e.target.result;
+    //     };
+    //     reader.readAsDataURL(file);
+    // }
 
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
@@ -258,7 +268,6 @@ export class AppTopbar {
     logout() {
         this.auth.logoutFunction();
     }
-
     fetchLanguage() {
         this.quickCode = this.loginInfo?.languageData?.map((lang: any) => ({
             ...lang,
@@ -299,4 +308,27 @@ export class AppTopbar {
         this.selectedCompany = this.company[0]?.company?.name || '';
     }
 
+    profileImageUrl: string = '/images/default-image.png';
+
+    setProfileImage() {
+      // 1. Check for uploaded profile image
+      const uploaded = localStorage.getItem('ProfileImage');
+      if (uploaded) {
+        this.profileImageUrl = uploaded;
+        return;
+      }
+      // 2. Check for login profile image
+      const loginData = localStorage.getItem('loginDataInfo');
+      if (loginData) {
+        try {
+          const parsed = JSON.parse(loginData);
+          if (parsed?.userData?.profile) {
+            this.profileImageUrl = parsed.userData.profile;
+            return;
+          }
+        } catch (e) {}
+      }
+      // 3. Fallback to default avatar
+      this.profileImageUrl = '/images/default-image.png';
+    }
 }
