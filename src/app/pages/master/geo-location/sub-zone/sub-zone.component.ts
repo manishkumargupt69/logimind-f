@@ -94,7 +94,11 @@ export class SubZoneComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      include: { zone: true }
+      include: {
+        zone: {
+          select: { name: true }
+        }
+      }
     };
     this.geoService.getSubZone(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

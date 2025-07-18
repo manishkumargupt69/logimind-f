@@ -23,6 +23,7 @@ export class ForgotPasswordComponent {
 
   constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.forgotForm = this.fb.group({
+      countryCode: ['91', Validators.required],
       mobileNumber: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]]
     });
   }
@@ -32,10 +33,15 @@ export class ForgotPasswordComponent {
   onSubmit() {
     this.submitted = true;
     if (this.forgotForm.invalid) return;
+    const countryCode = this.forgotForm.value.countryCode;
     const mobile = this.forgotForm.value.mobileNumber.toString();
-    this.authService.setMobileNumber(mobile);
-    this.authService.sendOtp(mobile).subscribe({
-      next: () => {
+    const payload = { countryCode, mobile: mobile };
+
+    this.authService.setMobileNumber(mobile); // Only store the number, not the code
+    this.authService.sendOtp(payload).subscribe({
+      next: (res: any) => {
+        const expiryTimestamp = res?.otpExpiry ? new Date(res.otpExpiry).getTime() : 0;
+        this.authService.setOtpExpiry(expiryTimestamp);
         this.router.navigate(['/auth/verification']);
       },
       error: (err) => {

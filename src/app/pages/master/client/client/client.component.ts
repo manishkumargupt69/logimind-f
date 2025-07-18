@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { ClientService } from '../client.service';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterService } from '../../master.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -26,7 +27,7 @@ export class ClientComponent {
   private clientService = inject(ClientService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-
+  cities: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
@@ -57,11 +58,6 @@ export class ClientComponent {
     }
   };
 
-  fields = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -78,6 +74,8 @@ export class ClientComponent {
     });
 
   }
+
+  constructor(private masterService: MasterService) { }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
@@ -97,6 +95,9 @@ export class ClientComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+    this.masterService.getOptions('city/search-city').subscribe(response => {
+      this.cities = response?.data?.data || [];
+    });
   }
 
   async addData() {
@@ -104,8 +105,8 @@ export class ClientComponent {
       info: {
         master: 'client',
         initialValue: {},
-        // options: { regions: this.regions, countries: this.countries },
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { cities: this.cities }
       }
     });
   }
@@ -122,8 +123,8 @@ export class ClientComponent {
       info: {
         master: 'client',
         initialValue: selected,
-        // options: { regions: this.regions, countries: this.countries },
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { cities: this.cities }
       }
     });
   }
@@ -177,5 +178,6 @@ export class ClientComponent {
   handleFormCancel() {
     this.router.navigate(['/master/client/client']);
   }
+
 
 }

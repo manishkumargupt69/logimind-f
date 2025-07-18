@@ -62,8 +62,7 @@ export class UserComponent {
     { field: 'email', headerName: 'Email', filter: true, sortable: true },
     { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
     { field: 'userId', headerName: 'User Id', filter: true, sortable: true },
-    { field: 'pwdHash', headerName: 'Pwd Hash', filter: true, sortable: true },
-    { field: 'employeeCode', headerName: 'Emplooyee Code', filter: true, sortable: true }
+    { field: 'pwdHash', headerName: 'Pwd Hash', filter: true, sortable: true }
   ]
 
   ngOnInit() {
