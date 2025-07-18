@@ -15,10 +15,10 @@ import { DomHandler } from "primeng/dom";
     imports: [CommonModule, RouterModule, RippleModule, TooltipModule],
     template: `
         <ng-container>
-            <div *ngIf="root && item.visible !== false" class="layout-menuitem-root-text">
+            <!-- <div *ngIf="root && item.visible !== false" class="layout-menuitem-root-text">
                 <span>{{ item.label }}</span>
                 <i class="layout-menuitem-root-icon pi pi-fw pi-ellipsis-h"></i>
-            </div>
+            </div> -->
             <a
                 *ngIf="(!item.routerLink || item.items) && item.visible !== false"
                 [attr.href]="item.url"
