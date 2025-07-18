@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { CommonModule } from '@angular/common';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -15,7 +16,7 @@ import { MasterService } from '../../master.service';
 @Component({
   selector: 'app-state',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
   providers: [ConfirmationService,],
   templateUrl: 'state.component.html',
   styleUrls: ['state.component.scss'],
@@ -36,7 +37,11 @@ export class StateListComponent {
   totalItems: number = 0;
   regions: any[] = []
   countries: any[] = []
-  columnDefs: any[] = [];
+  columnDefs: any[] = [
+    { field: 'name', headerName: 'Name', type: 'text', filter: true, sortable: true },
+    { field: 'code', headerName: 'Code', type: 'text', filter: true, sortable: true },
+   
+  ];
 
   defaultColDef = {
     resizable: true,
@@ -58,12 +63,12 @@ export class StateListComponent {
     },
   };
 
-  fields = [
-    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-    { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  ];
+  // fields = [
+  //   { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
+  //   { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
+  // ];
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -96,27 +101,11 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { country: true }
     };
-
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
-      // Set columnDefs from TableSetting and add valueGetter if needed
-      const tableSetting = Array.isArray(response?.data?.TableSetting?.settings)
-        ? response.data.TableSetting.settings
-        : [];
-      this.columnDefs = tableSetting.map((col: any) => {
-        if (col.directValue === false) {
-          return {
-            ...col,
-            valueGetter: (params: any) => params.data?.[col.field]?.name
-          };
-        }
-        return col;
-      });
     });
-    // Fetch options from API
     this.masterService.getOptions('region/search-region').subscribe(response => {
       this.regions = response?.data?.data || [];
     });

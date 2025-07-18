@@ -35,9 +35,15 @@ export class MasterFormComponent {
     if (nav?.extras?.info) {
       this.master = nav.extras.info['master'];
       const options = nav.extras.info['options'] || {};
-      this.fields = this.configService.getFields(this.master, options.regions, options.countries, options.states, options.districts, options.cities, options.zones, options.subzones, options.suburbs, options.roles, options.components);
+      this.fields = this.configService.getFields(
+        this.master,
+        options.regions, options.countries, options.states, options.districts,
+        options.cities, options.zones, options.subzones, options.suburbs,
+        options.roles, options.components
+      );
       this.initialValue = nav.extras.info['initialValue'] || {};
-      this.submitLabel = this.initialValue && Object.keys(this.initialValue).length ? 'Update' : 'Add';
+      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
+      this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
     } else {
       this.router.navigate(['/dashboards']);
     }

@@ -16,11 +16,13 @@ export class UtilityService {
     }
   }
   
-  showSnackBar(msg: string, action: any, classRequired?: any): void {
-    const WAITTIME = 40000;
+  showSnackBar(msg: string, action?: any, classRequired?: any): void {
+    const WAITTIME = 3000; // 5 seconds
     this.snackBar.open(msg, action, {
       duration: WAITTIME,
-      panelClass: [classRequired],
+      panelClass: [classRequired || 'snackbar-light'],
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
     });
   }
 }

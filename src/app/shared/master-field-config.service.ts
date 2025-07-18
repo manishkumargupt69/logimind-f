@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Validators } from '@angular/forms';
+import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -102,10 +102,10 @@ export class MasterFieldConfigService {
         },
         {
           name: 'timezone',
-          label: 'Time Zonev',
+          label: 'Time Zone',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z_]+\/[A-Za-z_]+$/)],
+          validators: [Validators.required],
           placeholder: 'Timezone'
         }
       ]
@@ -281,12 +281,44 @@ export class MasterFieldConfigService {
           placeholder: 'Name'
         },
         {
+          name: 'displayName',
+          label: 'Display Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Display Name'
+        },
+        {
           name: 'mobile',
           label: 'Mobile',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
           placeholder: 'Mobile',
+        },
+        {
+          name: 'panNo',
+          label: 'Pan No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
+          placeholder: 'Pan No',
+        },
+        {
+          name: 'gstNo',
+          label: 'Gst No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
+          placeholder: 'Gst No',
+        },
+        {
+          name: 'tanNo',
+          label: 'Tan No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
+          placeholder: 'Tan No',
         },
         {
           name: 'email',
@@ -296,6 +328,48 @@ export class MasterFieldConfigService {
           validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
           ],
           placeholder: 'Email',
+        },
+        {
+          name: 'employeeCount',
+          label: 'Employee Count',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^\d+$/)],
+          placeholder: 'Employee Count'
+        },
+        {
+          name: 'address1',
+          label: 'Address',
+          type: 'text',
+          colClass: 'w-full md:w-1 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          placeholder: 'Address'
+        },
+        {
+          name: 'address2',
+          label: 'Address 2',
+          type: 'text',
+          colClass: 'w-full md:w-1 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          placeholder: 'Address 2'
+        },
+        {
+          name: 'logo',
+          label: 'Logo',
+          type: 'file',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [this.imageFileValidator],
+          placeholder: 'Upload Logo'
+        },
+        {
+          name: 'cityId',
+          label: 'City Name',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a city',
+          options: cities,
+          optionLabel: 'name',
+          optionValue: 'id'
         }
       ]
     }
@@ -330,7 +404,7 @@ export class MasterFieldConfigService {
           label: 'User Id',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern('^[a-zA-Z ]*$')],
+          validators: [Validators.required, Validators.pattern('^[a-zA-Z0-9 ]*$')],
           placeholder: 'User Id',
         },
         {
@@ -342,13 +416,44 @@ export class MasterFieldConfigService {
           placeholder: 'Pwd Hash',
         },
         {
-          name: 'employeeCode',
-          label: 'Employee Code',
+          name: 'department',
+          label: 'Department',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern('^[a-zA-Z0-9 ]*$')],
-          placeholder: 'Employee Code'
-        }
+          validators: [Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Department'
+        },
+        {
+          name: 'dob',
+          label: 'DOB',
+          type: 'date',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'DOB'
+        },
+        {
+          name: 'city',
+          label: 'City',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'City'
+        },
+        {
+          name: 'state',
+          label: 'State',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'State'
+        },
+        {
+          name: 'postalCode',
+          label: 'Postal Code',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^\d{6}$/)],
+          placeholder: 'Postal Code'
+        },
       ]
     }
     if (master === 'company') {
@@ -356,6 +461,14 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Name'
+        },
+        {
+          name: 'legalName',
+          label: 'Display Name',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
@@ -385,6 +498,38 @@ export class MasterFieldConfigService {
           validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
           ],
           placeholder: 'Email',
+        },
+        {
+          name: 'pan',
+          label: 'Pan No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
+          placeholder: 'Pan No',
+        },
+        {
+          name: 'gst',
+          label: 'Gst No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
+          placeholder: 'Gst No',
+        },
+        {
+          name: 'tan',
+          label: 'Tan No',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
+          placeholder: 'Tan No',
+        },
+        {
+          name: 'CIN',
+          label: 'CIN',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/)],
+          placeholder: 'CIN'
         }
       ]
     }
@@ -697,4 +842,23 @@ export class MasterFieldConfigService {
     // Add more master configs as needed
     return [];
   }
+
+  imageFileValidator(control: AbstractControl): ValidationErrors | null {
+    const file = control.value;
+    if (!file) return null;
+
+    const isImage = file.type?.startsWith('image/');
+    const isValidSize = file.size <= 3 * 1024 * 1024;
+
+    if (!isImage) {
+      return { invalidType: true };
+    }
+
+    if (!isValidSize) {
+      return { maxSizeExceeded: true };
+    }
+
+    return null;
+  }
+
 } 

@@ -4,6 +4,27 @@ import { environment } from '../../../../environment/environment';
 import { Observable } from 'rxjs';
 import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, DISTRICT_ENDPOINTS, POSTALCODE_ENDPOINTS, REGION_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
 
+
+export interface ColumnSettingDto {
+  field: string;
+  headerName: string;
+  hide: boolean;
+  filter: boolean;
+  sortable: boolean;
+  directValue: any;
+  order?: number | null;
+  width?: number | null;
+  
+}
+
+
+export interface TableSettingDto {
+  tableName: string;
+  userId?: string | null;
+  settings: ColumnSettingDto[];
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -221,5 +242,26 @@ export class GeoServiceService {
       `${environment.baseUrl}${POSTALCODE_ENDPOINTS['ADD']}`, data
     );
   }
+
+getTableSettings(tableName: string): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/search-tableSetting`,
+    { filters: { tableName } }
+  );
+}
+
+updateTableSettings(settingId: string, settings: TableSettingDto): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/update-tableSetting/${settingId}`,
+    settings
+  );
+}
+createTableSetting(setting: TableSettingDto): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/add-tableSetting`,
+    setting
+  );
+}
+
 
 }
