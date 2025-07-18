@@ -37,7 +37,11 @@ export class StateListComponent {
   totalItems: number = 0;
   regions: any[] = []
   countries: any[] = []
-  columnDefs: any[] = [];
+  columnDefs: any[] = [
+    { field: 'name', headerName: 'Name', type: 'text', filter: true, sortable: true },
+    { field: 'code', headerName: 'Code', type: 'text', filter: true, sortable: true },
+   
+  ];
 
   defaultColDef = {
     resizable: true,
@@ -46,8 +50,8 @@ export class StateListComponent {
     filter: true,
     flex: 1,
     minWidth: 150,
-     suppressSorting: false,
-     suppressFilterSync: true,      
+    suppressSorting: false,
+    suppressFilterSync: true,
   };
 
   // theme = themeQuartz.withParams({ accentColor: 'blue' });
@@ -97,35 +101,11 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        country: {
-          select: {
-            name: true,
-          }
-        }
-      }
     };
-
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
-      console.log('🧩 Final columnDefs set to:', this.columnDefs);
-
       this.totalItems = response?.data?.totalRecords || 0;
-      // Set columnDefs from TableSetting and add valueGetter if needed
-      const tableSetting = Array.isArray(response?.data?.TableSetting?.settings)
-        ? response.data.TableSetting.settings
-        : [];
-      this.columnDefs = tableSetting.map((col: any) => {
-        if (col.directValue === false) {
-          return {
-            ...col,
-            valueGetter: (params: any) => params.data?.[col.field]?.name
-          };
-        }
-        return col;
-      });
     });
-    // Fetch options from API
     this.masterService.getOptions('region/search-region').subscribe(response => {
       this.regions = response?.data?.data || [];
     });
