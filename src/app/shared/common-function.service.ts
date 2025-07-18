@@ -165,4 +165,11 @@ export class CommonFunctionService {
   updateProfileUserData(userData: any) {
     this.profileUserData$.next(userData);
   }
+
+  private authoritySubject = new BehaviorSubject<boolean>(false);
+  authority$ = this.authoritySubject.asObservable();
+
+  setAuthority(status: boolean) {
+    this.authoritySubject.next(status);
+  }
 }
