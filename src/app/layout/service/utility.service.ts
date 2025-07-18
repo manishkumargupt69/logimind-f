@@ -17,7 +17,7 @@ export class UtilityService {
   }
   
   showSnackBar(msg: string, action?: any, classRequired?: any): void {
-    const WAITTIME = 3000; // 5 seconds
+    const WAITTIME = 3000;
     this.snackBar.open(msg, action, {
       duration: WAITTIME,
       panelClass: [classRequired || 'snackbar-light'],
