@@ -54,13 +54,13 @@ export class AppComponent implements OnInit {
         if (userData) {
             this.layoutService.layoutConfig.update((config) => ({
                 ...config,
-                primary: userData.primary || config.primary,
-                surface: userData.surface || config.surface,
-                menuTheme: userData.menuTheme || config.menuTheme,
-                topbarTheme: userData.topbarTheme || config.topbarTheme,
-                darkTheme: userData.darkTheme !== undefined ? userData.darkTheme : config.darkTheme,
-                menuMode: userData.menuMode || config.menuMode,
-                menuProfilePosition: userData.menuProfilePosition || config.menuProfilePosition,
+                primary: userData?.primary || config?.primary,
+                surface: userData?.surface || config?.surface,
+                menuTheme: userData?.menuTheme || config?.menuTheme,
+                topbarTheme: userData.topbarTheme || config?.topbarTheme,
+                darkTheme: userData?.darkTheme !== undefined ? userData?.darkTheme : config.darkTheme,
+                menuMode: userData?.menuMode || config?.menuMode,
+                menuProfilePosition: userData?.menuProfilePosition || config.menuProfilePosition,
             }));
         }
     }
