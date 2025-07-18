@@ -1,11 +1,14 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import CryptoJS from 'crypto-js';
+import { environment } from 'src/environment/environment';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommonFunctionService {
-  constructor() { }
+  constructor(  private httpClient: HttpClient,) { }
   regexForEmail:string='[A-Za-z0-9._-]{1,}@[A-Za-z0-9.-]{2,}([.]{1}[A-Za-z0-9.-]{2,}|[.]{1}[A-Za-z0-9.-]{2,}[.]{1}[A-Za-z0-9.-]{2,})'
 
   onFocusEvent(inputFieldId: string) {
@@ -30,5 +33,136 @@ export class CommonFunctionService {
     const password = CryptoJS.enc.Base64.stringify(encrypted.ciphertext);
     const ivBase64 = CryptoJS.enc.Base64.stringify(iv);
     return {password ,ivBase64}
+  }
+  checkValidFile(event: any) {
+    const uploads: any = [];
+    var file = event.target.files[0];
+    let getTypeS;
+    var filereader = new FileReader();
+    return new Promise<string>((resolve, reject) => {
+      filereader.onload = (evt: any) => {
+        if (evt.target.readyState === FileReader.DONE) {
+          var uint = new Uint8Array(<ArrayBuffer>evt.target.result).subarray(
+            0,
+            4
+          );
+          let bytes: any = [];
+          uint.forEach((byte) => {
+            bytes.push(byte.toString(16));
+          });
+          let hexCode = '';
+          const hex = bytes.join('').toUpperCase();
+          hexCode = bytes.join('').toUpperCase();
+          const fileHexType = this.getMimetype(hex);
+
+          if (fileHexType.split('/') && file.name.split('.')?.length)
+            uploads.push({
+              filename: file.name,
+              filetype: file.type ? file.type : 'Unknown/Extension missing',
+              binaryFileType: fileHexType,
+              hex: hex,
+            });
+          getTypeS = fileHexType;
+          if (uploads?.length) {
+            resolve(getTypeS);
+          } else {
+            reject('Unknown');
+          }
+        }
+      };
+      filereader.readAsArrayBuffer(file);
+    }).catch(error=>{
+      return 'Unknown';
+    });
+  }
+
+  getMimetype(signature: any) {
+    switch (signature) {
+      case '89504E47':
+        return 'image/png';
+
+      case '47494638':
+        return 'image/gif';
+
+      case '25504446':
+      case 'ACED05':
+        return 'application/pdf';
+        
+      case 'FFD8FFDB':
+      case 'FFD8FFE0':
+      case 'FFD8FFE1':
+        return 'image/jpeg';
+
+      case '5F69642C':
+      case 'EFBBBF23':
+      case 'EFBBBF44':
+      case '4E474F20':
+      case '22437573':
+      case '546F6B65':
+      case '2247616D':
+      case 'A557365':
+      case 'DA':
+      case '504B34':
+      case '70616765':
+        return 'application/excel';
+
+      case 'D0CF11E0':
+        return 'application/document';
+
+      case '00020':
+      case '0001C' :
+        return 'video/mp4';
+
+      // case '1A45DFA3':
+      //   return 'video/x-matroska';
+
+      // case '3026B275':
+      //   return 'video/x-ms-wmv';
+
+      default:
+        return 'Unknown filetype';
+    }
+  }
+  uploadToCloud(file:any,id:string) {
+    console.log(file,id)
+    return this.httpClient.put(`${environment.baseUrl}user/upload/${id}`, file);
+  }
+  getProfileImage(): string {
+    // 1. Check for uploaded profile image
+    const uploaded = localStorage?.getItem('ProfileImage');
+    if (uploaded) {
+      console.log(uploaded)
+      return uploaded;
+    }
+    
+    return '/images/default-image.png';
+  }
+
+  private profileImageSubject = new BehaviorSubject<string>(this.getInitialProfileImage());
+  profileImage$ = this.profileImageSubject.asObservable();
+
+  getInitialProfileImage(): string {
+    // Your logic to get the initial image from localStorage
+    const uploaded = localStorage.getItem('ProfileImage');
+    if (uploaded) return uploaded;
+    const loginData = localStorage.getItem('loginDataInfo');
+    if (loginData) {
+      try {
+        const parsed = JSON.parse(loginData);
+        if (parsed?.userData?.profile) return parsed.userData.profile;
+      } catch {}
+    }
+    return '/images/default-image.png';
+  }
+
+  updateProfileImage(url: string) {
+    localStorage.setItem('ProfileImage', url);
+    this.profileImageSubject.next(url);
+  }
+
+  profileUserData$ = new BehaviorSubject<any>(null);
+
+  updateProfileUserData(userData: any) {
+    this.profileUserData$.next(userData);
   }
 }

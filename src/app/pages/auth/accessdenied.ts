@@ -19,7 +19,7 @@ import {AppConfigurator} from "@/layout/components/app.configurator";
                     <img src="/images/pages/accessDenied.png" alt="access" />
                 </div>
                 <div class="text-muted-color pb-12">You do not have the permissions.</div>
-                <button pButton pRipple type="button" label="GO BACK TO DASHBOARD" text [routerLink]="['/']"></button>
+                <button pButton pRipple type="button" label="GO BACK TO DASHBOARD" text [routerLink]="['/dashboards']"></button>
             </div>
         </div>
     </div>

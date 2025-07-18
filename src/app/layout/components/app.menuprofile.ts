@@ -5,12 +5,11 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { Subscription } from "rxjs";
+import { Subscription, BehaviorSubject } from "rxjs";
 import { HttpClient } from '@angular/common/http';
-import { DropdownModule } from 'primeng/dropdown';
 import { AuthService } from '@/pages/auth/auth.service';
-import { environment } from 'src/environment/environment';
-import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
+import { CommonFunctionService } from '@/shared/common-function.service';
+
 
 @Component({
     selector: '[app-menu-profile]',
@@ -18,7 +17,7 @@ import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
     imports: [CommonModule, TooltipModule, ButtonModule, RouterModule],
     template: `
     <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
-            <img src="/images/avatar/amyelsner.png" alt="avatar" style="width: 32px; height: 32px;" />
+            <img [src]="profileImageUrl" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>{{userData?.name}}</strong>
                 <small>{{userData?.role}}</small>
@@ -29,8 +28,8 @@ import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
         <ul *ngIf="menuProfileActive()" [@menu]="isHorizontal() ? 'overlay' : 'inline'">
           
             <li pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
-                <button [routerLink]="['/documentation']">
-                    <i class="pi pi-file-o pi-fw"></i>
+                <button [routerLink]="['/profile']">
+                    <i class="pi pi-user pi-fw"></i>
                     <span>Profile</span>
                 </button>
             </li>
@@ -76,8 +75,14 @@ export class AppMenuProfile implements OnDestroy {
     outsideClickListener: any;
     loginInfo:any;
     userData:any;
+    profileImageUrl: string = '/images/default-image.png';
 
-    constructor(private http: HttpClient , private router : Router , private authService : AuthService) {
+    constructor(
+        private http: HttpClient,
+        private router: Router,
+        private authService: AuthService,
+        private commonService: CommonFunctionService
+    ) {
         this.subscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (this.isHorizontal() && this.menuProfileActive()) {
                 this.layoutService.layoutState.update(value => ({ ...value, menuProfileActive: false }))
@@ -93,8 +98,20 @@ export class AppMenuProfile implements OnDestroy {
                 this.unbindOutsideClickListener();
             }
         })
-        this.loginInfo = this.authService.getLoginInfo();
-        this.userData = this.loginInfo.userData
+        this.setUserData();
+        this.setProfileImage();
+        this.commonService.profileImage$.subscribe(url => {
+            this.profileImageUrl = url;
+        });
+        // Subscribe to a new BehaviorSubject for user data changes
+        if (this.commonService.profileUserData$) {
+            this.commonService.profileUserData$.subscribe(userData => {
+                if (userData) {
+                    console.log(userData,'userdata')
+                    this.userData = userData;
+                }
+            });
+        }
     }
 
     bindOutsideClickListener() {
@@ -130,4 +147,30 @@ export class AppMenuProfile implements OnDestroy {
        this.auth.logoutFunction();
     }
 
+    setProfileImage() {
+        // 1. Check for uploaded profile image
+        const uploaded = localStorage.getItem('ProfileImage');
+        if (uploaded) {
+            this.profileImageUrl = uploaded;
+            return;
+        }
+        // 2. Check for login profile image
+        const loginData = localStorage.getItem('loginDataInfo');
+        if (loginData) {
+            try {
+                const parsed = JSON.parse(loginData);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) {}
+        }
+        // 3. Fallback to default avatar
+        this.profileImageUrl = '/images/default-image.png';
+    }
+
+    setUserData() {
+        const loginInfo = this.authService.getLoginInfo();
+        this.userData = loginInfo?.userData;
+    }
 }
