@@ -11,6 +11,7 @@ export interface ColumnSetting {
   headerName: string;
   visible: boolean;
     order?: number | null; 
+      width?: number | null; 
 }
 
 @Component({

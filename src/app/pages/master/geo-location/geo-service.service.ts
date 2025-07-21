@@ -263,5 +263,29 @@ createTableSetting(setting: TableSettingDto): Observable<{ status: string; data:
   );
 }
 
+getEffectiveSettingByTableName(payload: { tableName: string }): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}tableSetting/get-effective-setting`,
+    payload
+  );
+}
+
+
+getAllUsers(): Observable<any> {
+  const payload = {
+    filters: {},
+    select: {
+      name: true,
+      userId: true
+    }
+  };
+
+  return this.http.post(`${environment.baseUrl}user/search-user`, payload);
+}
+saveTableSetting(payload: { tableName: string; settings: any[]; targetUserId: string 
+}): Observable<any> {
+  return this.http.post(`${environment.baseUrl}tableSetting/save-tableSetting`, payload);
+}
+
 
 }

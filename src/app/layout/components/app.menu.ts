@@ -72,6 +72,13 @@ export class AppMenu {
                             menuClick: true
                         },
                         {
+                            label: 'Access Management',
+                            icon: 'pi pi-fw pi-shield',
+                            routerLink: ['/master/config/acess-management'],
+                            menuClick: true
+                        },
+
+                        {
                             label: 'Financial Year',
                             icon: 'pi pi-calendar',
                             routerLink: ['/master/config/financial-year'],
