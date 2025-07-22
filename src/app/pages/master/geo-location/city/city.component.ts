@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { take } from 'rxjs/operators';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -72,12 +73,14 @@ export class CityComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'city') {
-        console.log(event, 'event')
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
+    this.formEvents.formSubmit$
+      .pipe(take(1))
+      .subscribe(event => {
+        if (event.master === 'city') {
+          console.log(event, 'event')
+          this.handleFormSubmit(event.value, event?.id);
+        }
+      });
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'city') {
         this.handleFormCancel();
