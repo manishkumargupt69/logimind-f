@@ -82,7 +82,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Z]{3}$/)],
-          placeholder: 'Currency'
+          placeholder: 'e.g. USD'
         },
         {
           name: 'callingCode',
@@ -90,7 +90,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^\+\d{1,4}$/)],
-          placeholder: 'Calling Code'
+          placeholder: 'e.g. +91'
         },
         {
           name: 'continent',
@@ -106,7 +106,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required],
-          placeholder: 'Timezone'
+          placeholder: 'e.g. Asia/Kolkata'
         }
       ]
     }
@@ -294,7 +294,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
-          placeholder: 'Mobile',
+          placeholder: 'e.g. 9876543210',
         },
         {
           name: 'panNo',
@@ -302,7 +302,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
-          placeholder: 'Pan No',
+          placeholder: 'e.g. ABCDE1234F',
         },
         {
           name: 'gstNo',
@@ -310,7 +310,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
-          placeholder: 'Gst No',
+          placeholder: 'e.g. 22AAAAA0000A1Z5',
         },
         {
           name: 'tanNo',
@@ -318,7 +318,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
-          placeholder: 'Tan No',
+          placeholder: 'e.g. ABCD12345E',
         },
         {
           name: 'email',
@@ -327,7 +327,7 @@ export class MasterFieldConfigService {
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
           ],
-          placeholder: 'Email',
+          placeholder: 'e.g. example@email.com',
         },
         {
           name: 'employeeCount',
@@ -335,7 +335,7 @@ export class MasterFieldConfigService {
           type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^\d+$/)],
-          placeholder: 'Employee Count'
+          placeholder: 'e.g. 4'
         },
         {
           name: 'address1',
@@ -343,7 +343,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1 px-2 mb-4',
           validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
-          placeholder: 'Address'
+          placeholder: "e.g. 123 Main St, Apt 4B"
         },
         {
           name: 'address2',
@@ -351,7 +351,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1 px-2 mb-4',
           validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
-          placeholder: 'Address 2'
+          placeholder: 'e.g. 12 Main St, Apt 4C'
         },
         {
           name: 'logo',
@@ -389,7 +389,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
-          placeholder: 'Mobile',
+          placeholder: 'e.g. 9876543210',
         },
         {
           name: 'email',
@@ -397,7 +397,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
-          placeholder: 'Email',
+          placeholder: 'e.g. user@example.com',
         },
         {
           name: 'userId',
@@ -405,7 +405,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern('^[a-zA-Z0-9 ]*$')],
-          placeholder: 'User Id',
+          placeholder: 'e.g. user123',
         },
         {
           name: 'pwdHash',
@@ -428,7 +428,8 @@ export class MasterFieldConfigService {
           label: 'DOB',
           type: 'date',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          placeholder: 'DOB'
+          placeholder: 'DOB',
+          validators: []
         },
         {
           name: 'city',
@@ -480,7 +481,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
-          placeholder: 'Phone',
+          placeholder: 'e.g. 9876543210',
         },
         {
           name: 'address1',
@@ -488,16 +489,15 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9\s,.'#\-\/]{5,100}$/)],
-          placeholder: 'Address',
+          placeholder: 'e.g. 123 Main St, Apt 4B',
         },
         {
           name: 'email',
           label: 'Email',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-          ],
-          placeholder: 'Email',
+          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
+          placeholder: 'e.g. user@example.com',
         },
         {
           name: 'pan',
@@ -505,7 +505,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
-          placeholder: 'Pan No',
+          placeholder: 'e.g. ABCDE1234F',
         },
         {
           name: 'gst',
@@ -513,7 +513,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
-          placeholder: 'Gst No',
+          placeholder: 'e.g. 22AAAAA0000A1Z5',
         },
         {
           name: 'tan',
@@ -521,7 +521,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
-          placeholder: 'Tan No',
+          placeholder: 'e.g. ABCD12345E',
         },
         {
           name: 'CIN',
@@ -529,7 +529,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.pattern(/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/)],
-          placeholder: 'CIN'
+          placeholder: 'e.g. L12345MH2020PLC123456'
         }
       ]
     }
@@ -582,15 +582,15 @@ export class MasterFieldConfigService {
         {
           name: 'startDate',
           label: 'Start Date',
+          type: 'date',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required],
-          placeholder: 'Start Date',
+          placeholder: 'End Date',
           defaultValue: (() => {
             const today = new Date();
             const yyyy = today.getFullYear();
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
-            console.log(today, yyyy, mm, dd);
             return `${yyyy}-${mm}-${dd}`;
           })(),
           autoFill: true,
@@ -623,22 +623,22 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
-          placeholder: 'Name',
+          placeholder: 'e.g. HINDI',
         }, {
           name: 'code',
           label: 'Code',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
-          placeholder: 'Code',
+          placeholder: 'e.g. HN',
         },
         {
           name: 'nativeName',
           label: 'Native Name',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
-          placeholder: 'Native Name',
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          placeholder: 'e.g. हिन्दी',
         }
       ]
     }
@@ -710,6 +710,7 @@ export class MasterFieldConfigService {
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          placeholder: 'Parameter Name'
         },
         {
           name: 'parameterValue',
