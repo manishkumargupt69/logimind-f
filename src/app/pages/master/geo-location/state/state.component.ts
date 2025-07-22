@@ -9,6 +9,7 @@ import { MasterFormEventsService } from 'src/app/shared/master-form-events.servi
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { CommonModule } from '@angular/common';
+import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -72,7 +73,7 @@ export class StateListComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'state') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
