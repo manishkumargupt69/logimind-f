@@ -79,6 +79,13 @@ export class AppMenu {
                                     menuClick: true
                                 },
                                 {
+  label: 'Access Management',
+  icon: 'pi pi-shield',
+  routerLink: ['/master/config/access-management'],
+  menuClick: true
+},
+
+                                {
                                     label: 'Job',
                                     icon: 'pi pi-briefcase',
                                     routerLink: ['/master/config/job'],
@@ -461,7 +468,7 @@ export class AppMenu {
 
 
 
-        //     ]
+        //     
         // },
 
 
