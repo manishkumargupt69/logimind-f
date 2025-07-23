@@ -101,6 +101,7 @@ export class FinancialYearComponent {
   }
 
   async addData() {
+    this.utilityService.openSnackBar
     this.router.navigate(['/master-form'], {
       info: {
         master: 'financialYear',
