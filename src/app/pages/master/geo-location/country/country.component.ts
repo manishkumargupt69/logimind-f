@@ -152,20 +152,22 @@ export class CountryComponent {
     });
   }
   handleFormSubmit(value: any, id: any) {
+
+    const payload = {
+      ...value
+    };
+
     if (id) {
       // Update
-      this.geoService.updateCountry(id, value).subscribe({
+      this.geoService.updateCountry(id, payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/country']);
         }
       });
     } else {
       // Add
-      console.log(value, 'value')
-      this.geoService.addCountry(value).subscribe({
+      this.geoService.addCountry(payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/country']);
         }
       });
