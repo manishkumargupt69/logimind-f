@@ -541,7 +541,7 @@ loadTableSettings() {
           sortable: setting.sortable,
           filter: setting.filter,
           width: setting.width ?? undefined,
-          headerComponent: 'sortAlwaysHeader'
+headerComponent: 'sortAlwaysHeader'
         }));
 
         // Filter rowData based on saved column fields
