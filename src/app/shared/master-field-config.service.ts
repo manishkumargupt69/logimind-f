@@ -629,7 +629,7 @@ export class MasterFieldConfigService {
           label: 'Code',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z]+$/)],
           placeholder: 'e.g. HN',
         },
         {
@@ -637,7 +637,7 @@ export class MasterFieldConfigService {
           label: 'Native Name',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          validators: [Validators.required],
           placeholder: 'e.g. हिन्दी',
         }
       ]
