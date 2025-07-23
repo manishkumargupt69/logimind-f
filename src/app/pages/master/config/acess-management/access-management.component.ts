@@ -3,90 +3,73 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeneralCodeService } from '../../generalCode/general-code.service';
 import { GeoServiceService } from '../../geo-location/geo-service.service';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-access-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DropdownModule],
   template: `
     <div class="container">
-      <h2>Access Management</h2>
+      <h2>Table Access</h2>
       <form (ngSubmit)="onSave()" #accessForm="ngForm" novalidate>
-        <div class="steps-grid">
+          <div class="mandatory-note">
+               All three fields are mandatory to fill.
+                                                      </div>
+ <div class="steps-grid">
+  <section class="step">
 
+      <h3>{{ userRoleDisplay }}</h3>
+
+           <p-dropdown
+  [options]="userList"
+  [(ngModel)]="selectedUser"
+  optionLabel="name"
+  optionValue="id"
+  placeholder="Select a user"
+  [filter]="true"
+  filterPlaceholder="Search users..."
+  [disabled]="loadingUsers"
+  name="userSelect"
+  class="search-input"
+  (onBlur)="userFilterTouched = true"
+      [appendTo]="'body'"
+
+/>
+<div class="error" *ngIf="!selectedUser && userFilterTouched">
+  User selection is required.
+</div>
+<div *ngIf="loadingUsers" class="loader">Loading users...</div>
+
+          </section>
           <!-- Step 1: Select Table with Search -->
           <section class="step">
-            <h3>Step 1: Select Table</h3>
+            <h3> Tables</h3>
 
-            <input
-              type="text"
-              placeholder="Search tables..."
-              [(ngModel)]="tableFilter"
-              (input)="filterTables()"
-              (blur)="onTableInputBlur()"
-              name="tableFilter"
-              class="search-input"
-              autocomplete="off"
-              [disabled]="loadingTables"
-            />
+          <p-dropdown
+  [options]="tableDropdownOptions"
+  [(ngModel)]="selectedTable"
+  name="tableSelect"
+  placeholder="Select a table"
+  [filter]="true"
+  filterPlaceholder="Search tables..."
+  [disabled]="loadingTables"
+  class="search-input"
+  (onChange)="onTableChange()"
+  (onBlur)="tableFilterTouched = true"
+    [appendTo]="'body'"
 
-            <div class="dropdown" [class.disabled]="loadingTables || tableList.length === 0">
-              <div
-                class="dropdown-item"
-                *ngFor="let table of filteredTableList"
-                (click)="selectTable(table)"
-                [class.selected]="table === selectedTable"
-                tabindex="0"
-              >
-                {{ table }}
-              </div>
-              <div *ngIf="!loadingTables && filteredTableList.length === 0" class="info">
-                No matching tables found.
-              </div>
-            </div>
+/>
 
-            <div class="error" *ngIf="!selectedTable && tableFilterTouched">
-              Table selection is required.
-            </div>
-            <div *ngIf="loadingTables" class="loader">Loading tables...</div>
+<div class="error" *ngIf="!selectedTable && tableFilterTouched">
+  Table selection is required.
+</div>
+
+<div *ngIf="loadingTables" class="loader">Loading tables...</div>
+
           </section>
 
-          <!-- Step 2: Select User with Search -->
-          <section class="step">
-            <h3>Step 2: Assign to User</h3>
-
-            <input
-              type="text"
-              placeholder="Search users..."
-              [(ngModel)]="userFilter"
-              (input)="filterUsers()"
-              (blur)="onUserInputBlur()"
-              name="userFilter"
-              class="search-input"
-              autocomplete="off"
-              [disabled]="loadingUsers"
-            />
-
-            <div class="dropdown" [class.disabled]="loadingUsers || userList.length === 0">
-              <div
-                class="dropdown-item"
-                *ngFor="let user of filteredUserList"
-                (click)="selectUser(user)"
-                [class.selected]="user.id === selectedUser"
-                tabindex="0"
-              >
-                {{ user.name }}
-              </div>
-              <div *ngIf="!loadingUsers && filteredUserList.length === 0" class="info">
-                No matching users found.
-              </div>
-            </div>
-
-            <div class="error" *ngIf="!selectedUser && userFilterTouched">
-              User selection is required.
-            </div>
-            <div *ngIf="loadingUsers" class="loader">Loading users...</div>
-          </section>
+  
 
           <!-- Step 3: Select Columns -->
           <section class="step">
@@ -136,7 +119,8 @@ import { GeoServiceService } from '../../geo-location/geo-service.service';
   styles: [`
     /* container and general styles */
     .container {
-      margin-left: 220px;
+      margin-left: 0px;
+       margin: 30px auto;   
       max-width: 900px;
       padding: 30px 40px;
       background: #fff;
@@ -295,6 +279,26 @@ import { GeoServiceService } from '../../geo-location/geo-service.service';
       background-color: #e74c3c;
       color: white;
     }
+h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: #2c3e50;
+
+  font-size: 2.5rem;  
+  font-weight: 700;   
+  letter-spacing: 1.2px; 
+}
+.mandatory-note {
+  background-color: #fff0f0;     
+  border-left: 4px solid #e74c3c;  
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  color: #e74c3c;              
+  font-weight: 600;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  user-select: none;
+}
 
     /* Responsive */
     @media (max-width: 900px) {
@@ -308,7 +312,7 @@ import { GeoServiceService } from '../../geo-location/geo-service.service';
     }
   `]
 })
-export class AcessManagementComponent implements OnInit {
+export class AccessManagementComponent implements OnInit {
   selectedTable: string | null = null;
   selectedUser: string | null = null;
 
@@ -321,6 +325,7 @@ export class AcessManagementComponent implements OnInit {
   filteredUserList: Array<{ id: string; name: string }> = [];
   userFilter: string = '';
   userFilterTouched: boolean = false;
+  tableDropdownOptions: Array<{ label: string; value: string }> = [];
 
   columns: Array<{ field: string; headerName: string; selected: boolean }> = [];
 
@@ -334,19 +339,54 @@ export class AcessManagementComponent implements OnInit {
   alertMessage = '';
   alertClass = '';
 
+  userRoleDisplay = 'Users'; // <-- Default label for user section
+
   private generalCodeService = inject(GeneralCodeService);
   private geoService = inject(GeoServiceService);
 
   ngOnInit(): void {
+    const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
+    const user = loginInfo?.userData;
+
+    if (user) {
+      const simplifiedUser = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isSuperAdmin: user.isSuperAdmin,
+        isAdmin: user.isAdmin
+      };
+
+      localStorage.setItem('currentUser', JSON.stringify(simplifiedUser));
+    }
+
+    this.setUserRoleLabel();
     this.fetchTableNames();
     this.fetchUsers();
   }
+
+
+  setUserRoleLabel() {
+    const userData = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+    if (userData?.role?.toUpperCase() === 'SUPERADMIN') {
+      this.userRoleDisplay = 'Admins';
+    } else if (userData?.role?.toUpperCase() === 'ADMIN') {
+      this.userRoleDisplay = 'Users';
+    } else {
+      this.userRoleDisplay = 'Users';
+    }
+  }
+
 
   fetchTableNames() {
     this.loadingTables = true;
     const payload = {
       filters: { codeType: 'Table' },
-      select: { codeValue: true }
+      select: { codeValue: true },
+      page: 1,
+      limit: 1000000
     };
 
     this.generalCodeService.getGeneralCode(payload).subscribe({
@@ -354,6 +394,7 @@ export class AcessManagementComponent implements OnInit {
         this.loadingTables = false;
         const items = res?.data?.data || res?.data || [];
         this.tableList = items.map((item: any) => item.codeValue).filter((v: string) => !!v);
+        this.tableDropdownOptions = this.tableList.map(t => ({ label: t, value: t }));
         this.filteredTableList = [...this.tableList];
       },
       error: (err: any) => {
@@ -385,7 +426,6 @@ export class AcessManagementComponent implements OnInit {
 
   onTableInputBlur() {
     if (!this.selectedTable || this.tableFilter !== this.selectedTable) {
-      // If input blurred without selecting a valid table, reset selection
       this.selectedTable = null;
       this.columns = [];
     }
@@ -396,7 +436,22 @@ export class AcessManagementComponent implements OnInit {
     this.geoService.getAllUsers().subscribe({
       next: (res: any) => {
         this.loadingUsers = false;
-        this.userList = res?.data?.data || [];
+
+        let allUsers = res?.data?.data || [];
+
+        // Get current user role
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const currentUserRole = (currentUser.role || '').toUpperCase();
+
+        if (currentUserRole === 'SUPERADMIN') {
+          // Show only users with role ADMIN
+          this.userList = allUsers.filter((user: any) => (user.role || '').toUpperCase() === 'ADMIN');
+        } else if (currentUserRole === 'ADMIN') {
+          this.userList = allUsers.filter((user: any) => (user.role || '').toUpperCase() === 'USER');
+        } else {
+          this.userList = [];
+        }
+
         this.filteredUserList = [...this.userList];
       },
       error: (err: any) => {
@@ -406,6 +461,7 @@ export class AcessManagementComponent implements OnInit {
       }
     });
   }
+
 
   filterUsers() {
     this.userFilterTouched = true;
@@ -430,40 +486,37 @@ export class AcessManagementComponent implements OnInit {
   onUserInputBlur() {
     const selectedUserObj = this.userList.find(u => u.id === this.selectedUser);
     if (!selectedUserObj || this.userFilter !== selectedUserObj.name) {
-      // Reset if input doesn't match a selected user on blur
       this.selectedUser = null;
     }
   }
 
-onTableChange() {
-  if (!this.selectedTable) {
-    this.columns = [];
-    return;
-  }
-
-  this.columnsError = false;
-  this.loadingColumns = true;
-  this.columns = [];
-
-  this.geoService.getEffectiveSettingByTableName({ tableName: this.selectedTable }).subscribe({
-    next: (res: any) => {
-      this.loadingColumns = false;
-      const settings = res?.data?.settings || [];
-
-      // ✅ Store full metadata and append `selected` flag
-      this.columns = settings.map((col: any) => ({
-        ...col,
-        selected: false
-      }));
-    },
-    error: (err: any) => {
-      this.loadingColumns = false;
-      this.showAlert('Failed to load columns.', 'error');
-      console.error('❌ Failed to load columns:', err);
+  onTableChange() {
+    if (!this.selectedTable) {
+      this.columns = [];
+      return;
     }
-  });
-}
 
+    this.columnsError = false;
+    this.loadingColumns = true;
+    this.columns = [];
+
+    this.geoService.getEffectiveSettingByTableName({ tableName: this.selectedTable }).subscribe({
+      next: (res: any) => {
+        this.loadingColumns = false;
+        const settings = res?.data?.settings || [];
+
+        this.columns = settings.map((col: any) => ({
+          ...col,
+          selected: false
+        }));
+      },
+      error: (err: any) => {
+        this.loadingColumns = false;
+        this.showAlert('Failed to load columns.', 'error');
+        console.error('❌ Failed to load columns:', err);
+      }
+    });
+  }
 
   validateColumns() {
     this.columnsError = !this.hasSelectedColumns();
@@ -485,15 +538,27 @@ onSave() {
 
   const payload = {
     tableName: this.selectedTable,
-    settings: selectedColumns, 
-  targetUserId: this.selectedUser, 
- };
+    settings: selectedColumns,
+    targetUserId: this.selectedUser
+  };
 
   this.loadingSave = true;
   this.geoService.saveTableSetting(payload).subscribe({
     next: (res: any) => {
       this.loadingSave = false;
-      this.showAlert('Table access settings saved successfully!', 'success');
+      this.showAlert(res.message, 'success');
+
+      // Reset all fields after success
+      this.selectedTable = null;
+      this.tableFilter = '';
+      this.tableFilterTouched = false;
+
+      this.selectedUser = null;
+      this.userFilter = '';
+      this.userFilterTouched = false;
+
+      this.columns = [];
+      this.columnsError = false;
     },
     error: (err: any) => {
       this.loadingSave = false;

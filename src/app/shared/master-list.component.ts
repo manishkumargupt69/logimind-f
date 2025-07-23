@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
@@ -12,6 +12,7 @@ import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.componen
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ColumnSettingDto } from '@/pages/master/geo-location/geo-service.service';
 import { TableSettingDto } from '@/pages/master/geo-location/geo-service.service';
+import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
@@ -28,7 +29,8 @@ ModuleRegistry.registerModules([]);
     ColumnSettingsComponent,
     CommonModule,
     ExportButtonsComponent,
-    NgIf
+    NgIf,
+
   ],
   template: `
     <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
@@ -91,7 +93,8 @@ ModuleRegistry.registerModules([]);
         (pageChange)="goToPage($event)">
       </app-pagination>
     </div>
-  `
+  `,
+  
 })
 export class MasterListComponent implements OnInit, OnChanges {
   theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
@@ -173,7 +176,14 @@ private finishInit() {
   }
 }
 
-ngOnInit() {console.log('ColumnDefs:', this.columnDefs);
+ngOnInit() {
+  this.gridOptions = {
+    ...this.gridOptions,
+  components: {
+      ...(this.gridOptions?.components || {}),
+      sortAlwaysHeader: SortAlwaysHeaderComponent,
+    },
+  };
 
   this.loadTableSettings();
 }
@@ -213,7 +223,6 @@ ngOnChanges(changes: SimpleChanges) {
 onGridReady(params: any) {
   this.gridApi = params.api;
 
-  // Do NOT add event listeners here to avoid update API call on initial load
 
   if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
     this.applySettingsToGrid(this.columnSettings);
@@ -415,38 +424,29 @@ if (!hasAnyDiff) {
   this.saveSettingsToRemote(newSettings);
 }
 
-
 private saveSettingsToRemote(settings: ColumnSetting[]) {
   const dtoSettings = this.mapToDto(settings);
 
-  const payload: TableSettingDto = {
+  const payload: { tableName: string; settings: any[]; targetUserId?: string } = {
     tableName: this.tableKey,
     settings: dtoSettings
   };
 
-  if (!this.settingId) {
-    // If no settingId, create new setting
-    this.geoService.createTableSetting(payload).subscribe({
-      next: (res:any) => {
-        console.log('✅ New settings created remotely');
-        // Save the new ID returned from API so you can update later
-        this.settingId = res.data.id; 
-      },
-      error: (err:any) => {
-        console.error('❌ Failed to create settings remotely', err);
+  // Only include targetUserId if needed
+
+  this.geoService.saveTableSetting(payload).subscribe({
+    next: (res: any) => {
+      console.log('✅ Settings saved remotely');
+      if (res?.data?.id) {
+        this.settingId = res.data.id;
       }
-    });
-  } else {
-    // Otherwise update existing setting
-    this.geoService.updateTableSettings(this.settingId, payload).subscribe({
-      next: () => {
-        console.log('✅ Settings saved remotely');
-      },
-      error: (err) => {
-      }
-    });
-  }
+    },
+    error: (err: any) => {
+      console.error('❌ Failed to save settings remotely', err);
+    }
+  });
 }
+
 resetSettings() {
   this.settingId = null;  // Clear the ID so next save will create new
   this.columnSettings = this.columnDefs.map(col => ({
@@ -508,6 +508,8 @@ this.columnDefs = [...orderedDefs];  // ✅ Important
 }
 
 
+
+
 loadTableSettings() {
   if (!this.tableKey) return;
 
@@ -515,14 +517,11 @@ loadTableSettings() {
   this.hasAppliedSavedSettings = false;
   this.isSettingsLoaded = false;
 
-  this.geoService.getTableSettings(this.tableKey).subscribe({
+  this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
     next: (res) => {
-      const allSettings = res?.data?.data || [];
-
-      const settingForCurrentTable = allSettings[0];
+      const settingForCurrentTable = res?.data || null;
 
       if (settingForCurrentTable) {
-        console.log(`🧩 Found saved settings for ${this.tableKey}`, settingForCurrentTable);
         this.settingId = settingForCurrentTable.id;
 
         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
@@ -530,42 +529,43 @@ loadTableSettings() {
           headerName: s.headerName || s.field,
           visible: s.hide === false,
           order: s.order ?? null,
-            width: s.width ?? null 
+          width: s.width ?? null,
+          sortable: s.sortable ?? true,
+          filter: s.filter ?? true
         }));
+
+        this.columnDefs = this.columnSettings.map(setting => ({
+          field: setting.field,
+          headerName: setting.headerName,
+          hide: !setting.visible,
+          sortable: setting.sortable,
+          filter: setting.filter,
+          width: setting.width ?? undefined,
+          headerComponent: 'sortAlwaysHeader'
+        }));
+
+        // Filter rowData based on saved column fields
+        if (this.rowData?.length) {
+          const fields = this.columnSettings.map(s => s.field);
+          this.rowData = this.rowData.map(row => {
+            const filteredRow: any = {};
+            fields.forEach(field => {
+              filteredRow[field] = row[field];
+            });
+            return filteredRow;
+          });
+        }
 
         this.finishInit();
       } else {
-        console.log(`⚠️ No saved settings found for ${this.tableKey}, creating default settings`);
-
-        this.columnSettings = this.columnDefs.map((col, index) => ({
-          field: col.field || '',
-          headerName: col.headerName || col.field || '',
-          visible: true,
-          order: index 
-        }));
-
-        const payload = {
-          tableName: this.tableKey,
-          settings: this.mapToDto(this.columnSettings),
-        };
-
-        this.geoService.createTableSetting(payload).subscribe({
-          next: (res) => {
-            console.log(`✅ Default settings created for ${this.tableKey}`, res);
-            this.settingId = res?.data?.id;
-            this.finishInit();
-          },
-          error: (err) => {
-            console.error(`❌ Failed to create default setting for ${this.tableKey}`, err);
-            this.finishInit();
-          },
-        });
+        // No saved settings found — optional fallback logic
+        this.finishInit();
       }
     },
     error: (err) => {
-      console.error(`❌ Failed to load settings for ${this.tableKey}`, err);
+      console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
       this.finishInit();
-    },
+    }
   });
 }
 
@@ -573,6 +573,5 @@ loadTableSettings() {
 
 
 
+
 }
-
-

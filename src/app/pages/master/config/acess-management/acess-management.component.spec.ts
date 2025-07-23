@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AcessManagementComponent } from './acess-management.component';
-
+import { AccessManagementComponent } from './access-management.component';
 describe('AcessManagementComponent', () => {
-  let component: AcessManagementComponent;
-  let fixture: ComponentFixture<AcessManagementComponent>;
+  let component: AccessManagementComponent;
+  let fixture: ComponentFixture<AccessManagementComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AcessManagementComponent]
+      imports: [AccessManagementComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AcessManagementComponent);
+    fixture = TestBed.createComponent(AccessManagementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

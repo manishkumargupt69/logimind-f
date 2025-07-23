@@ -10,8 +10,11 @@ export interface ColumnSetting {
   field: string;
   headerName: string;
   visible: boolean;
-    order?: number | null; 
-      width?: number | null; 
+  order?: number;
+  sortable?: boolean;
+  filter?: boolean;
+  width?: number | null;
+
 }
 
 @Component({

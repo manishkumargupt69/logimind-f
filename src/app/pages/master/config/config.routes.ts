@@ -6,7 +6,7 @@ import { FinancialYearComponent } from "./financial-year/financial-year.componen
 import { ProcessLevelComponent } from "./process-level/process-level.component";
 import { SystemLevelComponent } from "./system-level/system-level.component";
 import { JobComponent } from "./job/job.component";
-import { AcessManagementComponent } from "./acess-management/acess-management.component";
+import { AccessManagementComponent } from "./acess-management/access-management.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -18,7 +18,7 @@ export const CONFIG_ROUTES: Routes = [
             { path: 'process-level', component: ProcessLevelComponent },
             { path: 'system-level', component: SystemLevelComponent },
             { path: 'job', component: JobComponent },
-            {path: 'acess-management', component: AcessManagementComponent}
+            {path: 'access-management', component: AccessManagementComponent}
         ]
     }
 ]

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environment/environment';
 import { Observable } from 'rxjs';
@@ -271,21 +271,28 @@ getEffectiveSettingByTableName(payload: { tableName: string }): Observable<{ sta
 }
 
 
-getAllUsers(): Observable<any> {
+getAllUsers(limit: number = 1000000): Observable<any> {
   const payload = {
     filters: {},
     select: {
-      name: true,
-      userId: true
-    }
+      id: true,
+    name: true,
+    userId: true,
+    role: true
+    },
+    page: 1,
+    limit: limit
   };
 
   return this.http.post(`${environment.baseUrl}user/search-user`, payload);
 }
-saveTableSetting(payload: { tableName: string; settings: any[]; targetUserId: string 
-}): Observable<any> {
+// saveTableSetting(payload: { tableName: string; settings: any[]; targetUserId: string 
+// }): Observable<any> {
+//   return this.http.post(`${environment.baseUrl}tableSetting/save-tableSetting`, payload);
+// }
+
+saveTableSetting(payload: { tableName: string; settings: any[]; targetUserId?: string }): Observable<any> {
   return this.http.post(`${environment.baseUrl}tableSetting/save-tableSetting`, payload);
 }
-
 
 }

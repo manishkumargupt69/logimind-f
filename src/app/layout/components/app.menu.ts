@@ -40,79 +40,6 @@ export class AppMenu {
                     items: [
                         {
                             label: 'Client',
-                            icon: 'pi pi-fw pi-user',
-                            routerLink: ['/master/client/client'],
-                            menuClick: true
-                        }
-                    ]
-                },
-                {
-                    label: 'Config',
-                    icon: 'pi pi-fw pi-cog',
-                    items: [
-                        {
-                            label: 'Language',
-                            icon: 'pi pi-fw pi-language',
-                            routerLink: ['/master/config/language'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'Access Management',
-                            icon: 'pi pi-fw pi-shield',
-                            routerLink: ['/master/config/acess-management'],
-                            menuClick: true
-                        },
-
-                        {
-                            label: 'Financial Year',
-                            icon: 'pi pi-calendar',
-                            routerLink: ['/master/config/financial-year'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'System Level',
-                            icon: 'pi pi-sliders-h',
-                            routerLink: ['/master/config/system-level'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'Process Level',
-                            icon: 'pi pi-sitemap',
-                            routerLink: ['/master/config/process-level'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'Job',
-                            icon: 'pi pi-briefcase',
-                            routerLink: ['/master/config/job'],
-                            menuClick: true
-                        }
-                    ]
-                },
-                {
-                    label: 'Org',
-                    icon: 'pi pi-fw pi-sitemap',
-                    items: [
-                        {
-                            label: 'User',
-                            icon: 'pi pi-fw pi-user',
-                            routerLink: ['/master/org/user'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'Company',
-                            icon: 'pi pi-fw pi-building',
-                            routerLink: ['/master/org/company'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'Role',
-                            icon: 'pi pi-fw pi-id-card',
-                            routerLink: ['/master/org/role'],
-                            menuClick: true
-                        },
-                        {
-                            label: 'User Role',
                             icon: 'pi pi-fw pi-users',
                             items: [
                                 {
@@ -151,6 +78,13 @@ export class AppMenu {
                                     routerLink: ['/master/config/process-level'],
                                     menuClick: true
                                 },
+                                {
+  label: 'Access Management',
+  icon: 'pi pi-shield',
+  routerLink: ['/master/config/access-management'],
+  menuClick: true
+},
+
                                 {
                                     label: 'Job',
                                     icon: 'pi pi-briefcase',
@@ -534,7 +468,7 @@ export class AppMenu {
 
 
 
-        //     ]
+        //     
         // },
 
 
