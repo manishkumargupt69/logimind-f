@@ -111,7 +111,7 @@ export class RegionListComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'region',
         initialValue: selected,
         returnUrl: this.router.url
@@ -145,20 +145,22 @@ export class RegionListComponent {
   }
 
   handleFormSubmit(value: any, id: any) {
+
+    const payload = {
+      ...value
+    };
+
     if (id) {
       // Update
-      this.geoService.updateRegion(id, value).subscribe({
+      this.geoService.updateRegion(id, payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/region']);
         }
       });
     } else {
       // Add
-      console.log(value, 'value')
-      this.geoService.addRegion(value).subscribe({
+      this.geoService.addRegion(payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/region']);
         }
       });
