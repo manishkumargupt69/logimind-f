@@ -141,7 +141,7 @@ export const GENERAL_CODE_ENDPOINTS = {
 };
 
 export const CLIENT_ENDPOINTS = {
-    ADD: `client/add-client`,
+    ADD: `client/addClient`,
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,

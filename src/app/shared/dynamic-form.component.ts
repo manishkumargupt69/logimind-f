@@ -21,7 +21,7 @@ import { ButtonModule } from 'primeng/button';
     PasswordModule, ButtonModule 
   ],
   template: `
-    <div class="card max-w-5xl mx-auto mt-8 p-8">
+    <div class="card max-w-7xl mx-auto mt-8 p-8">
       <div
         [ngClass]="{
           'bg-green-50 border-green-400 text-green-700': submitLabel.startsWith('Add'),
@@ -34,7 +34,7 @@ import { ButtonModule } from 'primeng/button';
         </span>
       </div>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <ng-container *ngFor="let field of fields">
             <div *ngIf="!field.hidden" class="mb-4">
               <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">{{ field.label }} <span *ngIf="isRequired(field)">*</span></label>
@@ -51,6 +51,7 @@ import { ButtonModule } from 'primeng/button';
                 [optionLabel]="field.optionLabel"
                 [optionValue]="field.optionValue"
                 [placeholder]="field.placeholder"
+                [filter]="field.filter ?? true" 
                 class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2">
               </p-dropdown>
               <!-- Checkbox -->
