@@ -120,7 +120,7 @@ export class CountryComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'country',
         initialValue: selected,
         returnUrl: this.router.url
