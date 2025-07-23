@@ -51,9 +51,9 @@ export class ProfileComponent implements OnInit {
       next: (response:any) => {
          let user = response?.data?.data;
         this.profileForm.patchValue({
-          name: user.name,
-          mobile: user.mobile,
-          email: user.email
+          name: user?.name,
+          mobile: user?.mobile,
+          email: user?.email
         });
         this.imagePreview =  localStorage?.getItem('ProfileImage');
         this.loading = false;
