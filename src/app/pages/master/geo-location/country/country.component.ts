@@ -7,6 +7,7 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -67,7 +68,7 @@ export class CountryComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'country') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);

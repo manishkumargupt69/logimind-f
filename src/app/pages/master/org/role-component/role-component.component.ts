@@ -8,6 +8,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-role-component',
@@ -71,7 +72,7 @@ export class RoleComponentComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'roleComponent') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
