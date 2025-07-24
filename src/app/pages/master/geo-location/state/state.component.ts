@@ -159,6 +159,7 @@ export class StateListComponent {
         const idArray = ids.map((row: any) => row.id);
         this.geoService.deleteState(idArray).subscribe({
           next: (response) => {
+            this.utilityService.openSnackBar('Data deleted Successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {

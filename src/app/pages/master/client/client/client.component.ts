@@ -64,12 +64,8 @@ export class ClientComponent {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'client') {
-        // Only include fields that are not null or undefined in the payload
-        const filteredValue = Object.entries(event.value)
-          .filter(([_, v]) => v !== null && v !== undefined && v !== '')
-          .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
-        console.log({ ...event, value: filteredValue }, 'event');
-        this.handleFormSubmit(filteredValue, event?.id);
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
       }
     })
     this.formEvents.formCancel$.subscribe(event => {
@@ -94,7 +90,8 @@ export class ClientComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { city: true }
     };
     this.clientService.getClient(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -167,6 +164,7 @@ export class ClientComponent {
       // Update
       this.clientService.updateClient(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/client/client']);
         }
       });
@@ -174,6 +172,7 @@ export class ClientComponent {
       // Add
       this.clientService.addClient(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/client/client']);
         }
       });
