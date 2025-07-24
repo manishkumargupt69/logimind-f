@@ -28,6 +28,8 @@
         "crypto-js": "^4.2.0",
         "file-saver": "^2.0.5",
         "flag-icons": "^7.5.0",
+        "jspdf": "^3.0.1",
+        "jspdf-autotable": "^5.0.2",
         "ngx-infinite-scroll": "^19.0.0",
         "primeclt": "^0.1.5",
         "primeicons": "^7.0.0",

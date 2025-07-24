@@ -243,25 +243,10 @@ export class GeoServiceService {
     );
   }
 
-getTableSettings(tableName: string): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}tableSetting/search-tableSetting`,
-    { filters: { tableName } }
-  );
-}
 
-updateTableSettings(settingId: string, settings: TableSettingDto): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}tableSetting/update-tableSetting/${settingId}`,
-    settings
-  );
-}
-createTableSetting(setting: TableSettingDto): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}tableSetting/add-tableSetting`,
-    setting
-  );
-}
+
+
+
 
 getEffectiveSettingByTableName(payload: { tableName: string }): Observable<{ status: string; data: any }> {
   return this.http.post<{ status: string; data: any }>(

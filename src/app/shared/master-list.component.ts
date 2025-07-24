@@ -32,8 +32,11 @@ ModuleRegistry.registerModules([]);
     NgIf,
 
   ],
-  template: `
-    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+template: `
+  <div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
+
+    <!-- Top toolbar + search -->
+    <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
       <app-action-toolbar
         *ngIf="showActionToolbar"
         [enableAdd]="true"
@@ -48,43 +51,49 @@ ModuleRegistry.registerModules([]);
       </app-action-toolbar>
 
       <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
-
-      <app-column-settings
-        [visible]="showColumnSettings"
-        [columnSettings]="columnSettings"
-        [tableName]="tableKey"
-       (save)="applyColumnSettings($event)"
-       (close)="onColumnSettingsClose()">
-      </app-column-settings>
     </div>
-    <div style="width: 100%; height: 400px; overflow: visible; position: relative;">
+
+    <!-- Column settings modal -->
+    <app-column-settings
+      [visible]="showColumnSettings"
+      [columnSettings]="columnSettings"
+      [tableName]="tableKey"
+      (save)="applyColumnSettings($event)"
+      (close)="onColumnSettingsClose()">
+    </app-column-settings>
+
+    <!-- Grid container with flex-grow to fill available vertical space -->
+    <div style="flex-grow: 1; overflow: hidden;">
       <ag-grid-angular
-          *ngIf="isSettingsLoaded"
-          style="width: 100%; height: 100%;"
-          [ngClass]="theme.className"
-          [ngStyle]="theme.style"
-          [rowData]="rowData"
-          [columnDefs]="columnDefs"
-          [defaultColDef]="defaultColDef"
-          [gridOptions]="gridOptions"
-          [rowSelection]="rowSelection"
-          [pagination]="false"
-          (columnMoved)="onColumnMoved($event)"
-            (columnResized)="onColumnResized($event)"
-          (rowClicked)="onRowClicked($event)"
-          (selectionChanged)="onSelectionChanged($event)"
-          (sortChanged)="onSortChanged($event)"
-          (gridReady)="onGridReady($event)"
-          (filterChanged)="onFilterChanged($event)">
+        *ngIf="isSettingsLoaded"
+        style="width: 100%; height: 100%;"
+        [ngClass]="theme.className"
+        [ngStyle]="theme.style"
+        [rowData]="rowData"
+        [columnDefs]="columnDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions"
+        [rowSelection]="rowSelection"
+        [pagination]="false"
+        (columnMoved)="onColumnMoved($event)"
+        (columnResized)="onColumnResized($event)"
+        (rowClicked)="onRowClicked($event)"
+        (selectionChanged)="onSelectionChanged($event)"
+        (sortChanged)="onSortChanged($event)"
+        (gridReady)="onGridReady($event)"
+        (filterChanged)="onFilterChanged($event)">
       </ag-grid-angular>
     </div>
-    <div style="margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+
+    <!-- Export buttons and pagination at bottom -->
+    <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
       <app-export-buttons
         *ngIf="showExportButtons"
         [rowData]="rowData"
         [columnDefs]="columnDefs"
         (limitChange)="onExportLimitChange($event)">
       </app-export-buttons>
+
       <app-pagination
         *ngIf="showPagination"
         [totalItems]="totalItems"
@@ -93,7 +102,10 @@ ModuleRegistry.registerModules([]);
         (pageChange)="goToPage($event)">
       </app-pagination>
     </div>
-  `,
+
+  </div>
+`,
+
   
 })
 export class MasterListComponent implements OnInit, OnChanges {
@@ -223,6 +235,7 @@ ngOnChanges(changes: SimpleChanges) {
 onGridReady(params: any) {
   this.gridApi = params.api;
 
+  console.log('📥 Full rowData passed to ag-grid:', this.rowData);
 
   if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
     this.applySettingsToGrid(this.columnSettings);
@@ -296,6 +309,9 @@ onColumnResized(event: any) {
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
+  console.log('🖱️ Row clicked event:', event);
+  console.log('📌 Data from clicked row (event.data):', event.data);
+  console.log('📥 Original rowData array:', this.rowData);
   }
 
   onSelectionChanged(event: any) {
@@ -545,16 +561,17 @@ headerComponent: 'sortAlwaysHeader'
         }));
 
         // Filter rowData based on saved column fields
-        if (this.rowData?.length) {
-          const fields = this.columnSettings.map(s => s.field);
-          this.rowData = this.rowData.map(row => {
-            const filteredRow: any = {};
-            fields.forEach(field => {
-              filteredRow[field] = row[field];
-            });
-            return filteredRow;
-          });
-        }
+        // if (this.rowData?.length) {
+        //   const fields = this.columnSettings.map(s => s.field);
+        //   this.rowData = this.rowData.map(row => {
+        //     const filteredRow: any = {};
+        //     fields.forEach(field => {
+        //       filteredRow[field] = row[field];
+        //     });
+        //     return filteredRow;
+        //   });
+        // }
+        
 
         this.finishInit();
       } else {
