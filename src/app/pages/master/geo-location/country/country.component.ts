@@ -120,7 +120,7 @@ export class CountryComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master-form'], {
-      state: {
+      info: {
         master: 'country',
         initialValue: selected,
         returnUrl: this.router.url
@@ -152,20 +152,22 @@ export class CountryComponent {
     });
   }
   handleFormSubmit(value: any, id: any) {
+
+    const payload = {
+      ...value
+    };
+
     if (id) {
       // Update
-      this.geoService.updateCountry(id, value).subscribe({
+      this.geoService.updateCountry(id, payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/country']);
         }
       });
     } else {
       // Add
-      console.log(value, 'value')
-      this.geoService.addCountry(value).subscribe({
+      this.geoService.addCountry(payload).subscribe({
         next: () => {
-          // Optionally show a success message
           this.router.navigate(['/master/geo-location/country']);
         }
       });
