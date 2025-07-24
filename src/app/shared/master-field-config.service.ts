@@ -353,14 +353,14 @@ export class MasterFieldConfigService {
           validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
           placeholder: 'e.g. 12 Main St, Apt 4C'
         },
-        {
-          name: 'logo',
-          label: 'Logo',
-          type: 'file',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [this.imageFileValidator],
-          placeholder: 'Upload Logo'
-        },
+        // {
+        //   name: 'logo',
+        //   label: 'Logo',
+        //   type: 'file',
+        //   colClass: 'w-full md:w-1/2 px-2 mb-4',
+        //   validators: [this.imageFileValidator],
+        //   placeholder: 'Upload Logo'
+        // },
         {
           name: 'cityId',
           label: 'City Name',
@@ -844,22 +844,22 @@ export class MasterFieldConfigService {
     return [];
   }
 
-  imageFileValidator(control: AbstractControl): ValidationErrors | null {
-    const file = control.value;
-    if (!file) return null;
+  // imageFileValidator(control: AbstractControl): ValidationErrors | null {
+  //   const file = control.value;
+  //   if (!file) return null;
 
-    const isImage = file.type?.startsWith('image/');
-    const isValidSize = file.size <= 3 * 1024 * 1024;
+  //   const isImage = file.type?.startsWith('image/');
+  //   const isValidSize = file.size <= 3 * 1024 * 1024;
 
-    if (!isImage) {
-      return { invalidType: true };
-    }
+  //   if (!isImage) {
+  //     return { invalidType: true };
+  //   }
 
-    if (!isValidSize) {
-      return { maxSizeExceeded: true };
-    }
+  //   if (!isValidSize) {
+  //     return { maxSizeExceeded: true };
+  //   }
 
-    return null;
-  }
+  //   return null;
+  // }
 
 } 
