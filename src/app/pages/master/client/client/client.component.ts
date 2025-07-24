@@ -67,7 +67,7 @@ export class ClientComponent {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
-    });
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'client') {
         this.handleFormCancel();
@@ -90,7 +90,8 @@ export class ClientComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { city: true }
     };
     this.clientService.getClient(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -130,19 +131,19 @@ export class ClientComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
+  confirmDelete(id: any) {
+    if (!id) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} client(s)?`,
+      message: `Are you sure you want to delete ${id} client(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.clientService.deleteClient(idArray).subscribe({
+        // const idArray = ids.map((row: any) => row.id);
+        this.clientService.deleteClient(id).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },
@@ -163,6 +164,7 @@ export class ClientComponent {
       // Update
       this.clientService.updateClient(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/client/client']);
         }
       });
@@ -170,6 +172,7 @@ export class ClientComponent {
       // Add
       this.clientService.addClient(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/client/client']);
         }
       });

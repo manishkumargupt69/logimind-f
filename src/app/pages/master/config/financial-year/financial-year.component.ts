@@ -161,6 +161,7 @@ export class FinancialYearComponent {
       // Update
       this.config_Service.updateFinancialYear(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data updated successfully')
           this.router.navigate(['/master/config/financial-year']);
         }
       });
@@ -168,6 +169,7 @@ export class FinancialYearComponent {
       // Add
       this.config_Service.addFinancialYear(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/config/financial-year']);
         }
       });

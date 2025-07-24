@@ -125,8 +125,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    if (this.form.valid) this.formSubmit.emit(this.form.value);
-    else this.form.markAllAsTouched();
+    if (this.form.valid) {
+      // Filter out null, undefined, and empty string values
+      const filteredValue = Object.entries(this.form.value)
+        .filter(([_, v]) => v !== null && v !== undefined && v !== '')
+        .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
+      this.formSubmit.emit(filteredValue);
+    } else {
+      this.form.markAllAsTouched();
+    }
   }
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }

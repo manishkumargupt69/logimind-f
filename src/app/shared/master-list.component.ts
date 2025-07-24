@@ -33,77 +33,81 @@ ModuleRegistry.registerModules([]);
 
   ],
 template: `
-  <div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
+<div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
 
-    <!-- Top toolbar + search -->
-    <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-      <app-action-toolbar
-        *ngIf="showActionToolbar"
-        [enableAdd]="true"
-        [enableView]="true"
-        [enableEdit]="selectedRow"
-        [enableDelete]="selectedRow"
-        (add)="add.emit()"
-        (view)="emitPayload()"
-        (edit)="edit.emit(selectedRow)"
-        (customize)="openColumnSettings()"
-        (delete)="delete.emit(selectedRow)">
-      </app-action-toolbar>
+  <!-- Top toolbar + search -->
+  <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+    <app-action-toolbar
+      *ngIf="showActionToolbar"
+      [enableAdd]="true"
+      [enableView]="true"
+      [enableEdit]="selectedRow"
+      [enableDelete]="selectedRow"
+      (add)="add.emit()"
+      (view)="emitPayload()"
+      (edit)="edit.emit(selectedRow)"
+      (customize)="openColumnSettings()"
+      [enableCustomize]="!isReadOnlySettings"
+      [showCustomize]="isOwner"
+      (delete)="delete.emit(selectedRow)">
+    </app-action-toolbar>
 
-      <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
-    </div>
-
-    <!-- Column settings modal -->
-    <app-column-settings
-      [visible]="showColumnSettings"
-      [columnSettings]="columnSettings"
-      [tableName]="tableKey"
-      (save)="applyColumnSettings($event)"
-      (close)="onColumnSettingsClose()">
-    </app-column-settings>
-
-    <!-- Grid container with flex-grow to fill available vertical space -->
-    <div style="flex-grow: 1; overflow: hidden;">
-      <ag-grid-angular
-        *ngIf="isSettingsLoaded"
-        style="width: 100%; height: 100%;"
-        [ngClass]="theme.className"
-        [ngStyle]="theme.style"
-        [rowData]="rowData"
-        [columnDefs]="columnDefs"
-        [defaultColDef]="defaultColDef"
-        [gridOptions]="gridOptions"
-        [rowSelection]="rowSelection"
-        [pagination]="false"
-        (columnMoved)="onColumnMoved($event)"
-        (columnResized)="onColumnResized($event)"
-        (rowClicked)="onRowClicked($event)"
-        (selectionChanged)="onSelectionChanged($event)"
-        (sortChanged)="onSortChanged($event)"
-        (gridReady)="onGridReady($event)"
-        (filterChanged)="onFilterChanged($event)">
-      </ag-grid-angular>
-    </div>
-
-    <!-- Export buttons and pagination at bottom -->
-    <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
-      <app-export-buttons
-        *ngIf="showExportButtons"
-        [rowData]="rowData"
-        [columnDefs]="columnDefs"
-        (limitChange)="onExportLimitChange($event)">
-      </app-export-buttons>
-
-      <app-pagination
-        *ngIf="showPagination"
-        [totalItems]="totalItems"
-        [itemsPerPage]="limit"
-        [currentPage]="page"
-        (pageChange)="goToPage($event)">
-      </app-pagination>
-    </div>
-
+    <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
   </div>
+
+  <!-- Column settings modal -->
+  <app-column-settings
+    [visible]="showColumnSettings"
+    [columnSettings]="columnSettings"
+    [tableName]="tableKey"
+    (save)="applyColumnSettings($event)"
+    (close)="onColumnSettingsClose()">
+  </app-column-settings>
+
+  <!-- Grid container with scroll -->
+  <div style="flex-grow: 1; overflow-y: auto; min-height: 0;">
+    <ag-grid-angular
+      *ngIf="isSettingsLoaded"
+      style="width: 100%; height: 100%;"
+      [ngClass]="theme.className"
+      [ngStyle]="theme.style"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      [rowSelection]="rowSelection"
+      [pagination]="false"
+      (columnMoved)="onColumnMoved($event)"
+      (columnResized)="onColumnResized($event)"
+        (columnVisible)="onColumnVisible($event)"
+      (rowClicked)="onRowClicked($event)"
+      (selectionChanged)="onSelectionChanged($event)"
+      (sortChanged)="onSortChanged($event)"
+      (gridReady)="onGridReady($event)"
+      (filterChanged)="onFilterChanged($event)">
+    </ag-grid-angular>
+  </div>
+
+  <!-- Export buttons and pagination at bottom -->
+  <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+    <app-export-buttons
+      *ngIf="showExportButtons"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      (limitChange)="onExportLimitChange($event)">
+    </app-export-buttons>
+
+    <app-pagination
+      *ngIf="showPagination"
+      [totalItems]="totalItems"
+      [itemsPerPage]="limit"
+      [currentPage]="page"
+      (pageChange)="goToPage($event)">
+    </app-pagination>
+  </div>
+
+</div>
+
 `,
 
   
@@ -145,6 +149,10 @@ export class MasterListComponent implements OnInit, OnChanges {
   private hasAppliedSavedSettings = false;
 private isColumnSettingsOpen: boolean = false;
 private isApplyingSettings = false;
+private currentUserId: string | null = null;
+public isReadOnlySettings: boolean = false;
+isOwner: boolean = false;
+settingOwnerId: string = '';
 
   constructor(
     private http: HttpClient,
@@ -178,7 +186,39 @@ const dto = columnState.map((state, index) => {
   return dto;
 }
 
+// private finishInit() {
+//   this.isSettingsLoaded = true;
+//   this.cdr.detectChanges();
+
+//   if (this.gridApi && !this.hasAppliedSavedSettings) {
+//     this.applySettingsToGrid(this.columnSettings);
+//     this.hasAppliedSavedSettings = true;
+//   }
+// }
+
 private finishInit() {
+  // ✅ Apply readonly-safe defaultColDef
+  this.defaultColDef = {
+    ...this.defaultColDef,
+    resizable: !this.isReadOnlySettings,
+    sortable: true,
+    filter: true
+  };
+
+  this.gridOptions = {
+    ...this.gridOptions,
+    suppressMovableColumns: this.isReadOnlySettings,
+    suppressColumnMoveAnimation: this.isReadOnlySettings,
+    suppressDragLeaveHidesColumns: this.isReadOnlySettings,
+    suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
+  };
+
+  // ✅ Patch suppressMenu into each individual column
+  this.columnDefs = this.columnDefs.map(def => ({
+    ...def,
+    suppressMenu: this.isReadOnlySettings
+  }));
+
   this.isSettingsLoaded = true;
   this.cdr.detectChanges();
 
@@ -189,9 +229,29 @@ private finishInit() {
 }
 
 ngOnInit() {
+
+  // ✅ Extract current user ID from localStorage
+  const loginInfoRaw = localStorage.getItem('loginInfo');
+  
+  if (loginInfoRaw) {
+    try {
+      const loginInfo = JSON.parse(loginInfoRaw);
+      const userId = loginInfo?.userData?.id;
+
+      if (userId) {
+        this.currentUserId = userId.toString();
+      }
+      this.isOwner = this.currentUserId === this.settingOwnerId;
+
+      console.log('✅ Loaded current user ID from loginInfo:', this.currentUserId);
+    } catch (err) {
+      console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
+    }
+  }
+
   this.gridOptions = {
     ...this.gridOptions,
-  components: {
+    components: {
       ...(this.gridOptions?.components || {}),
       sortAlwaysHeader: SortAlwaysHeaderComponent,
     },
@@ -280,6 +340,12 @@ onColumnResized(event: any) {
   }
 }
 
+onColumnVisible(event: any) {
+  if (this.isColumnSettingsOpen || this.isApplyingSettings) {
+    return;
+  }
+ this.saveColumnSettingsRemote();  
+}
 
   parseFilterModel(model: any): any {
     const parsed: any = {};
@@ -370,16 +436,26 @@ onColumnSettingsClose() {
 
 applyColumnSettings(updatedSettings: ColumnSetting[]) {
   this.showColumnSettings = false;
-  this.isColumnSettingsOpen = false; 
+  this.isColumnSettingsOpen = false;
+
   updatedSettings.forEach(setting => {
     this.gridApi.setColumnsVisible([setting.field], setting.visible);
   });
+
+  // ✅ Apply widths after visibility changes
+  const widthUpdates = updatedSettings
+    .filter(s => s.visible && s.width != null)
+    .map(s => ({ key: s.field, newWidth: s.width! }));
+
+  if (widthUpdates.length) {
+    this.gridApi.setColumnWidths(widthUpdates);
+  }
 
   const updatedDefs = this.columnDefs.map(col => {
     const match = updatedSettings.find(s => s.field === col.field);
     return {
       ...col,
-      headerName: match ? match.headerName : col.headerName,
+      headerName: match?.headerName || col.headerName,
       hide: match ? !match.visible : col.hide
     };
   });
@@ -526,6 +602,65 @@ this.columnDefs = [...orderedDefs];  // ✅ Important
 
 
 
+// loadTableSettings() {
+//   if (!this.tableKey) return;
+
+//   this.settingId = null;
+//   this.hasAppliedSavedSettings = false;
+//   this.isSettingsLoaded = false;
+
+//   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+//     next: (res) => {
+//       const settingForCurrentTable = res?.data || null;
+
+//       if (settingForCurrentTable) {
+//         this.settingId = settingForCurrentTable.id;
+
+//         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+//           field: s.field,
+//           headerName: s.headerName || s.field,
+//           visible: s.hide === false,
+//           order: s.order ?? null,
+//           width: s.width ?? null,
+//           sortable: s.sortable ?? true,
+//           filter: s.filter ?? true
+//         }));
+
+//         this.columnDefs = this.columnSettings.map(setting => ({
+//           field: setting.field,
+//           headerName: setting.headerName,
+//           hide: !setting.visible,
+//           sortable: setting.sortable,
+//           filter: setting.filter,
+//           width: setting.width ?? undefined,
+// headerComponent: 'sortAlwaysHeader'
+//         }));
+
+//         // Filter rowData based on saved column fields
+//         // if (this.rowData?.length) {
+//         //   const fields = this.columnSettings.map(s => s.field);
+//         //   this.rowData = this.rowData.map(row => {
+//         //     const filteredRow: any = {};
+//         //     fields.forEach(field => {
+//         //       filteredRow[field] = row[field];
+//         //     });
+//         //     return filteredRow;
+//         //   });
+//         // }
+        
+
+//         this.finishInit();
+//       } else {
+//         // No saved settings found — optional fallback logic
+//         this.finishInit();
+//       }
+//     },
+//     error: (err) => {
+//       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
+//       this.finishInit();
+//     }
+//   });
+// }
 loadTableSettings() {
   if (!this.tableKey) return;
 
@@ -539,6 +674,16 @@ loadTableSettings() {
 
       if (settingForCurrentTable) {
         this.settingId = settingForCurrentTable.id;
+
+        const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
+        const currentId = this.currentUserId?.toString?.() ?? '';
+
+        console.log('👤 Logged-in User ID:', currentId);
+        console.log('📋 Owner of Table Settings ID:', ownerId);
+
+        this.settingOwnerId = ownerId;
+        this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
+        this.isReadOnlySettings = currentId !== ownerId;
 
         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
           field: s.field,
@@ -557,38 +702,24 @@ loadTableSettings() {
           sortable: setting.sortable,
           filter: setting.filter,
           width: setting.width ?? undefined,
-headerComponent: 'sortAlwaysHeader'
+          headerComponent: 'sortAlwaysHeader'
         }));
-
-        // Filter rowData based on saved column fields
-        // if (this.rowData?.length) {
-        //   const fields = this.columnSettings.map(s => s.field);
-        //   this.rowData = this.rowData.map(row => {
-        //     const filteredRow: any = {};
-        //     fields.forEach(field => {
-        //       filteredRow[field] = row[field];
-        //     });
-        //     return filteredRow;
-        //   });
-        // }
-        
 
         this.finishInit();
       } else {
-        // No saved settings found — optional fallback logic
+        this.isReadOnlySettings = false;
+        this.isOwner = true;  // Assume owner if no saved settings
         this.finishInit();
       }
     },
     error: (err) => {
       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
+      this.isReadOnlySettings = false;
+      this.isOwner = true;
       this.finishInit();
     }
   });
 }
-
-
-
-
 
 
 }
