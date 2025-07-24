@@ -184,6 +184,7 @@ export class StateListComponent {
       // Update
       this.geoService.updateState(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/state']);
         }
       });
@@ -191,6 +192,7 @@ export class StateListComponent {
       // Add
       this.geoService.addState(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/state']);
         }
       });
