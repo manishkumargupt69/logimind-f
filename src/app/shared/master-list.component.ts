@@ -235,6 +235,7 @@ ngOnChanges(changes: SimpleChanges) {
 onGridReady(params: any) {
   this.gridApi = params.api;
 
+  console.log('📥 Full rowData passed to ag-grid:', this.rowData);
 
   if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
     this.applySettingsToGrid(this.columnSettings);
@@ -308,6 +309,9 @@ onColumnResized(event: any) {
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
+  console.log('🖱️ Row clicked event:', event);
+  console.log('📌 Data from clicked row (event.data):', event.data);
+  console.log('📥 Original rowData array:', this.rowData);
   }
 
   onSelectionChanged(event: any) {
@@ -557,16 +561,17 @@ headerComponent: 'sortAlwaysHeader'
         }));
 
         // Filter rowData based on saved column fields
-        if (this.rowData?.length) {
-          const fields = this.columnSettings.map(s => s.field);
-          this.rowData = this.rowData.map(row => {
-            const filteredRow: any = {};
-            fields.forEach(field => {
-              filteredRow[field] = row[field];
-            });
-            return filteredRow;
-          });
-        }
+        // if (this.rowData?.length) {
+        //   const fields = this.columnSettings.map(s => s.field);
+        //   this.rowData = this.rowData.map(row => {
+        //     const filteredRow: any = {};
+        //     fields.forEach(field => {
+        //       filteredRow[field] = row[field];
+        //     });
+        //     return filteredRow;
+        //   });
+        // }
+        
 
         this.finishInit();
       } else {
