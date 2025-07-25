@@ -39,8 +39,8 @@ export class StateListComponent {
   regions: any[] = []
   countries: any[] = []
   columnDefs: any[] = [
-  
-   
+
+
   ];
 
   defaultColDef = {
@@ -95,7 +95,7 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-       include: {
+      include: {
         country: {
           select: { "name": true }
         }
@@ -105,11 +105,11 @@ export class StateListComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('region/search-region').subscribe(response => {
+    this.masterService.getOptions('region/search-region', {}).subscribe(response => {
       this.regions = response?.data?.data || [];
     });
 
-    this.masterService.getOptions('country/search-country').subscribe(response => {
+    this.masterService.getOptions('country/search-country', {}).subscribe(response => {
       this.countries = response?.data?.data || [];
     });
   }

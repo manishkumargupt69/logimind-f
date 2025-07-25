@@ -32,9 +32,7 @@ export class RoleComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'roleName', headerName: 'Role Name', filter: true, sortable: true },
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -54,10 +52,6 @@ export class RoleComponent {
       headerCheckbox: true
     }
   };
-
-  fields = [
-    { field: 'roleName', headerName: 'Role Name', filter: true, sortable: true }
-  ];
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -154,6 +148,7 @@ export class RoleComponent {
       // Update
       this.orgService.updateRole(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/role']);
         }
       });
@@ -161,6 +156,7 @@ export class RoleComponent {
       // Add
       this.orgService.addRole(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/org/role']);
         }
       });

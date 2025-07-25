@@ -5,8 +5,10 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
+import { MasterService } from '../../master.service';
 
 @Component({
   selector: 'app-vendor',
@@ -22,17 +24,17 @@ export class VendorComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private partyService = inject(PartyService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
 
+  cities: any[] = [];
+  states: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -42,7 +44,6 @@ export class VendorComponent {
     minWidth: 150
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -53,35 +54,74 @@ export class VendorComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'vendor') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'vendor') {
+        this.handleFormCancel();
+      }
+    });
+    
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
 
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
     };
     this.partyService.getVendor(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+    this.masterService.getOptions('city/search-city',{}).subscribe(response => {
+      this.cities = response?.data?.data || [];
+    });
+    this.masterService.getOptions('state/search-state',{}).subscribe(response => {
+      this.states = response?.data?.data || [];
+    });
   }
 
-  addData() {
-    this.router.navigate(['/vendor-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'vendor',
+        initialValue: {},
+        options: { cities: this.cities, states: this.states },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/vendor-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'vendor',
+        initialValue: selected,
+        options: {cities: this.cities, states: this.states},
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -107,4 +147,31 @@ export class VendorComponent {
     });
   }
 
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.partyService.updateVendor(id, payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.router.navigate(['/master/party/vendor']);
+        }
+      });
+    } else {
+      // Add
+      this.partyService.addVendor(payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
+          this.router.navigate(['/master/party/vendor']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/party/vendor']);
+  }
 }
