@@ -58,7 +58,7 @@ export class DistrictComponent {
 
   fields = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true }
-    ]
+  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -90,7 +90,7 @@ export class DistrictComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
         state: {
-          select: { "name": true }
+          select: { name: true }
         }
       },
     };
@@ -98,7 +98,7 @@ export class DistrictComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('state/search-state').subscribe(response => {
+    this.masterService.getOptions('state/search-state', {}).subscribe(response => {
       this.states = response?.data?.data || [];
     });
   }
@@ -108,7 +108,7 @@ export class DistrictComponent {
       info: {
         master: 'district',
         initialValue: {},
-        options: { states: this.states},
+        options: { states: this.states },
         returnUrl: this.router.url
       }
     });
@@ -126,7 +126,7 @@ export class DistrictComponent {
       info: {
         master: 'district',
         initialValue: selected,
-        options: { regions: this.states},
+        options: { regions: this.states },
         returnUrl: this.router.url
       }
     });
@@ -160,7 +160,7 @@ export class DistrictComponent {
   handleFormSubmit(value: any, id: any) {
     const payload = {
       ...value
-      };
+    };
 
     if (id) {
       // Update

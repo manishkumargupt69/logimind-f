@@ -3,7 +3,7 @@ import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = []) {
+  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: any[]=[]) {
     if (master === 'state') {
       return [
         {
@@ -19,8 +19,8 @@ export class MasterFieldConfigService {
           label: 'Code',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
-          placeholder: 'Code'
+          validators: [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
+          placeholder: 'eg : DL for Delhi'
         },
         {
           name: 'regionId',
@@ -1042,7 +1042,6 @@ export class MasterFieldConfigService {
     // Add more master configs as needed
     return [];
   }
-
   // imageFileValidator(control: AbstractControl): ValidationErrors | null {
   //   const file = control.value;
   //   if (!file) return null;

@@ -39,7 +39,7 @@ export class MasterFormComponent {
         this.master,
         options.regions, options.countries, options.states, options.districts,
         options.cities, options.zones, options.subzones, options.suburbs,
-        options.roles, options.components
+        options.roles, options.components, options.users, options.postalCodes, options.quick
       );
       this.initialValue = nav.extras.info['initialValue'] || {};
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';

@@ -112,11 +112,11 @@ export class SuburbComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('city/search-city').subscribe(response => {
+    this.masterService.getOptions('city/search-city', {}).subscribe(response => {
       this.cities = response?.data?.data || [];
     });
 
-    this.masterService.getOptions('subzone/search-subzone').subscribe(response => {
+    this.masterService.getOptions('subzone/search-subzone', {}).subscribe(response => {
       this.subzones = response?.data?.data || [];
     });
   }

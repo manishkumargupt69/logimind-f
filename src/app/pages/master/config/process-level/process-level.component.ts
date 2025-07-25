@@ -165,6 +165,7 @@ export class ProcessLevelComponent {
         // Update
         this.config_Service.updateProcessLevel(id, payload).subscribe({
           next: () => {
+            this.utilityService.openSnackBar('Data Updated Successfully');
             this.router.navigate(['/master/config/process-level']);
           }
         });
@@ -172,6 +173,7 @@ export class ProcessLevelComponent {
         // Add
         this.config_Service.addProcessLevel(payload).subscribe({
           next: () => {
+            this.utilityService.openSnackBar('Data Create Successfully');
             this.router.navigate(['/master/config/process-level']);
           }
         });
