@@ -161,6 +161,7 @@ export class UserComponent {
       // Update
       this.orgService.updateUser(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/org/user']);
         }
       });
@@ -168,6 +169,7 @@ export class UserComponent {
       // Add
       this.orgService.addUser(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/org/user']);
         }
       });

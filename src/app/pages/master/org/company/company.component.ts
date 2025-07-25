@@ -159,6 +159,7 @@ export class CompanyComponent {
       // Update
       this.orgService.updateCompany(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/org/company']);
         }
       });
@@ -166,6 +167,7 @@ export class CompanyComponent {
       // Add
       this.orgService.addCompany(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/org/company']);
         }
       });
