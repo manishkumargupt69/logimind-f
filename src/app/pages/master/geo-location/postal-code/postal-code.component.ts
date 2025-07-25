@@ -109,7 +109,7 @@ export class PostalCodeComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.masterService.getOptions('suburb/search-suburb').subscribe(response => {
+    this.masterService.getOptions('suburb/search-suburb', {}).subscribe(response => {
       this.suburbs = response?.data?.data || [];
     });
   }
@@ -184,7 +184,7 @@ export class PostalCodeComponent {
       // Add
       this.geoService.addPostalCode(payload).subscribe({
         next: () => {
-                    this.utilityService.openSnackBar('Data Create Successfully.');
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/postal-code']);
         }
       });

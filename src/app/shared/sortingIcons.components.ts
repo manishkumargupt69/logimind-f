@@ -10,57 +10,71 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="custom-header">
       <div class="header-left" (click)="onSortRequested()" title="Click to sort">
-        <span>{{ params.displayName }}</span>
+        <span class="header-text">{{ params.displayName }}</span>
         <i [ngClass]="sortIcon" class="sort-icon"></i>
       </div>
-      <div class="header-right" *ngIf="isFilterEnabled()" (click)="onMenuClicked($event)" title="Filter">
+      <div *ngIf="isFilterEnabled()" class="header-right" (click)="onMenuClicked($event)" title="Filter">
         <i class="pi pi-filter filter-icon"></i>
       </div>
     </div>
   `,
   styles: [`
+    /* Completely remove AG Grid default flex on label container */
+    ::ng-deep .ag-header-cell-label {
+      display: block !important;
+      padding: 0 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
     .custom-header {
       display: flex !important;
-      width: 100% !important;
       align-items: center !important;
-      justify-content: space-between !important;
-      padding: 0 5px;
-      box-sizing: border-box;
+      width: 100% !important;
+      padding: 0 8px !important;
+      box-sizing: border-box !important;
+      user-select: none;
     }
 
     .header-left {
       display: flex !important;
       align-items: center !important;
-      cursor: pointer;
-      flex-grow: 1;
-      user-select: none;
+      cursor: pointer !important;
+      user-select: none !important;
+      /* flex-grow 1 to take all space except filter icon */
+      flex-grow: 1 !important;
+      overflow: hidden;
+    }
+
+    .header-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sort-icon {
-      margin-left: 5px;
-      font-size: 1.2em;
-      color: #666;
-      pointer-events: none;
+      margin-left: 6px !important;
+      font-size: 1.2em !important;
+      color: #666 !important;
+      pointer-events: none !important;
+      flex-shrink: 0 !important;
     }
 
     .header-right {
       display: flex !important;
       align-items: center !important;
-      justify-content: flex-end !important;
-      cursor: pointer;
-      width: 24px;
-      min-width: 24px;
-      user-select: none;
+      justify-content: center !important;
+      cursor: pointer !important;
+      width: 24px !important;
+      min-width: 24px !important;
+      margin-left: auto !important; /* force right edge */
+      user-select: none !important;
+      flex-shrink: 0 !important;
     }
 
     .filter-icon {
-      font-size: 1.2em;
-      color: #666;
-    }
-
-    /* Prevent AG Grid's default flex rules from overriding */
-    ::ng-deep .ag-header-cell-label {
-      display: block !important;
+      font-size: 1.2em !important;
+      color: #666 !important;
     }
   `]
 })
