@@ -161,6 +161,7 @@ export class CountryComponent {
       // Update
       this.geoService.updateCountry(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/country']);
         }
       });
@@ -168,6 +169,7 @@ export class CountryComponent {
       // Add
       this.geoService.addCountry(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/country']);
         }
       });

@@ -188,6 +188,7 @@ export class CityComponent {
       // Update
       this.geoService.updateCity(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/city']);
         }
       });
@@ -195,6 +196,7 @@ export class CityComponent {
       // Add
       this.geoService.addCity(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/city']);
         }
       });

@@ -159,6 +159,7 @@ export class GeneralCodeComponent {
       // Update
       this.generalService.updateGeneralCode(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully')
           this.router.navigate(['/master/general-code/general-code']);
         }
       });
@@ -166,6 +167,7 @@ export class GeneralCodeComponent {
       // Add
       this.generalService.addGeneralCode(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully')
           this.router.navigate(['/master/general-code/general-code']);
         }
       });
