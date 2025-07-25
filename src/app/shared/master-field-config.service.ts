@@ -840,6 +840,205 @@ export class MasterFieldConfigService {
         }
       ]
     }
+     if (master === 'article') {
+      return [
+  {
+    name: 'articleCategory',
+    label: 'Article Category',
+    type: 'text',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+    placeholder: 'e.g. APPL'
+  },
+  {
+    name: 'articleName',
+    label: 'Article Name',
+    type: 'text',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required],
+    placeholder: 'e.g. Microwave Oven'
+  },
+  {
+    name: 'articleDescription',
+    label: 'Article Description',
+    type: 'textarea',
+    colClass: 'w-full px-2 mb-4',
+    validators: [Validators.required],
+    placeholder: 'e.g. 800W digital microwave'
+  },
+  {
+    name: 'articleLocation',
+    label: 'Article Location',
+    type: 'text',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required],
+    placeholder: 'e.g. KITCHEN'
+  },
+  {
+    name: 'weightKg',
+    label: 'Weight (kg)',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 12'
+  },
+  {
+    name: 'pieces',
+    label: 'Pieces',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.min(1)],
+    placeholder: 'e.g. 1'
+  },
+  {
+    name: 'dimensionLength',
+    label: 'Length (cm)',
+    type: 'number',
+    colClass: 'w-full md:w-1/3 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 60'
+  },
+  {
+    name: 'dimensionWidth',
+    label: 'Width (cm)',
+    type: 'number',
+    colClass: 'w-full md:w-1/3 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 40'
+  },
+  {
+    name: 'dimensionHeight',
+    label: 'Height (cm)',
+    type: 'number',
+    colClass: 'w-full md:w-1/3 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 35'
+  },
+  {
+    name: 'dimensionUom',
+    label: 'Dimension Unit',
+    type: 'text',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+    placeholder: 'e.g. CM'
+  },
+  {
+    name: 'volumeCalculated',
+    label: 'Volume (calculated)',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 0.084'
+  },
+  {
+    name: 'volumeUom',
+    label: 'Volume Unit',
+    type: 'text',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required],
+    placeholder: 'e.g. Cubic Meter'
+  },
+  {
+    name: 'volumeWithoutPacking',
+    label: 'Volume Without Packing',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 0.08'
+  },
+  {
+    name: 'volumeWithPacking',
+    label: 'Volume With Packing',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.required, Validators.min(0)],
+    placeholder: 'e.g. 0.1'
+  },
+  {
+    name: 'skillsRequired',
+    label: 'Skills Required',
+    type: 'text',
+    colClass: 'w-full px-2 mb-4',
+    validators: [],
+    placeholder: 'e.g. Electrical'
+  },
+  {
+    name: 'deinstallationEffortHrs',
+    label: 'Deinstallation Effort (hrs)',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.min(0)],
+    placeholder: 'e.g. 0'
+  },
+  {
+    name: 'deinstallationCost',
+    label: 'Deinstallation Cost',
+    type: 'number',
+    colClass: 'w-full md:w-1/2 px-2 mb-4',
+    validators: [Validators.min(0)],
+    placeholder: 'e.g. 0',
+    showWhen:{field: 'deinstallationRequired', value: true}
+  },
+  {
+  name: 'installationEffortHrs',
+  label: 'Installation Effort (hrs)',
+  type: 'number',
+  colClass: 'w-full md:w-1/2 px-2 mb-4',
+  validators: [Validators.min(0)],
+  placeholder: 'e.g. 0',
+  showWhen: { field: 'installationRequired', value: true }
+},
+{
+  name: 'installationCostPerUnit',
+  label: 'Installation Cost Per Unit',
+  type: 'number',
+  colClass: 'w-full md:w-1/2 px-2 mb-4',
+  validators: [Validators.min(0)],
+  placeholder: 'e.g. 0',
+  showWhen: { field: 'installationRequired', value: true }
+},
+
+  {
+    name: 'remarks',
+    label: 'Remarks',
+    type: 'textarea',
+    colClass: 'w-full px-2 mb-4',
+    validators: [],
+    placeholder: 'Any additional notes'
+  },
+  {
+    name: 'isActive',
+    label: 'Is Active',
+    type: 'checkbox',
+    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+  },
+  {
+    name: 'deinstallationRequired',
+    label: 'Deinstallation Required',
+    type: 'checkbox',
+    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+  },
+  {
+    name: 'installationRequired',
+    label: 'Installation Required',
+    type: 'checkbox',
+    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+  },
+  {
+    name: 'fragile',
+    label: 'Fragile',
+    type: 'checkbox',
+    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+  },
+  {
+    name: 'cratingRequired',
+    label: 'Crating Required',
+    type: 'checkbox',
+    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+  }
+]
+
+    }
     // Add more master configs as needed
     return [];
   }

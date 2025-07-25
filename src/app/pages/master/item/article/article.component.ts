@@ -5,7 +5,9 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
-
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
 @Component({
   selector: 'app-article',
   standalone: true,
@@ -20,17 +22,13 @@ export class ArticleComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private itemService = inject(ItemService);
-
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
 
-  columnDefs = [
-    { field: 'articleCategory', headerName: 'Article Category', filter: true, sortable: true },
-    { field: 'articleName', headerName: 'Name', filter: true, sortable: true },
-    { field: 'articleDescription', headerName: 'Description', filter: true, sortable: true },
-    { field: 'articleLocation', headerName: 'Article Location', filter: true, sortable: true },
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -51,6 +49,17 @@ export class ArticleComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+      this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'article') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'article') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
@@ -70,16 +79,31 @@ export class ArticleComponent {
     });
   }
 
-  addData() {
-    this.router.navigate(['/article-form']);
+ async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'article',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/article-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'article',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -103,6 +127,31 @@ export class ArticleComponent {
         });
       }
     });
+  }
+ handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.itemService.updateArticle(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/article']);
+        }
+      });
+    } else {
+      // Add
+      this.itemService.addArticle(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/article']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/org/role']);
   }
 
 }
