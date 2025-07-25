@@ -34,14 +34,7 @@ export class DistrictComponent {
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   states: any[] = [];
   columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    {
-      field: 'stateId',
-      headerName: 'State',
-      valueGetter: (params: any) => params.data?.state?.name,
-      filter: true,
-      sortable: true
-    }
+
   ];
   defaultColDef = {
     resizable: true,

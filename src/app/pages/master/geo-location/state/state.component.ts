@@ -39,8 +39,7 @@ export class StateListComponent {
   regions: any[] = []
   countries: any[] = []
   columnDefs: any[] = [
-    { field: 'name', headerName: 'Name', type: 'text', filter: true, sortable: true },
-    { field: 'code', headerName: 'Code', type: 'text', filter: true, sortable: true },
+  
    
   ];
 
@@ -64,12 +63,6 @@ export class StateListComponent {
     },
   };
 
-  // fields = [
-  //   { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-  //   { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-  //   { name: 'address1', label: 'Address', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' },
-  //   { name: 'email', label: 'Email', type: 'email', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  // ];
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -102,6 +95,11 @@ export class StateListComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+       include: {
+        country: {
+          select: { "name": true }
+        }
+      },
     };
     this.geoService.getStates(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
