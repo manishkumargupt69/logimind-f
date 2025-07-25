@@ -26,7 +26,7 @@ import { CommonFunctionService } from '@/shared/common-function.service';
     ],
     template: `
         <div class="layout-topbar-start" style="padding-left:0.5rem;">
-            <a class="layout-topbar-logo" >
+            <a class="layout-topbar-logo" routerLink="/">
               <span class="logo-hover" style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
                 <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.3s;" />
               </span>

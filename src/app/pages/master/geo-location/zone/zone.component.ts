@@ -174,6 +174,7 @@ export class ZoneComponent {
       // Update
       this.geoService.updateZone(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/zone']);
         }
       });
@@ -181,6 +182,7 @@ export class ZoneComponent {
       // Add
       this.geoService.addZone(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/zone']);
         }
       });
