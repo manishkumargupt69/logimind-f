@@ -154,6 +154,7 @@ export class RoleComponent {
       // Update
       this.orgService.updateRole(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/role']);
         }
       });
@@ -161,6 +162,7 @@ export class RoleComponent {
       // Add
       this.orgService.addRole(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/org/role']);
         }
       });
