@@ -442,7 +442,7 @@ applyColumnSettings(updatedSettings: ColumnSetting[]) {
     this.gridApi.setColumnsVisible([setting.field], setting.visible);
   });
 
-  // ✅ Apply widths after visibility changes
+  //Apply widths after visibility changes
   const widthUpdates = updatedSettings
     .filter(s => s.visible && s.width != null)
     .map(s => ({ key: s.field, newWidth: s.width! }));
@@ -661,6 +661,66 @@ this.columnDefs = [...orderedDefs];  // ✅ Important
 //     }
 //   });
 // }
+
+// loadTableSettings() {
+//   if (!this.tableKey) return;
+
+//   this.settingId = null;
+//   this.hasAppliedSavedSettings = false;
+//   this.isSettingsLoaded = false;
+
+//   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+//     next: (res) => {
+//       const settingForCurrentTable = res?.data || null;
+
+//       if (settingForCurrentTable) {
+//         this.settingId = settingForCurrentTable.id;
+
+//         const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
+//         const currentId = this.currentUserId?.toString?.() ?? '';
+
+//         console.log('👤 Logged-in User ID:', currentId);
+//         console.log('📋 Owner of Table Settings ID:', ownerId);
+
+//         this.settingOwnerId = ownerId;
+//         this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
+//         this.isReadOnlySettings = currentId !== ownerId;
+
+//         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+//           field: s.field,
+//           headerName: s.headerName || s.field,
+//           visible: s.hide === false,
+//           order: s.order ?? null,
+//           width: s.width ?? null,
+//           sortable: s.sortable ?? true,
+//           filter: s.filter ?? true
+//         }));
+
+//         this.columnDefs = this.columnSettings.map(setting => ({
+//           field: setting.field,
+//           headerName: setting.headerName,
+//           hide: !setting.visible,
+//           sortable: setting.sortable,
+//           filter: setting.filter,
+//           width: setting.width ?? undefined,
+//           headerComponent: 'sortAlwaysHeader'
+//         }));
+
+//         this.finishInit();
+//       } else {
+//         this.isReadOnlySettings = false;
+//         this.isOwner = true;  // Assume owner if no saved settings
+//         this.finishInit();
+//       }
+//     },
+//     error: (err) => {
+//       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
+//       this.isReadOnlySettings = false;
+//       this.isOwner = true;
+//       this.finishInit();
+//     }
+//   });
+// }
 loadTableSettings() {
   if (!this.tableKey) return;
 
@@ -678,11 +738,8 @@ loadTableSettings() {
         const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
         const currentId = this.currentUserId?.toString?.() ?? '';
 
-        console.log('👤 Logged-in User ID:', currentId);
-        console.log('📋 Owner of Table Settings ID:', ownerId);
-
         this.settingOwnerId = ownerId;
-        this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
+        this.isOwner = currentId === ownerId;
         this.isReadOnlySettings = currentId !== ownerId;
 
         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
@@ -695,15 +752,28 @@ loadTableSettings() {
           filter: s.filter ?? true
         }));
 
-        this.columnDefs = this.columnSettings.map(setting => ({
-          field: setting.field,
-          headerName: setting.headerName,
-          hide: !setting.visible,
-          sortable: setting.sortable,
-          filter: setting.filter,
-          width: setting.width ?? undefined,
-          headerComponent: 'sortAlwaysHeader'
-        }));
+        this.columnDefs = this.columnSettings.map(setting => {
+          const headerTextLength = (setting.headerName || setting.field || '').length;
+          const approxCharWidth = 8; 
+          const iconSpace = 48; 
+          const padding = 20; 
+          
+          const minWidth = Math.max(
+            headerTextLength * approxCharWidth + iconSpace + padding,
+            120 
+          );
+
+          return {
+            field: setting.field,
+            headerName: setting.headerName,
+            hide: !setting.visible,
+            sortable: setting.sortable,
+            filter: setting.filter,
+            width: setting.width ?? undefined,
+            minWidth, // 👈 dynamic minWidth
+            headerComponent: 'sortAlwaysHeader'
+          };
+        });
 
         this.finishInit();
       } else {

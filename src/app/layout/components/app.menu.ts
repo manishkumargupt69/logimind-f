@@ -209,24 +209,6 @@ export class AppMenu {
                             ]
                         },
                         {
-                            label: 'GHU',
-                            icon: 'pi pi-fw pi-database',
-                            items: [
-                                {
-                                    label: 'GHU',
-                                    icon: 'pi pi-fw pi-database',
-                                    routerLink: ['/master/ghu/ghu'],
-                                    menuClick: true
-                                },
-                                {
-                                    label: 'Cus GHU Map',
-                                    icon: 'pi pi-fw pi-map',
-                                    routerLink: ['/master/ghu/cus-ghu-map'],
-                                    menuClick: true
-                                }
-                            ]
-                        },
-                        {
                             label: 'Party',
                             icon: 'pi pi-fw pi-users',
                             items: [
@@ -308,6 +290,24 @@ export class AppMenu {
                                     routerLink: ['/master/network/ship-point'],
                                     menuClick: true
                                 },
+                            ]
+                        },
+                        {
+                            label: 'GHU',
+                            icon: 'pi pi-fw pi-database',
+                            items: [
+                                {
+                                    label: 'GHU',
+                                    icon: 'pi pi-fw pi-database',
+                                    routerLink: ['/master/ghu/ghu'],
+                                    menuClick: true
+                                },
+                                {
+                                    label: 'Cus GHU Map',
+                                    icon: 'pi pi-fw pi-map',
+                                    routerLink: ['/master/ghu/cus-ghu-map'],
+                                    menuClick: true
+                                }
                             ]
                         }
                     ]
