@@ -18,7 +18,7 @@ import { ButtonModule } from 'primeng/button';
     CommonModule, ReactiveFormsModule,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
-    PasswordModule, ButtonModule 
+    PasswordModule, ButtonModule
   ],
   template: `
     <div class="card max-w-7xl mx-auto mt-8 p-8">
@@ -113,11 +113,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   buildForm() {
     const group: any = {};
-    console.log(this.initialValue , this.fields)
+    console.log(this.initialValue, this.fields)
 
     for (const field of this.fields) {
       group[field.name] = [
-        this.initialValue[field.name] || field.defaultValue || (field.type === 'checkbox' ? false : ''),
+        field.type === 'date' && typeof this.initialValue[field.name] === 'string'
+          ? new Date(this.initialValue[field.name])
+          : this.initialValue[field.name] ?? field.defaultValue ?? (field.type === 'checkbox' ? false : ''),
         field.validators || []
       ];
     }
@@ -125,8 +127,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    if (this.form.valid) this.formSubmit.emit(this.form.value);
-    else this.form.markAllAsTouched();
+    if (this.form.valid) {
+      // Filter out null, undefined, and empty string values
+      const filteredValue = Object.entries(this.form.value)
+        .filter(([_, v]) => v !== null && v !== undefined && v !== '')
+        .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
+      this.formSubmit.emit(filteredValue);
+    } else {
+      this.form.markAllAsTouched();
+    }
   }
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }

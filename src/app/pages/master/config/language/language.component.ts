@@ -158,6 +158,7 @@ export class LanguageComponent {
         // Update
         this.config_Service.updateLanguage(id, payload).subscribe({
           next: () => {
+            this.utilityService.openSnackBar('Data updated successfully')
             this.router.navigate(['/master/config/language']);
           }
         });
@@ -165,6 +166,7 @@ export class LanguageComponent {
         // Add
         this.config_Service.addLanguage(payload).subscribe({
           next: () => {
+            this.utilityService.openSnackBar('Data added successfully')
             this.router.navigate(['/master/config/language']);
           }
         });
