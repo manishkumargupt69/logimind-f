@@ -154,6 +154,7 @@ export class RegionListComponent {
       // Update
       this.geoService.updateRegion(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/region']);
         }
       });
@@ -161,6 +162,7 @@ export class RegionListComponent {
       // Add
       this.geoService.addRegion(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/region']);
         }
       });
