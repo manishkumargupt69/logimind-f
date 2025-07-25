@@ -34,22 +34,7 @@ export class RoleComponentComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    {
-      field: 'componentId',
-      headerName: 'Component Name',
-      valueGetter: (params: any) => params.data?.component?.componentName,
-      filter: true,
-      sortable: true
-    },
-    {
-      field: 'roleId',
-      headerName: 'Role Name',
-      valueGetter: (params: any) => params.data?.role?.roleName,
-      filter: true,
-      sortable: true
-    }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -110,12 +95,11 @@ export class RoleComponentComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('role/search-role').subscribe(response => {
+    this.masterService.getOptions('role/search-role', {}).subscribe(response => {
       this.roles = response?.data?.data || [];
     });
-    this.masterService.getOptions('component/search-component').subscribe(response => {
+    this.masterService.getOptions('component/search-component', {}).subscribe(response => {
       this.components = response?.data?.data || [];
-      console.log('component', this.components)
     });
   }
 

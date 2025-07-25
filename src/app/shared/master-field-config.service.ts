@@ -3,7 +3,7 @@ import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = []) {
+  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: any[]=[]) {
     if (master === 'state') {
       return [
         {
@@ -19,8 +19,8 @@ export class MasterFieldConfigService {
           label: 'Code',
           type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
-          placeholder: 'Code'
+          validators: [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
+          placeholder: 'eg : DL for Delhi'
         },
         {
           name: 'regionId',
@@ -840,10 +840,226 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'userRole') {
+      return [
+        {
+          name: 'roleId',
+          label: 'Role Name',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'Select a role',
+          options: roles,
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+        {
+          name: 'userId',
+          label: 'User Name',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'Select a user',
+          options: users,
+          optionLabel: 'name',
+          optionValue: 'id'
+        }
+      ]
+    }
+    if (master === 'vendor') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Name'
+        },
+        {
+          name: 'mobile',
+          label: 'Mobile',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          placeholder: 'e.g. 9876543210',
+        },
+        {
+          name: 'email',
+          label: 'Email',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
+          placeholder: 'e.g. user@example.com',
+        },
+        {
+          name: 'cityId',
+          label: 'City',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [],
+          placeholder: 'Select a city',
+          options: cities,
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'stateId',
+          label: 'State',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [],
+          placeholder: 'Select a city',
+          options: cities,
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'address',
+          label: 'Address',
+          type: 'text',
+          colClass: 'w-full md:w-1 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          placeholder: "e.g. 123 Main St, Apt 4B"
+        }
+      ]
+    }
+    if (master === 'customer') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          placeholder: 'Name'
+        },
+        {
+          name: 'mobile',
+          label: 'Mobile',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          placeholder: 'e.g. 9876543210',
+        },
+        {
+          name: 'email',
+          label: 'Email',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
+          placeholder: 'e.g. user@example.com',
+        },
+        {
+          name: 'address1',
+          label: 'Address',
+          type: 'text',
+          colClass: 'w-full md:w-1 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          placeholder: "e.g. 123 Main St, Apt 4B"
+        },
+        {
+          name: 'address2',
+          label: 'Address',
+          type: 'text',
+          colClass: 'w-full md:w-1 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          placeholder: "e.g. 123 Main St, Apt 4B"
+        },
+        {
+          name: 'cityId',
+          label: 'City',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a city',
+          options: cities,
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'stateId',
+          label: 'State',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a city',
+          options: states,
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'country',
+          label: 'Country',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a city',
+          options: countries,
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'postalCode',
+          label: 'Postal Code',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a postal code',
+          options: postalCodes,
+          optionLabel: 'code',
+          optionValue: 'id'
+        },
+        {
+          name: 'type',
+          label: 'Company Type',
+          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Select a company type',
+          options: quick,
+          optionLabel: 'codeValue',
+          optionValue: 'codeValue'
+        },
+        {
+          name: 'gstRegistered',
+          label: 'GST Registered',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          placeholder: 'Check if GST registered'
+        },
+        {
+          name: 'CIN',
+          label: 'CIN',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^([LU]{1}[0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6})$/)],
+          placeholder: 'e.g., L12345MH2010PLC123456'
+        },
+        {
+          name: 'gstNo',
+          label: 'GST Number',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/)],
+          placeholder: 'e.g., 27ABCDE1234F1Z5'
+        },
+        {
+          name: 'tin',
+          label: 'TIN',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^\d{11}$/)],
+          placeholder: 'e.g., 12345678901'
+        },
+        {
+          name: 'stateCode',
+          label: 'State Code',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z]{2}$/)],
+          placeholder: 'e.g., MH for Maharashtra'
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
   }
-
   // imageFileValidator(control: AbstractControl): ValidationErrors | null {
   //   const file = control.value;
   //   if (!file) return null;
