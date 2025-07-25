@@ -158,6 +158,7 @@ fields =[
       // Update
       this.config_Service.updateJob(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/config/job']);
         }
       });
@@ -165,6 +166,7 @@ fields =[
       // Add
       this.config_Service.addJob(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/config/job']);
         }
       });

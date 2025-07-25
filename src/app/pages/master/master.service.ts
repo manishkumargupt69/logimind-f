@@ -6,9 +6,9 @@ import { environment } from 'src/environment/environment';
   providedIn: 'root'
 })
 export class MasterService {
- constructor(private http : HttpClient) { }
+  constructor(private http: HttpClient) { }
 
-  getOptions(apiEndPoint: string): Observable<any> {
-    return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${apiEndPoint}`, {});
+  getOptions(apiEndPoint: string, payload: any): Observable<any> {
+    return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${apiEndPoint}`, payload ? payload : {});
   }
 }

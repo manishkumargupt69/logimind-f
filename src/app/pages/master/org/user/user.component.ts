@@ -8,8 +8,6 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-user',
@@ -57,14 +55,6 @@ export class UserComponent {
       headerCheckbox: true
     }
   };
-
-  fields = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'userId', headerName: 'User Id', filter: true, sortable: true },
-    { field: 'pwdHash', headerName: 'Pwd Hash', filter: true, sortable: true }
-  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);

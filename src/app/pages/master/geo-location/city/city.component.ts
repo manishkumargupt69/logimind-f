@@ -114,11 +114,11 @@ export class CityComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.masterService.getOptions('state/search-state').subscribe(response => {
+    this.masterService.getOptions('state/search-state',{}).subscribe(response => {
       this.states = response?.data?.data || [];
     });
 
-    this.masterService.getOptions('district/search-district').subscribe(response => {
+    this.masterService.getOptions('district/search-district',{}).subscribe(response => {
       this.districts = response?.data?.data || [];
     });
   }

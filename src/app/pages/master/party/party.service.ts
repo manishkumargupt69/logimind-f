@@ -21,6 +21,19 @@ export class PartyService {
     );
   }
 
+  updateCustomer(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUSTOMER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addCustomer(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUSTOMER_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+
     // vendor api 
     getVendor(payload: any): Observable<any> {
       return this.http.post(`${environment.baseUrl}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
@@ -31,4 +44,17 @@ export class PartyService {
         `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE']}/${id}`
       );
     }
+
+    updateVendor(id: string, data: any): Observable<{ status: string; data: any }> {
+      return this.http.put<{ status: string; data: any }>(
+        `${environment.baseUrl}${VENDOR_ENDPOINTS['UPDATE']}/${id}`, data
+      );
+    }
+  
+    addVendor(data: any): Observable<{ status: string; data: any }> {
+      return this.http.post<{ status: string; data: any }>(
+        `${environment.baseUrl}${VENDOR_ENDPOINTS['ADD']}`, data
+      );
+    }
+  
 }

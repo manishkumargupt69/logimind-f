@@ -163,6 +163,7 @@ export class SystemLevelComponent {
       // Update
       this.config_Service.updateSystemLevel(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/config/system-level']);
         }
       });
@@ -170,6 +171,7 @@ export class SystemLevelComponent {
       // Add
       this.config_Service.addSystemLevel(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/config/system-level']);
         }
       });
