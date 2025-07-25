@@ -173,6 +173,7 @@ export class DistrictComponent {
       // Update
       this.geoService.updateDistrict(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/district']);
         }
       });
@@ -180,6 +181,7 @@ export class DistrictComponent {
       // Add
       this.geoService.addDistrict(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/district']);
         }
       });

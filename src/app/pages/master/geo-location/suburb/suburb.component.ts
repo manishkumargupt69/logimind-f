@@ -184,6 +184,7 @@ export class SuburbComponent {
       // Update
       this.geoService.updateSuburb(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/suburb']);
         }
       });
@@ -191,6 +192,7 @@ export class SuburbComponent {
       // Add
       this.geoService.addSuburb(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/Suburb']);
         }
       });

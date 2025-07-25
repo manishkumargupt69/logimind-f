@@ -176,6 +176,7 @@ export class PostalCodeComponent {
       // Update
       this.geoService.updatePostalCode(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/postal-code']);
         }
       });
@@ -183,6 +184,7 @@ export class PostalCodeComponent {
       // Add
       this.geoService.addPostalCode(payload).subscribe({
         next: () => {
+                    this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/postal-code']);
         }
       });
