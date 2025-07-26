@@ -5,6 +5,10 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
+import { MasterService } from '../../master.service';
 
 @Component({
   selector: 'app-item',
@@ -20,25 +24,15 @@ export class ItemsComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private itemService = inject(ItemService);
-
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+  oem: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'itemId', headerName: 'Item Id', filter: true, sortable: true },
-    { field: 'itemCode', headerName: 'Item Code', filter: true, sortable: true },
-    { field: 'itemName', headerName: 'Item Name', filter: true, sortable: true },
-    { field: 'goodsService', headerName: 'Goods Service', filter: true, sortable: true },
-    { field: 'itemType', headerName: 'Item Type', filter: true, sortable: true },
-    { field: 'purpose', headerName: 'Purpose', filter: true, sortable: true },
-    {
-      field: 'oemId',
-      headerName: 'Oem Name',
-      valueGetter: (params: any) => params.data?.oem?.name,
-      filter: true,
-      sortable: true
-    },];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -59,6 +53,17 @@ export class ItemsComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'item') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'item') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
@@ -71,24 +76,47 @@ export class ItemsComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      imclude: { oem: true }
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { oem: true }
     };
     this.itemService.getItem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+    this.masterService.getOptions('oem/search-oem', {}).subscribe(response => {
+      this.oem = response?.data?.data || [];
+    });
   }
 
-  addData() {
-    this.router.navigate(['/item-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'item',
+        initialValue: {},
+        options: { oem: this.oem },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/item-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'item',
+        initialValue: selected,
+        options: { oem: this.oem },
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -112,6 +140,31 @@ export class ItemsComponent {
         });
       }
     });
+  }
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.itemService.updateItem(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/item']);
+        }
+      });
+    } else {
+      // Add
+      this.itemService.addItem(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/item']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/item/item']);
   }
 
 }

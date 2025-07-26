@@ -39,8 +39,8 @@ export class MasterFormComponent {
         this.master,
         options.regions, options.countries, options.states, options.districts,
         options.cities, options.zones, options.subzones, options.suburbs,
-        options.roles, options.components, options.users, options.postalCodes, options.quick
-      );
+        options.roles, options.components, options.users, options.postalCodes, options.quick, options.oem, options.items, options.articles
+      ) || [];
       this.initialValue = nav.extras.info['initialValue'] || {};
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;

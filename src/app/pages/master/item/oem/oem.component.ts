@@ -5,6 +5,9 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-oem',
@@ -21,16 +24,13 @@ export class OemComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private itemService = inject(ItemService);
-
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'product', headerName: 'Product', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -51,6 +51,17 @@ export class OemComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'oem') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'oem') {
+        this.handleFormCancel();
+      }
+    });
   }
 
   onTablePayload(payload: any) {
@@ -62,7 +73,11 @@ export class OemComponent {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
+
     };
     this.itemService.getOem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -70,16 +85,31 @@ export class OemComponent {
     });
   }
 
-  addData() {
-    this.router.navigate(['/oem-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'oem',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/oem-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'oem',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -103,6 +133,32 @@ export class OemComponent {
         });
       }
     });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.itemService.updateOem(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/oem']);
+        }
+      });
+    } else {
+      // Add
+      this.itemService.addOem(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/oem']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/item/oem']);
   }
 
 }
