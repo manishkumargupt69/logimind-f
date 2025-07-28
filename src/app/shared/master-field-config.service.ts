@@ -1,9 +1,10 @@
+import { OemComponent } from '@/pages/master/item/oem/oem.component';
 import { Injectable } from '@angular/core';
 import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: any[]=[]) {
+  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: any[] = [], oem: any[] = [], articles: any[] = [], items: any[] = []) {
     if (master === 'state') {
       return [
         {
@@ -840,208 +841,845 @@ export class MasterFieldConfigService {
         }
       ]
     }
-     if (master === 'article') {
+    if (master === 'article') {
       return [
-  {
-    name: 'articleCategory',
-    label: 'Article Category',
-    type: 'text',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
-    placeholder: 'e.g. APPL'
-  },
-  {
-    name: 'articleName',
-    label: 'Article Name',
-    type: 'text',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required],
-    placeholder: 'e.g. Microwave Oven'
-  },
-  {
-    name: 'articleDescription',
-    label: 'Article Description',
-    type: 'textarea',
-    colClass: 'w-full px-2 mb-4',
-    validators: [Validators.required],
-    placeholder: 'e.g. 800W digital microwave'
-  },
-  {
-    name: 'articleLocation',
-    label: 'Article Location',
-    type: 'text',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required],
-    placeholder: 'e.g. KITCHEN'
-  },
-  {
-    name: 'weightKg',
-    label: 'Weight (kg)',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 12'
-  },
-  {
-    name: 'pieces',
-    label: 'Pieces',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.min(1)],
-    placeholder: 'e.g. 1'
-  },
-  {
-    name: 'dimensionLength',
-    label: 'Length (cm)',
-    type: 'number',
-    colClass: 'w-full md:w-1/3 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 60'
-  },
-  {
-    name: 'dimensionWidth',
-    label: 'Width (cm)',
-    type: 'number',
-    colClass: 'w-full md:w-1/3 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 40'
-  },
-  {
-    name: 'dimensionHeight',
-    label: 'Height (cm)',
-    type: 'number',
-    colClass: 'w-full md:w-1/3 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 35'
-  },
-  {
-    name: 'dimensionUom',
-    label: 'Dimension Unit',
-    type: 'text',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
-    placeholder: 'e.g. CM'
-  },
-  {
-    name: 'volumeCalculated',
-    label: 'Volume (calculated)',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 0.084'
-  },
-  {
-    name: 'volumeUom',
-    label: 'Volume Unit',
-    type: 'text',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required],
-    placeholder: 'e.g. Cubic Meter'
-  },
-  {
-    name: 'volumeWithoutPacking',
-    label: 'Volume Without Packing',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 0.08'
-  },
-  {
-    name: 'volumeWithPacking',
-    label: 'Volume With Packing',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.required, Validators.min(0)],
-    placeholder: 'e.g. 0.1'
-  },
-  {
-    name: 'skillsRequired',
-    label: 'Skills Required',
-    type: 'text',
-    colClass: 'w-full px-2 mb-4',
-    validators: [],
-    placeholder: 'e.g. Electrical'
-  },
-  {
-    name: 'deinstallationEffortHrs',
-    label: 'Deinstallation Effort (hrs)',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.min(0)],
-    placeholder: 'e.g. 0'
-  },
-  {
-    name: 'deinstallationCost',
-    label: 'Deinstallation Cost',
-    type: 'number',
-    colClass: 'w-full md:w-1/2 px-2 mb-4',
-    validators: [Validators.min(0)],
-    placeholder: 'e.g. 0',
-    showWhen:{field: 'deinstallationRequired', value: true}
-  },
-  {
-  name: 'installationEffortHrs',
-  label: 'Installation Effort (hrs)',
-  type: 'number',
-  colClass: 'w-full md:w-1/2 px-2 mb-4',
-  validators: [Validators.min(0)],
-  placeholder: 'e.g. 0',
-  showWhen: { field: 'installationRequired', value: true }
-},
-{
-  name: 'installationCostPerUnit',
-  label: 'Installation Cost Per Unit',
-  type: 'number',
-  colClass: 'w-full md:w-1/2 px-2 mb-4',
-  validators: [Validators.min(0)],
-  placeholder: 'e.g. 0',
-  showWhen: { field: 'installationRequired', value: true }
-},
+        {
+          name: 'articleCategory',
+          label: 'Article Category',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          placeholder: 'e.g. APPL'
+        },
+        {
+          name: 'articleName',
+          label: 'Article Name',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'e.g. Microwave Oven'
+        },
+        {
+          name: 'articleDescription',
+          label: 'Article Description',
+          type: 'textarea',
+          colClass: 'w-full px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'e.g. 800W digital microwave'
+        },
+        {
+          name: 'articleLocation',
+          label: 'Article Location',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'e.g. KITCHEN'
+        },
+        {
+          name: 'weightKg',
+          label: 'Weight (kg)',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 12'
+        },
+        {
+          name: 'pieces',
+          label: 'Pieces',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.min(1)],
+          placeholder: 'e.g. 1'
+        },
+        {
+          name: 'dimensionLength',
+          label: 'Length (cm)',
+          type: 'number',
+          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 60'
+        },
+        {
+          name: 'dimensionWidth',
+          label: 'Width (cm)',
+          type: 'number',
+          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 40'
+        },
+        {
+          name: 'dimensionHeight',
+          label: 'Height (cm)',
+          type: 'number',
+          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 35'
+        },
+        {
+          name: 'dimensionUom',
+          label: 'Dimension Unit',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          placeholder: 'e.g. CM'
+        },
+        {
+          name: 'volumeCalculated',
+          label: 'Volume (calculated)',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 0.084'
+        },
+        {
+          name: 'volumeUom',
+          label: 'Volume Unit',
+          type: 'text',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          placeholder: 'e.g. Cubic Meter'
+        },
+        {
+          name: 'volumeWithoutPacking',
+          label: 'Volume Without Packing',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 0.08'
+        },
+        {
+          name: 'volumeWithPacking',
+          label: 'Volume With Packing',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.min(0)],
+          placeholder: 'e.g. 0.1'
+        },
+        {
+          name: 'skillsRequired',
+          label: 'Skills Required',
+          type: 'text',
+          colClass: 'w-full px-2 mb-4',
+          validators: [],
+          placeholder: 'e.g. Electrical'
+        },
+        {
+          name: 'deinstallationEffortHrs',
+          label: 'Deinstallation Effort (hrs)',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0)],
+          placeholder: 'e.g. 0'
+        },
+        {
+          name: 'deinstallationCost',
+          label: 'Deinstallation Cost',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0)],
+          placeholder: 'e.g. 0',
+          showWhen: { field: 'deinstallationRequired', value: true }
+        },
+        {
+          name: 'installationEffortHrs',
+          label: 'Installation Effort (hrs)',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0)],
+          placeholder: 'e.g. 0',
+          showWhen: { field: 'installationRequired', value: true }
+        },
+        {
+          name: 'installationCostPerUnit',
+          label: 'Installation Cost Per Unit',
+          type: 'number',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0)],
+          placeholder: 'e.g. 0',
+          showWhen: { field: 'installationRequired', value: true }
+        },
 
-  {
-    name: 'remarks',
-    label: 'Remarks',
-    type: 'textarea',
-    colClass: 'w-full px-2 mb-4',
-    validators: [],
-    placeholder: 'Any additional notes'
-  },
-  {
-    name: 'isActive',
-    label: 'Is Active',
-    type: 'checkbox',
-    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
-  },
-  {
-    name: 'deinstallationRequired',
-    label: 'Deinstallation Required',
-    type: 'checkbox',
-    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
-  },
-  {
-    name: 'installationRequired',
-    label: 'Installation Required',
-    type: 'checkbox',
-    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
-  },
-  {
-    name: 'fragile',
-    label: 'Fragile',
-    type: 'checkbox',
-    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
-  },
-  {
-    name: 'cratingRequired',
-    label: 'Crating Required',
-    type: 'checkbox',
-    colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
-  }
-]
+        {
+          name: 'remarks',
+          label: 'Remarks',
+          type: 'textarea',
+          colClass: 'w-full px-2 mb-4',
+          validators: [],
+          placeholder: 'Any additional notes'
+        },
+        {
+          name: 'isActive',
+          label: 'Is Active',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+        },
+        {
+          name: 'deinstallationRequired',
+          label: 'Deinstallation Required',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+        },
+        {
+          name: 'installationRequired',
+          label: 'Installation Required',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+        },
+        {
+          name: 'fragile',
+          label: 'Fragile',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+        },
+        {
+          name: 'cratingRequired',
+          label: 'Crating Required',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+        }
+      ]
+    }
+    if (master === 'item') {
+      return [
+        {
+          name: 'itemId',
+          label: 'Item ID',
+          type: 'text',
+          placeholder: 'e.g., ITEM1',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]{5,}$/)]
+        },
+        {
+          name: 'itemCode',
+          label: 'Item Code',
+          type: 'text',
+          placeholder: 'e.g., ABCD123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]+$/)]
+        },
+        {
+          name: 'itemName',
+          label: 'Item Name',
+          type: 'text',
+          placeholder: 'e.g., Fridge - Double Door',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\-()]+$/)]
+        },
+        {
+          name: 'goodsService',
+          label: 'Goods/Service',
+          type: 'select',
+          options: this.goodsServiceOptions,
+          placeholder: 'e.g., Goods',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'itemType',
+          label: 'Item Type',
+          type: 'text',
+          placeholder: 'e.g., Consumable',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'purpose',
+          label: 'Purpose',
+          type: 'text',
+          placeholder: 'e.g., Manufacturing',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'partModel',
+          label: 'Part/Model',
+          type: 'text',
+          placeholder: 'e.g., PMX-220',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'oemid',
+          label: 'OEM ID',
+          type: 'select',
+          options: oem,
+          placeholder: 'Select an OEM',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          optionLabel: 'name',
+          optionValue: 'id'
+        },
+        {
+          name: 'ghu',
+          label: 'GHU',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'workGroup',
+          label: 'Work Group',
+          type: 'text',
+          placeholder: 'e.g., Electrical',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'workSubGroup',
+          label: 'Work Sub Group',
+          type: 'text',
+          placeholder: 'e.g., Panel',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'usedInItemCode',
+          label: 'Used In Item Code',
+          type: 'text',
+          placeholder: 'e.g., ABC123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z0-9]+$/)]
+        },
+        {
+          name: 'afterUse',
+          label: 'After Use',
+          type: 'text',
+          placeholder: 'e.g., Scrap',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'itemGroup',
+          label: 'Item Group',
+          type: 'text',
+          placeholder: 'e.g., Spare',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'hsnOrSacCode',
+          label: 'HSN/SAC Code',
+          type: 'text',
+          placeholder: 'e.g., 12345678',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^\d{8}$/)]
+        },
+        {
+          name: 'invTrackingMethod',
+          label: 'Inventory Tracking',
+          type: 'select',
+          options: this.invTrackingOptions,
+          placeholder: 'e.g., Serial',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'minStockLevel',
+          label: 'Min Stock Level',
+          type: 'number',
+          placeholder: 'e.g., 10',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'maxStockLevel',
+          label: 'Max Stock Level',
+          type: 'number',
+          placeholder: 'e.g., 100',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'reorderLevel',
+          label: 'Reorder Level',
+          type: 'number',
+          placeholder: 'e.g., 20',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'reorderQty',
+          label: 'Reorder Quantity',
+          type: 'number',
+          placeholder: 'e.g., 50',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'leadTime',
+          label: 'Lead Time (days)',
+          type: 'number',
+          placeholder: 'e.g., 7',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'defaultLocation',
+          label: 'Default Location',
+          type: 'text',
+          placeholder: 'e.g., WH-A01',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Z0-9\-]+$/)]
+        },
+        {
+          name: 'safetyStock',
+          label: 'Safety Stock',
+          type: 'number',
+          placeholder: 'e.g., 5',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'purchasePrice',
+          label: 'Purchase Price',
+          type: 'number',
+          placeholder: 'e.g., 1999.99',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+(\.\d{1,2})?$/)]
+        },
+        {
+          name: 'vendorId',
+          label: 'Vendor ID',
+          type: 'text',
+          placeholder: 'e.g., VND123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'vendorLeadTime',
+          label: 'Vendor Lead Time',
+          type: 'number',
+          placeholder: 'e.g., 14',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'moq',
+          label: 'Minimum Order Quantity (MOQ)',
+          type: 'number',
+          placeholder: 'e.g., 25',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'warrantyPeriod',
+          label: 'Warranty Period (months)',
+          type: 'number',
+          placeholder: 'e.g., 12',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'assetType',
+          label: 'Asset Type',
+          type: 'text',
+          placeholder: 'e.g., Capital Asset',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'assetId',
+          label: 'Asset ID',
+          type: 'text',
+          placeholder: 'e.g., AST-1001',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'serialNumber',
+          label: 'Serial Number',
+          type: 'text',
+          placeholder: 'e.g., SN-1234/AB',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[a-zA-Z0-9\-\/]+$/)]
+        },
+        {
+          name: 'depreciationMethod',
+          label: 'Depreciation Method',
+          type: 'text',
+          placeholder: 'e.g., Straight Line',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'expectedLife',
+          label: 'Expected Life (months)',
+          type: 'number',
+          placeholder: 'e.g., 60',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+        },
+        {
+          name: 'fsnCategory',
+          label: 'FSN Category',
+          type: 'select',
+          options: this.fsnCategoryOptions,
+          placeholder: 'e.g., Fast Moving',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        }
+      ]
+    }
+    if (master === 'ghu') {
+      return [
+        {
+          name: 'code',
+          label: 'Code',
+          type: 'text',
+          placeholder: 'e.g., ABC123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z]{3}[0-9]{3}$/)]
+        },
+        {
+          name: 'description',
+          label: 'Description',
+          type: 'text',
+          placeholder: "e.g., Plastic Container - Large",
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9 ,.'-/]{3,100}$/)]
+        },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'text',
+          placeholder: 'e.g., Active',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'reusable',
+          label: 'Reusable',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        },
+        {
+          name: 'size',
+          label: 'Size',
+          type: 'select',
+          options: [
+            { label: 'Small', value: 'Small' },
+            { label: 'Medium', value: 'Medium' },
+            { label: 'Large', value: 'Large' }
+          ],
+          placeholder: 'Select Size',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'tareWeight',
+          label: 'Tare Weight',
+          type: 'number',
+          placeholder: 'e.g., 5.5',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'capacity',
+          label: 'Capacity',
+          type: 'number',
+          placeholder: 'e.g., 50.0',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'uom',
+          label: 'Unit of Measure',
+          type: 'select',
+          options: [
+            { label: 'Cubic Meter', value: 'CubicMeter' },
+            { label: 'Cubic Feet', value: 'CubicFeet' },
+            { label: 'Kilogram', value: 'Kilogram' }
+          ],
+          placeholder: 'Select UOM',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'internalLength',
+          label: 'Internal Length',
+          type: 'number',
+          placeholder: 'e.g., 100.5',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'internalWidth',
+          label: 'Internal Width',
+          type: 'number',
+          placeholder: 'e.g., 80.0',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'internalHeight',
+          label: 'Internal Height',
+          type: 'number',
+          placeholder: 'e.g., 60.0',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'internalUom',
+          label: 'Internal UOM',
+          type: 'select',
+          options: [
+            { label: 'Cubic Meter', value: 'CubicMeter' },
+            { label: 'Cubic Feet', value: 'CubicFeet' },
+            { label: 'Kilogram', value: 'Kilogram' }
+          ],
+          placeholder: 'Select Internal UOM',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'externalLength',
+          label: 'External Length',
+          type: 'number',
+          placeholder: 'e.g., 110.5',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'externalWidth',
+          label: 'External Width',
+          type: 'number',
+          placeholder: 'e.g., 85.0',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'externalHeight',
+          label: 'External Height',
+          type: 'number',
+          placeholder: 'e.g., 65.0',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+        },
+        {
+          name: 'externalUom',
+          label: 'External UOM',
+          type: 'select',
+          options: [
+            { label: 'Cubic Meter', value: 'CubicMeter' },
+            { label: 'Cubic Feet', value: 'CubicFeet' },
+            { label: 'Kilogram', value: 'Kilogram' }
+          ],
+          placeholder: 'Select External UOM',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'material',
+          label: 'Material',
+          type: 'text',
+          placeholder: 'e.g., Plastic / Steel',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9 /-]{3,50}$/)]
+        },
+        {
+          name: 'checkWeightConstraints',
+          label: 'Check Weight Constraints',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          // To enforce mandatory selection use Validators.requiredTrue
+        },
+        {
+          name: 'checkVolumeConstraints',
+          label: 'Check Volume Constraints',
+          type: 'checkbox',
+          colClass: 'w-full md:w-1/2 px-2 mb-4'
+        }
+      ]
 
+    }
+    if (master === 'cusGhuMap') {
+      return [
+        {
+          name: 'customerGHUCode',
+          label: 'Customer GHU Code',
+          type: 'text',
+          placeholder: 'e.g., GHU123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]+$/)]
+        },
+        {
+          name: 'customerGHUDescription',
+          label: 'Customer GHU Description',
+          type: 'text',
+          placeholder: 'e.g., Warehouse Entry Zone A',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s.,\-]+$/)]
+        },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'text',
+          placeholder: 'e.g., Active',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'GHUCode',
+          label: 'GHU Code',
+          type: 'text',
+          placeholder: 'e.g., GHU001',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'customerName',
+          label: 'Customer Name',
+          type: 'text',
+          placeholder: 'e.g., ABC Industries',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'customerCode',
+          label: 'Customer Code',
+          type: 'text',
+          placeholder: 'e.g., CUST123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'remark',
+          label: 'Remark',
+          type: 'textarea',
+          placeholder: 'Remarks',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.pattern(/^[A-Za-z0-9\s.,\-]*$/)]
+        }
+      ]
+    }
+    if (master === 'oem') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          type: 'text',
+          placeholder: 'e.g., Honda Motors',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)]
+        },
+        {
+          name: 'code',
+          label: 'OEM Code',
+          type: 'text',
+          placeholder: 'e.g., OEM123',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^OEM\d{3}$/)]
+        },
+        {
+          name: 'product',
+          label: 'Product',
+          type: 'text',
+          placeholder: 'e.g., Engine Assembly',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        }
+      ]
+    }
+    if (master === 'packingMaterial') {
+      return [
+        {
+          name: 'articleMasterId',
+          label: 'Article Master ID',
+          type: 'select',
+          options: articles,
+          placeholder: 'e.g., Select an article',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          optionLabel: 'articleName',
+          optionValue: 'id'
+        },
+        {
+          name: 'itemName',
+          label: 'Item Name',
+          type: 'select',
+          options: items,
+          placeholder: 'Select an item',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          optionLabel: 'itemName',
+          optionValue: 'itemName'
+        },
+        {
+          name: 'itemCode',
+          label: 'Item Code',
+          type: 'select',
+          placeholder: 'Select an item code',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required],
+          options: items,
+          optionLabel: 'itemCode',
+          optionValue: 'itemCode'
+        },
+        {
+          name: 'requiredUom',
+          label: 'Required UOM',
+          type: 'text',
+          placeholder: 'e.g., Kilogram',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'requiredQty',
+          label: 'Required Quantity',
+          type: 'number',
+          placeholder: 'e.g., 10.5',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+        },
+        {
+          name: 'stockedUom',
+          label: 'Stocked UOM',
+          type: 'text',
+          placeholder: 'e.g., Gram',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required]
+        },
+        {
+          name: 'stockedQty',
+          label: 'Stocked Quantity',
+          type: 'number',
+          placeholder: 'e.g., 10500',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+        },
+        {
+          name: 'stockedToRequiredRatio',
+          label: 'Stocked to Required Ratio',
+          type: 'number',
+          placeholder: 'e.g., 1000',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+        },
+        {
+          name: 'remarks',
+          label: 'Remarks',
+          type: 'textarea',
+          placeholder: 'e.g., Used in packing',
+          colClass: 'w-full md:w-full px-2 mb-4',
+          validators: [Validators.required]
+        }
+      ]
     }
     // Add more master configs as needed
     return [];
   }
+
+  goodsServiceOptions = [
+    { label: 'GOODS', value: 'GOODS' },
+    { label: 'SERVICES', value: 'SERVICES' }
+  ];
+
+  invTrackingOptions = [
+    { label: 'SERIAL', value: 'SERIAL' },
+    { label: 'BATCH', value: 'BATCH' },
+    { label: 'NONE', value: 'NONE' }
+  ];
+
+  fsnCategoryOptions = [
+    { label: 'FAST', value: 'FAST' },
+    { label: 'SLOW', value: 'SLOW' },
+    { label: 'NO_MOVING', value: 'NO_MOVING' }
+  ];
+
   // imageFileValidator(control: AbstractControl): ValidationErrors | null {
   //   const file = control.value;
   //   if (!file) return null;

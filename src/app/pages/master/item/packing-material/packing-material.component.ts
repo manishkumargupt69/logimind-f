@@ -5,6 +5,10 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
+import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { take } from 'rxjs';
+import { MasterService } from '../../master.service';
 
 @Component({
   selector: 'app-packing-material',
@@ -20,22 +24,17 @@ export class PackingMaterialComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private itemService = inject(ItemService);
-
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+  // packingMaterialForm!: FormGroup;
+  items: any[] = [];
+  articles: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    {
-      field: 'articleMasterId',
-      headerName: 'Aticle Name',
-      valueGetter: (params: any) => params.data?.articleMaster?.articleName,
-      filter: true,
-      sortable: true
-    },
-    { field: 'itemCode', headerName: 'Item Code', filter: true, sortable: true },
-    { field: 'itemName', headerName: 'Item Name', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -56,6 +55,26 @@ export class PackingMaterialComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'packingMaterial') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'packingMaterial') {
+        this.handleFormCancel();
+      }
+    });
+    // this.packingMaterialForm.get('itemName')?.valueChanges.subscribe((ItemName: any) => {
+    //   const selectedItem = this.items.find(g => g.itemName === ItemName);
+    //   console.log("selectedItem", selectedItem);
+    //   if (selectedItem) {
+    //     this.packingMaterialForm.patchValue({ itemCode: selectedItem.itemCode });
+    //   } else {
+    //     this.packingMaterialForm.patchValue({ itemCode: '' });
+    //   }
+    // });
   }
 
   onTablePayload(payload: any) {
@@ -68,24 +87,50 @@ export class PackingMaterialComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      include: { articleMaster : true }
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { articleMaster: true }
     };
     this.itemService.getPackingMaterial(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+    this.masterService.getOptions('article/search-article', {}).subscribe(response => {
+      this.articles = response?.data?.data || [];
+    });
+    this.masterService.getOptions('item/search-item', {}).subscribe(response => {
+      this.items = response?.data?.data || [];
+    });
   }
 
-  addData() {
-    this.router.navigate(['/oem-form']);
+  async addData() {
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'packingMaterial',
+        initialValue: {},
+        options: { items: this.items, articles: this.articles },
+        returnUrl: this.router.url
+      }
+    });
   }
 
-  editData(row: any) {
-    if (row) {
+  async editData(row: any) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-    } else {
-      this.router.navigate(['/oem-form'], { queryParams: { id: row.id } });
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master-form'], {
+      info: {
+        master: 'packingMaterial',
+        initialValue: selected,
+        options: { items: this.items, articles: this.articles },
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(id: any) {
@@ -111,4 +156,29 @@ export class PackingMaterialComponent {
     });
   }
 
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.itemService.updatePackingMaterial(id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/packing-material']);
+        }
+      });
+    } else {
+      // Add
+      this.itemService.addPackingMaterial(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/master/item/packing-material']);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/item/packing-material']);
+  }
 }
