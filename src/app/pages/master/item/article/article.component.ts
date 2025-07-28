@@ -151,7 +151,7 @@ export class ArticleComponent {
   }
 
   handleFormCancel() {
-    this.router.navigate(['/master/org/role']);
+    this.router.navigate(['/master/item/article']);
   }
 
 }

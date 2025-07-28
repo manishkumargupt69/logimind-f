@@ -245,8 +245,9 @@ export class GeoServiceService {
 
 
 
-
-
+getAllUserTableSettings(payload: any) {
+  return this.http.post<any>(`${environment.baseUrl}tableSetting/search-tableSetting`, payload);
+}
 
 getEffectiveSettingByTableName(payload: { tableName: string }): Observable<{ status: string; data: any }> {
   return this.http.post<{ status: string; data: any }>(
