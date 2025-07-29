@@ -8,6 +8,7 @@ import { ItemService } from '../item.service';
 import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
 import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
 import { take } from 'rxjs';
+import { MasterService } from '../../master.service';
 @Component({
   selector: 'app-article',
   standalone: true,
@@ -24,6 +25,8 @@ export class ArticleComponent {
   private itemService = inject(ItemService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+quick: { articleCategory?: any[], articleLocation?: any[] } = {};
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
@@ -49,7 +52,7 @@ export class ArticleComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-      this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'article') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
@@ -67,23 +70,44 @@ export class ArticleComponent {
     this.getData(payload);
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {})
-    };
-    this.itemService.getArticle(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
+getData(payload: any) {
+  const apiPayload = {
+    page: payload.page,
+    limit: payload.limit,
+    ...(payload.search ? { search: { name: payload.search } } : {})
+  };
 
- async addData() {
+  this.itemService.getArticle(apiPayload).subscribe(response => {
+    this.rowData = response?.data?.data || [];
+    this.totalItems = response?.data?.totalRecords || 0;
+  });
+
+  // Fetch Article Category options
+  this.masterService.getOptions('quick/search-generalCode', {
+    filters: { codeType: 'Article Category' },
+    select: { codeValue: true },
+      limit: 10000  
+  }).subscribe(response => {
+    this.quick.articleCategory = response?.data?.data || [];
+  });
+
+  // Fetch Article Location options
+  this.masterService.getOptions('quick/search-generalCode', {
+    filters: { codeType: 'Article Location' },
+    select: { codeValue: true },
+          limit: 10000  
+
+  }).subscribe(response => {
+    this.quick.articleLocation = response?.data?.data || [];
+  });
+}
+
+  async addData() {
     this.router.navigate(['/master-form'], {
       info: {
         master: 'article',
         initialValue: {},
+        options: { quick: this.quick },
         returnUrl: this.router.url
       }
     });
@@ -101,6 +125,7 @@ export class ArticleComponent {
       info: {
         master: 'article',
         initialValue: selected,
+        options: { quick: this.quick },
         returnUrl: this.router.url
       }
     });
@@ -128,7 +153,7 @@ export class ArticleComponent {
       }
     });
   }
- handleFormSubmit(value: any, id: any) {
+  handleFormSubmit(value: any, id: any) {
     const payload = {
       ...value
     };
@@ -151,7 +176,7 @@ export class ArticleComponent {
   }
 
   handleFormCancel() {
-    this.router.navigate(['/master/org/role']);
+    this.router.navigate(['/master/item/article']);
   }
 
 }

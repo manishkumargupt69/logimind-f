@@ -34,8 +34,7 @@ export class FinancialYearComponent {
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   columnDefs = [
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'label', headerName: 'Label', filter: true, sortable: true },
+   
   ];
   defaultColDef = {
     resizable: true,

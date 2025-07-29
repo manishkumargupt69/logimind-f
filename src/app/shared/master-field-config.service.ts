@@ -4,7 +4,8 @@ import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: any[] = [], oem: any[] = [], articles: any[] = [], items: any[] = []) {
+  
+  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [],quick: { articleCategory?: any[], articleLocation?: any[] } = {}, oem: any[] = [], articles: any[] = [], items: any[] = []) {
     if (master === 'state') {
       return [
         {
@@ -846,10 +847,13 @@ export class MasterFieldConfigService {
         {
           name: 'articleCategory',
           label: 'Article Category',
-          type: 'text',
+          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
-          placeholder: 'e.g. APPL'
+          placeholder: 'e.g. APPL',
+  options: quick.articleCategory,
+          optionLabel:'codeValue',
+          optionValue:'codeValue',
         },
         {
           name: 'articleName',
@@ -867,14 +871,17 @@ export class MasterFieldConfigService {
           validators: [Validators.required],
           placeholder: 'e.g. 800W digital microwave'
         },
-        {
-          name: 'articleLocation',
-          label: 'Article Location',
-          type: 'text',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
-          placeholder: 'e.g. KITCHEN'
-        },
+       {
+  name: 'articleLocation',
+  label: 'Article Location',
+  type: 'select',
+  colClass: 'w-full md:w-1/2 px-2 mb-4',
+  validators: [Validators.required],
+  placeholder: 'Select location',
+  options: quick.articleLocation,
+  optionLabel: 'codeValue',
+  optionValue: 'codeValue'
+},
         {
           name: 'weightKg',
           label: 'Weight (kg)',
@@ -915,6 +922,8 @@ export class MasterFieldConfigService {
           validators: [Validators.required, Validators.min(0)],
           placeholder: 'e.g. 35'
         },
+         { name: 'volume', type: 'number', label: 'Volume', defaultValue: 0, disabled: true },
+
         {
           name: 'dimensionUom',
           label: 'Dimension Unit',
@@ -922,14 +931,6 @@ export class MasterFieldConfigService {
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
           placeholder: 'e.g. CM'
-        },
-        {
-          name: 'volumeCalculated',
-          label: 'Volume (calculated)',
-          type: 'number',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
-          placeholder: 'e.g. 0.084'
         },
         {
           name: 'volumeUom',
