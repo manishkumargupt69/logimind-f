@@ -293,9 +293,9 @@ export class MasterFieldConfigService {
         {
           name: 'mobile',
           label: 'Mobile',
-          type: 'text',
+          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          validators: [Validators.required, Validators.pattern(/^\d{10}$/) ],
           placeholder: 'e.g. 9876543210',
         },
         {
@@ -849,7 +849,7 @@ export class MasterFieldConfigService {
           label: 'Article Category',
           type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          validators: [Validators.required, ],
           placeholder: 'e.g. APPL',
   options: quick.articleCategory,
           optionLabel:'codeValue',
@@ -922,7 +922,11 @@ export class MasterFieldConfigService {
           validators: [Validators.required, Validators.min(0)],
           placeholder: 'e.g. 35'
         },
-         { name: 'volume', type: 'number', label: 'Volume', defaultValue: 0, disabled: true },
+         { name: 'volumeCalculated',
+           type: 'number',
+           label: 'volume Calculated',
+            defaultValue: 0,
+             disabled: true },
 
         {
           name: 'dimensionUom',

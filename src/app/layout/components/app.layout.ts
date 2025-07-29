@@ -17,11 +17,13 @@ import { MessageService } from 'primeng/api';
     imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppConfigurator, AppRightMenu, Toast],
     template: `
         <div class="layout-container" [ngClass]="containerClass()">
-            <div app-topbar></div>
+            <div app-topbar>
+           <div app-breadcrumb></div>
+
+            </div>
             <div app-right-menu></div>
             <div app-sidebar></div>
             <div class="layout-content-wrapper">
-                <!-- <div app-breadcrumb></div> -->
                 <div class="layout-content">
                     <router-outlet></router-outlet>
                 </div>

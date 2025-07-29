@@ -11,6 +11,26 @@ import { CalendarModule } from 'primeng/calendar';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 
+
+import { AbstractControl, ValidationErrors} from '@angular/forms';
+
+function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
+  const form = group as FormGroup;
+  const withoutPacking = form.get('volumeWithoutPacking')?.value;
+  const withPacking = form.get('volumeWithPacking')?.value;
+
+  if (
+    withoutPacking != null &&
+    withPacking != null &&
+    withoutPacking > withPacking
+  ) {
+    return { volumeMismatch: true };
+  }
+
+  return null;
+}
+
+
 @Component({
   selector: 'app-dynamic-form',
   standalone: true,
@@ -189,6 +209,27 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
                 [placeholder]="field.placeholder"
                 class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
               />
+          <input
+  *ngIf="field.type?.trim().toLowerCase() === 'tel'"
+  pInputText
+  type="tel"
+  [id]="field.name"
+  [formControlName]="field.name"
+  [placeholder]="field.placeholder"
+  [attr.maxLength]="field.maxLength || 10"
+  [attr.inputmode]="field.inputMode || 'numeric'"
+  (input)="onTelInput($event, field.name)"
+  class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
+/>
+
+
+              <div
+  *ngIf="form.errors?.['volumeMismatch'] && (form.get('volumeWithoutPacking')?.touched || form.get('volumeWithPacking')?.touched)"
+  class="p-error text-red-600 text-sm mt-1"
+>
+  Volume Without Packing must not be greater than Volume With Packing.
+</div>
+
 
               <input
                 *ngIf="field.type === 'email'"
@@ -401,43 +442,82 @@ buildForm() {
     ];
   }
 
-  this.form = new FormBuilder().group(group);
+this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
 
   const lengthControl = this.form.get('dimensionLength');
   const widthControl = this.form.get('dimensionWidth');
   const heightControl = this.form.get('dimensionHeight');
-  const volumeControl = this.form.get('volume');
+const volumeCalculatedControl = this.form.get('volumeCalculated');
 
-  if (volumeControl) {
-    volumeControl.disable();  // Make volume field readonly
-  }
+if (volumeCalculatedControl) {
+  volumeCalculatedControl.disable();  
+}
 
-  if (lengthControl && widthControl && heightControl && volumeControl) {
-    this.form.valueChanges.subscribe(() => {
-      const length = parseFloat(lengthControl.value) || 0;
-      const width = parseFloat(widthControl.value) || 0;
-      const height = parseFloat(heightControl.value) || 0;
 
-      const volume = length * width * height;
+ if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+  this.form.valueChanges.subscribe(() => {
+    const length = parseFloat(lengthControl.value) || 0;
+    const width = parseFloat(widthControl.value) || 0;
+    const height = parseFloat(heightControl.value) || 0;
 
-      if (volumeControl.value !== volume) {
-        volumeControl.setValue(volume, { emitEvent: false });
+    const volume = length * width * height;
+
+    if (volumeCalculatedControl.value !== volume) {
+      volumeCalculatedControl.setValue(volume, { emitEvent: false });
+    }
+  });
+}
+
+}
+// onSubmit() {
+//   if (this.form.valid) {
+//     const rawValue = this.form.getRawValue();
+//     const filteredValue = Object.entries(rawValue)
+//       .filter(([_, v]) => v !== null && v !== undefined)
+//       .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
+
+//     this.formSubmit.emit(filteredValue);
+//   } else {
+//     this.form.markAllAsTouched();
+//   }
+// }
+onSubmit() {
+  if (this.form.valid) {
+    const rawValue = this.form.getRawValue();
+
+    const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
+      const field = this.fields.find(f => f.name === key);
+      const fieldType = field?.type;
+
+      // Normalize empty values
+      const isEmpty = value === null || value === undefined || value === '';
+
+      if (isEmpty) {
+        if (['number'].includes(fieldType)) {
+          acc[key] = 0;
+        } else {
+          acc[key] = '';
+        }
+      } else {
+        acc[key] = value;
       }
-    });
+
+      return acc;
+    }, {} as any);
+
+    this.formSubmit.emit(transformedValue);
+  } else {
+    this.form.markAllAsTouched();
   }
 }
 
-  onSubmit() {
-    if (this.form.valid) {
-      // Filter out null, undefined, and empty string values
-      const filteredValue = Object.entries(this.form.value)
-        .filter(([_, v]) => v !== null && v !== undefined && v !== '')
-        .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
-      this.formSubmit.emit(filteredValue);
-    } else {
-      this.form.markAllAsTouched();
-    }
-  }
+onTelInput(event: Event, controlName: string): void {
+  const input = (event.target as HTMLInputElement).value;
+  const digitsOnly = input.replace(/\D/g, '').slice(0, 10);
+  this.form.get(controlName)?.setValue(digitsOnly);
+}
+
+
 getVisibleFields(fields: any[]) {
   if (!this.form) return fields;
 
