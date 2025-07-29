@@ -32,6 +32,8 @@ import { DropdownModule } from 'primeng/dropdown';
   [disabled]="loadingUsers"
   name="userSelect"
   class="search-input"
+    (onChange)="onUserOrTableChanged()"
+
   (onBlur)="userFilterTouched = true"
       [appendTo]="'body'"
 
@@ -55,7 +57,7 @@ import { DropdownModule } from 'primeng/dropdown';
   filterPlaceholder="Search tables..."
   [disabled]="loadingTables"
   class="search-input"
-  (onChange)="onTableChange()"
+  (onChange)="onUserOrTableChanged()"
   (onBlur)="tableFilterTouched = true"
     [appendTo]="'body'"
 
@@ -72,7 +74,7 @@ import { DropdownModule } from 'primeng/dropdown';
   
 
           <!-- Step 3: Select Columns -->
-          <section class="step">
+          <!-- <section class="step">
             <h3>Step 3: Select Columns</h3>
             <div *ngIf="loadingColumns" class="loader">Loading columns...</div>
             <div *ngIf="!loadingColumns && columns.length === 0 && selectedTable" class="info">
@@ -92,7 +94,42 @@ import { DropdownModule } from 'primeng/dropdown';
             <div class="error" *ngIf="columnsError">
               Please select at least one column.
             </div>
-          </section>
+          </section> -->
+<section class="step">
+  <h3>Step 3: Select Columns</h3>
+  <div *ngIf="loadingColumns" class="loader">Loading columns...</div>
+  <div *ngIf="!loadingColumns && columns.length === 0 && selectedTable" class="info">
+    No columns found for this table.
+  </div>
+
+  <!-- Select All checkbox -->
+  <div *ngIf="columns.length > 0" class="select-all-container" style="margin-bottom: 12px;">
+    <label class="checkbox-label">
+    <input
+  type="checkbox"
+  [checked]="areAllColumnsSelected()"
+  (change)="toggleSelectAllColumns($event)"
+/>
+
+      Select All
+    </label>
+  </div>
+
+  <div class="columns-list" *ngIf="columns.length > 0">
+    <label *ngFor="let col of columns" class="checkbox-label">
+      <input
+        type="checkbox"
+        [(ngModel)]="col.selected"
+        name="column_{{ col.field }}"
+        (change)="validateColumns()"
+      />
+      {{ col.headerName }}
+    </label>
+  </div>
+  <div class="error" *ngIf="columnsError">
+    Please select at least one column.
+  </div>
+</section>
 
         </div>
 
@@ -345,6 +382,7 @@ export class AccessManagementComponent implements OnInit {
   private geoService = inject(GeoServiceService);
 
   ngOnInit(): void {
+    
     const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
     const user = loginInfo?.userData;
 
@@ -490,33 +528,87 @@ export class AccessManagementComponent implements OnInit {
     }
   }
 
-  onTableChange() {
-    if (!this.selectedTable) {
-      this.columns = [];
-      return;
-    }
+  // onTableChange() {
+  //   if (!this.selectedTable) {
+  //     this.columns = [];
+  //     return;
+  //   }
 
-    this.columnsError = false;
-    this.loadingColumns = true;
+  //   this.columnsError = false;
+  //   this.loadingColumns = true;
+  //   this.columns = [];
+
+  //   this.geoService.getEffectiveSettingByTableName({ tableName: this.selectedTable }).subscribe({
+  //     next: (res: any) => {
+  //       this.loadingColumns = false;
+  //       const settings = res?.data?.settings || [];
+
+  //       this.columns = settings.map((col: any) => ({
+  //         ...col,
+  //         selected: false
+  //       }));
+  //     },
+  //     error: (err: any) => {
+  //       this.loadingColumns = false;
+  //       this.showAlert('Failed to load columns.', 'error');
+  //       console.error('❌ Failed to load columns:', err);
+  //     }
+  //   });
+  // }
+onTableChange() {
+  if (!this.selectedTable || !this.selectedUser) {
     this.columns = [];
-
-    this.geoService.getEffectiveSettingByTableName({ tableName: this.selectedTable }).subscribe({
-      next: (res: any) => {
-        this.loadingColumns = false;
-        const settings = res?.data?.settings || [];
-
-        this.columns = settings.map((col: any) => ({
-          ...col,
-          selected: false
-        }));
-      },
-      error: (err: any) => {
-        this.loadingColumns = false;
-        this.showAlert('Failed to load columns.', 'error');
-        console.error('❌ Failed to load columns:', err);
-      }
-    });
+    return;
   }
+
+  this.columnsError = false;
+  this.loadingColumns = true;
+  this.columns = [];
+
+  const payload = {
+    tableName: this.selectedTable,
+    targetUserId: this.selectedUser
+  };
+
+  this.geoService.getEffectiveSettingByTableName(payload).subscribe({
+    next: (res: any) => {
+      this.loadingColumns = false;
+      const settings = res?.data?.settings || [];
+
+      console.log('🟡 Selected Table:', this.selectedTable);
+      console.log('🟡 Selected User:', this.selectedUser);
+      console.log('🟢 API response columns:', settings);
+
+      this.columns = settings.map((col: any) => ({
+        field: col.field,
+        headerName: col.headerName || col.name || col.field,
+        selected: false
+      }));
+
+      console.log('🧩 Final mapped columns:', this.columns);
+    },
+    error: (err: any) => {
+      this.loadingColumns = false;
+      this.showAlert('Failed to load columns.', 'error');
+      console.error('❌ Failed to load columns:', err);
+    }
+  });
+}
+
+
+onUserOrTableChanged() {
+  console.log('🧪 User changed:', this.selectedUser);
+  console.log('🧪 Table changed:', this.selectedTable);
+
+  if (this.selectedUser && this.selectedTable) {
+    console.log('✅ Both selected. Calling onTableChange...');
+    this.onTableChange();
+  } else {
+    console.log('⛔ Missing user or table. Skipping column load.');
+  }
+}
+
+
 
   validateColumns() {
     this.columnsError = !this.hasSelectedColumns();
@@ -577,4 +669,18 @@ onSave() {
       this.alertClass = '';
     }, 4500);
   }
+  // Check if all columns are selected
+areAllColumnsSelected(): boolean {
+  return this.columns.length > 0 && this.columns.every(col => col.selected);
+}
+
+// Toggle select/deselect all columns
+toggleSelectAllColumns(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const checked = input.checked;
+  this.columns.forEach(col => (col.selected = checked));
+  this.validateColumns();
+}
+
+
 }
