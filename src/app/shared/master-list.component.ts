@@ -43,13 +43,19 @@ template: `
       [enableView]="true"
       [enableEdit]="selectedRow"
       [enableDelete]="selectedRow"
+      [enableCustomize]="!isReadOnlySettings"
+      [showCustomize]="isOwner"
+      [showClearFilters]="true"
+      [enableClearFilters]="true"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
-      [enableCustomize]="!isReadOnlySettings"
-      [showCustomize]="isOwner"
-      (delete)="delete.emit(selectedRow)">
+      (delete)="delete.emit(selectedRow)"
+      (clearFilters)="onClearFilters()">
+
+      >
+
     </app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -789,6 +795,16 @@ loadTableSettings() {
       this.finishInit();
     }
   });
+}
+onClearFilters() {
+  if (this.gridApi) {
+    this.gridApi.setFilterModel(null); // Clears all filters
+    this.gridApi.onFilterChanged();    // Triggers a refresh
+    this.lastFilterModel = {};
+    this.page = 1;
+    this.emitPayload();                // Re-emit updated payload
+    console.log('🧹 All filters cleared');
+  }
 }
 
 
