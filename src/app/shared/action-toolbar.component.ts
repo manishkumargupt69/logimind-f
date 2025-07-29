@@ -14,6 +14,16 @@ import { TooltipModule } from 'primeng/tooltip';
       <button *ngIf="showEdit" pButton icon="pi pi-pencil" class="icon-only-button" pTooltip="Edit" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
       <button *ngIf="showDelete" pButton icon="pi pi-trash" class="icon-only-button" pTooltip="Delete" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
       <button *ngIf="showCustomize" pButton icon="pi pi-table" class="icon-only-button" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
+      <button *ngIf="showClearFilters"
+        pButton
+        icon="pi pi-filter-slash"
+        class="icon-only-button"
+        pTooltip="Clear Filters"
+        tooltipPosition="top"
+        [disabled]="!enableClearFilters"
+        (click)="clearFilters.emit()">
+</button>
+
     </div>
   `
 })
@@ -30,9 +40,16 @@ export class ActionToolbarComponent {
   @Input() enableDelete = false;
   @Input() enableCustomize = true;
 
+@Input() showClearFilters = true;
+@Input() enableClearFilters = true;
+
+
   @Output() add = new EventEmitter<void>();
   @Output() view = new EventEmitter<void>();
   @Output() edit = new EventEmitter<void>();
   @Output() delete = new EventEmitter<void>();
   @Output() customize = new EventEmitter<void>();
+
+  @Output() clearFilters = new EventEmitter<void>();
+
 }

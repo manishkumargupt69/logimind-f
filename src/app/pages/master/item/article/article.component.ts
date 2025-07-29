@@ -81,8 +81,6 @@ getData(payload: any) {
     this.rowData = response?.data?.data || [];
     this.totalItems = response?.data?.totalRecords || 0;
   });
-
-  // Fetch Article Category options
   this.masterService.getOptions('quick/search-generalCode', {
     filters: { codeType: 'Article Category' },
     select: { codeValue: true },
@@ -90,8 +88,6 @@ getData(payload: any) {
   }).subscribe(response => {
     this.quick.articleCategory = response?.data?.data || [];
   });
-
-  // Fetch Article Location options
   this.masterService.getOptions('quick/search-generalCode', {
     filters: { codeType: 'Article Location' },
     select: { codeValue: true },
