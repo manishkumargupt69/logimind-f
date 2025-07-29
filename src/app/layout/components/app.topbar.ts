@@ -13,7 +13,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
 import { CommonFunctionService } from '@/shared/common-function.service';
-
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 @Component({
     selector: '[app-topbar]',
     standalone: true,
@@ -22,7 +22,8 @@ import { CommonFunctionService } from '@/shared/common-function.service';
         MegaMenuModule,
         OverlayPanelModule,
         DropdownModule,
-        FormsModule
+        FormsModule,
+        BreadcrumbModule
     ],
     template: `
         <div class="layout-topbar-start" style="padding-left:0.5rem;">
@@ -46,6 +47,13 @@ import { CommonFunctionService } from '@/shared/common-function.service';
                 <i class="pi pi-ellipsis-v"></i>
             </a>
         </div>
+
+<div class="layout-topbar-center">
+    <div app-breadcrumb></div>
+</div>
+
+
+
 
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
