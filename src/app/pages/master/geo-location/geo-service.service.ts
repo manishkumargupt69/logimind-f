@@ -83,12 +83,11 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}${STATE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteState(id: any[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${STATE_ENDPOINTS['DELETE']}`, id
-    );
-  }
-
+deleteState(id: string): Observable<{ status: string; data: any }> {
+  return this.http.delete<{ status: string; data: any }>(
+    `${environment.baseUrl}${STATE_ENDPOINTS['DELETE']}/${id}`
+  );
+}
   updateState(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${STATE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -224,12 +223,12 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}${POSTALCODE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deletePostalCode(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${POSTALCODE_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+ deletePostalCode(id: string): Observable<{ status: string; data: any }> {
+  return this.http.delete<{ status: string; data: any }>(
+    `${environment.baseUrl}${POSTALCODE_ENDPOINTS['DELETE']}/${id}`
+  );
+}
+
 
   updatePostalCode(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(

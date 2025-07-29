@@ -109,7 +109,7 @@ export class PostalCodeComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.masterService.getOptions('suburb/search-suburb', {}).subscribe(response => {
+    this.masterService.getOptions('suburb/search-suburb', {limit:50}).subscribe(response => {
       this.suburbs = response?.data?.data || [];
     });
   }
@@ -143,29 +143,33 @@ export class PostalCodeComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(row: any) {
+  const id = row?.id;
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} postal code(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deletePostalCode(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  if (!id) {
+    this.utilityService.openSnackBar('Please select a row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete this postal code?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deletePostalCode(id).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Postal code deleted successfully.');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Failed to delete postal code.');
+        }
+      });
+    }
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {
