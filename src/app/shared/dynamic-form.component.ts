@@ -389,24 +389,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ngOnInit() { this.buildForm(); }
   ngOnChanges() { this.buildForm(); }
 
-  buildForm() {
-    const group: any = {};
-    console.log(this.initialValue, this.fields)
+buildForm() {
+  const group: any = {};
 
-    for (const field of this.fields) {
-      group[field.name] = [
-        field.type === 'date' && typeof this.initialValue[field.name] === 'string'
-          ? new Date(this.initialValue[field.name])
-          : this.initialValue[field.name] ?? field.defaultValue ?? (field.type === 'checkbox' ? false : ''),
-        field.validators || []
-      ];
-    }
-    this.form = new FormBuilder().group(group);
-    this.form.valueChanges.subscribe(() => {
-  // Trigger Angular change detection (no code needed here, but subscription keeps it reactive)
-});
-
+  for (const field of this.fields) {
+    group[field.name] = [
+      field.type === 'date' && typeof this.initialValue[field.name] === 'string'
+        ? new Date(this.initialValue[field.name])
+        : this.initialValue[field.name] ?? field.defaultValue ?? (field.type === 'checkbox' ? false : ''),
+      field.validators || []
+    ];
   }
+
+  this.form = new FormBuilder().group(group);
+
+  const lengthControl = this.form.get('dimensionLength');
+  const widthControl = this.form.get('dimensionWidth');
+  const heightControl = this.form.get('dimensionHeight');
+  const volumeControl = this.form.get('volume');
+
+  if (volumeControl) {
+    volumeControl.disable();  // Make volume field readonly
+  }
+
+  if (lengthControl && widthControl && heightControl && volumeControl) {
+    this.form.valueChanges.subscribe(() => {
+      const length = parseFloat(lengthControl.value) || 0;
+      const width = parseFloat(widthControl.value) || 0;
+      const height = parseFloat(heightControl.value) || 0;
+
+      const volume = length * width * height;
+
+      if (volumeControl.value !== volume) {
+        volumeControl.setValue(volume, { emitEvent: false });
+      }
+    });
+  }
+}
 
   onSubmit() {
     if (this.form.valid) {

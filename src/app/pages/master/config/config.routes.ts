@@ -7,6 +7,8 @@ import { ProcessLevelComponent } from "./process-level/process-level.component";
 import { SystemLevelComponent } from "./system-level/system-level.component";
 import { JobComponent } from "./job/job.component";
 import { AccessManagementComponent } from "./acess-management/access-management.component";
+import { AccessManagementTableComponent } from "./acess-management/access-management-table/access-management-table.component";
+
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -18,7 +20,9 @@ export const CONFIG_ROUTES: Routes = [
             { path: 'process-level', component: ProcessLevelComponent },
             { path: 'system-level', component: SystemLevelComponent },
             { path: 'job', component: JobComponent },
-            {path: 'access-management', component: AccessManagementComponent}
+            {path: 'access-management', component: AccessManagementComponent},
+            {path: 'access-management-table', component: AccessManagementTableComponent}
+
         ]
     }
 ]

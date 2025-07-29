@@ -32,11 +32,7 @@ export class GeneralCodeComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'codeType', headerName: 'Code Type', filter: true, sortable: true },
-    { field: 'codeValue', headerName: 'Code Value', filter: true, sortable: true },
-    { field: 'description', headerName: 'Description', filter: true, sortable: true },
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -48,7 +44,6 @@ export class GeneralCodeComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,12 +51,6 @@ export class GeneralCodeComponent {
       headerCheckbox: true
     }
   };
-
-  fields = [
-    { field: 'codeType', headerName: 'Code Type', filter: true, sortable: true },
-    { field: 'codeValue', headerName: 'Code Value', filter: true, sortable: true },
-    { field: 'description', headerName: 'Description', filter: true, sortable: true }
-  ];
 
   ngOnInit() {
     this.getData(this.lastPayload);
