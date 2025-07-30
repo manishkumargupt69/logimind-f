@@ -105,7 +105,7 @@ export class ZoneComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('city/search-city', {}).subscribe(response => {
+    this.masterService.getOptions('city/search-city', {limit:50}).subscribe(response => {
       this.cities = response?.data?.data || [];
     });
   }

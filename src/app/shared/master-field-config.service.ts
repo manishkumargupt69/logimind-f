@@ -293,7 +293,7 @@ export class MasterFieldConfigService {
         {
           name: 'mobile',
           label: 'Mobile',
-          type: 'number',
+          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
           validators: [Validators.required, Validators.pattern(/^\d{10}$/) ],
           placeholder: 'e.g. 9876543210',
