@@ -15,12 +15,11 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${LANGUAGE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
-
+deleteLanguage(id: string): Observable<{ status: string; data: any }> {
+  return this.http.delete<{ status: string; data: any }>(
+    `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}/${id}`
+  );
+}
   updateLanguage(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${LANGUAGE_ENDPOINTS['UPDATE']}/${id}`, data

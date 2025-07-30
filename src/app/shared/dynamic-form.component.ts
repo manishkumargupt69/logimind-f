@@ -209,20 +209,6 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
                 [placeholder]="field.placeholder"
                 class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
               />
-          <input
-  *ngIf="field.type?.trim().toLowerCase() === 'tel'"
-  pInputText
-  type="tel"
-  [id]="field.name"
-  [formControlName]="field.name"
-  [placeholder]="field.placeholder"
-  [attr.maxLength]="field.maxLength || 10"
-  [attr.inputmode]="field.inputMode || 'numeric'"
-  (input)="onTelInput($event, field.name)"
-  class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-/>
-
-
               <div
   *ngIf="form.errors?.['volumeMismatch'] && (form.get('volumeWithoutPacking')?.touched || form.get('volumeWithPacking')?.touched)"
   class="p-error text-red-600 text-sm mt-1"
@@ -511,11 +497,6 @@ onSubmit() {
   }
 }
 
-onTelInput(event: Event, controlName: string): void {
-  const input = (event.target as HTMLInputElement).value;
-  const digitsOnly = input.replace(/\D/g, '').slice(0, 10);
-  this.form.get(controlName)?.setValue(digitsOnly);
-}
 
 
 getVisibleFields(fields: any[]) {

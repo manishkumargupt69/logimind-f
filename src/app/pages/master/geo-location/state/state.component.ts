@@ -105,11 +105,11 @@ export class StateListComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('region/search-region', {}).subscribe(response => {
+    this.masterService.getOptions('region/search-region', {limit:20}).subscribe(response => {
       this.regions = response?.data?.data || [];
     });
 
-    this.masterService.getOptions('country/search-country', {}).subscribe(response => {
+    this.masterService.getOptions('country/search-country', {limit:20}).subscribe(response => {
       this.countries = response?.data?.data || [];
     });
   }
@@ -143,30 +143,42 @@ export class StateListComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(item: string | any | any[]) {
+  let id: string | null = null;
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} state(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deleteState(idArray).subscribe({
-          next: (response) => {
-            this.utilityService.openSnackBar('Data deleted Successfully');
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (typeof item === 'string') {
+    id = item;
+  } else if (Array.isArray(item) && item.length > 0) {
+    id = item[0]?.id ?? null;
+  } else if (typeof item === 'object' && item !== null) {
+    id = item.id ?? null;
   }
+
+  if (!id) {
+    this.utilityService.openSnackBar('Please select a row to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete this state?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      console.log('Deleting ID:', id);
+      this.geoService.deleteState(id).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting data.');
+        }
+      });
+    },
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     // Find the region name from the regions array
