@@ -53,7 +53,7 @@ template: `
       (customize)="openColumnSettings()"
       (delete)="delete.emit(selectedRow)"
       (clearFilters)="onClearFilters()">
-
+  
       >
 
     </app-action-toolbar>
@@ -798,11 +798,11 @@ loadTableSettings() {
 }
 onClearFilters() {
   if (this.gridApi) {
-    this.gridApi.setFilterModel(null); // Clears all filters
-    this.gridApi.onFilterChanged();    // Triggers a refresh
+    this.gridApi.setFilterModel(null);
+    this.gridApi.onFilterChanged();   
     this.lastFilterModel = {};
     this.page = 1;
-    this.emitPayload();                // Re-emit updated payload
+    this.emitPayload();                
     console.log('🧹 All filters cleared');
   }
 }
