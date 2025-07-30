@@ -98,7 +98,7 @@ export class DistrictComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('state/search-state', {}).subscribe(response => {
+    this.masterService.getOptions('state/search-state', {limit:50}).subscribe(response => {
       this.states = response?.data?.data || [];
     });
   }
