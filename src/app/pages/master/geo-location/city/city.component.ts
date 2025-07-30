@@ -115,13 +115,13 @@ export class CityComponent {
     });
 
     this.masterService.getOptions('state/search-state', {
-  limit: 1000
+  limit: 50
 }).subscribe(response => {
   this.states = response?.data?.data || [];
 });
 
 this.masterService.getOptions('district/search-district', {
-  limit: 1000
+  limit: 50
 }).subscribe(response => {
   this.districts = response?.data?.data || [];
 });
