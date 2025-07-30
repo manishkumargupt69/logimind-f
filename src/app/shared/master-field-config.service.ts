@@ -1,6 +1,4 @@
-import { OemComponent } from '@/pages/master/item/oem/oem.component';
 import { Injectable } from '@angular/core';
-import { AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -11,25 +9,52 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'State name is required',
+              pattern: 'State name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'code',
           label: 'Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]{2}$'
+            },
+            errorMessages: {
+              required: 'State code is required',
+              pattern: 'State code must be exactly 2 uppercase letters'
+            }
+          },
           placeholder: 'eg : DL for Delhi'
         },
         {
           name: 'regionId',
           label: 'Region Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a region'
+            }
+          },
           placeholder: 'Select a Region',
           options: regions,
           optionLabel: 'name',
@@ -38,9 +63,17 @@ export class MasterFieldConfigService {
         {
           name: 'countryId',
           label: 'Country Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a country'
+            }
+          },
           placeholder: 'Select a Country',
           options: countries,
           optionLabel: 'name',
@@ -53,9 +86,18 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Region name is required',
+              pattern: 'Region name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         }
       ]
@@ -65,49 +107,107 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]{2,50}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]{2,50}$'
+            },
+            errorMessages: {
+              required: 'Country name is required',
+              pattern: 'Country name must be 2-50 letters and spaces only'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'code',
           label: 'Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]{2}$'
+            },
+            errorMessages: {
+              required: 'Country code is required',
+              pattern: 'Country code must be exactly 2 uppercase letters'
+            }
+          },
           placeholder: 'Code'
         },
         {
           name: 'currency',
           label: 'Currency',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]{3}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]{3}$'
+            },
+            errorMessages: {
+              required: 'Currency is required',
+              pattern: 'Currency must be exactly 3 uppercase letters'
+            }
+          },
           placeholder: 'e.g. USD'
         },
         {
           name: 'callingCode',
           label: 'Calling Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\+\d{1,4}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\+\\d{1,4}$'
+            },
+            errorMessages: {
+              required: 'Calling code is required',
+              pattern: 'Calling code must start with + followed by 1-4 digits'
+            }
+          },
           placeholder: 'e.g. +91'
         },
         {
           name: 'continent',
           label: 'Continent',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Continent is required',
+              pattern: 'Continent must contain only letters and spaces'
+            }
+          },
           placeholder: 'Continent'
         },
         {
           name: 'timezone',
           label: 'Time Zone',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Timezone is required'
+            }
+          },
           placeholder: 'e.g. Asia/Kolkata'
         }
       ]
@@ -117,17 +217,34 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'District name is required',
+              pattern: 'District name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'stateId',
           label: 'State Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true, 
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
           placeholder: 'Select a State',
           options: states,
           optionLabel: 'name',
@@ -140,17 +257,34 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'City name is required',
+              pattern: 'City name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'stateId',
           label: 'State Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
           placeholder: 'Select a State',
           options: states,
           optionLabel: 'name',
@@ -159,9 +293,17 @@ export class MasterFieldConfigService {
         {
           name: 'districtId',
           label: 'District Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a district'
+            }
+          },
           placeholder: 'Select a District',
           options: districts,
           optionLabel: 'name',
@@ -174,17 +316,34 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Zone name is required',
+              pattern: 'Zone name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'cityId',
           label: 'City Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
+          },
           placeholder: 'Select a City',
           options: cities,
           optionLabel: 'name',
@@ -197,17 +356,34 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Subzone name is required',
+              pattern: 'Subzone name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'zoneId',
           label: 'Zone Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,   
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a zone'
+            }
+          },
           placeholder: 'Select a zone',
           options: zones,
           optionLabel: 'name',
@@ -220,17 +396,34 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Suburb name is required',
+              pattern: 'Suburb name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'cityId',
           label: 'City Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
+          },
           placeholder: 'Select a city',
           options: cities,
           optionLabel: 'name',
@@ -239,9 +432,17 @@ export class MasterFieldConfigService {
         {
           name: 'subZoneId',
           label: 'Subzone Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a subzone'
+            }
+          },
           placeholder: 'Select a subzone',
           options: subzones,
           optionLabel: 'name',
@@ -254,17 +455,35 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d{6}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d{6}$'
+            },
+            errorMessages: {
+              required: 'Postal code is required',
+              pattern: 'Postal code must be exactly 6 digits'
+            }
+          },
           placeholder: 'Code'
         },
         {
           name: 'suburbId',
           label: 'Suburb Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a suburb'
+            }
+          },
           placeholder: 'Select a suburb',
           options: suburbs,
           optionLabel: 'name',
@@ -277,97 +496,184 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+                validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Client name is required'
+              }
+          },
           placeholder: 'Name'
         },
         {
           name: 'displayName',
           label: 'Display Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+            },  
+            errorMessages: {
+              pattern: 'Display name cannot contain numbers'
+            }
+          },
           placeholder: 'Display Name'
         },
         {
           name: 'mobile',
           label: 'Mobile',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          config: {
+            type: 'number',
+            editable: true,
+              validations: {
+              required: true,
+              pattern: '^[6-9]\\d{9}$',
+              minlength: 10,
+              maxlength: 10
+            },
+            errorMessages: {
+              required: 'Mobile number is required',
+              pattern: 'Mobile number must start with 6, 7, 8, or 9',
+              minlength: 'Mobile number must be exactly 10 digits',
+              maxlength: 'Mobile number must be exactly 10 digits'
+            }
+          },
           placeholder: 'e.g. 9876543210',
         },
         {
           name: 'panNo',
           label: 'Pan No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+            },
+            errorMessages: {
+              pattern: 'PAN number must be in format: ABCDE1234F'
+            }
+          },
           placeholder: 'e.g. ABCDE1234F',
         },
         {
           name: 'gstNo',
           label: 'Gst No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+            }
+          },
           placeholder: 'e.g. 22AAAAA0000A1Z5',
         },
         {
           name: 'tanNo',
           label: 'Tan No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'TAN number must be in format: ABCD12345E'
+            }
+          },
           placeholder: 'e.g. ABCD12345E',
         },
         {
           name: 'email',
           label: 'Email',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-          ],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              email: true,
+              pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+            },
+            errorMessages: {
+              required: 'Email address is required',
+              email: 'Please enter a valid email address',
+              pattern: 'Please enter a valid email address format'
+            }
+          },
           placeholder: 'e.g. example@email.com',
         },
         {
           name: 'employeeCount',
           label: 'Employee Count',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^\d+$/)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]+$',
+              min: 0,
+              max: 999999
+            },
+            errorMessages: {
+              pattern: 'Employee count must be a positive number',
+              min: 'Employee count must be at least 0',
+              max: 'Employee count cannot exceed 999,999'
+            }
+          },
           placeholder: 'e.g. 4'
         },
         {
           name: 'address1',
           label: 'Address',
-          type: 'text',
           colClass: 'w-full md:w-1 px-2 mb-4',
-          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
           placeholder: "e.g. 123 Main St, Apt 4B"
         },
         {
           name: 'address2',
           label: 'Address 2',
-          type: 'text',
           colClass: 'w-full md:w-1 px-2 mb-4',
-          validators: [Validators.pattern(/^[a-zA-Z0-9\s,'’\-./#()&]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
           placeholder: 'e.g. 12 Main St, Apt 4C'
         },
-        // {
-        //   name: 'logo',
-        //   label: 'Logo',
-        //   type: 'file',
-        //   colClass: 'w-full md:w-1/2 px-2 mb-4',
-        //   validators: [this.imageFileValidator],
-        //   placeholder: 'Upload Logo'
-        // },
+       
         {
           name: 'cityId',
           label: 'City Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true
+          },
           placeholder: 'Select a city',
           options: cities,
           optionLabel: 'name',
@@ -380,81 +686,167 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Name is required',
+              pattern: 'Name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'mobile',
           label: 'Mobile',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[6-9]\\d{9}$',
+              minlength: 10,
+              maxlength: 10
+            },
+            errorMessages: {
+              required: 'Mobile number is required',
+              pattern: 'Mobile number must start with 6, 7, 8, or 9',
+              minlength: 'Mobile number must be exactly 10 digits',
+              maxlength: 'Mobile number must be exactly 10 digits'
+            }
+          },
           placeholder: 'e.g. 9876543210',
         },
         {
           name: 'email',
           label: 'Email',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              email: true,
+              pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+            },
+            errorMessages: {
+              required: 'Email address is required',
+              email: 'Please enter a valid email address',
+              pattern: 'Please enter a valid email address format'
+            }
+          },
           placeholder: 'e.g. user@example.com',
         },
         {
           name: 'userId',
           label: 'User Id',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern('^[a-zA-Z0-9 ]*$')],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9 ]*$'
+            },
+            errorMessages: {
+              required: 'User ID is required',
+              pattern: 'User ID can only contain letters, numbers, and spaces'
+            }
+          },
           placeholder: 'e.g. user123',
         },
         {
           name: 'pwdHash',
           label: 'Pwd Hash',
-          type: 'password',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'password',
+            editable: true,   
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Password is required'
+            }
+          },
           placeholder: 'Pwd Hash',
         },
         {
           name: 'department',
           label: 'Department',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              pattern: 'Department cannot contain numbers'
+            }
+          },
           placeholder: 'Department'
         },
         {
           name: 'dob',
           label: 'DOB',
-          type: 'date',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          placeholder: 'DOB',
-          validators: []
+          config: {
+            type: 'date',
+            editable: true
+          },
+          placeholder: 'DOB'
         },
         {
           name: 'city',
           label: 'City',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              pattern: 'City cannot contain numbers'
+            }
+          },
           placeholder: 'City'
         },
         {
           name: 'state',
           label: 'State',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              pattern: 'State cannot contain numbers'
+            }
+          },
           placeholder: 'State'
         },
         {
           name: 'postalCode',
           label: 'Postal Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^\d{6}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^\\d{6}$'
+            },
+            errorMessages: {
+              pattern: 'Postal code must be exactly 6 digits'
+            }
+          },
           placeholder: 'Postal Code'
         },
       ]
@@ -464,73 +856,160 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+              editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Company name is required',
+              pattern: 'Company name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'legalName',
           label: 'Display Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Legal name is required',
+              pattern: 'Legal name cannot contain numbers'
+            }
+          },
           placeholder: 'Name'
         },
         {
           name: 'phone',
           label: 'Phone',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[6-9]\\d{9}$',
+              minlength: 10,
+              maxlength: 10
+            },
+            errorMessages: {
+              required: 'Phone number is required',
+              pattern: 'Phone number must start with 6, 7, 8, or 9',
+              minlength: 'Phone number must be exactly 10 digits',
+              maxlength: 'Phone number must be exactly 10 digits'
+            }
+          },
           placeholder: 'e.g. 9876543210',
         },
         {
           name: 'address1',
           label: 'Address',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9\s,.'#\-\/]{5,100}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+            },
+            errorMessages: {
+              required: 'Address is required',
+              pattern: 'Address must be 5-100 characters and contain valid characters only'
+            }
+          },
           placeholder: 'e.g. 123 Main St, Apt 4B',
         },
         {
           name: 'email',
           label: 'Email',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
+          config: {
+            type: 'text',
+            editable: true, 
+            validations: {
+              required: true,
+              email: true,
+              pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+            },
+            errorMessages: {
+              required: 'Email address is required',
+              email: 'Please enter a valid email address',
+              pattern: 'Please enter a valid email address format'
+            }
+          },
           placeholder: 'e.g. user@example.com',
         },
         {
           name: 'pan',
           label: 'Pan No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+            },
+            errorMessages: {
+              pattern: 'PAN number must be in format: ABCDE1234F'
+            }
+          },
           placeholder: 'e.g. ABCDE1234F',
         },
         {
           name: 'gst',
           label: 'Gst No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+            }
+          },
           placeholder: 'e.g. 22AAAAA0000A1Z5',
         },
         {
           name: 'tan',
           label: 'Tan No',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'TAN number must be in format: ABCD12345E'
+            }
+          },
           placeholder: 'e.g. ABCD12345E',
         },
         {
           name: 'CIN',
           label: 'CIN',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$'
+            },
+            errorMessages: {
+              pattern: 'CIN must be in format: L12345MH2020PLC123456'
+            }
+          },
           placeholder: 'e.g. L12345MH2020PLC123456'
         }
       ]
@@ -540,25 +1019,52 @@ export class MasterFieldConfigService {
         {
           name: 'codeType',
           label: 'Code Type',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Code type is required',
+              pattern: 'Code type cannot contain numbers'
+            }
+          },
           placeholder: 'Code Type',
         },
         {
           name: 'codeValue',
           label: 'Code Value',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Code value is required',
+              pattern: 'Code value cannot contain numbers'
+            }
+          },
           placeholder: 'Code Value',
         },
         {
           name: 'description',
           label: 'Description',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[^0-9]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Description is required',
+              pattern: 'Description cannot contain numbers'
+            }
+          },
           placeholder: 'Description',
         }
       ]
@@ -568,26 +1074,54 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d{4}-\d{2}$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d{4}-\\d{2}$'
+            },
+            errorMessages: {
+              required: 'Financial year code is required',
+              pattern: 'Financial year code must be in format: YYYY-YY'
+            }
+          },
           placeholder: 'e.g. 2029-30',
         },
         {
           name: 'label',
           label: 'Label',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^FY \d{4}-\d{2}$/)],
+          config: {
+            type: 'text',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^FY \\d{4}-\\d{2}$'
+            },
+            errorMessages: {
+              required: 'Financial year label is required',
+              pattern: 'Financial year label must be in format: FY YYYY-YY'
+            }
+          },
           placeholder: 'e.g. FY 2029-30'
         },
         {
           name: 'startDate',
           label: 'Start Date',
-          type: 'date',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
-          placeholder: 'End Date',
+          config: {
+            type: 'date',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Start date is required'
+            }
+          },
+          placeholder: 'Start Date',
           defaultValue: (() => {
             const today = new Date();
             const yyyy = today.getFullYear();
@@ -601,9 +1135,17 @@ export class MasterFieldConfigService {
         {
           name: 'endDate',
           label: 'End Date',
-          type: 'date',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'date',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'End date is required'
+            }
+          },
           placeholder: 'End Date',
           defaultValue: (() => {
             const today = new Date();
@@ -622,24 +1164,53 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Language name is required',
+              pattern: 'Language name can only contain letters and spaces'
+            }
+          },
           placeholder: 'e.g. HINDI',
         }, {
           name: 'code',
           label: 'Code',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z]+$'
+            },
+            errorMessages: {
+              required: 'Language code is required',
+              pattern: 'Language code can only contain letters'
+            }
+          },
           placeholder: 'e.g. HN',
         },
         {
           name: 'nativeName',
           label: 'Native Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Native name is required'
+            }
+          },
           placeholder: 'e.g. हिन्दी',
         }
       ]
@@ -649,49 +1220,109 @@ export class MasterFieldConfigService {
         {
           name: 'processName',
           label: 'Process Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Process name is required',
+              pattern: 'Process name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Process Name',
         },
         {
           name: 'subProcess',
           label: 'Sub Process',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Sub process is required',
+              pattern: 'Sub process can only contain letters and spaces'
+            }
+          },
           placeholder: 'Sub Process',
         },
         {
           name: 'parameterName',
           label: 'Parameter Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Parameter name is required',
+              pattern: 'Parameter name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Parameter Name',
         },
         {
           name: 'parameterValue',
           label: 'Parameter Value',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+(\\.\\d{1,2})?$'
+            },
+            errorMessages: {
+              required: 'Parameter value is required',
+              pattern: 'Parameter value must be a number with up to 2 decimal places'
+            }
+          },
           placeholder: 'Parameter Value',
         },
         {
           name: 'impact',
           label: 'Impact',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Impact is required',
+              pattern: 'Impact can only contain letters and spaces'
+            }
+          },
           placeholder: 'Impact',
         },
         {
           name: 'remark',
           label: 'Remark',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s.,'-]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s.,\'-]*$'
+            },
+            errorMessages: {
+              required: 'Remark is required',
+              pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+            }
+          },
           placeholder: 'Remark',
         }
       ]
@@ -701,41 +1332,93 @@ export class MasterFieldConfigService {
         {
           name: 'level',
           label: 'Level',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Level is required',
+              pattern: 'Level can only contain letters and spaces'
+            }
+          },
           placeholder: 'Level',
         },
         {
           name: 'parameterName',
           label: 'Parameter Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Parameter name is required',
+              pattern: 'Parameter name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Parameter Name'
         },
         {
           name: 'parameterValue',
           label: 'Parameter Value',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+(\\.\\d{1,2})?$'
+            },
+            errorMessages: {
+              required: 'Parameter value is required',
+              pattern: 'Parameter value must be a number with up to 2 decimal places'
+            }
+          },
           placeholder: 'Parameter Value'
         },
         {
           name: 'impact',
           label: 'Impact',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Impact is required',
+              pattern: 'Impact can only contain letters and spaces'
+            }
+          },
           placeholder: 'Impact'
         },
         {
           name: 'remark',
           label: 'Remark',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s.,'-]*$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s.,\'-]*$'
+            },
+            errorMessages: {
+              required: 'Remark is required',
+              pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+            }
+          },
           placeholder: 'Remark'
         }
       ]
@@ -745,25 +1428,57 @@ export class MasterFieldConfigService {
         {
           name: 'jobName',
           label: 'Job Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Job name is required',
+              pattern: 'Job name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Job Name',
         },
         {
           name: 'jobSequence',
           label: 'Job Sequence',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+$/)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              required: 'Job sequence is required',
+              pattern: 'Job sequence must be a valid number'
+            }
+          },
           placeholder: 'Job Sequence',
         },
         {
           name: 'instructions',
           label: 'Instructions',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          Validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Instructions are required',
+              pattern: 'Instructions can only contain letters and spaces'
+            }
+          },
           placeholder: 'Instructions',
         }
       ]
@@ -773,33 +1488,76 @@ export class MasterFieldConfigService {
         {
           name: 'moduleName',
           label: 'Module Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Module name is required',
+              pattern: 'Module name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Module Name'
         },
         {
           name: 'componentName',
           label: 'Component Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Component name is required',
+              pattern: 'Component name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Component Name',
         },
         {
           name: 'componentType',
           label: 'Component Type',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Component type is required',
+              pattern: 'Component type can only contain letters and spaces'
+            }
+          },
           placeholder: 'Component Type'
         },
         {
           name: 'description',
           label: 'Description',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Description is required',
+              pattern: 'Description can only contain letters and spaces'
+            }
+          },
           placeholder: 'Description'
         }
       ]
@@ -809,9 +1567,19 @@ export class MasterFieldConfigService {
         {
           name: 'roleName',
           label: 'Role Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)],
+          config: {
+            type: 'text',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Role name is required',
+              pattern: 'Role name can only contain letters and spaces'
+            }
+          },
           placeholder: 'Role Name'
         }
       ]
@@ -821,9 +1589,17 @@ export class MasterFieldConfigService {
         {
           name: 'roleId',
           label: 'Role Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a role'
+            }
+          },
           placeholder: 'Select a role',
           options: roles,
           optionLabel: 'roleName',
@@ -832,9 +1608,17 @@ export class MasterFieldConfigService {
         {
           name: 'componentId',
           label: 'Component Name',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a component'
+            }
+          },
           placeholder: 'Select a component',
           options: components,
           optionLabel: 'componentName',
@@ -847,155 +1631,328 @@ export class MasterFieldConfigService {
         {
           name: 'articleCategory',
           label: 'Article Category',
-          type: 'select',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]+$'
+            },
+            errorMessages: {
+              required: 'Article category is required',
+              pattern: 'Article category must contain only uppercase letters'
+            }
+          },
           placeholder: 'e.g. APPL',
-  options: quick.articleCategory,
+          options: quick.articleCategory,
           optionLabel:'codeValue',
           optionValue:'codeValue',
         },
         {
           name: 'articleName',
           label: 'Article Name',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Article name is required'
+            }
+          },
           placeholder: 'e.g. Microwave Oven'
         },
         {
           name: 'articleDescription',
           label: 'Article Description',
-          type: 'textarea',
           colClass: 'w-full px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'textarea',
+            editable: true,
+            required: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Article description is required'
+            }
+          },
           placeholder: 'e.g. 800W digital microwave'
         },
        {
-  name: 'articleLocation',
-  label: 'Article Location',
-  type: 'select',
-  colClass: 'w-full md:w-1/2 px-2 mb-4',
-  validators: [Validators.required],
-  placeholder: 'Select location',
-  options: quick.articleLocation,
-  optionLabel: 'codeValue',
-  optionValue: 'codeValue'
-},
+          name: 'articleLocation',
+          label: 'Article Location',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Article location is required'
+            }
+          },
+          placeholder: 'Select location',
+          options: quick.articleLocation,
+          optionLabel: 'codeValue',
+          optionValue: 'codeValue'
+        },
         {
           name: 'weightKg',
           label: 'Weight (kg)',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Weight is required',
+              min: 'Weight must be at least 0'
+            }
+          },
           placeholder: 'e.g. 12'
         },
         {
           name: 'pieces',
           label: 'Pieces',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.min(1)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              min: 1
+            },
+            errorMessages: {
+              required: 'Pieces is required',
+              min: 'Pieces must be at least 1'
+            }
+          },
           placeholder: 'e.g. 1'
         },
         {
           name: 'dimensionLength',
           label: 'Length (cm)',
-          type: 'number',
           colClass: 'w-full md:w-1/3 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Length is required',
+              min: 'Length must be at least 0'
+            }
+          },
           placeholder: 'e.g. 60'
         },
         {
           name: 'dimensionWidth',
           label: 'Width (cm)',
-          type: 'number',
           colClass: 'w-full md:w-1/3 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Width is required',
+              min: 'Width must be at least 0'
+            }
+          },
           placeholder: 'e.g. 40'
         },
         {
           name: 'dimensionHeight',
           label: 'Height (cm)',
-          type: 'number',
           colClass: 'w-full md:w-1/3 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Height is required',
+              min: 'Height must be at least 0'
+            }
+          },
           placeholder: 'e.g. 35'
         },
-         { name: 'volume', type: 'number', label: 'Volume', defaultValue: 0, disabled: true },
+         { 
+           name: 'volume', 
+           label: 'Volume', 
+           colClass: 'w-full md:w-1/2 px-2 mb-4',
+           config: {
+             type: 'number',
+             editable: false,
+             defaultValue: 0
+           },
+           defaultValue: 0, 
+           disabled: true 
+         },
 
         {
           name: 'dimensionUom',
           label: 'Dimension Unit',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]+$/)],
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]+$'
+            },
+            errorMessages: {
+              required: 'Dimension unit is required',
+              pattern: 'Dimension unit must contain only uppercase letters'
+            }
+          },
           placeholder: 'e.g. CM'
         },
         {
           name: 'volumeUom',
           label: 'Volume Unit',
-          type: 'text',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Volume unit is required'
+            }
+          },
           placeholder: 'e.g. Cubic Meter'
         },
         {
           name: 'volumeWithoutPacking',
           label: 'Volume Without Packing',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Volume without packing is required',
+              min: 'Volume without packing must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0.08'
         },
         {
           name: 'volumeWithPacking',
           label: 'Volume With Packing',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true, 
+            validations: {
+              required: true,
+              min: 0
+            },
+            errorMessages: {
+              required: 'Volume with packing is required',
+              min: 'Volume with packing must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0.1'
         },
         {
           name: 'skillsRequired',
           label: 'Skills Required',
-          type: 'text',
           colClass: 'w-full px-2 mb-4',
-          validators: [],
+          config: {
+            type: 'text',
+            editable: true
+          },
           placeholder: 'e.g. Electrical'
         },
         {
           name: 'deinstallationEffortHrs',
           label: 'Deinstallation Effort (hrs)',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0
+            },
+            errorMessages: {
+              min: 'Deinstallation effort must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0'
         },
         {
           name: 'deinstallationCost',
           label: 'Deinstallation Cost',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0
+            },
+            errorMessages: {
+              min: 'Deinstallation cost must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0',
           showWhen: { field: 'deinstallationRequired', value: true }
         },
         {
           name: 'installationEffortHrs',
           label: 'Installation Effort (hrs)',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0
+            },
+            errorMessages: {
+              min: 'Installation effort must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0',
           showWhen: { field: 'installationRequired', value: true }
         },
         {
           name: 'installationCostPerUnit',
           label: 'Installation Cost Per Unit',
-          type: 'number',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0)],
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0
+            },
+            errorMessages: {
+              min: 'Installation cost must be at least 0'
+            }
+          },
           placeholder: 'e.g. 0',
           showWhen: { field: 'installationRequired', value: true }
         },
@@ -1003,40 +1960,57 @@ export class MasterFieldConfigService {
         {
           name: 'remarks',
           label: 'Remarks',
-          type: 'textarea',
           colClass: 'w-full px-2 mb-4',
-          validators: [],
+          config: {
+            type: 'textarea',
+            editable: true
+          },
           placeholder: 'Any additional notes'
         },
         {
           name: 'isActive',
           label: 'Is Active',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'deinstallationRequired',
           label: 'Deinstallation Required',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'installationRequired',
           label: 'Installation Required',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'fragile',
           label: 'Fragile',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'cratingRequired',
           label: 'Crating Required',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0'
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         }
       ]
     }
@@ -1045,273 +2019,545 @@ export class MasterFieldConfigService {
         {
           name: 'itemId',
           label: 'Item ID',
-          type: 'text',
           placeholder: 'e.g., ITEM1',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]{5,}$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z0-9]{5,}$'
+            },
+            errorMessages: {
+              required: 'Item ID is required',
+              pattern: 'Item ID must be at least 5 characters and contain only uppercase letters and numbers'
+            }
+          }
         },
         {
           name: 'itemCode',
           label: 'Item Code',
-          type: 'text',
           placeholder: 'e.g., ABCD123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z0-9]+$'
+            },
+            errorMessages: {
+              required: 'Item code is required',
+              pattern: 'Item code must contain only uppercase letters and numbers'
+            }
+          }
         },
         {
           name: 'itemName',
           label: 'Item Name',
-          type: 'text',
           placeholder: 'e.g., Fridge - Double Door',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\-()]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s\\-()]+$'
+            },
+            errorMessages: {
+              required: 'Item name is required',
+              pattern: 'Item name can only contain letters, numbers, spaces, hyphens, and parentheses'
+            }
+          }
         },
         {
           name: 'goodsService',
           label: 'Goods/Service',
-          type: 'select',
-          options: this.goodsServiceOptions,
-          placeholder: 'e.g., Goods',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select goods or service'
+            }
+          },
+          options: this.goodsServiceOptions,
+          placeholder: 'e.g., Goods'
         },
         {
           name: 'itemType',
           label: 'Item Type',
-          type: 'text',
           placeholder: 'e.g., Consumable',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Item type is required',
+              pattern: 'Item type can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'purpose',
           label: 'Purpose',
-          type: 'text',
           placeholder: 'e.g., Manufacturing',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'Purpose can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'partModel',
           label: 'Part/Model',
-          type: 'text',
           placeholder: 'e.g., PMX-220',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true
+          }
         },
         {
           name: 'oemid',
           label: 'OEM ID',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true, 
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select an OEM'
+            }
+          },
           options: oem,
           placeholder: 'Select an OEM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
           optionLabel: 'name',
           optionValue: 'id'
         },
         {
           name: 'ghu',
           label: 'GHU',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'workGroup',
           label: 'Work Group',
-          type: 'text',
           placeholder: 'e.g., Electrical',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'Work group can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'workSubGroup',
           label: 'Work Sub Group',
-          type: 'text',
           placeholder: 'e.g., Panel',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'Work sub group can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'usedInItemCode',
           label: 'Used In Item Code',
-          type: 'text',
           placeholder: 'e.g., ABC123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z0-9]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z0-9]+$'
+            },
+            errorMessages: {
+              pattern: 'Used in item code must contain only uppercase letters and numbers'
+            }
+          }
         },
         {
           name: 'afterUse',
           label: 'After Use',
-          type: 'text',
           placeholder: 'e.g., Scrap',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'After use can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'itemGroup',
           label: 'Item Group',
-          type: 'text',
           placeholder: 'e.g., Spare',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'Item group can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'hsnOrSacCode',
           label: 'HSN/SAC Code',
-          type: 'text',
           placeholder: 'e.g., 12345678',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d{8}$/)]
+          config: {
+            type: 'text',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^\\d{8}$'
+            },
+            errorMessages: {
+              required: 'HSN/SAC code is required',
+              pattern: 'HSN/SAC code must be exactly 8 digits'
+            }
+          }
         },
         {
           name: 'invTrackingMethod',
           label: 'Inventory Tracking',
-          type: 'select',
-          options: this.invTrackingOptions,
-          placeholder: 'e.g., Serial',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select inventory tracking method'
+            }
+          },
+          options: this.invTrackingOptions,
+          placeholder: 'e.g., Serial'
         },
         {
           name: 'minStockLevel',
           label: 'Min Stock Level',
-          type: 'number',
           placeholder: 'e.g., 10',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Min stock level must be at least 0',
+              pattern: 'Min stock level must be a valid number'
+            }
+          }
         },
         {
           name: 'maxStockLevel',
           label: 'Max Stock Level',
-          type: 'number',
           placeholder: 'e.g., 100',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Max stock level must be at least 0',
+              pattern: 'Max stock level must be a valid number'
+            }
+          }
         },
         {
           name: 'reorderLevel',
           label: 'Reorder Level',
-          type: 'number',
           placeholder: 'e.g., 20',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Reorder level must be at least 0',
+              pattern: 'Reorder level must be a valid number'
+            }
+          }
         },
         {
           name: 'reorderQty',
           label: 'Reorder Quantity',
-          type: 'number',
           placeholder: 'e.g., 50',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Reorder quantity must be at least 0',
+              pattern: 'Reorder quantity must be a valid number'
+            }
+          }
         },
         {
           name: 'leadTime',
           label: 'Lead Time (days)',
-          type: 'number',
           placeholder: 'e.g., 7',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Lead time must be at least 0',
+              pattern: 'Lead time must be a valid number'
+            }
+          }
         },
         {
           name: 'defaultLocation',
           label: 'Default Location',
-          type: 'text',
           placeholder: 'e.g., WH-A01',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Z0-9\-]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z0-9\\-]+$'
+            },
+            errorMessages: {
+              pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
+            }
+          }
         },
         {
           name: 'safetyStock',
           label: 'Safety Stock',
-          type: 'number',
           placeholder: 'e.g., 5',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Safety stock must be at least 0',
+              pattern: 'Safety stock must be a valid number'
+            }
+          }
         },
         {
           name: 'purchasePrice',
           label: 'Purchase Price',
-          type: 'number',
           placeholder: 'e.g., 1999.99',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+(\.\d{1,2})?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+(\\.\\d{1,2})?$'
+            },
+            errorMessages: {
+              min: 'Purchase price must be at least 0',
+              pattern: 'Purchase price must be a valid number with up to 2 decimal places'
+            }
+          }
         },
         {
           name: 'vendorId',
           label: 'Vendor ID',
-          type: 'text',
           placeholder: 'e.g., VND123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true
+          }
         },
         {
           name: 'vendorLeadTime',
           label: 'Vendor Lead Time',
-          type: 'number',
           placeholder: 'e.g., 14',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              pattern: 'Vendor lead time must be a valid number'
+            }
+          }
         },
         {
           name: 'moq',
           label: 'Minimum Order Quantity (MOQ)',
-          type: 'number',
           placeholder: 'e.g., 25',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'MOQ must be at least 0',
+              pattern: 'MOQ must be a valid number'
+            }
+          }
         },
         {
           name: 'warrantyPeriod',
           label: 'Warranty Period (months)',
-          type: 'number',
           placeholder: 'e.g., 12',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Warranty period must be at least 0',
+              pattern: 'Warranty period must be a valid number'
+            }
+          }
         },
         {
           name: 'assetType',
           label: 'Asset Type',
-          type: 'text',
           placeholder: 'e.g., Capital Asset',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true
+          }
         },
         {
           name: 'assetId',
           label: 'Asset ID',
-          type: 'text',
           placeholder: 'e.g., AST-1001',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true
+          }
         },
         {
           name: 'serialNumber',
           label: 'Serial Number',
-          type: 'text',
           placeholder: 'e.g., SN-1234/AB',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[a-zA-Z0-9\-\/]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\-\\/]+$'
+            },
+            errorMessages: {
+              pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
+            }
+          }
         },
         {
           name: 'depreciationMethod',
           label: 'Depreciation Method',
-          type: 'text',
           placeholder: 'e.g., Straight Line',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true
+          }
         },
         {
           name: 'expectedLife',
           label: 'Expected Life (months)',
-          type: 'number',
           placeholder: 'e.g., 60',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.min(0), Validators.pattern(/^\d+$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0,
+              pattern: '^\\d+$'
+            },
+            errorMessages: {
+              min: 'Expected life must be at least 0',
+              pattern: 'Expected life must be a valid number'
+            }
+          }
         },
         {
           name: 'fsnCategory',
           label: 'FSN Category',
-          type: 'select',
-          options: this.fsnCategoryOptions,
-          placeholder: 'e.g., Fast Moving',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'select',
+            editable: true, 
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select FSN category'
+            }
+          },
+          options: this.fsnCategoryOptions,
+          placeholder: 'e.g., Fast Moving'
         }
       ]
     }
@@ -1320,169 +2566,331 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          type: 'text',
           placeholder: 'e.g., ABC123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z]{3}[0-9]{3}$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]{3}[0-9]{3}$'
+            },
+            errorMessages: {
+              required: 'GHU code is required',
+              pattern: 'GHU code must be 3 uppercase letters followed by 3 digits'
+            }
+          }
         },
         {
           name: 'description',
           label: 'Description',
-          type: 'text',
           placeholder: "e.g., Plastic Container - Large",
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9 ,.'-/]{3,100}$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9 ,.\'\\-/]{3,100}$'
+            },
+            errorMessages: {
+              required: 'Description is required',
+              pattern: 'Description must be 3-100 characters and contain valid characters only'
+            }
+          }
         },
         {
           name: 'status',
           label: 'Status',
-          type: 'text',
           placeholder: 'e.g., Active',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Status is required'
+            }
+          }
         },
         {
           name: 'reusable',
           label: 'Reusable',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         },
         {
           name: 'size',
           label: 'Size',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a size'
+            }
+          },
           options: [
             { label: 'Small', value: 'Small' },
             { label: 'Medium', value: 'Medium' },
             { label: 'Large', value: 'Large' }
           ],
-          placeholder: 'Select Size',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          placeholder: 'Select Size'
         },
         {
           name: 'tareWeight',
           label: 'Tare Weight',
-          type: 'number',
           placeholder: 'e.g., 5.5',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Tare weight is required',
+              pattern: 'Tare weight must be a valid number'
+            }
+          }
         },
         {
           name: 'capacity',
           label: 'Capacity',
-          type: 'number',
           placeholder: 'e.g., 50.0',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Capacity is required',
+              pattern: 'Capacity must be a valid number'
+            }
+          }
         },
         {
           name: 'uom',
           label: 'Unit of Measure',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            required: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select unit of measure'
+            }
+          },
           options: [
             { label: 'Cubic Meter', value: 'CubicMeter' },
             { label: 'Cubic Feet', value: 'CubicFeet' },
             { label: 'Kilogram', value: 'Kilogram' }
           ],
-          placeholder: 'Select UOM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          placeholder: 'Select UOM'
         },
         {
           name: 'internalLength',
           label: 'Internal Length',
-          type: 'number',
           placeholder: 'e.g., 100.5',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal length is required',
+              pattern: 'Internal length must be a valid number'
+            }
+          }
         },
         {
           name: 'internalWidth',
           label: 'Internal Width',
-          type: 'number',
           placeholder: 'e.g., 80.0',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal width is required',
+              pattern: 'Internal width must be a valid number'
+            }
+          }
         },
         {
           name: 'internalHeight',
           label: 'Internal Height',
-          type: 'number',
           placeholder: 'e.g., 60.0',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal height is required',
+              pattern: 'Internal height must be a valid number'
+            }
+          }
         },
         {
           name: 'internalUom',
           label: 'Internal UOM',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select internal UOM'
+            }
+          },
           options: [
             { label: 'Cubic Meter', value: 'CubicMeter' },
             { label: 'Cubic Feet', value: 'CubicFeet' },
             { label: 'Kilogram', value: 'Kilogram' }
           ],
-          placeholder: 'Select Internal UOM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          placeholder: 'Select Internal UOM'
         },
         {
           name: 'externalLength',
           label: 'External Length',
-          type: 'number',
           placeholder: 'e.g., 110.5',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'External length is required',
+              pattern: 'External length must be a valid number'
+            }
+          }
         },
         {
           name: 'externalWidth',
           label: 'External Width',
-          type: 'number',
           placeholder: 'e.g., 85.0',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'External width is required',
+              pattern: 'External width must be a valid number'
+            }
+          }
         },
         {
           name: 'externalHeight',
           label: 'External Height',
-          type: 'number',
           placeholder: 'e.g., 65.0',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9]+)?$/)]
+          config: {
+            type: 'number',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'External height is required',
+              pattern: 'External height must be a valid number'
+            }
+          }
         },
         {
           name: 'externalUom',
           label: 'External UOM',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select external UOM'
+            }
+          },
           options: [
             { label: 'Cubic Meter', value: 'CubicMeter' },
             { label: 'Cubic Feet', value: 'CubicFeet' },
             { label: 'Kilogram', value: 'Kilogram' }
           ],
-          placeholder: 'Select External UOM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          placeholder: 'Select External UOM'
         },
         {
           name: 'material',
           label: 'Material',
-          type: 'text',
           placeholder: 'e.g., Plastic / Steel',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9 /-]{3,50}$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9 /-]{3,50}$'
+            },
+            errorMessages: {
+              required: 'Material is required',
+              pattern: 'Material must be 3-50 characters and contain valid characters only'
+            }
+          }
         },
         {
           name: 'checkWeightConstraints',
           label: 'Check Weight Constraints',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
           // To enforce mandatory selection use Validators.requiredTrue
         },
         {
           name: 'checkVolumeConstraints',
           label: 'Check Volume Constraints',
-          type: 'checkbox',
-          colClass: 'w-full md:w-1/2 px-2 mb-4'
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         }
       ]
 
@@ -1492,58 +2900,120 @@ export class MasterFieldConfigService {
         {
           name: 'customerGHUCode',
           label: 'Customer GHU Code',
-          type: 'text',
           placeholder: 'e.g., GHU123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Z0-9]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z0-9]+$'
+            },
+            errorMessages: {
+              required: 'Customer GHU code is required',
+              pattern: 'Customer GHU code must contain only uppercase letters and numbers'
+            }
+          }
         },
         {
           name: 'customerGHUDescription',
           label: 'Customer GHU Description',
-          type: 'text',
           placeholder: 'e.g., Warehouse Entry Zone A',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9\s.,\-]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s.,\\-]+$'
+            },
+            errorMessages: {
+              required: 'Customer GHU description is required',
+              pattern: 'Customer GHU description can only contain letters, numbers, spaces, dots, commas, and hyphens'
+            }
+          }
         },
         {
           name: 'status',
           label: 'Status',
-          type: 'text',
           placeholder: 'e.g., Active',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Status is required'
+            }
+          }
         },
         {
           name: 'GHUCode',
           label: 'GHU Code',
-          type: 'text',
           placeholder: 'e.g., GHU001',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'GHU code is required'
+            }
+          }
         },
         {
           name: 'customerName',
           label: 'Customer Name',
-          type: 'text',
           placeholder: 'e.g., ABC Industries',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Customer name is required'
+            }
+          }
         },
         {
           name: 'customerCode',
           label: 'Customer Code',
-          type: 'text',
           placeholder: 'e.g., CUST123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Customer code is required'
+            }
+          }
         },
         {
           name: 'remark',
           label: 'Remark',
-          type: 'textarea',
           placeholder: 'Remarks',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.pattern(/^[A-Za-z0-9\s.,\-]*$/)]
+          config: {
+            type: 'textarea',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+            },
+            errorMessages: {
+              pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+            }
+          }
         }
       ]
     }
@@ -1552,26 +3022,55 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          type: 'text',
           placeholder: 'e.g., Honda Motors',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^[A-Za-z\s]+$/)]
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'OEM name is required',
+              pattern: 'OEM name can only contain letters and spaces'
+            }
+          }
         },
         {
           name: 'code',
           label: 'OEM Code',
-          type: 'text',
           placeholder: 'e.g., OEM123',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^OEM\d{3}$/)]
+          config: {
+            type: 'text',
+            editable: true, 
+            validations: {
+              required: true,
+              pattern: '^OEM\\d{3}$'
+            },
+            errorMessages: {
+              required: 'OEM code is required',
+              pattern: 'OEM code must be in format: OEM followed by 3 digits'
+            }
+          }
         },
         {
           name: 'product',
           label: 'Product',
-          type: 'text',
           placeholder: 'e.g., Engine Assembly',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Product is required'
+            }
+          }
         }
       ]
     }
@@ -1580,83 +3079,161 @@ export class MasterFieldConfigService {
         {
           name: 'articleMasterId',
           label: 'Article Master ID',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true, 
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select an article'
+            }
+          },
           options: articles,
           placeholder: 'e.g., Select an article',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
           optionLabel: 'articleName',
           optionValue: 'id'
         },
         {
           name: 'itemName',
           label: 'Item Name',
-          type: 'select',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select an item'
+            }
+          },
           options: items,
           placeholder: 'Select an item',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
           optionLabel: 'itemName',
           optionValue: 'itemName'
         },
         {
           name: 'itemCode',
           label: 'Item Code',
-          type: 'select',
-          placeholder: 'Select an item code',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required],
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select an item code'
+            }
+          },
           options: items,
+          placeholder: 'Select an item code',
           optionLabel: 'itemCode',
           optionValue: 'itemCode'
         },
         {
           name: 'requiredUom',
           label: 'Required UOM',
-          type: 'text',
           placeholder: 'e.g., Kilogram',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Required UOM is required'
+            }
+          }
         },
         {
           name: 'requiredQty',
           label: 'Required Quantity',
-          type: 'number',
           placeholder: 'e.g., 10.5',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+(\\.\\d+)?$'
+            },
+            errorMessages: {
+              required: 'Required quantity is required',
+              pattern: 'Required quantity must be a valid number'
+            }
+          }
         },
         {
           name: 'stockedUom',
           label: 'Stocked UOM',
-          type: 'text',
           placeholder: 'e.g., Gram',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Stocked UOM is required'
+            }
+          }
         },
         {
           name: 'stockedQty',
           label: 'Stocked Quantity',
-          type: 'number',
           placeholder: 'e.g., 10500',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+(\\.\\d+)?$'
+            },
+            errorMessages: {
+              required: 'Stocked quantity is required',
+              pattern: 'Stocked quantity must be a valid number'
+            }
+          }
         },
         {
           name: 'stockedToRequiredRatio',
           label: 'Stocked to Required Ratio',
-          type: 'number',
           placeholder: 'e.g., 1000',
           colClass: 'w-full md:w-1/2 px-2 mb-4',
-          validators: [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\d+(\\.\\d+)?$'
+            },
+            errorMessages: {
+              required: 'Stocked to required ratio is required',
+              pattern: 'Stocked to required ratio must be a valid number'
+            }
+          }
         },
         {
           name: 'remarks',
           label: 'Remarks',
-          type: 'textarea',
           placeholder: 'e.g., Used in packing',
           colClass: 'w-full md:w-full px-2 mb-4',
-          validators: [Validators.required]
+          config: {
+            type: 'textarea',
+            editable: true, 
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Remarks are required'
+            }
+          }
         }
       ]
     }

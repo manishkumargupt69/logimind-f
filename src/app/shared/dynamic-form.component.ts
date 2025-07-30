@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CommonModule, JsonPipe, NgClass } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -10,6 +10,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { CalendarModule } from 'primeng/calendar';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
+import { FormErrorPipe } from './form-error.pipe';
 
 @Component({
   selector: 'app-dynamic-form',
@@ -18,7 +19,7 @@ import { ButtonModule } from 'primeng/button';
     CommonModule, ReactiveFormsModule,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
-    PasswordModule, ButtonModule
+    PasswordModule, ButtonModule, FormErrorPipe
   ],
 //   template: `
 //     <div class="card max-w-7xl mx-auto mt-8 p-8">
@@ -39,12 +40,12 @@ import { ButtonModule } from 'primeng/button';
 //             <div *ngIf="!field.hidden" class="mb-4">
 //               <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">{{ field.label }} <span *ngIf="isRequired(field)">*</span></label>
 //               <!-- Text -->
-//               <input *ngIf="field.type === 'text'" pInputText [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" [maxlength]="field.maxLength" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+//               <input *ngIf="field?.config?.type === 'text'" pInputText [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" [maxlength]="field.maxLength" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
 //               <!-- Textarea -->
-//               <textarea *ngIf="field.type === 'textarea'" pInputTextarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></textarea>
+//               <textarea *ngIf="field?.config?.type === 'textarea'" pInputTextarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></textarea>
 //               <!-- Select -->
 //               <p-dropdown
-//                 *ngIf="field.type === 'select'"
+//                 *ngIf="field?.config?.type === 'select'"
 //                 [id]="field.name"
 //                 [formControlName]="field.name"
 //                 [options]="field.options"
@@ -55,24 +56,24 @@ import { ButtonModule } from 'primeng/button';
 //                 class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2">
 //               </p-dropdown>
 //               <!-- Checkbox -->
-//               <p-checkbox *ngIf="field.type === 'checkbox'" [inputId]="field.name" [formControlName]="field.name" binary="true" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-checkbox>
+//               <p-checkbox *ngIf="field?.config?.type === 'checkbox'" [inputId]="field.name" [formControlName]="field.name" binary="true" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-checkbox>
 //               <!-- Radio -->
-//               <div *ngIf="field.type === 'radio'">
+//               <div *ngIf="field?.config?.type === 'radio'">
 //                 <div *ngFor="let opt of field.options" class="p-field-radiobutton">
 //                   <p-radioButton [inputId]="field.name + '_' + opt.value" [formControlName]="field.name" [value]="opt.value" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-radioButton>
 //                   <label [for]="field.name + '_' + opt.value">{{opt.label}}</label>
 //                 </div>
 //               </div>
 //               <!-- Date -->
-//               <p-calendar *ngIf="field.type === 'date'" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-calendar>
+//               <p-calendar *ngIf="field?.config?.type === 'date'" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"></p-calendar>
 //               <!-- Number -->
-//               <input *ngIf="field.type === 'number'" pInputText type="number" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+//               <input *ngIf="field?.config?.type === 'number'" pInputText type="number" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
 //               <!-- Email -->
-//               <input *ngIf="field.type === 'email'" pInputText type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+//               <input *ngIf="field?.config?.type === 'email'" pInputText type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
 //               <!-- Password -->
-//               <input *ngIf="field.type === 'password'" pPassword [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+//               <input *ngIf="field?.config?.type === 'password'" pPassword [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
 //               <!-- File -->
-//               <input *ngIf="field.type === 'file'" type="file" [id]="field.name" [formControlName]="field.name" [multiple]="field.multiple" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
+//               <input *ngIf="field?.config?.type === 'file'" type="file" [id]="field.name" [formControlName]="field.name" [multiple]="field.multiple" class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2" />
 //               <!-- Validation errors -->
 //               <div *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched" class="p-error" style="font-size: 0.9em;">
 //                 <span *ngIf="form.get(field.name)?.errors?.['required']">Required</span>
@@ -106,136 +107,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
     </span>
   </div>
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <!-- Section based form -->
-    <div *ngIf="hasSections; else simpleForm">
-      <div *ngFor="let section of groupedFields | keyvalue" class="mb-6">
-        <h3 class="text-lg font-semibold mb-4">{{ section.key }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <ng-container *ngFor="let field of getVisibleFields(section.value)">
-            <div *ngIf="!field.hidden" class="mb-4">
-              <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
-                {{ field.label }} <span *ngIf="isRequired(field)">*</span>
-              </label>
-
-              <input
-                *ngIf="field.type === 'text'"
-                pInputText
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                [maxlength]="field.maxLength"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              />
-
-              <textarea
-                *ngIf="field.type === 'textarea'"
-                pInputTextarea
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              ></textarea>
-
-              <p-dropdown
-                *ngIf="field.type === 'select'"
-                [id]="field.name"
-                [formControlName]="field.name"
-                [options]="field.options"
-                [optionLabel]="field.optionLabel"
-                [optionValue]="field.optionValue"
-                [placeholder]="field.placeholder"
-                [filter]="field.filter ?? true"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              >
-              </p-dropdown>
-
-              <p-checkbox
-                *ngIf="field.type === 'checkbox'"
-                [inputId]="field.name"
-                [formControlName]="field.name"
-                binary="true"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              >
-              </p-checkbox>
-
-              <div *ngIf="field.type === 'radio'">
-                <div *ngFor="let opt of field.options" class="p-field-radiobutton">
-                  <p-radioButton
-                    [inputId]="field.name + '_' + opt.value"
-                    [formControlName]="field.name"
-                    [value]="opt.value"
-                    class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-                  >
-                  </p-radioButton>
-                  <label [for]="field.name + '_' + opt.value">{{ opt.label }}</label>
-                </div>
-              </div>
-
-              <p-calendar
-                *ngIf="field.type === 'date'"
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              >
-              </p-calendar>
-
-              <input
-                *ngIf="field.type === 'number'"
-                pInputText
-                type="number"
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              />
-
-              <input
-                *ngIf="field.type === 'email'"
-                pInputText
-                type="email"
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              />
-
-              <input
-                *ngIf="field.type === 'password'"
-                pPassword
-                [id]="field.name"
-                [formControlName]="field.name"
-                [placeholder]="field.placeholder"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              />
-
-              <input
-                *ngIf="field.type === 'file'"
-                type="file"
-                [id]="field.name"
-                [formControlName]="field.name"
-                [multiple]="field.multiple"
-                class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-              />
-
-              <div
-                *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched"
-                class="p-error"
-                style="font-size: 0.9em;"
-              >
-                <span *ngIf="form.get(field.name)?.errors?.['required']">Required</span>
-                <span *ngIf="form.get(field.name)?.errors?.['maxlength']">Too long</span>
-                <span *ngIf="form.get(field.name)?.errors?.['minlength']">Too short</span>
-                <span *ngIf="form.get(field.name)?.errors?.['email']">Invalid email</span>
-              </div>
-            </div>
-          </ng-container>
-        </div>
-      </div>
-    </div>
-
-    <!-- Simple form when no sections -->
-    <ng-template #simpleForm>
+   
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <ng-container *ngFor="let field of getVisibleFields(fields)">
           <div *ngIf="!field.hidden" class="mb-4">
@@ -244,17 +116,18 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             </label>
 
             <input
-              *ngIf="field.type === 'text'"
+              *ngIf="field.config?.type === 'text'"
               pInputText
               [id]="field.name"
               [formControlName]="field.name"
               [placeholder]="field.placeholder"
-              [maxlength]="field.maxLength"
+              [maxlength]="field.config?.validations?.maxlength"
+              (input)="onTextInput($event, field)"
               class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
             />
 
             <textarea
-              *ngIf="field.type === 'textarea'"
+              *ngIf="field?.config?.type === 'textarea'"
               pInputTextarea
               [id]="field.name"
               [formControlName]="field.name"
@@ -263,7 +136,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             ></textarea>
 
             <p-dropdown
-              *ngIf="field.type === 'select'"
+              *ngIf="field?.config?.type === 'select'"
               [id]="field.name"
               [formControlName]="field.name"
               [options]="field.options"
@@ -276,7 +149,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             </p-dropdown>
 
             <p-checkbox
-              *ngIf="field.type === 'checkbox'"
+              *ngIf="field?.config?.type === 'checkbox'"
               [inputId]="field.name"
               [formControlName]="field.name"
               binary="true"
@@ -284,7 +157,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             >
             </p-checkbox>
 
-            <div *ngIf="field.type === 'radio'">
+            <div *ngIf="field?.config?.type === 'radio'">
               <div *ngFor="let opt of field.options" class="p-field-radiobutton">
                 <p-radioButton
                   [inputId]="field.name + '_' + opt.value"
@@ -298,7 +171,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             </div>
 
             <p-calendar
-              *ngIf="field.type === 'date'"
+              *ngIf="field?.config?.type === 'date'"
               [id]="field.name"
               [formControlName]="field.name"
               [placeholder]="field.placeholder"
@@ -307,17 +180,20 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             </p-calendar>
 
             <input
-              *ngIf="field.type === 'number'"
+              *ngIf="field?.config?.type === 'number'"
               pInputText
               type="number"
               [id]="field.name"
               [formControlName]="field.name"
               [placeholder]="field.placeholder"
+              [min]="field.config?.validations?.min"
+              [max]="field.config?.validations?.max"
+              (input)="onNumberInput($event, field)"
               class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
             />
 
             <input
-              *ngIf="field.type === 'email'"
+              *ngIf="field?.config?.type === 'email'"
               pInputText
               type="email"
               [id]="field.name"
@@ -327,7 +203,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             />
 
             <input
-              *ngIf="field.type === 'password'"
+              *ngIf="field?.config?.type === 'password'"
               pPassword
               [id]="field.name"
               [formControlName]="field.name"
@@ -336,7 +212,7 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
             />
 
             <input
-              *ngIf="field.type === 'file'"
+              *ngIf="field?.config?.type === 'file'"
               type="file"
               [id]="field.name"
               [formControlName]="field.name"
@@ -346,18 +222,15 @@ template:`<div class="card max-w-7xl mx-auto mt-8 p-8">
 
             <div
               *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched"
-              class="p-error"
-              style="font-size: 0.9em;"
+              
+              style="font-size: 0.9em;color: red;"
             >
-              <span *ngIf="form.get(field.name)?.errors?.['required']">Required</span>
-              <span *ngIf="form.get(field.name)?.errors?.['maxlength']">Too long</span>
-              <span *ngIf="form.get(field.name)?.errors?.['minlength']">Too short</span>
-              <span *ngIf="form.get(field.name)?.errors?.['email']">Invalid email</span>
+              <span>{{ getFormControl(field.name) | formError: field }}</span>
             </div>
           </div>
         </ng-container>
       </div>
-    </ng-template>
+ 
 
     <div class="mt-8 flex justify-between items-center gap-4">
       <div class="flex gap-2">
@@ -394,10 +267,10 @@ buildForm() {
 
   for (const field of this.fields) {
     group[field.name] = [
-      field.type === 'date' && typeof this.initialValue[field.name] === 'string'
+      field.config?.type === 'date' && typeof this.initialValue[field.name] === 'string'
         ? new Date(this.initialValue[field.name])
-        : this.initialValue[field.name] ?? field.defaultValue ?? (field.type === 'checkbox' ? false : ''),
-      field.validators || []
+        : this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
+      this.buildValidators(field)
     ];
   }
 
@@ -456,29 +329,102 @@ getVisibleFields(fields: any[]) {
   });
 }
 
-get hasSections(): boolean {
-  return this.fields.some(field => !!field.section);
-}
+// get hasSections(): boolean {
+//   return this.fields.some(field => !!field.section);
+// }
 
-get groupedFields(): { [section: string]: any[] } {
-  if (!this.hasSections) return {};
-  return this.fields.reduce((acc: any, field: any) => {
-    const section = field.section || 'General';
-    if (!acc[section]) acc[section] = [];
-    acc[section].push(field);
-    return acc;
-  }, {});
-}
+// get groupedFields(): { [section: string]: any[] } {
+//   if (!this.hasSections) return {};
+//   return this.fields.reduce((acc: any, field: any) => {
+//     const section = field.section || 'General';
+//     if (!acc[section]) acc[section] = [];
+//     acc[section].push(field);
+//     return acc;
+//   }, {});
+// }
 
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
 
   isRequired(field: any) {
-    return field.validators?.some((v: any) => v === Validators.required);
+    return field.config?.required === true;
+  }
+
+  buildValidators(field: any): any[] {
+    const validators: any[] = [];
+    
+    // Only use config.validations object (new structure)
+    if (field.config?.validations) {
+      const validations = field.config.validations;
+      
+      if (validations.required) {
+        validators.push(Validators.required);
+      }
+      if (validations.pattern) {
+        validators.push(Validators.pattern(new RegExp(validations.pattern)));
+      }
+      if (validations.minlength) {
+        validators.push(Validators.minLength(validations.minlength));
+      }
+      if (validations.maxlength) {
+        validators.push(Validators.maxLength(validations.maxlength));
+      }
+      if (validations.min !== undefined) {
+        validators.push(Validators.min(validations.min));
+      }
+      if (validations.max !== undefined) {
+        validators.push(Validators.max(validations.max));
+      }
+      if (validations.email) {
+        validators.push(Validators.email);
+      }
+    }
+    
+    return validators;
+  }
+
+  getFormControl(fieldName: string): FormControl | null {
+    return this.form.get(fieldName) as FormControl;
   }
 
   get pageTitle(): string {
     const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
     return `${this.submitLabel} ${masterLabel}`;
+  }
+
+  onTextInput(event: any, field: any) {
+    console.log('onTextInput', event, field);
+    const input = event.target;
+    let value = input.value;
+    
+    // Remove all numbers and special characters, keep only letters and spaces
+    value = value.replace(/[^A-Za-z\s]/g, '');
+    
+    // Auto-capitalize first letter
+    if (value.length > 0) {
+      value = value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+    }
+    
+    // Update both input value and form control
+    input.value = value;
+    const control = this.form.get(field.name);
+    if (control) {
+      control.setValue(value, { emitEvent: false });
+    }
+  }
+
+  onNumberInput(event: any, field: any) {
+    const input = event.target;
+    let value = input.value;
+    
+    // Remove negative sign and non-numeric characters
+    value = value.replace(/[^0-9]/g, '');
+    
+    // Update both input value and form control
+    input.value = value;
+    const control = this.form.get(field.name);
+    if (control) {
+      control.setValue(value, { emitEvent: false });
+    }
   }
 } 
