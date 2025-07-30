@@ -105,7 +105,7 @@ export class SubZoneComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('zone/search-zone', {}).subscribe(response => {
+    this.masterService.getOptions('zone/search-zone', {limit:50}).subscribe(response => {
       this.zones = response?.data?.data || [];
     });
   }
