@@ -19,7 +19,7 @@
               {{ field.label }} <span *ngIf="isRequired(field)">*</span>
             </label>
 
-                        <input
+              <input
               *ngIf="field.config?.type === 'text'"
               pInputText
               [id]="field.name"
