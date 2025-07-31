@@ -113,9 +113,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.form.valid) {
       const rawValue = this.form.getRawValue();
 
-      const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
-        const field = this.fields.find(f => f.name === key);
-        const fieldType = field?.type;
+      const transformedValue = Object.entries(rawValue)?.reduce((acc, [key, value]) => {
+        const field = this.fields?.find(f => f.name === key);
+        console.log(field, 'field')
+        const fieldType = field?.config?.type;
 
         // Normalize empty values
         const isEmpty = value === null || value === undefined || value === '';
