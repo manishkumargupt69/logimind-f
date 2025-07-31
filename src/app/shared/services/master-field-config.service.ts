@@ -699,7 +699,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'gstNo',
-          label: 'Gst No',
+          label: 'Gst No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -1023,7 +1023,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'pan',
-          label: 'PAN No',
+          label: 'PAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
