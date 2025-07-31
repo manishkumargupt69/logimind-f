@@ -8,7 +8,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Subscription, BehaviorSubject } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '@/pages/auth/auth.service';
-import { CommonFunctionService } from '@/shared/common-function.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 
 @Component({

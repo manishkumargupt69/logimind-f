@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { LOGIN_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from 'src/app/shared/common-function.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgClass, NgIf } from '@angular/common';
 
 @Component({
