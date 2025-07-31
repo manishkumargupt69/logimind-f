@@ -534,8 +534,8 @@ export class MasterFieldConfigService {
               validations: {
               required: true,
               pattern: '^[6-9]\\d{9}$',
-              minlength: 10,
-              maxlength: 10
+                minlength: 10,
+                maxlength: 10
             },
             errorMessages: {
               required: 'Mobile number is required',
@@ -546,54 +546,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 9876543210',
         },
-        {
-          name: 'panNo',
-          label: 'Pan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
-            },
-            errorMessages: {
-              pattern: 'PAN number must be in format: ABCDE1234F'
-            }
-          },
-          placeholder: 'e.g. ABCDE1234F',
-        },
-        {
-          name: 'gstNo',
-          label: 'Gst No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
-            },
-            errorMessages: {
-              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
-            }
-          },
-          placeholder: 'e.g. 22AAAAA0000A1Z5',
-        },
-        {
-          name: 'tanNo',
-          label: 'Tan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
-            },
-            errorMessages: {
-              pattern: 'TAN number must be in format: ABCD12345E'
-            }
-          },
-          placeholder: 'e.g. ABCD12345E',
-        },
+       
         {
           name: 'email',
           label: 'Email',
@@ -678,7 +631,55 @@ export class MasterFieldConfigService {
           options: cities,
           optionLabel: 'name',
           optionValue: 'id'
-        }
+        } ,
+        {
+          name: 'panNo',
+          label: 'Pan No',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+            },
+            errorMessages: {
+              pattern: 'PAN number must be in format: ABCDE1234F'
+            }
+          },
+          placeholder: 'e.g. ABCDE1234F',
+        },
+        {
+          name: 'gstNo',
+          label: 'Gst No',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+            }
+          },
+          placeholder: 'e.g. 22AAAAA0000A1Z5',
+        },
+        {
+          name: 'tanNo',
+          label: 'Tan No',
+          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'TAN number must be in format: ABCD12345E'
+            }
+          },
+          placeholder: 'e.g. ABCD12345E',
+        },
       ]
     }
     if (master === 'user') {

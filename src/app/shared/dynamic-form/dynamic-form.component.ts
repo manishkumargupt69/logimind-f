@@ -1,0 +1,239 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { CommonModule, JsonPipe, NgClass } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextarea } from 'primeng/inputtextarea';
+import { DropdownModule } from 'primeng/dropdown';
+import { CheckboxModule } from 'primeng/checkbox';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { CalendarModule } from 'primeng/calendar';
+import { PasswordModule } from 'primeng/password';
+import { ButtonModule } from 'primeng/button';
+import { FormErrorPipe } from '../form-error.pipe';
+
+import { AbstractControl, ValidationErrors} from '@angular/forms';
+
+function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
+  const form = group as FormGroup;
+  const withoutPacking = form.get('volumeWithoutPacking')?.value;
+  const withPacking = form.get('volumeWithPacking')?.value;
+
+  if (
+    withoutPacking != null &&
+    withPacking != null &&
+    withoutPacking > withPacking
+  ) {
+    return { volumeMismatch: true };
+  }
+
+  return null;
+}
+
+@Component({
+  selector: 'app-dynamic-form',
+  standalone: true,
+  imports: [
+    CommonModule, ReactiveFormsModule,
+    InputTextModule, InputTextarea, DropdownModule,
+    CheckboxModule, RadioButtonModule, CalendarModule,
+    PasswordModule, ButtonModule, FormErrorPipe
+  ],
+  templateUrl: './dynamic-form.component.html',
+  styleUrls: ['./dynamic-form.component.scss']
+})
+export class DynamicFormComponent implements OnInit, OnChanges {
+  @Input() fields: any[] = [];
+  @Input() initialValue: any = {};
+  @Input() submitLabel: string = 'Save';
+  @Input() cancelLabel: string = 'Cancel';
+  @Input() showCancel: boolean = true;
+  @Input() showReset: boolean = true;
+  @Input() resetLabel: string = 'Reset';
+  @Input() master: string = ''; // Added master input
+
+  @Output() formSubmit = new EventEmitter<any>();
+  @Output() formCancel = new EventEmitter<any>();
+
+  form!: FormGroup;
+
+  ngOnInit() { this.buildForm(); }
+  ngOnChanges() { this.buildForm(); }
+
+  buildForm() {
+    const group: any = {};
+
+    for (const field of this.fields) {
+      group[field.name] = [
+        field.config?.type === 'date' && typeof this.initialValue[field.name] === 'string'
+          ? new Date(this.initialValue[field.name])
+          : this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
+        this.buildValidators(field)
+      ];
+    }
+
+    this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
+
+    const lengthControl = this.form.get('dimensionLength');
+    const widthControl = this.form.get('dimensionWidth');
+    const heightControl = this.form.get('dimensionHeight');
+    const volumeCalculatedControl = this.form.get('volumeCalculated');
+
+    if (volumeCalculatedControl) {
+      volumeCalculatedControl.disable();  
+    }
+
+    if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+      this.form.valueChanges.subscribe(() => {
+        const length = parseFloat(lengthControl.value) || 0;
+        const width = parseFloat(widthControl.value) || 0;
+        const height = parseFloat(heightControl.value) || 0;
+
+        const volume = length * width * height;
+
+        if (volumeCalculatedControl.value !== volume) {
+          volumeCalculatedControl.setValue(volume, { emitEvent: false });
+        }
+      });
+    }
+  }
+
+  onSubmit() {
+    if (this.form.valid) {
+      const rawValue = this.form.getRawValue();
+
+      const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
+        const field = this.fields.find(f => f.name === key);
+        const fieldType = field?.type;
+
+        // Normalize empty values
+        const isEmpty = value === null || value === undefined || value === '';
+
+        if (isEmpty) {
+          if (['number'].includes(fieldType)) {
+            acc[key] = 0;
+          } else {
+            acc[key] = '';
+          }
+        } else {
+          acc[key] = value;
+        }
+
+        return acc;
+      }, {} as any);
+
+      this.formSubmit.emit(transformedValue);
+    } else {
+      this.form.markAllAsTouched();
+    }
+  }
+
+  getVisibleFields(fields: any[]) {
+    if (!this.form) return fields;
+
+    return fields.filter(field => {
+      if (!field.showWhen) return true;
+
+      const dependency = this.form.get(field.showWhen.field);
+      if (!dependency) return true;
+
+      const expectedValue = field.showWhen.value;
+      const currentValue = dependency.value;
+
+      return Array.isArray(expectedValue)
+        ? expectedValue.includes(currentValue)
+        : expectedValue === currentValue;
+    });
+  }
+
+  onCancel() { this.formCancel.emit('true'); }
+  onReset() { this.form.reset(); }
+
+  isRequired(field: any) {
+    return field.config?.required === true;
+  }
+
+  buildValidators(field: any): any[] {
+    const validators: any[] = [];
+    
+    // Only use config.validations object (new structure)
+    if (field.config?.validations) {
+      const validations = field.config.validations;
+      
+      if (validations.required) {
+        validators.push(Validators.required);
+      }
+      if (validations.pattern) {
+        validators.push(Validators.pattern(new RegExp(validations.pattern)));
+      }
+      if (validations.minlength) {
+        validators.push(Validators.minLength(validations.minlength));
+      }
+      if (validations.maxlength) {
+        validators.push(Validators.maxLength(validations.maxlength));
+      }
+      if (validations.min !== undefined) {
+        validators.push(Validators.min(validations.min));
+      }
+      if (validations.max !== undefined) {
+        validators.push(Validators.max(validations.max));
+      }
+      if (validations.email) {
+        validators.push(Validators.email);
+      }
+    }
+    
+    return validators;
+  }
+
+  getFormControl(fieldName: string): FormControl | null {
+    return this.form.get(fieldName) as FormControl;
+  }
+
+  get pageTitle(): string {
+    const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
+    return `${this.submitLabel} ${masterLabel}`;
+  }
+
+  onTextInput(event: any, field: any) {
+    console.log('onTextInput', event, field);
+    const input = event.target;
+    let value = input.value;
+    
+    // Remove all numbers and special characters, keep only letters and spaces
+    value = value.replace(/[^A-Za-z\s]/g, '');
+    
+    // Auto-capitalize first letter
+    if (value.length > 0) {
+      value = value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+    }
+    
+    // Update both input value and form control
+    input.value = value;
+    const control = this.form.get(field.name);
+    if (control) {
+      control.setValue(value, { emitEvent: false });
+    }
+  }
+
+  onNumberInput(event: any, field: any) {
+    const input = event.target;
+    let value = input.value;
+    
+    // Remove negative sign and non-numeric characters
+    value = value.replace(/[^0-9]/g, '');
+    
+    // Check for maxlength (number of digits)
+    const maxLength = field.config?.validations?.maxlength;
+    if (maxLength && value.length > maxLength) {
+      value = value.substring(0, maxLength);
+    }
+    
+    // Update both input value and form control
+    input.value = value;
+    const control = this.form.get(field.name);
+    if (control) {
+      control.setValue(value, { emitEvent: false });
+    }
+  }
+} 

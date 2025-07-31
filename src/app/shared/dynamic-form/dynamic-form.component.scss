@@ -1,0 +1,40 @@
+/* Remove spinner arrows from number inputs */
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+/* Make dropdown consistent with other inputs */
+.dropdown-consistent ::ng-deep .p-dropdown {
+  height: auto;
+  min-height: 42px;
+  border: none;
+  border-bottom: 1px solid #d1d5db;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dropdown-consistent ::ng-deep .p-dropdown:not(.p-disabled):hover {
+  border-bottom-color: #3b82f6;
+}
+
+.dropdown-consistent ::ng-deep .p-dropdown:not(.p-disabled).p-focus {
+  border-bottom-color: #3b82f6;
+  box-shadow: none;
+}
+
+.dropdown-consistent ::ng-deep .p-dropdown-label {
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.dropdown-consistent ::ng-deep .p-dropdown-trigger {
+  width: 2rem;
+  color: #6b7280;
+} 
