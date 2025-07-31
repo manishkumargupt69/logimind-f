@@ -45,15 +45,18 @@ export const appRoutes: Routes = [
             },
             {
                 path: 'profile',
+                data: { breadcrumb: 'Profile' },
                 loadComponent: () => import('./app/layout/components/profile/profile.component').then(m => m.ProfileComponent)
             },
             {
                 path: 'master',
+                data: { breadcrumb: 'Master' },
                 loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES),
                 canLoad: [AuthGuard]
             },
             {
                 path: 'master-form',
+                data: { breadcrumb: 'Master Form' },
                 component: MasterFormComponent
               }
         ]
