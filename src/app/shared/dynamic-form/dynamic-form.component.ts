@@ -219,4 +219,27 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       control.setValue(value, { emitEvent: false });
     }
   }
+
+  getGridColumnSpan(field: any): string {
+    // Parse colClass to determine column span
+    if (!field.colClass) return 'span 3'; // Default: 3 columns (4 fields per row)
+    
+    const colClass = field.colClass;
+    
+    // Check for col-span-X patterns
+    if (colClass.includes('col-span-12')) return 'span 12'; // Full width
+    if (colClass.includes('col-span-6')) return 'span 6';   // Half width (2 fields per row)
+    if (colClass.includes('col-span-4')) return 'span 4';   // One-third width (3 fields per row)
+    if (colClass.includes('col-span-3')) return 'span 3';   // Quarter width (4 fields per row)
+    if (colClass.includes('col-span-2')) return 'span 2';   // One-sixth width (6 fields per row)
+    if (colClass.includes('col-span-1')) return 'span 1';   // One-twelfth width (12 fields per row)
+    
+    // Check for old width classes
+    if (colClass.includes('w-full')) return 'span 12';      // Full width
+    if (colClass.includes('w-1/2')) return 'span 6';        // Half width
+    if (colClass.includes('w-1/3')) return 'span 4';        // One-third width
+    if (colClass.includes('w-1/4')) return 'span 3';        // Quarter width
+    
+    return 'span 3'; // Default fallback
+  }
 } 
