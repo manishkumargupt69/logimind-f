@@ -11,6 +11,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
+import { InputTransformDirective } from '../directives/input-transform.directive';
 
 import { AbstractControl, ValidationErrors} from '@angular/forms';
 
@@ -37,7 +38,8 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CommonModule, ReactiveFormsModule,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
-    PasswordModule, ButtonModule, FormErrorPipe
+    PasswordModule, ButtonModule, FormErrorPipe,
+    InputTransformDirective
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
@@ -195,26 +197,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return `${this.submitLabel} ${masterLabel}`;
   }
 
-  onTextInput(event: any, field: any) {
-    console.log('onTextInput', event, field);
-    const input = event.target;
-    let value = input.value;
-    
-    // Remove all numbers and special characters, keep only letters and spaces
-    value = value.replace(/[^A-Za-z\s]/g, '');
-    
-    // Auto-capitalize first letter
-    if (value.length > 0) {
-      value = value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-    }
-    
-    // Update both input value and form control
-    input.value = value;
-    const control = this.form.get(field.name);
-    if (control) {
-      control.setValue(value, { emitEvent: false });
-    }
-  }
+
 
   onNumberInput(event: any, field: any) {
     const input = event.target;
