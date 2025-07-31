@@ -193,7 +193,6 @@ export class AppTopbar {
     selectedYear: string = '';
     selectedCompany: string = '';
     loginInfo = this.auth.getLoginInfo();
-    // selectedInfo = this.auth.getSelectedInfo();
     getFinancialYearCode(date: Date): string {
         const year = date.getFullYear();
         const month = date.getMonth() + 1;
@@ -234,28 +233,6 @@ export class AppTopbar {
     getProfileImage(): string {
         return this.commonService.getProfileImage();
     }
-    // onFileSelected(event: any) {
-    //     this.errorMessage = '';
-    //     const file = event.target.files[0];
-    //     if (!file) return;
-    //     const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    //     if (!validImageTypes.includes(file.type)) {
-    //         this.errorMessage = 'Only JPG, PNG, or WEBP images are allowed.';
-    //         return;
-    //     }
-    //     const maxSizeInMB = 3;
-    //     const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-    //     if (file.size > maxSizeInBytes) {
-    //         this.errorMessage = `File size should not exceed ${maxSizeInMB} MB.`;
-    //         return;
-    //     }
-    //     const reader = new FileReader();
-    //     reader.onload = (e: any) => {
-    //         this.userImage = e.target.result;
-    //     };
-    //     reader.readAsDataURL(file);
-    // }
-
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
 
@@ -285,7 +262,6 @@ export class AppTopbar {
         this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0]?.quickCode?.name;
         this.selectedinfo['selectedLanguage'] = this.selectedLanguage
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-        console.log(this.selectedLanguage, 'lang')
     }
 
     mapLanguageToFlag(code: string): string {
@@ -302,7 +278,6 @@ export class AppTopbar {
         this.selectedLanguage = lang.name;
         this.selectedinfo['selectedLanguage'] = this.selectedLanguage
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-        console.log("Language selected:", lang.name);
     }
 
     financialYear() {
@@ -315,7 +290,6 @@ export class AppTopbar {
         } else {
             this.selectedYear = this.year[0]?.code || '';
         }
-        console.log(this.selectedYear, "selected year")
         this.selectedinfo['selectedYear'] = this.selectedYear
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
@@ -323,13 +297,11 @@ export class AppTopbar {
         this.selectedYear = year.code;
         this.selectedinfo['selectedYear'] = this.selectedYear;
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-        console.log("year selected:", year.code);
     }
 
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
-        console.log('co', this.selectedCompany);
         this.selectedinfo['selectedCompany'] = this.selectedCompany;
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
@@ -345,7 +317,6 @@ export class AppTopbar {
         }
         // 2. Check for login profile image
         const loginData = localStorage.getItem('loginDataInfo');
-        console.log(loginData, 'login data')
         if (loginData) {
             try {
                 const parsed = JSON.parse(loginData);
