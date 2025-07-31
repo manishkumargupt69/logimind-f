@@ -11,11 +11,11 @@ export const ITEM_ROUTES: Routes = [
         path: '',
         component: ItemComponent,
         children: [
-            { path: 'item', component: ItemsComponent },
-            { path: 'article', component: ArticleComponent },
-            { path: 'packing-material', component: PackingMaterialComponent },
-            { path: 'oem', component: OemComponent },
-            { path: 'equipment', component: EquipmentComponent }
+            { path: 'item', data: { breadcrumb: 'Item' }, component: ItemsComponent },
+            { path: 'article', data: { breadcrumb: 'Article' }, component: ArticleComponent },
+            { path: 'packing-material', data: { breadcrumb: 'Packing-Material' }, component: PackingMaterialComponent },
+            { path: 'oem', data: { breadcrumb: 'Oem' }, component: OemComponent },
+            { path: 'equipment', data: { breadcrumb: 'Equipment' }, component: EquipmentComponent }
         ]
     }
 ]

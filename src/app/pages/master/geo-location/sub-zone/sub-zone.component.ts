@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
@@ -32,7 +32,7 @@ export class SubZoneComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  zones: any[] = [];
+
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
@@ -105,9 +105,6 @@ export class SubZoneComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('zone/search-zone', {limit:50}).subscribe(response => {
-      this.zones = response?.data?.data || [];
-    });
   }
 
   async addData() {
@@ -115,7 +112,6 @@ export class SubZoneComponent {
       info: {
         master: 'subzone',
         initialValue: {},
-        options: { zones: this.zones },
         returnUrl: this.router.url
       }
     });
@@ -133,7 +129,6 @@ export class SubZoneComponent {
       info: {
         master: 'subzone',
         initialValue: selected,
-        options: { zones: this.zones },
         returnUrl: this.router.url
       }
     });

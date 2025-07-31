@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '@/pages/auth/auth.service';
-import { CommonFunctionService } from '@/shared/common-function.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { extensionObj } from '@/shared/constant-data';
 import { CardModule } from 'primeng/card';
 import { UtilityService } from '@/layout/service/utility.service';
