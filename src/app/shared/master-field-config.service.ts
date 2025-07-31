@@ -9,7 +9,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -26,7 +26,7 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -44,7 +44,7 @@ export class MasterFieldConfigService {
         {
           name: 'regionId',
           label: 'Region Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -63,7 +63,7 @@ export class MasterFieldConfigService {
         {
           name: 'countryId',
           label: 'Country Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -86,7 +86,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -107,7 +107,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -125,7 +125,7 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -143,7 +143,7 @@ export class MasterFieldConfigService {
         {
           name: 'currency',
           label: 'Currency',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -161,7 +161,7 @@ export class MasterFieldConfigService {
         {
           name: 'callingCode',
           label: 'Calling Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -179,7 +179,7 @@ export class MasterFieldConfigService {
         {
           name: 'continent',
           label: 'Continent',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -197,7 +197,7 @@ export class MasterFieldConfigService {
         {
           name: 'timezone',
           label: 'Time Zone',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -217,7 +217,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -234,7 +234,7 @@ export class MasterFieldConfigService {
         {
           name: 'stateId',
           label: 'State Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true, 
@@ -257,7 +257,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -274,7 +274,7 @@ export class MasterFieldConfigService {
         {
           name: 'stateId',
           label: 'State Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -293,7 +293,7 @@ export class MasterFieldConfigService {
         {
           name: 'districtId',
           label: 'District Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -316,7 +316,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -333,7 +333,7 @@ export class MasterFieldConfigService {
         {
           name: 'cityId',
           label: 'City Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -356,7 +356,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -373,7 +373,7 @@ export class MasterFieldConfigService {
         {
           name: 'zoneId',
           label: 'Zone Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,   
@@ -396,7 +396,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -413,7 +413,7 @@ export class MasterFieldConfigService {
         {
           name: 'cityId',
           label: 'City Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -432,7 +432,7 @@ export class MasterFieldConfigService {
         {
           name: 'subZoneId',
           label: 'Subzone Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -455,7 +455,7 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -473,7 +473,7 @@ export class MasterFieldConfigService {
         {
           name: 'suburbId',
           label: 'Suburb Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -496,7 +496,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -515,7 +515,7 @@ export class MasterFieldConfigService {
         {
           name: 'displayName',
           label: 'Display Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -532,7 +532,7 @@ export class MasterFieldConfigService {
         {
           name: 'mobile',
           label: 'Mobile',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -555,7 +555,7 @@ export class MasterFieldConfigService {
         {
           name: 'email',
           label: 'Email',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -574,7 +574,7 @@ export class MasterFieldConfigService {
         {
           name: 'employeeCount',
           label: 'Employee Count',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -593,8 +593,8 @@ export class MasterFieldConfigService {
         },
         {
           name: 'address1',
-          label: 'Address',
-          colClass: 'w-full md:w-1 px-2 mb-4',
+          label: 'Address 1',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -610,7 +610,7 @@ export class MasterFieldConfigService {
         {
           name: 'address2',
           label: 'Address 2',
-          colClass: 'w-full md:w-1 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -627,7 +627,7 @@ export class MasterFieldConfigService {
         {
           name: 'cityId',
           label: 'City Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true
@@ -640,7 +640,7 @@ export class MasterFieldConfigService {
         {
           name: 'panNo',
           label: 'Pan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -658,7 +658,7 @@ export class MasterFieldConfigService {
         {
           name: 'gstNo',
           label: 'Gst No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -675,7 +675,7 @@ export class MasterFieldConfigService {
         {
           name: 'tanNo',
           label: 'Tan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -696,7 +696,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -713,7 +713,7 @@ export class MasterFieldConfigService {
         {
           name: 'mobile',
           label: 'Mobile',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -736,7 +736,7 @@ export class MasterFieldConfigService {
         {
           name: 'email',
           label: 'Email',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -756,7 +756,7 @@ export class MasterFieldConfigService {
         {
           name: 'userId',
           label: 'User Id',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -775,7 +775,7 @@ export class MasterFieldConfigService {
         {
           name: 'pwdHash',
           label: 'Pwd Hash',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'password',
             editable: true,   
@@ -791,7 +791,7 @@ export class MasterFieldConfigService {
         {
           name: 'department',
           label: 'Department',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -806,7 +806,7 @@ export class MasterFieldConfigService {
         {
           name: 'dob',
           label: 'DOB',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'date',
             editable: true
@@ -816,7 +816,7 @@ export class MasterFieldConfigService {
         {
           name: 'city',
           label: 'City',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -831,7 +831,7 @@ export class MasterFieldConfigService {
         {
           name: 'state',
           label: 'State',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -846,7 +846,7 @@ export class MasterFieldConfigService {
         {
           name: 'postalCode',
           label: 'Postal Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -866,7 +866,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
               editable: true,
@@ -883,7 +883,7 @@ export class MasterFieldConfigService {
         {
           name: 'legalName',
           label: 'Display Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -900,7 +900,7 @@ export class MasterFieldConfigService {
         {
           name: 'phone',
           label: 'Phone',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -922,7 +922,7 @@ export class MasterFieldConfigService {
         {
           name: 'address1',
           label: 'Address',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -941,7 +941,7 @@ export class MasterFieldConfigService {
         {
           name: 'email',
           label: 'Email',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true, 
@@ -961,7 +961,7 @@ export class MasterFieldConfigService {
         {
           name: 'pan',
           label: 'Pan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -977,7 +977,7 @@ export class MasterFieldConfigService {
         {
           name: 'gst',
           label: 'Gst No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -993,7 +993,7 @@ export class MasterFieldConfigService {
         {
           name: 'tan',
           label: 'Tan No',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1009,7 +1009,7 @@ export class MasterFieldConfigService {
         {
           name: 'CIN',
           label: 'CIN',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1029,7 +1029,7 @@ export class MasterFieldConfigService {
         {
           name: 'codeType',
           label: 'Code Type',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1046,7 +1046,7 @@ export class MasterFieldConfigService {
         {
           name: 'codeValue',
           label: 'Code Value',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1063,7 +1063,7 @@ export class MasterFieldConfigService {
         {
           name: 'description',
           label: 'Description',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1084,7 +1084,7 @@ export class MasterFieldConfigService {
         {
           name: 'code',
           label: 'Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1102,7 +1102,7 @@ export class MasterFieldConfigService {
         {
           name: 'label',
           label: 'Label',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true, 
@@ -1120,7 +1120,7 @@ export class MasterFieldConfigService {
         {
           name: 'startDate',
           label: 'Start Date',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'date',
             editable: true,
@@ -1145,7 +1145,7 @@ export class MasterFieldConfigService {
         {
           name: 'endDate',
           label: 'End Date',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'date',
             editable: true,
@@ -1174,7 +1174,7 @@ export class MasterFieldConfigService {
         {
           name: 'name',
           label: 'Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1191,7 +1191,7 @@ export class MasterFieldConfigService {
         }, {
           name: 'code',
           label: 'Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1209,7 +1209,7 @@ export class MasterFieldConfigService {
         {
           name: 'nativeName',
           label: 'Native Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1230,7 +1230,7 @@ export class MasterFieldConfigService {
         {
           name: 'processName',
           label: 'Process Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1248,7 +1248,7 @@ export class MasterFieldConfigService {
         {
           name: 'subProcess',
           label: 'Sub Process',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1266,7 +1266,7 @@ export class MasterFieldConfigService {
         {
           name: 'parameterName',
           label: 'Parameter Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1284,7 +1284,7 @@ export class MasterFieldConfigService {
         {
           name: 'parameterValue',
           label: 'Parameter Value',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1302,7 +1302,7 @@ export class MasterFieldConfigService {
         {
           name: 'impact',
           label: 'Impact',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1320,7 +1320,7 @@ export class MasterFieldConfigService {
         {
           name: 'remark',
           label: 'Remark',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1342,7 +1342,7 @@ export class MasterFieldConfigService {
         {
           name: 'level',
           label: 'Level',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1360,7 +1360,7 @@ export class MasterFieldConfigService {
         {
           name: 'parameterName',
           label: 'Parameter Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1378,7 +1378,7 @@ export class MasterFieldConfigService {
         {
           name: 'parameterValue',
           label: 'Parameter Value',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1397,7 +1397,7 @@ export class MasterFieldConfigService {
         {
           name: 'impact',
           label: 'Impact',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1415,7 +1415,7 @@ export class MasterFieldConfigService {
         {
           name: 'remark',
           label: 'Remark',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1438,7 +1438,7 @@ export class MasterFieldConfigService {
         {
           name: 'jobName',
           label: 'Job Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1457,7 +1457,7 @@ export class MasterFieldConfigService {
         {
           name: 'jobSequence',
           label: 'Job Sequence',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1475,7 +1475,7 @@ export class MasterFieldConfigService {
         {
           name: 'instructions',
           label: 'Instructions',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1498,7 +1498,7 @@ export class MasterFieldConfigService {
         {
           name: 'moduleName',
           label: 'Module Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1517,7 +1517,7 @@ export class MasterFieldConfigService {
         {
           name: 'componentName',
           label: 'Component Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1535,7 +1535,7 @@ export class MasterFieldConfigService {
         {
           name: 'componentType',
           label: 'Component Type',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1554,7 +1554,7 @@ export class MasterFieldConfigService {
         {
           name: 'description',
           label: 'Description',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1577,7 +1577,7 @@ export class MasterFieldConfigService {
         {
           name: 'roleName',
           label: 'Role Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true, 
@@ -1599,7 +1599,7 @@ export class MasterFieldConfigService {
         {
           name: 'roleId',
           label: 'Role Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -1618,7 +1618,7 @@ export class MasterFieldConfigService {
         {
           name: 'componentId',
           label: 'Component Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -1641,7 +1641,7 @@ export class MasterFieldConfigService {
         {
           name: 'articleCategory',
           label: 'Article Category',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -1662,7 +1662,7 @@ export class MasterFieldConfigService {
         {
           name: 'articleName',
           label: 'Article Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1695,7 +1695,7 @@ export class MasterFieldConfigService {
        {
           name: 'articleLocation',
           label: 'Article Location',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -1714,7 +1714,7 @@ export class MasterFieldConfigService {
         {
           name: 'weightKg',
           label: 'Weight (kg)',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1733,7 +1733,7 @@ export class MasterFieldConfigService {
         {
           name: 'pieces',
           label: 'Pieces',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1807,7 +1807,7 @@ export class MasterFieldConfigService {
          { 
            name: 'volume', 
            label: 'Volume', 
-           colClass: 'w-full md:w-1/2 px-2 mb-4',
+           colClass: 'col-span-3',
            config: {
              type: 'number',
              editable: false,
@@ -1820,7 +1820,7 @@ export class MasterFieldConfigService {
         {
           name: 'dimensionUom',
           label: 'Dimension Unit',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1839,7 +1839,7 @@ export class MasterFieldConfigService {
         {
           name: 'volumeUom',
           label: 'Volume Unit',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -1855,7 +1855,7 @@ export class MasterFieldConfigService {
         {
           name: 'volumeWithoutPacking',
           label: 'Volume Without Packing',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1874,7 +1874,7 @@ export class MasterFieldConfigService {
         {
           name: 'volumeWithPacking',
           label: 'Volume With Packing',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true, 
@@ -1902,7 +1902,7 @@ export class MasterFieldConfigService {
         {
           name: 'deinstallationEffortHrs',
           label: 'Deinstallation Effort (hrs)',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1918,7 +1918,7 @@ export class MasterFieldConfigService {
         {
           name: 'deinstallationCost',
           label: 'Deinstallation Cost',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1935,7 +1935,7 @@ export class MasterFieldConfigService {
         {
           name: 'installationEffortHrs',
           label: 'Installation Effort (hrs)',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -1952,7 +1952,7 @@ export class MasterFieldConfigService {
         {
           name: 'installationCostPerUnit',
           label: 'Installation Cost Per Unit',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2030,7 +2030,7 @@ export class MasterFieldConfigService {
           name: 'itemId',
           label: 'Item ID',
           placeholder: 'e.g., ITEM1',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2048,7 +2048,7 @@ export class MasterFieldConfigService {
           name: 'itemCode',
           label: 'Item Code',
           placeholder: 'e.g., ABCD123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2066,7 +2066,7 @@ export class MasterFieldConfigService {
           name: 'itemName',
           label: 'Item Name',
           placeholder: 'e.g., Fridge - Double Door',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2083,7 +2083,7 @@ export class MasterFieldConfigService {
         {
           name: 'goodsService',
           label: 'Goods/Service',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2101,7 +2101,7 @@ export class MasterFieldConfigService {
           name: 'itemType',
           label: 'Item Type',
           placeholder: 'e.g., Consumable',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2119,7 +2119,7 @@ export class MasterFieldConfigService {
           name: 'purpose',
           label: 'Purpose',
           placeholder: 'e.g., Manufacturing',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2135,7 +2135,7 @@ export class MasterFieldConfigService {
           name: 'partModel',
           label: 'Part/Model',
           placeholder: 'e.g., PMX-220',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2144,7 +2144,7 @@ export class MasterFieldConfigService {
         {
           name: 'oemid',
           label: 'OEM ID',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true, 
@@ -2163,7 +2163,7 @@ export class MasterFieldConfigService {
         {
           name: 'ghu',
           label: 'GHU',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2173,7 +2173,7 @@ export class MasterFieldConfigService {
           name: 'workGroup',
           label: 'Work Group',
           placeholder: 'e.g., Electrical',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2189,7 +2189,7 @@ export class MasterFieldConfigService {
           name: 'workSubGroup',
           label: 'Work Sub Group',
           placeholder: 'e.g., Panel',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2205,7 +2205,7 @@ export class MasterFieldConfigService {
           name: 'usedInItemCode',
           label: 'Used In Item Code',
           placeholder: 'e.g., ABC123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2221,7 +2221,7 @@ export class MasterFieldConfigService {
           name: 'afterUse',
           label: 'After Use',
           placeholder: 'e.g., Scrap',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2237,7 +2237,7 @@ export class MasterFieldConfigService {
           name: 'itemGroup',
           label: 'Item Group',
           placeholder: 'e.g., Spare',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2253,7 +2253,7 @@ export class MasterFieldConfigService {
           name: 'hsnOrSacCode',
           label: 'HSN/SAC Code',
           placeholder: 'e.g., 12345678',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true, 
@@ -2270,7 +2270,7 @@ export class MasterFieldConfigService {
         {
           name: 'invTrackingMethod',
           label: 'Inventory Tracking',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2288,7 +2288,7 @@ export class MasterFieldConfigService {
           name: 'minStockLevel',
           label: 'Min Stock Level',
           placeholder: 'e.g., 10',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2306,7 +2306,7 @@ export class MasterFieldConfigService {
           name: 'maxStockLevel',
           label: 'Max Stock Level',
           placeholder: 'e.g., 100',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2324,7 +2324,7 @@ export class MasterFieldConfigService {
           name: 'reorderLevel',
           label: 'Reorder Level',
           placeholder: 'e.g., 20',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2342,7 +2342,7 @@ export class MasterFieldConfigService {
           name: 'reorderQty',
           label: 'Reorder Quantity',
           placeholder: 'e.g., 50',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2360,7 +2360,7 @@ export class MasterFieldConfigService {
           name: 'leadTime',
           label: 'Lead Time (days)',
           placeholder: 'e.g., 7',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2378,7 +2378,7 @@ export class MasterFieldConfigService {
           name: 'defaultLocation',
           label: 'Default Location',
           placeholder: 'e.g., WH-A01',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2394,7 +2394,7 @@ export class MasterFieldConfigService {
           name: 'safetyStock',
           label: 'Safety Stock',
           placeholder: 'e.g., 5',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2412,7 +2412,7 @@ export class MasterFieldConfigService {
           name: 'purchasePrice',
           label: 'Purchase Price',
           placeholder: 'e.g., 1999.99',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2430,7 +2430,7 @@ export class MasterFieldConfigService {
           name: 'vendorId',
           label: 'Vendor ID',
           placeholder: 'e.g., VND123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2440,7 +2440,7 @@ export class MasterFieldConfigService {
           name: 'vendorLeadTime',
           label: 'Vendor Lead Time',
           placeholder: 'e.g., 14',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2456,7 +2456,7 @@ export class MasterFieldConfigService {
           name: 'moq',
           label: 'Minimum Order Quantity (MOQ)',
           placeholder: 'e.g., 25',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2474,7 +2474,7 @@ export class MasterFieldConfigService {
           name: 'warrantyPeriod',
           label: 'Warranty Period (months)',
           placeholder: 'e.g., 12',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2492,7 +2492,7 @@ export class MasterFieldConfigService {
           name: 'assetType',
           label: 'Asset Type',
           placeholder: 'e.g., Capital Asset',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2502,7 +2502,7 @@ export class MasterFieldConfigService {
           name: 'assetId',
           label: 'Asset ID',
           placeholder: 'e.g., AST-1001',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2512,7 +2512,7 @@ export class MasterFieldConfigService {
           name: 'serialNumber',
           label: 'Serial Number',
           placeholder: 'e.g., SN-1234/AB',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2528,7 +2528,7 @@ export class MasterFieldConfigService {
           name: 'depreciationMethod',
           label: 'Depreciation Method',
           placeholder: 'e.g., Straight Line',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2538,7 +2538,7 @@ export class MasterFieldConfigService {
           name: 'expectedLife',
           label: 'Expected Life (months)',
           placeholder: 'e.g., 60',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2555,7 +2555,7 @@ export class MasterFieldConfigService {
         {
           name: 'fsnCategory',
           label: 'FSN Category',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true, 
@@ -2577,7 +2577,7 @@ export class MasterFieldConfigService {
           name: 'code',
           label: 'Code',
           placeholder: 'e.g., ABC123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2595,7 +2595,7 @@ export class MasterFieldConfigService {
           name: 'description',
           label: 'Description',
           placeholder: "e.g., Plastic Container - Large",
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2613,7 +2613,7 @@ export class MasterFieldConfigService {
           name: 'status',
           label: 'Status',
           placeholder: 'e.g., Active',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2628,7 +2628,7 @@ export class MasterFieldConfigService {
         {
           name: 'reusable',
           label: 'Reusable',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2637,7 +2637,7 @@ export class MasterFieldConfigService {
         {
           name: 'size',
           label: 'Size',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2659,7 +2659,7 @@ export class MasterFieldConfigService {
           name: 'tareWeight',
           label: 'Tare Weight',
           placeholder: 'e.g., 5.5',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2678,7 +2678,7 @@ export class MasterFieldConfigService {
           name: 'capacity',
           label: 'Capacity',
           placeholder: 'e.g., 50.0',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2695,7 +2695,7 @@ export class MasterFieldConfigService {
         {
           name: 'uom',
           label: 'Unit of Measure',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2718,7 +2718,7 @@ export class MasterFieldConfigService {
           name: 'internalLength',
           label: 'Internal Length',
           placeholder: 'e.g., 100.5',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2737,7 +2737,7 @@ export class MasterFieldConfigService {
           name: 'internalWidth',
           label: 'Internal Width',
           placeholder: 'e.g., 80.0',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true, 
@@ -2755,7 +2755,7 @@ export class MasterFieldConfigService {
           name: 'internalHeight',
           label: 'Internal Height',
           placeholder: 'e.g., 60.0',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2772,7 +2772,7 @@ export class MasterFieldConfigService {
         {
           name: 'internalUom',
           label: 'Internal UOM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2794,7 +2794,7 @@ export class MasterFieldConfigService {
           name: 'externalLength',
           label: 'External Length',
           placeholder: 'e.g., 110.5',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2812,7 +2812,7 @@ export class MasterFieldConfigService {
           name: 'externalWidth',
           label: 'External Width',
           placeholder: 'e.g., 85.0',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2830,7 +2830,7 @@ export class MasterFieldConfigService {
           name: 'externalHeight',
           label: 'External Height',
           placeholder: 'e.g., 65.0',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true, 
@@ -2847,7 +2847,7 @@ export class MasterFieldConfigService {
         {
           name: 'externalUom',
           label: 'External UOM',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -2869,7 +2869,7 @@ export class MasterFieldConfigService {
           name: 'material',
           label: 'Material',
           placeholder: 'e.g., Plastic / Steel',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2886,7 +2886,7 @@ export class MasterFieldConfigService {
         {
           name: 'checkWeightConstraints',
           label: 'Check Weight Constraints',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2896,7 +2896,7 @@ export class MasterFieldConfigService {
         {
           name: 'checkVolumeConstraints',
           label: 'Check Volume Constraints',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2911,7 +2911,7 @@ export class MasterFieldConfigService {
           name: 'customerGHUCode',
           label: 'Customer GHU Code',
           placeholder: 'e.g., GHU123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2929,7 +2929,7 @@ export class MasterFieldConfigService {
           name: 'customerGHUDescription',
           label: 'Customer GHU Description',
           placeholder: 'e.g., Warehouse Entry Zone A',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2947,7 +2947,7 @@ export class MasterFieldConfigService {
           name: 'status',
           label: 'Status',
           placeholder: 'e.g., Active',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2963,7 +2963,7 @@ export class MasterFieldConfigService {
           name: 'GHUCode',
           label: 'GHU Code',
           placeholder: 'e.g., GHU001',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2980,7 +2980,7 @@ export class MasterFieldConfigService {
           name: 'customerName',
           label: 'Customer Name',
           placeholder: 'e.g., ABC Industries',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -2996,7 +2996,7 @@ export class MasterFieldConfigService {
           name: 'customerCode',
           label: 'Customer Code',
           placeholder: 'e.g., CUST123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -3013,7 +3013,7 @@ export class MasterFieldConfigService {
           name: 'remark',
           label: 'Remark',
           placeholder: 'Remarks',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'textarea',
             editable: true,
@@ -3033,7 +3033,7 @@ export class MasterFieldConfigService {
           name: 'name',
           label: 'Name',
           placeholder: 'e.g., Honda Motors',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -3052,7 +3052,7 @@ export class MasterFieldConfigService {
           name: 'code',
           label: 'OEM Code',
           placeholder: 'e.g., OEM123',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true, 
@@ -3070,7 +3070,7 @@ export class MasterFieldConfigService {
           name: 'product',
           label: 'Product',
           placeholder: 'e.g., Engine Assembly',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -3089,7 +3089,7 @@ export class MasterFieldConfigService {
         {
           name: 'articleMasterId',
           label: 'Article Master ID',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true, 
@@ -3108,7 +3108,7 @@ export class MasterFieldConfigService {
         {
           name: 'itemName',
           label: 'Item Name',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -3127,7 +3127,7 @@ export class MasterFieldConfigService {
         {
           name: 'itemCode',
           label: 'Item Code',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
@@ -3147,7 +3147,7 @@ export class MasterFieldConfigService {
           name: 'requiredUom',
           label: 'Required UOM',
           placeholder: 'e.g., Kilogram',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -3163,7 +3163,7 @@ export class MasterFieldConfigService {
           name: 'requiredQty',
           label: 'Required Quantity',
           placeholder: 'e.g., 10.5',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -3181,7 +3181,7 @@ export class MasterFieldConfigService {
           name: 'stockedUom',
           label: 'Stocked UOM',
           placeholder: 'e.g., Gram',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
@@ -3197,7 +3197,7 @@ export class MasterFieldConfigService {
           name: 'stockedQty',
           label: 'Stocked Quantity',
           placeholder: 'e.g., 10500',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -3215,7 +3215,7 @@ export class MasterFieldConfigService {
           name: 'stockedToRequiredRatio',
           label: 'Stocked to Required Ratio',
           placeholder: 'e.g., 1000',
-          colClass: 'w-full md:w-1/2 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,

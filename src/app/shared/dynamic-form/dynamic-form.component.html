@@ -12,9 +12,9 @@
   </div>
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
    
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;">
         <ng-container *ngFor="let field of getVisibleFields(fields)">
-          <div *ngIf="!field.hidden" class="mb-4">
+          <div *ngIf="!field.hidden" [style.gridColumn]="getGridColumnSpan(field)">
             <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
               {{ field.label }} <span *ngIf="isRequired(field)">*</span>
             </label>
