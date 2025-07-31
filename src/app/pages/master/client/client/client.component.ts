@@ -65,7 +65,7 @@ export class ClientComponent {
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'client') {
         console.log(event, 'event')
-        this.handleFormSubmit(event.value, event?.id);
+        this.handleFormSubmit(event?.value, event?.id);
       }
     })
     this.formEvents.formCancel$.subscribe(event => {
@@ -165,6 +165,7 @@ export class ClientComponent {
       });
     } else {
       // Add
+      console.log(payload, 'payload')
       this.clientService.addClient(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
