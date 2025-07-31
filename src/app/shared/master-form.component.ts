@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DynamicFormComponent } from './dynamic-form.component';
+import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './master-field-config.service';
 import { MasterFormEventsService } from './master-form-events.service';
 
