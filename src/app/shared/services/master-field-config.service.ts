@@ -850,17 +850,7 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
           placeholder: 'Department'
         },
-        {
-  name: 'dob',
-  label: 'DOB',
-  colClass: 'col-span-3',
-  config: {
-    type: 'date',
-    editable: true
-  },
-  placeholder: 'DOB',
-  defaultValue: new Date('2025-08-15')
-},
+     
         {
           name: 'city',
           label: 'City',
@@ -918,6 +908,19 @@ export class MasterFieldConfigService {
           transformType: 'numbers-only',
           placeholder: 'Postal Code'
         },
+{
+  name: 'dob',
+  label: 'DOB',
+  colClass: 'col-span-3',
+  config: {
+    type: 'date',
+    editable: true,
+    minDate: new Date('1900-01-01'),
+    maxDate: new Date('2025-12-31')
+  },
+  placeholder: 'DOB'
+},
+
       ]
     }
     if (master === 'company') {
