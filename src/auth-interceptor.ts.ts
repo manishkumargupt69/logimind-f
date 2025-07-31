@@ -8,19 +8,31 @@ import { LoaderService } from './app/shared/loader/loader.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) {}
+  constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const loginInfo = JSON.parse(localStorage.getItem('loginInfo')!!);
-    const token = loginInfo?.token
-    let clonedRequest = req;
+    const token = loginInfo?.token;
+  
+    const selectedInfo = JSON.parse(localStorage.getItem('selectedinfo')!!); // Object to send in one header
+  
+    let headers: { [key: string]: string } = {};
+  
     if (token) {
-      clonedRequest = req.clone({
-        setHeaders: {
-          Authorization: `${token}`
-        }
-      });
+      headers['Authorization'] = `${token}`;
     }
+  
+    if (selectedInfo) {
+      headers['selectedInfo'] = JSON.stringify(selectedInfo); // send object as JSON string
+    }
+  
+    const clonedRequest = req.clone({
+      setHeaders: headers
+    });
+  
+    return next.handle(clonedRequest);
+  
+  
 
     this.loader.show();
     return next.handle(clonedRequest).pipe(

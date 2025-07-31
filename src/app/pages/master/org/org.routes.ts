@@ -13,12 +13,12 @@ export const ORG_ROUTES: Routes = [
         path: '',
         component: OrgComponent,
         children: [
-            { path: 'user', component: UserComponent },
-            { path: 'company', component: CompanyComponent },
-            { path: 'role', component: RoleComponent },
-            {path: 'user-role', component: UserRoleComponent},
-            {path: 'role-component', component: RoleComponentComponent},
-            {path: 'component', component: ComponentComponent}
+            { path: 'user', data: { breadcrumb: 'User' }, component: UserComponent },
+            { path: 'company', data: { breadcrumb: 'Company' }, component: CompanyComponent },
+            { path: 'role', data: { breadcrumb: 'Role' }, component: RoleComponent },
+            { path: 'user-role', data: { breadcrumb: 'User-Role' }, component: UserRoleComponent },
+            { path: 'role-component', data: { breadcrumb: 'Role-Component' }, component: RoleComponentComponent },
+            { path: 'component', data: { breadcrumb: 'Component' }, component: ComponentComponent }
         ]
     }
 ]

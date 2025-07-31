@@ -8,8 +8,8 @@ export const PARTY_ROUTES: Routes = [
         path: '',
         component: PartyComponent,
         children: [
-            { path: 'customer', component: CustomerComponent },
-            { path: 'vendor', component: VendorComponent }
+            { path: 'customer', data: { breadcrumb: 'Customer' }, component: CustomerComponent },
+            { path: 'vendor', data: { breadcrumb: 'Vendor' }, component: VendorComponent }
         ]
     }
 ]

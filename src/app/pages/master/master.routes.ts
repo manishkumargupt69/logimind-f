@@ -8,38 +8,47 @@ export const MASTER_ROUTES: Routes = [
     children: [
       {
         path: 'geo-location',
+        data: { breadcrumb: 'Geo Location' },
         loadChildren: () => import('./geo-location/geo-location.routes').then(m => m.GEO_LOCATION_ROUTES)
       },
       {
         path: 'client',
+        data: { breadcrumb: 'Client' },
         loadChildren: () => import('./client/client.routes').then(c => c.CLIENT_ROUTES)
       },
       {
         path: 'config',
+        data: { breadcrumb: 'Config' },
         loadChildren: () => import('./config/config.routes').then(c => c.CONFIG_ROUTES)
       },
       {
         path: 'org',
+        data: { breadcrumb: 'Org' },
         loadChildren: () => import('./org/org.routes').then(o => o.ORG_ROUTES)
       },
       {
         path: 'network',
+        data: { breadcrumb: 'Network' },
         loadChildren: () => import('./network/network.routes').then(n => n.NETWORK_ROUTES)
       },
       {
         path: 'item',
+        data: { breadcrumb: 'Item' },
         loadChildren: () => import('./item/item.routes').then(i => i.ITEM_ROUTES)
       },
       {
         path: 'party',
+        data: { breadcrumb: 'Party' },
         loadChildren: () => import('./party/party.routes').then(p => p.PARTY_ROUTES)
       },
       {
         path: 'ghu',
+        data: { breadcrumb: 'GHU' },
         loadChildren: () => import('./ghu/ghu.routes').then(g => g.GHU_ROUTES)
       },
       {
         path: 'general-code',
+        data: { breadcrumb: 'General Code' },
         loadChildren: () => import('./generalCode/general-code.route').then(g => g.GENERAL_ROUTES)
       }
       // Add more masters here
