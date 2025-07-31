@@ -681,7 +681,7 @@ export class MasterFieldConfigService {
         } ,
         {
           name: 'panNo',
-          label: 'Pan No',
+          label: 'PAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -716,7 +716,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'tanNo',
-          label: 'Tan No',
+          label: 'Tan No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -1032,7 +1032,7 @@ export class MasterFieldConfigService {
               pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
             },
             errorMessages: {
-              pattern: 'PAN must be in format: 5 letters + 4 digits + 1 letter (e.g. ABCDE1234F)'
+              pattern: 'PAN number must be in format: ABCDE1234F'
             }
           },
           placeholder: 'e.g. ABCDE1234F',
@@ -1040,7 +1040,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'gst',
-          label: 'GST No',
+          label: 'GST No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -1057,7 +1057,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'tan',
-          label: 'TAN No',
+          label: 'TAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -1066,7 +1066,7 @@ export class MasterFieldConfigService {
               pattern: '^[A-Z]{4}[0-9]{5}[A-Z]$'
             },
             errorMessages: {
-              pattern: 'TAN must be in format: 4 letters + 5 digits + 1 letter (e.g. ABCD12345E)'
+              pattern: 'TAN must be in format : ANCD12345E'
             }
           },
           placeholder: 'e.g. ABCD12345E',
