@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
@@ -32,7 +32,7 @@ export class ZoneComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  cities: any[] = [];
+
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
@@ -105,9 +105,7 @@ export class ZoneComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('city/search-city', {limit:50}).subscribe(response => {
-      this.cities = response?.data?.data || [];
-    });
+
   }
 
   async addData() {
@@ -115,7 +113,6 @@ export class ZoneComponent {
       info: {
         master: 'zone',
         initialValue: {},
-        options: { cities: this.cities },
         returnUrl: this.router.url
       }
     });
@@ -133,7 +130,6 @@ export class ZoneComponent {
       info: {
         master: 'zone',
         initialValue: selected,
-        options: { cities: this.cities },
         returnUrl: this.router.url
       }
     });

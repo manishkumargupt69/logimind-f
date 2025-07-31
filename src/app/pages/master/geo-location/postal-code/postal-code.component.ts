@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
@@ -31,7 +31,7 @@ export class PostalCodeComponent {
   private masterService = inject(MasterService)
 
   rowData: any[] = [];
-  suburbs: any[] = [];
+
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
@@ -109,9 +109,7 @@ export class PostalCodeComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.masterService.getOptions('suburb/search-suburb', {limit:50}).subscribe(response => {
-      this.suburbs = response?.data?.data || [];
-    });
+
   }
 
   async addData() {
@@ -119,7 +117,6 @@ export class PostalCodeComponent {
       info: {
         master: 'postalCode',
         initialValue: {},
-        options: { suburbs: this.suburbs },
         returnUrl: this.router.url
       }
     });
@@ -137,7 +134,7 @@ export class PostalCodeComponent {
       info: {
         master: 'postalCode',
         initialValue: selected,
-        options: { suburbs: this.suburbs },
+
         returnUrl: this.router.url
       }
     });

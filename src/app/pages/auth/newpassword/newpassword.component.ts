@@ -8,7 +8,7 @@ import {InputGroupAddon} from 'primeng/inputgroupaddon';
 import {Ripple} from 'primeng/ripple';
 import { AuthService } from '../auth.service';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from 'src/app/shared/common-function.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgIf } from '@angular/common';
 
 @Component({

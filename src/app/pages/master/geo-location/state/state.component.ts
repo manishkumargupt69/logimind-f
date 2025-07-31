@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { CommonModule } from '@angular/common';
 import { take } from 'rxjs';
@@ -36,8 +36,6 @@ export class StateListComponent {
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   totalItems: number = 0;
-  regions: any[] = []
-  countries: any[] = []
   columnDefs: any[] = [
 
 
@@ -105,13 +103,6 @@ export class StateListComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('region/search-region', {limit:20}).subscribe(response => {
-      this.regions = response?.data?.data || [];
-    });
-
-    this.masterService.getOptions('country/search-country', {limit:20}).subscribe(response => {
-      this.countries = response?.data?.data || [];
-    });
   }
 
   async addData() {
@@ -119,7 +110,6 @@ export class StateListComponent {
       info: {
         master: 'state',
         initialValue: {},
-        options: { regions: this.regions, countries: this.countries },
         returnUrl: this.router.url
       }
     });
@@ -137,7 +127,6 @@ export class StateListComponent {
       info: {
         master: 'state',
         initialValue: selected,
-        options: { regions: this.regions, countries: this.countries },
         returnUrl: this.router.url
       }
     });
@@ -181,14 +170,10 @@ confirmDelete(item: string | any | any[]) {
 
 
   handleFormSubmit(value: any, id: any) {
-    // Find the region name from the regions array
-    const regionObj = this.regions.find(r => r.id === value.regionId);
-    const regionName = regionObj ? regionObj.name : '';
-
     // Add regionName to the payload
     const payload = {
       ...value,
-      regionName
+      regionName: value.regionName
     };
 
     if (id) {

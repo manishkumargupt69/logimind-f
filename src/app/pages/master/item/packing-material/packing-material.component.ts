@@ -5,8 +5,8 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
@@ -28,8 +28,7 @@ export class PackingMaterialComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   // packingMaterialForm!: FormGroup;
-  items: any[] = [];
-  articles: any[] = [];
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -96,12 +95,7 @@ export class PackingMaterialComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('article/search-article', {}).subscribe(response => {
-      this.articles = response?.data?.data || [];
-    });
-    this.masterService.getOptions('item/search-item', {}).subscribe(response => {
-      this.items = response?.data?.data || [];
-    });
+
   }
 
   async addData() {
@@ -109,7 +103,6 @@ export class PackingMaterialComponent {
       info: {
         master: 'packingMaterial',
         initialValue: {},
-        options: { items: this.items, articles: this.articles },
         returnUrl: this.router.url
       }
     });
@@ -127,7 +120,7 @@ export class PackingMaterialComponent {
       info: {
         master: 'packingMaterial',
         initialValue: selected,
-        options: { items: this.items, articles: this.articles },
+
         returnUrl: this.router.url
       }
     });

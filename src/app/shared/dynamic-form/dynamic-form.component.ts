@@ -12,6 +12,7 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
+import { DynamicOptionsService } from '../services/dynamic-options.service';
 
 import { AbstractControl, ValidationErrors} from '@angular/forms';
 
@@ -58,9 +59,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Output() formCancel = new EventEmitter<any>();
 
   form!: FormGroup;
+  fieldOptions: { [key: string]: any[] } = {};
 
-  ngOnInit() { this.buildForm(); }
-  ngOnChanges() { this.buildForm(); }
+  constructor(private dynamicOptionsService: DynamicOptionsService) {}
+
+  ngOnInit() { 
+    this.buildForm(); 
+    this.loadDynamicOptions();
+  }
+  ngOnChanges() { 
+    this.buildForm(); 
+  }
 
   buildForm() {
     const group: any = {};
@@ -218,6 +227,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (control) {
       control.setValue(value, { emitEvent: false });
     }
+  }
+
+  loadDynamicOptions() {
+    this.fields.forEach(field => {
+      if (field.config?.type === 'select' && field.options) {
+        this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+          this.fieldOptions[field.name] = options;
+        });
+      }
+    });
+  }
+
+  getFieldOptions(fieldName: string): any[] {
+    return this.fieldOptions[fieldName] || [];
   }
 
   getGridColumnSpan(field: any): string {
