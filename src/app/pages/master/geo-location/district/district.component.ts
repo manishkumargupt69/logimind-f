@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
@@ -32,7 +32,7 @@ export class DistrictComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  states: any[] = [];
+
   columnDefs = [
 
   ];
@@ -98,9 +98,6 @@ export class DistrictComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('state/search-state', {limit:50}).subscribe(response => {
-      this.states = response?.data?.data || [];
-    });
   }
 
   async addData() {
@@ -108,7 +105,6 @@ export class DistrictComponent {
       info: {
         master: 'district',
         initialValue: {},
-        options: { states: this.states },
         returnUrl: this.router.url
       }
     });
@@ -126,7 +122,6 @@ export class DistrictComponent {
       info: {
         master: 'district',
         initialValue: selected,
-        options: { regions: this.states },
         returnUrl: this.router.url
       }
     });

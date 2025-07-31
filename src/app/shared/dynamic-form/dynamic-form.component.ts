@@ -1,0 +1,268 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { CommonModule, JsonPipe, NgClass } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextarea } from 'primeng/inputtextarea';
+import { DropdownModule } from 'primeng/dropdown';
+import { CheckboxModule } from 'primeng/checkbox';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { CalendarModule } from 'primeng/calendar';
+import { PasswordModule } from 'primeng/password';
+import { ButtonModule } from 'primeng/button';
+import { FormErrorPipe } from '../form-error.pipe';
+import { InputTransformDirective } from '../directives/input-transform.directive';
+import { DynamicOptionsService } from '../services/dynamic-options.service';
+
+
+import { AbstractControl, ValidationErrors} from '@angular/forms';
+import { ButtonGroupModule } from 'primeng/buttongroup';
+
+function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
+  const form = group as FormGroup;
+  const withoutPacking = form.get('volumeWithoutPacking')?.value;
+  const withPacking = form.get('volumeWithPacking')?.value;
+
+  if (
+    withoutPacking != null &&
+    withPacking != null &&
+    withoutPacking > withPacking
+  ) {
+    return { volumeMismatch: true };
+  }
+
+  return null;
+}
+
+@Component({
+  selector: 'app-dynamic-form',
+  standalone: true,
+  imports: [
+    CommonModule, ReactiveFormsModule,
+    InputTextModule, InputTextarea, DropdownModule,
+    CheckboxModule, RadioButtonModule, CalendarModule,
+    PasswordModule, ButtonModule, FormErrorPipe,
+    InputTransformDirective,ButtonGroupModule
+  ],
+  templateUrl: './dynamic-form.component.html',
+  styleUrls: ['./dynamic-form.component.scss']
+})
+export class DynamicFormComponent implements OnInit, OnChanges {
+  @Input() fields: any[] = [];
+  @Input() initialValue: any = {};
+  @Input() submitLabel: string = 'Save';
+  @Input() cancelLabel: string = 'Cancel';
+  @Input() showCancel: boolean = true;
+  @Input() showReset: boolean = true;
+  @Input() resetLabel: string = 'Reset';
+  @Input() master: string = ''; // Added master input
+
+  @Output() formSubmit = new EventEmitter<any>();
+  @Output() formCancel = new EventEmitter<any>();
+
+  form!: FormGroup;
+  fieldOptions: { [key: string]: any[] } = {};
+
+  constructor(private dynamicOptionsService: DynamicOptionsService) {}
+
+  ngOnInit() { 
+    this.buildForm(); 
+    this.loadDynamicOptions();
+  }
+  ngOnChanges() { 
+    this.buildForm(); 
+  }
+
+  buildForm() {
+    const group: any = {};
+
+    for (const field of this.fields) {
+      group[field.name] = [
+       this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
+        this.buildValidators(field)
+      ];
+    }
+
+    this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
+
+    const lengthControl = this.form.get('dimensionLength');
+    const widthControl = this.form.get('dimensionWidth');
+    const heightControl = this.form.get('dimensionHeight');
+    const volumeCalculatedControl = this.form.get('volumeCalculated');
+
+    if (volumeCalculatedControl) {
+      volumeCalculatedControl.disable();  
+    }
+
+    if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+      this.form.valueChanges.subscribe(() => {
+        const length = parseFloat(lengthControl.value) || 0;
+        const width = parseFloat(widthControl.value) || 0;
+        const height = parseFloat(heightControl.value) || 0;
+
+        const volume = length * width * height;
+
+        if (volumeCalculatedControl.value !== volume) {
+          volumeCalculatedControl.setValue(volume, { emitEvent: false });
+        }
+      });
+    }
+  }
+
+  onSubmit() {
+    if (this.form.valid) {
+      const rawValue = this.form.getRawValue();
+
+      const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
+        const field = this.fields.find(f => f.name === key);
+        const fieldType = field?.type;
+
+        // Normalize empty values
+        const isEmpty = value === null || value === undefined || value === '';
+
+        if (isEmpty) {
+          if (['number'].includes(fieldType)) {
+            acc[key] = 0;
+          } else {
+            acc[key] = '';
+          }
+        } else {
+          acc[key] = value;
+        }
+
+        return acc;
+      }, {} as any);
+
+      this.formSubmit.emit(transformedValue);
+    } else {
+      this.form.markAllAsTouched();
+    }
+  }
+
+  getVisibleFields(fields: any[]) {
+    if (!this.form) return fields;
+
+    return fields.filter(field => {
+      if (!field.showWhen) return true;
+
+      const dependency = this.form.get(field.showWhen.field);
+      if (!dependency) return true;
+
+      const expectedValue = field.showWhen.value;
+      const currentValue = dependency.value;
+
+      return Array.isArray(expectedValue)
+        ? expectedValue.includes(currentValue)
+        : expectedValue === currentValue;
+    });
+  }
+
+  onCancel() { this.formCancel.emit('true'); }
+  onReset() { this.form.reset(); }
+
+  isRequired(field: any) {
+    return field.config?.validations?.required === true;
+  }
+
+  buildValidators(field: any): any[] {
+    const validators: any[] = [];
+    
+    // Only use config.validations object (new structure)
+    if (field.config?.validations) {
+      const validations = field.config.validations;
+      
+      if (validations.required) {
+        validators.push(Validators.required);
+      }
+      if (validations.pattern) {
+        validators.push(Validators.pattern(new RegExp(validations.pattern)));
+      }
+      if (validations.minlength) {
+        validators.push(Validators.minLength(validations.minlength));
+      }
+      if (validations.maxlength) {
+        validators.push(Validators.maxLength(validations.maxlength));
+      }
+      if (validations.min !== undefined) {
+        validators.push(Validators.min(validations.min));
+      }
+      if (validations.max !== undefined) {
+        validators.push(Validators.max(validations.max));
+      }
+      if (validations.email) {
+        validators.push(Validators.email);
+      }
+    }
+    
+    return validators;
+  }
+
+  getFormControl(fieldName: string): FormControl | null {
+    return this.form.get(fieldName) as FormControl;
+  }
+
+  get pageTitle(): string {
+    const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
+    return `${this.submitLabel} ${masterLabel}`;
+  }
+
+
+
+  onNumberInput(event: any, field: any) {
+    const input = event.target;
+    let value = input.value;
+    
+    // Remove negative sign and non-numeric characters
+    value = value.replace(/[^0-9]/g, '');
+    
+    // Check for maxlength (number of digits)
+    const maxLength = field.config?.validations?.maxlength;
+    if (maxLength && value.length > maxLength) {
+      value = value.substring(0, maxLength);
+    }
+    
+    // Update both input value and form control
+    input.value = value;
+    const control = this.form.get(field.name);
+    if (control) {
+      control.setValue(value, { emitEvent: false });
+    }
+  }
+
+  loadDynamicOptions() {
+    this.fields.forEach(field => {
+      if (field.config?.type === 'select' && field.options) {
+        this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+          this.fieldOptions[field.name] = options;
+        });
+      }
+    });
+  }
+
+  getFieldOptions(fieldName: string): any[] {
+    return this.fieldOptions[fieldName] || [];
+  }
+
+  getGridColumnSpan(field: any): string {
+    // Parse colClass to determine column span
+    if (!field.colClass) return 'span 3'; // Default: 3 columns (4 fields per row)
+    
+    const colClass = field.colClass;
+    
+    // Check for col-span-X patterns
+    if (colClass.includes('col-span-12')) return 'span 12'; // Full width
+    if (colClass.includes('col-span-6')) return 'span 6';   // Half width (2 fields per row)
+    if (colClass.includes('col-span-4')) return 'span 4';   // One-third width (3 fields per row)
+    if (colClass.includes('col-span-3')) return 'span 3';   // Quarter width (4 fields per row)
+    if (colClass.includes('col-span-2')) return 'span 2';   // One-sixth width (6 fields per row)
+    if (colClass.includes('col-span-1')) return 'span 1';   // One-twelfth width (12 fields per row)
+    
+    // Check for old width classes
+    if (colClass.includes('w-full')) return 'span 12';      // Full width
+    if (colClass.includes('w-1/2')) return 'span 6';        // Half width
+    if (colClass.includes('w-1/3')) return 'span 4';        // One-third width
+    if (colClass.includes('w-1/4')) return 'span 3';        // Quarter width
+    
+    return 'span 3'; // Default fallback
+  }
+} 
