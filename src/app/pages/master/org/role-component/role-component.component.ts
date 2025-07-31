@@ -5,8 +5,8 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 
@@ -28,8 +28,7 @@ export class RoleComponentComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
 
-  components: any[] = [];
-  roles: any[] = [];
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -95,12 +94,6 @@ export class RoleComponentComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('role/search-role', {}).subscribe(response => {
-      this.roles = response?.data?.data || [];
-    });
-    this.masterService.getOptions('component/search-component', {}).subscribe(response => {
-      this.components = response?.data?.data || [];
-    });
   }
 
   async addData() {
@@ -108,7 +101,6 @@ export class RoleComponentComponent {
       info: {
         master: 'roleComponent',
         initialValue: {},
-        options: { roles: this.roles, components: this.components },
         returnUrl: this.router.url
       }
     });
@@ -126,7 +118,6 @@ export class RoleComponentComponent {
       info: {
         master: 'roleComponent',
         initialValue: selected,
-        options: { roles: this.roles, components: this.components },
         returnUrl: this.router.url
       }
     });

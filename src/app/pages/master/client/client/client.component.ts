@@ -5,8 +5,8 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { ClientService } from '../client.service';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
@@ -28,7 +28,7 @@ export class ClientComponent {
   private clientService = inject(ClientService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  cities: any[] = [];
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
@@ -97,9 +97,6 @@ export class ClientComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-    this.masterService.getOptions('city/search-city',{limit:50}).subscribe(response => {
-      this.cities = response?.data?.data || [];
-    });
   }
 
   async addData() {
@@ -107,8 +104,7 @@ export class ClientComponent {
       info: {
         master: 'client',
         initialValue: {},
-        returnUrl: this.router.url,
-        options: { cities: this.cities }
+        returnUrl: this.router.url
       }
     });
   }
@@ -125,8 +121,7 @@ export class ClientComponent {
       info: {
         master: 'client',
         initialValue: selected,
-        returnUrl: this.router.url,
-        options: { cities: this.cities }
+        returnUrl: this.router.url
       }
     });
   }

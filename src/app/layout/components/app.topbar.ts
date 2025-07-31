@@ -12,7 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
-import { CommonFunctionService } from '@/shared/common-function.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 @Component({
     selector: '[app-topbar]',

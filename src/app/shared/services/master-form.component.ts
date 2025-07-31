@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
+import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './master-field-config.service';
 import { MasterFormEventsService } from './master-form-events.service';
 
@@ -34,13 +34,7 @@ export class MasterFormComponent {
     const nav: any = this.router.getCurrentNavigation();
     if (nav?.extras?.info) {
       this.master = nav.extras.info['master'];
-      const options = nav.extras.info['options'] || {};
-      this.fields = this.configService.getFields(
-        this.master,
-        options.regions, options.countries, options.states, options.districts,
-        options.cities, options.zones, options.subzones, options.suburbs,
-        options.roles, options.components, options.users, options.postalCodes, options.quick, options.oem, options.items, options.articles
-      ) || [];
+      this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || {};
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
