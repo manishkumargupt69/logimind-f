@@ -593,7 +593,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'address1',
-          label: 'Address',
+          label: 'Address 1',
           colClass: 'col-span-3',
           config: {
             type: 'text',
