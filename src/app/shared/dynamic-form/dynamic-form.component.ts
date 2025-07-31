@@ -150,7 +150,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   onReset() { this.form.reset(); }
 
   isRequired(field: any) {
-    return field.config?.required === true;
+    return field.config?.validations?.required === true;
   }
 
   buildValidators(field: any): any[] {
