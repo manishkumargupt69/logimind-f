@@ -18,7 +18,7 @@
             <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
               {{ field.label }} <span *ngIf="isRequired(field)">*</span>
             </label>
-
+ 
             <input
               *ngIf="field.config?.type === 'text'"
               pInputText
