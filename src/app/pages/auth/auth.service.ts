@@ -26,12 +26,12 @@ export class AuthService {
     sessionStorage.removeItem('otpMobile');
   }
 
-  verifyOtp(data:any) {
+  verifyOtp(data: any) {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['OTP_VERIFY']}`, data);
   }
 
-  sendOtp(data:any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`,  data);
+  sendOtp(data: any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, data);
   }
 
   saveLoginInfo(loginInfo: any) {
@@ -41,16 +41,16 @@ export class AuthService {
     }
     localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
-      next: (res:any) => {
+      next: (res: any) => {
         console.log(res?.data)
-        localStorage.setItem('ProfileImage',res?.signedUrl);
+        localStorage.setItem('ProfileImage', res?.signedUrl);
       },
       error: (err) => {
         console.error('HTTP Error', err);
       }
     });
   }
-  setProfilePic(picPath:string){
+  setProfilePic(picPath: string) {
     return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
 
   }
@@ -58,27 +58,26 @@ export class AuthService {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
   }
- 
 
   removeToken() {
-     localStorage.removeItem(this.tokenKey);
-     sessionStorage.clear();
+    localStorage.removeItem(this.tokenKey);
+    sessionStorage.clear();
   }
-  logoutFunction(){
+  logoutFunction() {
     const loginInfo = this.getLoginInfo();
-        this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
-            headers: { Authorization: `Bearer ${loginInfo?.token}` }
-        }).subscribe({
-            next: () => {
-                this.removeToken();
-                this.router.navigate(['auth/login']);
-            },
-            error: (err) => {
-                console.error('Logout failed:', err);
-                this.removeToken(); // Even if API fails, still remove token
-                this.router.navigate(['auth/login']);
-            }
-        });
+    this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
+      headers: { Authorization: `Bearer ${loginInfo?.token}` }
+    }).subscribe({
+      next: () => {
+        this.removeToken();
+        this.router.navigate(['auth/login']);
+      },
+      error: (err) => {
+        console.error('Logout failed:', err);
+        this.removeToken(); // Even if API fails, still remove token
+        this.router.navigate(['auth/login']);
+      }
+    });
   }
 
   resetPassword(data: any) {
@@ -92,14 +91,14 @@ export class AuthService {
   getOtpExpiry(): number | null {
     return this.otpExpiry;
   }
-  updateUserProfile(data:any,id:string){
+  updateUserProfile(data: any, id: string) {
     return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
   }
-  getUserDetail(id:string){
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`,{});
+  getUserDetail(id: string) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`, {});
   }
 
-  constructor(private http: HttpClient,private router: Router,) {}
+  constructor(private http: HttpClient, private router: Router,) { }
 }
 
 

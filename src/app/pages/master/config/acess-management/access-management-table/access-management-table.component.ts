@@ -5,7 +5,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { take } from 'rxjs';
 
 interface TableEntry {

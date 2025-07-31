@@ -5,8 +5,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from 'src/app/shared/master-form-events.service';
-import { MasterFieldConfigService } from 'src/app/shared/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs/operators';
 // import { themeQuartz } from 'ag-grid-community';
@@ -32,8 +32,7 @@ export class CityComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  districts: any[] = [];
-  states: any[] = [];
+
   columnDefs = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
     {
@@ -114,18 +113,6 @@ export class CityComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
 
-    this.masterService.getOptions('state/search-state', {
-  limit: 50
-}).subscribe(response => {
-  this.states = response?.data?.data || [];
-});
-
-this.masterService.getOptions('district/search-district', {
-  limit: 50
-}).subscribe(response => {
-  this.districts = response?.data?.data || [];
-});
-
   }
 
   addData() {
@@ -133,7 +120,6 @@ this.masterService.getOptions('district/search-district', {
       info: {
         master: 'city',
         initialValue: {},
-        options: { states: this.states, districts: this.districts },
         returnUrl: this.router.url
       }
     });
@@ -151,7 +137,6 @@ this.masterService.getOptions('district/search-district', {
       info: {
         master: 'city',
         initialValue: selected,
-        options: { states: this.states, districts: this.districts },
         returnUrl: this.router.url
       }
     });
