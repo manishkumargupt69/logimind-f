@@ -500,13 +500,16 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-                validations: {
-                required: true
-              },
-              errorMessages: {
-                required: 'Client name is required'
-              }
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Client name is required',
+              pattern: 'Name can only contain letters and spaces'
+            }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         },
         {
@@ -517,11 +520,13 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              pattern: '^[A-Za-z\\s]+$'
             },  
             errorMessages: {
-              pattern: 'Display name cannot contain numbers'
+              pattern: 'Display name can contain letters, numbers, and spaces'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Display Name'
         },
         {
@@ -640,12 +645,14 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+              minlength: 10,
+              maxlength: 10
             },
             errorMessages: {
               pattern: 'PAN number must be in format: ABCDE1234F'
             }
           },
+          transformType: 'uppercase',
           placeholder: 'e.g. ABCDE1234F',
         },
         {
@@ -662,6 +669,7 @@ export class MasterFieldConfigService {
               pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
             }
           },
+          transformType: 'uppercase',
           placeholder: 'e.g. 22AAAAA0000A1Z5',
         },
         {
@@ -678,6 +686,7 @@ export class MasterFieldConfigService {
               pattern: 'TAN number must be in format: ABCD12345E'
             }
           },
+          transformType: 'uppercase',
           placeholder: 'e.g. ABCD12345E',
         },
       ]
