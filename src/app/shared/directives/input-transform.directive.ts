@@ -95,8 +95,9 @@ export class InputTransformDirective implements OnInit {
 
   private transformCapitalize(value: string): string {
     // Remove numbers and special characters, keep only letters and spaces
-    value = value.replace(/[^A-Za-z\s]/g, '');
-    
+    // value = value.replace(/[^A-Za-z\s]/g, '');
+    value = value.replace(/[^A-Za-z\s\.]/g, '');
+
     // Capitalize first letter of each word
     if (value.length > 0) {
       return value.split(' ')
