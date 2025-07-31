@@ -243,7 +243,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true, 
+            editable: true,
             validations: {
               required: true
             },
@@ -396,7 +396,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true,   
+            editable: true,
             validations: {
               required: true
             },
@@ -553,7 +553,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               pattern: '^[A-Za-z\\s]+$'
-            },  
+            },
             errorMessages: {
               pattern: 'Display name can contain letters, numbers, and spaces'
             }
@@ -568,11 +568,11 @@ export class MasterFieldConfigService {
           config: {
             type: 'number',
             editable: true,
-              validations: {
+            validations: {
               required: true,
               pattern: '^[6-9]\\d{9}$',
-                minlength: 10,
-                maxlength: 10
+              minlength: 10,
+              maxlength: 10
             },
             errorMessages: {
               required: 'Mobile number is required',
@@ -583,7 +583,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 9876543210',
         },
-       
+
         {
           name: 'email',
           label: 'Email',
@@ -655,7 +655,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 12 Main St, Apt 4C'
         },
-       
+
         {
           name: 'cityId',
           label: 'City Name',
@@ -681,7 +681,7 @@ export class MasterFieldConfigService {
         } ,
         {
           name: 'panNo',
-          label: 'Pan No',
+          label: 'PAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -716,7 +716,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'tanNo',
-          label: 'Tan No',
+          label: 'Tan No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -744,12 +744,14 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'Name is required',
-              pattern: 'Name cannot contain numbers'
+              required: 'User name is required',
+              pattern: 'Name can only contain letters and spaces'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         },
         {
@@ -757,9 +759,8 @@ export class MasterFieldConfigService {
           label: 'Mobile',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'number',
             editable: true,
-            required: true,
             validations: {
               required: true,
               pattern: '^[6-9]\\d{9}$',
@@ -802,7 +803,6 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-            required: true,
             validations: {
               required: true,
               pattern: '^[a-zA-Z0-9 ]*$'
@@ -812,15 +812,17 @@ export class MasterFieldConfigService {
               pattern: 'User ID can only contain letters, numbers, and spaces'
             }
           },
+          transformType: 'alphanumeric',
           placeholder: 'e.g. user123',
         },
+
         {
           name: 'pwdHash',
           label: 'Pwd Hash',
           colClass: 'col-span-3',
           config: {
             type: 'password',
-            editable: true,   
+            editable: true,
             validations: {
               required: true
             },
@@ -838,11 +840,15 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s&-]+$'
             },
             errorMessages: {
-              pattern: 'Department cannot contain numbers'
+              required: 'Department is required',
+              pattern: 'Department can only contain letters, spaces, "&", and hyphens'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Department'
         },
         {
@@ -863,11 +869,15 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: false,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              pattern: 'City cannot contain numbers'
+              required: 'City is required',
+              pattern: 'City can only contain letters and spaces'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'City'
         },
         {
@@ -878,11 +888,15 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: false,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              pattern: 'State cannot contain numbers'
+              required: 'State is required',
+              pattern: 'State can only contain letters and spaces'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'State'
         },
         {
@@ -893,12 +907,15 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: false,
               pattern: '^\\d{6}$'
             },
             errorMessages: {
+              required: 'Postal Code is required',
               pattern: 'Postal code must be exactly 6 digits'
             }
           },
+          transformType: 'numbers-only',
           placeholder: 'Postal Code'
         },
       ]
@@ -911,15 +928,17 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-              editable: true,
+            editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Company name is required',
               pattern: 'Company name cannot contain numbers'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         },
         {
@@ -931,12 +950,14 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Legal name is required',
               pattern: 'Legal name cannot contain numbers'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         },
         {
@@ -959,6 +980,7 @@ export class MasterFieldConfigService {
               maxlength: 'Phone number must be exactly 10 digits'
             }
           },
+          transformType: 'numbers-only',
           placeholder: 'e.g. 9876543210',
         },
         {
@@ -968,7 +990,6 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-            required: true,
             validations: {
               required: true,
               pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
@@ -986,7 +1007,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               email: true,
@@ -1002,7 +1023,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'pan',
-          label: 'Pan No',
+          label: 'PAN No',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -1015,38 +1036,41 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. ABCDE1234F',
+          transformType: 'uppercase'
         },
         {
           name: 'gst',
-          label: 'Gst No',
+          label: 'GST No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
             validations: {
-              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
             },
             errorMessages: {
-              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+              pattern: 'GST must be in format: 22AAAAA0000A1Z5'
             }
           },
           placeholder: 'e.g. 22AAAAA0000A1Z5',
+          transformType: 'uppercase'
         },
         {
           name: 'tan',
-          label: 'Tan No',
+          label: 'TAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
             validations: {
-              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
+              pattern: '^[A-Z]{4}[0-9]{5}[A-Z]$'
             },
             errorMessages: {
-              pattern: 'TAN number must be in format: ABCD12345E'
+              pattern: 'TAN must be in format : ANCD12345E'
             }
           },
           placeholder: 'e.g. ABCD12345E',
+          transformType: 'uppercase'
         },
         {
           name: 'CIN',
@@ -1062,8 +1086,9 @@ export class MasterFieldConfigService {
               pattern: 'CIN must be in format: L12345MH2020PLC123456'
             }
           },
-          placeholder: 'e.g. L12345MH2020PLC123456'
-        }
+          placeholder: 'e.g. L12345MH2020PLC123456',
+          transformType: 'uppercase'
+        },
       ]
     }
     if (master === 'quickCode') {
@@ -1147,7 +1172,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^FY \\d{4}-\\d{2}$'
@@ -1622,7 +1647,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^[A-Za-z\\s]+$'
@@ -1748,7 +1773,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 800W digital microwave'
         },
-       {
+        {
           name: 'articleLocation',
           label: 'Article Location',
           colClass: 'col-span-3',
@@ -1865,18 +1890,18 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 35'
         },
-         { 
-           name: 'volume', 
-           label: 'Volume', 
-           colClass: 'col-span-3',
-           config: {
-             type: 'number',
-             editable: false,
-             defaultValue: 0
-           },
-           defaultValue: 0, 
-           disabled: true 
-         },
+        {
+          name: 'volume',
+          label: 'Volume',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: false,
+            defaultValue: 0
+          },
+          defaultValue: 0,
+          disabled: true
+        },
 
         {
           name: 'dimensionUom',
@@ -1938,7 +1963,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'number',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               min: 0
@@ -2208,7 +2233,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true, 
+            editable: true,
             validations: {
               required: true
             },
@@ -2321,7 +2346,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^\\d{8}$'
@@ -2623,7 +2648,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true, 
+            editable: true,
             validations: {
               required: true
             },
@@ -2854,7 +2879,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'number',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^[0-9]+(\\.[0-9]+)?$'
@@ -2947,7 +2972,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'number',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^[0-9]+(\\.[0-9]+)?$'
@@ -3169,7 +3194,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'text',
-            editable: true, 
+            editable: true,
             validations: {
               required: true,
               pattern: '^OEM\\d{3}$'
@@ -3206,7 +3231,7 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true, 
+            editable: true,
             validations: {
               required: true
             },
@@ -3362,7 +3387,7 @@ export class MasterFieldConfigService {
           colClass: 'w-full md:w-full px-2 mb-4',
           config: {
             type: 'textarea',
-            editable: true, 
+            editable: true,
             validations: {
               required: true
             },
