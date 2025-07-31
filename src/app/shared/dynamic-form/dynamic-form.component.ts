@@ -13,7 +13,9 @@ import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 
+
 import { AbstractControl, ValidationErrors} from '@angular/forms';
+import { ButtonGroupModule } from 'primeng/buttongroup';
 
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
@@ -39,7 +41,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
-    InputTransformDirective
+    InputTransformDirective,ButtonGroupModule
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
@@ -67,9 +69,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     for (const field of this.fields) {
       group[field.name] = [
-        field.config?.type === 'date' && typeof this.initialValue[field.name] === 'string'
-          ? new Date(this.initialValue[field.name])
-          : this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
+       this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
         this.buildValidators(field)
       ];
     }
