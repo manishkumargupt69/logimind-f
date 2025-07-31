@@ -161,7 +161,10 @@ export class CompanyComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/org/company']);
-        }
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
       });
     } else {
       // Add
@@ -169,7 +172,10 @@ export class CompanyComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/org/company']);
-        }
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
       });
     }
   }
