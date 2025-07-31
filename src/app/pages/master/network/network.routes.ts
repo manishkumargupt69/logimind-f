@@ -11,10 +11,10 @@ export const NETWORK_ROUTES: Routes = [
         path: '',
         component: NetworkComponent,
         children: [
-            { path: 'transport-route', component: TransportRouteComponent },
-            { path: 'service-network', component: ServiceNetworkComponent },
-            { path: 'location', component: LocationComponent },
-            { path: 'ship-point', component: ShipPointComponent }
+            { path: 'transport-route', data: { breadcrumb: 'Transport-Route' }, component: TransportRouteComponent },
+            { path: 'service-network', data: { breadcrumb: 'Service-Network' }, component: ServiceNetworkComponent },
+            { path: 'location', data: { breadcrumb: 'Location' }, component: LocationComponent },
+            { path: 'ship-point', data: { breadcrumb: 'Ship-Point' }, component: ShipPointComponent }
         ]
     }
 ]

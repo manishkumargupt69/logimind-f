@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-
-  getFields(master: string, regions: any[] = [], countries: any[] = [], states: any[] = [], districts: any[] = [], cities: any[] = [], zones: any[] = [], subzones: any[] = [], suburbs: any[] = [], roles: any[] = [], components: any[] = [], users: any[] = [], postalCodes: any[] = [], quick: { articleCategory?: any[], articleLocation?: any[] } = {}, oem: any[] = [], articles: any[] = [], items: any[] = []) {
+  
+  getFields(master: string) {
     if (master === 'state') {
       return [
         {
@@ -56,9 +56,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Region',
-          options: regions,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'region/search-region',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         },
         {
           name: 'countryId',
@@ -75,9 +78,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Country',
-          options: countries,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'country/search-country',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         }
       ];
     }
@@ -246,9 +252,13 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a State',
-          options: states,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          },
+          
         }
       ]
     }
@@ -286,9 +296,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a State',
-          options: states,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         },
         {
           name: 'districtId',
@@ -305,9 +318,13 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a District',
-          options: districts,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'district/search-district',
+            optionLabel: 'name',
+            optionValue: 'id'
+          },
+         
         }
       ]
     }
@@ -345,9 +362,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a City',
-          options: cities,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'city/search-city',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         }
       ]
     }
@@ -385,9 +405,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a zone',
-          options: zones,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'zone/search-zone',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         }
       ]
     }
@@ -425,9 +448,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a city',
-          options: cities,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'city/search-city',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         },
         {
           name: 'subZoneId',
@@ -444,9 +470,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a subzone',
-          options: subzones,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'subzone/search-subzone',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         }
       ]
     }
@@ -485,9 +514,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a suburb',
-          options: suburbs,
-          optionLabel: 'name',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'suburb/search-suburb',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         }
       ]
     }
@@ -630,13 +662,23 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
           },
           placeholder: 'Select a city',
-          options: cities,
-          optionLabel: 'name',
-          optionValue: 'id'
-        },
+          options: {
+            type: 'dynamic',
+            endpoint: 'city/search-city',
+            params: { limit: 50 },
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        } ,
         {
           name: 'panNo',
           label: 'Pan No',
@@ -1636,7 +1678,12 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a role',
-          options: roles,
+          options: {
+            type: 'dynamic',
+            endpoint: 'role/search-role',
+            optionLabel: 'roleName',
+            optionValue: 'id'
+          },
           optionLabel: 'roleName',
           optionValue: 'id'
         },
@@ -1655,9 +1702,13 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a component',
-          options: components,
-          optionLabel: 'componentName',
-          optionValue: 'id'
+          options: {
+            type: 'dynamic',
+            endpoint: 'component/search-component',
+            optionLabel: 'componentName',
+            optionValue: 'id'
+          },
+         
         }
       ]
     }
@@ -1680,9 +1731,14 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. APPL',
-          options: quick.articleCategory,
-          optionLabel: 'codeValue',
-          optionValue: 'codeValue',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick-code/search-quick-code',
+            params: { codeType: 'articleCategory' },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+        
         },
         {
           name: 'articleName',
@@ -1732,9 +1788,14 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select location',
-          options: quick.articleLocation,
-          optionLabel: 'codeValue',
-          optionValue: 'codeValue'
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick-code/search-quick-code',
+            params: { codeType: 'articleLocation' },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+         
         },
         {
           name: 'weightKg',
@@ -2180,10 +2241,14 @@ export class MasterFieldConfigService {
               required: 'Please select an OEM'
             }
           },
-          options: oem,
+          options: {
+            type: 'dynamic',
+            endpoint: 'oem/search-oem',
+            optionLabel: 'name',
+            optionValue: 'id'
+          },
           placeholder: 'Select an OEM',
-          optionLabel: 'name',
-          optionValue: 'id'
+      
         },
         {
           name: 'ghu',
@@ -2591,9 +2656,58 @@ export class MasterFieldConfigService {
               required: 'Please select FSN category'
             }
           },
-          options: this.fsnCategoryOptions,
+          options: {
+            type: 'static',
+            data: this.fsnCategoryOptions
+          },
           placeholder: 'e.g., Fast Moving'
-        }
+        },
+        // {
+        //   name: 'itemName',
+        //   label: 'Item Name',
+        //   colClass: 'col-span-3',
+        //   config: {
+        //     type: 'select',
+        //     editable: true, 
+        //     validations: {
+        //       required: true
+        //     },
+        //     errorMessages: {
+        //       required: 'Please select an item'
+        //     }
+        //   },
+        //   options: {
+        //     type: 'dynamic',
+        //     endpoint: 'item/search-item',
+        //     optionLabel: 'itemName',
+        //     optionValue: 'itemName'
+        //   },
+        //   placeholder: 'Select an item',
+        
+        // },
+        // {
+        //   name: 'itemCode',
+        //   label: 'Item Code',
+        //   colClass: 'col-span-3',
+        //   config: {
+        //     type: 'select',
+        //     editable: true, 
+        //     validations: {
+        //       required: true
+        //     },
+        //     errorMessages: {
+        //       required: 'Please select an item code'
+        //     }
+        //   },
+        //   options: {
+        //     type: 'dynamic',
+        //     endpoint: 'item/search-item',
+        //     optionLabel: 'itemCode',
+        //     optionValue: 'itemCode'
+        //   },
+        //   placeholder: 'Select an item code',
+         
+        // }
       ]
     }
     if (master === 'ghu') {
@@ -3125,10 +3239,14 @@ export class MasterFieldConfigService {
               required: 'Please select an article'
             }
           },
-          options: articles,
+          options: {
+            type: 'dynamic',
+            endpoint: 'article/search-article',
+            optionLabel: 'articleName',
+            optionValue: 'id'
+          },
           placeholder: 'e.g., Select an article',
-          optionLabel: 'articleName',
-          optionValue: 'id'
+        
         },
         {
           name: 'itemName',
@@ -3144,10 +3262,14 @@ export class MasterFieldConfigService {
               required: 'Please select an item'
             }
           },
-          options: items,
+          options: {
+            type: 'dynamic',
+            endpoint: 'item/search-item',
+            optionLabel: 'itemName',
+            optionValue: 'itemName'
+          },
           placeholder: 'Select an item',
-          optionLabel: 'itemName',
-          optionValue: 'itemName'
+         
         },
         {
           name: 'itemCode',
@@ -3163,10 +3285,14 @@ export class MasterFieldConfigService {
               required: 'Please select an item code'
             }
           },
-          options: items,
+          options: {
+            type: 'dynamic',
+            endpoint: 'item/search-item',
+            optionLabel: 'itemCode',
+            optionValue: 'itemCode'
+          },
           placeholder: 'Select an item code',
-          optionLabel: 'itemCode',
-          optionValue: 'itemCode'
+        
         },
         {
           name: 'requiredUom',
