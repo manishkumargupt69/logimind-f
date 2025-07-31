@@ -544,23 +544,23 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
           placeholder: 'Name'
         },
-        {
-          name: 'displayName',
-          label: 'Display Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[A-Za-z\\s]+$'
-            },
-            errorMessages: {
-              pattern: 'Display name can contain letters, numbers, and spaces'
-            }
-          },
-          transformType: 'capitalize',
-          placeholder: 'Display Name'
-        },
+      {
+  name: 'displayName',
+  label: 'Display Name',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      pattern: '^[A-Za-z\\.\\s]+$'
+    },
+    errorMessages: {
+      pattern: 'Display name can only contain letters, spaces, and periods'
+    }
+  },
+  transformType: 'capitalize',
+  placeholder: 'Display Name'
+},
         {
           name: 'mobile',
           label: 'Mobile',
@@ -664,7 +664,6 @@ export class MasterFieldConfigService {
             type: 'select',
             editable: true,
             validations: {
-              required: true
             },
             errorMessages: {
               required: 'Please select a city'
@@ -852,15 +851,16 @@ export class MasterFieldConfigService {
           placeholder: 'Department'
         },
         {
-          name: 'dob',
-          label: 'DOB',
-          colClass: 'col-span-3',
-          config: {
-            type: 'date',
-            editable: true
-          },
-          placeholder: 'DOB'
-        },
+  name: 'dob',
+  label: 'DOB',
+  colClass: 'col-span-3',
+  config: {
+    type: 'date',
+    editable: true
+  },
+  placeholder: 'DOB',
+  defaultValue: new Date('2025-08-15')
+},
         {
           name: 'city',
           label: 'City',
