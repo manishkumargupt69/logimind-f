@@ -16,16 +16,15 @@ export const GEO_LOCATION_ROUTES: Routes = [
     path: '',
     component: GeoLocationComponent,
     children: [
-      { path: 'state', component: StateListComponent },
-      { path: 'district', component: DistrictComponent },
-      { path: 'region', component: RegionListComponent},
-      { path: 'country', component: CountryComponent },
-      { path: 'city', component: CityComponent },
-      { path: 'zone', component: ZoneComponent },
-      { path: 'sub-zone', component: SubZoneComponent },
-      { path: 'postal-code', component: PostalCodeComponent },
-      { path: 'Suburb', component: SuburbComponent },
-
+      { path: 'state', data: { breadcrumb: 'State' }, component: StateListComponent },
+      { path: 'district', data: { breadcrumb: 'District' }, component: DistrictComponent },
+      { path: 'region', data: { breadcrumb: 'Region' }, component: RegionListComponent },
+      { path: 'country', data: { breadcrumb: 'Country' }, component: CountryComponent },
+      { path: 'city', data: { breadcrumb: 'City' }, component: CityComponent },
+      { path: 'zone', data: { breadcrumb: 'Zone' }, component: ZoneComponent },
+      { path: 'sub-zone', data: { breadcrumb: 'Sub-Zone' }, component: SubZoneComponent },
+      { path: 'postal-code', data: { breadcrumb: 'Postal-Code' }, component: PostalCodeComponent },
+      { path: 'Suburb', data: { breadcrumb: 'Suburb' }, component: SuburbComponent }
     ]
   }
 ]; 

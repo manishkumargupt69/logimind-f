@@ -129,7 +129,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 
             <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
               <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let y of year" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectedYear = y.code; fyOverlay.hide()">
+                  <div *ngFor="let y of year" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectYear(y); fyOverlay.hide()">
                       <span>{{ y.label }}</span>
                       <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
                   </div>
@@ -215,7 +215,7 @@ export class AppTopbar {
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
 
-    constructor(public router: Router, private http: HttpClient,private commonService:CommonFunctionService) {
+    constructor(public router: Router, private http: HttpClient, private commonService: CommonFunctionService) {
         this.commonService.profileImage$.subscribe(url => {
             this.profileImageUrl = url;
         });
@@ -233,28 +233,6 @@ export class AppTopbar {
     getProfileImage(): string {
         return this.commonService.getProfileImage();
     }
-    // onFileSelected(event: any) {
-    //     this.errorMessage = '';
-    //     const file = event.target.files[0];
-    //     if (!file) return;
-    //     const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    //     if (!validImageTypes.includes(file.type)) {
-    //         this.errorMessage = 'Only JPG, PNG, or WEBP images are allowed.';
-    //         return;
-    //     }
-    //     const maxSizeInMB = 3;
-    //     const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-    //     if (file.size > maxSizeInBytes) {
-    //         this.errorMessage = `File size should not exceed ${maxSizeInMB} MB.`;
-    //         return;
-    //     }
-    //     const reader = new FileReader();
-    //     reader.onload = (e: any) => {
-    //         this.userImage = e.target.result;
-    //     };
-    //     reader.readAsDataURL(file);
-    // }
-
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
 
@@ -281,7 +259,9 @@ export class AppTopbar {
             ...lang,
             flag: this.mapLanguageToFlag(lang.code)
         }));
-        this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0];
+        this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0]?.quickCode?.name;
+        this.selectedinfo['selectedLanguage'] = this.selectedLanguage
+        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
 
     mapLanguageToFlag(code: string): string {
@@ -295,8 +275,9 @@ export class AppTopbar {
     }
 
     selectLanguage(lang: any) {
-        this.selectedLanguage = lang;
-        console.log("Language selected:", lang.name);
+        this.selectedLanguage = lang.name;
+        this.selectedinfo['selectedLanguage'] = this.selectedLanguage
+        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
 
     financialYear() {
@@ -309,34 +290,44 @@ export class AppTopbar {
         } else {
             this.selectedYear = this.year[0]?.code || '';
         }
+        this.selectedinfo['selectedYear'] = this.selectedYear
+        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
+    }
+    selectYear(year: any) {
+        this.selectedYear = year.code;
+        this.selectedinfo['selectedYear'] = this.selectedYear;
+        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
 
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
+        this.selectedinfo['selectedCompany'] = this.selectedCompany;
+        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
 
     profileImageUrl: string = '/images/default-image.png';
 
     setProfileImage() {
-      // 1. Check for uploaded profile image
-      const uploaded = localStorage.getItem('ProfileImage');
-      if (uploaded) {
-        this.profileImageUrl = uploaded;
-        return;
-      }
-      // 2. Check for login profile image
-      const loginData = localStorage.getItem('loginDataInfo');
-      if (loginData) {
-        try {
-          const parsed = JSON.parse(loginData);
-          if (parsed?.userData?.profile) {
-            this.profileImageUrl = parsed.userData.profile;
+        // 1. Check for uploaded profile image
+        const uploaded = localStorage.getItem('ProfileImage');
+        if (uploaded) {
+            this.profileImageUrl = uploaded;
             return;
-          }
-        } catch (e) {}
-      }
-      // 3. Fallback to default avatar
-      this.profileImageUrl = '/images/default-image.png';
+        }
+        // 2. Check for login profile image
+        const loginData = localStorage.getItem('loginDataInfo');
+        if (loginData) {
+            try {
+                const parsed = JSON.parse(loginData);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) { }
+        }
+        // 3. Fallback to default avatar
+        this.profileImageUrl = '/images/default-image.png';
     }
+    selectedinfo: any = {}
 }
