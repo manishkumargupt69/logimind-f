@@ -49,7 +49,7 @@ export class LayoutService {
         darkTheme: false,
         menuMode: 'static',
         menuTheme: 'light',
-        topbarTheme: 'cyan',
+        topbarTheme: 'bluegrey',
         menuProfilePosition: 'end'
     };
 
