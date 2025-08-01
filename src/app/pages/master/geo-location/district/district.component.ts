@@ -163,6 +163,9 @@ export class DistrictComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/district']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
@@ -171,6 +174,9 @@ export class DistrictComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/district']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }
