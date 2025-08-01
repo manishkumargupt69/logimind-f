@@ -4,7 +4,7 @@ import { saveAs } from 'file-saver';
 import { CommonModule } from '@angular/common';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-
+import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 @Component({
   selector: 'app-export-buttons',
   standalone: true,
@@ -153,6 +153,7 @@ import autoTable from 'jspdf-autotable';
 })
 export class ExportButtonsComponent {
   @Input() rowData: any[] = [];
+  
   @Input() columnDefs: any[] = [];
   @Output() limitChange = new EventEmitter<number | 'all'>();
 
@@ -266,6 +267,26 @@ export class ExportButtonsComponent {
     const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     saveAs(new Blob([wbout], { type: 'application/octet-stream' }), 'exported-data.xlsx');
     this.downloadDropdownOpen = false;
+
+
+
+        
+//     this.geoService.getCity({
+//      "Excel":true,
+//       page:1,
+//       limit:50
+//     }).subscribe(response => {
+//       const fileUrl = environment.baseUrl + response.data.url;
+// console.log(fileUrl)
+//   // Create a hidden anchor element and click it to trigger download
+//   const link = document.createElement('a');
+//   link.href = fileUrl;
+//   link.download = ''; // You can set a filename here if needed
+//   link.target = '_blank'; // Optional: opens in new tab if needed
+//   document.body.appendChild(link);
+//   link.click();
+//   document.body.removeChild(link);
+
   }
 
   exportPDF() {
