@@ -179,6 +179,9 @@ confirmDelete(row: any) {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/postal-code']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
@@ -187,6 +190,9 @@ confirmDelete(row: any) {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/postal-code']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }
