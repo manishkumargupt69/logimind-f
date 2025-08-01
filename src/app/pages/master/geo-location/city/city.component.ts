@@ -100,6 +100,7 @@ export class CityComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      
       include: {
         district: {
           select: { name: true }
@@ -180,6 +181,9 @@ export class CityComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/geo-location/city']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
@@ -188,6 +192,9 @@ export class CityComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully.');
           this.router.navigate(['/master/geo-location/city']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

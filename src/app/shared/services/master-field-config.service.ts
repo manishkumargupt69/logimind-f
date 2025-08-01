@@ -592,6 +592,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required:true,
               email: true,
               pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
             },
