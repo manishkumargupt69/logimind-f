@@ -105,32 +105,32 @@ export class ProcessLevelComponent {
       });
     }
   
-    async addData() {
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'processLevel',
-          initialValue: {},
-          returnUrl: this.router.url
-        }
-      });
-    }
-  
-    async editData(row: any) {
-      if (!row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-        return;
+      async addData() {
+    this.router.navigate(['/master/config/process-level/process-level-form'], {
+      info: {
+        master: 'processLevel',
+        initialValue: {},
+        returnUrl: this.router.url
       }
-      // Before navigating, resolve your options:
-      const selected = Array.isArray(row) ? row[0] : row;
-      console.log(selected, 'row');
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'processLevel',
-          initialValue: selected,
-          returnUrl: this.router.url
-        }
-      });
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
     }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master/config/process-level/process-level-form'], {
+      info: {
+        master: 'processLevel',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
   
     confirmDelete(ids: any[]) {
       if (!ids || !ids.length) {

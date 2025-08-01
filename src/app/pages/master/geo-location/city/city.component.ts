@@ -117,7 +117,7 @@ export class CityComponent {
   }
 
   addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/city/city-form'], {
       info: {
         master: 'city',
         initialValue: {},
@@ -134,7 +134,7 @@ export class CityComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/city/city-form'], {
       info: {
         master: 'city',
         initialValue: selected,
