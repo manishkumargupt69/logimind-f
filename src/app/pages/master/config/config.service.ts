@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { CHANGE_AUDIT_LOG, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -123,4 +123,14 @@ deleteLanguage(id: string): Observable<{ status: string; data: any }> {
       `${environment.baseUrl}${JOB_ENDPOINTS['ADD']}`, data
     );
   }
+
+  //  Change Audit Log
+  getChangeAuditLog(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CHANGE_AUDIT_LOG['GET_ALL']}`, payload);
+  }
+
+    //  Notification
+    getNotification(payload: any): Observable<any> {
+      return this.http.post(`${environment.baseUrl}${NOTIFICATION_ENDPOINTS['GET_ALL']}`, payload);
+    }
 }
