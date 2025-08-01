@@ -544,23 +544,23 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
           placeholder: 'Name'
         },
-        {
-          name: 'displayName',
-          label: 'Display Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[A-Za-z\\s]+$'
-            },
-            errorMessages: {
-              pattern: 'Display name can contain letters, numbers, and spaces'
-            }
-          },
-          transformType: 'capitalize',
-          placeholder: 'Display Name'
-        },
+      {
+  name: 'displayName',
+  label: 'Display Name',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      pattern: '^[A-Za-z\\.\\s]+$'
+    },
+    errorMessages: {
+      pattern: 'Display name can only contain letters, spaces, and periods'
+    }
+  },
+  transformType: 'capitalize',
+  placeholder: 'Display Name'
+},
         {
           name: 'mobile',
           label: 'Mobile',
@@ -592,6 +592,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required:true,
               email: true,
               pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
             },
@@ -664,7 +665,6 @@ export class MasterFieldConfigService {
             type: 'select',
             editable: true,
             validations: {
-              required: true
             },
             errorMessages: {
               required: 'Please select a city'
@@ -699,7 +699,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'gstNo',
-          label: 'Gst No',
+          label: 'Gst No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -851,16 +851,7 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
           placeholder: 'Department'
         },
-        {
-          name: 'dob',
-          label: 'DOB',
-          colClass: 'col-span-3',
-          config: {
-            type: 'date',
-            editable: true
-          },
-          placeholder: 'DOB'
-        },
+     
         {
           name: 'city',
           label: 'City',
@@ -918,6 +909,19 @@ export class MasterFieldConfigService {
           transformType: 'numbers-only',
           placeholder: 'Postal Code'
         },
+{
+  name: 'dob',
+  label: 'DOB',
+  colClass: 'col-span-3',
+  config: {
+    type: 'date',
+    editable: true,
+    minDate: new Date('1900-01-01'),
+    maxDate: new Date('2025-12-31')
+  },
+  placeholder: 'DOB'
+},
+
       ]
     }
     if (master === 'company') {
@@ -1023,7 +1027,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'pan',
-          label: 'PAN No',
+          label: 'PAN No.',
           colClass: 'col-span-3',
           config: {
             type: 'text',
