@@ -161,6 +161,9 @@ export class ClientComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/client/client']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
@@ -170,6 +173,9 @@ export class ClientComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/client/client']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }
