@@ -126,19 +126,19 @@ export class ClientComponent {
     });
   }
 
-  confirmDelete(id: any) {
-    if (!id) {
+  confirmDelete(ids: any[]) {
+    if (!ids || !ids.length) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${id} client(s)?`,
+      message: `Are you sure you want to delete ${ids.length} client(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        // const idArray = ids.map((row: any) => row.id);
-        this.clientService.deleteClient(id).subscribe({
+        const idArray = ids?.map((row: any) => row?.id);
+        this.clientService.deleteClient(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },

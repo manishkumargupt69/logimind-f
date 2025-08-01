@@ -71,20 +71,36 @@ export class DynamicOptionsService {
 
       const requestParams = {
         ...params,
+      filters:{
         [parentField]: parentValue
+      }  
       };
-
-      return this.http.get(`${this.baseUrl}/${endpoint}`, { params: requestParams })
-        .pipe(
-          map((response: any) => {
-            const data = response?.data?.data || response?.data || response || [];
-            return Array.isArray(data) ? data : [];
-          }),
-          catchError(error => {
-            console.error('Error fetching dependent options:', error);
-            return of([]);
-          })
-        );
+      // Use POST if method is specified as POST, otherwise use GET
+      if (fieldOptions.method === 'POST') {
+        return this.http.post(`${this.baseUrl}${endpoint}`, requestParams)
+          .pipe(
+            map((response: any) => {
+              const data = response?.data?.data || response?.data || response || [];
+              return Array.isArray(data) ? data : [];
+            }),
+            catchError(error => {
+              console.error('Error fetching dependent options:', error);
+              return of([]);
+            })
+          );
+      } else {
+        return this.http.post(`${this.baseUrl}${endpoint}`, requestParams)
+          .pipe(
+            map((response: any) => {
+              const data = response?.data?.data || response?.data || response || [];
+              return Array.isArray(data) ? data : [];
+            }),
+            catchError(error => {
+              console.error('Error fetching dependent options:', error);
+              return of([]);
+            })
+          );
+      }
     }
 
     return this.getOptions(fieldOptions);

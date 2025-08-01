@@ -319,12 +319,13 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select a District',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'district/search-district',
             optionLabel: 'name',
-            optionValue: 'id'
-          },
-
+            optionValue: 'id',
+            parentField: 'stateId',
+            params: {}
+          }
         }
       ]
     }
@@ -555,7 +556,7 @@ export class MasterFieldConfigService {
               pattern: '^[A-Za-z\\.\\s]+$'
             },
             errorMessages: {
-              pattern: 'Display name can only contain letters, spaces, and periods'
+              pattern: 'Display name can only contain letters, spaces'
             }
           },
           transformType: 'capitalize',
@@ -592,6 +593,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: true,
               email: true,
               pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
             },
@@ -655,7 +657,28 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 12 Main St, Apt 4C'
         },
-
+        {
+          name: 'stateId',
+          label: 'State Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
         {
           name: 'cityId',
           label: 'City Name',
@@ -671,11 +694,12 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select a city',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'city/search-city',
-            params: { limit: 50 },
+            params: {},
             optionLabel: 'name',
-            optionValue: 'id'
+            optionValue: 'id',
+            parentField: 'stateId',
           }
         },
         {

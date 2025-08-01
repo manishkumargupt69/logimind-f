@@ -15,7 +15,7 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${LANGUAGE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteLanguage(id: string): Observable<{ status: string; data: any }> {
+deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
   return this.http.delete<{ status: string; data: any }>(
     `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}/${id}`
   );
