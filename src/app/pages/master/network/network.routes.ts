@@ -6,6 +6,7 @@ import { ServiceNetworkComponent } from "./service-network/service-network.compo
 import { LocationComponent } from "./location/location.component";
 import { ShipPointComponent } from "./ship-point/ship-point.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const NETWORK_ROUTES: Routes = [
     { 
@@ -16,7 +17,8 @@ export const NETWORK_ROUTES: Routes = [
     { 
         path: 'transport-route/transport-route-form', 
         data: { breadcrumb: 'Transport-Route Form' }, 
-        component: MasterFormComponent
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     },
     { 
         path: 'service-network', 
@@ -26,7 +28,8 @@ export const NETWORK_ROUTES: Routes = [
     { 
         path: 'service-network/service-network-form', 
         data: { breadcrumb: 'Service-Network Form' }, 
-        component: MasterFormComponent
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     },
     { 
         path: 'location', 
@@ -36,7 +39,8 @@ export const NETWORK_ROUTES: Routes = [
     { 
         path: 'location/location-form', 
         data: { breadcrumb: 'Location Form' }, 
-        component: MasterFormComponent
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     },
     { 
         path: 'ship-point', 
@@ -46,6 +50,7 @@ export const NETWORK_ROUTES: Routes = [
     { 
         path: 'ship-point/ship-point-form', 
         data: { breadcrumb: 'Ship-Point Form' }, 
-        component: MasterFormComponent
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]
