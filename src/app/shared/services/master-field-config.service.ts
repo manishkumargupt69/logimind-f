@@ -567,7 +567,7 @@ export class MasterFieldConfigService {
           label: 'Mobile',
           colClass: 'col-span-3',
           config: {
-            type: 'number',
+            type: 'text',
             editable: true,
             validations: {
               required: true,
@@ -1380,7 +1380,7 @@ export class MasterFieldConfigService {
           label: 'Parameter Value',
           colClass: 'col-span-3',
           config: {
-            type: 'integer',
+            type: 'number',
             editable: true,
             validations: {
               required: true,
