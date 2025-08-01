@@ -68,6 +68,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ngOnInit() { 
     this.buildForm(); 
     this.loadDynamicOptions();
+    this.setupDependentFields(); // Add this line
   }
   ngOnChanges() { 
     this.buildForm(); 
@@ -233,11 +234,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   loadDynamicOptions() {
     this.fields.forEach(field => {
       if (field.config?.type === 'select' && field.options) {
-        this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-          this.fieldOptions[field.name] = options;
-        });
+        // Only load non-dependent options on init
+        if (field.options.type !== 'dependent') {
+          this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            this.fieldOptions[field.name] = options;
+          });
+        }
       }
     });
+  }
+
+  setupDependentFields() {
+    this.fields.forEach(field => {
+      if (field.options?.type === 'dependent' && field.options?.parentField) {
+        const parentControl = this.form.get(field.options.parentField);
+        if (parentControl) {
+          parentControl.valueChanges.subscribe(parentValue => {
+            if (parentValue) {
+              // Load dependent options when parent value changes
+              this.loadDependentOptions(field, parentValue);
+            } else {
+              // Clear dependent field when parent is cleared
+              this.fieldOptions[field.name] = [];
+              this.form.get(field.name)?.setValue('');
+            }
+          });
+        }
+      }
+    });
+  }
+
+  loadDependentOptions(field: any, parentValue: any) {
+    this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
+      .subscribe(options => {
+        this.fieldOptions[field.name] = options;
+        // Clear the dependent field value when options change
+        this.form.get(field.name)?.setValue('');
+      });
   }
 
   getFieldOptions(fieldName: string): any[] {
