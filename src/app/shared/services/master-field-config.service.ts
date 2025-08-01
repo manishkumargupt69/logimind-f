@@ -556,7 +556,7 @@ export class MasterFieldConfigService {
       pattern: '^[A-Za-z\\.\\s]+$'
     },
     errorMessages: {
-      pattern: 'Display name can only contain letters, spaces, and periods'
+      pattern: 'Display name can only contain letters, spaces'
     }
   },
   transformType: 'capitalize',

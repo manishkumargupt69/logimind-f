@@ -775,6 +775,7 @@ loadTableSettings() {
             hide: !setting.visible,
             sortable: setting.sortable,
             filter: setting.filter,
+             editable: false,
             width: setting.width ?? undefined,
             minWidth, // 👈 dynamic minWidth
             headerComponent: 'sortAlwaysHeader'
