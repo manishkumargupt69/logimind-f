@@ -83,28 +83,31 @@ export class CusGHUMapComponent {
       this.router.navigate(['/cus-ghu-map-form'], { queryParams: { id: row.id } });
     }
   }
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this cus ghu map?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.ghuService.deleteCusGHUMap(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} cus ghu map(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.ghuService.deleteCusGHUMap(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Cus GHU Map(s) deleted successfully.');
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar('Error deleting cus ghu map(s).');
+          console.error('Delete API error:', err);
+        }
+      });
+    },
+  });
+}
 
 }

@@ -132,24 +132,24 @@ confirmDelete(ids: any[]) {
   }
 
   this.confirmationService.confirm({
-    message: 'Are you sure you want to delete this language?',
+    message: `Are you sure you want to delete ${ids.length} language(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      const idArray = ids?.map((row: any) => row?.id);
-      console.log('Confirmed delete, calling API with id:', idArray);
-      this.config_Service.deleteLanguage(idArray).subscribe({
-        next: (res) => {
-          console.log('Delete success:', res);
-          this.utilityService.openSnackBar('Deleted successfully');
+      this.config_Service.deleteLanguage(ids).subscribe({
+        next: () => {
           this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Language(s) deleted successfully.');
         },
         error: (err) => {
-          console.error('Delete error:', err);
-          this.utilityService.openSnackBar('Error deleting');
+          this.utilityService.openSnackBar('Error deleting language(s).');
         }
       });
-    }
+    },
   });
 }
+
+
 
   
     handleFormSubmit(value: any, id: any) {

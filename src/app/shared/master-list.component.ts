@@ -41,17 +41,20 @@ template: `
       *ngIf="showActionToolbar"
       [enableAdd]="true"
       [enableView]="true"
-      [enableEdit]="selectedRow"
       [enableDelete]="selectedRow"
       [enableCustomize]="!isReadOnlySettings"
       [showCustomize]="isOwner"
       [showClearFilters]="true"
       [enableClearFilters]="true"
+
+  [enableEdit]="enableEdit"
+
+
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
-      (delete)="delete.emit(selectedRow)"
+(delete)="emitSelectedIdsForDelete()"
       (clearFilters)="onClearFilters()">
   
       >
@@ -130,7 +133,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() columnDefs: ColDef[] = [];
   @Input() defaultColDef: ColDef = {};
   @Input() gridOptions: any;
-  @Input() rowSelection: 'single' | 'multiple' | undefined = 'single';
+@Input() rowSelection: 'single' | 'multiple' | undefined = 'multiple';
   @Input() page: number = 1;
   @Input() limit: number = 10;
   @Input() showActionToolbar: boolean = true;
@@ -386,11 +389,12 @@ onColumnVisible(event: any) {
   console.log('📥 Original rowData array:', this.rowData);
   }
 
-  onSelectionChanged(event: any) {
-    const api = event.api || event;
-    const selectedRows = api.getSelectedRows();
-    this.selectedRow = selectedRows.length ? selectedRows : null;
-  }
+onSelectionChanged(event: any) {
+  const api = event.api || event;
+  const selectedRows = api.getSelectedRows();
+  this.selectedRow = selectedRows;  
+}
+
 
   goToPage(newPage: number) {
     this.page = newPage;
@@ -606,68 +610,6 @@ this.columnDefs = [...orderedDefs];  // ✅ Important
 }
 
 
-
-
-// loadTableSettings() {
-//   if (!this.tableKey) return;
-
-//   this.settingId = null;
-//   this.hasAppliedSavedSettings = false;
-//   this.isSettingsLoaded = false;
-
-//   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-//     next: (res) => {
-//       const settingForCurrentTable = res?.data || null;
-
-//       if (settingForCurrentTable) {
-//         this.settingId = settingForCurrentTable.id;
-
-//         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-//           field: s.field,
-//           headerName: s.headerName || s.field,
-//           visible: s.hide === false,
-//           order: s.order ?? null,
-//           width: s.width ?? null,
-//           sortable: s.sortable ?? true,
-//           filter: s.filter ?? true
-//         }));
-
-//         this.columnDefs = this.columnSettings.map(setting => ({
-//           field: setting.field,
-//           headerName: setting.headerName,
-//           hide: !setting.visible,
-//           sortable: setting.sortable,
-//           filter: setting.filter,
-//           width: setting.width ?? undefined,
-// headerComponent: 'sortAlwaysHeader'
-//         }));
-
-//         // Filter rowData based on saved column fields
-//         // if (this.rowData?.length) {
-//         //   const fields = this.columnSettings.map(s => s.field);
-//         //   this.rowData = this.rowData.map(row => {
-//         //     const filteredRow: any = {};
-//         //     fields.forEach(field => {
-//         //       filteredRow[field] = row[field];
-//         //     });
-//         //     return filteredRow;
-//         //   });
-//         // }
-        
-
-//         this.finishInit();
-//       } else {
-//         // No saved settings found — optional fallback logic
-//         this.finishInit();
-//       }
-//     },
-//     error: (err) => {
-//       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
-//       this.finishInit();
-//     }
-//   });
-// }
-
 // loadTableSettings() {
 //   if (!this.tableKey) return;
 
@@ -758,8 +700,9 @@ loadTableSettings() {
           filter: s.filter ?? true
         }));
 
-        this.columnDefs = this.columnSettings.map(setting => {
-          const headerTextLength = (setting.headerName || setting.field || '').length;
+this.columnDefs = this.columnSettings.map((setting, index) => {
+  const isFirstColumn = index === 0; 
+            const headerTextLength = (setting.headerName || setting.field || '').length;
           const approxCharWidth = 8; 
           const iconSpace = 48; 
           const padding = 20; 
@@ -768,6 +711,7 @@ loadTableSettings() {
             headerTextLength * approxCharWidth + iconSpace + padding,
             120 
           );
+            const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
 
           return {
             field: setting.field,
@@ -777,8 +721,13 @@ loadTableSettings() {
             filter: setting.filter,
              editable: false,
             width: setting.width ?? undefined,
-            minWidth, // 👈 dynamic minWidth
-            headerComponent: 'sortAlwaysHeader'
+            minWidth,
+            headerComponent: 'sortAlwaysHeader',
+              ...(showCheckboxes  && {
+    checkboxSelection: true,
+    headerCheckboxSelection: true,
+  })
+
           };
         });
 
@@ -806,7 +755,21 @@ onClearFilters() {
     this.emitPayload();                
     console.log('🧹 All filters cleared');
   }
+}emitSelectedIdsForDelete() {
+  if (!Array.isArray(this.selectedRow) || this.selectedRow.length === 0) {
+    return;
+  }
+  const idsOnly = this.selectedRow.map((row: any) => row.id);
+  this.delete.emit(idsOnly);
 }
+
+get enableEdit() {
+  if (Array.isArray(this.selectedRow)) {
+    return this.selectedRow.length === 1;
+  } 
+  return !!this.selectedRow; 
+}
+
 
 
 }

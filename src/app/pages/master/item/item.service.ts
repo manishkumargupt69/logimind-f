@@ -15,11 +15,11 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${ITEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteItem(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${ITEM_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteItem(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ITEM_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
 
   updateItem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -38,11 +38,12 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteArticle(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${ARTICLE_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+
+deleteArticle(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ARTICLE_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
   updateArticle(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${ARTICLE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -59,12 +60,14 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deletePackingMaterial(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
 
+deletePackingMaterial(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', 
+    `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    }
+  );
+}
   updatePackingMaterial(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['UPDATE']}/${id}`, data
@@ -82,11 +85,13 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${OEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteOem(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${OEM_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteOem(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', 
+    `${environment.baseUrl}${OEM_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    }
+  );
+}
 
   updateOem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -105,11 +110,13 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${EQUIPMENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteEquipment(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+
+deleteEquipment(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
+
 
     updateEquipment(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(

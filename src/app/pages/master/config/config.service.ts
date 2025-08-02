@@ -15,11 +15,12 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrl}${LANGUAGE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
-  return this.http.delete<{ status: string; data: any }>(
-    `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}/${id}`
-  );
+deleteLanguage(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${LANGUAGE_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
 }
+
   updateLanguage(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${LANGUAGE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -37,11 +38,15 @@ deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${FINANCIAL_YEAR['GET_ALL']}`, payload);
   }
 
-  deleteFinancialYear(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${FINANCIAL_YEAR['DELETE']}/${id}`
-    );
-  }
+deleteFinancialYear(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${FINANCIAL_YEAR['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
 
   updateFinancialYear(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -60,11 +65,16 @@ deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteSystemLevel(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteSystemLevel(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateSystemLevel(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -83,11 +93,16 @@ deleteLanguage(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteProcessLevel(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteProcessLevel(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateProcessLevel(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
