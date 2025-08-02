@@ -89,7 +89,7 @@ export class GeneralCodeComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/generalCode/general-code/general-code-form'], {
       info: {
         master: 'quickCode',
         initialValue: {},
@@ -106,7 +106,7 @@ export class GeneralCodeComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/generalCode/general-code/general-code-form'], {
       info: {
         master: 'quickCode',
         initialValue: selected,

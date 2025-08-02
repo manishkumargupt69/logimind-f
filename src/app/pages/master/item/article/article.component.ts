@@ -99,7 +99,7 @@ getData(payload: any) {
 }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/item/article/article-form'], {
       info: {
         master: 'article',
         initialValue: {},
@@ -117,7 +117,7 @@ getData(payload: any) {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/item/article/article-form'], {
       info: {
         master: 'article',
         initialValue: selected,
