@@ -102,7 +102,7 @@ export class DistrictComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/district/district-form'], {
       info: {
         master: 'district',
         initialValue: {},
@@ -119,7 +119,7 @@ export class DistrictComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/district/district-form'], {
       info: {
         master: 'district',
         initialValue: selected,

@@ -98,47 +98,45 @@ export class LanguageComponent {
       });
     }
   
-    async addData() {
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'language',
-          initialValue: {},
-          returnUrl: this.router.url
-        }
-      });
-    }
-  
-    async editData(row: any) {
-      if (!row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-        return;
+      async addData() {
+    this.router.navigate(['/master/config/language/language-form'], {
+      info: {
+        master: 'language',
+        initialValue: {},
+        returnUrl: this.router.url
       }
-      // Before navigating, resolve your options:
-      const selected = Array.isArray(row) ? row[0] : row;
-      console.log(selected, 'row');
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'language',
-          initialValue: selected,
-          returnUrl: this.router.url
-        }
-      });
-    }
-  
-confirmDelete(ids: string[] | string) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
+    });
+  }
 
-  if (idArray.length === 0) {
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master/config/language/language-form'], {
+      info: {
+        master: 'language',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+  
+confirmDelete(ids: any[]) {
+  if (!ids || !ids.length) {
     this.utilityService.openSnackBar('Please select at least one row to delete.');
     return;
   }
 
   this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} language(s)?`,
+    message: `Are you sure you want to delete ${ids.length} language(s)?`,
     header: 'Delete Confirmation',
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      this.config_Service.deleteLanguage(idArray).subscribe({
+      this.config_Service.deleteLanguage(ids).subscribe({
         next: () => {
           this.getData(this.lastPayload);
           this.utilityService.openSnackBar('Language(s) deleted successfully.');

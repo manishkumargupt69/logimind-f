@@ -100,7 +100,7 @@ export class ClientComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/client/client/client-form'], {
       info: {
         master: 'client',
         initialValue: {},
@@ -117,7 +117,7 @@ export class ClientComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/client/client/client-form'], {
       info: {
         master: 'client',
         initialValue: selected,

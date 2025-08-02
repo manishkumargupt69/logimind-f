@@ -13,7 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 import { DynamicOptionsService } from '../services/dynamic-options.service';
-
+import { BackButtonComponent } from '../components/back-button/back-button.component';
 
 import { AbstractControl, ValidationErrors} from '@angular/forms';
 import { ButtonGroupModule } from 'primeng/buttongroup';
@@ -42,7 +42,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
-    InputTransformDirective,ButtonGroupModule
+    InputTransformDirective, ButtonGroupModule, BackButtonComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
@@ -56,6 +56,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Input() showReset: boolean = true;
   @Input() resetLabel: string = 'Reset';
   @Input() master: string = ''; // Added master input
+  @Input() returnUrl: string = ''; // Added returnUrl input
 
   @Output() formSubmit = new EventEmitter<any>();
   @Output() formCancel = new EventEmitter<any>();
@@ -68,6 +69,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ngOnInit() { 
     this.buildForm(); 
     this.loadDynamicOptions();
+    this.setupDependentFields(); // Add this line
   }
   ngOnChanges() { 
     this.buildForm(); 
@@ -233,11 +235,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   loadDynamicOptions() {
     this.fields.forEach(field => {
       if (field.config?.type === 'select' && field.options) {
-        this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-          this.fieldOptions[field.name] = options;
-        });
+        // Only load non-dependent options on init
+        if (field.options.type !== 'dependent') {
+          this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            this.fieldOptions[field.name] = options;
+          });
+        }
       }
     });
+  }
+
+  setupDependentFields() {
+    this.fields.forEach(field => {
+      if (field.options?.type === 'dependent' && field.options?.parentField) {
+        const parentControl = this.form.get(field.options.parentField);
+        if (parentControl) {
+          parentControl.valueChanges.subscribe(parentValue => {
+            if (parentValue) {
+              // Load dependent options when parent value changes
+              this.loadDependentOptions(field, parentValue);
+            } else {
+              // Clear dependent field when parent is cleared
+              this.fieldOptions[field.name] = [];
+              this.form.get(field.name)?.setValue('');
+            }
+          });
+        }
+      }
+    });
+  }
+
+  loadDependentOptions(field: any, parentValue: any) {
+    this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
+      .subscribe(options => {
+        this.fieldOptions[field.name] = options;
+        // Clear the dependent field value when options change
+        this.form.get(field.name)?.setValue('');
+      });
   }
 
   getFieldOptions(fieldName: string): any[] {

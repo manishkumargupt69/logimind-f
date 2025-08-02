@@ -100,8 +100,7 @@ export class FinancialYearComponent {
   }
 
   async addData() {
-    this.utilityService.openSnackBar
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/financial-year/financial-year-form'], {
       info: {
         master: 'financialYear',
         initialValue: {},
@@ -118,7 +117,7 @@ export class FinancialYearComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/financial-year/financial-year-form'], {
       info: {
         master: 'financialYear',
         initialValue: selected,
