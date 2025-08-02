@@ -61,11 +61,13 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCompany(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}`,
+    { body: { ids } }
+  );
+}
 
   updateCompany(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(

@@ -130,29 +130,39 @@ export class SystemLevelComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(items: any[] | any | string) {
+  const idArray = Array.isArray(items)
+    ? items.map((item: any) => item?.id ?? item).filter(Boolean)
+    : typeof items === 'string'
+    ? [items]
+    : items?.id
+    ? [items.id]
+    : [];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} system level(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.config_Service.deleteSystemLevel(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (!idArray.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} system level(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.config_Service.deleteSystemLevel(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('System level(s) deleted successfully.');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting system level(s).');
+        }
+      });
+    },
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

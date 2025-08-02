@@ -135,29 +135,39 @@ export class SubZoneComponent {
   }
 
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} subzone(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deleteSubZone(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one subzone to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} subzone(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deleteSubZone(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Subzone(s) deleted successfully.');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting subzone(s).');
+        }
+      });
+    }
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

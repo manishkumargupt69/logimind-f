@@ -125,30 +125,35 @@ export class ClientComponent {
       }
     });
   }
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
 
-  confirmDelete(id: any) {
-    if (!id) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${id} client(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        // const idArray = ids.map((row: any) => row.id);
-        this.clientService.deleteClient(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} client(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.clientService.deleteClient(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Client(s) deleted successfully.');
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar('Error deleting client(s).');
+        }
+      });
+    },
+  });
+}
+
+
+
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

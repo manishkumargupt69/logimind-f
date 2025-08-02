@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
+import { Dialog } from "primeng/dialog";
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -16,7 +17,7 @@ import { take } from 'rxjs';
   selector: 'app-district',
   standalone: true,
   providers: [ConfirmationService,],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, ],
   templateUrl: './district.component.html',
   styleUrl: './district.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -127,30 +128,38 @@ export class DistrictComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    console.log('Delete called with ids:', ids);
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} district(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deleteDistrict(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one district to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} district(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deleteDistrict(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('District(s) deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting district(s).');
+        }
+      });
+    },
+  });
+}
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

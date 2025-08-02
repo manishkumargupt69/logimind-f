@@ -126,28 +126,32 @@ export class PackingMaterialComponent {
     });
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this packing material?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.itemService.deletePackingMaterial(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+confirmDelete(ids: string | string[]) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one packing material to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} packing material(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.itemService.deletePackingMaterial(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Packing material(s) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting packing material(s).');
+        }
+      });
+    }
+  });
+}
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

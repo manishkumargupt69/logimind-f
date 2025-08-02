@@ -36,12 +36,11 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}${REGION_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteRegion(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${REGION_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+deleteRegion(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${REGION_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
 
   updateRegion(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -60,12 +59,14 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}${COUNTRY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCountry(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${COUNTRY_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+deleteCountry(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${COUNTRY_ENDPOINTS['DELETE']}`,
+    { body: { ids } }
+  );
+}
+
   updateCountry(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${COUNTRY_ENDPOINTS['UPDATE']}/${id}`, data
@@ -83,11 +84,14 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}${STATE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteState(id: string): Observable<{ status: string; data: any }> {
-  return this.http.delete<{ status: string; data: any }>(
-    `${environment.baseUrl}${STATE_ENDPOINTS['DELETE']}/${id}`
+deleteState(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${STATE_ENDPOINTS['DELETE']}`,
+    { body: { ids } }
   );
 }
+
   updateState(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${STATE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -105,12 +109,14 @@ deleteState(id: string): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${DISTRICT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteDistrict(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${DISTRICT_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+deleteDistrict(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${DISTRICT_ENDPOINTS['DELETE']}`,
+    { body: { ids } }
+  );
+}
+
 
   updateDistrict(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -129,11 +135,16 @@ deleteState(id: string): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${CITY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCity(ids: any[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${CITY_ENDPOINTS['DELETE']}`, ids
-    );
-  }
+deleteCity(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${CITY_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateCity(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -153,11 +164,15 @@ deleteState(id: string): Observable<{ status: string; data: any }> {
   }
 
   deleteZone(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${ZONE_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${ZONE_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateZone(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -176,12 +191,16 @@ deleteState(id: string): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${SUB_ZONE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteSubZone(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${SUB_ZONE_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+deleteSubZone(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${SUB_ZONE_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateSubZone(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -199,12 +218,17 @@ deleteState(id: string): Observable<{ status: string; data: any }> {
   getSuburb(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SUBURB_ENDPOINTS['GET_ALL']}`, payload);
   }
-  deleteSuburb(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${SUBURB_ENDPOINTS['DELETE']}`,
-      ids
-    );
-  }
+  
+deleteSuburb(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${SUBURB_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateSuburb(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(

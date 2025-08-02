@@ -125,38 +125,33 @@ export class LanguageComponent {
       });
     }
   
-confirmDelete(item: any) {
-  console.log('Delete triggered with:', item);
-  
-  let id = null;
-  if (typeof item === 'string') id = item;
-  else if (Array.isArray(item)) id = item[0]?.id;
-  else if (item && typeof item === 'object') id = item.id;
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
 
-  console.log('Resolved id:', id);
-  if (!id) {
-    this.utilityService.openSnackBar('Please select a row to delete.');
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
     return;
   }
 
   this.confirmationService.confirm({
-    message: 'Are you sure you want to delete this language?',
+    message: `Are you sure you want to delete ${idArray.length} language(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      console.log('Confirmed delete, calling API with id:', id);
-      this.config_Service.deleteLanguage(id).subscribe({
-        next: (res) => {
-          console.log('Delete success:', res);
-          this.utilityService.openSnackBar('Deleted successfully');
+      this.config_Service.deleteLanguage(idArray).subscribe({
+        next: () => {
           this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Language(s) deleted successfully.');
         },
         error: (err) => {
-          console.error('Delete error:', err);
-          this.utilityService.openSnackBar('Error deleting');
+          this.utilityService.openSnackBar('Error deleting language(s).');
         }
       });
-    }
+    },
   });
 }
+
+
 
   
     handleFormSubmit(value: any, id: any) {
