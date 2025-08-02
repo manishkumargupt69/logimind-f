@@ -14,6 +14,7 @@ import { MasterFormEventsService } from './services/master-form-events.service';
       [fields]="fields"
       [initialValue]="initialValue"
       [submitLabel]="submitLabel"
+      [returnUrl]="returnUrl"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
     ></app-dynamic-form>
@@ -40,6 +41,7 @@ export class MasterFormComponent {
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || {};
+      this.returnUrl = nav.extras.info['returnUrl'] || '/dashboards';
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
     } else {
@@ -60,6 +62,8 @@ export class MasterFormComponent {
         this.fields = this.configService.getFields(this.master) || [];
         this.initialValue = {};
         this.submitLabel = `Add ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
+        // For direct access, try to construct a reasonable return URL
+        this.returnUrl = '/' + urlSegments.slice(0, masterIndex + 1).join('/');
       } else {
         this.router.navigate(['/dashboards']);
       }
@@ -70,8 +74,8 @@ export class MasterFormComponent {
     const id = this.initialValue?.id;
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
+  
   formCancel() {
     this.formEvents.formCancel$.next({ master: this.master, value: true });
   }
-
 } 
