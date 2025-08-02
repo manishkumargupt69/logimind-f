@@ -13,7 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 import { DynamicOptionsService } from '../services/dynamic-options.service';
-
+import { BackButtonComponent } from '../components/back-button/back-button.component';
 
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { ButtonGroupModule } from 'primeng/buttongroup';
@@ -42,7 +42,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
-    InputTransformDirective, ButtonGroupModule
+    InputTransformDirective, ButtonGroupModule, BackButtonComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
@@ -56,6 +56,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Input() showReset: boolean = true;
   @Input() resetLabel: string = 'Reset';
   @Input() master: string = ''; // Added master input
+  @Input() returnUrl: string = ''; // Added returnUrl input
 
   @Output() formSubmit = new EventEmitter<any>();
   @Output() formCancel = new EventEmitter<any>();

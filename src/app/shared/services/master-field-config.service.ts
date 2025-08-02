@@ -605,26 +605,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. example@email.com',
         },
-        {
-          name: 'employeeCount',
-          label: 'Employee Count',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]+$',
-              min: 0,
-              max: 999999
-            },
-            errorMessages: {
-              pattern: 'Employee count must be a positive number',
-              min: 'Employee count must be at least 0',
-              max: 'Employee count cannot exceed 999,999'
-            }
-          },
-          placeholder: 'e.g. 4'
-        },
+      
         {
           name: 'address1',
           label: 'Address 1',
@@ -701,6 +682,26 @@ export class MasterFieldConfigService {
             optionValue: 'id',
             parentField: 'stateId',
           }
+        },
+        {
+          name: 'employeeCount',
+          label: 'Employee Count',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]+$',
+              min: 0,
+              max: 999999
+            },
+            errorMessages: {
+              pattern: 'Employee count must be a positive number',
+              min: 'Employee count must be at least 0',
+              max: 'Employee count cannot exceed 999,999'
+            }
+          },
+          placeholder: 'e.g. 4'
         },
         {
           name: 'panNo',

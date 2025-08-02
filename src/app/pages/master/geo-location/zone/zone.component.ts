@@ -109,7 +109,7 @@ export class ZoneComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/zone/zone-form'], {
       info: {
         master: 'zone',
         initialValue: {},
@@ -126,7 +126,7 @@ export class ZoneComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/zone/zone-form'], {
       info: {
         master: 'zone',
         initialValue: selected,

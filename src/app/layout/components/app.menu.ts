@@ -104,7 +104,7 @@ export class AppMenu {
                                 },
                                 {
                                     label: 'Notification',
-                                    icon: 'pi pi-notification',
+                                    icon: 'pi pi-bell', 
                                     routerLink: ['/master/config/notification'],
                                     menuClick: true
                                 }                              

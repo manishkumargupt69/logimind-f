@@ -92,7 +92,7 @@ export class UserComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
         initialValue: {},
@@ -109,7 +109,7 @@ export class UserComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
         initialValue: selected,
