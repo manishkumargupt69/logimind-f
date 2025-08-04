@@ -114,20 +114,20 @@ export class CompanyComponent {
   }
 
   confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
+    if (!ids || !ids?.length) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} company(s)?`,
+      message: `Are you sure you want to delete ${ids?.length} company(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.orgService.deleteCompany(idArray).subscribe({
+        const idArray = ids?.map((row: any) => row?.id);
+        this.orgService?.deleteCompany(idArray)?.subscribe({
           next: (response) => {
-            this.utilityService.openSnackBar('Data Deleted Successfully.');
+            this.utilityService?.openSnackBar('Data Deleted Successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
@@ -137,6 +137,9 @@ export class CompanyComponent {
       },
     });
   }
+
+ 
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

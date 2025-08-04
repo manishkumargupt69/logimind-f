@@ -119,30 +119,32 @@ export class RegionListComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    console.log('Delete called with ids:', ids);
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} region(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deleteRegion(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} region(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deleteRegion(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Region(s) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting region(s).');
+        }
+      });
+    },
+  });
+}
 
   handleFormSubmit(value: any, id: any) {
 

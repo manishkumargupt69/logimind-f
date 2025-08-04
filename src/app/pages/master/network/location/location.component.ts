@@ -79,27 +79,32 @@ export class LocationComponent {
       }
     }
   
-    confirmDelete(id: any) {
-      console.log('Delete called with id:', id);
-      if (!id) {
-        this.utilityService.openSnackBar('Please select a row to delete.');
-        return;
-      }
-      this.confirmationService.confirm({
-        message: 'Are you sure you want to delete this location?',
-        header: 'Delete Confirmation',
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this. networkService.deleteLocation(id).subscribe({
-            next: (response) => {
-              this.getData(this.lastPayload);
-            },
-            error: (err) => {
-              console.error('Delete API error:', err);
-            }
-          });
+confirmDelete(ids: string | string[]) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one location to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} location(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.networkService.deleteLocation(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Location(s) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting location(s).');
         }
       });
     }
+  });
+}
+
     
 }
