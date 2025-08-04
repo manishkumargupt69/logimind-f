@@ -1780,19 +1780,27 @@ export class MasterFieldConfigService {
           label: 'Role Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Role name is required',
-              pattern: 'Role name can only contain letters and spaces'
+              required: 'Please select a role'
             }
           },
-          placeholder: 'Role Name'
-        }
+          placeholder: 'Select a role',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick-code/search-quick-code',
+            params: { codeType: 'codeType' },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+      
       ]
     }
     if (master === 'roleComponent') {
