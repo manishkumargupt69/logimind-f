@@ -8,8 +8,6 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-company',
@@ -32,11 +30,7 @@ export class CompanyComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -48,7 +42,6 @@ export class CompanyComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,13 +49,6 @@ export class CompanyComponent {
       headerCheckbox: true
     }
   };
-
-  fields = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'address1', headerName: 'Address', filter: true, sortable: true },
-    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -141,11 +127,12 @@ export class CompanyComponent {
         const idArray = ids.map((row: any) => row.id);
         this.orgService.deleteCompany(idArray).subscribe({
           next: (response) => {
+            this.utilityService.openSnackBar('Data Deleted Successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-          }
+            this.utilityService.openSnackBar(err.error.message);
+          },
         });
       },
     });
