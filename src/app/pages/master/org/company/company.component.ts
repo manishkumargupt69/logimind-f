@@ -91,7 +91,8 @@ export class CompanyComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include : { state : true, city : true, postalCode : true}
     };
     this.orgService.getCompany(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

@@ -61,6 +61,11 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
+                        <span class="selected-company" style="font-weight: 500; color: #333; display: flex; align-items: center;">
+                            {{ selectedCompany }}
+                        </span>
+                    </li>
+                    <li>
                         <button class="app-config-button" (click)="toggleConfigSidebar()">
                             <i class="pi pi-cog"></i>
                         </button>

@@ -605,7 +605,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. example@email.com',
         },
-      
+
         {
           name: 'address1',
           label: 'Address 1',
@@ -1012,24 +1012,6 @@ export class MasterFieldConfigService {
           placeholder: 'e.g. 9876543210',
         },
         {
-          name: 'address1',
-          label: 'Address',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
-            },
-            errorMessages: {
-              required: 'Address is required',
-              pattern: 'Address must be 5-100 characters and contain valid characters only'
-            }
-          },
-          placeholder: 'e.g. 123 Main St, Apt 4B',
-        },
-        {
           name: 'email',
           label: 'Email',
           colClass: 'col-span-3',
@@ -1048,6 +1030,101 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. user@example.com',
+        },
+        {
+          name: 'address1',
+          label: 'Address',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+            },
+            errorMessages: {
+              required: 'Address is required',
+              pattern: 'Address must be 5-100 characters and contain valid characters only'
+            }
+          },
+          placeholder: 'e.g. 123 Main St, Apt 4B',
+        },
+        {
+          name: 'address2',
+          label: 'Address 2',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
+          placeholder: 'e.g. 12 Main St, Apt 4C'
+        },
+        {
+          name: 'stateId',
+          label: 'State Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'cityId',
+          label: 'City Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
+          },
+          placeholder: 'Select a city',
+          options: {
+            type: 'dependent',
+            endpoint: 'city/search-city',
+            params: {},
+            optionLabel: 'name',
+            optionValue: 'id',
+            parentField: 'stateId',
+          }
+        },
+        {
+          name: 'postalCodeId',
+          label: 'Postal Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            errorMessages: {
+              required: 'Please select a postal code'
+            }
+          },
+          placeholder: 'Select a Postal Code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'postalCode/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
         },
         {
           name: 'pan',
