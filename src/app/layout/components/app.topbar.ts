@@ -14,6 +14,8 @@ import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+
 @Component({
     selector: '[app-topbar]',
     standalone: true,
@@ -23,7 +25,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
         OverlayPanelModule,
         DropdownModule,
         FormsModule,
-        BreadcrumbModule
+        BreadcrumbModule,
     ],
     template: `
         <div class="layout-topbar-start" style="padding-left:0.5rem;">
@@ -52,11 +54,50 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
     <div app-breadcrumb></div>
 </div>
 
-
-
-
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
+                <!-- Role Switcher Dropdown - Only visible to SuperAdmin -->
+                <div class="role-switcher" 
+                     >
+                    <p-dropdown 
+                        [options]="availableRoles" 
+                        [(ngModel)]="currentRole"
+                        (onChange)="onRoleChange($event)"
+                        placeholder="Select Role"
+                        [style]="{'min-width': '150px'}"
+                        class="role-dropdown">
+                        <ng-template pTemplate="selectedItem" let-role>
+                            <div class="flex align-items-center gap-2">
+                                <i class="pi pi-user"></i>
+                                <span>{{ role }}</span>
+                            </div>
+                        </ng-template>
+                        <ng-template pTemplate="item" let-role>
+                            <div class="flex align-items-center gap-2">
+                                <i class="pi pi-user"></i>
+                                <span>{{ role }}</span>
+                            </div>
+                        </ng-template>
+                    </p-dropdown>
+                </div>
+
+               
+
+                <!-- Example: Manager or SuperAdmin Button -->
+                <!-- <button *ngIf="roleManagementService.hasAnyRole(['Manager', 'SuperAdmin'])"
+                        class="manager-button"
+                        (click)="managerAction()">
+                    <i class="pi pi-briefcase"></i>
+                    Manager Action
+                </button> -->
+
+                <!-- Example: Any User with Master Access -->
+                <!-- <button *ngIf="roleManagementService.hasModuleAccess('Master')"
+                        class="master-button"
+                        (click)="masterAction()">
+                    <i class="pi pi-cog"></i>
+                    Master Action
+                </button> -->
              </div>
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
@@ -185,6 +226,41 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
             transform: scale(1.1);
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
+        .role-switcher {
+            margin-right: 1rem;
+        }
+        .role-dropdown {
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            border-radius: 6px;
+        }
+        .admin-button, .manager-button, .master-button {
+            margin-right: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--surface-border);
+            background: var(--surface-card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .admin-button {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-700);
+        }
+        .manager-button {
+            background: var(--blue-50);
+            border-color: var(--blue-200);
+            color: var(--blue-700);
+        }
+        .master-button {
+            background: var(--green-50);
+            border-color: var(--green-200);
+            color: var(--green-700);
+        }
     `
 })
 export class AppTopbar {
@@ -198,6 +274,11 @@ export class AppTopbar {
     selectedYear: string = '';
     selectedCompany: string = '';
     loginInfo = this.auth.getLoginInfo();
+    
+    // Role management properties
+    availableRoles: string[] = [];
+    currentRole: string = '';
+
     getFinancialYearCode(date: Date): string {
         const year = date.getFullYear();
         const month = date.getMonth() + 1;
@@ -211,7 +292,43 @@ export class AppTopbar {
         this.financialYear();
         this.FetchCompany();
         this.setProfileImage();
+        this.initializeRoleManagement();
     }
+
+    initializeRoleManagement() {
+        // Get available roles
+        this.availableRoles = this.roleManagementService.getAvailableRoles();
+        
+        // If no roles are set in the service, try to initialize from stored login data
+        if (this.availableRoles.length === 0) {
+            const loginInfo = this.auth.getLoginInfo();
+            if (loginInfo?.userData?.userRole) {
+                const defaultRole = loginInfo?.userData?.defaultRole;
+                this.roleManagementService.setUserRoles(loginInfo.userData.userRole, defaultRole);
+                this.availableRoles = this.roleManagementService.getAvailableRoles();
+            }
+        }
+        
+        // Get current role
+        this.currentRole = this.roleManagementService.getCurrentRole();
+        
+        // Subscribe to role changes
+        this.roleManagementService.currentRole$.subscribe(role => {
+            this.currentRole = role;
+        });
+
+        // Subscribe to user roles changes to update available roles
+        this.roleManagementService.userRoles$.subscribe(() => {
+            this.availableRoles = this.roleManagementService.getAvailableRoles();
+        });
+    }
+
+    onRoleChange(event: any) {
+        const selectedRole = event.value;
+        this.roleManagementService.switchRole(selectedRole);
+    }
+
+   
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -220,7 +337,12 @@ export class AppTopbar {
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
 
-    constructor(public router: Router, private http: HttpClient, private commonService: CommonFunctionService) {
+    constructor(
+        public router: Router, 
+        private http: HttpClient, 
+        private commonService: CommonFunctionService,
+        public roleManagementService: RoleManagementService
+    ) {
         this.commonService.profileImage$.subscribe(url => {
             this.profileImageUrl = url;
         });
@@ -231,6 +353,7 @@ export class AppTopbar {
     onMenuButtonClick() {
         this.layoutService.onMenuToggle();
     }
+
 
     openImageOptions() {
         this.fileInput.nativeElement.click();
