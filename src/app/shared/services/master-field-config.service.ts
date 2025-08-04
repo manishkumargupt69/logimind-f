@@ -1706,7 +1706,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Module name is required',
@@ -1724,7 +1724,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component name is required',
@@ -1743,7 +1743,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component type is required',

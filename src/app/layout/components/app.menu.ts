@@ -88,35 +88,35 @@ export class AppMenu implements OnInit {
                                         label: 'Financial Year',
                                         icon: 'pi pi-calendar',
                                         routerLink: ['/master/config/financial-year'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Financial-Year'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Financial Year'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'System Level',
                                         icon: 'pi pi-sliders-h',
                                         routerLink: ['/master/config/system-level'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'System-Level'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'System Level'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'Process Level',
                                         icon: 'pi pi-sitemap',
                                         routerLink: ['/master/config/process-level'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Process-Level'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Process Level'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'Access Management',
                                         icon: 'pi pi-shield',
                                         routerLink: ['/master/config/access-management'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Access-Management'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Access Management'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'Access Management',
                                         icon: 'pi pi-key',
                                         routerLink: ['/master/config/access-management-table'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Access-Management-Table'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Access Management Table'),
                                         menuClick: true
                                     },
                                     {
@@ -130,7 +130,7 @@ export class AppMenu implements OnInit {
                                         label: 'Change Audit Log',
                                         icon: 'pi pi-history',
                                         routerLink: ['/master/config/audit-change-log'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Audit-Change-Log'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Audit Change Log'),
                                         menuClick: true
                                     },
                                     {
@@ -172,14 +172,14 @@ export class AppMenu implements OnInit {
                                         label: 'User Role',
                                         icon: 'pi pi-fw pi-users',
                                         routerLink: ['/master/org/user-role'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'User-Role'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'User Role'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'Role Component',
                                         icon: 'pi pi-fw pi-th-large',
                                         routerLink: ['/master/org/role-component'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Role-Component'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Role Component'),
                                         menuClick: true
                                     },
                                     {
@@ -242,7 +242,7 @@ export class AppMenu implements OnInit {
                                         label: 'Sub-Zone',
                                         icon: 'pi pi-fw pi-sitemap',
                                         routerLink: ['/master/geo-location/sub-zone'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Sub-Zone'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Sub Zone'),
                                         menuClick: true
                                     },
                                     {
@@ -256,7 +256,7 @@ export class AppMenu implements OnInit {
                                         label: 'Postal Code',
                                         icon: 'pi pi-fw pi-envelope',
                                         routerLink: ['/master/geo-location/postal-code'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Postal-Code'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Postal Code'),
                                         menuClick: true
                                     }
                                 ]
@@ -264,13 +264,13 @@ export class AppMenu implements OnInit {
                             {
                                 label: 'Quick Code',
                                 icon: 'pi pi-fw pi-code',
-                                visible: this.roleManagementService.hasAnyChildComponentAccess('Master', 'Quick-Code'),
+                                visible: this.roleManagementService.hasAnyChildComponentAccess('Master', 'Quick Code'),
                                 items: [
                                     {
                                         label: 'Quick Code',
                                         icon: 'pi pi-clone',
                                         routerLink: ['/master/general-code/general-code'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'General-Code'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'General Code'),
                                         menuClick: true
                                     }
                                 ]
@@ -319,7 +319,7 @@ export class AppMenu implements OnInit {
                                         label: 'Packing Material',
                                         icon: 'pi pi-fw pi-box',
                                         routerLink: ['/master/item/packing-material'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Packing-Material'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Packing Material'),
                                         menuClick: true
                                     },
                                     {
@@ -347,14 +347,14 @@ export class AppMenu implements OnInit {
                                         label: 'Transport Route',
                                         icon: 'pi pi-fw pi-share-alt',
                                         routerLink: ['/master/network/transport-route'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Transport-Route'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Transport Route'),
                                         menuClick: true
                                     },
                                     {
                                         label: 'Service Network',
                                         icon: 'pi pi-fw pi-sitemap',
                                         routerLink: ['/master/network/service-network'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Service-Network'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Service Network'),
                                         menuClick: true
                                     },
                                     {
@@ -368,7 +368,7 @@ export class AppMenu implements OnInit {
                                         label: 'Ship Point',
                                         icon: 'pi pi-fw pi-send',
                                         routerLink: ['/master/network/ship-point'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Ship-Point'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Ship Point'),
                                         menuClick: true
                                     }
                                 ]
@@ -389,7 +389,7 @@ export class AppMenu implements OnInit {
                                         label: 'Cus GHU Map',
                                         icon: 'pi pi-fw pi-map',
                                         routerLink: ['/master/ghu/cus-ghu-map'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Cus-Ghu-Map'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Cus Ghu Map'),
                                         menuClick: true
                                     }
                                 ]

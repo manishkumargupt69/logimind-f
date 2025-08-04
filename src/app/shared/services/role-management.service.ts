@@ -99,12 +99,12 @@ export class RoleManagementService {
    */
   private buildAccessControl(userRoles: UserRole[]): void {
     const accessControl: AccessControl[] = [];
-    console.log('userRoles', userRoles);
+ 
     userRoles.forEach(userRole => {
       userRole?.role?.roleComponent?.forEach(roleComp => {
         const existingAccess = accessControl.find(
-          ac => ac.moduleName === roleComp.component.moduleName && 
-                ac.componentName === roleComp.component.componentName
+          ac => ac.moduleName.toLowerCase() === roleComp.component.moduleName.toLowerCase() && 
+                ac.componentName.toLowerCase() === roleComp.component.componentName.toLowerCase()
         );
 
         if (existingAccess) {
@@ -133,10 +133,9 @@ export class RoleManagementService {
    * Check if user has access to a module
    */
   hasModuleAccess(moduleName: string): boolean {
-
     const accessControl = this.accessControlSubject?.value;
-    console.log('accessControl', accessControl);
-    return accessControl.some(ac => ac.moduleName === moduleName);
+    const hasAccess = accessControl.some(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase());
+    return hasAccess;
   }
 
   /**
@@ -144,9 +143,13 @@ export class RoleManagementService {
    */
   hasComponentAccess(moduleName: string, componentName: string): boolean {
     const accessControl = this.accessControlSubject.value;
-    return accessControl.some(ac => 
-      ac.moduleName === moduleName && ac.componentName === componentName
+
+    const hasAccess = accessControl.some(ac => 
+      ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
+      ac.componentName.toLowerCase() === componentName.toLowerCase()
     );
+    console.log(`Component Access Check - ${moduleName}/${componentName}:`, hasAccess, 'Available components:', accessControl.filter(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
+    return hasAccess;
   }
 
   /**
@@ -157,24 +160,27 @@ export class RoleManagementService {
     
     // Define child components for each parent section
     const childComponentsMap: { [key: string]: string[] } = {
-      'Config': ['Language', 'Financial-Year', 'System-Level', 'Process-Level', 'Access-Management', 'Access-Management-Table', 'Job', 'Audit-Change-Log', 'Notification'],
-      'Org': ['User', 'Company', 'Role', 'User-Role', 'Role-Component', 'Component'],
-      'Geo': ['Region', 'Country', 'State', 'District', 'City', 'Zone', 'Sub-Zone', 'Suburb', 'Postal-Code'],
-      'Quick-Code': ['General-Code'],
+      'Config': ['Language', 'Financial Year', 'System Level', 'Process Level', 'Access Management', 'Access Management Table', 'Job', 'Audit Change Log', 'Notification'],
+      'Org': ['User', 'Company', 'Role', 'User Role', 'Role Component', 'Component'],
+      'Geo': ['Region', 'Country', 'State', 'District', 'City', 'Zone', 'Sub Zone', 'Suburb', 'Postal Code'],
+      'Quick Code': ['General Code'],
       'Party': ['Customer', 'Vendor'],
-      'Item': ['Article', 'Item', 'Packing-Material', 'Oem', 'Equipment'],
-      'Network': ['Transport-Route', 'Service-Network', 'Location', 'Ship-Point'],
-      'GHU': ['GHU', 'Cus-Ghu-Map'],
+      'Item': ['Article', 'Item', 'Packing Material', 'Oem', 'Equipment'],
+      'Network': ['Transport Route', 'Service Network', 'Location', 'Ship Point'],
+      'GHU': ['GHU', 'Cus Ghu Map'],
       'Client': ['Client']
     };
 
     const childComponents = childComponentsMap[parentSection] || [];
-    
-    return childComponents.some(childComponent => 
+    const hasAccess = childComponents.some(childComponent => 
       accessControl.some(ac => 
-        ac.moduleName === moduleName && ac.componentName === childComponent
+        ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
+        ac.componentName.toLowerCase() === childComponent.toLowerCase()
       )
     );
+    
+    console.log(`Child Component Access Check - ${moduleName}/${parentSection}:`, hasAccess, 'Child components:', childComponents, 'Available components:', accessControl.filter(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
+    return hasAccess;
   }
 
   /**
@@ -183,7 +189,8 @@ export class RoleManagementService {
   hasPermission(moduleName: string, componentName: string, permission: string): boolean {
     const accessControl = this.accessControlSubject.value;
     const componentAccess = accessControl.find(ac => 
-      ac.moduleName === moduleName && ac.componentName === componentName
+      ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
+      ac.componentName.toLowerCase() === componentName.toLowerCase()
     );
     return componentAccess?.permissions.includes(permission) || false;
   }
@@ -220,7 +227,7 @@ export class RoleManagementService {
   getAccessibleComponents(moduleName: string): string[] {
     const accessControl = this.accessControlSubject.value;
     return accessControl
-      .filter(ac => ac.moduleName === moduleName)
+      .filter(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase())
       .map(ac => ac.componentName);
   }
 
