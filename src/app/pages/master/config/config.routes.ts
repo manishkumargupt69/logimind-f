@@ -10,12 +10,14 @@ import { AccessManagementComponent } from "./acess-management/access-management.
 import { AccessManagementTableComponent } from "./acess-management/access-management-table/access-management-table.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { NotificationComponent } from "./notification/notification.component";
+import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
 
 export const CONFIG_ROUTES: Routes = [
     { 
         path: 'language', 
         data: { breadcrumb: 'Language' }, 
-        component: LanguageComponent
+        component: LanguageComponent,
     },
     { 
         path: 'language/language-form', 
@@ -26,7 +28,8 @@ export const CONFIG_ROUTES: Routes = [
     { 
         path: 'financial-year', 
         data: { breadcrumb: 'Financial-Year' }, 
-        component: FinancialYearComponent
+        component: FinancialYearComponent,
+        canActivate: [FormAccessGuard]
     },
     { 
         path: 'financial-year/financial-year-form', 
@@ -59,7 +62,8 @@ export const CONFIG_ROUTES: Routes = [
     { 
         path: 'job', 
         data: { breadcrumb: 'Job' }, 
-        component: JobComponent
+        component: JobComponent,
+        canActivate: [FormAccessGuard]
     },
     { 
         path: 'job/job-form', 
@@ -88,5 +92,15 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Access-Management-Table Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    }
+    },
+    { 
+        path: 'audit-change-log', 
+        data: { breadcrumb: 'Audit Change Log' }, 
+        component: AuditChangeLogComponent
+    },
+    { 
+        path: 'notification', 
+        data: { breadcrumb: 'Notification' }, 
+        component: NotificationComponent
+    },
 ]

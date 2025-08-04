@@ -90,13 +90,24 @@ export class AppMenu {
                                     routerLink: ['/master/config/access-management-table'],
                                     menuClick: true
                                 },
-
                                 {
                                     label: 'Job',
                                     icon: 'pi pi-briefcase',
                                     routerLink: ['/master/config/job'],
                                     menuClick: true
-                                }
+                                },
+                                {
+                                    label: 'Change Audit Log',
+                                    icon: 'pi pi-history', // 'history' icon suggests change log or audit trail
+                                    routerLink: ['/master/config/audit-change-log'],
+                                    menuClick: true
+                                },
+                                {
+                                    label: 'Notification',
+                                    icon: 'pi pi-bell', 
+                                    routerLink: ['/master/config/notification'],
+                                    menuClick: true
+                                }                              
                             ]
                         },
                         {

@@ -307,3 +307,7 @@ export const FINANCIAL_YEAR ={
     DELETE: `financialYear/delete-financialYear`,
     GET_DETAIL:`financialYear/deatils-financialYear`
 }
+
+export const CHANGE_AUDIT_LOG ={
+    GET_ALL: `changeAudit/search-changeAudit`
+}
