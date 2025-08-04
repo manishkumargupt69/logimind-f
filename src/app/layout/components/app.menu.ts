@@ -107,6 +107,12 @@ export class AppMenu {
                                     icon: 'pi pi-bell', 
                                     routerLink: ['/master/config/notification'],
                                     menuClick: true
+                                },
+                                {
+                                    label: 'Stationery',
+                                    icon: 'pi pi-fw pi-file',
+                                    routerLink: ['/master/config/stationery'],
+                                    menuClick: true
                                 }                              
                             ]
                         },
@@ -219,12 +225,24 @@ export class AppMenu {
                             items: [
                                 {
                                     label: 'Quick Code',
-                                    icon: 'pi pi-clone',
-                                    routerLink: ['/master/general-code/general-code'],
+                                    icon: 'pi pi-fw pi-code',
+                                    routerLink: ['/master/quick-code/quick-code'],
                                     menuClick: true
                                 }
                             ]
                         },
+                        // {
+                        //     label: 'General Code',
+                        //     icon: 'pi pi-fw pi-code',
+                        //     items: [
+                        //         {
+                        //             label: 'Quick Code',
+                        //             icon: 'pi pi-clone',
+                        //             routerLink: ['/master/general-code/general-code'],
+                        //             menuClick: true
+                        //         }
+                        //     ]
+                        // },
                         {
                             label: 'Party',
                             icon: 'pi pi-fw pi-users',

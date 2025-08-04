@@ -553,6 +553,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: true, 
               pattern: '^[A-Za-z\\.\\s]+$'
             },
             errorMessages: {
@@ -614,6 +615,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: true, 
               pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
             },
             errorMessages: {
@@ -668,6 +670,7 @@ export class MasterFieldConfigService {
             type: 'select',
             editable: true,
             validations: {
+              required: true
             },
             errorMessages: {
               required: 'Please select a city'

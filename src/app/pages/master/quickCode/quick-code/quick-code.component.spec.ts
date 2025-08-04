@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GeneralCodeComponent } from './general-code.component';
+import { QuickCodeComponent } from './quick-code.component';
 
-describe('GeneralCodeComponent', () => {
-  let component: GeneralCodeComponent;
-  let fixture: ComponentFixture<GeneralCodeComponent>;
+describe('QuickCodeComponent', () => {
+  let component: QuickCodeComponent;
+  let fixture: ComponentFixture<QuickCodeComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GeneralCodeComponent]
+      imports: [QuickCodeComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(GeneralCodeComponent);
+    fixture = TestBed.createComponent(QuickCodeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

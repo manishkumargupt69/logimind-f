@@ -14,6 +14,8 @@ import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
+import { TooltipModule } from 'primeng/tooltip';
 @Component({
     selector: '[app-topbar]',
     standalone: true,
@@ -23,7 +25,9 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
         OverlayPanelModule,
         DropdownModule,
         FormsModule,
-        BreadcrumbModule
+        BreadcrumbModule,
+        TruncatePipe,
+        TooltipModule
     ],
     template: `
         <div class="layout-topbar-start" style="padding-left:0.5rem;">
@@ -53,15 +57,20 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 </div>
 
 
-
-
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
+              <ul class="layout-topbar-items">
+                <li>
+                 <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1.5rem;">
+                     {{ clientName }}
+                 </span>
+                </li>
+              </ul>
              </div>
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
-                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px;">
+                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1 rem">
                             {{ selectedCompany }}
                         </span>
                     </li>
@@ -118,7 +127,9 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
                (click)="companyOverlay.toggle($event)">
               <i class="pi pi-briefcase mr-2"></i>
               <span>Company</span>
-              <span class="ml-auto">{{ selectedCompany }}</span>
+              <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
+                {{ selectedCompany | truncate:15:'...' }}
+              </span>
              </button>
             </li>
 
@@ -195,6 +206,7 @@ export class AppTopbar {
     selectedLanguage: any = null;
     year: any[] = [];
     company: any[] = [];
+    clientName: any[] = [];
     selectedYear: string = '';
     selectedCompany: string = '';
     loginInfo = this.auth.getLoginInfo();
@@ -307,6 +319,7 @@ export class AppTopbar {
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
+        this.clientName = this.loginInfo?.userData?.name || [];
         this.selectedinfo['selectedCompany'] = this.selectedCompany;
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }
