@@ -61,7 +61,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
-                        <span class="selected-company" style="font-weight: 500; color: #333; display: flex; align-items: center;">
+                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px;">
                             {{ selectedCompany }}
                         </span>
                     </li>
