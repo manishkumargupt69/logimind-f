@@ -260,13 +260,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // }
       if (
   (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
-  field.options &&
-  field.options.type !== 'dependent'
-) {
+  field.options
+) { 
+   if (field.options.type !== 'dependent') {
   this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
     this.fieldOptions[field.name] = options;
   });
-}
+}}
 
     });
   }

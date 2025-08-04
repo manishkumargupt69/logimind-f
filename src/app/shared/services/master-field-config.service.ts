@@ -783,7 +783,7 @@ export class MasterFieldConfigService {
           label: 'Mobile',
           colClass: 'col-span-3',
           config: {
-            type: 'number',
+            type: 'text',
             editable: true,
             validations: {
               required: true,
@@ -901,42 +901,46 @@ export class MasterFieldConfigService {
      
 
         {
-          name: 'city',
-          label: 'City',
+          name: 'stateId',
+          label: 'State Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
-            },
             errorMessages: {
-              required: 'City is required',
-              pattern: 'City can only contain letters and spaces'
+              required: 'Please select a state'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'City'
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         },
         {
-          name: 'state',
-          label: 'State',
+          name: 'cityId',
+          label: 'City Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'State is required',
-              pattern: 'State can only contain letters and spaces'
+              required: 'Please select a city'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'State'
+          placeholder: 'Select a city',
+          options: {
+            type: 'dependent',
+            endpoint: 'city/search-city',
+            params: {},
+            optionLabel: 'name',
+            optionValue: 'id',
+            parentField: 'stateId',
+          }
         },
         {
           name: 'postalCode',
@@ -3526,6 +3530,59 @@ export class MasterFieldConfigService {
             }
           }
         }
+      ]
+    }
+    if (master === 'userRole') {
+      return [
+        {
+          name: 'roleId',
+          label: 'Role Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a role'
+            }
+          },
+          placeholder: 'Select a role',
+          options: {
+            type: 'dynamic',
+            endpoint: 'role/search-role',
+            optionLabel: 'roleName',
+            optionValue: 'id'
+          },
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+        {
+          name: 'userId',
+          label: 'User Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select user'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'user/search-user',
+            optionLabel: 'userId',
+            optionValue: 'id'
+          },
+          
+          optionValue: 'id'
+        },
+      
       ]
     }
     // Add more master configs as needed

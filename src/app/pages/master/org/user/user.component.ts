@@ -142,35 +142,39 @@ export class UserComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
+handleFormSubmit(value: any, id: any) {
+  const payload = { ...value };
 
-    if (id) {
-      // Update
-      this.orgService.updateUser(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addUser(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
+  if (!id && payload.mobile) {
+    // Convert mobile to string only for new entries
+    payload.mobile = String(payload.mobile);
   }
+
+  if (id) {
+    // Update
+    this.orgService.updateUser(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      },
+    });
+  } else {
+    // Add
+    this.orgService.addUser(payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Create Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      },
+    });
+  }
+}
+
 
   handleFormCancel() {
     this.router.navigate(['/master/org/user']);
