@@ -869,12 +869,35 @@ export class MasterFieldConfigService {
             },
             errorMessages: {
               required: 'Department is required',
-              pattern: 'Department can only contain letters, spaces, "&", and hyphens'
+              pattern: 'Department can only contain letters and spaces'
             }
           },
           transformType: 'capitalize',
           placeholder: 'Department'
         },
+        {
+  name: 'companyIds',
+  label: 'Companies',
+  colClass: 'col-span-3', // Change width as needed
+  config: {
+    type: 'multi-select',
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Please select at least one company'
+    }
+  },
+  placeholder: 'Select Companies',
+  options: {
+    type: 'dynamic',
+    endpoint: 'company/search-company', 
+    optionLabel: 'name',
+    optionValue: 'id'
+  }
+},
+
      
         {
           name: 'city',
@@ -884,7 +907,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: false,
+              required: true,
               pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
@@ -903,7 +926,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: false,
+              required: true,
               pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
