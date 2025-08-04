@@ -102,6 +102,11 @@ import { RoleManagementService } from '@/shared/services/role-management.service
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
+                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px;">
+                            {{ selectedCompany }}
+                        </span>
+                    </li>
+                    <li>
                         <button class="app-config-button" (click)="toggleConfigSidebar()">
                             <i class="pi pi-cog"></i>
                         </button>
