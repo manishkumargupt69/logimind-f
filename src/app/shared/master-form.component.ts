@@ -54,7 +54,7 @@ export class MasterFormComponent {
          'client', 'user', 'company', 'role', 'user-role', 'role-component', 'component',
          'language', 'financial-year', 'process-level', 'system-level', 'job', 'access-management', 'access-management-table',
          'transport-route', 'service-network', 'location', 'ship-point',
-         'customer', 'vendor', 'ghu', 'cus-ghu-map', 'general-code'].includes(segment)
+         'customer', 'vendor', 'ghu', 'cus-ghu-map', 'quick-code'].includes(segment)
       );
       
       if (masterIndex !== -1) {

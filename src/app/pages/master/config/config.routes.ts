@@ -12,6 +12,7 @@ import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { NotificationComponent } from "./notification/notification.component";
 import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
+import { StationaryComponent } from "./stationary/stationary.component";
 
 export const CONFIG_ROUTES: Routes = [
     { 
@@ -103,4 +104,9 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Notification' }, 
         component: NotificationComponent
     },
+    {
+        path: 'stationary',
+        data: { breadcrumb: 'Stationary' },
+        component: StationaryComponent
+    }
 ]
