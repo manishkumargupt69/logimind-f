@@ -105,57 +105,66 @@ export class ProcessLevelComponent {
       });
     }
   
-    async addData() {
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'processLevel',
-          initialValue: {},
-          returnUrl: this.router.url
-        }
-      });
-    }
-  
-    async editData(row: any) {
-      if (!row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
-        return;
+      async addData() {
+    this.router.navigate(['/master/config/process-level/process-level-form'], {
+      info: {
+        master: 'processLevel',
+        initialValue: {},
+        returnUrl: this.router.url
       }
-      // Before navigating, resolve your options:
-      const selected = Array.isArray(row) ? row[0] : row;
-      console.log(selected, 'row');
-      this.router.navigate(['/master-form'], {
-        info: {
-          master: 'processLevel',
-          initialValue: selected,
-          returnUrl: this.router.url
-        }
-      });
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
     }
-  
-    confirmDelete(ids: any[]) {
-      if (!ids || !ids.length) {
-        this.utilityService.openSnackBar('Please select at least one row to delete.');
-        return;
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['/master/config/process-level/process-level-form'], {
+      info: {
+        master: 'processLevel',
+        initialValue: selected,
+        returnUrl: this.router.url
       }
+    });
+  }
   
-      this.confirmationService.confirm({
-        message: `Are you sure you want to delete ${ids.length} process level(s)?`,
-        header: 'Delete Confirmation',
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          const idArray = ids.map((row: any) => row.id);
-          this.config_Service.deleteProcessLevel(idArray).subscribe({
-            next: (response) => {
-              this.getData(this.lastPayload);
-            },
-            error: (err) => {
-              console.error('Delete API error:', err);
-            }
-          });
+confirmDelete(items: any[] | any | string) {
+  const idArray = Array.isArray(items)
+    ? items.map((item: any) => item?.id ?? item).filter(Boolean)
+    : typeof items === 'string'
+    ? [items]
+    : items?.id
+    ? [items.id]
+    : [];
+
+  if (!idArray.length) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} process level(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.config_Service.deleteProcessLevel(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Process level(s) deleted successfully.');
+          this.getData(this.lastPayload);
         },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting process level(s).');
+        }
       });
-    }
-  
+    },
+  });
+}
+
     handleFormSubmit(value: any, id: any) {
       const payload = {
         ...value

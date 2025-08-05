@@ -16,11 +16,21 @@ export class ClientService {
     return this.http.post(`${environment.baseUrl}${CLIENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteClient(id: number[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${CLIENT_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+  // deleteClient(id: number[]): Observable<{ status: string; data: any }> {
+  //   return this.http.delete<{ status: string; data: any }>(
+  //     `${environment.baseUrl}${CLIENT_ENDPOINTS['DELETE']}/${id}`
+  //   );
+  // }
+  deleteClient(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${CLIENT_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
+
 
   updateClient(id: number, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { GeneralCodeService } from './general-code.service';
+import { QuickCodeService } from './quick-code.service';
 
-describe('GeneralCodeService', () => {
-  let service: GeneralCodeService;
+describe('QuickCodeService', () => {
+  let service: QuickCodeService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(GeneralCodeService);
+    service = TestBed.inject(QuickCodeService);
   });
 
   it('should be created', () => {

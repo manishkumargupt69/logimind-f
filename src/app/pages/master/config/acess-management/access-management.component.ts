@@ -1,9 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { GeneralCodeService } from '../../generalCode/general-code.service';
 import { GeoServiceService } from '../../geo-location/geo-service.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { QuickCodeService } from '../../quickCode/quick-code.service';
 
 @Component({
   selector: 'app-access-management',
@@ -378,7 +378,7 @@ export class AccessManagementComponent implements OnInit {
 
   userRoleDisplay = 'Users'; // <-- Default label for user section
 
-  private generalCodeService = inject(GeneralCodeService);
+  private quickCodeService = inject(QuickCodeService);
   private geoService = inject(GeoServiceService);
 
   ngOnInit(): void {
@@ -427,7 +427,7 @@ export class AccessManagementComponent implements OnInit {
       limit: 1000000
     };
 
-    this.generalCodeService.getGeneralCode(payload).subscribe({
+    this.quickCodeService.getQuickCode(payload).subscribe({
       next: (res: any) => {
         this.loadingTables = false;
         const items = res?.data?.data || res?.data || [];

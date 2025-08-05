@@ -13,9 +13,10 @@ import { ButtonModule } from 'primeng/button';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 import { DynamicOptionsService } from '../services/dynamic-options.service';
+import { BackButtonComponent } from '../components/back-button/back-button.component';
+import { MultiSelect } from 'primeng/multiselect';
 
-
-import { AbstractControl, ValidationErrors} from '@angular/forms';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { ButtonGroupModule } from 'primeng/buttongroup';
 
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -42,7 +43,8 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
-    InputTransformDirective,ButtonGroupModule
+    InputTransformDirective, ButtonGroupModule, BackButtonComponent,
+    MultiSelect
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
@@ -56,6 +58,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Input() showReset: boolean = true;
   @Input() resetLabel: string = 'Reset';
   @Input() master: string = ''; // Added master input
+  @Input() returnUrl: string = ''; // Added returnUrl input
 
   @Output() formSubmit = new EventEmitter<any>();
   @Output() formCancel = new EventEmitter<any>();
@@ -63,24 +66,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
 
-  constructor(private dynamicOptionsService: DynamicOptionsService) {}
+  constructor(private dynamicOptionsService: DynamicOptionsService) { }
 
-  ngOnInit() { 
-    this.buildForm(); 
+  ngOnInit() {
+    this.buildForm();
     this.loadDynamicOptions();
+    this.setupDependentFields(); // Add this line
   }
-  ngOnChanges() { 
-    this.buildForm(); 
+  ngOnChanges() {
+    this.buildForm();
   }
 
   buildForm() {
     const group: any = {};
 
     for (const field of this.fields) {
+      // group[field.name] = [
+      //  this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
+      //   this.buildValidators(field)
+      // ];
       group[field.name] = [
-       this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
-        this.buildValidators(field)
-      ];
+  this.initialValue[field.name] ??
+  field.defaultValue ??
+  (field.config?.type === 'checkbox'
+    ? false
+    : field.config?.type === 'multi-select'
+      ? []
+      : ''
+  ),
+  this.buildValidators(field)
+];
+
     }
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
@@ -91,7 +107,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const volumeCalculatedControl = this.form.get('volumeCalculated');
 
     if (volumeCalculatedControl) {
-      volumeCalculatedControl.disable();  
+      volumeCalculatedControl.disable();
     }
 
     if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
@@ -113,22 +129,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.form.valid) {
       const rawValue = this.form.getRawValue();
 
-      const transformedValue = Object.entries(rawValue)?.reduce((acc, [key, value]) => {
+      const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
         const field = this.fields?.find(f => f.name === key);
-        console.log(field, 'field')
         const fieldType = field?.config?.type;
 
-        // Normalize empty values
         const isEmpty = value === null || value === undefined || value === '';
 
         if (isEmpty) {
-          if (['number'].includes(fieldType)) {
+          if (fieldType === 'number') {
             acc[key] = 0;
           } else {
-            acc[key] = '';
+            acc[key] = null;
           }
         } else {
-          acc[key] = value;
+          if (fieldType === 'number') {
+            acc[key] = Number(value); // convert string to number
+          } else {
+            acc[key] = value;
+          }
         }
 
         return acc;
@@ -167,11 +185,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   buildValidators(field: any): any[] {
     const validators: any[] = [];
-    
+
     // Only use config.validations object (new structure)
     if (field.config?.validations) {
       const validations = field.config.validations;
-      
+
       if (validations.required) {
         validators.push(Validators.required);
       }
@@ -194,7 +212,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         validators.push(Validators.email);
       }
     }
-    
+
     return validators;
   }
 
@@ -212,16 +230,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   onNumberInput(event: any, field: any) {
     const input = event.target;
     let value = input.value;
-    
+
     // Remove negative sign and non-numeric characters
     value = value.replace(/[^0-9]/g, '');
-    
+
     // Check for maxlength (number of digits)
     const maxLength = field.config?.validations?.maxlength;
     if (maxLength && value.length > maxLength) {
       value = value.substring(0, maxLength);
     }
-    
+
     // Update both input value and form control
     input.value = value;
     const control = this.form.get(field.name);
@@ -232,12 +250,54 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   loadDynamicOptions() {
     this.fields.forEach(field => {
-      if (field.config?.type === 'select' && field.options) {
-        this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-          this.fieldOptions[field.name] = options;
-        });
+      // if (field.config?.type === 'select' && field.options) {
+      //   // Only load non-dependent options on init
+      //   if (field.options.type !== 'dependent') {
+      //     this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+      //       this.fieldOptions[field.name] = options;
+      //     });
+      //   }
+      // }
+      if (
+  (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
+  field.options
+) { 
+   if (field.options.type !== 'dependent') {
+  this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+    this.fieldOptions[field.name] = options;
+  });
+}}
+
+    });
+  }
+
+  setupDependentFields() {
+    this.fields.forEach(field => {
+      if (field.options?.type === 'dependent' && field.options?.parentField) {
+        const parentControl = this.form.get(field.options.parentField);
+        if (parentControl) {
+          parentControl.valueChanges.subscribe(parentValue => {
+            if (parentValue) {
+              // Load dependent options when parent value changes
+              this.loadDependentOptions(field, parentValue);
+            } else {
+              // Clear dependent field when parent is cleared
+              this.fieldOptions[field.name] = [];
+              this.form.get(field.name)?.setValue('');
+            }
+          });
+        }
       }
     });
+  }
+
+  loadDependentOptions(field: any, parentValue: any) {
+    this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
+      .subscribe(options => {
+        this.fieldOptions[field.name] = options;
+        // Clear the dependent field value when options change
+        this.form.get(field.name)?.setValue('');
+      });
   }
 
   getFieldOptions(fieldName: string): any[] {
@@ -247,9 +307,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getGridColumnSpan(field: any): string {
     // Parse colClass to determine column span
     if (!field.colClass) return 'span 3'; // Default: 3 columns (4 fields per row)
-    
+
     const colClass = field.colClass;
-    
+
     // Check for col-span-X patterns
     if (colClass.includes('col-span-12')) return 'span 12'; // Full width
     if (colClass.includes('col-span-6')) return 'span 6';   // Half width (2 fields per row)
@@ -257,13 +317,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (colClass.includes('col-span-3')) return 'span 3';   // Quarter width (4 fields per row)
     if (colClass.includes('col-span-2')) return 'span 2';   // One-sixth width (6 fields per row)
     if (colClass.includes('col-span-1')) return 'span 1';   // One-twelfth width (12 fields per row)
-    
+
     // Check for old width classes
     if (colClass.includes('w-full')) return 'span 12';      // Full width
     if (colClass.includes('w-1/2')) return 'span 6';        // Half width
     if (colClass.includes('w-1/3')) return 'span 4';        // One-third width
     if (colClass.includes('w-1/4')) return 'span 3';        // Quarter width
-    
+
     return 'span 3'; // Default fallback
   }
 } 

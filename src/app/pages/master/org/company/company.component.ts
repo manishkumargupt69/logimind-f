@@ -8,8 +8,6 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-company',
@@ -32,11 +30,7 @@ export class CompanyComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -48,7 +42,6 @@ export class CompanyComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,13 +49,6 @@ export class CompanyComponent {
       headerCheckbox: true
     }
   };
-
-  fields = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'address1', headerName: 'Address', filter: true, sortable: true },
-    { field: 'phone', headerName: 'Phone', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -91,7 +77,8 @@ export class CompanyComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include : { state : true, city : true, postalCode : true}
     };
     this.orgService.getCompany(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -100,7 +87,7 @@ export class CompanyComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/company/company-form'], {
       info: {
         master: 'company',
         initialValue: {},
@@ -117,7 +104,7 @@ export class CompanyComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/company/company-form'], {
       info: {
         master: 'company',
         initialValue: selected,
@@ -127,28 +114,32 @@ export class CompanyComponent {
   }
 
   confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
+    if (!ids || !ids?.length) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} company(s)?`,
+      message: `Are you sure you want to delete ${ids?.length} company(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.orgService.deleteCompany(idArray).subscribe({
+        const idArray = ids?.map((row: any) => row?.id);
+        this.orgService?.deleteCompany(idArray)?.subscribe({
           next: (response) => {
+            this.utilityService?.openSnackBar('Data Deleted Successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-          }
+            this.utilityService.openSnackBar(err.error.message);
+          },
         });
       },
     });
   }
+
+ 
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
+import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +12,12 @@ export class AuthService {
   private tokenKey = 'loginInfo';
   private mobileNumber: string | null = null;
   private otpExpiry: number | null = null;
+
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private roleManagementService: RoleManagementService
+  ) {}
 
   setMobileNumber(mobile: string) {
     this.mobileNumber = mobile;
@@ -40,6 +47,13 @@ export class AuthService {
       return;
     }
     localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
+    
+    // Set user roles for access control with default role
+    if (loginInfo?.userData?.userRole) {
+      const defaultRole = loginInfo?.userData?.defaultRole;
+      this.roleManagementService.setUserRoles(loginInfo?.userData?.userRole, defaultRole);
+    }
+    
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
       next: (res: any) => {
         console.log(res?.data)
@@ -50,19 +64,23 @@ export class AuthService {
       }
     });
   }
+  
   setProfilePic(picPath: string) {
     return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
-
   }
+  
   getLoginInfo() {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
   }
 
   removeToken() {
-    localStorage.removeItem(this.tokenKey);
+    localStorage.clear();
     sessionStorage.clear();
+    // Clear user roles on logout
+    this.roleManagementService.clearUserRoles();
   }
+  
   logoutFunction() {
     const loginInfo = this.getLoginInfo();
     this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
@@ -91,14 +109,14 @@ export class AuthService {
   getOtpExpiry(): number | null {
     return this.otpExpiry;
   }
+  
   updateUserProfile(data: any, id: string) {
     return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
   }
+  
   getUserDetail(id: string) {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`, {});
   }
-
-  constructor(private http: HttpClient, private router: Router,) { }
 }
 
 

@@ -105,7 +105,7 @@ getData(payload: any) {
 
 
   addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/access-management-table/access-management-table-form'], {
       info: {
         master: 'accessManagement',
         initialValue: {},
@@ -121,7 +121,7 @@ getData(payload: any) {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/access-management-table/access-management-table-form'], {
       info: {
         master: 'accessManagement',
         initialValue: selected,

@@ -92,7 +92,7 @@ export class UserComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
         initialValue: {},
@@ -109,7 +109,7 @@ export class UserComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
         initialValue: selected,
@@ -142,35 +142,39 @@ export class UserComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
+handleFormSubmit(value: any, id: any) {
+  const payload = { ...value };
 
-    if (id) {
-      // Update
-      this.orgService.updateUser(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addUser(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
+  if (!id && payload.mobile) {
+    // Convert mobile to string only for new entries
+    payload.mobile = String(payload.mobile);
   }
+
+  if (id) {
+    // Update
+    this.orgService.updateUser(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      },
+    });
+  } else {
+    // Add
+    this.orgService.addUser(payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Create Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      },
+    });
+  }
+}
+
 
   handleFormCancel() {
     this.router.navigate(['/master/org/user']);
