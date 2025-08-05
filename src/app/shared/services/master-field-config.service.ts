@@ -1783,7 +1783,7 @@ export class MasterFieldConfigService {
             editable: true,
             required: true,
             validations: {
-              required: true,
+              required: false,
             },
             errorMessages: {
               required: 'Router path is required',
