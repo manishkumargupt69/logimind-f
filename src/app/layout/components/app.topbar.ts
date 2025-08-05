@@ -14,6 +14,8 @@ import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
+import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -26,6 +28,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
         DropdownModule,
         FormsModule,
         BreadcrumbModule,
+        TruncatePipe,
+        TooltipModule
     ],
     template: `
         <div class="layout-topbar-start" style="padding-left:0.5rem;">
@@ -54,10 +58,17 @@ import { RoleManagementService } from '@/shared/services/role-management.service
     <div app-breadcrumb></div>
 </div>
 
+
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
-                <!-- Role Switcher Dropdown - Only visible to SuperAdmin -->
-                <div class="role-switcher" 
+              <ul class="layout-topbar-items">
+                <li>
+                 <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1.5rem;">
+                     {{ clientName }}
+                 </span>
+                </li>
+              </ul>
+              <div class="role-switcher" 
                      >
                     <p-dropdown 
                         [options]="availableRoles" 
@@ -72,37 +83,14 @@ import { RoleManagementService } from '@/shared/services/role-management.service
                                 <span>{{ role }}</span>
                             </div>
                         </ng-template>
-                        <ng-template pTemplate="item" let-role>
-                            <div class="flex align-items-center gap-2">
-                                <i class="pi pi-user"></i>
-                                <span>{{ role }}</span>
-                            </div>
-                        </ng-template>
                     </p-dropdown>
                 </div>
 
-               
-
-                <!-- Example: Manager or SuperAdmin Button -->
-                <!-- <button *ngIf="roleManagementService.hasAnyRole(['Manager', 'SuperAdmin'])"
-                        class="manager-button"
-                        (click)="managerAction()">
-                    <i class="pi pi-briefcase"></i>
-                    Manager Action
-                </button> -->
-
-                <!-- Example: Any User with Master Access -->
-                <!-- <button *ngIf="roleManagementService.hasModuleAccess('Master')"
-                        class="master-button"
-                        (click)="masterAction()">
-                    <i class="pi pi-cog"></i>
-                    Master Action
-                </button> -->
              </div>
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
-                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px;">
+                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1 rem">
                             {{ selectedCompany }}
                         </span>
                     </li>
@@ -159,7 +147,9 @@ import { RoleManagementService } from '@/shared/services/role-management.service
                (click)="companyOverlay.toggle($event)">
               <i class="pi pi-briefcase mr-2"></i>
               <span>Company</span>
-              <span class="ml-auto">{{ selectedCompany }}</span>
+              <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
+                {{ selectedCompany | truncate:15:'...' }}
+              </span>
              </button>
             </li>
 
@@ -271,6 +261,7 @@ export class AppTopbar {
     selectedLanguage: any = null;
     year: any[] = [];
     company: any[] = [];
+    clientName: any[] = [];
     selectedYear: string = '';
     selectedCompany: string = '';
     loginInfo = this.auth.getLoginInfo();
@@ -430,6 +421,7 @@ export class AppTopbar {
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
+        this.clientName = this.loginInfo?.userData?.name || [];
         this.selectedinfo['selectedCompany'] = this.selectedCompany;
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }

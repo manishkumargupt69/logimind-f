@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GeneralCodeComponent } from './general-code.component';
+import { StationaryComponent } from './stationary.component';
 
-describe('GeneralCodeComponent', () => {
-  let component: GeneralCodeComponent;
-  let fixture: ComponentFixture<GeneralCodeComponent>;
+describe('StationaryComponent', () => {
+  let component: StationaryComponent;
+  let fixture: ComponentFixture<StationaryComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GeneralCodeComponent]
+      imports: [StationaryComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(GeneralCodeComponent);
+    fixture = TestBed.createComponent(StationaryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

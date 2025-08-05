@@ -132,7 +132,7 @@ export const PROCESS_LEVEL_ENDPOINTS = {
     GET_DETAIL:`processLevel/deatils-processLevel`
 };
 
-export const GENERAL_CODE_ENDPOINTS = {
+export const QUICK_CODE_ENDPOINTS = {
     ADD: `quick/add-generalCode`,
     GET_ALL: `quick/search-generalCode`,
     UPDATE: `quick/update-generalCode`,
