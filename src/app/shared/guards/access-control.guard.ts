@@ -12,12 +12,11 @@ export class AccessControlGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    const moduleName = route.data['moduleName'];
-    const componentName = route.data['componentName'];
-    const requiredPermission = route.data['permission'];
+    const moduleName = route?.data?.['moduleName'];
+    const componentName = route?.data?.['componentName'];
+    const requiredPermission = route?.data?.['permission'];
 
     if (!moduleName) {
-      console.warn('AccessControlGuard: No moduleName specified in route data');
       return true; // Allow if no module specified
     }
 
@@ -30,7 +29,6 @@ export class AccessControlGuard implements CanActivate {
       );
 
       if (!hasAccess) {
-        console.warn(`Access denied: ${moduleName}/${componentName} - ${requiredPermission}`);
         this.router.navigate(['/dashboards']);
         return false;
       }
@@ -42,7 +40,6 @@ export class AccessControlGuard implements CanActivate {
       );
 
       if (!hasAccess) {
-        console.warn(`Access denied: ${moduleName}/${componentName}`);
         this.router.navigate(['/dashboards']);
         return false;
       }
@@ -51,7 +48,6 @@ export class AccessControlGuard implements CanActivate {
       const hasAccess = this.roleManagementService.hasModuleAccess(moduleName);
 
       if (!hasAccess) {
-        console.warn(`Access denied: ${moduleName}`);
         this.router.navigate(['/dashboards']);
         return false;
       }
