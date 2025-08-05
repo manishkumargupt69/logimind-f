@@ -44,8 +44,28 @@ export class PaginationComponent {
   }
 
   get pages(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+    const total = this.totalPages;
+    const current = this.currentPage;
+  
+    const visiblePages = 5;
+    const half = Math.floor(visiblePages / 2);
+  
+    let start = current - half;
+    let end = current + half;
+  
+    if (start < 1) {
+      start = 1;
+      end = Math.min(visiblePages, total);
+    }
+  
+    if (end > total) {
+      end = total;
+      start = Math.max(1, total - visiblePages + 1);
+    }
+  
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }
+  
 
   changePage(page: number) {
     if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {

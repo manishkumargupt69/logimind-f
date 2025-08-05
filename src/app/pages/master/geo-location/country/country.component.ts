@@ -102,7 +102,7 @@ export class CountryComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/country/country-form'], {
       info: {
         master: 'country',
         initialValue: {},
@@ -119,7 +119,7 @@ export class CountryComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/country/country-form'], {
       info: {
         master: 'country',
         initialValue: selected,
@@ -128,29 +128,33 @@ export class CountryComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    console.log('Delete called with ids:', ids);
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} country(ies)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.geoService.deleteCountry(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} country(ies)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deleteCountry(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Country(ies) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting country(ies).');
+        }
+      });
+    }
+  });
+}
+
   handleFormSubmit(value: any, id: any) {
 
     const payload = {

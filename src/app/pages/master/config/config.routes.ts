@@ -8,20 +8,105 @@ import { SystemLevelComponent } from "./system-level/system-level.component";
 import { JobComponent } from "./job/job.component";
 import { AccessManagementComponent } from "./acess-management/access-management.component";
 import { AccessManagementTableComponent } from "./acess-management/access-management-table/access-management-table.component";
-
+import { MasterFormComponent } from '@/shared/master-form.component';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { NotificationComponent } from "./notification/notification.component";
+import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
+import { StationaryComponent } from "./stationary/stationary.component";
 
 export const CONFIG_ROUTES: Routes = [
+    { 
+        path: 'language', 
+        data: { breadcrumb: 'Language' }, 
+        component: LanguageComponent,
+    },
+    { 
+        path: 'language/language-form', 
+        data: { breadcrumb: 'Language Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'financial-year', 
+        data: { breadcrumb: 'Financial-Year' }, 
+        component: FinancialYearComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'financial-year/financial-year-form', 
+        data: { breadcrumb: 'Financial-Year Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'process-level', 
+        data: { breadcrumb: 'Process-Level' }, 
+        component: ProcessLevelComponent
+    },
+    { 
+        path: 'process-level/process-level-form', 
+        data: { breadcrumb: 'Process-Level Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'system-level', 
+        data: { breadcrumb: 'System-Level' }, 
+        component: SystemLevelComponent
+    },
+    { 
+        path: 'system-level/system-level-form', 
+        data: { breadcrumb: 'System-Level Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'job', 
+        data: { breadcrumb: 'Job' }, 
+        component: JobComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'job/job-form', 
+        data: { breadcrumb: 'Job Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'access-management', 
+        data: { breadcrumb: 'Access-Management' }, 
+        component: AccessManagementComponent
+    },
+    { 
+        path: 'access-management/access-management-form', 
+        data: { breadcrumb: 'Access-Management Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'access-management-table', 
+        data: { breadcrumb: 'Access-Management-Table' }, 
+        component: AccessManagementTableComponent
+    },
+    { 
+        path: 'access-management-table/access-management-table-form', 
+        data: { breadcrumb: 'Access-Management-Table Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'audit-change-log', 
+        data: { breadcrumb: 'Audit Change Log' }, 
+        component: AuditChangeLogComponent
+    },
+    { 
+        path: 'notification', 
+        data: { breadcrumb: 'Notification' }, 
+        component: NotificationComponent
+    },
     {
-        path: '',
-        component: ConfigComponent,
-        children: [
-            { path: 'language', data: { breadcrumb: 'Language' }, component: LanguageComponent },
-            { path: 'financial-year', data: { breadcrumb: 'Financial-Year' }, component: FinancialYearComponent },
-            { path: 'process-level', data: { breadcrumb: 'Process-Level' }, component: ProcessLevelComponent },
-            { path: 'system-level', data: { breadcrumb: 'System-Level' }, component: SystemLevelComponent },
-            { path: 'job', data: { breadcrumb: 'Job' }, component: JobComponent },
-            { path: 'access-management', data: { breadcrumb: 'Access-Management' }, component: AccessManagementComponent },
-            { path: 'access-management-table', data: { breadcrumb: 'Access-Management-Table' }, component: AccessManagementTableComponent }
-        ]
+        path: 'stationary',
+        data: { breadcrumb: 'Stationary' },
+        component: StationaryComponent
     }
 ]

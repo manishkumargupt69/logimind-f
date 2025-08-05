@@ -16,21 +16,23 @@ export class GhuService {
     return this.http.post(`${environment.baseUrl}${GHU_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteGHU(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${GHU_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteGHU(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${GHU_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
+
 
   // GHU api  
   getCusGHUMap(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCusGHUMap(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+ deleteCusGHUMap(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['DELETE']}`, {
+    body: { ids }
+  });
+}
+
 
 }

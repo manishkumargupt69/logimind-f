@@ -1,0 +1,16 @@
+<app-master-list
+  [tableKey]="'NOTIFICATION'"
+
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+[showActionToolbar]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
+(payloadChange)="onTablePayload($event)">
+</app-master-list>

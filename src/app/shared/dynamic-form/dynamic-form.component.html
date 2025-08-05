@@ -1,15 +1,29 @@
 <div class="card max-w-7xl mx-auto mt-8 p-8">
-  <div
-    [ngClass]="{
-      'bg-green-50 border-green-400 text-green-700': submitLabel.startsWith('Add'),
-      'bg-blue-50 border-blue-400 text-blue-700': submitLabel.startsWith('Update')
-    }"
-    class="mb-6 px-6 py-3 rounded-md border-l-4 flex items-center"
-  >
-    <span class="text-base font-semibold tracking-wide">
-      {{ pageTitle }}
-    </span>
+  <div class="flex items-center gap-4 mb-6">
+    <!-- Back Button -->
+    <div *ngIf="returnUrl">
+      <app-back-button 
+        [label]="''"
+        [icon]="'pi pi-arrow-left'"
+        [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
+        [backPath]="returnUrl">
+      </app-back-button>
+    </div>
+
+    <!-- Header -->
+    <div
+      [ngClass]="{
+        'bg-green-50 border-green-400 text-green-700': submitLabel.startsWith('Add'),
+        'bg-blue-50 border-blue-400 text-blue-700': submitLabel.startsWith('Update')
+      }"
+      class="px-6 py-3 rounded-md border-l-4 flex items-center"
+    >
+      <span class="text-base font-semibold tracking-wide">
+        {{ pageTitle }}
+      </span>
+    </div>
   </div>
+
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
    
       <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;">
@@ -42,23 +56,38 @@
 
             <p-dropdown
               *ngIf="field?.config?.type === 'select'"
-              [id]="field.name"
-              [formControlName]="field.name"
+              [id]="field?.name"
+              [formControlName]="field?.name"
               [options]="getFieldOptions(field?.name)"
-              [optionLabel]="field.options?.optionLabel"
-              [optionValue]="field.options?.optionValue"
-              [placeholder]="field.placeholder"
-              [filter]="field.filter ?? true"
+              [optionLabel]="field?.options?.optionLabel"
+              [optionValue]="field?.options?.optionValue"
+              [placeholder]="field?.placeholder"
+              [filter]="field?.filter ?? true"
               [appendTo]="'body'"
               [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
-
+              [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
             >
             </p-dropdown>
+            <p-multiSelect
+  *ngIf="field?.config?.type === 'multi-select'"
+  [id]="field?.name"
+  [formControlName]="field?.name"
+  [options]="getFieldOptions(field?.name)"
+  [optionLabel]="field?.options?.optionLabel"
+  [optionValue]="field?.options?.optionValue"
+  [placeholder]="field?.placeholder"
+  [display]="'chip'"
+  [filter]="true"
+  [showToggleAll]="true"
+  [appendTo]="'body'"
+  [style]="{'width': '100%', 'maxWidth': '18.5rem', 'minHeight': '2.5rem'}"
+/>
+
 
             <p-checkbox
               *ngIf="field?.config?.type === 'checkbox'"
-              [inputId]="field.name"
-              [formControlName]="field.name"
+              [inputId]="field?.name"
+              [formControlName]="field?.name"
               binary="true"
               class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
             >
@@ -67,8 +96,8 @@
             <div *ngIf="field?.config?.type === 'radio'">
               <div *ngFor="let opt of field.options" class="p-field-radiobutton">
                 <p-radioButton
-                  [inputId]="field.name + '_' + opt.value"
-                  [formControlName]="field.name"
+                  [inputId]="field?.name + '_' + opt.value"
+                  [formControlName]="field?.name"
                   [value]="opt.value"
                   class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
                 >
@@ -77,15 +106,20 @@
               </div>
             </div>
 
-        <p-calendar
+<p-calendar
   *ngIf="field?.config?.type === 'date'"
-  [id]="field.name"
-  [formControlName]="field.name"
-  [placeholder]="field.placeholder"
-  [minDate]="field.config.minDate"
-  [maxDate]="field.config.maxDate"
+  [id]="field?.name"
+  [formControlName]="field?.name"
+  [placeholder]="field?.placeholder"
+  [minDate]="field?.config?.minDate"
+  [maxDate]="field?.config?.maxDate"
   class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-></p-calendar>
+  [style]="{
+    'minHeight': '2.5rem',
+    'maxWidth': '18.5rem',
+    'width': '100%'
+  }"
+/>
 
 
             <input

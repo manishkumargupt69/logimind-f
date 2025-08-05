@@ -47,9 +47,9 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./ghu/ghu.routes').then(g => g.GHU_ROUTES)
       },
       {
-        path: 'general-code',
-        data: { breadcrumb: 'General Code' },
-        loadChildren: () => import('./generalCode/general-code.route').then(g => g.GENERAL_ROUTES)
+        path: 'quick-code',
+        data: { breadcrumb: 'Quick Code' },
+        loadChildren: () => import('./quickCode/quick-code.route').then(q => q.QUICK_ROUTES)
       }
       // Add more masters here
     ]

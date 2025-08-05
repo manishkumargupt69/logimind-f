@@ -1,5 +1,6 @@
 <app-master-list
-  [tableKey]="'GENRAL-CODE'"
+  [tableKey]="'AUDITCHANGELOG'"
+
 [rowData]="rowData"
 [columnDefs]="columnDefs"
 [defaultColDef]="defaultColDef"
@@ -7,9 +8,6 @@
 [totalItems]="totalItems"
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
 [showActionToolbar]="true"
 [showGlobalSearch]="true"
 [showExportButtons]="true"

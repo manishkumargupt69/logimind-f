@@ -2,14 +2,30 @@ import { Routes } from "@angular/router";
 import { PartyComponent } from "./party.component";
 import { CustomerComponent } from "./customer/customer.component";
 import { VendorComponent } from "./vendor/vendor.component";
+import { MasterFormComponent } from '@/shared/master-form.component';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const PARTY_ROUTES: Routes = [
-    {
-        path: '',
-        component: PartyComponent,
-        children: [
-            { path: 'customer', data: { breadcrumb: 'Customer' }, component: CustomerComponent },
-            { path: 'vendor', data: { breadcrumb: 'Vendor' }, component: VendorComponent }
-        ]
+    { 
+        path: 'customer', 
+        data: { breadcrumb: 'Customer' }, 
+        component: CustomerComponent
+    },
+    { 
+        path: 'customer/customer-form', 
+        data: { breadcrumb: 'Customer Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'vendor', 
+        data: { breadcrumb: 'Vendor' }, 
+        component: VendorComponent
+    },
+    { 
+        path: 'vendor/vendor-form', 
+        data: { breadcrumb: 'Vendor Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]

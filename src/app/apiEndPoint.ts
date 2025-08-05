@@ -132,7 +132,7 @@ export const PROCESS_LEVEL_ENDPOINTS = {
     GET_DETAIL:`processLevel/deatils-processLevel`
 };
 
-export const GENERAL_CODE_ENDPOINTS = {
+export const QUICK_CODE_ENDPOINTS = {
     ADD: `quick/add-generalCode`,
     GET_ALL: `quick/search-generalCode`,
     UPDATE: `quick/update-generalCode`,
@@ -306,4 +306,8 @@ export const FINANCIAL_YEAR ={
     UPDATE: `financialYear/update-financialYear`,
     DELETE: `financialYear/delete-financialYear`,
     GET_DETAIL:`financialYear/deatils-financialYear`
+}
+
+export const CHANGE_AUDIT_LOG ={
+    GET_ALL: `changeAudit/search-changeAudit`
 }
