@@ -43,84 +43,99 @@ export class AppMenu implements OnInit {
             {
                 label: '',
                 icon: '',
-                items: [
-                    {
-                        label: 'Dashboards',
-                        icon: 'pi pi-home',
-                        items: [
-                            { label: 'Dashboard', icon: 'pi pi-fw pi-chart-pie', routerLink: ['/dashboards/analytics'], menuClick: true },
-                            { label: 'Sales Dashboard', icon: 'pi pi-fw pi-chart-line', routerLink: ['/dashboards/sales'], menuClick: true },
-                            { label: 'Saas Dashboard', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/dashboards/saas'], menuClick: true }
-                        ]
-                    },
-                    ...this.generateMasterMenu()
-                ]
+                items: this.generateAllMenus()
             }
         ];
     }
 
-    private generateMasterMenu(): MenuItem[] {
+    private generateAllMenus(): MenuItem[] {
         const userRoles = this.roleManagementService?.getUserRoles();
         if (!userRoles || !Array.isArray(userRoles) || userRoles.length === 0) {
             return [];
         }
         
-        const masterMenuItems: MenuItem[] = [];
+        const allMenuItems: MenuItem[] = [];
 
-        // Find Master module in the role structure
+        // Find all modules in the role structure
         for (const userRole of userRoles) {
             if (!userRole?.role?.roleComponent || !Array.isArray(userRole?.role?.roleComponent)) {
                 continue;
             }
             
-            const masterModule = userRole?.role?.roleComponent?.find(comp => 
-                comp?.componentName === 'Master' && comp?.componentType === 'MODULE'
-            );
-
-            if (masterModule?.children && Array.isArray(masterModule.children)) {
-                // Generate menu items for each sub-module
-                masterModule.children.forEach(subModule => {
-                    if (subModule?.componentType === 'SUB_MODULE') {
-                        const menuItem = this.createSubModuleMenuItem(subModule);
-                        if (menuItem) {
-                            masterMenuItems.push(menuItem);
-                        }
+            // Process each module (Dashboards, Master, etc.)
+            userRole.role.roleComponent.forEach(module => {
+                if (module?.componentType?.toUpperCase() === 'MODULE' && module?.children && Array.isArray(module.children)) {
+                    const menuItem = this.createModuleMenuItem(module);
+                    if (menuItem) {
+                        allMenuItems.push(menuItem);
                     }
-                });
-                break; // Use the first role that has Master module
-            }
+                }
+            });
+            break; // Use the first role
         }
 
-        // If no dynamic menu items found, return empty array
-        if (masterMenuItems.length === 0) {
-            return [];
-        }
-
-        return [{
-            label: 'Master',
-            icon: 'pi pi-th-large',
-            visible: this.roleManagementService.hasModuleAccess('Master'),
-            items: masterMenuItems
-        }];
+        return allMenuItems;
     }
 
-    private createSubModuleMenuItem(subModule: RoleComponent): MenuItem | null {
+    private createModuleMenuItem(module: RoleComponent): MenuItem | null {
+        if (!module?.componentName) {
+            return null;
+        }
+        
+        const moduleMenuItems: MenuItem[] = [];
+
+        // Generate menu items for each sub-module
+        module.children?.forEach(subModule => {
+            if (subModule?.componentType?.toUpperCase() === 'SUB_MODULE') {
+                const menuItem = this.createSubModuleMenuItem(subModule, module.componentName);
+                if (menuItem) {
+                    moduleMenuItems.push(menuItem);
+                }
+            }
+        });
+
+        // If no menu items found, return null
+        if (moduleMenuItems.length === 0) {
+            return null;
+        }
+
+        return {
+            label: module.componentName,
+            icon: this.getIconForComponent(module.componentName),
+            visible: this.roleManagementService.hasModuleAccess(module.componentName),
+            items: moduleMenuItems
+        };
+    }
+
+    private createSubModuleMenuItem(subModule: RoleComponent, parentModuleName: string): MenuItem | null {
         if (!subModule?.componentName) {
             return null;
+        }
+        
+        // Check if this sub-module has a direct route (like Dashboard sub-modules)
+        const routePath = this.getRoutePathForComponent(subModule.componentName);
+        if (routePath) {
+            return {
+                label: subModule.componentName,
+                icon: this.getIconForComponent(subModule.componentName),
+                routerLink: [routePath],
+                visible: this.roleManagementService.hasComponentAccess(parentModuleName, subModule.componentName),
+                menuClick: true
+            };
         }
         
         const menuItem: MenuItem = {
             label: subModule.componentName,
             icon: this.getIconForComponent(subModule.componentName),
-            visible: this.roleManagementService.hasAnyChildComponentAccess('Master', subModule.componentName),
+            visible: this.roleManagementService.hasAnyChildComponentAccess(parentModuleName, subModule.componentName),
             items: []
         };
 
         // Add child components as menu items
         if (subModule.children && Array.isArray(subModule.children) && subModule.children.length > 0) {
             subModule.children.forEach(child => {
-                if (child?.componentType === 'COMPONENT') {
-                    const childMenuItem = this.createComponentMenuItem(child);
+                if (child?.componentType?.toUpperCase() === 'COMPONENT') {
+                    const childMenuItem = this.createComponentMenuItem(child, parentModuleName);
                     if (childMenuItem) {
                         menuItem.items!.push(childMenuItem);
                     }
@@ -131,7 +146,7 @@ export class AppMenu implements OnInit {
         return menuItem.items!.length > 0 ? menuItem : null;
     }
 
-    private createComponentMenuItem(component: RoleComponent): MenuItem | null {
+    private createComponentMenuItem(component: RoleComponent, parentModuleName: string): MenuItem | null {
         if (!component?.componentName) {
             return null;
         }
@@ -146,7 +161,7 @@ export class AppMenu implements OnInit {
             label: component.componentName,
             icon: this.getIconForComponent(component.componentName),
             routerLink: [routePath],
-            visible: this.roleManagementService.hasComponentAccess('Master', component.componentName),
+            visible: this.roleManagementService.hasComponentAccess(parentModuleName, component.componentName),
             menuClick: true
         };
     }
@@ -157,6 +172,10 @@ export class AppMenu implements OnInit {
         }
         
         const iconMap: { [key: string]: string } = {
+            // Modules
+            'Dashboards': 'pi pi-home',
+            'Master': 'pi pi-th-large',
+
             // Sub-modules
             'Client': 'pi pi-fw pi-users',
             'Config': 'pi pi-fw pi-cog',
@@ -168,7 +187,12 @@ export class AppMenu implements OnInit {
             'Network': 'pi pi-fw pi-sitemap',
             'GHU': 'pi pi-fw pi-database',
 
-            // Components
+            // Dashboard Components
+            'Dashboard': 'pi pi-fw pi-chart-pie',
+            'Sales Dashboard': 'pi pi-fw pi-chart-line',
+            'Saas Dashboard': 'pi pi-fw pi-chart-bar',
+
+            // Master Components
             'User': 'pi pi-fw pi-user',
             'Company': 'pi pi-fw pi-building',
             'Role': 'pi pi-fw pi-id-card',
@@ -177,6 +201,7 @@ export class AppMenu implements OnInit {
             'Component': 'pi pi-fw pi-cog',
             'Language': 'pi pi-fw pi-language',
             'Financial Year': 'pi pi-calendar',
+            'Finanacial Year': 'pi pi-calendar', // Handle typo from backend
             'System Level': 'pi pi-sliders-h',
             'Process Level': 'pi pi-sitemap',
             'Access Management': 'pi pi-shield',
@@ -193,7 +218,6 @@ export class AppMenu implements OnInit {
             'SubZone': 'pi pi-fw pi-sitemap',
             'Suburb': 'pi pi-fw pi-home',
             'Postal Code': 'pi pi-fw pi-envelope',
-            'General Code': 'pi pi-clone',
             'Customer': 'pi pi-fw pi-database',
             'Vendor': 'pi pi-fw pi-briefcase',
             'Article': 'pi pi-fw pi-file',
@@ -204,7 +228,7 @@ export class AppMenu implements OnInit {
             'Service Network': 'pi pi-fw pi-sitemap',
             'Location': 'pi pi-fw pi-map-marker',
             'Ship Point': 'pi pi-fw pi-send',
-            'Cus Ghu Map': 'pi pi-fw pi-map'
+            'Cus GHU Map': 'pi pi-fw pi-map'
         };
 
         return iconMap[componentName] || 'pi pi-fw pi-circle';
@@ -216,9 +240,16 @@ export class AppMenu implements OnInit {
         }
         
         const routeMap: { [key: string]: string } = {
+            // Dashboard Routes
+            'Dashboard': '/dashboards/analytics',
+            'Sales Dashboard': '/dashboards/sales',
+            'Saas Dashboard': '/dashboards/saas',
+
+            // Master Routes
             'Client': '/master/client/client',
             'Language': '/master/config/language',
             'Financial Year': '/master/config/financial-year',
+            'Finanacial Year': '/master/config/financial-year', // Handle typo from backend
             'System Level': '/master/config/system-level',
             'Process Level': '/master/config/process-level',
             'Access Management': '/master/config/access-management',
@@ -241,7 +272,7 @@ export class AppMenu implements OnInit {
             'SubZone': '/master/geo-location/sub-zone',
             'Suburb': '/master/geo-location/Suburb',
             'Postal Code': '/master/geo-location/postal-code',
-            'General Code': '/master/general-code/general-code',
+            'Quick Code': '/master/general-code/general-code',
             'Customer': '/master/party/customer',
             'Vendor': '/master/party/vendor',
             'Article': '/master/item/article',
@@ -254,7 +285,7 @@ export class AppMenu implements OnInit {
             'Location': '/master/network/location',
             'Ship Point': '/master/network/ship-point',
             'GHU': '/master/ghu/ghu',
-            'Cus Ghu Map': '/master/ghu/cus-ghu-map'
+            'Cus GHU Map': '/master/ghu/cus-ghu-map'
         };
 
         return routeMap[componentName] || null;
