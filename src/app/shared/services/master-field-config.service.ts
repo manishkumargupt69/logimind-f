@@ -1706,7 +1706,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Module name is required',
@@ -1724,7 +1724,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component name is required',
@@ -1743,7 +1743,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component type is required',
@@ -1798,6 +1798,59 @@ export class MasterFieldConfigService {
             optionValue: 'codeValue'
           },
           optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+      
+      ]
+    }
+    if (master === 'userRole') {
+      return [
+        {
+          name: 'roleId',
+          label: 'Role Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a role'
+            }
+          },
+          placeholder: 'Select a role',
+          options: {
+            type: 'dynamic',
+            endpoint: 'role/search-role',
+            optionLabel: 'roleName',
+            optionValue: 'id'
+          },
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+        {
+          name: 'userId',
+          label: 'User Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select user'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'user/search-user',
+            optionLabel: 'userId',
+            optionValue: 'id'
+          },
+          
           optionValue: 'id'
         },
       
