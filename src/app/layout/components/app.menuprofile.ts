@@ -20,7 +20,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
             <img [src]="profileImageUrl" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>{{userData?.name}}</strong>
-                <small>{{userData?.role}}</small>
+                <small>{{userData?.defaultRole}}</small>
             </span>
             <i class="layout-menu-profile-toggler pi pi-fw" [ngClass]="{ 'pi-angle-down': menuProfilePosition() === 'start' || isHorizontal(), 'pi-angle-up': menuProfilePosition() === 'end' && !isHorizontal() }"></i>
         </button>
