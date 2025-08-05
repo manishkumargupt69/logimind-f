@@ -31,102 +31,78 @@ import { RoleManagementService } from '@/shared/services/role-management.service
         TruncatePipe,
         TooltipModule
     ],
-    template: `
-        <div class="layout-topbar-start" style="padding-left:0.5rem;">
-            <a class="layout-topbar-logo" routerLink="/">
-              <span class="logo-hover" style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
-                <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.3s;" />
-              </span>
-              <p style="display:inline; vertical-align:middle;">TMS</p>
-                <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim">
-                </svg>
-            </a>
-            <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
-                <i class="pi pi-chevron-right"></i>
-            </a>
+    template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
+  <a class="layout-topbar-logo" routerLink="/">
+    <span class="logo-hover" style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
+      <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.3s;" />
+    </span>
+    <p style="display:inline; vertical-align:middle;">TMS</p>
+    <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim">
+    </svg>
+  </a>
+  <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
+    <i class="pi pi-chevron-right"></i>
+  </a>
 
-            <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()">
-                <i class="pi pi-cog"></i>
-            </button>
+  <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()">
+    <i class="pi pi-cog"></i>
+  </button>
 
-            <a #mobileMenuButton class="layout-topbar-mobile-button" (click)="onTopbarMenuToggle()">
-                <i class="pi pi-ellipsis-v"></i>
-            </a>
-        </div>
-
-<div class="layout-topbar-center">
-    <div app-breadcrumb></div>
+  <a #mobileMenuButton class="layout-topbar-mobile-button" (click)="onTopbarMenuToggle()">
+    <i class="pi pi-ellipsis-v"></i>
+  </a>
 </div>
 
+<div class="layout-topbar-center">
+  <div app-breadcrumb></div>
+</div>
 
-        <div class="layout-topbar-end">
-        <div class="layout-topbar-actions-start" style="display: flex; align-items: center;">
-        <ul class="layout-topbar-items">
-            <li style="padding-top: 8px; font-size: 1.2rem; font-weight: 600; color: #fff; font-size: 1.5rem">
-                {{ clientName }}
-            </li>
-        </ul>
+<div class="layout-topbar-end">
+  <div class="layout-topbar-actions-start" style="display: flex; align-items: center;">
+    <ul class="layout-topbar-items">
+      <li style="padding-top: 4px; font-size: 1.2rem; font-weight: 500; color: #fff; font-size: 1.5rem">
+        {{ clientName }} 
+      </li>
+    </ul>
+  </div>
 
-        <p-dropdown 
-            [options]="availableRoles" 
-            [(ngModel)]="currentRole"
-            (onChange)="onRoleChange($event)"
-            placeholder="Select Role"
-            [ngStyle]="{'min-width': '150px', 'margin-left': '1rem'}"
-            class="role-dropdown">
-            <ng-template pTemplate="selectedItem" let-role>
-                <div class="flex align-items-center gap-2">
-                    <i class="pi pi-user"></i>
-                    <span>{{ role }}</span>
-                </div>
-            </ng-template>
-        </p-dropdown>
-    </div>
+  <div class="layout-topbar-actions-end">
+    <ul class="layout-topbar-items">
+      <li>
+        <button class="app-config-button" (click)="toggleConfigSidebar()">
+          <i class="pi pi-cog"></i>
+        </button>
+      </li>
+      <li>
+        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+          <i class="pi pi-table"></i>
+        </a>
+        <div class="hidden">
+          <div class="flex flex-wrap">
+            <div class="w-4/12 flex flex-col items-center p-4">
+              <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
+              <span>Products</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li>
+        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
+          leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+          <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+        </a>
 
-            <div class="layout-topbar-actions-end">
-                <ul class="layout-topbar-items">
-                    <li>
-                        <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1 rem">
-                            {{ selectedCompany }}
-                        </span>
-                    </li>
-                    <li>
-                        <button class="app-config-button" (click)="toggleConfigSidebar()">
-                            <i class="pi pi-cog"></i>
-                        </button>
-                    </li>                
-                    <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <i class="pi pi-table"></i>
-                        </a>
-                        <div class="hidden">
-                            <div class="flex flex-wrap">
-                                <div class="w-4/12 flex flex-col items-center p-4">
-                                    <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-                                    <span>Products</span>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
-                            leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
-                        </a>
-
-                  <div class="hidden">
-                    <ul class="list-none p-0 m-0">
-                          
-                     
-                     <li>
-            <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+        <div class="hidden">
+          <ul class="list-none p-0 m-0">
+            <li>
+              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
                 <i class="pi pi-globe mr-2"></i>
                 <span>Language</span>
                 <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
-                    <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
-                    {{ selectedLanguage?.name }}
+                  <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
+                  {{ selectedLanguage?.name }}
                 </span>
-            </button>
+              </button>
             </li>
 
             <li>
@@ -139,14 +115,31 @@ import { RoleManagementService } from '@/shared/services/role-management.service
             </li>
 
             <li *ngIf="company.length">
-             <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                (click)="companyOverlay.toggle($event)">
-              <i class="pi pi-briefcase mr-2"></i>
-              <span>Company</span>
-              <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
-                {{ selectedCompany | truncate:15:'...' }}
-              </span>
-             </button>
+                <i class="pi pi-briefcase mr-2"></i>
+                <span>Company</span>
+                <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
+                  {{ selectedCompany | truncate:15:'...' }}
+                </span>
+              </button>
+            </li>
+
+            <!-- Custom Role Dropdown -->
+            <li>
+              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
+                <i class="pi pi-user mr-2"></i>
+                <span>Select Role</span>
+                <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+              </button>
+              <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+                <div class="w-48 max-h-60 overflow-y-auto py-2">
+                  <div *ngFor="let role of availableRoles" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectRole(role); roleDropdown.hide()">
+                    <span>{{ role }}</span>
+                    <i *ngIf="currentRole === role" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                  </div>
+                </div>
+              </p-overlayPanel>
             </li>
 
             <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
@@ -169,38 +162,44 @@ import { RoleManagementService } from '@/shared/services/role-management.service
             </p-overlayPanel>
 
             <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-  <div class="w-48 max-h-60 overflow-y-auto py-2">
-    <div *ngFor="let c of company" 
-      class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
-      (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
-      <span>{{ c.company?.name }}</span>
-      <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-    </div>
-  </div>
-</p-overlayPanel>
-
-
-            <li>
-                <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
-                    <i class="pi pi-power-off mr-2"></i>
-                    <span>Logout</span>
-                </button>
-                    </li>
-            <li>
-                <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-                        pRipple
-                        (click)="router.navigate(['/auth/reset-password'])">
-                    <i class="pi pi-key mr-2"></i>
-                    <span>Reset password</span>
-                </button>
-                    </li>
-                </ul>
-                </div> 
-                    </li>
-                    </ul>
+              <div class="w-48 max-h-60 overflow-y-auto py-2">
+                <div *ngFor="let c of company" 
+                  class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
+                  (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
+                  <span>{{ c.company?.name }}</span>
+                  <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
                 </div>
-                  </div>
-    `,
+              </div>
+            </p-overlayPanel>
+
+            <li>
+              <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
+                  <i class="pi pi-power-off mr-2"></i>
+                  <span>Logout</span>
+              </button>
+            </li>
+            <li>
+              <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+                      pRipple
+                      (click)="router.navigate(['/auth/reset-password'])">
+                  <i class="pi pi-key mr-2"></i>
+                  <span>Reset password</span>
+              </button>
+            </li>
+          </ul>
+        </div> 
+      </li>
+      <li>
+        <span class="selected-company" style="font-weight: 500; color: #fff; display: flex; align-items: center; padding-top: 2px; font-size: 1rem">
+          {{ selectedCompany }} 
+        </span>
+        <span class="selected-company" style="color: #fff;font-size: 0.8rem">
+           {{ currentRole }}
+        </span>
+      </li>
+    </ul>
+  </div>
+</div> `,
     host: {
         class: 'layout-topbar'
     },
@@ -261,7 +260,7 @@ export class AppTopbar {
     selectedYear: string = '';
     selectedCompany: string = '';
     loginInfo = this.auth.getLoginInfo();
-    
+
     // Role management properties
     availableRoles: string[] = [];
     currentRole: string = '';
@@ -285,7 +284,7 @@ export class AppTopbar {
     initializeRoleManagement() {
         // Get available roles
         this.availableRoles = this.roleManagementService.getAvailableRoles();
-        
+
         // If no roles are set in the service, try to initialize from stored login data
         if (this.availableRoles.length === 0) {
             const loginInfo = this.auth.getLoginInfo();
@@ -295,10 +294,8 @@ export class AppTopbar {
                 this.availableRoles = this.roleManagementService.getAvailableRoles();
             }
         }
-        
         // Get current role
         this.currentRole = this.roleManagementService.getCurrentRole();
-        
         // Subscribe to role changes
         this.roleManagementService.currentRole$.subscribe(role => {
             this.currentRole = role;
@@ -310,12 +307,18 @@ export class AppTopbar {
         });
     }
 
+    // Method to handle role selection
+    selectRole(role: string) {
+        this.currentRole = role;
+        this.roleManagementService.switchRole(role);  // Update the role via the roleManagementService
+    }
+
     onRoleChange(event: any) {
         const selectedRole = event.value;
         this.roleManagementService.switchRole(selectedRole);
     }
 
-   
+
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -325,8 +328,8 @@ export class AppTopbar {
     @ViewChild('companyOverlay') companyOverlay!: any;
 
     constructor(
-        public router: Router, 
-        private http: HttpClient, 
+        public router: Router,
+        private http: HttpClient,
         private commonService: CommonFunctionService,
         public roleManagementService: RoleManagementService
     ) {
