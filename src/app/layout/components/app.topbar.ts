@@ -83,12 +83,6 @@ import { RoleManagementService } from '@/shared/services/role-management.service
                                 <span>{{ role }}</span>
                             </div>
                         </ng-template>
-                        <ng-template pTemplate="item" let-role>
-                            <div class="flex align-items-center gap-2">
-                                <i class="pi pi-user"></i>
-                                <span>{{ role }}</span>
-                            </div>
-                        </ng-template>
                     </p-dropdown>
                 </div>
 
