@@ -1773,7 +1773,41 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Description'
-        }
+        },
+        {
+          name: 'routeLink',
+          label: 'Router path',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Router path is required',
+            }
+          },
+          placeholder: 'Router Path'
+        },
+        {
+          name: 'icon',
+          label: 'Icon Class',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+            },
+            errorMessages: {
+              required: 'Icon class is required',
+            }
+          },
+          placeholder: 'Icon Class'
+        },
       ]
     }
     if (master === 'role') {
