@@ -7,6 +7,8 @@ export interface Component {
   moduleName: string;
   componentType: 'MODULE' | 'SUB_MODULE' | 'COMPONENT';
   description: string;
+  routeLink?: string | null;
+  icon?: string | null;
   children?: Component[];
   permissions?: string[]; // ['read', 'write', 'delete', 'create']
 }
