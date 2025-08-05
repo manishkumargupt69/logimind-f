@@ -272,7 +272,7 @@ export class AppMenu implements OnInit {
             'SubZone': '/master/geo-location/sub-zone',
             'Suburb': '/master/geo-location/Suburb',
             'Postal Code': '/master/geo-location/postal-code',
-            'Quick Code': '/master/general-code/general-code',
+            'Quick Code': '/master/quick-code/quick-code',
             'Customer': '/master/party/customer',
             'Vendor': '/master/party/vendor',
             'Article': '/master/item/article',
