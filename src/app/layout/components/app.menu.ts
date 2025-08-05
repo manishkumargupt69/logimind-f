@@ -143,7 +143,7 @@ export class AppMenu implements OnInit {
                                     {
                                         label: 'Stationary',
                                         icon: 'pi pi-sliders-h',
-                                        routerLink: ['/master/config/stationery'],
+                                        routerLink: ['/master/config/stationary'],
                                         visible: this.roleManagementService.hasComponentAccess('Master', 'Stationary'),
                                         menuClick: true
                                     },                           
