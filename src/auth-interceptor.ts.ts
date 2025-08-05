@@ -11,10 +11,10 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const loginInfo = JSON.parse(localStorage.getItem('loginInfo')!!);
+    const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
   
-    const selectedInfo = JSON.parse(localStorage.getItem('selectedinfo')!!); // Object to send in one header
+    const selectedInfo = JSON.parse(localStorage?.getItem('selectedinfo')!!); // Object to send in one header
   
     let headers: { [key: string]: string } = {};
   
@@ -29,12 +29,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const clonedRequest = req.clone({
       setHeaders: headers
     });
-  
-    return next.handle(clonedRequest);
-  
-  
-
-    this.loader.show();
+    this.loader?.show();
     return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message || 'An error occurred';
@@ -49,7 +44,7 @@ export class AuthInterceptor implements HttpInterceptor {
         return throwError(() => error);
       }),
       finalize(() => {
-        this.loader.hide();
+        this.loader?.hide();
       })
     );
   }

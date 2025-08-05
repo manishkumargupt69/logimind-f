@@ -100,8 +100,7 @@ export class FinancialYearComponent {
   }
 
   async addData() {
-    this.utilityService.openSnackBar
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/financial-year/financial-year-form'], {
       info: {
         master: 'financialYear',
         initialValue: {},
@@ -118,7 +117,7 @@ export class FinancialYearComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/config/financial-year/financial-year-form'], {
       info: {
         master: 'financialYear',
         initialValue: selected,
@@ -127,29 +126,38 @@ export class FinancialYearComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} financial year(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.config_Service.deleteFinancialYear(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one financial year to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} financial year(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.config_Service.deleteFinancialYear(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Financial year(s) deleted successfully.');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting financial year(s).');
+        }
+      });
+    }
+  });
+}
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

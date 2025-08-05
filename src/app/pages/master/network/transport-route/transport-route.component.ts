@@ -85,27 +85,31 @@ export class TransportRouteComponent {
     }
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this transport route?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.networkService.deleteTransportRoute(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+confirmDelete(ids: string | string[]) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one transport route to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} transport route(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.networkService.deleteTransportRoute(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Transport route(s) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting transport route(s).');
+        }
+      });
+    }
+  });
+}
 
 }

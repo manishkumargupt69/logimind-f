@@ -80,28 +80,31 @@ export class EquipmentComponent {
       this.router.navigate(['/eq-form'], { queryParams: { id: row.id } });
     }
   }
+confirmDelete(ids: string[] | string) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this equipment?',
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.itemService.deleteEquipment(id).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      }
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one row to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} equipment item(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.itemService.deleteEquipment(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Equipment deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting equipment.');
+        }
+      });
+    }
+  });
+}
 
 }

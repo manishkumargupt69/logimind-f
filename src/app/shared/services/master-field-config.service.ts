@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-  
+
   getFields(master: string) {
     if (master === 'state') {
       return [
@@ -258,7 +258,7 @@ export class MasterFieldConfigService {
             optionLabel: 'name',
             optionValue: 'id'
           },
-          
+
         }
       ]
     }
@@ -319,12 +319,13 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select a District',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'district/search-district',
             optionLabel: 'name',
-            optionValue: 'id'
-          },
-         
+            optionValue: 'id',
+            parentField: 'stateId',
+            params: {}
+          }
         }
       ]
     }
@@ -544,29 +545,30 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
           placeholder: 'Name'
         },
-      {
-  name: 'displayName',
-  label: 'Display Name',
-  colClass: 'col-span-3',
-  config: {
-    type: 'text',
-    editable: true,
-    validations: {
-      pattern: '^[A-Za-z\\.\\s]+$'
-    },
-    errorMessages: {
-      pattern: 'Display name can only contain letters, spaces, and periods'
-    }
-  },
-  transformType: 'capitalize',
-  placeholder: 'Display Name'
-},
+        {
+          name: 'displayName',
+          label: 'Display Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true, 
+              pattern: '^[A-Za-z\\.\\s]+$'
+            },
+            errorMessages: {
+              pattern: 'Display name can only contain letters, spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Display Name'
+        },
         {
           name: 'mobile',
           label: 'Mobile',
           colClass: 'col-span-3',
           config: {
-            type: 'number',
+            type: 'text',
             editable: true,
             validations: {
               required: true,
@@ -592,7 +594,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required:true,
+              required: true,
               email: true,
               pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
             },
@@ -604,26 +606,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. example@email.com',
         },
-        {
-          name: 'employeeCount',
-          label: 'Employee Count',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]+$',
-              min: 0,
-              max: 999999
-            },
-            errorMessages: {
-              pattern: 'Employee count must be a positive number',
-              min: 'Employee count must be at least 0',
-              max: 'Employee count cannot exceed 999,999'
-            }
-          },
-          placeholder: 'e.g. 4'
-        },
+
         {
           name: 'address1',
           label: 'Address 1',
@@ -632,6 +615,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
+              required: true, 
               pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
             },
             errorMessages: {
@@ -656,7 +640,28 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 12 Main St, Apt 4C'
         },
-
+        {
+          name: 'stateId',
+          label: 'State Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
         {
           name: 'cityId',
           label: 'City Name',
@@ -665,6 +670,7 @@ export class MasterFieldConfigService {
             type: 'select',
             editable: true,
             validations: {
+              required: true
             },
             errorMessages: {
               required: 'Please select a city'
@@ -672,13 +678,34 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select a city',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'city/search-city',
-            params: { limit: 50 },
+            params: {},
             optionLabel: 'name',
-            optionValue: 'id'
+            optionValue: 'id',
+            parentField: 'stateId',
           }
-        } ,
+        },
+        {
+          name: 'employeeCount',
+          label: 'Employee Count',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]+$',
+              min: 0,
+              max: 999999
+            },
+            errorMessages: {
+              pattern: 'Employee count must be a positive number',
+              min: 'Employee count must be at least 0',
+              max: 'Employee count cannot exceed 999,999'
+            }
+          },
+          placeholder: 'e.g. 4'
+        },
         {
           name: 'panNo',
           label: 'PAN No.',
@@ -759,7 +786,7 @@ export class MasterFieldConfigService {
           label: 'Mobile',
           colClass: 'col-span-3',
           config: {
-            type: 'number',
+            type: 'text',
             editable: true,
             validations: {
               required: true,
@@ -845,50 +872,78 @@ export class MasterFieldConfigService {
             },
             errorMessages: {
               required: 'Department is required',
-              pattern: 'Department can only contain letters, spaces, "&", and hyphens'
+              pattern: 'Department can only contain letters and spaces'
             }
           },
           transformType: 'capitalize',
           placeholder: 'Department'
         },
-     
         {
-          name: 'city',
-          label: 'City',
+  name: 'companyIds',
+  label: 'Companies',
+  colClass: 'col-span-3', // Change width as needed
+  config: {
+    type: 'multi-select',
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Please select at least one company'
+    }
+  },
+  placeholder: 'Select Companies',
+  options: {
+    type: 'dynamic',
+    endpoint: 'company/search-company', 
+    optionLabel: 'name',
+    optionValue: 'id'
+  }
+},
+
+     
+
+        {
+          name: 'stateId',
+          label: 'State Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            validations: {
-              required: false,
-              pattern: '^[A-Za-z\\s]+$'
-            },
             errorMessages: {
-              required: 'City is required',
-              pattern: 'City can only contain letters and spaces'
+              required: 'Please select a state'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'City'
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
         },
         {
-          name: 'state',
-          label: 'State',
+          name: 'cityId',
+          label: 'City Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: false,
-              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'State is required',
-              pattern: 'State can only contain letters and spaces'
+              required: 'Please select a city'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'State'
+          placeholder: 'Select a city',
+          options: {
+            type: 'dependent',
+            endpoint: 'city/search-city',
+            params: {},
+            optionLabel: 'name',
+            optionValue: 'id',
+            parentField: 'stateId',
+          }
         },
         {
           name: 'postalCode',
@@ -909,18 +964,18 @@ export class MasterFieldConfigService {
           transformType: 'numbers-only',
           placeholder: 'Postal Code'
         },
-{
-  name: 'dob',
-  label: 'DOB',
-  colClass: 'col-span-3',
-  config: {
-    type: 'date',
-    editable: true,
-    minDate: new Date('1900-01-01'),
-    maxDate: new Date('2025-12-31')
-  },
-  placeholder: 'DOB'
-},
+        {
+          name: 'dob',
+          label: 'DOB',
+          colClass: 'col-span-3',
+          config: {
+            type: 'date',
+            editable: true,
+            minDate: new Date('1900-01-01'),
+            maxDate: new Date('2025-12-31')
+          },
+          placeholder: 'DOB'
+        },
 
       ]
     }
@@ -988,24 +1043,6 @@ export class MasterFieldConfigService {
           placeholder: 'e.g. 9876543210',
         },
         {
-          name: 'address1',
-          label: 'Address',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
-            },
-            errorMessages: {
-              required: 'Address is required',
-              pattern: 'Address must be 5-100 characters and contain valid characters only'
-            }
-          },
-          placeholder: 'e.g. 123 Main St, Apt 4B',
-        },
-        {
           name: 'email',
           label: 'Email',
           colClass: 'col-span-3',
@@ -1024,6 +1061,101 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. user@example.com',
+        },
+        {
+          name: 'address1',
+          label: 'Address',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+            },
+            errorMessages: {
+              required: 'Address is required',
+              pattern: 'Address must be 5-100 characters and contain valid characters only'
+            }
+          },
+          placeholder: 'e.g. 123 Main St, Apt 4B',
+        },
+        {
+          name: 'address2',
+          label: 'Address 2',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
+          placeholder: 'e.g. 12 Main St, Apt 4C'
+        },
+        {
+          name: 'stateId',
+          label: 'State Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'cityId',
+          label: 'City Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
+          },
+          placeholder: 'Select a city',
+          options: {
+            type: 'dependent',
+            endpoint: 'city/search-city',
+            params: {},
+            optionLabel: 'name',
+            optionValue: 'id',
+            parentField: 'stateId',
+          }
+        },
+        {
+          name: 'postalCodeId',
+          label: 'Postal Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            errorMessages: {
+              required: 'Please select a postal code'
+            }
+          },
+          placeholder: 'Select a Postal Code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'postalCode/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
         },
         {
           name: 'pan',
@@ -1357,7 +1489,7 @@ export class MasterFieldConfigService {
           label: 'Parameter Value',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'number',
             editable: true,
             validations: {
               required: true,
@@ -1379,7 +1511,8 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              pattern: '^[A-Za-z\\s]+$',
+              min: 0
             },
             errorMessages: {
               required: 'Impact is required',
@@ -1576,7 +1709,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Module name is required',
@@ -1594,7 +1727,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component name is required',
@@ -1613,7 +1746,7 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              // pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Component type is required',
@@ -1650,21 +1783,30 @@ export class MasterFieldConfigService {
           label: 'Role Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Role name is required',
-              pattern: 'Role name can only contain letters and spaces'
+              required: 'Please select a role'
             }
           },
-          placeholder: 'Role Name'
-        }
+          placeholder: 'Select a role',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick-code/search-quick-code',
+            params: { codeType: 'codeType' },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+      
       ]
     }
+  
     if (master === 'roleComponent') {
       return [
         {
@@ -1712,7 +1854,7 @@ export class MasterFieldConfigService {
             optionLabel: 'componentName',
             optionValue: 'id'
           },
-         
+
         }
       ]
     }
@@ -1742,7 +1884,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-        
+
         },
         {
           name: 'articleName',
@@ -1799,7 +1941,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-         
+
         },
         {
           name: 'weightKg',
@@ -2252,7 +2394,7 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           },
           placeholder: 'Select an OEM',
-      
+
         },
         {
           name: 'ghu',
@@ -2687,7 +2829,7 @@ export class MasterFieldConfigService {
         //     optionValue: 'itemName'
         //   },
         //   placeholder: 'Select an item',
-        
+
         // },
         // {
         //   name: 'itemCode',
@@ -2710,7 +2852,7 @@ export class MasterFieldConfigService {
         //     optionValue: 'itemCode'
         //   },
         //   placeholder: 'Select an item code',
-         
+
         // }
       ]
     }
@@ -3250,7 +3392,7 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           },
           placeholder: 'e.g., Select an article',
-        
+
         },
         {
           name: 'itemName',
@@ -3273,7 +3415,7 @@ export class MasterFieldConfigService {
             optionValue: 'itemName'
           },
           placeholder: 'Select an item',
-         
+
         },
         {
           name: 'itemCode',
@@ -3296,7 +3438,7 @@ export class MasterFieldConfigService {
             optionValue: 'itemCode'
           },
           placeholder: 'Select an item code',
-        
+
         },
         {
           name: 'requiredUom',
@@ -3400,6 +3542,59 @@ export class MasterFieldConfigService {
             }
           }
         }
+      ]
+    }
+    if (master === 'userRole') {
+      return [
+        {
+          name: 'roleId',
+          label: 'Role Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a role'
+            }
+          },
+          placeholder: 'Select a role',
+          options: {
+            type: 'dynamic',
+            endpoint: 'role/search-role',
+            optionLabel: 'roleName',
+            optionValue: 'id'
+          },
+          optionLabel: 'roleName',
+          optionValue: 'id'
+        },
+        {
+          name: 'userId',
+          label: 'User Id',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select user'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'user/search-user',
+            optionLabel: 'userId',
+            optionValue: 'id'
+          },
+          
+          optionValue: 'id'
+        },
+      
       ]
     }
     // Add more master configs as needed

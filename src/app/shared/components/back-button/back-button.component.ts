@@ -1,0 +1,47 @@
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { ButtonModule } from 'primeng/button';
+import { RippleModule } from 'primeng/ripple';
+
+@Component({
+  selector: 'app-back-button',
+  standalone: true,
+  imports: [CommonModule, ButtonModule, RippleModule],
+  template: `
+    <button 
+      pButton 
+      pRipple 
+      type="button" 
+      [icon]="icon" 
+      [label]="label"
+      [class]="buttonClass"
+      (click)="goBack()"
+      [title]="tooltip">
+    </button>
+  `,
+  styles: [`
+    :host {
+      display: inline-block;
+    }
+  `]
+})
+export class BackButtonComponent {
+  @Input() icon: string = 'pi pi-arrow-left';
+  @Input() label: string = 'Back';
+  @Input() buttonClass: string = 'p-button-outlined p-button-secondary';
+  @Input() tooltip: string = 'Go Back';
+  @Input() backPath?: string; // Optional path to navigate to
+
+  constructor(private router: Router) {}
+
+  goBack(): void {
+    if (this.backPath) {
+      // If a specific path is provided, navigate to it
+      this.router.navigate([this.backPath]);
+    } else {
+      // Fallback to browser back
+      window.history.back();
+    }
+  }
+} 

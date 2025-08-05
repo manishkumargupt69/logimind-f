@@ -1,3 +1,5 @@
+<p-confirmDialog></p-confirmDialog>
+
 <app-master-list
   [tableKey]="'REGION'"
 [rowData]="rowData"
@@ -7,6 +9,7 @@
 [totalItems]="totalItems"
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
+rowSelection="single"
 (add)="addData()"
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"

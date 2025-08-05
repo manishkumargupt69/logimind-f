@@ -106,7 +106,7 @@ export class StateListComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/state/state-form'], {
       info: {
         master: 'state',
         initialValue: {},
@@ -123,7 +123,7 @@ export class StateListComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/geo-location/state/state-form'], {
       info: {
         master: 'state',
         initialValue: selected,
@@ -133,40 +133,39 @@ export class StateListComponent {
   }
 
 confirmDelete(item: string | any | any[]) {
-  let id: string | null = null;
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-  if (typeof item === 'string') {
-    id = item;
-  } else if (Array.isArray(item) && item.length > 0) {
-    id = item[0]?.id ?? null;
-  } else if (typeof item === 'object' && item !== null) {
-    id = item.id ?? null;
-  }
-
-  if (!id) {
-    this.utilityService.openSnackBar('Please select a row to delete.');
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one state to delete.');
     return;
   }
 
   this.confirmationService.confirm({
-    message: `Are you sure you want to delete this state?`,
+    message: `Are you sure you want to delete ${idArray.length} state(s)?`,
     header: 'Delete Confirmation',
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      console.log('Deleting ID:', id);
-      this.geoService.deleteState(id).subscribe({
+      console.log('Deleting IDs:', idArray);
+      this.geoService.deleteState(idArray).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('Data deleted successfully');
+          this.utilityService.openSnackBar('State(s) deleted successfully');
           this.getData(this.lastPayload);
         },
         error: (err) => {
           console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting data.');
+          this.utilityService.openSnackBar('Error deleting state(s).');
         }
       });
     },
   });
 }
+
 
 
   handleFormSubmit(value: any, id: any) {

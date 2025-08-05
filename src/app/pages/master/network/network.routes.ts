@@ -5,16 +5,52 @@ import { TransportRouteComponent } from "./transport-route/transport-route.compo
 import { ServiceNetworkComponent } from "./service-network/service-network.component";
 import { LocationComponent } from "./location/location.component";
 import { ShipPointComponent } from "./ship-point/ship-point.component";
+import { MasterFormComponent } from '@/shared/master-form.component';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const NETWORK_ROUTES: Routes = [
-    {
-        path: '',
-        component: NetworkComponent,
-        children: [
-            { path: 'transport-route', data: { breadcrumb: 'Transport-Route' }, component: TransportRouteComponent },
-            { path: 'service-network', data: { breadcrumb: 'Service-Network' }, component: ServiceNetworkComponent },
-            { path: 'location', data: { breadcrumb: 'Location' }, component: LocationComponent },
-            { path: 'ship-point', data: { breadcrumb: 'Ship-Point' }, component: ShipPointComponent }
-        ]
+    { 
+        path: 'transport-route', 
+        data: { breadcrumb: 'Transport-Route' }, 
+        component: TransportRouteComponent
+    },
+    { 
+        path: 'transport-route/transport-route-form', 
+        data: { breadcrumb: 'Transport-Route Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'service-network', 
+        data: { breadcrumb: 'Service-Network' }, 
+        component: ServiceNetworkComponent
+    },
+    { 
+        path: 'service-network/service-network-form', 
+        data: { breadcrumb: 'Service-Network Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'location', 
+        data: { breadcrumb: 'Location' }, 
+        component: LocationComponent
+    },
+    { 
+        path: 'location/location-form', 
+        data: { breadcrumb: 'Location Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'ship-point', 
+        data: { breadcrumb: 'Ship-Point' }, 
+        component: ShipPointComponent
+    },
+    { 
+        path: 'ship-point/ship-point-form', 
+        data: { breadcrumb: 'Ship-Point Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]

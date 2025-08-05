@@ -102,7 +102,7 @@ export class UserRoleComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user-role/user-role-form'], {
       info: {
         master: 'userRole',
         initialValue: {},
@@ -120,7 +120,7 @@ export class UserRoleComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master-form'], {
+    this.router.navigate(['/master/org/user-role/user-role-form'], {
       info: {
         master: 'userRole',
         initialValue: selected,

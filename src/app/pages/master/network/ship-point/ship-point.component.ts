@@ -83,27 +83,31 @@ export class ShipPointComponent {
           }
         }
       
-        confirmDelete(id: any) {
-          console.log('Delete called with id:', id);
-          if (!id) {
-            this.utilityService.openSnackBar('Please select a row to delete.');
-            return;
-          }
-          this.confirmationService.confirm({
-            message: 'Are you sure you want to delete this ship point?',
-            header: 'Delete Confirmation',
-            icon: 'pi pi-exclamation-triangle',
-            accept: () => {
-              this. networkService.deleteShipPoint(id).subscribe({
-                next: (response) => {
-                  this.getData(this.lastPayload);
-                },
-                error: (err) => {
-                  console.error('Delete API error:', err);
-                }
-              });
-            }
-          });
+ confirmDelete(ids: string | string[]) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one ship point to delete.');
+    return;
+  }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} ship point(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.networkService.deleteShipPoint(idArray).subscribe({
+        next: () => {
+          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Ship point(s) deleted successfully.');
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting ship point(s).');
         }
+      });
+    }
+  });
+}
         
 }
