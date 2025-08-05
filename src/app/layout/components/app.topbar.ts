@@ -60,33 +60,29 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 
 
         <div class="layout-topbar-end">
-            <div class="layout-topbar-actions-start">
-              <ul class="layout-topbar-items">
-                <li>
-                 <span class="selected-company" style="font-weight: 600; color: #fff; display: flex; align-items: center; padding-top: 8px; font-size: 1.5rem;">
-                     {{ clientName }}
-                 </span>
-                </li>
-              </ul>
-              <div class="role-switcher" 
-                     >
-                    <p-dropdown 
-                        [options]="availableRoles" 
-                        [(ngModel)]="currentRole"
-                        (onChange)="onRoleChange($event)"
-                        placeholder="Select Role"
-                        [style]="{'min-width': '150px'}"
-                        class="role-dropdown">
-                        <ng-template pTemplate="selectedItem" let-role>
-                            <div class="flex align-items-center gap-2">
-                                <i class="pi pi-user"></i>
-                                <span>{{ role }}</span>
-                            </div>
-                        </ng-template>
-                    </p-dropdown>
-                </div>
+        <div class="layout-topbar-actions-start" style="display: flex; align-items: center;">
+        <ul class="layout-topbar-items">
+            <li style="padding-top: 8px; font-size: 1.2rem; font-weight: 600; color: #fff; font-size: 1.5rem">
+                {{ clientName }}
+            </li>
+        </ul>
 
-             </div>
+        <p-dropdown 
+            [options]="availableRoles" 
+            [(ngModel)]="currentRole"
+            (onChange)="onRoleChange($event)"
+            placeholder="Select Role"
+            [ngStyle]="{'min-width': '150px', 'margin-left': '1rem'}"
+            class="role-dropdown">
+            <ng-template pTemplate="selectedItem" let-role>
+                <div class="flex align-items-center gap-2">
+                    <i class="pi pi-user"></i>
+                    <span>{{ role }}</span>
+                </div>
+            </ng-template>
+        </p-dropdown>
+    </div>
+
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li>
