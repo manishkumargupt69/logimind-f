@@ -60,7 +60,7 @@ export class AppMenu implements OnInit {
     }
 
     private generateMasterMenu(): MenuItem[] {
-        const userRoles = this.roleManagementService.getUserRoles();
+        const userRoles = this.roleManagementService?.getUserRoles();
         if (!userRoles || !Array.isArray(userRoles) || userRoles.length === 0) {
             return [];
         }
@@ -69,11 +69,11 @@ export class AppMenu implements OnInit {
 
         // Find Master module in the role structure
         for (const userRole of userRoles) {
-            if (!userRole?.role?.roleComponent || !Array.isArray(userRole.role.roleComponent)) {
+            if (!userRole?.role?.roleComponent || !Array.isArray(userRole?.role?.roleComponent)) {
                 continue;
             }
             
-            const masterModule = userRole.role.roleComponent.find(comp => 
+            const masterModule = userRole?.role?.roleComponent?.find(comp => 
                 comp?.componentName === 'Master' && comp?.componentType === 'MODULE'
             );
 
@@ -136,7 +136,7 @@ export class AppMenu implements OnInit {
             return null;
         }
         
-        const routePath = this.getRoutePathForComponent(component.componentName);
+        const routePath = this.getRoutePathForComponent(component?.componentName);
         
         if (!routePath) {
             return null; // Skip components without routes
