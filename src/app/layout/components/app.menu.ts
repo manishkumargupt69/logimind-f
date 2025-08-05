@@ -242,7 +242,7 @@ export class AppMenu implements OnInit {
                                         label: 'Sub-Zone',
                                         icon: 'pi pi-fw pi-sitemap',
                                         routerLink: ['/master/geo-location/sub-zone'],
-                                        visible: this.roleManagementService.hasComponentAccess('Master', 'Sub Zone'),
+                                        visible: this.roleManagementService.hasComponentAccess('Master', 'SubZone'),
                                         menuClick: true
                                     },
                                     {

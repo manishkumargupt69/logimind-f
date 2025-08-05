@@ -2,21 +2,19 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Component {
-  componentId: string;
-  moduleName: string;
-  componentType: 'Screen' | 'Button' | 'Action' | 'Field' | 'Module';
+  id: string;
   componentName: string;
+  moduleName: string;
+  componentType: 'MODULE' | 'SUB_MODULE' | 'COMPONENT';
   description: string;
+  children?: Component[];
   permissions?: string[]; // ['read', 'write', 'delete', 'create']
 }
 
 export interface Role {
   roleId: string;
   roleName: string;
-  roleComponent: {
-    componentId: string;
-    component: Component;
-  }[];
+  roleComponent: Component[];
 }
 
 export interface UserRole {
@@ -95,32 +93,54 @@ export class RoleManagementService {
   }
 
   /**
+   * Recursively extract all components from the hierarchical structure
+   */
+  private extractAllComponents(components: Component[]): Component[] {
+    const allComponents: Component[] = [];
+    
+    components.forEach(component => {
+      // Add the current component
+      allComponents.push(component);
+      
+      // Recursively add children components
+      if (component.children && component.children.length > 0) {
+        allComponents.push(...this.extractAllComponents(component.children));
+      }
+    });
+    
+    return allComponents;
+  }
+
+  /**
    * Build access control matrix from user roles
    */
   private buildAccessControl(userRoles: UserRole[]): void {
     const accessControl: AccessControl[] = [];
  
     userRoles.forEach(userRole => {
-      userRole?.role?.roleComponent?.forEach(roleComp => {
+      // Extract all components from the hierarchical structure
+      const allComponents = this.extractAllComponents(userRole?.role?.roleComponent || []);
+      
+      allComponents.forEach(component => {
         const existingAccess = accessControl.find(
-          ac => ac.moduleName.toLowerCase() === roleComp.component.moduleName.toLowerCase() && 
-                ac.componentName.toLowerCase() === roleComp.component.componentName.toLowerCase()
+          ac => ac.moduleName.toLowerCase() === component.moduleName.toLowerCase() && 
+                ac.componentName.toLowerCase() === component.componentName.toLowerCase()
         );
 
         if (existingAccess) {
           // Merge permissions if component already exists
           const mergedPermissions = [...new Set([
             ...existingAccess.permissions,
-            ...(roleComp.component.permissions || ['read'])
+            ...(component.permissions || ['read'])
           ])];
           existingAccess.permissions = mergedPermissions;
         } else {
           // Add new access control entry
           accessControl.push({
-            moduleName: roleComp.component.moduleName,
-            componentName: roleComp.component.componentName,
-            componentType: roleComp.component.componentType,
-            permissions: roleComp.component.permissions || ['read']
+            moduleName: component.moduleName,
+            componentName: component.componentName,
+            componentType: component.componentType,
+            permissions: component.permissions || ['read']
           });
         }
       });
@@ -158,29 +178,48 @@ export class RoleManagementService {
   hasAnyChildComponentAccess(moduleName: string, parentSection: string): boolean {
     const accessControl = this.accessControlSubject.value;
     
-    // Define child components for each parent section
-    const childComponentsMap: { [key: string]: string[] } = {
-      'Config': ['Language', 'Financial Year', 'System Level', 'Process Level', 'Access Management', 'Access Management Table', 'Job', 'Audit Change Log', 'Notification'],
-      'Org': ['User', 'Company', 'Role', 'User Role', 'Role Component', 'Component'],
-      'Geo': ['Region', 'Country', 'State', 'District', 'City', 'Zone', 'Sub Zone', 'Suburb', 'Postal Code'],
-      'Quick Code': ['General Code'],
-      'Party': ['Customer', 'Vendor'],
-      'Item': ['Article', 'Item', 'Packing Material', 'Oem', 'Equipment'],
-      'Network': ['Transport Route', 'Service Network', 'Location', 'Ship Point'],
-      'GHU': ['GHU', 'Cus Ghu Map'],
-      'Client': ['Client']
-    };
-
-    const childComponents = childComponentsMap[parentSection] || [];
-    const hasAccess = childComponents.some(childComponent => 
-      accessControl.some(ac => 
-        ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
-        ac.componentName.toLowerCase() === childComponent.toLowerCase()
-      )
-    );
+    // Get the current user roles to access the hierarchical structure
+    const userRoles = this.userRolesSubject.value;
     
-    console.log(`Child Component Access Check - ${moduleName}/${parentSection}:`, hasAccess, 'Child components:', childComponents, 'Available components:', accessControl.filter(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
-    return hasAccess;
+    // Find the parent component in the hierarchy
+    for (const userRole of userRoles) {
+      const parentComponent = this.findComponentByName(userRole.role.roleComponent, parentSection);
+      
+      if (parentComponent && parentComponent.children && parentComponent.children.length > 0) {
+        // Check if user has access to any child component
+        const hasAccess = parentComponent.children.some(childComponent => 
+          accessControl.some(ac => 
+            ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
+            ac.componentName.toLowerCase() === childComponent.componentName.toLowerCase()
+          )
+        );
+        
+        console.log(`Child Component Access Check - ${moduleName}/${parentSection}:`, hasAccess, 'Child components:', parentComponent.children.map(c => c.componentName), 'Available components:', accessControl.filter(ac => ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
+        return hasAccess;
+      }
+    }
+    
+    return false;
+  }
+
+  /**
+   * Recursively find a component by name in the hierarchy
+   */
+  private findComponentByName(components: Component[], componentName: string): Component | null {
+    for (const component of components) {
+      if (component.componentName.toLowerCase() === componentName.toLowerCase()) {
+        return component;
+      }
+      
+      if (component.children && component.children.length > 0) {
+        const found = this.findComponentByName(component.children, componentName);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    
+    return null;
   }
 
   /**
