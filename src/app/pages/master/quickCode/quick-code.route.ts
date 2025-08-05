@@ -6,7 +6,7 @@ import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 export const QUICK_ROUTES: Routes = [
     {
         path: 'quick-code',
-        data: { breadcrumb: 'Quick-Code' },
+        data: { breadcrumb: 'Quick Code' },
         component: QuickCodeComponent
     },
     {
