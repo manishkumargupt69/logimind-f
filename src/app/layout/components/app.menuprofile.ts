@@ -20,7 +20,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
             <img [src]="profileImageUrl" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>{{userData?.name}}</strong>
-                <small>{{userData?.role}}</small>
+                <small>{{ role }}</small>
             </span>
             <i class="layout-menu-profile-toggler pi pi-fw" [ngClass]="{ 'pi-angle-down': menuProfilePosition() === 'start' || isHorizontal(), 'pi-angle-up': menuProfilePosition() === 'end' && !isHorizontal() }"></i>
         </button>
@@ -58,8 +58,6 @@ export class AppMenuProfile implements OnDestroy {
     layoutService = inject(LayoutService);
     renderer = inject(Renderer2);
     auth = inject(AuthService);
-    
-
     el = inject(ElementRef);
 
     isHorizontal = computed(() => this.layoutService.isHorizontal() && this.layoutService.isDesktop());
@@ -73,15 +71,16 @@ export class AppMenuProfile implements OnDestroy {
     subscription!: Subscription;
 
     outsideClickListener: any;
-    loginInfo:any;
-    userData:any;
+    loginInfo: any;
+    userData: any;
+    role: any;
     profileImageUrl: string = '/images/default-image.png';
 
     constructor(
         private http: HttpClient,
         private router: Router,
         private authService: AuthService,
-        private commonService: CommonFunctionService
+        private commonService: CommonFunctionService,
     ) {
         this.subscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (this.isHorizontal() && this.menuProfileActive()) {
@@ -107,11 +106,26 @@ export class AppMenuProfile implements OnDestroy {
         if (this.commonService.profileUserData$) {
             this.commonService.profileUserData$.subscribe(userData => {
                 if (userData) {
-                    console.log(userData,'userdata')
+                    console.log(userData, 'userdata')
                     this.userData = userData;
                 }
             });
         }
+        // Subscribe to selectedRole$ BehaviorSubject for role changes
+        const selectedRoleString = localStorage.getItem('selectedRole');
+        if (selectedRoleString) {
+            try {
+                const selectedRoleObj = JSON.parse(selectedRoleString);
+                this.role = selectedRoleObj?.role;
+            } catch (e) {
+                this.role = undefined;
+            }
+        }
+        this.auth.selectedRole$.subscribe(selectedRole => {
+            if (selectedRole) {
+                this.role = selectedRole;
+            }
+        });
     }
 
     bindOutsideClickListener() {
@@ -144,7 +158,7 @@ export class AppMenuProfile implements OnDestroy {
     }
 
     logout() {
-       this.auth.logoutFunction();
+        this.auth.logoutFunction();
     }
 
     setProfileImage() {
@@ -163,7 +177,7 @@ export class AppMenuProfile implements OnDestroy {
                     this.profileImageUrl = parsed.userData.profile;
                     return;
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         // 3. Fallback to default avatar
         this.profileImageUrl = '/images/default-image.png';
