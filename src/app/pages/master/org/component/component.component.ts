@@ -131,14 +131,12 @@ export class ComponentComponent {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
-
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} component(s)?`,
+      message: `Are you sure you want to delete ${ids?.length} component(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.orgService.deleteComponent(idArray).subscribe({
+        this.orgService.deleteComponent(ids).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
           },
