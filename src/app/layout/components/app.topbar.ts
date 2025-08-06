@@ -308,11 +308,32 @@ export class AppTopbar {
     }
 
     // Method to handle role selection
+   
     selectRole(role: string) {
-        this.currentRole = role;
-        this.roleManagementService.switchRole(role);  // Update the role via the roleManagementService
-    }
 
+      let roleId = '';
+      this.currentRole = role;
+      this.roleManagementService.switchRole(role); 
+      const loginInfo = this.auth.getLoginInfo();
+      if (loginInfo?.userData?.userRole?.length > 0) {
+        // Find the matching role object from userRole
+        const matchedRole = loginInfo.userData.userRole.find((r:any) => r.role?.roleName == role);
+        roleId = matchedRole?.roleId;
+        // Update localStorage with both role and roleId
+        localStorage.setItem('selectedRole', JSON.stringify({
+          role,
+          roleId
+        }));
+      }
+    
+      // Optionally update selected role in AuthService or elsewhere
+      this.auth.getSelectedRole({
+        role,
+        roleId
+      });
+    }
+    
+    
     onRoleChange(event: any) {
         const selectedRole = event.value;
         this.roleManagementService.switchRole(selectedRole);
