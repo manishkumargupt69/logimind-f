@@ -589,7 +589,7 @@ export class MasterFieldConfigService {
           },
           transformType: 'capitalize',
           placeholder: 'Display Name',
-          specialCase:'.'
+          specialCase: '.'
         },
         {
           name: 'mobile',
@@ -736,25 +736,25 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. 4'
         },
-       {
-  name: 'panNo',
-  label: 'PAN No.',
-  colClass: 'col-span-3',
-  config: {
-    type: 'text',
-    editable: true,
-    validations: {
-      minlength: 10,
-      maxlength: 10,
-      pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$' // PAN format: 5 letters + 4 digits + 1 letter
-    },
-    errorMessages: {
-      pattern: 'PAN number must be in format: ABCDE1234F'
-    }
-  },
-  transformType: 'uppercaseWithNumbers', 
-  placeholder: 'e.g. ABCDE1234F',
-},
+        {
+          name: 'panNo',
+          label: 'PAN No.',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              minlength: 10,
+              maxlength: 10,
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$' // PAN format: 5 letters + 4 digits + 1 letter
+            },
+            errorMessages: {
+              pattern: 'PAN number must be in format: ABCDE1234F'
+            }
+          },
+          transformType: 'uppercaseWithNumbers',
+          placeholder: 'e.g. ABCDE1234F',
+        },
 
         {
           name: 'gstNo',
@@ -981,20 +981,24 @@ export class MasterFieldConfigService {
           label: 'Postal Code',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: false,
-              pattern: '^\\d{6}$'
+              required: false
             },
             errorMessages: {
-              required: 'Postal Code is required',
-              pattern: 'Postal code must be exactly 6 digits'
+              required: 'Please select a postal code'
             }
           },
-          transformType: 'numbers-only',
-          placeholder: 'Postal Code'
+          placeholder: 'Select a postal code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'postalCode/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
         },
+
         {
           name: 'dob',
           label: 'DOB',
@@ -1049,7 +1053,7 @@ export class MasterFieldConfigService {
           },
           transformType: 'capitalize',
           placeholder: 'Name',
-        specialCase:'.'
+          specialCase: '.'
         },
         {
           name: 'phone',
@@ -1753,7 +1757,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-      
+
         },
         {
           name: 'moduleName',
@@ -1778,7 +1782,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-       
+
         },
         {
           name: 'componentName',
@@ -1802,11 +1806,11 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-      
+
         },
-     
-       
-      
+
+
+
         {
           name: 'description',
           label: 'Description',
@@ -1858,7 +1862,7 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-            
+
             validations: {
               required: true,
             },
@@ -1866,7 +1870,7 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: [ 'COMPONENT'] },
+          showWhen: { field: 'componentType', value: ['COMPONENT'] },
           placeholder: 'Router Path'
         },
         {
