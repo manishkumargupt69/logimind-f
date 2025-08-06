@@ -1700,61 +1700,80 @@ export class MasterFieldConfigService {
     if (master === 'component') {
       return [
         {
+          name: 'componentType',
+          label: 'Component Type',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a Component Type'
+            }
+          },
+          placeholder: 'Select a Component type',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'componentType' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+      
+        },
+        {
           name: 'moduleName',
           label: 'Module Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            required: true,
             validations: {
-              required: true,
-              // pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Module name is required',
-              pattern: 'Module name can only contain letters and spaces'
+              required: 'Please select a Module Type'
             }
           },
-          placeholder: 'Module Name'
+          placeholder: 'Select a Module',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'module' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+       
         },
         {
           name: 'componentName',
           label: 'Component Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              // pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Component name is required',
-              pattern: 'Component name can only contain letters and spaces'
+              required: 'Please select a Component Name'
             }
           },
-          placeholder: 'Component Name',
-        },
-        {
-          name: 'componentType',
-          label: 'Component Type',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            required: true,
-            validations: {
-              required: true,
-              // pattern: '^[A-Za-z\\s]+$'
-            },
-            errorMessages: {
-              required: 'Component type is required',
-              pattern: 'Component type can only contain letters and spaces'
-            }
+          placeholder: 'Select a Module',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'componentName' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
           },
-          placeholder: 'Component Type'
+      
         },
+     
+       
+      
         {
           name: 'description',
           label: 'Description',
@@ -1775,20 +1794,46 @@ export class MasterFieldConfigService {
           placeholder: 'Description'
         },
         {
+          name: 'parentId',
+          label: 'Parent ID',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a Parent type'
+            }
+          },
+          placeholder: 'Select a Parent type',
+          showWhen: { field: 'componentType', value: ['SUB_MODULE', 'COMPONENT'] }, // <-- Only show for these
+          options: {
+            type: 'dependent',
+            endpoint: 'component/search-component',
+            optionLabel: 'componentName',
+            optionValue: 'id',
+            parentField: 'componentType',
+            params: { filters: {} }
+          }
+        },
+        {
           name: 'routeLink',
           label: 'Router path',
           colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
-            required: true,
+            
             validations: {
-              required: false,
+              required: true,
             },
             errorMessages: {
               required: 'Router path is required',
             }
           },
+          showWhen: { field: 'componentType', value: [ 'COMPONENT'] },
           placeholder: 'Router Path'
         },
         {
@@ -1829,7 +1874,7 @@ export class MasterFieldConfigService {
           placeholder: 'Select a role',
           options: {
             type: 'dynamic',
-            endpoint: 'quick-code/search-quick-code',
+            endpoint: 'quick/search-generalCode',
             params: { codeType: 'codeType' },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
@@ -1913,7 +1958,7 @@ export class MasterFieldConfigService {
           placeholder: 'e.g. APPL',
           options: {
             type: 'dynamic',
-            endpoint: 'quick-code/search-quick-code',
+            endpoint: 'quick/search-generalCode',
             params: { codeType: 'articleCategory' },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
@@ -1970,7 +2015,7 @@ export class MasterFieldConfigService {
           placeholder: 'Select location',
           options: {
             type: 'dynamic',
-            endpoint: 'quick-code/search-quick-code',
+            endpoint: 'quick/search-generalCode',
             params: { codeType: 'articleLocation' },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
