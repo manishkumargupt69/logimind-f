@@ -71,7 +71,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.buildForm();
     this.loadDynamicOptions();
-    this.setupDependentFields(); // Add this line
+    this.setupDependentFields();
+    this.updateShowWhenValidators(); // <-- handle initial state
   }
   ngOnChanges() {
     this.buildForm();
@@ -278,13 +279,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (parentControl) {
           parentControl.valueChanges.subscribe(parentValue => {
             if (parentValue) {
-              // Load dependent options when parent value changes
               this.loadDependentOptions(field, parentValue);
             } else {
-              // Clear dependent field when parent is cleared
               this.fieldOptions[field.name] = [];
               this.form.get(field.name)?.setValue('');
             }
+            this.updateShowWhenValidators(); // <-- update on parent change
           });
         }
       }
@@ -292,12 +292,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   loadDependentOptions(field: any, parentValue: any) {
-    this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
-      .subscribe(options => {
-        this.fieldOptions[field.name] = options;
-        // Clear the dependent field value when options change
+    // Special logic for parentId field: set filter based on componentType
+    if (field.name === 'parentId' && field.options?.parentField === 'componentType') {
+      let filterValue = '';
+      if (parentValue === 'SUB_MODULE') {
+        filterValue = 'MODULE';
+      } else if (parentValue === 'COMPONENT') {
+        filterValue = 'SUB_MODULE';
+      }
+      if (filterValue) {
+        this.dynamicOptionsService.getDependentOptions(field.options, filterValue)
+          .subscribe(options => {
+            this.fieldOptions[field.name] = options;
+            this.form.get(field.name)?.setValue('');
+          });
+      } else {
+        // If MODULE is selected, clear options and value
+        this.fieldOptions[field.name] = [];
         this.form.get(field.name)?.setValue('');
-      });
+      }
+    } else {
+      this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
+        .subscribe(options => {
+          this.fieldOptions[field.name] = options;
+          this.form.get(field.name)?.setValue('');
+        });
+    }
   }
 
   getFieldOptions(fieldName: string): any[] {
@@ -325,5 +345,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (colClass.includes('w-1/4')) return 'span 3';        // Quarter width
 
     return 'span 3'; // Default fallback
+  }
+
+  updateShowWhenValidators() {
+    this.fields.forEach(field => {
+      if (field.showWhen) {
+        const dependency = this.form.get(field?.showWhen?.field);
+        const expectedValue = field?.showWhen?.value;
+        const currentValue = dependency?.value;
+
+        const shouldShow = Array.isArray(expectedValue)
+          ? expectedValue.includes(currentValue)
+          : expectedValue === currentValue;
+
+        const control = this.form.get(field?.name);
+        if (control) {
+          if (shouldShow) {
+            // Restore validators
+            control?.setValidators(this.buildValidators(field));
+          } else {
+            // Remove validators and clear value
+            control?.clearValidators();
+            control?.setValue('');
+          }
+          control.updateValueAndValidity({ emitEvent: false });
+        }
+      }
+    });
   }
 } 
