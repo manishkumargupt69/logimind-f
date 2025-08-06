@@ -39,6 +39,10 @@ template: `
   <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
     <app-action-toolbar
       *ngIf="showActionToolbar"
+      [showAdd]="showAdd"
+      [showEdit]="showEdit"
+      [showDelete]="showDelete"
+      [showView]="showView"
       [enableAdd]="true"
       [enableView]="true"
       [enableDelete]="selectedRow"
@@ -46,19 +50,13 @@ template: `
       [showCustomize]="isOwner"
       [showClearFilters]="true"
       [enableClearFilters]="true"
-
-  [enableEdit]="enableEdit"
-
-
+      [enableEdit]="enableEdit"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
-(delete)="emitSelectedIdsForDelete()"
+      (delete)="emitSelectedIdsForDelete()"
       (clearFilters)="onClearFilters()">
-  
-      >
-
     </app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -140,6 +138,12 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showGlobalSearch: boolean = true;
   @Input() showExportButtons: boolean = true;
   @Input() showPagination: boolean = true;
+  @Input() showAdd = true;
+  @Input() showEdit = true;
+  @Input() showDelete = true;
+  @Input() showView = true;
+  @Input() moduleName!: string;
+  @Input() componentName!: string;
 
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
