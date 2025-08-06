@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable , inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Component {
@@ -62,8 +62,11 @@ export class RoleManagementService {
     // Set default role or first role if no default specified
     if (defaultRole) {
       this.switchRole(defaultRole);
+      localStorage.setItem('selectRole', JSON.stringify({ defaultRole }));
     } else if (userRoles?.length > 0 && userRoles[0]?.role?.roleName) {
+      const role = userRoles[0].role.roleName
       this.switchRole(userRoles[0].role.roleName);
+      localStorage.setItem('selectedRole', JSON.stringify({ role }));
     }
   }
 

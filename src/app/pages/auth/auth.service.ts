@@ -4,12 +4,14 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private tokenKey = 'loginInfo';
+  private selectedRole = 'selectedRole';
   private mobileNumber: string | null = null;
   private otpExpiry: number | null = null;
 
@@ -72,6 +74,12 @@ export class AuthService {
   getLoginInfo() {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
+  }
+
+  selectedRole$ = new BehaviorSubject<any>(null);
+
+  getSelectedRole(selectedRole: any) {
+    this.selectedRole$.next(selectedRole);
   }
 
   removeToken() {

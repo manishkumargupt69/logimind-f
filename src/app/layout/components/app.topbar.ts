@@ -309,10 +309,12 @@ export class AppTopbar {
 
     // Method to handle role selection
     selectRole(role: string) {
-        this.currentRole = role;
-        this.roleManagementService.switchRole(role);  // Update the role via the roleManagementService
+      this.currentRole = role;
+      this.roleManagementService.switchRole(role); 
+      this.auth.getSelectedRole(role);            
+      localStorage.setItem('selectedRole', JSON.stringify({ role }));
     }
-
+    
     onRoleChange(event: any) {
         const selectedRole = event.value;
         this.roleManagementService.switchRole(selectedRole);

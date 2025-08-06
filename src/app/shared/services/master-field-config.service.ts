@@ -553,7 +553,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: true, 
+              required: true,
               pattern: '^[A-Za-z\\.\\s]+$'
             },
             errorMessages: {
@@ -615,7 +615,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: true, 
+              required: true,
               pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
             },
             errorMessages: {
@@ -879,29 +879,29 @@ export class MasterFieldConfigService {
           placeholder: 'Department'
         },
         {
-  name: 'companyIds',
-  label: 'Companies',
-  colClass: 'col-span-3', // Change width as needed
-  config: {
-    type: 'multi-select',
-    editable: true,
-    validations: {
-      required: true
-    },
-    errorMessages: {
-      required: 'Please select at least one company'
-    }
-  },
-  placeholder: 'Select Companies',
-  options: {
-    type: 'dynamic',
-    endpoint: 'company/search-company', 
-    optionLabel: 'name',
-    optionValue: 'id'
-  }
-},
+          name: 'companyIds',
+          label: 'Companies',
+          colClass: 'col-span-3', // Change width as needed
+          config: {
+            type: 'multi-select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select at least one company'
+            }
+          },
+          placeholder: 'Select Companies',
+          options: {
+            type: 'dynamic',
+            endpoint: 'company/search-company',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
 
-     
+
 
         {
           name: 'stateId',
@@ -1829,18 +1829,18 @@ export class MasterFieldConfigService {
           placeholder: 'Select a role',
           options: {
             type: 'dynamic',
-            endpoint: 'quick-code/search-quick-code',
-            params: { codeType: 'codeType' },
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Role' }, select: { codeValue: true } },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
           optionLabel: 'roleName',
           optionValue: 'id'
         },
-      
+
       ]
     }
-  
+
     if (master === 'roleComponent') {
       return [
         {
@@ -3625,10 +3625,10 @@ export class MasterFieldConfigService {
             optionLabel: 'userId',
             optionValue: 'id'
           },
-          
+
           optionValue: 'id'
         },
-      
+
       ]
     }
     // Add more master configs as needed
