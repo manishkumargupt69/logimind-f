@@ -117,6 +117,7 @@ export class AppMenuProfile implements OnDestroy {
             try {
                 const selectedRoleObj = JSON.parse(selectedRoleString);
                 this.role = selectedRoleObj?.role;
+                this.role = selectedRoleObj?.defaultRole;
             } catch (e) {
                 this.role = undefined;
             }
