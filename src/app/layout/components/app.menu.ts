@@ -104,7 +104,13 @@ export class AppMenu implements OnInit {
             label: module.componentName,
             icon: (module?.icon && module.icon !== null) ? module?.icon : 'pi pi-fw pi-user',
             visible: this.roleManagementService.hasModuleAccess(module?.componentName),
-            items: moduleMenuItems
+            items: moduleMenuItems,
+            moduleName: module?.moduleName,
+            componentName: module?.componentName,
+            queryParams: {
+                moduleName: module?.moduleName,
+                componentName: module?.componentName
+            }
         };
     }
 
@@ -122,7 +128,13 @@ export class AppMenu implements OnInit {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
                 visible: this.roleManagementService.hasAnyChildComponentAccess(parentModuleName, subModule?.componentName),
-                items: []
+                items: [],
+                moduleName: subModule?.moduleName,
+                componentName: subModule?.componentName,
+                queryParams: {
+                    moduleName: subModule?.moduleName,
+                    componentName: subModule?.componentName
+                }
             };
 
             // Add child components as menu items
@@ -145,7 +157,13 @@ export class AppMenu implements OnInit {
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
                 routerLink: [routePath],
                 visible: this.roleManagementService.hasComponentAccess(parentModuleName, subModule.componentName),
-                menuClick: true
+                menuClick: true,
+                moduleName: subModule?.moduleName,
+                componentName: subModule?.componentName,
+                queryParams: {
+                    moduleName: subModule?.moduleName,
+                    componentName: subModule?.componentName
+                }
             };
         }
     }
@@ -165,7 +183,13 @@ export class AppMenu implements OnInit {
             icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
             routerLink: [routePath],
             visible: this.roleManagementService.hasComponentAccess(parentModuleName, component.componentName),
-            menuClick: true
+            menuClick: true,
+            moduleName: component?.moduleName,
+            componentName: component?.componentName,
+            queryParams: {
+                moduleName: component?.moduleName,
+                componentName: component?.componentName
+            }
         };
     }
 }

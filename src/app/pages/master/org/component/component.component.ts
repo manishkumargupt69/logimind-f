@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,6 +8,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-component',
@@ -26,6 +27,7 @@ export class ComponentComponent {
   private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -64,8 +66,23 @@ export class ComponentComponent {
     { field: 'description', headerName: 'Description', filter: true, sortable: true }
   ];
 
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+
+  moduleName = '';
+  componentName = '';
+  constructor(private route: ActivatedRoute) {}
+
   ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      this.moduleName = params['moduleName'] || '';
+      this.componentName = params['componentName'] || '';
+      
+    });
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'component') {
         console.log(event, 'event')
@@ -77,6 +94,14 @@ export class ComponentComponent {
         this.handleFormCancel();
       }
     });
+  }
+
+  setToolbarPermissions() {
+const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   onTablePayload(payload: any) {

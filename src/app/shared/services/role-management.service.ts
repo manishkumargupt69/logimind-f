@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable , inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Component {
@@ -10,7 +10,7 @@ export interface Component {
   routeLink?: string | null;
   icon?: string | null;
   children?: Component[];
-  permissions?: string[]; // ['read', 'write', 'delete', 'create']
+  permission?: string[]; // ['read', 'write', 'delete', 'create']
 }
 
 export interface Role {
@@ -28,7 +28,7 @@ export interface AccessControl {
   moduleName: string;
   componentName: string;
   componentType: string;
-  permissions: string[];
+  permission: string[];
 }
 
 @Injectable({
@@ -62,8 +62,11 @@ export class RoleManagementService {
     // Set default role or first role if no default specified
     if (defaultRole) {
       this.switchRole(defaultRole);
+      localStorage.setItem('selectedRole', defaultRole);
     } else if (userRoles?.length > 0 && userRoles[0]?.role?.roleName) {
+      const role = userRoles[0].role.roleName
       this.switchRole(userRoles[0].role.roleName);
+      localStorage.setItem('selectedRole', role);
     }
   }
 
@@ -172,17 +175,17 @@ export class RoleManagementService {
         if (existingAccess) {
           // Merge permissions if component already exists
           const mergedPermissions = [...new Set([
-            ...(existingAccess.permissions || []),
-            ...(component.permissions || ['read'])
+            ...(existingAccess.permission || []),
+            ...(component.permission || ['read'])
           ])];
-          existingAccess.permissions = mergedPermissions;
+          existingAccess.permission = mergedPermissions;
         } else {
           // Add new access control entry
           accessControl.push({
             moduleName: component.moduleName,
             componentName: component.componentName,
             componentType: component.componentType || 'COMPONENT',
-            permissions: component.permissions || ['read']
+            permission: component.permission || ['read']
           });
         }
       });
@@ -322,7 +325,7 @@ export class RoleManagementService {
       ac.componentName.toLowerCase() === componentName.toLowerCase()
     );
     
-    return componentAccess?.permissions?.includes(permission) || false;
+    return componentAccess?.permission?.includes(permission) || false;
   }
 
   /**
@@ -428,5 +431,29 @@ export class RoleManagementService {
     this.userRolesSubject.next([]);
     this.accessControlSubject.next([]);
     this.currentRoleSubject.next('');
+  }
+
+  /**
+   * Get permissions for a specific module/component
+   */
+  getPermissionsForComponent(moduleName: string, componentName: string): string[] {
+    const userRoles = this.userRolesSubject.value;
+    for (const userRole of userRoles) {
+      const roleComponent = userRole?.role?.roleComponent || [];
+      for (const module of roleComponent) {
+        if (module?.moduleName === moduleName && module?.children && Array.isArray(module.children)) {
+          for (const subModule of module?.children) {
+            if (subModule?.children && Array.isArray(subModule?.children)) {
+              for (const component of subModule?.children) {
+                if (component?.componentName === componentName) {
+                  return component?.permission || [];
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return [];
   }
 } 

@@ -86,6 +86,7 @@ export const POSTALCODE_ENDPOINTS = {
 
 export const ROLE_ENDPOINTS = {
     ADD: `role/add-role`,
+    GET_ROLE_COMPONENT_MAP: `roleComponent/search-roleComponent`,
     GET_ALL: `role/search-role`,
     UPDATE: `role/update-role`,
     DELETE: `role/delete-role`,
