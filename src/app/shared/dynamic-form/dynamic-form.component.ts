@@ -86,6 +86,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       //  this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
       //   this.buildValidators(field)
       // ];
+
       group[field.name] = [
   this.initialValue[field.name] ??
   field.defaultValue ??
@@ -275,7 +276,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   setupDependentFields() {
     this.fields.forEach(field => {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
-        const parentControl = this.form.get(field.options.parentField);
+        const parentField = field.options.parentField;
+        const parentControl = this.form.get(parentField);
+  
         if (parentControl) {
           parentControl.valueChanges.subscribe(parentValue => {
             if (parentValue) {
@@ -284,15 +287,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               this.fieldOptions[field.name] = [];
               this.form.get(field.name)?.setValue('');
             }
-            this.updateShowWhenValidators(); // <-- update on parent change
+            this.updateShowWhenValidators();
           });
+  
+          const initialParentValue = parentControl.value;
+          const currentChildValue = this.form.get(field.name)?.value;
+  
+          if (initialParentValue && currentChildValue) {
+            this.loadDependentOptions(field, initialParentValue, currentChildValue);
+          }
         }
       }
     });
   }
 
-  loadDependentOptions(field: any, parentValue: any) {
-    // Special logic for parentId field: set filter based on componentType
+  loadDependentOptions(field: any, parentValue: any, childValue?: any) {
     if (field.name === 'parentId' && field.options?.parentField === 'componentType') {
       let filterValue = '';
       if (parentValue === 'SUB_MODULE') {
@@ -300,22 +309,35 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       } else if (parentValue === 'COMPONENT') {
         filterValue = 'SUB_MODULE';
       }
+  
       if (filterValue) {
         this.dynamicOptionsService.getDependentOptions(field.options, filterValue)
           .subscribe(options => {
             this.fieldOptions[field.name] = options;
-            this.form.get(field.name)?.setValue('');
+  
+            // ✅ NEW: Support for edit mode
+            if (childValue && options.some(opt => opt.id === childValue)) {
+              this.form.get(field.name)?.setValue(childValue);
+            } else {
+              this.form.get(field.name)?.setValue('');
+            }
           });
       } else {
-        // If MODULE is selected, clear options and value
         this.fieldOptions[field.name] = [];
         this.form.get(field.name)?.setValue('');
       }
+  
     } else {
       this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
         .subscribe(options => {
           this.fieldOptions[field.name] = options;
-          this.form.get(field.name)?.setValue('');
+  
+          // ✅ NEW: Support for edit mode
+          if (childValue && options.some(opt => opt.id === childValue)) {
+            this.form.get(field.name)?.setValue(childValue);
+          } else {
+            this.form.get(field.name)?.setValue('');
+          }
         });
     }
   }

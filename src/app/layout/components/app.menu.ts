@@ -49,26 +49,13 @@ export class AppMenu implements OnInit {
     }
 
     private generateAllMenus(): MenuItem[] {
-        const userRoles = this.roleManagementService?.getUserRoles();
-        if (!userRoles || !Array.isArray(userRoles) || userRoles.length === 0) {
+        const roleObject = this.roleManagementService.getCurrentRoleObject();
+        if (!roleObject || !roleObject.roleComponent || !Array.isArray(roleObject.roleComponent)) {
             return [];
         }
-        
-        const currentRole = this.roleManagementService?.getCurrentRole();
-        if (!currentRole) {
-            return [];
-        }
-        
         const allMenuItems: MenuItem[] = [];
-
-        // Find the current active role
-        const activeUserRole = userRoles.find(ur => ur?.role?.roleName === currentRole);
-        if (!activeUserRole?.role?.roleComponent || !Array.isArray(activeUserRole?.role?.roleComponent)) {
-            return [];
-        }
-        
         // Process modules for the current active role only
-        activeUserRole.role.roleComponent.forEach(module => {
+        roleObject.roleComponent.forEach((module: RoleComponent) => {
             if (module?.children && Array.isArray(module?.children)) {
                 const menuItem = this.createModuleMenuItem(module);
                 if (menuItem) {
@@ -76,7 +63,6 @@ export class AppMenu implements OnInit {
                 }
             }
         });
-
         return allMenuItems;
     }
 

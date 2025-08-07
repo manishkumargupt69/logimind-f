@@ -94,83 +94,163 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 
         <div class="hidden">
           <ul class="list-none p-0 m-0">
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
-                <i class="pi pi-globe mr-2"></i>
-                <span>Language</span>
-                <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
-                  <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
-                  {{ selectedLanguage?.name }}
-                </span>
-              </button>
-            </li>
+                <li>
+        <button type="button"
+                class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+          <i class="pi pi-globe mr-2"></i>
+          <span>Language</span>
+          <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
+            <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
+            {{ selectedLanguage?.name }}
+          </span>
+        </button>
 
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-                (click)="fyOverlay.toggle($event)">
-                <i class="pi pi-calendar mr-2"></i>
-                <span>Financial Year</span>
-                <span class="ml-auto">{{ selectedYear }}</span>
-              </button>
-            </li>
+        <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
+          <div class="w-48 max-h-60 overflow-y-auto py-2">
+            <div *ngFor="let lang of quickCode"
+                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                [ngClass]="{
+                  'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
+                  'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
+                }"
+                (click)="selectLanguage(lang); langOverlay.hide()">
+              <span class="fi fi-{{ lang.flag }}"></span>
+              <span>{{ lang.name }}</span>
+              <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+            </div>
+          </div>
+        </p-overlayPanel>
+      </li>
 
-            <li *ngIf="company.length">
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-               (click)="companyOverlay.toggle($event)">
-                <i class="pi pi-briefcase mr-2"></i>
-                <span>Company</span>
-                <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
-                  {{ selectedCompany | truncate:15:'...' }}
-                </span>
-              </button>
-            </li>
 
-            <!-- Custom Role Dropdown -->
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
-                <i class="pi pi-user mr-2"></i>
-                <span>Select Role</span>
-                <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
-              </button>
-              <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-                <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let role of availableRoles" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectRole(role); roleDropdown.hide()">
-                    <span>{{ role }}</span>
-                    <i *ngIf="currentRole === role" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                  </div>
-                </div>
-              </p-overlayPanel>
-            </li>
+      <li>
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="fyOverlay.toggle($event)">
+    <i class="pi pi-calendar mr-2"></i>
+    <span>Financial Year</span>
+    <span class="ml-auto">{{ selectedYear }}</span>
+  </button>
 
-            <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let lang of quickCode" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectLanguage(lang); langOverlay.hide()">
-                      <span class="fi fi-{{ lang.flag }}"></span>
-                      <span>{{ lang.name }}</span>
-                      <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                  </div>
-              </div>
-            </p-overlayPanel>
+  <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+    <div class="w-48 max-h-60 overflow-y-auto py-2">
+      <div *ngFor="let y of year"
+           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
+             'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
+           }"
+           (click)="selectYear(y); fyOverlay.hide()">
+        <span>{{ y.label }}</span>
+        <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
 
-            <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let y of year" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectYear(y); fyOverlay.hide()">
-                      <span>{{ y.label }}</span>
-                      <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                  </div>
-              </div>
-            </p-overlayPanel>
 
-            <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                <div *ngFor="let c of company" 
-                  class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
-                  (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
-                  <span>{{ c.company?.name }}</span>
-                  <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                </div>
-              </div>
-            </p-overlayPanel>
+<li *ngIf="company.length">
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="companyOverlay.toggle($event)">
+    <i class="pi pi-briefcase mr-2"></i>
+    <span>Company</span>
+    <span class="ml-auto"
+          [pTooltip]="selectedCompany"
+          tooltipPosition="top"
+          tooltipStyleClass="company-tooltip">
+      {{ selectedCompany | truncate:15:'...' }}
+    </span>
+  </button>
+
+  <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+    <div class="w-48 max-h-60 overflow-y-auto py-2">
+      <div *ngFor="let c of company"
+           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
+             'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
+           }"
+           (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
+        <span>{{ c.company?.name }}</span>
+        <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
+
+
+          <!-- Custom Role Dropdown -->
+<li>
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="roleDropdown.toggle($event)">
+    <i class="pi pi-user mr-2"></i>
+    <span>Select Role</span>
+    <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+    <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
+  </button>
+
+  <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
+    <div class="w-56 max-h-60 overflow-y-auto py-2">
+      <!-- Header -->
+      <div style="display: flex; font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem;">
+        <div style="flex: 1;">Switch role</div>
+        <div style="width: 90px; text-align: center;">Set default</div>
+      </div>
+
+      <!-- Role List -->
+      <div *ngFor="let role of availableRoles" 
+           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'bg-gray-100 text-primary font-semibold': currentRole === role.roleName,
+             'hover:bg-gray-50': currentRole !== role.roleName,
+             'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
+             'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
+           }"
+           (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
+           [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'">
+
+        <!-- Role Name & Status -->
+        <div style="flex: 1; display: flex; align-items: center;">
+          <span>{{ role.roleName }}</span>
+
+          <!-- Check icon for current role -->
+          <i *ngIf="currentRole === role.roleName && !isRoleSwitching"
+             class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+
+          <!-- Spinner while switching -->
+          <i *ngIf="currentRole === role.roleName && isRoleSwitching"
+             class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+
+          <!-- Exchange icon for switchable roles -->
+          <i *ngIf="currentRole !== role.roleName"
+             class="pi pi-exchange text-gray-400 ml-2 text-sm"
+             title="Click to switch to this role"></i>
+        </div>
+
+        <!-- Default Role Checkbox -->
+        <div style="width: 90px; display: flex; justify-content: center; align-items: center;">
+          <input type="checkbox"
+                 class="round-checkbox"
+                 [checked]="isRoleDefault(role.roleName)"
+                 [disabled]="isDefaultRoleUpdating"
+                 (click)="$event.stopPropagation()"
+                 (change)="onDefaultRoleChange(role)" />
+          <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)"
+             class="pi pi-spinner pi-spin ml-1"></i>
+        </div>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
+
+
+           
+
+           
+
+          
 
             <li>
               <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
@@ -246,6 +326,33 @@ import { RoleManagementService } from '@/shared/services/role-management.service
             border-color: var(--green-200);
             color: var(--green-700);
         }
+        .round-checkbox {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #888;
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+        .round-checkbox:checked {
+            background: #1976d2;
+            border-color: #1976d2;
+        }
+        .round-checkbox:checked:after {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+        }
     `
 })
 export class AppTopbar {
@@ -262,8 +369,11 @@ export class AppTopbar {
     loginInfo = this.auth.getLoginInfo();
 
     // Role management properties
-    availableRoles: string[] = [];
+    availableRoles: { roleId: string; roleName: string }[] = [];
     currentRole: string = '';
+    isRoleSwitching: boolean = false; // Add loading state for role switching
+    isDefaultRoleUpdating: boolean = false;
+    defaultRoleName: string = '';
 
     getFinancialYearCode(date: Date): string {
         const year = date.getFullYear();
@@ -279,19 +389,25 @@ export class AppTopbar {
         this.FetchCompany();
         this.setProfileImage();
         this.initializeRoleManagement();
+        // Set defaultRoleName from loginInfo
+        const loginInfo = this.auth.getLoginInfo();
+        this.defaultRoleName = loginInfo?.userData?.defaultRoleName || '';
     }
 
     initializeRoleManagement() {
         // Get available roles
-        this.availableRoles = this.roleManagementService.getAvailableRoles();
+        this.availableRoles = this.roleManagementService.getUserRoles();
 
         // If no roles are set in the service, try to initialize from stored login data
         if (this.availableRoles.length === 0) {
             const loginInfo = this.auth.getLoginInfo();
-            if (loginInfo?.userData?.userRole) {
-                const defaultRole = loginInfo?.userData?.defaultRole;
-                this.roleManagementService.setUserRoles(loginInfo.userData.userRole, defaultRole);
-                this.availableRoles = this.roleManagementService.getAvailableRoles();
+            if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
+                this.roleManagementService.setUserRoles(
+                    loginInfo.userData.userRole,
+                    loginInfo.userData.defaultRoleName,
+                    loginInfo.userData.defaultRole
+                );
+                this.availableRoles = this.roleManagementService.getUserRoles();
             }
         }
         // Get current role
@@ -303,34 +419,84 @@ export class AppTopbar {
 
         // Subscribe to user roles changes to update available roles
         this.roleManagementService.userRoles$.subscribe(() => {
-            this.availableRoles = this.roleManagementService.getAvailableRoles();
+            this.availableRoles = this.roleManagementService.getUserRoles();
         });
     }
 
     // Method to handle role selection
-   
-    selectRole(role: string) {
+    selectRole(roleName: string) {
+        if (this.isRoleSwitching) {
+            return; // Prevent multiple simultaneous role switches
+        }
 
-      let roleId = '';
-      this.currentRole = role;
-      this.roleManagementService.switchRole(role); 
-      const loginInfo = this.auth.getLoginInfo();
-      if (loginInfo?.userData?.userRole?.length > 0) {
-        // Find the matching role object from userRole
-        const matchedRole = loginInfo.userData.userRole.find((r:any) => r.role?.roleName == role);
-        roleId = matchedRole?.roleId;
-        // Update localStorage with both role and roleId
-        localStorage.setItem('selectedRole', JSON.stringify({
-          role,
-          roleId
-        }));
-      }
-    
-      // Optionally update selected role in AuthService or elsewhere
-      this.auth.getSelectedRole({
-        role,
-        roleId
-      });
+        let roleId = '';
+        const loginInfo = this.auth.getLoginInfo();
+        
+        // Find the roleId for the selected role
+        if (loginInfo?.userData?.userRole?.length > 0) {
+            const matchedRole = loginInfo.userData.userRole.find((r: any) => r.roleName == roleName);
+            roleId = matchedRole?.roleId;
+        }
+        
+        if (!roleId) {
+            console.error('RoleId not found for role:', roleName);
+            return;
+        }
+
+        // Set loading state
+        this.isRoleSwitching = true;
+
+        // Call the API to switch role
+        this.auth.switchRole(roleId).subscribe({
+            next: (response: any) => {
+                this.isRoleSwitching = false;
+                // Expected response format: { status: 'success', data: { roleId, roleName, roleComponent } }
+                if (response?.status === 'success' && response?.data) {
+                    const newRoleData = response.data;
+                    
+                    // Validate the response data structure
+                    if (!newRoleData.roleId || !newRoleData.roleName || !newRoleData.roleComponent) {
+                        console.error('Invalid role data structure:', newRoleData);
+                        return;
+                    }
+                    
+                    // Update the current role
+                    this.currentRole = roleName;
+                    
+                    // Update RoleManagementService with new role data
+                    this.roleManagementService.switchRole(roleName, newRoleData);
+                    
+                    // Update localStorage
+                    localStorage.setItem('selectedRole', JSON.stringify({
+                        role: roleName,
+                        roleId: newRoleData.roleId
+                    }));
+                    
+                    // Update selected role in AuthService
+                    this.auth.getSelectedRole({
+                        role: roleName,
+                        roleId: newRoleData.roleId
+                    });
+                    
+                    // Update defaultRole in localStorage
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRole = newRoleData;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    console.log('Role switched successfully:', newRoleData);
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                } else {
+                    console.error('Failed to switch role:', response);
+                    // You might want to show a toast/notification here for error
+                }
+            },
+            error: (error) => {
+                this.isRoleSwitching = false;
+                console.error('Error switching role:', error);
+                // You might want to show a toast/notification here for error
+            }
+        });
     }
     
     
@@ -339,6 +505,41 @@ export class AppTopbar {
         this.roleManagementService.switchRole(selectedRole);
     }
 
+    isRoleDefault(roleName: string): boolean {
+        return this.defaultRoleName === roleName;
+    }
+
+    onDefaultRoleChange(role: { roleId: string; roleName: string }) {
+        if (this.isDefaultRoleUpdating) return;
+        this.isDefaultRoleUpdating = true;
+        const loginInfo = this.auth.getLoginInfo();
+        const userId = loginInfo?.userData?.id;
+        if (!userId) {
+            this.isDefaultRoleUpdating = false;
+            return;
+        }
+        this.auth.updateDefaultRole(userId, role.roleId, role.roleName).subscribe({
+            next: (res: any) => {
+                this.isDefaultRoleUpdating = false;
+                if (res?.status === 'success') {
+                    this.defaultRoleName = role.roleName;
+                    // Update localStorage (update loginInfo.userData.defaultRoleName)
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRoleName = role.roleName;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                } else {
+                    // Optionally show error
+                }
+            },
+            error: () => {
+                this.isDefaultRoleUpdating = false;
+                // Optionally show error
+            }
+        });
+    }
 
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -347,6 +548,7 @@ export class AppTopbar {
     @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
+    @ViewChild('roleDropdown') roleDropdown!: any;
 
     constructor(
         public router: Router,
