@@ -1300,6 +1300,26 @@ export class MasterFieldConfigService {
           placeholder: 'Code Value',
         },
         {
+          name: 'moduleName',
+          label: 'Module Name',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'  // letters and spaces only
+            },
+            errorMessages: {
+              required: 'Module name is required',
+              pattern: 'Module name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Enter Module Name'
+        },
+        {
           name: 'description',
           label: 'Description',
           colClass: 'col-span-3',
@@ -1830,6 +1850,27 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Description'
         },
+        {
+          name: 'orderNo',
+          label: 'Order Number',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'number',  // often order numbers can be alphanumeric, so text is safer
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+$'  // numbers only
+            },
+            errorMessages: {
+              required: 'Order Number is required',
+              pattern: 'Order Number can contain numbers only'
+            }
+          },
+          placeholder: 'Enter Order Number',
+          transformType: 'number-only',
+        },
+
         {
           name: 'parentId',
           label: 'Parent ID',
