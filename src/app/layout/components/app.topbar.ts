@@ -131,12 +131,33 @@ import { RoleManagementService } from '@/shared/services/role-management.service
                 <i class="pi pi-user mr-2"></i>
                 <span>Select Role</span>
                 <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+                <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
               </button>
-              <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-                <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let role of availableRoles" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectRole(role); roleDropdown.hide()">
-                    <span>{{ role }}</span>
-                    <i *ngIf="currentRole === role" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+              <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
+                <div class="w-56 max-h-60 overflow-y-auto py-2">
+                  <div style="display: flex; font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem;">
+                    <div style="flex: 1;">Switch role</div>
+                    <div style="width: 90px; text-align: center;">Set default</div>
+                  </div>
+                  <div *ngFor="let role of availableRoles" 
+                       class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" 
+                       [class.opacity-50]="isRoleSwitching || isDefaultRoleUpdating"
+                       [class.cursor-not-allowed]="isRoleSwitching || isDefaultRoleUpdating"
+                       (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()">
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <span>{{ role.roleName }}</span>
+                      <i *ngIf="currentRole === role.roleName" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+                      <i *ngIf="isRoleSwitching && currentRole === role.roleName" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+                    </div>
+                    <div style="width: 90px; display: flex; justify-content: center; align-items: center;">
+                      <input type="checkbox"
+                             class="round-checkbox"
+                             [checked]="isRoleDefault(role.roleName)"
+                             [disabled]="isDefaultRoleUpdating"
+                             (click)="$event.stopPropagation()"
+                             (change)="onDefaultRoleChange(role)" />
+                      <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
+                    </div>
                   </div>
                 </div>
               </p-overlayPanel>
@@ -246,6 +267,33 @@ import { RoleManagementService } from '@/shared/services/role-management.service
             border-color: var(--green-200);
             color: var(--green-700);
         }
+        .round-checkbox {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #888;
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+        .round-checkbox:checked {
+            background: #1976d2;
+            border-color: #1976d2;
+        }
+        .round-checkbox:checked:after {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+        }
     `
 })
 export class AppTopbar {
@@ -262,8 +310,11 @@ export class AppTopbar {
     loginInfo = this.auth.getLoginInfo();
 
     // Role management properties
-    availableRoles: string[] = [];
+    availableRoles: { roleId: string; roleName: string }[] = [];
     currentRole: string = '';
+    isRoleSwitching: boolean = false; // Add loading state for role switching
+    isDefaultRoleUpdating: boolean = false;
+    defaultRoleName: string = '';
 
     getFinancialYearCode(date: Date): string {
         const year = date.getFullYear();
@@ -279,19 +330,25 @@ export class AppTopbar {
         this.FetchCompany();
         this.setProfileImage();
         this.initializeRoleManagement();
+        // Set defaultRoleName from loginInfo
+        const loginInfo = this.auth.getLoginInfo();
+        this.defaultRoleName = loginInfo?.userData?.defaultRoleName || '';
     }
 
     initializeRoleManagement() {
         // Get available roles
-        this.availableRoles = this.roleManagementService.getAvailableRoles();
+        this.availableRoles = this.roleManagementService.getUserRoles();
 
         // If no roles are set in the service, try to initialize from stored login data
         if (this.availableRoles.length === 0) {
             const loginInfo = this.auth.getLoginInfo();
-            if (loginInfo?.userData?.userRole) {
-                const defaultRole = loginInfo?.userData?.defaultRole;
-                this.roleManagementService.setUserRoles(loginInfo.userData.userRole, defaultRole);
-                this.availableRoles = this.roleManagementService.getAvailableRoles();
+            if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
+                this.roleManagementService.setUserRoles(
+                    loginInfo.userData.userRole,
+                    loginInfo.userData.defaultRoleName,
+                    loginInfo.userData.defaultRole
+                );
+                this.availableRoles = this.roleManagementService.getUserRoles();
             }
         }
         // Get current role
@@ -303,34 +360,84 @@ export class AppTopbar {
 
         // Subscribe to user roles changes to update available roles
         this.roleManagementService.userRoles$.subscribe(() => {
-            this.availableRoles = this.roleManagementService.getAvailableRoles();
+            this.availableRoles = this.roleManagementService.getUserRoles();
         });
     }
 
     // Method to handle role selection
-   
-    selectRole(role: string) {
+    selectRole(roleName: string) {
+        if (this.isRoleSwitching) {
+            return; // Prevent multiple simultaneous role switches
+        }
 
-      let roleId = '';
-      this.currentRole = role;
-      this.roleManagementService.switchRole(role); 
-      const loginInfo = this.auth.getLoginInfo();
-      if (loginInfo?.userData?.userRole?.length > 0) {
-        // Find the matching role object from userRole
-        const matchedRole = loginInfo.userData.userRole.find((r:any) => r.role?.roleName == role);
-        roleId = matchedRole?.roleId;
-        // Update localStorage with both role and roleId
-        localStorage.setItem('selectedRole', JSON.stringify({
-          role,
-          roleId
-        }));
-      }
-    
-      // Optionally update selected role in AuthService or elsewhere
-      this.auth.getSelectedRole({
-        role,
-        roleId
-      });
+        let roleId = '';
+        const loginInfo = this.auth.getLoginInfo();
+        
+        // Find the roleId for the selected role
+        if (loginInfo?.userData?.userRole?.length > 0) {
+            const matchedRole = loginInfo.userData.userRole.find((r: any) => r.roleName == roleName);
+            roleId = matchedRole?.roleId;
+        }
+        
+        if (!roleId) {
+            console.error('RoleId not found for role:', roleName);
+            return;
+        }
+
+        // Set loading state
+        this.isRoleSwitching = true;
+
+        // Call the API to switch role
+        this.auth.switchRole(roleId).subscribe({
+            next: (response: any) => {
+                this.isRoleSwitching = false;
+                // Expected response format: { status: 'success', data: { roleId, roleName, roleComponent } }
+                if (response?.status === 'success' && response?.data) {
+                    const newRoleData = response.data;
+                    
+                    // Validate the response data structure
+                    if (!newRoleData.roleId || !newRoleData.roleName || !newRoleData.roleComponent) {
+                        console.error('Invalid role data structure:', newRoleData);
+                        return;
+                    }
+                    
+                    // Update the current role
+                    this.currentRole = roleName;
+                    
+                    // Update RoleManagementService with new role data
+                    this.roleManagementService.switchRole(roleName, newRoleData);
+                    
+                    // Update localStorage
+                    localStorage.setItem('selectedRole', JSON.stringify({
+                        role: roleName,
+                        roleId: newRoleData.roleId
+                    }));
+                    
+                    // Update selected role in AuthService
+                    this.auth.getSelectedRole({
+                        role: roleName,
+                        roleId: newRoleData.roleId
+                    });
+                    
+                    // Update defaultRole in localStorage
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRole = newRoleData;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    console.log('Role switched successfully:', newRoleData);
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                } else {
+                    console.error('Failed to switch role:', response);
+                    // You might want to show a toast/notification here for error
+                }
+            },
+            error: (error) => {
+                this.isRoleSwitching = false;
+                console.error('Error switching role:', error);
+                // You might want to show a toast/notification here for error
+            }
+        });
     }
     
     
@@ -339,6 +446,41 @@ export class AppTopbar {
         this.roleManagementService.switchRole(selectedRole);
     }
 
+    isRoleDefault(roleName: string): boolean {
+        return this.defaultRoleName === roleName;
+    }
+
+    onDefaultRoleChange(role: { roleId: string; roleName: string }) {
+        if (this.isDefaultRoleUpdating) return;
+        this.isDefaultRoleUpdating = true;
+        const loginInfo = this.auth.getLoginInfo();
+        const userId = loginInfo?.userData?.id;
+        if (!userId) {
+            this.isDefaultRoleUpdating = false;
+            return;
+        }
+        this.auth.updateDefaultRole(userId, role.roleId, role.roleName).subscribe({
+            next: (res: any) => {
+                this.isDefaultRoleUpdating = false;
+                if (res?.status === 'success') {
+                    this.defaultRoleName = role.roleName;
+                    // Update localStorage (update loginInfo.userData.defaultRoleName)
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRoleName = role.roleName;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                } else {
+                    // Optionally show error
+                }
+            },
+            error: () => {
+                this.isDefaultRoleUpdating = false;
+                // Optionally show error
+            }
+        });
+    }
 
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -347,6 +489,7 @@ export class AppTopbar {
     @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
+    @ViewChild('roleDropdown') roleDropdown!: any;
 
     constructor(
         public router: Router,
