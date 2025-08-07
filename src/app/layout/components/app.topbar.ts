@@ -180,7 +180,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 </li>
 
 
-          <!-- Custom Role Dropdown -->
+<!-- Custom Role Dropdown -->
 <li>
   <button type="button"
           class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
@@ -194,16 +194,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
     <div class="w-56 max-h-60 overflow-y-auto py-2">
       <!-- Header -->
-      <div style="display: flex; font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem;">
-        <div style="flex: 1;">Switch role</div>
-        <div style="width: 90px; text-align: center;">Set default</div>
+      <div class="px-2 font-semibold text-base mb-2 flex">
+        <div class="flex-1">Switch role</div>
+        <div class="w-[90px] text-center">Set default</div>
       </div>
 
       <!-- Role List -->
       <div *ngFor="let role of availableRoles" 
-           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
            [ngClass]="{
-             'bg-gray-100 text-primary font-semibold': currentRole === role.roleName,
              'hover:bg-gray-50': currentRole !== role.roleName,
              'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
              'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
@@ -211,8 +210,11 @@ import { RoleManagementService } from '@/shared/services/role-management.service
            (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
            [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'">
 
-        <!-- Role Name & Status -->
-        <div style="flex: 1; display: flex; align-items: center;">
+        <!-- Role Name & Status (highlight only this) -->
+        <div class="flex-1 flex items-center rounded px-2 py-1"
+             [ngClass]="{
+               'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
+             }">
           <span>{{ role.roleName }}</span>
 
           <!-- Check icon for current role -->
@@ -229,8 +231,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
              title="Click to switch to this role"></i>
         </div>
 
-        <!-- Default Role Checkbox -->
-        <div style="width: 90px; display: flex; justify-content: center; align-items: center;">
+        <!-- Default Role Checkbox (no highlight) -->
+        <div class="w-[90px] flex justify-center items-center">
           <input type="checkbox"
                  class="round-checkbox"
                  [checked]="isRoleDefault(role.roleName)"
@@ -244,6 +246,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
     </div>
   </p-overlayPanel>
 </li>
+
+
 
 
            
