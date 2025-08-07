@@ -112,13 +112,17 @@ export class AppMenuProfile implements OnDestroy {
             });
         }
         // Apply selectedRole from localStorage in role
-        const selectedRole = localStorage.getItem('selectedRole');
+        const selectedRole = JSON.parse(localStorage.getItem('selectedRole')!!);
         if (selectedRole) {
-            this.role = selectedRole;
+            this.role = selectedRole?.role;
         }
         this.auth.selectedRole$.subscribe(selectedRole => {
             if (selectedRole) {
-                this.role = selectedRole;
+                this.role = selectedRole?.role;
+                localStorage.setItem('selectedRole', JSON.stringify({
+                    role:this.role,
+                    roleId:selectedRole?.roleId
+                  }));
             }
         });
     }
