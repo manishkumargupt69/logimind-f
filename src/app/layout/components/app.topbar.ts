@@ -94,104 +94,167 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 
         <div class="hidden">
           <ul class="list-none p-0 m-0">
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
-                <i class="pi pi-globe mr-2"></i>
-                <span>Language</span>
-                <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
-                  <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
-                  {{ selectedLanguage?.name }}
-                </span>
-              </button>
-            </li>
+                <li>
+        <button type="button"
+                class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+          <i class="pi pi-globe mr-2"></i>
+          <span>Language</span>
+          <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
+            <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
+            {{ selectedLanguage?.name }}
+          </span>
+        </button>
 
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-                (click)="fyOverlay.toggle($event)">
-                <i class="pi pi-calendar mr-2"></i>
-                <span>Financial Year</span>
-                <span class="ml-auto">{{ selectedYear }}</span>
-              </button>
-            </li>
+        <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
+          <div class="w-48 max-h-60 overflow-y-auto py-2">
+            <div *ngFor="let lang of quickCode"
+                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                [ngClass]="{
+                  'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
+                  'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
+                }"
+                (click)="selectLanguage(lang); langOverlay.hide()">
+              <span class="fi fi-{{ lang.flag }}"></span>
+              <span>{{ lang.name }}</span>
+              <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+            </div>
+          </div>
+        </p-overlayPanel>
+      </li>
 
-            <li *ngIf="company.length">
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-               (click)="companyOverlay.toggle($event)">
-                <i class="pi pi-briefcase mr-2"></i>
-                <span>Company</span>
-                <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip" >
-                  {{ selectedCompany | truncate:15:'...' }}
-                </span>
-              </button>
-            </li>
 
-            <!-- Custom Role Dropdown -->
-            <li>
-              <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
-                <i class="pi pi-user mr-2"></i>
-                <span>Select Role</span>
-                <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
-                <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
-              </button>
-              <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
-                <div class="w-56 max-h-60 overflow-y-auto py-2">
-                  <div style="display: flex; font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem;">
-                    <div style="flex: 1;">Switch role</div>
-                    <div style="width: 90px; text-align: center;">Set default</div>
-                  </div>
-                  <div *ngFor="let role of availableRoles" 
-                       class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" 
-                       [class.opacity-50]="isRoleSwitching || isDefaultRoleUpdating"
-                       [class.cursor-not-allowed]="isRoleSwitching || isDefaultRoleUpdating"
-                       (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()">
-                    <div style="flex: 1; display: flex; align-items: center;">
-                      <span>{{ role.roleName }}</span>
-                      <i *ngIf="currentRole === role.roleName" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
-                      <i *ngIf="isRoleSwitching && currentRole === role.roleName" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-                    </div>
-                    <div style="width: 90px; display: flex; justify-content: center; align-items: center;">
-                      <input type="checkbox"
-                             class="round-checkbox"
-                             [checked]="isRoleDefault(role.roleName)"
-                             [disabled]="isDefaultRoleUpdating"
-                             (click)="$event.stopPropagation()"
-                             (change)="onDefaultRoleChange(role)" />
-                      <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
-                    </div>
-                  </div>
-                </div>
-              </p-overlayPanel>
-            </li>
+      <li>
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="fyOverlay.toggle($event)">
+    <i class="pi pi-calendar mr-2"></i>
+    <span>Financial Year</span>
+    <span class="ml-auto">{{ selectedYear }}</span>
+  </button>
 
-            <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let lang of quickCode" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectLanguage(lang); langOverlay.hide()">
-                      <span class="fi fi-{{ lang.flag }}"></span>
-                      <span>{{ lang.name }}</span>
-                      <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                  </div>
-              </div>
-            </p-overlayPanel>
+  <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+    <div class="w-48 max-h-60 overflow-y-auto py-2">
+      <div *ngFor="let y of year"
+           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
+             'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
+           }"
+           (click)="selectYear(y); fyOverlay.hide()">
+        <span>{{ y.label }}</span>
+        <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
 
-            <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                  <div *ngFor="let y of year" class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer" (click)="selectYear(y); fyOverlay.hide()">
-                      <span>{{ y.label }}</span>
-                      <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                  </div>
-              </div>
-            </p-overlayPanel>
 
-            <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-              <div class="w-48 max-h-60 overflow-y-auto py-2">
-                <div *ngFor="let c of company" 
-                  class="flex items-center gap-2 px-3 py-2 hover:bg-gray-10 cursor-pointer"
-                  (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
-                  <span>{{ c.company?.name }}</span>
-                  <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-                </div>
-              </div>
-            </p-overlayPanel>
+<li *ngIf="company.length">
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="companyOverlay.toggle($event)">
+    <i class="pi pi-briefcase mr-2"></i>
+    <span>Company</span>
+    <span class="ml-auto"
+          [pTooltip]="selectedCompany"
+          tooltipPosition="top"
+          tooltipStyleClass="company-tooltip">
+      {{ selectedCompany | truncate:15:'...' }}
+    </span>
+  </button>
+
+  <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+    <div class="w-48 max-h-60 overflow-y-auto py-2">
+      <div *ngFor="let c of company"
+           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
+             'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
+           }"
+           (click)="selectedCompany = c.company?.name; companyOverlay.hide()">
+        <span>{{ c.company?.name }}</span>
+        <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
+
+
+<!-- Custom Role Dropdown -->
+<li>
+  <button type="button"
+          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
+          (click)="roleDropdown.toggle($event)">
+    <i class="pi pi-user mr-2"></i>
+    <span>Select Role</span>
+    <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+    <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
+  </button>
+
+  <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
+    <div class="w-56 max-h-60 overflow-y-auto py-2">
+      <!-- Header -->
+      <div class="px-2 font-semibold text-base mb-2 flex">
+        <div class="flex-1">Switch role</div>
+        <div class="w-[90px] text-center">Set default</div>
+      </div>
+
+      <!-- Role List -->
+      <div *ngFor="let role of availableRoles" 
+           class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
+           [ngClass]="{
+             'hover:bg-gray-50': currentRole !== role.roleName,
+             'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
+             'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
+           }"
+           (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
+           [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'">
+
+        <!-- Role Name & Status (highlight only this) -->
+        <div class="flex-1 flex items-center rounded px-2 py-1"
+             [ngClass]="{
+               'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
+             }">
+          <span>{{ role.roleName }}</span>
+
+          <!-- Check icon for current role -->
+          <i *ngIf="currentRole === role.roleName && !isRoleSwitching"
+             class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+
+          <!-- Spinner while switching -->
+          <i *ngIf="currentRole === role.roleName && isRoleSwitching"
+             class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+
+          <!-- Exchange icon for switchable roles -->
+          <i *ngIf="currentRole !== role.roleName"
+             class="pi pi-exchange text-gray-400 ml-2 text-sm"
+             title="Click to switch to this role"></i>
+        </div>
+
+        <!-- Default Role Checkbox (no highlight) -->
+        <div class="w-[90px] flex justify-center items-center">
+          <input type="checkbox"
+                 class="round-checkbox"
+                 [checked]="isRoleDefault(role.roleName)"
+                 [disabled]="isDefaultRoleUpdating"
+                 (click)="$event.stopPropagation()"
+                 (change)="onDefaultRoleChange(role)" />
+          <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)"
+             class="pi pi-spinner pi-spin ml-1"></i>
+        </div>
+      </div>
+    </div>
+  </p-overlayPanel>
+</li>
+
+
+
+
+           
+
+           
+
+          
 
             <li>
               <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
