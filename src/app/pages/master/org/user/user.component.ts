@@ -145,8 +145,14 @@ export class UserComponent {
 handleFormSubmit(value: any, id: any) {
   const payload = { ...value };
 
+  // ✅ Map postalCode → postalCodeId for backend
+  if (payload.postalCode) {
+    payload.postalCodeId = payload.postalCode;
+    delete payload.postalCode;
+  }
+
+  // ✅ Convert mobile to string only for new entries
   if (!id && payload.mobile) {
-    // Convert mobile to string only for new entries
     payload.mobile = String(payload.mobile);
   }
 
