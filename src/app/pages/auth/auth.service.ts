@@ -4,12 +4,14 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private tokenKey = 'loginInfo';
+  private selectedRole = 'selectedRole';
   private mobileNumber: string | null = null;
   private otpExpiry: number | null = null;
 
@@ -48,10 +50,13 @@ export class AuthService {
     }
     localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
     
-    // Set user roles for access control with default role
-    if (loginInfo?.userData?.userRole) {
-      const defaultRole = loginInfo?.userData?.defaultRole;
-      this.roleManagementService.setUserRoles(loginInfo?.userData?.userRole, defaultRole);
+    // Set user roles for access control with new format
+    if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
+      this.roleManagementService.setUserRoles(
+        loginInfo.userData.userRole, // array of {roleId, roleName}
+        loginInfo.userData.defaultRoleName, // string
+        loginInfo.userData.defaultRole // object with roleId, roleComponent
+      );
     }
     
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
@@ -72,6 +77,12 @@ export class AuthService {
   getLoginInfo() {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
+  }
+
+  selectedRole$ = new BehaviorSubject<any>(null);
+
+  getSelectedRole(selectedRole: any) {
+    this.selectedRole$.next(selectedRole);
   }
 
   removeToken() {
@@ -116,6 +127,32 @@ export class AuthService {
   
   getUserDetail(id: string) {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`, {});
+  }
+
+  /**
+   * Switch user role by calling the API
+   * @param roleId The roleId to switch to
+   * @returns Observable with the new role data
+   */
+  switchRole(roleId: string) {
+    const loginInfo = this.getLoginInfo();
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId }, 
+    );
+  }
+
+  /**
+   * Update the default role for the user
+   * @param userId The user's ID
+   * @param defaultRoleId The roleId to set as default
+   * @param defaultRoleName The roleName to set as default
+   */
+  updateDefaultRole(userId: string, defaultRoleId: string, defaultRoleName: string) {
+    const payload = {
+      defaultRoleId,
+      defaultRoleName
+    };
+    const loginInfo = this.getLoginInfo();
+    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload, );
   }
 }
 

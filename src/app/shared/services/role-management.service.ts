@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable , inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Component {
@@ -10,7 +10,7 @@ export interface Component {
   routeLink?: string | null;
   icon?: string | null;
   children?: Component[];
-  permissions?: string[]; // ['read', 'write', 'delete', 'create']
+  permission?: string[]; // ['read', 'write', 'delete', 'create']
 }
 
 export interface Role {
@@ -28,16 +28,17 @@ export interface AccessControl {
   moduleName: string;
   componentName: string;
   componentType: string;
-  permissions: string[];
+  permission: string[];
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class RoleManagementService {
-  private userRolesSubject = new BehaviorSubject<UserRole[]>([]);
+  private userRolesSubject = new BehaviorSubject<{ roleId: string; roleName: string }[]>([]);
   private accessControlSubject = new BehaviorSubject<AccessControl[]>([]);
   private currentRoleSubject = new BehaviorSubject<string>('');
+  private currentRoleObject: any = null; // stores the current defaultRole object
 
   public userRoles$ = this.userRolesSubject.asObservable();
   public accessControl$ = this.accessControlSubject.asObservable();
@@ -47,72 +48,95 @@ export class RoleManagementService {
 
   /**
    * Set user roles after login
+   * @param userRoles array of {roleId, roleName}
+   * @param defaultRoleName string
+   * @param defaultRole object with roleId, roleComponent
    */
-  setUserRoles(userRoles: UserRole[], defaultRole?: string): void {
-    console.log('userRoles', userRoles);
-    
+  setUserRoles(userRoles: { roleId: string; roleName: string }[], defaultRoleName: string, defaultRole: any): void {
     // Safe check for userRoles
     if (!userRoles || !Array.isArray(userRoles)) {
       this.userRolesSubject.next([]);
       return;
     }
-    
     this.userRolesSubject.next(userRoles);
-    
-    // Set default role or first role if no default specified
-    if (defaultRole) {
-      this.switchRole(defaultRole);
-    } else if (userRoles?.length > 0 && userRoles[0]?.role?.roleName) {
-      this.switchRole(userRoles[0].role.roleName);
+    if (defaultRoleName && defaultRole) {
+      this.currentRoleSubject.next(defaultRoleName);
+      this.currentRoleObject = defaultRole;
+      this.buildAccessControlFromRoleComponent(defaultRole.roleComponent);
+      localStorage.setItem('selectedRole', JSON.stringify({
+        role: defaultRoleName,
+        roleId: defaultRole.roleId
+      }));
+    } else if (userRoles.length > 0) {
+      const firstRole = userRoles[0];
+      this.currentRoleSubject.next(firstRole.roleName);
+      this.currentRoleObject = null;
+      this.accessControlSubject.next([]);
+      localStorage.setItem('selectedRole', JSON.stringify({
+        role: firstRole.roleName,
+        roleId: firstRole.roleId
+      }));
     }
   }
 
   /**
    * Switch to a specific role
+   * @param roleName string
+   * @param roleObject optional, if provided, will be used as the new currentRoleObject
    */
-  switchRole(roleName: string): void {
+  switchRole(roleName: string, roleObject?: any): void {
     if (!roleName) {
       return;
     }
-    
-    const userRoles = this.userRolesSubject?.value;
+    const userRoles = this.userRolesSubject.value;
     if (!userRoles || !Array.isArray(userRoles)) {
       return;
     }
-    
-    const selectedRole = userRoles?.find(ur => ur?.role?.roleName === roleName);
-    
-    if (selectedRole) {
-      this.currentRoleSubject.next(roleName);
-      this.buildAccessControl([selectedRole]); // Only use the selected role
+    this.currentRoleSubject.next(roleName);
+    if (roleObject) {
+      this.currentRoleObject = roleObject;
+      this.buildAccessControlFromRoleComponent(roleObject.roleComponent);
+      localStorage.setItem('selectedRole', JSON.stringify({
+        role: roleName,
+        roleId: roleObject.roleId
+      }));
+    } else {
+      // If no roleObject provided, clear access control
+      this.currentRoleObject = null;
+      this.accessControlSubject.next([]);
     }
   }
 
   /**
-   * Get current active role
+   * Get current active role name
    */
   getCurrentRole(): string {
-    return this.currentRoleSubject?.value || '';
+    return this.currentRoleSubject.value || '';
   }
 
   /**
    * Get all available roles for the user
    */
   getAvailableRoles(): string[] {
-    const userRoles = this.userRolesSubject?.value;
+    const userRoles = this.userRolesSubject.value;
     if (!userRoles || !Array.isArray(userRoles)) {
       return [];
     }
-    return userRoles
-      .filter(ur => ur?.role?.roleName)
-      .map(ur => ur.role.roleName);
+    return userRoles.map(ur => ur.roleName);
   }
 
   /**
-   * Get current user roles
+   * Get current user roles (array of {roleId, roleName})
    */
-  getUserRoles(): UserRole[] {
-    return this.userRolesSubject?.value || [];
+  getUserRoles(): { roleId: string; roleName: string }[] {
+    return this.userRolesSubject.value || [];
+  }
+
+  /**
+   * Get current role object (defaultRole)
+   */
+  getCurrentRoleObject(): any {
+    return this.currentRoleObject;
   }
 
   /**
@@ -141,53 +165,38 @@ export class RoleManagementService {
   }
 
   /**
-   * Build access control matrix from user roles
+   * Build access control matrix from roleComponent
    */
-  private buildAccessControl(userRoles: UserRole[]): void {
-    if (!userRoles || !Array.isArray(userRoles)) {
+  private buildAccessControlFromRoleComponent(roleComponent: Component[]): void {
+    if (!roleComponent || !Array.isArray(roleComponent)) {
       this.accessControlSubject.next([]);
       return;
     }
-    
+    const allComponents = this.extractAllComponents(roleComponent);
     const accessControl: AccessControl[] = [];
- 
-    userRoles.forEach(userRole => {
-      if (!userRole?.role?.roleComponent) {
+    allComponents.forEach(component => {
+      if (!component?.moduleName || !component?.componentName) {
         return;
       }
-      
-      // Extract all components from the hierarchical structure
-      const allComponents = this.extractAllComponents(userRole.role.roleComponent);
-      
-      allComponents.forEach(component => {
-        if (!component?.moduleName || !component?.componentName) {
-          return;
-        }
-        
-        const existingAccess = accessControl.find(
-          ac => ac.moduleName.toLowerCase() === component.moduleName.toLowerCase() && 
-                ac.componentName.toLowerCase() === component.componentName.toLowerCase()
-        );
-
-        if (existingAccess) {
-          // Merge permissions if component already exists
-          const mergedPermissions = [...new Set([
-            ...(existingAccess.permissions || []),
-            ...(component.permissions || ['read'])
-          ])];
-          existingAccess.permissions = mergedPermissions;
-        } else {
-          // Add new access control entry
-          accessControl.push({
-            moduleName: component.moduleName,
-            componentName: component.componentName,
-            componentType: component.componentType || 'COMPONENT',
-            permissions: component.permissions || ['read']
-          });
-        }
-      });
+      const existingAccess = accessControl.find(
+        ac => ac.moduleName.toLowerCase() === component.moduleName.toLowerCase() &&
+              ac.componentName.toLowerCase() === component.componentName.toLowerCase()
+      );
+      if (existingAccess) {
+        const mergedPermissions = [...new Set([
+          ...(existingAccess.permission || []),
+          ...(component.permission || ['read'])
+        ])];
+        existingAccess.permission = mergedPermissions;
+      } else {
+        accessControl.push({
+          moduleName: component.moduleName,
+          componentName: component.componentName,
+          componentType: component.componentType || 'COMPONENT',
+          permission: component.permission || ['read']
+        });
+      }
     });
-
     this.accessControlSubject.next(accessControl);
   }
 
@@ -240,42 +249,29 @@ export class RoleManagementService {
     if (!moduleName || !parentSection) {
       return false;
     }
-    
     const accessControl = this.accessControlSubject.value;
     if (!accessControl || !Array.isArray(accessControl)) {
       return false;
     }
-    
-    // Get the current user roles to access the hierarchical structure
-    const userRoles = this.userRolesSubject.value;
-    if (!userRoles || !Array.isArray(userRoles)) {
+    // Use currentRoleObject for hierarchy
+    const roleComponent = this.currentRoleObject?.roleComponent;
+    if (!roleComponent || !Array.isArray(roleComponent)) {
       return false;
     }
-    
     // Find the parent component in the hierarchy
-    for (const userRole of userRoles) {
-      if (!userRole?.role?.roleComponent) {
-        continue;
-      }
-      
-      const parentComponent = this.findComponentByName(userRole.role.roleComponent, parentSection);
-      
-      if (parentComponent?.children && Array.isArray(parentComponent.children) && parentComponent.children.length > 0) {
-        // Check if user has access to any child component
-        const hasAccess = parentComponent.children.some(childComponent => 
-          childComponent?.componentName &&
-          accessControl.some(ac => 
-            ac?.moduleName && ac?.componentName &&
-            ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
-            ac.componentName.toLowerCase() === childComponent.componentName.toLowerCase()
-          )
-        );
-        
-        console.log(`Child Component Access Check - ${moduleName}/${parentSection}:`, hasAccess, 'Child components:', parentComponent.children.map(c => c?.componentName).filter(Boolean), 'Available components:', accessControl.filter(ac => ac?.moduleName && ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
-        return hasAccess;
-      }
+    const parentComponent = this.findComponentByName(roleComponent, parentSection);
+    if (parentComponent?.children && Array.isArray(parentComponent.children) && parentComponent.children.length > 0) {
+      // Check if user has access to any child component
+      const hasAccess = parentComponent.children.some(childComponent =>
+        childComponent?.componentName &&
+        accessControl.some(ac =>
+          ac?.moduleName && ac?.componentName &&
+          ac.moduleName.toLowerCase() === moduleName.toLowerCase() &&
+          ac.componentName.toLowerCase() === childComponent.componentName.toLowerCase()
+        )
+      );
+      return hasAccess;
     }
-    
     return false;
   }
 
@@ -322,7 +318,7 @@ export class RoleManagementService {
       ac.componentName.toLowerCase() === componentName.toLowerCase()
     );
     
-    return componentAccess?.permissions?.includes(permission) || false;
+    return componentAccess?.permission?.includes(permission) || false;
   }
 
   /**
@@ -392,10 +388,7 @@ export class RoleManagementService {
     if (!userRoles || !Array.isArray(userRoles)) {
       return [];
     }
-    
-    return userRoles
-      .filter(ur => ur?.role?.roleName)
-      .map(ur => ur.role.roleName);
+    return userRoles.map(ur => ur.roleName);
   }
 
   /**
@@ -428,5 +421,31 @@ export class RoleManagementService {
     this.userRolesSubject.next([]);
     this.accessControlSubject.next([]);
     this.currentRoleSubject.next('');
+    this.currentRoleObject = null;
+  }
+
+  /**
+   * Get permissions for a specific module/component
+   */
+  getPermissionsForComponent(moduleName: string, componentName: string): string[] {
+    const roleComponent = this.currentRoleObject?.roleComponent;
+    if (!roleComponent || !Array.isArray(roleComponent)) {
+      return [];
+    }
+    // Traverse the hierarchy to find the component
+    for (const module of roleComponent) {
+      if (module?.moduleName === moduleName && module?.children && Array.isArray(module.children)) {
+        for (const subModule of module.children) {
+          if (subModule?.children && Array.isArray(subModule.children)) {
+            for (const component of subModule.children) {
+              if (component?.componentName === componentName) {
+                return component?.permission || [];
+              }
+            }
+          }
+        }
+      }
+    }
+    return [];
   }
 } 
