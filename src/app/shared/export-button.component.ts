@@ -5,6 +5,9 @@ import { CommonModule } from '@angular/common';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { Observable } from 'rxjs';
+import { Environment } from 'ag-grid-community';
+import { environment } from 'src/environment/environment';
 @Component({
   selector: 'app-export-buttons',
   standalone: true,
@@ -159,6 +162,13 @@ export class ExportButtonsComponent {
 
   @ViewChild('toggleBtn', { static: false }) toggleBtn!: ElementRef;
   @ViewChild('downloadBtnWrapper', { static: false }) downloadBtnWrapper!: ElementRef;
+@Input() exportFn!: (payload: any) => Observable<any>;
+@Input() sortBy: string = '';
+@Input() sortOrder: string = '';
+@Input() filters: any = {};
+@Input() search: string = '';
+@Input() page: number = 1;
+@Input() limit: number = 10;
 
   limitDropdownOpen = false;
   downloadDropdownOpen = false;
@@ -250,44 +260,43 @@ export class ExportButtonsComponent {
     this.downloadDropdownOpen = false;
   }
 
-  exportExcel() {
-    const data = this.getLimitedData();
-    const worksheetData = data.map(row => {
-      const obj: any = {};
-      this.columnDefs.forEach(col => {
-        const key = col.headerName || col.field;
-        obj[key] = row[col.field];
-      });
-      return obj;
-    });
+exportExcel() {
+  const rawPayload = {
+    page: 1,
+    limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
+    filters: this.filters,
+    sortBy: this.sortBy,
+    sortOrder: this.sortOrder,
+    search: this.search,
+    Excel: true
+  };
 
-    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
-    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    saveAs(new Blob([wbout], { type: 'application/octet-stream' }), 'exported-data.xlsx');
-    this.downloadDropdownOpen = false;
+  // Remove empty values from the payload
+  const cleanedPayload = Object.fromEntries(
+    Object.entries(rawPayload).filter(([key, value]) => {
+      if (value === '' || value === null || value === undefined) return false;
+      if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
+      return true;
+    })
+  );
 
-
-
-        
-//     this.geoService.getCity({
-//      "Excel":true,
-//       page:1,
-//       limit:50
-//     }).subscribe(response => {
-//       const fileUrl = environment.baseUrl + response.data.url;
-// console.log(fileUrl)
-//   // Create a hidden anchor element and click it to trigger download
-//   const link = document.createElement('a');
-//   link.href = fileUrl;
-//   link.download = ''; // You can set a filename here if needed
-//   link.target = '_blank'; // Optional: opens in new tab if needed
-//   document.body.appendChild(link);
-//   link.click();
-//   document.body.removeChild(link);
-
-  }
+  this.exportFn(cleanedPayload).subscribe({
+    next: (response) => {
+      const fileUrl = environment.baseUrl + response.data.url;
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.download = '';
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+    error: (err) => {
+      console.error('Export failed', err);
+      alert('Export failed: ' + (err?.error?.message || 'Unknown error'));
+    }
+  });
+}
 
   exportPDF() {
     const data = this.getLimitedData();

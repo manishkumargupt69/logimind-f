@@ -49,6 +49,10 @@ export class CompanyComponent {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => {
+  return this.orgService.getCompany({ ...payload, Excel: true });
+};
+
 
   ngOnInit() {
     this.getData(this.lastPayload);
