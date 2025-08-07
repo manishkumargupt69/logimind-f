@@ -1,0 +1,85 @@
+<div class="card max-w-7xl mx-auto mt-8 p-8">
+    <div class="flex items-center gap-4 mb-6">
+      <!-- Back Button -->
+      <div>
+        <!-- <app-back-button 
+          [label]="''"
+          [icon]="'pi pi-arrow-left'"
+          [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
+          [backPath]="['/dashboard/analytics']">
+        </app-back-button> -->
+      </div>
+  
+      <!-- Header -->
+      <div
+        
+        class="px-6 py-3 rounded-md border-l-4 flex items-center"
+      >
+        <span class="text-base font-semibold tracking-wide">
+         Save 
+        </span>
+      </div>
+    </div>
+  
+    <form [formGroup]="form" >
+     
+        <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;">
+          
+            <div>
+              <label [for]="'label'" class="block text-gray-700 font-medium mb-2">
+               
+              </label>
+  
+                
+  
+              <!-- <p-dropdown
+                [id]="field?.name"
+                [formControlName]="'mapcontrole'"
+                [options]="getFieldOptions(field?.name)"
+                [optionLabel]="field?.options?.optionLabel"
+                [optionValue]="field?.options?.optionValue"
+                [placeholder]="field?.placeholder"
+                [filter]="field?.filter ?? true"
+                [appendTo]="'body'"
+                [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
+               
+              > -->
+              <!-- </p-dropdown> -->
+             
+  
+             
+            </div>
+       
+        </div>
+   
+  
+     <div class="mt-8 flex justify-between items-center gap-4">
+    <div class="flex gap-2">
+      <p-button
+       
+        type="button"
+        [label]="'cancelLabel'"
+        icon="pi pi-times"
+        class="p-button-secondary"
+      ></p-button>
+  
+      <p-button
+       
+        type="button"
+        [label]="'resetLabel'"
+        icon="pi pi-refresh"
+        class="p-button-secondary"
+      ></p-button>
+    </div>
+  
+    <p-button
+      type="submit"
+      [label]="'submitLabel'"
+      [disabled]="form.invalid"
+      icon="pi pi-check"
+      class="p-button-primary"
+    ></p-button>
+  </div>
+  
+    </form>
+  </div> 
