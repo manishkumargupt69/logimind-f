@@ -16,6 +16,7 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
+import { Observable } from 'rxjs';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -101,6 +102,7 @@ template: `
       *ngIf="showExportButtons"
       [rowData]="rowData"
       [columnDefs]="columnDefs"
+       [exportFn]="exportFn"
       (limitChange)="onExportLimitChange($event)">
     </app-export-buttons>
 
@@ -124,7 +126,8 @@ export class MasterListComponent implements OnInit, OnChanges {
     className: string;
     style: { [key: string]: string };
   };
-
+@Input() exportFn!: (payload: any) => Observable<any>;
+  
   @Input() tableKey!: string;
   @Input() rowData: any[] = [];
   @Input() totalItems: any;

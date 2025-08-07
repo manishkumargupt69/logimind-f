@@ -8,6 +8,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
+import { Subscription } from 'rxjs';
+
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -27,7 +29,8 @@ export class ProcessLevelComponent {
     private config_Service = inject(ConfigService);
     private formEvents = inject(MasterFormEventsService);
     private configService = inject(MasterFieldConfigService);  
-  
+  private formSubmitSub?: Subscription;
+
     rowData: any[] = [];
     totalItems: number = 0;
     lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -69,21 +72,32 @@ export class ProcessLevelComponent {
       { field: 'remark', headerName: 'Remark', filter: true, sortable: true }
     ];
   
-    ngOnInit() {
-      this.getData(this.lastPayload);
-      this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-        if (event.master === 'processLevel') {
-          console.log(event, 'event')
-          this.handleFormSubmit(event.value, event?.id);
-        }
-      });
-      this.formEvents.formCancel$.subscribe(event => {
-        if (event.master === 'processLevel') {
-          this.handleFormCancel();
-        }
-      });
-  
+ngOnInit() {
+  this.getData(this.lastPayload);
+  this.subscribeToFormSubmit();
+  this.subscribeToFormCancel();
+}
+private subscribeToFormSubmit() {
+  this.formSubmitSub?.unsubscribe(); // clean up existing sub
+  this.formSubmitSub = this.formEvents.formSubmit$.subscribe(event => {
+    if (event.master === 'processLevel') {
+      console.log('✅ Received formSubmit event in ProcessLevelComponent:', event);
+      this.handleFormSubmit(event.value, event?.id);
     }
+  });
+}
+
+private subscribeToFormCancel() {
+  this.formEvents.formCancel$.subscribe(event => {
+    if (event.master === 'processLevel') {
+      this.handleFormCancel();
+    }
+  });
+}
+ngOnDestroy() {
+  this.formSubmitSub?.unsubscribe();
+}
+
   
     onTablePayload(payload: any) {
       this.lastPayload = { ...this.lastPayload, ...payload };
