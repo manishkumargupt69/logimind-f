@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -28,11 +29,20 @@ export class ClientComponent {
   private clientService = inject(ClientService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
+
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
 
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+
+  moduleName = '';
+  componentName = '';
   columnDefs = [
     { field: 'clientId', headerName: 'Client Id', filter: true, sortable: true },
     { field: 'name', headerName: 'Name', filter: true, sortable: true },
@@ -58,10 +68,17 @@ export class ClientComponent {
       headerCheckbox: true
     }
   };
+  constructor(private route: ActivatedRoute) {}
 
 
   ngOnInit() {
+    this.route.queryParams.subscribe((params:any) => {
+      this.moduleName = params['moduleName'] || '';
+      this.componentName = params['componentName'] || '';
+      
+    });
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'client') {
         console.log(event, 'event')
@@ -76,13 +93,18 @@ export class ClientComponent {
 
   }
 
-  constructor(private masterService: MasterService) { }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+        this.showView = permissions.includes('read');
+        this.showAdd = permissions.includes('write');
+        this.showEdit = permissions.includes('write');
+        this.showDelete = permissions.includes('delete');
+      }
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,

@@ -5,7 +5,8 @@ export const LOGIN_ENDPOINTS = {
     NEW_PASSWORD :`public/forgot-password`,
     UPDATE_USER_PROFILE:'user/update-user',
     GET_USER_PROFILE_DEATILS:'user/details-user',
-    PROFILE_PIC_GET:'user/signed-url?path='
+    PROFILE_PIC_GET:'user/signed-url?path=',
+    SWITCH_ROLE: 'auth/switch-role'
 }
 
 export const LOGOUT_ENDPOINTS = {
@@ -86,6 +87,7 @@ export const POSTALCODE_ENDPOINTS = {
 
 export const ROLE_ENDPOINTS = {
     ADD: `role/add-role`,
+    GET_ROLE_COMPONENT_MAP: `roleComponent/search-roleComponent`,
     GET_ALL: `role/search-role`,
     UPDATE: `role/update-role`,
     DELETE: `role/delete-role`,

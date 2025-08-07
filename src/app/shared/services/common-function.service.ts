@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import CryptoJS from 'crypto-js';
 import { environment } from 'src/environment/environment';
 import { BehaviorSubject } from 'rxjs';
+import { RoleManagementService } from './role-management.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,7 @@ import { BehaviorSubject } from 'rxjs';
 export class CommonFunctionService {
   constructor(  private httpClient: HttpClient,) { }
   regexForEmail:string='[A-Za-z0-9._-]{1,}@[A-Za-z0-9.-]{2,}([.]{1}[A-Za-z0-9.-]{2,}|[.]{1}[A-Za-z0-9.-]{2,}[.]{1}[A-Za-z0-9.-]{2,})'
+  private roleManagementService = inject(RoleManagementService);
 
   onFocusEvent(inputFieldId: string) {
     let focusElement: HTMLElement | null = document.getElementById(inputFieldId);
@@ -172,4 +174,12 @@ export class CommonFunctionService {
   setAuthority(status: boolean) {
     this.authoritySubject.next(status);
   }
+  setToolbarPermissions(moduleName: string, componentName: string) {
+    const permissions = this.roleManagementService.getPermissionsForComponent(moduleName, componentName);
+        const showView = permissions.includes('read');
+        const showAdd = permissions.includes('write');
+        const showEdit = permissions.includes('write');
+        const showDelete = permissions.includes('delete');
+        return { showView, showAdd, showEdit, showDelete };
+      }
 }
