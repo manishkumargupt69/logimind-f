@@ -790,7 +790,13 @@ export class MasterFieldConfigService {
     },
     placeholder: 'e.g. 22AAAAA0000A1Z5',
     showWhen: {
-      anyOf: [
+      // Show this element only when **either**:
+// - The 'stateId' field is set (not null, undefined, or empty)
+// - OR the 'panNo' field has at least 10 characters
+
+      anyOf: [   
+// - The 'stateId' field is set (i.e., it has a non-null, non-undefined, non-empty value)
+// - The 'panNo' field has a minimum length of 10 characters
         { field: 'stateId', isSet: true },
         { field: 'panNo', minLength: 10 }
       ]

@@ -391,26 +391,40 @@ ngOnInit() {
     });
   }
 
-  evaluateShowWhen(condition: any, formValue: any): boolean {
-    if ('anyOf' in condition) {
-      return condition.anyOf.some((cond: any) => this.evaluateShowWhen(cond, formValue));
-    }
-
-    if ('allOf' in condition) {
-      return condition.allOf.every((cond: any) => this.evaluateShowWhen(cond, formValue));
-    }
-
-    if ('isSet' in condition) {
-      return !!formValue[condition.field];
-    }
-
-    if ('minLength' in condition) {
-      const val = formValue[condition.field];
-      return typeof val === 'string' && val.length >= condition.minLength;
-    }
-
-    return false;
+evaluateShowWhen(condition: any, formValue: any): boolean {
+  if ('anyOf' in condition) {
+    return condition.anyOf.some((cond: any) => this.evaluateShowWhen(cond, formValue));
   }
+
+  if ('allOf' in condition) {
+    return condition.allOf.every((cond: any) => this.evaluateShowWhen(cond, formValue));
+  }
+
+  if ('noneOf' in condition) {
+    return condition.noneOf.every((cond: any) => !this.evaluateShowWhen(cond, formValue));
+  }
+
+  if ('isSet' in condition) {
+    return !!formValue[condition.field];
+  }
+
+  if ('minLength' in condition) {
+    const val = formValue[condition.field];
+    return typeof val === 'string' && val.length >= condition.minLength;
+  }
+
+  // ✅ THIS is the missing part — check for a specific field value
+  if ('field' in condition && 'value' in condition) {
+    const fieldValue = formValue[condition.field];
+    const expectedValue = condition.value;
+    return Array.isArray(expectedValue)
+      ? expectedValue.includes(fieldValue)
+      : expectedValue === fieldValue;
+  }
+
+  return true; // Default: show the field if condition cannot be evaluated
+}
+
 
   updateGstNo() {
     const stateId = this.form.get('stateId')?.value;
