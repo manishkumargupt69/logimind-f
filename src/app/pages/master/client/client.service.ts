@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environment/environment';
 import { Observable } from 'rxjs';
-import { CLIENT_ENDPOINTS } from '@/apiEndPoint';
+import { CLIENT_ENDPOINTS, ROLE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -15,6 +15,7 @@ export class ClientService {
   getClient(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CLIENT_ENDPOINTS['GET_ALL']}`, payload);
   }
+
 
   // deleteClient(id: number[]): Observable<{ status: string; data: any }> {
   //   return this.http.delete<{ status: string; data: any }>(

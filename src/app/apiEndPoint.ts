@@ -5,7 +5,8 @@ export const LOGIN_ENDPOINTS = {
     NEW_PASSWORD :`public/forgot-password`,
     UPDATE_USER_PROFILE:'user/update-user',
     GET_USER_PROFILE_DEATILS:'user/details-user',
-    PROFILE_PIC_GET:'user/signed-url?path='
+    PROFILE_PIC_GET:'user/signed-url?path=',
+    SWITCH_ROLE: 'auth/switch-role'
 }
 
 export const LOGOUT_ENDPOINTS = {
@@ -86,6 +87,8 @@ export const POSTALCODE_ENDPOINTS = {
 
 export const ROLE_ENDPOINTS = {
     ADD: `role/add-role`,
+    GET_ROLE_COMPONENT_MAP: `roleComponent/search-roleComponent`,
+    SAVE_ROLE_COMPONENT_MAP: `roleComponent/save-roleComponent`,
     GET_ALL: `role/search-role`,
     UPDATE: `role/update-role`,
     DELETE: `role/delete-role`,
@@ -311,3 +314,11 @@ export const FINANCIAL_YEAR ={
 export const CHANGE_AUDIT_LOG ={
     GET_ALL: `changeAudit/search-changeAudit`
 }
+
+export const DEFAULT_COMPONENT_ENDPOINTS = {
+    ADD: `componentDefaultPermission/add-defaultPermission`,
+    GET_ALL: `componentDefaultPermission/search-defaultPermission`,
+    UPDATE: `componentDefaultPermission/update-defaultPermission`,
+    DELETE: `componentDefaultPermission/delete-defaultPermission`,
+    GET_DETAIL:`componentDefaultPermission/details-defaultPermission`
+};

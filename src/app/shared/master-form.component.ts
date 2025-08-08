@@ -61,6 +61,8 @@ export class MasterFormComponent {
         this.master = urlSegments[masterIndex];
         this.fields = this.configService.getFields(this.master) || [];
         this.initialValue = {};
+        console.log('Initial Value of this row ', this.initialValue);
+
         this.submitLabel = `Add ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
         // For direct access, try to construct a reasonable return URL
         this.returnUrl = '/' + urlSegments.slice(0, masterIndex + 1).join('/');
@@ -72,6 +74,7 @@ export class MasterFormComponent {
 
   formSubmit(value: any) {
     const id = this.initialValue?.id;
+    console.log('Emitting formSubmit event:', { master: this.master, value, id });  
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
   

@@ -56,6 +56,10 @@ export class CountryComponent {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => {
+  return this.geoService.getCountry({ ...payload,});
+};
+
 
   fields = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true },

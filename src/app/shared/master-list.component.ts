@@ -16,6 +16,7 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
+import { Observable } from 'rxjs';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -33,12 +34,20 @@ ModuleRegistry.registerModules([]);
 
   ],
 template: `
-<div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
-
+<div style="display: flex;flex-direction: column;height: calc(100vh - 80px); /* subtract external footer height */padding: 12px;box-sizing: border-box;
+  "
+>
   <!-- Top toolbar + search -->
-  <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+  <div
+    style="margin-bottom: 8px;display: flex;align-items: center;justify-content: space-between;flex-shrink: 0;
+    "
+  >
     <app-action-toolbar
       *ngIf="showActionToolbar"
+      [showAdd]="showAdd"
+      [showEdit]="showEdit"
+      [showDelete]="showDelete"
+      [showView]="showView"
       [enableAdd]="true"
       [enableView]="true"
       [enableDelete]="selectedRow"
@@ -46,22 +55,20 @@ template: `
       [showCustomize]="isOwner"
       [showClearFilters]="true"
       [enableClearFilters]="true"
-
-  [enableEdit]="enableEdit"
-
-
+      [enableEdit]="enableEdit"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
-(delete)="emitSelectedIdsForDelete()"
-      (clearFilters)="onClearFilters()">
-  
-      >
-
+      (delete)="emitSelectedIdsForDelete()"
+      (clearFilters)="onClearFilters()"
+    >
     </app-action-toolbar>
 
-    <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
+    <app-global-search
+      *ngIf="showGlobalSearch"
+      (search)="onSearch($event)"
+    ></app-global-search>
   </div>
 
   <!-- Column settings modal -->
@@ -70,11 +77,14 @@ template: `
     [columnSettings]="columnSettings"
     [tableName]="tableKey"
     (save)="applyColumnSettings($event)"
-    (close)="onColumnSettingsClose()">
+    (close)="onColumnSettingsClose()"
+  >
   </app-column-settings>
 
-  <!-- Grid container with scroll -->
-  <div style="flex-grow: 1; overflow-y: auto; min-height: 0;">
+  <!-- Grid container -->
+  <div
+    style="flex-grow: 1;overflow-y: auto;min-height: 0;    "
+  >
     <ag-grid-angular
       *ngIf="isSettingsLoaded"
       style="width: 100%; height: 100%;"
@@ -88,22 +98,27 @@ template: `
       [pagination]="false"
       (columnMoved)="onColumnMoved($event)"
       (columnResized)="onColumnResized($event)"
-        (columnVisible)="onColumnVisible($event)"
+      (columnVisible)="onColumnVisible($event)"
       (rowClicked)="onRowClicked($event)"
       (selectionChanged)="onSelectionChanged($event)"
       (sortChanged)="onSortChanged($event)"
       (gridReady)="onGridReady($event)"
-      (filterChanged)="onFilterChanged($event)">
+      (filterChanged)="onFilterChanged($event)"
+    >
     </ag-grid-angular>
   </div>
 
   <!-- Export buttons and pagination at bottom -->
-  <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+  <div
+    style="margin-top: 2px;display: flex;align-items: center;justify-content: space-between;flex-shrink: 0;"
+  >
     <app-export-buttons
       *ngIf="showExportButtons"
       [rowData]="rowData"
       [columnDefs]="columnDefs"
-      (limitChange)="onExportLimitChange($event)">
+      [exportFn]="exportFn"
+      (limitChange)="onExportLimitChange($event)"
+    >
     </app-export-buttons>
 
     <app-pagination
@@ -111,10 +126,10 @@ template: `
       [totalItems]="totalItems"
       [itemsPerPage]="limit"
       [currentPage]="page"
-      (pageChange)="goToPage($event)">
+      (pageChange)="goToPage($event)"
+    >
     </app-pagination>
   </div>
-
 </div>
 
 `,
@@ -126,7 +141,8 @@ export class MasterListComponent implements OnInit, OnChanges {
     className: string;
     style: { [key: string]: string };
   };
-
+@Input() exportFn!: (payload: any) => Observable<any>;
+  
   @Input() tableKey!: string;
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
@@ -140,6 +156,12 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showGlobalSearch: boolean = true;
   @Input() showExportButtons: boolean = true;
   @Input() showPagination: boolean = true;
+  @Input() showAdd = true;
+  @Input() showEdit = true;
+  @Input() showDelete = true;
+  @Input() showView = true;
+  @Input() moduleName!: string;
+  @Input() componentName!: string;
 
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();

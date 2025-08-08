@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,6 +8,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-component',
@@ -26,6 +27,7 @@ export class ComponentComponent {
   private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -64,8 +66,23 @@ export class ComponentComponent {
     { field: 'description', headerName: 'Description', filter: true, sortable: true }
   ];
 
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+
+  moduleName = '';
+  componentName = '';
+  constructor(private route: ActivatedRoute) {}
+
   ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      this.moduleName = params['moduleName'] || '';
+      this.componentName = params['componentName'] || '';
+      
+    });
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'component') {
         console.log(event, 'event')
@@ -77,6 +94,14 @@ export class ComponentComponent {
         this.handleFormCancel();
       }
     });
+  }
+
+  setToolbarPermissions() {
+const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   onTablePayload(payload: any) {
@@ -125,30 +150,40 @@ export class ComponentComponent {
       }
     });
   }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} component(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.orgService.deleteComponent(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one component to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} component(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      console.log('Deleting component IDs:', idArray);
+      this.orgService.deleteComponent(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Component(s) deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting component(s).');
+        }
+      });
+    },
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {
