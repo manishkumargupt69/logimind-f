@@ -118,29 +118,40 @@ export class UserComponent {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} user(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        const idArray = ids.map((row: any) => row.id);
-        this.orgService.deleteUser(idArray).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one user to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} user(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      console.log('Deleting user IDs:', idArray);
+      this.orgService.deleteUser(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('User(s) deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting user(s).');
+        }
+      });
+    },
+  });
+}
+
 
 handleFormSubmit(value: any, id: any) {
   const payload = { ...value };
