@@ -86,7 +86,18 @@ export class UserComponent {
         postalCode: { select: { code: true } },
         state: { select: { name: true } },
         city: { select: { name: true } },
-        // company: { select: { name: true } }
+        userCompany: {
+          "select": {
+            "companyId": true,
+            "company": {
+              "select": {
+                "name": true,
+                "email": true,
+                "legalName": true
+              }
+            }
+          }
+        }
       }
     };
     this.orgService.getUser(apiPayload).subscribe(response => {
