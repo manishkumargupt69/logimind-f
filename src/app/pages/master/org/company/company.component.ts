@@ -50,7 +50,7 @@ export class CompanyComponent {
     }
   };
   exportFn = (payload: any) => {
-  return this.orgService.getCompany({ ...payload, });
+  return this.orgService.getCompany({ ...payload, Excel: true });
 };
 
 
