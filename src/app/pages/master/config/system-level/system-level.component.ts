@@ -8,8 +8,6 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-system-level',
@@ -32,13 +30,7 @@ export class SystemLevelComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'level', headerName: 'Level', filter: true, sortable: true },
-    { field: 'parameterName', headerName: 'Parameter Name', filter: true, sortable: true },
-    { field: 'parameterValue', headerName: 'Parameter Value', filter: true, sortable: true },
-    { field: 'impact', headerName: 'Impact', filter: true, sortable: true },
-    { field: 'remark', headerName: 'Remark', filter: true, sortable: true },
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -50,7 +42,6 @@ export class SystemLevelComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -58,14 +49,6 @@ export class SystemLevelComponent {
       headerCheckbox: true
     }
   };
-
-  fields =[
-    { field: 'level', headerName: 'Level', filter: true, sortable: true },
-    { field: 'parameterName', headerName: 'Parameter Name', filter: true, sortable: true },
-    { field: 'parameterValue', headerName: 'Parameter Value', filter: true, sortable: true },
-    { field: 'impact', headerName: 'Impact', filter: true, sortable: true },
-    { field: 'remark', headerName: 'Remark', filter: true, sortable: true }
-  ]
 
   ngOnInit() {
     this.getData(this.lastPayload);

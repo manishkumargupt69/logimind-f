@@ -1845,11 +1845,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-
         },
-
-
-
         {
           name: 'description',
           label: 'Description',
@@ -1890,7 +1886,6 @@ export class MasterFieldConfigService {
           placeholder: 'Enter Order Number',
           transformType: 'number-only',
         },
-
         {
           name: 'parentId',
           label: 'Parent ID',
@@ -2030,7 +2025,6 @@ export class MasterFieldConfigService {
             optionLabel: 'componentName',
             optionValue: 'id'
           },
-
         }
       ]
     }
@@ -3771,6 +3765,55 @@ export class MasterFieldConfigService {
           optionValue: 'id'
         },
 
+      ]
+    }
+    if (master === 'defaultComponent') {
+      return [
+        {
+          name: 'action',
+          label: 'Action',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a Action Type'
+            }
+          },
+          placeholder: 'Select a Action type',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Permission' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+        },
+        {
+          name: 'componentId',
+          label: 'Component Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a component'
+            }
+          },
+          placeholder: 'Select a component',
+          options: {
+            type: 'dynamic',
+            endpoint: 'component/search-component',
+            optionLabel: 'componentName',
+            optionValue: 'id'
+          },
+        }
       ]
     }
     // Add more master configs as needed
