@@ -10,9 +10,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { take } from 'rxjs';
 import { Subscription } from 'rxjs';
 
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
-
 @Component({
   selector: 'app-process-level',
   standalone:true,
@@ -35,14 +32,7 @@ export class ProcessLevelComponent {
     totalItems: number = 0;
     lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   
-    columnDefs = [
-      { field: 'processName', headerName: 'Process Name', filter: true, sortable: true },
-      { field: 'subProcess', headerName: 'Sub Process', filter: true, sortable: true },
-      { field: 'parameterName', headerName: 'Parameter Name', filter: true, sortable: true },
-      { field: 'parameterValue', headerName: 'Parameter Value', filter: true, sortable: true },
-      { field: 'impact', headerName: 'Impact', filter: true, sortable: true },
-      { field: 'remark', headerName: 'Remark', filter: true, sortable: true },
-    ];
+    columnDefs = [];
     defaultColDef = {
       resizable: true,
       editable: true,
@@ -54,7 +44,6 @@ export class ProcessLevelComponent {
       suppressFilterSync: true,  
     };
   
-    // theme = themeQuartz.withParams({ accentColor: 'blue' });
     gridOptions = {
       rowSelection: {
         mode: 'multiRow',
@@ -62,15 +51,6 @@ export class ProcessLevelComponent {
         headerCheckbox: true
       }
     };
-
-    fields = [
-      { field: 'processName', headerName: 'Process Name', filter: true, sortable: true },
-      { field: 'subProcess', headerName: 'Sub Process', filter: true, sortable: true },
-      { field: 'parameterName', headerName: 'Parameter Name', filter: true, sortable: true },
-      { field: 'parameterValue', headerName: 'Parameter Value', filter: true, sortable: true },
-      { field: 'impact', headerName: 'Impact', filter: true, sortable: true },
-      { field: 'remark', headerName: 'Remark', filter: true, sortable: true }
-    ];
   
 ngOnInit() {
   this.getData(this.lastPayload);

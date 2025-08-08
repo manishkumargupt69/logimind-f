@@ -9,6 +9,7 @@ import { RoleComponentComponent } from "./role-component/role-component.componen
 import { ComponentComponent } from "./component/component.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { DefaultComponentComponent } from "./default-component/default-component/default-component.component";
 
 export const ORG_ROUTES: Routes = [
     { 
@@ -73,6 +74,17 @@ export const ORG_ROUTES: Routes = [
     },
     { 
         path: 'component/component-form', 
+        data: { breadcrumb: 'Component Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'default-component', 
+        data: { breadcrumb: 'Default Component' }, 
+        component: DefaultComponentComponent
+    },
+    { 
+        path: 'default-component/default-component-form', 
         data: { breadcrumb: 'Component Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]

@@ -313,3 +313,11 @@ export const FINANCIAL_YEAR ={
 export const CHANGE_AUDIT_LOG ={
     GET_ALL: `changeAudit/search-changeAudit`
 }
+
+export const DEFAULT_COMPONENT_ENDPOINTS = {
+    ADD: `componentDefaultPermission/add-defaultPermission`,
+    GET_ALL: `componentDefaultPermission/search-defaultPermission`,
+    UPDATE: `componentDefaultPermission/update-defaultPermission`,
+    DELETE: `componentDefaultPermission/delete-defaultPermission`,
+    GET_DETAIL:`componentDefaultPermission/details-defaultPermission`
+};
