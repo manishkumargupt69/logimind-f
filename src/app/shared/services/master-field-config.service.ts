@@ -1006,7 +1006,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'postalCode',
+          name: 'postalCodeId',
           label: 'Postal Code',
           colClass: 'col-span-3',
           config: {
