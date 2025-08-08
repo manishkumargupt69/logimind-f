@@ -44,8 +44,27 @@ export class MasterFieldConfigService {
           },
           transformType: 'uppercase',
           placeholder: 'e.g., DL for Delhi'
-        }
-        ,
+        },
+        {
+          name: 'stateCode',
+          label: 'State Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',            // Keep 'text' to apply pattern validation properly
+            editable: true,
+            validations: {
+              required: true,
+      pattern: '^[0-9]{1,2}$'  // 1 or 2 digits only
+            },
+            errorMessages: {
+              required: 'State code is required',
+              pattern: 'State code must be exactly 2 digits (e.g., 12)'
+            }
+          },
+          placeholder: 'e.g., 12 for a numeric state code',
+        
+        },
+
         {
           name: 'regionId',
           label: 'Region Name',
@@ -1300,6 +1319,26 @@ export class MasterFieldConfigService {
           placeholder: 'Code Value',
         },
         {
+          name: 'moduleName',
+          label: 'Module Name',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'  // letters and spaces only
+            },
+            errorMessages: {
+              required: 'Module name is required',
+              pattern: 'Module name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Enter Module Name'
+        },
+        {
           name: 'description',
           label: 'Description',
           colClass: 'col-span-3',
@@ -1830,6 +1869,28 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Description'
         },
+        {
+          name: 'orderNo',
+          label: 'Order Number',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'number',  // often order numbers can be alphanumeric, so text is safer
+            editable: true,
+            validations: {
+              required: true,
+             pattern: '^(?:[1-9]|[1-4][0-9]|50)$'  // numbers only
+              
+            },
+            errorMessages: {
+              required: 'Order Number is required',
+      pattern: 'Enter a number between 1 and 50'
+            }
+          },
+          placeholder: 'Enter Order Number',
+          transformType: 'number-only',
+        },
+
         {
           name: 'parentId',
           label: 'Parent ID',
