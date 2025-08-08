@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { CommonModule, JsonPipe, NgClass } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
@@ -68,12 +68,41 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   constructor(private dynamicOptionsService: DynamicOptionsService) { }
 
-  ngOnInit() {
-    this.buildForm();
-    this.loadDynamicOptions();
-    this.setupDependentFields();
-    this.updateShowWhenValidators(); // <-- handle initial state
-  }
+ngOnInit() {
+  this.buildForm();
+  this.loadDynamicOptions();
+  this.setupDependentFields();
+  this.updateShowWhenValidators();
+
+  // Unified GST update logic
+  const updateGstFromStateAndPan = () => {
+    const stateId = this.form.get('stateId')?.value;
+    const panNo = this.form.get('panNo')?.value;
+    const gstControl = this.form.get('gstNo');
+
+    if (!stateId || !panNo || !gstControl) return;
+
+    const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+    if (!selectedState) return;
+
+    const stateCode = selectedState.stateCode || '';
+    const panUpper = panNo.toUpperCase();
+
+    // Fixed middle character and suffix (can adjust as needed)
+  // Or pull from existing gst value if needed
+
+    const newGst = `${stateCode}${panUpper}`;
+
+    if (gstControl.value !== newGst) {
+      gstControl.setValue(newGst, { emitEvent: false });
+    }
+  };
+
+  this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
+  this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
+}
+
+
   ngOnChanges() {
     this.buildForm();
   }
@@ -82,23 +111,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const group: any = {};
 
     for (const field of this.fields) {
-      // group[field.name] = [
-      //  this.initialValue[field.name] ?? field.defaultValue ?? (field.config?.type === 'checkbox' ? false : ''),
-      //   this.buildValidators(field)
-      // ];
-
       group[field.name] = [
-  this.initialValue[field.name] ??
-  field.defaultValue ??
-  (field.config?.type === 'checkbox'
-    ? false
-    : field.config?.type === 'multi-select'
-      ? []
-      : ''
-  ),
-  this.buildValidators(field)
-];
-
+        this.initialValue[field.name] ??
+          field.defaultValue ??
+          (field.config?.type === 'checkbox'
+            ? false
+            : field.config?.type === 'multi-select'
+              ? []
+              : ''
+          ),
+        this.buildValidators(field)
+      ];
     }
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
@@ -163,18 +186,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getVisibleFields(fields: any[]) {
     if (!this.form) return fields;
 
+    const formValue = this.form.getRawValue();
+
     return fields.filter(field => {
       if (!field.showWhen) return true;
-
-      const dependency = this.form.get(field.showWhen.field);
-      if (!dependency) return true;
-
-      const expectedValue = field.showWhen.value;
-      const currentValue = dependency.value;
-
-      return Array.isArray(expectedValue)
-        ? expectedValue.includes(currentValue)
-        : expectedValue === currentValue;
+      return this.evaluateShowWhen(field.showWhen, formValue);
     });
   }
 
@@ -188,7 +204,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   buildValidators(field: any): any[] {
     const validators: any[] = [];
 
-    // Only use config.validations object (new structure)
     if (field.config?.validations) {
       const validations = field.config.validations;
 
@@ -227,22 +242,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return `${this.submitLabel} ${masterLabel}`;
   }
 
-
-
   onNumberInput(event: any, field: any) {
     const input = event.target;
     let value = input.value;
 
-    // Remove negative sign and non-numeric characters
     value = value.replace(/[^0-9]/g, '');
 
-    // Check for maxlength (number of digits)
     const maxLength = field.config?.validations?.maxlength;
     if (maxLength && value.length > maxLength) {
       value = value.substring(0, maxLength);
     }
 
-    // Update both input value and form control
     input.value = value;
     const control = this.form.get(field.name);
     if (control) {
@@ -252,24 +262,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   loadDynamicOptions() {
     this.fields.forEach(field => {
-      // if (field.config?.type === 'select' && field.options) {
-      //   // Only load non-dependent options on init
-      //   if (field.options.type !== 'dependent') {
-      //     this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-      //       this.fieldOptions[field.name] = options;
-      //     });
-      //   }
-      // }
       if (
-  (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
-  field.options
-) { 
-   if (field.options.type !== 'dependent') {
-  this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-    this.fieldOptions[field.name] = options;
-  });
-}}
-
+        (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
+        field.options
+      ) {
+        if (field.options.type !== 'dependent') {
+          this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            this.fieldOptions[field.name] = options;
+          });
+        }
+      }
     });
   }
 
@@ -278,7 +280,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
         const parentField = field.options.parentField;
         const parentControl = this.form.get(parentField);
-  
+
         if (parentControl) {
           parentControl.valueChanges.subscribe(parentValue => {
             if (parentValue) {
@@ -289,10 +291,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             }
             this.updateShowWhenValidators();
           });
-  
+
           const initialParentValue = parentControl.value;
           const currentChildValue = this.form.get(field.name)?.value;
-  
+
           if (initialParentValue && currentChildValue) {
             this.loadDependentOptions(field, initialParentValue, currentChildValue);
           }
@@ -309,13 +311,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       } else if (parentValue === 'COMPONENT') {
         filterValue = 'SUB_MODULE';
       }
-  
+
       if (filterValue) {
         this.dynamicOptionsService.getDependentOptions(field.options, filterValue)
           .subscribe(options => {
             this.fieldOptions[field.name] = options;
-  
-            // ✅ NEW: Support for edit mode
+
             if (childValue && options.some(opt => opt.id === childValue)) {
               this.form.get(field.name)?.setValue(childValue);
             } else {
@@ -326,13 +327,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.fieldOptions[field.name] = [];
         this.form.get(field.name)?.setValue('');
       }
-  
+
     } else {
       this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
         .subscribe(options => {
           this.fieldOptions[field.name] = options;
-  
-          // ✅ NEW: Support for edit mode
+
           if (childValue && options.some(opt => opt.id === childValue)) {
             this.form.get(field.name)?.setValue(childValue);
           } else {
@@ -347,26 +347,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   getGridColumnSpan(field: any): string {
-    // Parse colClass to determine column span
-    if (!field.colClass) return 'span 3'; // Default: 3 columns (4 fields per row)
+    if (!field.colClass) return 'span 3';
 
     const colClass = field.colClass;
 
-    // Check for col-span-X patterns
-    if (colClass.includes('col-span-12')) return 'span 12'; // Full width
-    if (colClass.includes('col-span-6')) return 'span 6';   // Half width (2 fields per row)
-    if (colClass.includes('col-span-4')) return 'span 4';   // One-third width (3 fields per row)
-    if (colClass.includes('col-span-3')) return 'span 3';   // Quarter width (4 fields per row)
-    if (colClass.includes('col-span-2')) return 'span 2';   // One-sixth width (6 fields per row)
-    if (colClass.includes('col-span-1')) return 'span 1';   // One-twelfth width (12 fields per row)
+    if (colClass.includes('col-span-12')) return 'span 12';
+    if (colClass.includes('col-span-6')) return 'span 6';
+    if (colClass.includes('col-span-4')) return 'span 4';
+    if (colClass.includes('col-span-3')) return 'span 3';
+    if (colClass.includes('col-span-2')) return 'span 2';
+    if (colClass.includes('col-span-1')) return 'span 1';
 
-    // Check for old width classes
-    if (colClass.includes('w-full')) return 'span 12';      // Full width
-    if (colClass.includes('w-1/2')) return 'span 6';        // Half width
-    if (colClass.includes('w-1/3')) return 'span 4';        // One-third width
-    if (colClass.includes('w-1/4')) return 'span 3';        // Quarter width
+    if (colClass.includes('w-full')) return 'span 12';
+    if (colClass.includes('w-1/2')) return 'span 6';
+    if (colClass.includes('w-1/3')) return 'span 4';
+    if (colClass.includes('w-1/4')) return 'span 3';
 
-    return 'span 3'; // Default fallback
+    return 'span 3';
   }
 
   updateShowWhenValidators() {
@@ -383,10 +380,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const control = this.form.get(field?.name);
         if (control) {
           if (shouldShow) {
-            // Restore validators
             control?.setValidators(this.buildValidators(field));
           } else {
-            // Remove validators and clear value
             control?.clearValidators();
             control?.setValue('');
           }
@@ -395,4 +390,60 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
   }
-} 
+
+evaluateShowWhen(condition: any, formValue: any): boolean {
+  if ('anyOf' in condition) {
+    return condition.anyOf.some((cond: any) => this.evaluateShowWhen(cond, formValue));
+  }
+
+  if ('allOf' in condition) {
+    return condition.allOf.every((cond: any) => this.evaluateShowWhen(cond, formValue));
+  }
+
+  if ('noneOf' in condition) {
+    return condition.noneOf.every((cond: any) => !this.evaluateShowWhen(cond, formValue));
+  }
+
+  if ('isSet' in condition) {
+    return !!formValue[condition.field];
+  }
+
+  if ('minLength' in condition) {
+    const val = formValue[condition.field];
+    return typeof val === 'string' && val.length >= condition.minLength;
+  }
+
+  // ✅ THIS is the missing part — check for a specific field value
+  if ('field' in condition && 'value' in condition) {
+    const fieldValue = formValue[condition.field];
+    const expectedValue = condition.value;
+    return Array.isArray(expectedValue)
+      ? expectedValue.includes(fieldValue)
+      : expectedValue === fieldValue;
+  }
+
+  return true; // Default: show the field if condition cannot be evaluated
+}
+
+
+  updateGstNo() {
+    const stateId = this.form.get('stateId')?.value;
+    const panNo = this.form.get('panNo')?.value;
+    const gstControl = this.form.get('gstNo');
+
+    if (!gstControl) return;
+
+    const stateField = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+    const stateCode = stateField?.stateCode;
+
+    let gstValue = gstControl.value || '';
+
+    // Extract last 3 characters entered by user, if any
+    const userSuffix = gstValue?.slice(12) || '';
+
+    if (stateCode && panNo?.length >= 10) {
+      const panSegment = panNo.substring(0, 10).toUpperCase();
+      gstControl.setValue(stateCode + panSegment + userSuffix, { emitEvent: false });
+    }
+  }
+}

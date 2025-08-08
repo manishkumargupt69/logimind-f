@@ -150,28 +150,40 @@ const permissions = this.roleManagementService.getPermissionsForComponent(this.m
       }
     });
   }
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids?.length} component(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.orgService.deleteComponent(ids).subscribe({
-          next: (response) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          }
-        });
-      },
-    });
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one component to delete.');
+    return;
   }
+
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} component(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      console.log('Deleting component IDs:', idArray);
+      this.orgService.deleteComponent(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Component(s) deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting component(s).');
+        }
+      });
+    },
+  });
+}
+
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

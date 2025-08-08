@@ -8,24 +8,27 @@ export class MasterFieldConfigService {
       return [
         {
           name: 'name',
-          label: 'Name',
+          label: 'State Name',
           colClass: 'col-span-3',
+
           config: {
             type: 'text',
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'State name is required',
-              pattern: 'State name cannot contain numbers'
+              pattern: 'State name cannot contain numbers or special characters'
             }
           },
-          placeholder: 'Name'
+          transformType: 'capitalize',
+          placeholder: 'Enter State Name'
         },
         {
           name: 'code',
-          label: 'Code',
+          label: 'State Code',
           colClass: 'col-span-3',
           config: {
             type: 'text',
@@ -36,11 +39,32 @@ export class MasterFieldConfigService {
             },
             errorMessages: {
               required: 'State code is required',
-              pattern: 'State code must be exactly 2 uppercase letters'
+              pattern: 'State code must be exactly 2 uppercase letters (e.g., DL)'
             }
           },
-          placeholder: 'eg : DL for Delhi'
+          transformType: 'uppercase',
+          placeholder: 'e.g., DL for Delhi'
         },
+        {
+          name: 'stateCode',
+          label: 'State Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',            // Keep 'text' to apply pattern validation properly
+            editable: true,
+            validations: {
+              required: true,
+      pattern: '^[0-9]{1,2}$'  // 1 or 2 digits only
+            },
+            errorMessages: {
+              required: 'State code is required',
+              pattern: 'State code must be exactly 2 digits (e.g., 12)'
+            }
+          },
+          placeholder: 'e.g., 12 for a numeric state code',
+        
+        },
+
         {
           name: 'regionId',
           label: 'Region Name',
@@ -98,14 +122,17 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]{1,50}$'
             },
             errorMessages: {
               required: 'Region name is required',
               pattern: 'Region name cannot contain numbers'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         }
+
       ]
     }
     if (master === 'country') {
@@ -126,6 +153,7 @@ export class MasterFieldConfigService {
               pattern: 'Country name must be 2-50 letters and spaces only'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
         },
         {
@@ -144,6 +172,7 @@ export class MasterFieldConfigService {
               pattern: 'Country code must be exactly 2 uppercase letters'
             }
           },
+          transformType: 'uppercase',
           placeholder: 'Code'
         },
         {
@@ -162,6 +191,7 @@ export class MasterFieldConfigService {
               pattern: 'Currency must be exactly 3 uppercase letters'
             }
           },
+          transformType: 'uppercase',
           placeholder: 'e.g. USD'
         },
         {
@@ -173,11 +203,11 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^\\+\\d{1,4}$'
+              pattern: '^\\+\\d{1,3}$'
             },
             errorMessages: {
               required: 'Calling code is required',
-              pattern: 'Calling code must start with + followed by 1-4 digits'
+              pattern: 'Calling code must start with + followed by 1-3 digits'
             }
           },
           placeholder: 'e.g. +91'
@@ -198,6 +228,7 @@ export class MasterFieldConfigService {
               pattern: 'Continent must contain only letters and spaces'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Continent'
         },
         {
@@ -208,15 +239,20 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: true
+              required: true,
+              pattern: '^[A-Za-z_/]+$'
+
             },
             errorMessages: {
-              required: 'Timezone is required'
+              required: 'Timezone is required',
+              pattern: 'Timezone can only contain letters and forward slashes'
+
             }
           },
+          transformType: 'capitalizeWithSlash',
           placeholder: 'e.g. Asia/Kolkata'
         }
-      ]
+      ];
     }
     if (master === 'district') {
       return [
@@ -229,13 +265,16 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]{2,50}$'
             },
             errorMessages: {
               required: 'District name is required',
               pattern: 'District name cannot contain numbers'
             }
           },
+          transformType: 'capitalize',
           placeholder: 'Name'
+
         },
         {
           name: 'stateId',
@@ -279,7 +318,8 @@ export class MasterFieldConfigService {
               pattern: 'City name cannot contain numbers'
             }
           },
-          placeholder: 'Name'
+          placeholder: 'Name',
+          transformType: 'capitalize'
         },
         {
           name: 'stateId',
@@ -346,7 +386,9 @@ export class MasterFieldConfigService {
               pattern: 'Zone name cannot contain numbers'
             }
           },
-          placeholder: 'Name'
+          placeholder: 'Name',
+          transformType: 'capitalize'
+
         },
         {
           name: 'cityId',
@@ -376,21 +418,24 @@ export class MasterFieldConfigService {
       return [
         {
           name: 'name',
-          label: 'Name',
+          label: 'Subzone Name',
           colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
               required: 'Subzone name is required',
-              pattern: 'Subzone name cannot contain numbers'
+              pattern: 'Subzone name cannot contain numbers or special characters'
             }
           },
-          placeholder: 'Name'
-        },
+          transformType: 'capitalize',
+          placeholder: 'Enter Subzone Name'
+        }
+        ,
         {
           name: 'zoneId',
           label: 'Zone Name',
@@ -432,7 +477,8 @@ export class MasterFieldConfigService {
               pattern: 'Suburb name cannot contain numbers'
             }
           },
-          placeholder: 'Name'
+          placeholder: 'Name',
+          transformType: 'capitalize'
         },
         {
           name: 'cityId',
@@ -543,7 +589,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'capitalize',
-          placeholder: 'Name'
+          placeholder: 'Name',
         },
         {
           name: 'displayName',
@@ -561,7 +607,8 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'capitalize',
-          placeholder: 'Display Name'
+          placeholder: 'Display Name',
+          specialCase: '.'
         },
         {
           name: 'mobile',
@@ -584,6 +631,8 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. 9876543210',
+          transformType: 'numbers-only'
+
         },
 
         {
@@ -715,32 +764,44 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               minlength: 10,
-              maxlength: 10
+              maxlength: 10,
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$' // PAN format: 5 letters + 4 digits + 1 letter
             },
             errorMessages: {
               pattern: 'PAN number must be in format: ABCDE1234F'
             }
           },
-          transformType: 'uppercase',
+          transformType: 'uppercaseWithNumbers',
           placeholder: 'e.g. ABCDE1234F',
         },
-        {
-          name: 'gstNo',
-          label: 'Gst No.',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
-            },
-            errorMessages: {
-              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
-            }
-          },
-          transformType: 'uppercase',
-          placeholder: 'e.g. 22AAAAA0000A1Z5',
-        },
+ {
+    name: 'gstNo',
+    label: 'GST No.',
+    colClass: 'col-span-3',
+    config: {
+      type: 'text',
+      editable: true,
+      validations: {
+        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+      },
+      errorMessages: {
+        pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+      }
+    },
+    placeholder: 'e.g. 22AAAAA0000A1Z5',
+    showWhen: {
+      // Show this element only when **either**:
+// - The 'stateId' field is set (not null, undefined, or empty)
+// - OR the 'panNo' field has at least 10 characters
+
+      anyOf: [   
+// - The 'stateId' field is set (i.e., it has a non-null, non-undefined, non-empty value)
+// - The 'panNo' field has a minimum length of 10 characters
+        { field: 'stateId', isSet: true },
+        { field: 'panNo', minLength: 10 }
+      ]
+    }
+  },
         {
           name: 'tanNo',
           label: 'Tan No.',
@@ -755,7 +816,7 @@ export class MasterFieldConfigService {
               pattern: 'TAN number must be in format: ABCD12345E'
             }
           },
-          transformType: 'uppercase',
+          transformType: 'uppercaseWithNumbers',
           placeholder: 'e.g. ABCD12345E',
         },
       ]
@@ -802,6 +863,8 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. 9876543210',
+          transformType: 'numbers-only'
+
         },
         {
           name: 'email',
@@ -900,9 +963,6 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           }
         },
-
-
-
         {
           name: 'stateId',
           label: 'State Name',
@@ -950,20 +1010,24 @@ export class MasterFieldConfigService {
           label: 'Postal Code',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: false,
-              pattern: '^\\d{6}$'
+              required: false
             },
             errorMessages: {
-              required: 'Postal Code is required',
-              pattern: 'Postal code must be exactly 6 digits'
+              required: 'Please select a postal code'
             }
           },
-          transformType: 'numbers-only',
-          placeholder: 'Postal Code'
+          placeholder: 'Select a postal code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'postalCode/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
         },
+
         {
           name: 'dob',
           label: 'DOB',
@@ -1009,7 +1073,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              pattern: '^[A-Za-z\\s\\.]+$'
             },
             errorMessages: {
               required: 'Legal name is required',
@@ -1017,7 +1081,8 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'capitalize',
-          placeholder: 'Name'
+          placeholder: 'Name',
+          specialCase: '.'
         },
         {
           name: 'phone',
@@ -1165,7 +1230,7 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+              pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
             },
             errorMessages: {
               pattern: 'PAN number must be in format: ABCDE1234F'
@@ -1262,6 +1327,26 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Code Value',
+        },
+        {
+          name: 'moduleName',
+          label: 'Module Name',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'  // letters and spaces only
+            },
+            errorMessages: {
+              required: 'Module name is required',
+              pattern: 'Module name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Enter Module Name'
         },
         {
           name: 'description',
@@ -1721,7 +1806,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-      
+
         },
         {
           name: 'moduleName',
@@ -1738,6 +1823,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Module',
+          transformType: 'capitalize',
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
@@ -1745,7 +1831,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-       
+
         },
         {
           name: 'componentName',
@@ -1761,7 +1847,7 @@ export class MasterFieldConfigService {
               required: 'Please select a Component Name'
             }
           },
-          placeholder: 'Select a Module',
+          placeholder: 'Select a component',
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
@@ -1769,11 +1855,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-      
         },
-     
-       
-      
         {
           name: 'description',
           label: 'Description',
@@ -1792,6 +1874,27 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Description'
+        },
+        {
+          name: 'orderNo',
+          label: 'Order Number',
+          colClass: 'col-span-3',
+
+          config: {
+            type: 'number',  // often order numbers can be alphanumeric, so text is safer
+            editable: true,
+            validations: {
+              required: true,
+             pattern: '^(?:[1-9]|[1-4][0-9]|50)$'  // numbers only
+              
+            },
+            errorMessages: {
+              required: 'Order Number is required',
+      pattern: 'Enter a number between 1 and 50'
+            }
+          },
+          placeholder: 'Enter Order Number',
+          transformType: 'number-only',
         },
         {
           name: 'parentId',
@@ -1825,7 +1928,7 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-            
+
             validations: {
               required: true,
             },
@@ -1833,7 +1936,7 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: [ 'COMPONENT'] },
+          showWhen: { field: 'componentType', value: ['COMPONENT'] },
           placeholder: 'Router Path'
         },
         {
@@ -1885,7 +1988,6 @@ export class MasterFieldConfigService {
 
       ]
     }
-
     if (master === 'roleComponent') {
       return [
         {
@@ -1933,7 +2035,6 @@ export class MasterFieldConfigService {
             optionLabel: 'componentName',
             optionValue: 'id'
           },
-
         }
       ]
     }
@@ -3674,6 +3775,55 @@ export class MasterFieldConfigService {
           optionValue: 'id'
         },
 
+      ]
+    }
+    if (master === 'defaultComponent') {
+      return [
+        {
+          name: 'action',
+          label: 'Action',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a Action Type'
+            }
+          },
+          placeholder: 'Select a Action type',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Permission' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
+        },
+        {
+          name: 'componentId',
+          label: 'Component Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a component'
+            }
+          },
+          placeholder: 'Select a component',
+          options: {
+            type: 'dynamic',
+            endpoint: 'component/search-component',
+            optionLabel: 'componentName',
+            optionValue: 'id'
+          },
+        }
       ]
     }
     // Add more master configs as needed

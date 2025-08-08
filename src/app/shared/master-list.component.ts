@@ -16,6 +16,7 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
+import { Observable } from 'rxjs';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -36,7 +37,8 @@ template: `
 <div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
 
   <!-- Top toolbar + search -->
-  <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+  <div
+    style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px;">
     <app-action-toolbar
       *ngIf="showActionToolbar"
       [showAdd]="showAdd"
@@ -71,7 +73,7 @@ template: `
     (close)="onColumnSettingsClose()">
   </app-column-settings>
 
-  <!-- Grid container with scroll -->
+  <!-- Grid container with internal scroll -->
   <div style="flex-grow: 1; overflow-y: auto; min-height: 0;">
     <ag-grid-angular
       *ngIf="isSettingsLoaded"
@@ -86,7 +88,7 @@ template: `
       [pagination]="false"
       (columnMoved)="onColumnMoved($event)"
       (columnResized)="onColumnResized($event)"
-        (columnVisible)="onColumnVisible($event)"
+      (columnVisible)="onColumnVisible($event)"
       (rowClicked)="onRowClicked($event)"
       (selectionChanged)="onSelectionChanged($event)"
       (sortChanged)="onSortChanged($event)"
@@ -96,11 +98,13 @@ template: `
   </div>
 
   <!-- Export buttons and pagination at bottom -->
-  <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+  <div
+    style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px;">
     <app-export-buttons
       *ngIf="showExportButtons"
       [rowData]="rowData"
       [columnDefs]="columnDefs"
+      [exportFn]="exportFn"
       (limitChange)="onExportLimitChange($event)">
     </app-export-buttons>
 
@@ -124,7 +128,8 @@ export class MasterListComponent implements OnInit, OnChanges {
     className: string;
     style: { [key: string]: string };
   };
-
+@Input() exportFn!: (payload: any) => Observable<any>;
+  
   @Input() tableKey!: string;
   @Input() rowData: any[] = [];
   @Input() totalItems: any;

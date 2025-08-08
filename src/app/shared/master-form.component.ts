@@ -72,6 +72,7 @@ export class MasterFormComponent {
 
   formSubmit(value: any) {
     const id = this.initialValue?.id;
+    console.log('Emitting formSubmit event:', { master: this.master, value, id });  
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
   }
   
