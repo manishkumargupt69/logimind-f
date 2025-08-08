@@ -54,7 +54,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-      pattern: '^[0-9]{1,2}$'  // 1 or 2 digits only
+              pattern: '^[0-9]{1,2}$'  // 1 or 2 digits only
             },
             errorMessages: {
               required: 'State code is required',
@@ -62,7 +62,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g., 12 for a numeric state code',
-        
+
         },
 
         {
@@ -774,34 +774,34 @@ export class MasterFieldConfigService {
           transformType: 'uppercaseWithNumbers',
           placeholder: 'e.g. ABCDE1234F',
         },
- {
-    name: 'gstNo',
-    label: 'GST No.',
-    colClass: 'col-span-3',
-    config: {
-      type: 'text',
-      editable: true,
-      validations: {
-        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
-      },
-      errorMessages: {
-        pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
-      }
-    },
-    placeholder: 'e.g. 22AAAAA0000A1Z5',
-    showWhen: {
-      // Show this element only when **either**:
-// - The 'stateId' field is set (not null, undefined, or empty)
-// - OR the 'panNo' field has at least 10 characters
+        {
+          name: 'gstNo',
+          label: 'GST No.',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+            },
+            errorMessages: {
+              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+            }
+          },
+          placeholder: 'e.g. 22AAAAA0000A1Z5',
+          showWhen: {
+            // Show this element only when **either**:
+            // - The 'stateId' field is set (not null, undefined, or empty)
+            // - OR the 'panNo' field has at least 10 characters
 
-      anyOf: [   
-// - The 'stateId' field is set (i.e., it has a non-null, non-undefined, non-empty value)
-// - The 'panNo' field has a minimum length of 10 characters
-        { field: 'stateId', isSet: true },
-        { field: 'panNo', minLength: 10 }
-      ]
-    }
-  },
+            anyOf: [
+              // - The 'stateId' field is set (i.e., it has a non-null, non-undefined, non-empty value)
+              // - The 'panNo' field has a minimum length of 10 characters
+              { field: 'stateId', isSet: true },
+              { field: 'panNo', minLength: 10 }
+            ]
+          }
+        },
         {
           name: 'tanNo',
           label: 'Tan No.',
@@ -927,19 +927,23 @@ export class MasterFieldConfigService {
           label: 'Department',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s&-]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Department is required',
-              pattern: 'Department can only contain letters and spaces'
+              required: 'Please select a Department'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'Department'
+          placeholder: 'Select a department',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Department' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
         },
         {
           name: 'companyIds',
@@ -959,6 +963,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'company/search-company',
+            payload: { filters: { clientId: 1001 } },
             optionLabel: 'name',
             optionValue: 'id'
           }
@@ -1027,7 +1032,6 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           }
         },
-
         {
           name: 'dob',
           label: 'DOB',
@@ -1036,7 +1040,7 @@ export class MasterFieldConfigService {
             type: 'date',
             editable: true,
             minDate: new Date('1900-01-01'),
-            maxDate: new Date('2025-12-31')
+            maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
           },
           placeholder: 'DOB'
         },
@@ -1885,12 +1889,12 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-             pattern: '^(?:[1-9]|[1-4][0-9]|50)$'  // numbers only
-              
+              pattern: '^(?:[1-9]|[1-4][0-9]|50)$'  // numbers only
+
             },
             errorMessages: {
               required: 'Order Number is required',
-      pattern: 'Enter a number between 1 and 50'
+              pattern: 'Enter a number between 1 and 50'
             }
           },
           placeholder: 'Enter Order Number',
