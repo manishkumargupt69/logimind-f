@@ -60,9 +60,7 @@ export class StateListComponent {
       headerCheckbox: true,
     },
   };
- exportFn = (payload: any) => {
-  return this.geoService.getStates({ ...payload,});
-};
+
 
   ngOnInit() {
     this.getData(this.lastPayload);
