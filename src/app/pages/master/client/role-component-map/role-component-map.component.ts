@@ -145,8 +145,9 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
   
     console.log('Submit Payload:', payload);
     // Call your service here
-    // this.orgService.saveRoleComponentMap(payload).subscribe(...)
-  }
+    this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
+      console.log(res);
+    });  }
   
 
 }

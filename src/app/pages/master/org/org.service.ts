@@ -44,6 +44,9 @@ export class OrgService {
   getRoleComponentMap(id: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`,{});
   }
+  saveRoleComponentMap(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['SAVE_ROLE_COMPONENT_MAP']}`, payload);
+  }
   deleteRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${ROLE_ENDPOINTS['DELETE']}/${id}`
