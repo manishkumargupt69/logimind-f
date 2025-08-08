@@ -774,24 +774,28 @@ export class MasterFieldConfigService {
           transformType: 'uppercaseWithNumbers',
           placeholder: 'e.g. ABCDE1234F',
         },
-
-        {
-          name: 'gstNo',
-          label: 'Gst No.',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
-            },
-            errorMessages: {
-              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
-            }
-          },
-          transformType: 'uppercaseWithNumbers',
-          placeholder: 'e.g. 22AAAAA0000A1Z5',
-        },
+ {
+    name: 'gstNo',
+    label: 'GST No.',
+    colClass: 'col-span-3',
+    config: {
+      type: 'text',
+      editable: true,
+      validations: {
+        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+      },
+      errorMessages: {
+        pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+      }
+    },
+    placeholder: 'e.g. 22AAAAA0000A1Z5',
+    showWhen: {
+      anyOf: [
+        { field: 'stateId', isSet: true },
+        { field: 'panNo', minLength: 10 }
+      ]
+    }
+  },
         {
           name: 'tanNo',
           label: 'Tan No.',
