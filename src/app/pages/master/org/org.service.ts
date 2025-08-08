@@ -34,10 +34,12 @@ export class OrgService {
   }
 
   // role api 
-  getRole(payload: any): Observable<any> {
+  getRole(payload?: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
   }
-
+  getRoleComponentMap(id: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`,{});
+  }
   deleteRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
       `${environment.baseUrl}${ROLE_ENDPOINTS['DELETE']}/${id}`
