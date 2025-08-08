@@ -82,6 +82,11 @@ export class DefaultComponentComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        component: {
+          select: { componentName: true }
+        }
+      }
     };
     this.orgService.getDefaultComponent(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

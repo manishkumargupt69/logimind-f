@@ -58,16 +58,19 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 </div>
 
 <div class="layout-topbar-end">
-  <div class="layout-topbar-actions-start" style="display: flex; align-items: center;">
+  <div class="layout-topbar-actions-start">
     <ul class="layout-topbar-items">
-      <li style="padding-top: 4px; font-size: 1.2rem; font-weight: 500; color: #fff; font-size: 1.5rem">
-        {{ clientName }} 
-      </li>
+    <span class="selected-company" style="font-weight: 500; color: #fff; font-size: 1.5rem">
+          {{ selectedCompany }} 
+        </span>
     </ul>
   </div>
 
   <div class="layout-topbar-actions-end">
     <ul class="layout-topbar-items">
+    <li style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+        {{ clientName }} 
+      </li>
       <li>
         <button class="app-config-button" (click)="toggleConfigSidebar()">
           <i class="pi pi-cog"></i>
@@ -246,16 +249,6 @@ import { RoleManagementService } from '@/shared/services/role-management.service
     </div>
   </p-overlayPanel>
 </li>
-
-
-
-
-           
-
-           
-
-          
-
             <li>
               <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
                   <i class="pi pi-power-off mr-2"></i>
@@ -274,8 +267,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
         </div> 
       </li>
       <li>
-        <span class="selected-company" style="font-weight: 500; color: #fff; display: flex; align-items: center; padding-top: 2px; font-size: 1rem">
-          {{ selectedCompany }} 
+      <span class="selected-company" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+          {{ userName }} 
         </span>
         <span class="selected-company" style="color: #fff;font-size: 0.8rem">
            {{ currentRole }}
@@ -370,6 +363,7 @@ export class AppTopbar {
     clientName: any[] = [];
     selectedYear: string = '';
     selectedCompany: string = '';
+    userName: string = '';
     loginInfo = this.auth.getLoginInfo();
 
     // Role management properties
@@ -647,7 +641,8 @@ export class AppTopbar {
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
-        this.clientName = this.loginInfo?.userData?.name || [];
+        this.clientName = this.loginInfo?.userData?.clientName || [];
+        this.userName = this.loginInfo?.userData?.name
         this.selectedinfo['selectedCompany'] = this.selectedCompany;
         localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
     }

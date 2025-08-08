@@ -3,16 +3,20 @@ import {
   ElementRef,
   Input,
   HostListener,
-  OnInit
+  OnInit,
+  OnDestroy
 } from '@angular/core';
+import { NgControl } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 @Directive({
   selector: '[appInputTransform]',
   standalone: true
 })
-export class InputTransformDirective implements OnInit {
+export class InputTransformDirective implements OnInit, OnDestroy {
   @Input() field: any;
   @Input() specialCase: string = '';
+  
   @Input()
   transformType:
     | 'capitalize'
@@ -24,7 +28,14 @@ export class InputTransformDirective implements OnInit {
     | 'uppercaseWithNumbers'
     | 'none' = 'none';
 
-  constructor(private el: ElementRef) {}
+  /**
+   * Number of characters at the start that are readonly (fixed prefix).
+   */
+  @Input() partialReadonlyLength?: number;
+
+  private controlSub?: Subscription;
+
+  constructor(private el: ElementRef, private ngControl: NgControl) {}
 
   ngOnInit() {
     if (this.transformType === 'none' && this.field) {
@@ -34,39 +45,121 @@ export class InputTransformDirective implements OnInit {
     if (!this.specialCase && this.field?.specialCase) {
       this.specialCase = this.field.specialCase;
     }
+
+    // Subscribe to form control value changes to sync input value and keep prefix readonly
+    if (this.ngControl?.control) {
+      this.controlSub = this.ngControl.control.valueChanges.subscribe(value => {
+        this.updateInputValue(value);
+      });
+
+      // Initialize input value with correct prefix on init
+      this.updateInputValue(this.ngControl.control.value);
+    }
   }
 
-  @HostListener('input', ['$event'])
-  onInput(event: any) {
-    if (!this.transformType || this.transformType === 'none') return;
+  ngOnDestroy() {
+    this.controlSub?.unsubscribe();
+  }
+@HostListener('input', ['$event'])
+onInput(event: any) {
+  if (!this.transformType || this.transformType === 'none') return;
 
-    const input = event.target;
-    let value = input.value;
+  const input: HTMLInputElement = event.target;
+  let value = input.value;
 
-    value = this.applyTransform(value, {
+  const currentValue = this.ngControl.control?.value || '';
+  const readonlyLength: number | null = this.partialReadonlyLength ?? null;
+
+  if (readonlyLength !== null && value.length >= readonlyLength) {
+    const prefix = value.substring(0, readonlyLength);
+    const suffix = value.substring(readonlyLength);
+
+    const originalPrefix = currentValue.substring(0, readonlyLength);
+
+    if (prefix !== originalPrefix) {
+      input.value = originalPrefix + suffix;
+      setTimeout(() => {
+        input.setSelectionRange(readonlyLength, readonlyLength);
+      });
+      return;
+    }
+
+    const transformedSuffix = this.applyTransform(suffix, {
       type: this.transformType,
       specialCase: this.specialCase
     });
 
-    if (value !== input.value) {
-      input.value = value;
+    const newValue = prefix + transformedSuffix;
+    input.value = newValue;
+    this.updateFormControl(newValue);
 
-      const formControlName = this.field?.name;
-      const form = this.el.nativeElement.closest('form')?.__ngContext__?.[8];
-      const formControl = form?.get(formControlName);
+    setTimeout(() => {
+      input.setSelectionRange(newValue.length, newValue.length);
+    });
+  } else {
+    const transformedValue = this.applyTransform(value, {
+      type: this.transformType,
+      specialCase: this.specialCase
+    });
 
-      if (formControl) {
-        formControl.setValue(value, { emitEvent: false });
-      } else {
-        input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (transformedValue !== value) {
+      input.value = transformedValue;
+    }
+
+    this.updateFormControl(input.value);
+  }
+}
+
+
+
+
+  private updateInputValue(value: string) {
+    if (!value) {
+      this.el.nativeElement.value = '';
+      return;
+    }
+
+    if (this.partialReadonlyLength && value.length >= this.partialReadonlyLength) {
+      const prefix = value.substring(0, this.partialReadonlyLength);
+      let suffix = value.substring(this.partialReadonlyLength);
+
+      suffix = this.applyTransform(suffix, {
+        type: this.transformType,
+        specialCase: this.specialCase
+      });
+
+      const newValue = prefix + suffix;
+      if (this.el.nativeElement.value !== newValue) {
+        this.el.nativeElement.value = newValue;
+      }
+    } else {
+      const transformed = this.applyTransform(value, {
+        type: this.transformType,
+        specialCase: this.specialCase
+      });
+      if (this.el.nativeElement.value !== transformed) {
+        this.el.nativeElement.value = transformed;
       }
     }
+  }
+
+  private updateFormControl(value: string) {
+    if (!this.ngControl?.control) return;
+    this.ngControl.control.setValue(value, { emitEvent: false });
   }
 
   private applyTransform(
     value: string,
     opts: {
-      type:      | 'capitalize'| 'uppercase'| 'capitalizeWithSlash'| 'numbers-only'| 'letters-only'| 'alphanumeric'| 'uppercaseWithNumbers' | 'none';
+      type:
+        | 'capitalize'
+        | 'uppercase'
+        | 'capitalizeWithSlash'
+        | 'numbers-only'
+        | 'letters-only'
+        | 'alphanumeric'
+        | 'uppercaseWithNumbers'
+        | 'none';
       specialCase?: string;
     }
   ): string {
@@ -90,10 +183,9 @@ export class InputTransformDirective implements OnInit {
       case 'alphanumeric':
         basePattern = `[^A-Za-z0-9${allowedExtras}]`;
         break;
-        case 'uppercaseWithNumbers':
-    basePattern = `[^A-Za-z0-9${allowedExtras}]`; // ✅ allow letters + numbers
-    break;
-
+      case 'uppercaseWithNumbers':
+        basePattern = `[^A-Za-z0-9${allowedExtras}]`; // allow letters + numbers
+        break;
       default:
         basePattern = `[^A-Za-z\\s${allowedExtras}]`;
         break;
@@ -105,21 +197,15 @@ export class InputTransformDirective implements OnInit {
       case 'uppercase':
         value = value.toUpperCase();
         break;
-        case 'uppercaseWithNumbers':
-  value = value.toUpperCase();
-  break;
-
-
+      case 'uppercaseWithNumbers':
+        value = value.toUpperCase();
+        break;
       case 'capitalize':
         value = value
           .split(' ')
-          .map(
-            (word) =>
-word.charAt(0).toUpperCase() + word.slice(1)
-          )
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
           .join(' ');
         break;
-
       case 'capitalizeWithSlash':
         value = value
           .split(' ')
@@ -139,7 +225,14 @@ word.charAt(0).toUpperCase() + word.slice(1)
     return value;
   }
 
-  private getTransformTypeFromField():| 'capitalize'| 'uppercase'| 'numbers-only'| 'letters-only'| 'alphanumeric'| 'capitalizeWithSlash'| 'none' {
+  private getTransformTypeFromField():
+    | 'capitalize'
+    | 'uppercase'
+    | 'numbers-only'
+    | 'letters-only'
+    | 'alphanumeric'
+    | 'capitalizeWithSlash'
+    | 'none' {
     if (!this.field?.config?.validations?.pattern) {
       return 'none';
     }
@@ -172,4 +265,36 @@ word.charAt(0).toUpperCase() + word.slice(1)
 
     return 'none';
   }
+  @HostListener('keydown', ['$event'])
+onKeyDown(event: KeyboardEvent) {
+  if (!this.partialReadonlyLength) return;
+
+  const input = this.el.nativeElement as HTMLInputElement;
+  const selectionStart = input.selectionStart ?? 0;
+  const selectionEnd = input.selectionEnd ?? 0;
+
+  const prefixLen = this.partialReadonlyLength;
+
+  // If Backspace pressed
+  if (event.key === 'Backspace') {
+    // Prevent deleting inside or before readonly prefix
+    if (selectionStart <= prefixLen) {
+      event.preventDefault();
+      // Optional: move cursor to prefixLen position if inside prefix
+      input.setSelectionRange(prefixLen, prefixLen);
+    }
+  }
+
+  // If Delete pressed
+  if (event.key === 'Delete') {
+    // Prevent deleting prefix chars
+    if (selectionStart < prefixLen) {
+      event.preventDefault();
+      input.setSelectionRange(prefixLen, prefixLen);
+    }
+  }
+
+  // Optional: Also block cursor moving into prefix with arrow keys if needed
+}
+
 }
