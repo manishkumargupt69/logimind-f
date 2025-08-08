@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS } from '@/apiEndPoint';
+import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -15,15 +15,15 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${USER_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteUser(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}`,
-    {
-      body: { ids }
-    }
-  );
-}
+  deleteUser(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
 
   updateUser(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -65,13 +65,13 @@ deleteUser(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}`,
-    { body: { ids } }
-  );
-}
+  deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
   updateCompany(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -153,5 +153,31 @@ deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
       `${environment.baseUrl}${COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
+
+  //  default component 
+  getDefaultComponent(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteDefaultComponent(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateDefaultComponent(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addDefaultComponent(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['ADD']}`, data
+    );
+  }
+
 
 }
