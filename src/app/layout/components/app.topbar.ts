@@ -151,6 +151,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   </p-overlayPanel>
 </li>
 
+
 <li *ngIf="company.length">
   <button type="button"
           class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
@@ -183,7 +184,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 
 
 <!-- Custom Role Dropdown -->
-<li *ngIf="availableRoles.length">
+<li>
   <button type="button"
           class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
           (click)="roleDropdown.toggle($event)">
@@ -193,7 +194,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
     <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
   </button>
 
-  <p-overlayPanel *ngIf="availableRoles.length" #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
+  <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
     <div class="w-56 max-h-60 overflow-y-auto py-2">
       <!-- Header -->
       <div class="px-2 font-semibold text-base mb-2 flex">
@@ -212,23 +213,28 @@ import { RoleManagementService } from '@/shared/services/role-management.service
            (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
            [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'">
 
+        <!-- Role Name & Status (highlight only this) -->
         <div class="flex-1 flex items-center rounded px-2 py-1"
              [ngClass]="{
                'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
              }">
           <span>{{ role.roleName }}</span>
 
+          <!-- Check icon for current role -->
           <i *ngIf="currentRole === role.roleName && !isRoleSwitching"
              class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
 
+          <!-- Spinner while switching -->
           <i *ngIf="currentRole === role.roleName && isRoleSwitching"
              class="pi pi-spinner pi-spin ml-2 text-lg"></i>
 
+          <!-- Exchange icon for switchable roles -->
           <i *ngIf="currentRole !== role.roleName"
              class="pi pi-exchange text-gray-400 ml-2 text-sm"
              title="Click to switch to this role"></i>
         </div>
 
+        <!-- Default Role Checkbox (no highlight) -->
         <div class="w-[90px] flex justify-center items-center">
           <input type="checkbox"
                  class="round-checkbox"
