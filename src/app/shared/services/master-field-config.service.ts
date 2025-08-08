@@ -774,24 +774,34 @@ export class MasterFieldConfigService {
           transformType: 'uppercaseWithNumbers',
           placeholder: 'e.g. ABCDE1234F',
         },
+ {
+    name: 'gstNo',
+    label: 'GST No.',
+    colClass: 'col-span-3',
+    config: {
+      type: 'text',
+      editable: true,
+      validations: {
+        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+      },
+      errorMessages: {
+        pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+      }
+    },
+    placeholder: 'e.g. 22AAAAA0000A1Z5',
+    showWhen: {
+      // Show this element only when **either**:
+// - The 'stateId' field is set (not null, undefined, or empty)
+// - OR the 'panNo' field has at least 10 characters
 
-        {
-          name: 'gstNo',
-          label: 'Gst No.',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
-            },
-            errorMessages: {
-              pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
-            }
-          },
-          transformType: 'uppercaseWithNumbers',
-          placeholder: 'e.g. 22AAAAA0000A1Z5',
-        },
+      anyOf: [   
+// - The 'stateId' field is set (i.e., it has a non-null, non-undefined, non-empty value)
+// - The 'panNo' field has a minimum length of 10 characters
+        { field: 'stateId', isSet: true },
+        { field: 'panNo', minLength: 10 }
+      ]
+    }
+  },
         {
           name: 'tanNo',
           label: 'Tan No.',

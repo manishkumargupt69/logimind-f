@@ -1,85 +1,81 @@
 <div class="card max-w-7xl mx-auto mt-8 p-8">
-    <div class="flex items-center gap-4 mb-6">
-      <!-- Back Button -->
-      <div>
-        <!-- <app-back-button 
-          [label]="''"
-          [icon]="'pi pi-arrow-left'"
-          [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
-          [backPath]="['/dashboard/analytics']">
-        </app-back-button> -->
-      </div>
-  
-      <!-- Header -->
-      <div
-        
-        class="px-6 py-3 rounded-md border-l-4 flex items-center"
-      >
-        <span class="text-base font-semibold tracking-wide">
-         Save 
-        </span>
+  <form [formGroup]="form" (ngSubmit)="submitForm()">
+
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Role Dropdown -->
+      <div class="col-span-12 md:col-span-4">
+        <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">Select Role</label>
+        <p-dropdown
+          id="mapcontrole"
+          formControlName="mapcontrole"
+          [options]="roleOptions"
+          optionLabel="roleName"
+          optionValue="id"
+          placeholder="Select Role"
+          [appendTo]="'body'"
+          [style]="{ width: '100%', minHeight: '2.5rem' }"
+        ></p-dropdown>
       </div>
     </div>
-  
-    <form [formGroup]="form" >
-     
-        <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;">
-          
-            <div>
-              <label [for]="'label'" class="block text-gray-700 font-medium mb-2">
-               
-              </label>
-  
-                
-  
-              <!-- <p-dropdown
-                [id]="field?.name"
-                [formControlName]="'mapcontrole'"
-                [options]="getFieldOptions(field?.name)"
-                [optionLabel]="field?.options?.optionLabel"
-                [optionValue]="field?.options?.optionValue"
-                [placeholder]="field?.placeholder"
-                [filter]="field?.filter ?? true"
-                [appendTo]="'body'"
-                [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
-               
-              > -->
-              <!-- </p-dropdown> -->
-             
-  
-             
+
+    <!-- Tree Structure -->
+    <div class="col-span-12 md:col-span-8 mt-6" *ngIf="treeStructure?.length">
+      <p-tree
+        
+        [value]="treeStructure"
+        selectionMode="checkbox"
+        [(selection)]="selectedNodes"
+        [propagateSelectionUp]="true"
+        [propagateSelectionDown]="true"
+        class="w-full"
+      >
+      
+        <ng-template let-node pTemplate="default">
+          <div class="flex items-center justify-between w-full px-2 py-2 gap-4 hover:bg-gray-50">
+            <div class="flex-1 text-sm text-gray-800 flex items-center gap-2">
+              {{ node?.label }}
             </div>
-       
-        </div>
-   
-  
-     <div class="mt-8 flex justify-between items-center gap-4">
-    <div class="flex gap-2">
-      <p-button
-       
+            <div
+              *ngIf="node.data?.availableActions?.length"
+              class="min-w-[200px] max-w-sm"
+              (click)="$event.stopPropagation()"
+            >
+              <p-multiSelect
+                [options]="getActionOptions(node.data.availableActions)"
+                [(ngModel)]="node.data.assignedActions"
+                [ngModelOptions]="{ standalone: true }"
+                display="chip"
+                placeholder="Actions"
+                class="w-full"
+              ></p-multiSelect>
+            </div>
+          </div>
+        </ng-template>
+      </p-tree>
+    </div>
+
+    <!-- Buttons -->
+    <div class="mt-8 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex gap-2">
+        <p-button
         type="button"
-        [label]="'cancelLabel'"
-        icon="pi pi-times"
-        class="p-button-secondary"
-      ></p-button>
-  
-      <p-button
-       
-        type="button"
-        [label]="'resetLabel'"
+        label="Reset"
         icon="pi pi-refresh"
         class="p-button-secondary"
+        (click)="onReset()"
+      ></p-button>
+
+      
+      </div>
+
+      <p-button
+        type="submit"
+        label="Submit"
+        [disabled]="form.invalid"
+        icon="pi pi-check"
+        class="p-button-primary"
       ></p-button>
     </div>
-  
-    <p-button
-      type="submit"
-      [label]="'submitLabel'"
-      [disabled]="form.invalid"
-      icon="pi pi-check"
-      class="p-button-primary"
-    ></p-button>
-  </div>
-  
-    </form>
-  </div> 
+
+  </form>
+</div>
