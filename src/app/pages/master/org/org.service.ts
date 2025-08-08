@@ -15,11 +15,15 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${USER_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteUser(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+deleteUser(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}`,
+    {
+      body: { ids }
+    }
+  );
+}
 
   updateUser(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
