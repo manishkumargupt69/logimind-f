@@ -113,7 +113,11 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
   getActionOptions(actions: string[]): { label: string; value: string }[] {
     return actions.map(action => ({ label: action, value: action }));
   }
-
+  onReset(): void {
+    this.form.get('mapcontrole')?.setValue(null); // Clear dropdown
+    this.treeStructure = [];                      // Clear tree
+    this.selectedNodes = [];                      // Clear selection
+  }
   submitForm() {
     const selectedComponentIds = new Set(this.selectedNodes?.map(n => n.key));
     const components: any[] = [];
