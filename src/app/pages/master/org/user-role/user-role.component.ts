@@ -117,7 +117,6 @@ export class UserRoleComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
     this.router.navigate(['/master/org/user-role/user-role-form'], {
