@@ -55,6 +55,10 @@ export class UserComponent {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => {
+  return this.orgService.getUser({ ...payload, Excel: true, });
+};
+
 
   ngOnInit() {
     this.getData(this.lastPayload);

@@ -1937,7 +1937,8 @@ export class MasterFieldConfigService {
             }
           },
           showWhen: { field: 'componentType', value: ['COMPONENT'] },
-          placeholder: 'Router Path'
+          placeholder: 'Router Path',
+          specialCase:'/-'
         },
         {
           name: 'icon',
@@ -1954,7 +1955,9 @@ export class MasterFieldConfigService {
               required: 'Icon class is required',
             }
           },
-          placeholder: 'Icon Class'
+          placeholder: 'Icon Class',
+                    specialCase:'-'
+
         },
       ]
     }

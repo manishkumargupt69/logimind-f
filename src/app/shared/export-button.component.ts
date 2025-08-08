@@ -245,81 +245,77 @@ export class ExportButtonsComponent {
   }
 
   exportCsv() {
-    const data = this.getLimitedData();
-    const headers = this.columnDefs.map(col => col.headerName || col.field || '');
-    const rows = data.map(row =>
-      this.columnDefs.map(col => {
-        const val = row[col.field];
-        const escaped = (val !== undefined && val !== null) ? String(val).replace(/"/g, '""') : '';
-        return `"${escaped}"`;
-      }).join(',')
-    );
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    saveAs(blob, 'exported-data.csv');
-    this.downloadDropdownOpen = false;
+    const rawPayload = {
+      page: 1,
+      limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
+      filters: this.filters,
+      sortBy: this.sortBy,
+      sortOrder: this.sortOrder,
+      search: this.search,
+      Csv: true  // flag to request CSV export
+    };
+
+    this.callExportBackend(rawPayload);
   }
+
 
 exportExcel() {
-  const rawPayload = {
-    page: 1,
-    limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
-    filters: this.filters,
-    sortBy: this.sortBy,
-    sortOrder: this.sortOrder,
-    search: this.search,
-    Excel: true
-  };
+    const rawPayload = {
+      page: 1,
+      limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
+      filters: this.filters,
+      sortBy: this.sortBy,
+      sortOrder: this.sortOrder,
+      search: this.search,
+      Excel: true
+    };
 
-  // Remove empty values from the payload
-  const cleanedPayload = Object.fromEntries(
-    Object.entries(rawPayload).filter(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return false;
-      if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
-      return true;
-    })
-  );
-
-  this.exportFn(cleanedPayload).subscribe({
-    next: (response) => {
-      const fileUrl = environment.baseUrl + response.data.url;
-      const link = document.createElement('a');
-      link.href = fileUrl;
-      link.download = '';
-      link.target = '_blank';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    },
-    error: (err) => {
-      console.error('Export failed', err);
-      alert('Export failed: ' + (err?.error?.message || 'Unknown error'));
-    }
-  });
-}
-
-  exportPDF() {
-    const data = this.getLimitedData();
-    // const doc = new jsPDF();
-const doc = new jsPDF('landscape');
-
-    const headers = [this.columnDefs.map(col => col.headerName || col.field)];
-    const rows = data.map(row =>
-      this.columnDefs.map(col => (row[col.field] !== undefined ? row[col.field] : ''))
-    );
-
-    autoTable(doc, {
-      head: headers,
-      body: rows,
-      styles: { fontSize: 8 },
-      margin: { top: 10 },
-    });
-
-    doc.save('exported-data.pdf');
-    this.downloadDropdownOpen = false;
+    this.callExportBackend(rawPayload);
   }
 
 
+  exportPDF() {
+    const rawPayload = {
+      page: 1,
+      limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
+      filters: this.filters,
+      sortBy: this.sortBy,
+      sortOrder: this.sortOrder,
+      search: this.search,
+      Pdf: true  // flag to request PDF export
+    };
+
+    this.callExportBackend(rawPayload);
+  }
+  private callExportBackend(payload: any) {
+    // Clean payload by removing empty values
+    const cleanedPayload = Object.fromEntries(
+      Object.entries(payload).filter(([key, value]) => {
+        if (value === '' || value === null || value === undefined) return false;
+        if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
+        return true;
+      })
+    );
+
+    this.exportFn(cleanedPayload).subscribe({
+      next: (response) => {
+        // Assuming backend responds with { data: { url: 'file-url' } }
+        const fileUrl = environment.baseUrl + response.data.url;
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.download = ''; // let browser decide the filename or you can set your own
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.downloadDropdownOpen = false;
+      },
+      error: (err) => {
+        console.error('Export failed', err);
+        alert('Export failed: ' + (err?.error?.message || 'Unknown error'));
+      }
+    });
+  }
 
 // exportPDF() {
 //   const data = this.getLimitedData();
