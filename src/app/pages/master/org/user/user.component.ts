@@ -83,7 +83,24 @@ export class UserComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { name: true } },
+        city: { select: { name: true } },
+        userCompany: {
+          "select": {
+            "companyId": true,
+            "company": {
+              "select": {
+                "name": true,
+                "email": true,
+                "legalName": true
+              }
+            }
+          }
+        }
+      }
     };
     this.orgService.getUser(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
