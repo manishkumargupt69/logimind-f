@@ -1,6 +1,6 @@
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import {  Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -19,6 +19,7 @@ import { OrgService } from '../../org/org.service';
 import { TreeModule } from 'primeng/tree';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { TreeNode } from 'primeng/api';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-role-component-map',
@@ -41,7 +42,7 @@ export class RoleComponentMapComponent implements OnInit {
 
   
  
-constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder) {
+constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder,private router: Router,private utilityService: UtilityService) {
 
 }
   ngOnInit(): void {
@@ -67,7 +68,10 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       this.roleOptions = res?.data?.data;
     });
   }
-
+  isParentSelected(node: TreeNode): boolean {
+    if (!node.parent) return false; // no parent → root node
+    return this.selectedNodes.includes(node.parent);
+  }
   getRoleComponentMap(selectedRoleId: number) {
     this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
       const rawData = res?.data;
@@ -76,7 +80,10 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       this.setSelectedNodes(this.treeStructure);
     });
   }
-
+  onNodeClick(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
   transformToTreeNodes(data: any[]): TreeNode[] {
     return data.map((item) => this.mapNode(item));
   }
@@ -150,7 +157,9 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     console.log('Submit Payload:', payload);
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
-      console.log(res);
+      console.log(res)
+      this.utilityService.openSnackBar('Role component map saved successfully');
+      this.router.navigate(['/dashboards/analytics']);
     });  }
   
 
