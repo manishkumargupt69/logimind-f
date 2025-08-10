@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
 import { RoleManagementService, Component as RoleComponent } from '@/shared/services/role-management.service';
+import { ContextService } from '@/shared/services/context.service';
 
 @Component({
     selector: 'app-menu, [app-menu]',
@@ -22,7 +23,10 @@ export class AppMenu implements OnInit {
 
     model: MenuItem[] = [];
 
-    constructor(private roleManagementService: RoleManagementService) {}
+    constructor(
+        private roleManagementService: RoleManagementService,
+        private contextService: ContextService
+    ) {}
 
     ngOnInit() {
         this.buildMenu();
@@ -96,6 +100,10 @@ export class AppMenu implements OnInit {
             queryParams: {
                 moduleName: module?.moduleName,
                 componentName: module?.componentName
+            },
+            command: () => {
+                // Set context when module is accessed
+                this.contextService.setContext(module?.moduleName || '', module?.componentName || '');
             }
         };
     }
@@ -120,6 +128,10 @@ export class AppMenu implements OnInit {
                 queryParams: {
                     moduleName: subModule?.moduleName,
                     componentName: subModule?.componentName
+                },
+                command: () => {
+                    // Set context when sub-module is accessed
+                    this.contextService.setContext(subModule?.moduleName || '', subModule?.componentName || '');
                 }
             };
 
@@ -149,6 +161,10 @@ export class AppMenu implements OnInit {
                 queryParams: {
                     moduleName: subModule?.moduleName,
                     componentName: subModule?.componentName
+                },
+                command: () => {
+                    // Set context when sub-module is accessed
+                    this.contextService.setContext(subModule?.moduleName || '', subModule?.componentName || '');
                 }
             };
         }
@@ -175,6 +191,10 @@ export class AppMenu implements OnInit {
             queryParams: {
                 moduleName: component?.moduleName,
                 componentName: component?.componentName
+            },
+            command: () => {
+                // Set context when component is accessed
+                this.contextService.setContext(component?.moduleName || '', component?.componentName || '');
             }
         };
     }

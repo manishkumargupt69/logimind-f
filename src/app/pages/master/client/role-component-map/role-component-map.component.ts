@@ -46,9 +46,19 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
 
 }
   ngOnInit(): void {
+    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
-      this.moduleName = params['moduleName'] || '';
-      this.componentName = params['componentName'] || '';
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
       this.getRoles();
     });
 
@@ -83,6 +93,120 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
   onNodeClick(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  // Override the tree's selection behavior
+  onNodeSelect(event: any) {
+    // Only allow selection if it's from a checkbox
+    if (event && event.node && event.originalEvent) {
+      const target = event.originalEvent.target as HTMLElement;
+      
+      // Check if the click was on a checkbox
+      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
+        // Allow the selection and handle parent-child relationships manually
+        this.handleCheckboxSelection(event.node, true);
+      } else {
+        // Prevent selection by removing the node from selection
+        this.selectedNodes = this.selectedNodes.filter(node => node.key !== event.node.key);
+      }
+    }
+  }
+
+  onNodeUnselect(event: any) {
+    // Only allow unselection if it's from a checkbox
+    if (event && event.node && event.originalEvent) {
+      const target = event.originalEvent.target as HTMLElement;
+      
+      // Check if the click was on a checkbox
+      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
+        // Allow the unselection and handle parent-child relationships manually
+        this.handleCheckboxSelection(event.node, false);
+      } else {
+        // Prevent unselection by adding the node back to selection
+        if (!this.selectedNodes.find(node => node.key === event.node.key)) {
+          this.selectedNodes = [...this.selectedNodes, event.node];
+        }
+      }
+    }
+  }
+
+  // Handle checkbox selection with manual parent-child propagation
+  handleCheckboxSelection(node: TreeNode, isSelected: boolean) {
+    if (isSelected) {
+      // Add the node to selection
+      if (!this.selectedNodes.find(n => n.key === node.key)) {
+        this.selectedNodes = [...this.selectedNodes, node];
+      }
+      
+      // If parent is selected, remove children from selection
+      if (node.children?.length) {
+        this.removeChildrenFromSelection(node);
+      }
+      
+      // If child is selected, remove parent from selection
+      this.removeParentFromSelection(node);
+    } else {
+      // Remove the node from selection
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      
+      // If parent is unselected, add children back to selection if they had access
+      if (node.children?.length) {
+        this.addChildrenBackToSelection(node);
+      }
+    }
+  }
+
+  // Remove children from selection when parent is selected
+  private removeChildrenFromSelection(parentNode: TreeNode) {
+    const removeChildren = (node: TreeNode) => {
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      if (node.children?.length) {
+        node.children.forEach(removeChildren);
+      }
+    };
+    
+    if (parentNode.children?.length) {
+      parentNode.children.forEach(removeChildren);
+    }
+  }
+
+  // Remove parent from selection when child is selected
+  private removeParentFromSelection(childNode: TreeNode) {
+    let current = childNode.parent;
+    while (current) {
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== current!.key);
+      current = current.parent;
+    }
+  }
+
+  // Add children back to selection when parent is unselected
+  private addChildrenBackToSelection(parentNode: TreeNode) {
+    const addChildren = (node: TreeNode) => {
+      if (node.data?.hasAccess && !this.selectedNodes.find(n => n.key === node.key)) {
+        this.selectedNodes = [...this.selectedNodes, node];
+      }
+      if (node.children?.length) {
+        node.children.forEach(addChildren);
+      }
+    };
+    
+    if (parentNode.children?.length) {
+      parentNode.children.forEach(addChildren);
+    }
+  }
+
+  // Prevent tree from handling non-checkbox clicks
+  onTreeClick(event: any) {
+    const target = event.target as HTMLElement;
+    
+    // If clicking on anything other than checkbox, prevent the event
+    if (!target.closest('.p-checkbox') && !target.classList.contains('p-checkbox')) {
+      event.preventDefault();
+      event.stopPropagation();
+      return false;
+    }
+    
+    return true;
   }
   transformToTreeNodes(data: any[]): TreeNode[] {
     return data.map((item) => this.mapNode(item));
