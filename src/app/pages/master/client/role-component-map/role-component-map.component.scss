@@ -7,4 +7,13 @@
   ::ng-deep .p-multiselect {
     min-width: 200px;
   }
+
+// Basic styling for better UX
+::ng-deep .p-tree .p-treenode-content {
+  cursor: default; // Show default cursor instead of pointer
+}
+
+::ng-deep .p-tree .p-checkbox {
+  cursor: pointer; // Show pointer cursor only for checkboxes
+}
   
