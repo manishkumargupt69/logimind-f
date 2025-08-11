@@ -1314,6 +1314,8 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Code Type',
+           specialCase:'_-'
+
         },
         {
           name: 'codeValue',
@@ -1331,6 +1333,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Code Value',
+          specialCase:'_-'
         },
         {
           name: 'moduleName',
@@ -1810,33 +1813,38 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-
         },
         {
-          name: 'moduleName',
-          label: 'Module Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select a Module Type'
-            }
-          },
-          placeholder: 'Select a Module',
-          transformType: 'capitalize',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'module' } },
-            optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          },
+  name: 'moduleName',
+  label: 'Module Name',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select',
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Please select a Module Type'
+    }
+  },
+  placeholder: 'Select a Module',
+  transformType: 'capitalize',
+  options: {
+    type: 'dependent',
+    parentField: 'componentType',
+    endpoint: 'quick/search-generalCode',
+    payload: {
+      filters: {
+        codeType: ''
+      }
+    },
+    optionLabel: 'moduleName', // ✅ Correct field
+    optionValue: 'id'          // ✅ Correct value field
+  }
+},
 
-        },
+
         {
           name: 'componentName',
           label: 'Component Name',

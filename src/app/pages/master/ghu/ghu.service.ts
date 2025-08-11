@@ -21,6 +21,18 @@ deleteGHU(ids: string[]): Observable<{ status: string; data: any }> {
     body: { ids }
   });
 }
+addGHU(data: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${GHU_ENDPOINTS['ADD']}`,
+    data
+  );
+}
+updateGHU(id: string, data: any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${GHU_ENDPOINTS['UPDATE']}/${id}`, data
+  );
+}
+
 
 
   // GHU api  
