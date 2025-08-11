@@ -158,7 +158,7 @@ export class GhuComponent {
       this.ghuService.updateGHU(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/customer']);
+          this.router.navigate(['/master/ghu/ghu']);
         }
       });
     } else {
