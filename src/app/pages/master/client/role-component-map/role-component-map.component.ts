@@ -1,6 +1,6 @@
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import {  Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -19,6 +19,7 @@ import { OrgService } from '../../org/org.service';
 import { TreeModule } from 'primeng/tree';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { TreeNode } from 'primeng/api';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-role-component-map',
@@ -41,13 +42,23 @@ export class RoleComponentMapComponent implements OnInit {
 
   
  
-constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder) {
+constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder,private router: Router,private utilityService: UtilityService) {
 
 }
   ngOnInit(): void {
+    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
-      this.moduleName = params['moduleName'] || '';
-      this.componentName = params['componentName'] || '';
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
       this.getRoles();
     });
 
@@ -67,7 +78,10 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       this.roleOptions = res?.data?.data;
     });
   }
-
+  isParentSelected(node: TreeNode): boolean {
+    if (!node.parent) return false; // no parent → root node
+    return this.selectedNodes.includes(node.parent);
+  }
   getRoleComponentMap(selectedRoleId: number) {
     this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
       const rawData = res?.data;
@@ -76,7 +90,124 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       this.setSelectedNodes(this.treeStructure);
     });
   }
+  onNodeClick(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
+  // Override the tree's selection behavior
+  onNodeSelect(event: any) {
+    // Only allow selection if it's from a checkbox
+    if (event && event.node && event.originalEvent) {
+      const target = event.originalEvent.target as HTMLElement;
+      
+      // Check if the click was on a checkbox
+      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
+        // Allow the selection and handle parent-child relationships manually
+        this.handleCheckboxSelection(event.node, true);
+      } else {
+        // Prevent selection by removing the node from selection
+        this.selectedNodes = this.selectedNodes.filter(node => node.key !== event.node.key);
+      }
+    }
+  }
+
+  onNodeUnselect(event: any) {
+    // Only allow unselection if it's from a checkbox
+    if (event && event.node && event.originalEvent) {
+      const target = event.originalEvent.target as HTMLElement;
+      
+      // Check if the click was on a checkbox
+      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
+        // Allow the unselection and handle parent-child relationships manually
+        this.handleCheckboxSelection(event.node, false);
+      } else {
+        // Prevent unselection by adding the node back to selection
+        if (!this.selectedNodes.find(node => node.key === event.node.key)) {
+          this.selectedNodes = [...this.selectedNodes, event.node];
+        }
+      }
+    }
+  }
+
+  // Handle checkbox selection with manual parent-child propagation
+  handleCheckboxSelection(node: TreeNode, isSelected: boolean) {
+    if (isSelected) {
+      // Add the node to selection
+      if (!this.selectedNodes.find(n => n.key === node.key)) {
+        this.selectedNodes = [...this.selectedNodes, node];
+      }
+      
+      // If parent is selected, remove children from selection
+      if (node.children?.length) {
+        this.removeChildrenFromSelection(node);
+      }
+      
+      // If child is selected, remove parent from selection
+      this.removeParentFromSelection(node);
+    } else {
+      // Remove the node from selection
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      
+      // If parent is unselected, add children back to selection if they had access
+      if (node.children?.length) {
+        this.addChildrenBackToSelection(node);
+      }
+    }
+  }
+
+  // Remove children from selection when parent is selected
+  private removeChildrenFromSelection(parentNode: TreeNode) {
+    const removeChildren = (node: TreeNode) => {
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      if (node.children?.length) {
+        node.children.forEach(removeChildren);
+      }
+    };
+    
+    if (parentNode.children?.length) {
+      parentNode.children.forEach(removeChildren);
+    }
+  }
+
+  // Remove parent from selection when child is selected
+  private removeParentFromSelection(childNode: TreeNode) {
+    let current = childNode.parent;
+    while (current) {
+      this.selectedNodes = this.selectedNodes.filter(n => n.key !== current!.key);
+      current = current.parent;
+    }
+  }
+
+  // Add children back to selection when parent is unselected
+  private addChildrenBackToSelection(parentNode: TreeNode) {
+    const addChildren = (node: TreeNode) => {
+      if (node.data?.hasAccess && !this.selectedNodes.find(n => n.key === node.key)) {
+        this.selectedNodes = [...this.selectedNodes, node];
+      }
+      if (node.children?.length) {
+        node.children.forEach(addChildren);
+      }
+    };
+    
+    if (parentNode.children?.length) {
+      parentNode.children.forEach(addChildren);
+    }
+  }
+
+  // Prevent tree from handling non-checkbox clicks
+  onTreeClick(event: any) {
+    const target = event.target as HTMLElement;
+    
+    // If clicking on anything other than checkbox, prevent the event
+    if (!target.closest('.p-checkbox') && !target.classList.contains('p-checkbox')) {
+      event.preventDefault();
+      event.stopPropagation();
+      return false;
+    }
+    
+    return true;
+  }
   transformToTreeNodes(data: any[]): TreeNode[] {
     return data.map((item) => this.mapNode(item));
   }
@@ -150,7 +281,9 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     console.log('Submit Payload:', payload);
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
-      console.log(res);
+      console.log(res)
+      this.utilityService.openSnackBar('Role component map saved successfully');
+      this.router.navigate(['/dashboards/analytics']);
     });  }
   
 
