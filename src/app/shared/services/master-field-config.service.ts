@@ -1314,6 +1314,8 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Code Type',
+           specialCase:'_-'
+
         },
         {
           name: 'codeValue',
@@ -1331,7 +1333,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Code Value',
-          specialCase:'_'
+          specialCase:'_-'
         },
         {
           name: 'moduleName',
