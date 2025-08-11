@@ -28,11 +28,6 @@ export class CustomerComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
 
-  cities: any[] = [];
-  quick: any[] = []
-  states: any[] = [];
-  postalCodes: any[] = [];
-  countries: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -83,29 +78,16 @@ export class CustomerComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { name: true } },
+        city: { select: { name: true } }
+      }
     };
       this.partyService.getCustomer(apiPayload).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
-      });
-      this.masterService.getOptions('city/search-city',{}).subscribe(response => {
-        this.cities = response?.data?.data || [];
-      });
-      this.masterService.getOptions('state/search-state',{}).subscribe(response => {
-        this.states = response?.data?.data || [];
-      });
-      this.masterService.getOptions('postalCode/search-postalCode', {}).subscribe(response => {
-        this.postalCodes = response?.data?.data || [];
-      });
-      this.masterService.getOptions('country/search-country', {}).subscribe(response => {
-        this.countries = response?.data?.data || [];
-      });
-      this.masterService.getOptions('quick/search-generalCode', {
-        filters: { codeType: 'Company Type' },
-        select: { codeValue: true }
-      }).subscribe(response => {
-        this.quick = response?.data?.data || [];
       });
   }
 
@@ -114,7 +96,6 @@ export class CustomerComponent {
       info: {
         master: 'customer',
         initialValue: {},
-        options: { cities: this.cities, states: this.states, postalCodes: this.postalCodes, countries: this.countries, quick: this.quick },
         returnUrl: this.router.url
       }
     });
@@ -132,32 +113,42 @@ export class CustomerComponent {
       info: {
         master: 'customer',
         initialValue: selected,
-        options: { cities: this.cities, states: this.states, postalCodes: this.postalCodes, countries: this.countries, quick: this.quick },
         returnUrl: this.router.url
       }
     });
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one customer to delete.');
       return;
     }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this vendor?',
+      message: `Are you sure you want to delete ${idArray.length} customer(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteCustomer(id).subscribe({
-          next: (response) => {
+        console.log('Deleting customer IDs:', idArray);
+        this.partyService.deleteCustomer(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Customer(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting customer(s).');
           }
         });
-      }
+      },
     });
   }
 
