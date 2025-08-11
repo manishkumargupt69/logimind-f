@@ -87,7 +87,7 @@ export class GhuComponent {
     });
   }
 
-  async addData() {
+ async addData() {
     this.router.navigate(['/master/ghu/ghu/ghu-form'], {
       info: {
         master: 'ghu',
