@@ -1839,35 +1839,41 @@ export class MasterFieldConfigService {
         codeType: ''
       }
     },
-    optionLabel: 'moduleName', // ✅ Correct field
-    optionValue: 'id'          // ✅ Correct value field
+    optionLabel: 'codeValue', 
+    optionValue: 'codeValue'          
   }
 },
 
-
-        {
-          name: 'componentName',
-          label: 'Component Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select a Component Name'
-            }
-          },
-          placeholder: 'Select a component',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'componentName' } },
-            optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          },
-        },
+{
+  name: 'componentName',
+  label: 'Component Name',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select',
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Please select a Component Name'
+    }
+  },
+  placeholder: 'Select a component',
+  options: {
+    type: 'dependent',
+    parentField: 'componentType',
+    endpoint: 'quick/search-generalCode',
+    payload: {
+      filters: {
+        codeType: ''
+      }
+    },
+    optionLabel: 'codeValue',
+    optionValue: 'codeValue',
+    preserveParentValue: true     // ✅ Add this flag
+  }
+}
+,
         {
           name: 'description',
           label: 'Description',
@@ -1923,7 +1929,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Parent type',
-          showWhen: { field: 'componentType', value: ['SUB_MODULE', 'COMPONENT'] }, // <-- Only show for these
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] }, // <-- Only show for these
           options: {
             type: 'dependent',
             endpoint: 'component/search-component',
