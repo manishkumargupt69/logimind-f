@@ -68,8 +68,14 @@ export class GhuComponent {
     });
   }
 
-  addData() {
-    this.router.navigate(['/ghu-form']);
+ async addData() {
+    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+      info: {
+        master: 'ghu',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
   }
 
   editData(row: any) {
@@ -105,6 +111,35 @@ confirmDelete(ids: string[] | string) {
       });
     },
   });
+}
+handleGhuFormSubmit(value: any, id: any) {
+  const payload = {
+    ...value
+  };
+
+  if (id) {
+    // Update
+    this.ghuService.updateGHU(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully');
+        this.router.navigate(['/master/geo-location/ghu']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
+  } else {
+    // Add
+    this.ghuService.addGHU(payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Created Successfully');
+        this.router.navigate(['/master/geo-location/ghu']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
+  }
 }
 
 

@@ -38,7 +38,9 @@ export class BackButtonComponent {
   goBack(): void {
     if (this.backPath) {
       // If a specific path is provided, navigate to it
-      this.router.navigate([this.backPath]);
+      // Strip query parameters to avoid issues with moduleName/componentName
+      const pathWithoutQuery = this.backPath.split('?')[0];
+      this.router.navigate([pathWithoutQuery]);
     } else {
       // Fallback to browser back
       window.history.back();

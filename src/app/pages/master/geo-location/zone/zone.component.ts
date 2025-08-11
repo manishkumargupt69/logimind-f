@@ -169,37 +169,37 @@ confirmDelete(item: string | any | any[]) {
 }
 
 
-  handleFormSubmit(value: any, id: any) {
+    handleFormSubmit(value: any, id: any) {
 
-    // Add regionName to the payload
-    const payload = {
-      ...value
-    };
+      // Add regionName to the payload
+      const payload = {
+        ...value
+      };
 
-    if (id) {
-      // Update
-      this.geoService.updateZone(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/geo-location/zone']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      // Add
-      this.geoService.addZone(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/geo-location/zone']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
+      if (id) {
+        // Update
+        this.geoService.updateZone(id, payload).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Data Updated Successfully');
+            this.router.navigate(['/master/geo-location/zone']);
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err.error.message);
+          }
+        });
+      } else {
+        // Add
+        this.geoService.addZone(payload).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Data Create Successfully');
+            this.router.navigate(['/master/geo-location/zone']);
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err.error.message);
+          }
+        });
+      }
     }
-  }
 
   handleFormCancel() {
     this.router.navigate(['/master/geo-location/zone']);

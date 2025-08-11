@@ -71,11 +71,20 @@ export class ClientComponent {
   constructor(private route: ActivatedRoute) {}
 
 
-  ngOnInit() {
-    this.route.queryParams.subscribe((params:any) => {
-      this.moduleName = params['moduleName'] || '';
-      this.componentName = params['componentName'] || '';
-      
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
