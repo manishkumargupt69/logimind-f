@@ -42,14 +42,32 @@ export class AppMenu implements OnInit {
         });
     }
 
+    // Public method to manually rebuild menu (for testing)
+    public rebuildMenu() {
+        this.buildMenu();
+    }
+
     private buildMenu() {
+        const menuItems = this.generateAllMenus();
+        
         this.model = [
             {
                 label: '',
                 icon: '',
-                items: this.generateAllMenus()
+                items: menuItems
             }
         ];
+        
+        this.logMenuStructure(this.model, 0);
+    }
+
+    private logMenuStructure(items: MenuItem[], level: number) {
+        const indent = '  '.repeat(level);
+        items.forEach((item, index) => {
+            if (item.items && item.items.length > 0) {
+                this.logMenuStructure(item.items, level + 1);
+            }
+        });
     }
 
     private generateAllMenus(): MenuItem[] {
@@ -57,7 +75,10 @@ export class AppMenu implements OnInit {
         if (!roleObject || !roleObject.roleComponent || !Array.isArray(roleObject.roleComponent)) {
             return [];
         }
+        
+        
         const allMenuItems: MenuItem[] = [];
+        
         // Process modules for the current active role only
         roleObject.roleComponent.forEach((module: RoleComponent) => {
             if (module?.children && Array.isArray(module?.children)) {
@@ -67,6 +88,7 @@ export class AppMenu implements OnInit {
                 }
             }
         });
+        
         return allMenuItems;
     }
 
@@ -74,6 +96,7 @@ export class AppMenu implements OnInit {
         if (!module?.componentName) {
             return null;
         }
+        
         
         const moduleMenuItems: MenuItem[] = [];
 
@@ -90,7 +113,7 @@ export class AppMenu implements OnInit {
             return null;
         }
 
-        return {
+        const finalMenuItem = {
             label: module.componentName,
             icon: (module?.icon && module.icon !== null) ? module?.icon : 'pi pi-fw pi-user',
             visible: this.roleManagementService.hasModuleAccess(module?.componentName),
@@ -106,13 +129,14 @@ export class AppMenu implements OnInit {
                 this.contextService.setContext(module?.moduleName || '', module?.componentName || '');
             }
         };
+        return finalMenuItem;
     }
 
     private createSubModuleMenuItem(subModule: RoleComponent, parentModuleName: string): MenuItem | null {
         if (!subModule?.componentName) {
             return null;
         }
-        
+                
         // Check if this sub-module has children
         const hasChildren = subModule?.children && Array.isArray(subModule?.children) && subModule.children.length > 0;
         
@@ -121,7 +145,7 @@ export class AppMenu implements OnInit {
             const menuItem: MenuItem = {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasAnyChildComponentAccess(parentModuleName, subModule?.componentName),
+                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 items: [],
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
@@ -137,7 +161,7 @@ export class AppMenu implements OnInit {
 
             // Add child components as menu items
             subModule.children?.forEach(child => {
-                const childMenuItem = this.createComponentMenuItem(child, parentModuleName);
+                const childMenuItem = this.createComponentMenuItem(child, subModule.moduleName || parentModuleName);
                 if (childMenuItem) {
                     menuItem?.items!.push(childMenuItem);
                 }
@@ -154,7 +178,7 @@ export class AppMenu implements OnInit {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
                 routerLink: [routePath],
-                visible: this.roleManagementService.hasComponentAccess(parentModuleName, subModule.componentName),
+                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 menuClick: true,
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
@@ -174,27 +198,89 @@ export class AppMenu implements OnInit {
         if (!component?.componentName) {
             return null;
         }
+            
+        // Check if this component has children (Sub-Components)
+        const hasChildren = component?.children && Array.isArray(component?.children) && component.children.length > 0;
         
-        // Use routeLink from backend if available and not null, otherwise use default
-        const routePath = (component?.routeLink && component.routeLink !== null) 
-            ? component.routeLink 
+        if (hasChildren) {
+            // Component has children (Sub-Components) - make it a container
+            const menuItem: MenuItem = {
+                label: component.componentName,
+                icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
+                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                items: [],
+                moduleName: component?.moduleName,
+                componentName: component?.componentName,
+                queryParams: {
+                    moduleName: component?.moduleName,
+                    componentName: component?.componentName
+                },
+                command: () => {
+                    // Set context when component is accessed
+                    this.contextService.setContext(component?.moduleName || '', component?.componentName || '');
+                }
+            };
+
+            // Add sub-components as menu items
+            component.children?.forEach(subComponent => {
+                const subComponentMenuItem = this.createSubComponentMenuItem(subComponent, component.moduleName || parentModuleName);
+                if (subComponentMenuItem) {
+                    menuItem?.items!.push(subComponentMenuItem);
+                }
+            });
+
+            return menuItem.items!.length > 0 ? menuItem : null;
+        } else {
+            // Component has no children - make it clickable if it has a route
+            const routePath = (component?.routeLink && component.routeLink !== null) 
+                ? component.routeLink 
+                : '/dashboards/analytics';
+
+            return {
+                label: component.componentName,
+                icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
+                routerLink: [routePath],
+                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                menuClick: true,
+                moduleName: component?.moduleName,
+                componentName: component?.componentName,
+                queryParams: {
+                    moduleName: component?.moduleName,
+                    componentName: component?.componentName
+                },
+                command: () => {
+                    // Set context when component is accessed
+                    this.contextService.setContext(component?.moduleName || '', component?.componentName || '');
+                }
+            };
+        }
+    }
+
+    private createSubComponentMenuItem(subComponent: RoleComponent, parentModuleName: string): MenuItem | null {
+        if (!subComponent?.componentName) {
+            return null;
+        }
+        
+        // Sub-components are the leaf nodes - make them clickable if they have a route
+        const routePath = (subComponent?.routeLink && subComponent.routeLink !== null) 
+            ? subComponent.routeLink 
             : '/dashboards/analytics';
 
         return {
-            label: component.componentName,
-            icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
+            label: subComponent.componentName,
+            icon: (subComponent?.icon && subComponent.icon !== null) ? subComponent.icon : 'pi pi-fw pi-user',
             routerLink: [routePath],
-            visible: this.roleManagementService.hasComponentAccess(parentModuleName, component.componentName),
+            visible: this.roleManagementService.hasComponentAccess(subComponent.moduleName || parentModuleName, subComponent.componentName),
             menuClick: true,
-            moduleName: component?.moduleName,
-            componentName: component?.componentName,
+            moduleName: subComponent?.moduleName,
+            componentName: subComponent?.componentName,
             queryParams: {
-                moduleName: component?.moduleName,
-                componentName: component?.componentName
+                moduleName: subComponent?.moduleName,
+                componentName: subComponent?.componentName
             },
             command: () => {
-                // Set context when component is accessed
-                this.contextService.setContext(component?.moduleName || '', component?.componentName || '');
+                // Set context when sub-component is accessed
+                this.contextService.setContext(subComponent?.moduleName || '', subComponent?.componentName || '');
             }
         };
     }
