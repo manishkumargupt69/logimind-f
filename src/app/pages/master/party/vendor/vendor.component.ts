@@ -66,7 +66,7 @@ export class VendorComponent {
         this.handleFormCancel();
       }
     });
-    
+
   }
 
   onTablePayload(payload: any) {
@@ -81,18 +81,17 @@ export class VendorComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { name: true } },
+        city: { select: { name: true } }
+      }
     };
-    this.partyService.getVendor(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
-    this.masterService.getOptions('city/search-city',{}).subscribe(response => {
-      this.cities = response?.data?.data || [];
-    });
-    this.masterService.getOptions('state/search-state',{}).subscribe(response => {
-      this.states = response?.data?.data || [];
-    });
+      this.partyService.getVendor(apiPayload).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
   }
 
   async addData() {
@@ -100,7 +99,6 @@ export class VendorComponent {
       info: {
         master: 'vendor',
         initialValue: {},
-        options: { cities: this.cities, states: this.states },
         returnUrl: this.router.url
       }
     });
@@ -118,32 +116,42 @@ export class VendorComponent {
       info: {
         master: 'vendor',
         initialValue: selected,
-        options: {cities: this.cities, states: this.states},
         returnUrl: this.router.url
       }
     });
   }
 
-  confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
-    if (!id) {
-      this.utilityService.openSnackBar('Please select a row to delete.');
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one vendor to delete.');
       return;
     }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this vendor?',
+      message: `Are you sure you want to delete ${idArray.length} vendor(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteVendor(id).subscribe({
-          next: (response) => {
+        console.log('Deleting customer IDs:', idArray);
+        this.partyService.deleteVendor(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Vendor(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting vendor(s).');
           }
         });
-      }
+      },
     });
   }
 

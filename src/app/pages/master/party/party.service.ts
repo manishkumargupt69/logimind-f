@@ -1,4 +1,4 @@
-import { CUSTOMER_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -40,12 +40,14 @@ export class PartyService {
       return this.http.post(`${environment.baseUrl}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
     }
   
-    deleteVendor(id: string): Observable<{ status: string; data: any }> {
-      return this.http.delete<{ status: string; data: any }>(
-        `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE']}/${id}`
+    deleteVendor(ids: string[]): Observable<{ status: string; data: any }> {
+      return this.http.request<{ status: string; data: any }>(
+        'delete',
+        `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE']}`,
+        { body: { ids } }
       );
     }
-
+  
     updateVendor(id: string, data: any): Observable<{ status: string; data: any }> {
       return this.http.put<{ status: string; data: any }>(
         `${environment.baseUrl}${VENDOR_ENDPOINTS['UPDATE']}/${id}`, data
@@ -57,5 +59,32 @@ export class PartyService {
         `${environment.baseUrl}${VENDOR_ENDPOINTS['ADD']}`, data
       );
     }
+
+    //  contract customer 
+
+    getContract(payload: any): Observable<any> {
+      return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+    }
+  
+    deleteContract(ids: string[]): Observable<{ status: string; data: any }> {
+      return this.http.request<{ status: string; data: any }>(
+        'delete',
+        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['DELETE']}`,
+        { body: { ids } }
+      );
+    }
+  
+    updateContract(id: string, data: any): Observable<{ status: string; data: any }> {
+      return this.http.put<{ status: string; data: any }>(
+        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['UPDATE']}/${id}`, data
+      );
+    }
+  
+    addContract(data: any): Observable<{ status: string; data: any }> {
+      return this.http.post<{ status: string; data: any }>(
+        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['ADD']}`, data
+      );
+    }
+  
   
 }
