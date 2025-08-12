@@ -15,9 +15,11 @@ export class PartyService {
     return this.http.post(`${environment.baseUrl}${CUSTOMER_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  deleteCustomer(id: string): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${CUSTOMER_ENDPOINTS['DELETE']}/${id}`
+  deleteCustomer(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${CUSTOMER_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
     );
   }
 
@@ -32,7 +34,6 @@ export class PartyService {
       `${environment.baseUrl}${CUSTOMER_ENDPOINTS['ADD']}`, data
     );
   }
-
 
     // vendor api 
     getVendor(payload: any): Observable<any> {
