@@ -1838,7 +1838,6 @@ export class MasterFieldConfigService {
             optionValue: 'codeValue'
           }
         },
-
         {
           name: 'componentName',
           label: 'Component Name',
@@ -1867,8 +1866,7 @@ export class MasterFieldConfigService {
             optionValue: 'codeValue',
             preserveParentValue: true     // ✅ Add this flag
           }
-        }
-        ,
+        },
         {
           name: 'description',
           label: 'Description',
@@ -1892,7 +1890,6 @@ export class MasterFieldConfigService {
           name: 'orderNo',
           label: 'Order Number',
           colClass: 'col-span-3',
-
           config: {
             type: 'number',  // often order numbers can be alphanumeric, so text is safer
             editable: true,
@@ -3405,53 +3402,89 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'GHUCode',
-          label: 'GHU Code',
-          placeholder: 'e.g., GHU001',
+          name: 'status',
+          label: 'Status',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            required: true,
             validations: {
               required: true
             },
             errorMessages: {
-              required: 'GHU code is required'
+              required: 'Please select status'
             }
+          },
+          options: [
+            { label: 'Active', value: 'Active' },
+            { label: 'In Active', value: 'InActive' }
+          ],
+          placeholder: 'Select Status'
+        },
+        {
+          name: 'GHUCode',
+          label: 'GHU Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'Please select a ghu code'
+            }
+          },
+          placeholder: 'Select a ghu code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'ghu/search-ghu',
+            optionLabel: 'code',
+            optionValue: 'id'
           }
         },
         {
           name: 'customerName',
           label: 'Customer Name',
-          placeholder: 'e.g., ABC Industries',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true
+              required: false
             },
             errorMessages: {
-              required: 'Customer name is required'
+              required: 'Please select a customer name'
             }
+          },
+          placeholder: 'Select a customer name',
+          options: {
+            type: 'dynamic',
+            endpoint: 'customer/search-customer',
+            optionLabel: 'name',
+            optionValue: 'name'
           }
         },
         {
           name: 'customerCode',
           label: 'Customer Code',
-          placeholder: 'e.g., CUST123',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            required: true,
             validations: {
-              required: true
+              required: false
             },
             errorMessages: {
-              required: 'Customer code is required'
+              required: 'Please select a customer code'
             }
+          },
+          placeholder: 'Select a customer code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'customer/search-customer',
+            optionLabel: 'code',
+            optionValue: 'code'
           }
         },
         {
@@ -4455,7 +4488,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-
     // Add more master configs as needed
     return [];
   }
