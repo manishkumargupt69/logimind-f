@@ -109,7 +109,7 @@ ngOnInit() {
 
   buildForm() {
     const group: any = {};
-
+console.log(this.fields,'dynamic form fields ',this.initialValue);
     for (const field of this.fields) {
       group[field.name] = [
         this.initialValue[field.name] ??
@@ -121,7 +121,9 @@ ngOnInit() {
               : ''
           ),
         this.buildValidators(field)
-      ];
+        
+      ];          console.log(field,'dynamic form last field')
+
     }
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
@@ -294,6 +296,10 @@ ngOnInit() {
 
           const initialParentValue = parentControl.value;
           const currentChildValue = this.form.get(field.name)?.value;
+if (initialParentValue) {
+  console.log(`Loading options for ${field.name} using parent ${parentField} =`, initialParentValue);
+  this.loadDependentOptions(field, initialParentValue, currentChildValue);
+}
 
           if (initialParentValue && currentChildValue) {
             this.loadDependentOptions(field, initialParentValue, currentChildValue);
@@ -303,52 +309,7 @@ ngOnInit() {
     });
   }
 
-// loadDependentOptions(field: any, parentValue: string, childValue?: any) {
-//   const rawParentValue = parentValue?.toUpperCase().replace('-', '_');
-//   let filterValue = '';
-//   let payloadKey = 'codeType';
 
-//   console.log('--- Load Dependent Options ---');
-//   console.log('Field:', field.name);
-//   console.log('Parent value (raw):', parentValue);
-//   console.log('Parent field:', field.options?.parentField , rawParentValue);
-
-//    if (field.options?.parentField === 'componentType') {
-//     if (parentValue === 'Sub-Module') {
-//       filterValue = 'Module';
-//     } else if (parentValue === 'Component') {
-//         filterValue = 'Sub-Module';
-//         console.log("Filter Access" , filterValue);
-//     } else if (parentValue === 'Sub-Component') {
-//       filterValue = 'Component';
-//     } else if (parentValue === 'Module') {
-//       filterValue = 'Module';
-//     } else {
-//       filterValue = parentValue;
-//     }
-
-//     if (field.name === 'parentId') {
-//       payloadKey = 'componentType';
-//     }
-//   }
-
-
-//   console.log('Mapped filter value:', filterValue , parentValue);
-//   console.log('Payload key:', payloadKey);
-//   console.log('Endpoint:', field.options.endpoint);
-
-//   this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
-//     .subscribe(options => {
-//       this.fieldOptions[field.name] = options;
-
-//       const control = this.form.get(field.name);
-//       if (childValue && options.some(o => o.id === childValue)) {
-//         control?.setValue(childValue);
-//       } else {
-//         control?.setValue('');
-//       }
-//     });
-// }
 loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   const rawParentValue = parentValue?.toUpperCase().replace('-', '_');
   let filterValue = '';
@@ -382,6 +343,8 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
 
   this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
     .subscribe(options => {
+          console.log(`Options for ${field.name}:`, options); // 👈 Add this line
+
       this.fieldOptions[field.name] = options;
 
       const control = this.form.get(field.name);
@@ -499,4 +462,5 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
       gstControl.setValue(stateCode + panSegment + userSuffix, { emitEvent: false });
     }
   }
+  
 }
