@@ -58,7 +58,9 @@ export class ComponentComponent {
       headerCheckbox: true
     }
   };
-
+    exportFn = (payload: any) => {
+  return this.orgService.getComponent({ ...payload,});
+};
   fields = [
     { field: 'moduleName', headerName: 'Module Name', filter: true, sortable: true },
     { field: 'componentName', headerName: 'Component Name', filter: true, sortable: true },
@@ -92,7 +94,7 @@ export class ComponentComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.pipe().subscribe(event => {
       if (event.master === 'component') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
@@ -212,7 +214,7 @@ confirmDelete(item: string | any | any[]) {
       this.orgService.addComponent(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/org/component']);
+          // this.router.navigate(['/master/org/component']);
         }
       });
     }
