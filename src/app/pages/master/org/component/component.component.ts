@@ -94,7 +94,7 @@ export class ComponentComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe().subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'component') {
         console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
