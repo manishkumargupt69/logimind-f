@@ -321,4 +321,12 @@ export const DEFAULT_COMPONENT_ENDPOINTS = {
     UPDATE: `componentDefaultPermission/update-defaultPermission`,
     DELETE: `componentDefaultPermission/delete-defaultPermission`,
     GET_DETAIL:`componentDefaultPermission/details-defaultPermission`
+}
+
+export const CUSTOMER_CONTRACT_ENDPOINTS = {
+    ADD: `contract/add-contract`,
+    GET_ALL: `contract/search-contract`,
+    UPDATE: `contract/update-contract`,
+    DELETE: `contract/delete-contract`,
+    GET_DETAIL:`contract/deatils-contract`
 };
