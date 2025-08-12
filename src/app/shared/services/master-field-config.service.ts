@@ -3801,6 +3801,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'component/search-component',
+            payload:{page:1,limit:150},
             optionLabel: 'componentName',
             optionValue: 'id'
           },
