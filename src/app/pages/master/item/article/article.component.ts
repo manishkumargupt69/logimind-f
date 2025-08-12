@@ -26,10 +26,9 @@ export class ArticleComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
-quick: { articleCategory?: any[], articleLocation?: any[] } = {};
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', orderBy: '' };
 
   columnDefs = [];
   defaultColDef = {
@@ -41,7 +40,6 @@ quick: { articleCategory?: any[], articleLocation?: any[] } = {};
     minWidth: 150
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -74,27 +72,15 @@ getData(payload: any) {
   const apiPayload = {
     page: payload.page,
     limit: payload.limit,
-    ...(payload.search ? { search: { name: payload.search } } : {})
+    ...(payload.search ? { search: { name: payload.search } } : {}),
+    ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+    ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+    ...(payload.filters ? { filters: payload.filters } : {})
   };
 
   this.itemService.getArticle(apiPayload).subscribe(response => {
     this.rowData = response?.data?.data || [];
     this.totalItems = response?.data?.totalRecords || 0;
-  });
-  this.masterService.getOptions('quick/search-generalCode', {
-    filters: { codeType: 'Article Category' },
-    select: { codeValue: true },
-      limit: 10000  
-  }).subscribe(response => {
-    this.quick.articleCategory = response?.data?.data || [];
-  });
-  this.masterService.getOptions('quick/search-generalCode', {
-    filters: { codeType: 'Article Location' },
-    select: { codeValue: true },
-          limit: 10000  
-
-  }).subscribe(response => {
-    this.quick.articleLocation = response?.data?.data || [];
   });
 }
 
@@ -103,7 +89,6 @@ getData(payload: any) {
       info: {
         master: 'article',
         initialValue: {},
-        options: { quick: this.quick },
         returnUrl: this.router.url
       }
     });
@@ -121,7 +106,6 @@ getData(payload: any) {
       info: {
         master: 'article',
         initialValue: selected,
-        options: { quick: this.quick },
         returnUrl: this.router.url
       }
     });

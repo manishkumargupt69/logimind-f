@@ -16,22 +16,25 @@ export class GhuService {
     return this.http.post(`${environment.baseUrl}${GHU_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteGHU(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${GHU_ENDPOINTS['DELETE']}`, {
-    body: { ids }
-  });
-}
-addGHU(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${GHU_ENDPOINTS['ADD']}`,
-    data
-  );
-}
-updateGHU(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${GHU_ENDPOINTS['UPDATE']}/${id}`, data
-  );
-}
+  deleteGHU(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${GHU_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateGHU(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${GHU_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addGHU(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${GHU_ENDPOINTS['ADD']}`, data
+    );
+  }
 
 
 
