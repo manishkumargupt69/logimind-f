@@ -56,9 +56,7 @@ export class DistrictComponent {
       headerCheckbox: true
     }
   };
- exportFn = (payload: any) => {
-  return this.geoService.getDistrict({ ...payload,});
-};
+
   fields = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true }
   ]
