@@ -5,7 +5,7 @@ export interface Component {
   id: string;
   componentName: string;
   moduleName: string;
-  componentType: 'MODULE' | 'SUB_MODULE' | 'COMPONENT';
+  componentType: 'Module' | 'Sub-Module' | 'Component' | 'Sub-Component'; // Updated to match backend values
   description: string;
   routeLink?: string | null;
   icon?: string | null;
@@ -53,6 +53,7 @@ export class RoleManagementService {
    * @param defaultRole object with roleId, roleComponent
    */
   setUserRoles(userRoles: { roleId: string; roleName: string }[], defaultRoleName: string, defaultRole: any): void {
+  
     // Safe check for userRoles
     if (!userRoles || !Array.isArray(userRoles)) {
       this.userRolesSubject.next([]);
@@ -77,7 +78,7 @@ export class RoleManagementService {
         roleId: firstRole.roleId
       }));
     }
-  }
+      }
 
   /**
    * Switch to a specific role
@@ -172,16 +173,20 @@ export class RoleManagementService {
       this.accessControlSubject.next([]);
       return;
     }
+    
     const allComponents = this.extractAllComponents(roleComponent);
+    
     const accessControl: AccessControl[] = [];
     allComponents.forEach(component => {
       if (!component?.moduleName || !component?.componentName) {
         return;
       }
+      
       const existingAccess = accessControl.find(
         ac => ac.moduleName.toLowerCase() === component.moduleName.toLowerCase() &&
               ac.componentName.toLowerCase() === component.componentName.toLowerCase()
       );
+      
       if (existingAccess) {
         const mergedPermissions = [...new Set([
           ...(existingAccess.permission || []),
@@ -197,6 +202,8 @@ export class RoleManagementService {
         });
       }
     });
+    
+    console.log('Final access control matrix:', accessControl);
     this.accessControlSubject.next(accessControl);
   }
 
@@ -210,36 +217,108 @@ export class RoleManagementService {
     
     const accessControl = this.accessControlSubject?.value;
     if (!accessControl || !Array.isArray(accessControl)) {
+      console.log(`Module access check failed - no access control for: ${moduleName}`);
       return false;
     }
     
     const hasAccess = accessControl.some(ac => 
       ac?.moduleName && ac.moduleName.toLowerCase() === moduleName.toLowerCase()
     );
+    
+    console.log(`Module access check for ${moduleName}:`, hasAccess);
     return hasAccess;
   }
 
   /**
-   * Check if user has access to a component
+   * Check if user has access to a component by traversing the hierarchy
    */
   hasComponentAccess(moduleName: string, componentName: string): boolean {
     if (!moduleName || !componentName) {
       return false;
     }
     
+    console.log(`=== Access Check Request ===`);
+    console.log(`Requesting access for: ${moduleName}/${componentName}`);
+    
+    // First check the flat access control list
     const accessControl = this.accessControlSubject.value;
-    if (!accessControl || !Array.isArray(accessControl)) {
+    if (accessControl && Array.isArray(accessControl)) {
+      const hasAccess = accessControl.some(ac => 
+        ac?.moduleName && ac?.componentName &&
+        ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
+        ac.componentName.toLowerCase() === componentName.toLowerCase()
+      );
+      
+      if (hasAccess) {
+        console.log(`Component Access Check - ${moduleName}/${componentName}:`, hasAccess, 'Found in flat list');
+        return hasAccess;
+      }
+    }
+    
+    // If not found in flat list, traverse the hierarchy
+    const roleComponent = this.currentRoleObject?.roleComponent;
+    if (!roleComponent || !Array.isArray(roleComponent)) {
+      console.log(`Component Access Check - ${moduleName}/${componentName}: false (No role component)`);
       return false;
     }
-
-    const hasAccess = accessControl.some(ac => 
-      ac?.moduleName && ac?.componentName &&
-      ac.moduleName.toLowerCase() === moduleName.toLowerCase() && 
-      ac.componentName.toLowerCase() === componentName.toLowerCase()
-    );
     
-    console.log(`Component Access Check - ${moduleName}/${componentName}:`, hasAccess, 'Available components:', accessControl.filter(ac => ac?.moduleName && ac.moduleName.toLowerCase() === moduleName.toLowerCase()).map(ac => ac.componentName));
+    console.log(`Role component structure:`, roleComponent.map(m => ({
+      moduleName: m.moduleName,
+      componentName: m.componentName,
+      type: m.componentType,
+      children: m.children?.length || 0
+    })));
+    
+    // Recursively search through the hierarchy
+    const hasAccess = this.findComponentAccessInHierarchy(roleComponent, moduleName, componentName);
+    console.log(`Component Access Check - ${moduleName}/${componentName}:`, hasAccess, 'Found in hierarchy');
     return hasAccess;
+  }
+
+  /**
+   * Recursively search for component access in the hierarchy
+   */
+  private findComponentAccessInHierarchy(components: Component[], targetModuleName: string, targetComponentName: string): boolean {
+    if (!components || !Array.isArray(components)) {
+      return false;
+    }
+    
+    console.log(`Searching for ${targetModuleName}/${targetComponentName} in hierarchy with ${components.length} components`);
+    
+    for (const component of components) {
+      if (!component) continue;
+      
+      console.log(`Checking component: ${component.componentName} (module: ${component.moduleName}, type: ${component.componentType})`);
+      
+      // Check if this component matches our target
+      if (component.moduleName && component.componentName &&
+          component.moduleName.toLowerCase() === targetModuleName.toLowerCase() &&
+          component.componentName.toLowerCase() === targetComponentName.toLowerCase()) {
+        
+        console.log(`Found matching component: ${component.componentName} with permissions:`, component.permission);
+        
+        // Check if user has permission for this component
+        // Note: hasAccess is not in our interface, so we check permissions instead
+        const hasAccess = !!(component.permission && 
+               Array.isArray(component.permission) && 
+               component.permission.length > 0);
+        
+        console.log(`Access granted for ${component.componentName}:`, hasAccess);
+        return hasAccess;
+      }
+      
+      // Recursively check children
+      if (component.children && Array.isArray(component.children)) {
+        console.log(`Checking children of ${component.componentName} (${component.children.length} children)`);
+        const foundInChildren = this.findComponentAccessInHierarchy(component.children, targetModuleName, targetComponentName);
+        if (foundInChildren) {
+          return true;
+        }
+      }
+    }
+    
+    console.log(`Component ${targetModuleName}/${targetComponentName} not found in hierarchy`);
+    return false;
   }
 
   /**
@@ -249,26 +328,50 @@ export class RoleManagementService {
     if (!moduleName || !parentSection) {
       return false;
     }
-    const accessControl = this.accessControlSubject.value;
-    if (!accessControl || !Array.isArray(accessControl)) {
-      return false;
-    }
+    
     // Use currentRoleObject for hierarchy
     const roleComponent = this.currentRoleObject?.roleComponent;
     if (!roleComponent || !Array.isArray(roleComponent)) {
+      console.log(`Child component access check failed - no role component for: ${moduleName}/${parentSection}`);
       return false;
     }
+    
     // Find the parent component in the hierarchy
     const parentComponent = this.findComponentByName(roleComponent, parentSection);
     if (parentComponent?.children && Array.isArray(parentComponent.children) && parentComponent.children.length > 0) {
       // Check if user has access to any child component
       const hasAccess = parentComponent.children.some(childComponent =>
         childComponent?.componentName &&
-        accessControl.some(ac =>
-          ac?.moduleName && ac?.componentName &&
-          ac.moduleName.toLowerCase() === moduleName.toLowerCase() &&
-          ac.componentName.toLowerCase() === childComponent.componentName.toLowerCase()
-        )
+        this.hasComponentAccess(moduleName, childComponent.componentName)
+      );
+      console.log(`Child component access check for ${moduleName}/${parentSection}:`, hasAccess);
+      return hasAccess;
+    }
+    console.log(`Child component access check failed - no children for: ${moduleName}/${parentSection}`);
+    return false;
+  }
+
+  /**
+   * Check if user has access to any sub-components of a component
+   */
+  hasAnySubComponentAccess(moduleName: string, componentName: string): boolean {
+    if (!moduleName || !componentName) {
+      return false;
+    }
+    
+    // Use currentRoleObject for hierarchy
+    const roleComponent = this.currentRoleObject?.roleComponent;
+    if (!roleComponent || !Array.isArray(roleComponent)) {
+      return false;
+    }
+    
+    // Find the component in the hierarchy
+    const component = this.findComponentByName(roleComponent, componentName);
+    if (component?.children && Array.isArray(component.children) && component.children.length > 0) {
+      // Check if user has access to any sub-component
+      const hasAccess = component.children.some(subComponent =>
+        subComponent?.componentName &&
+        this.hasComponentAccess(moduleName, subComponent.componentName)
       );
       return hasAccess;
     }
