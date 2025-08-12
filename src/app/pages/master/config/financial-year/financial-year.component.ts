@@ -56,13 +56,6 @@ export class FinancialYearComponent {
     }
   };
 
-  fields = [
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'label', headerName: 'Label', filter: true, sortable: true },
-    { field: 'startDate', headerName: 'Start Date', filter: true, sortable: true },
-    { field: 'endDate', headerName: 'End Date', filter: true, sortable: true }
-  ];
-
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

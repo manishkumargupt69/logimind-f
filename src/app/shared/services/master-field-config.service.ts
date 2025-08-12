@@ -640,7 +640,7 @@ export class MasterFieldConfigService {
           label: 'Email',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'email',
             editable: true,
             validations: {
               required: true,
@@ -655,7 +655,6 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. example@email.com',
         },
-
         {
           name: 'address1',
           label: 'Address 1',
@@ -871,7 +870,7 @@ export class MasterFieldConfigService {
           label: 'Email',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'email',
             editable: true,
             validations: {
               required: true,
@@ -1116,7 +1115,7 @@ export class MasterFieldConfigService {
           label: 'Email',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'email',
             editable: true,
             validations: {
               required: true,
@@ -1293,7 +1292,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'e.g. L12345MH2020PLC123456',
           transformType: 'uppercase'
-        },
+        }
       ]
     }
     if (master === 'quickCode') {
@@ -1839,35 +1838,41 @@ export class MasterFieldConfigService {
         codeType: ''
       }
     },
-    optionLabel: 'moduleName', // ✅ Correct field
-    optionValue: 'id'          // ✅ Correct value field
+    optionLabel: 'codeValue', 
+    optionValue: 'codeValue'          
   }
 },
 
-
-        {
-          name: 'componentName',
-          label: 'Component Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select a Component Name'
-            }
-          },
-          placeholder: 'Select a component',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'componentName' } },
-            optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          },
-        },
+{
+  name: 'componentName',
+  label: 'Component Name',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select',
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Please select a Component Name'
+    }
+  },
+  placeholder: 'Select a component',
+  options: {
+    type: 'dependent',
+    parentField: 'componentType',
+    endpoint: 'quick/search-generalCode',
+    payload: {
+      filters: {
+        codeType: ''
+      }
+    },
+    optionLabel: 'codeValue',
+    optionValue: 'codeValue',
+    preserveParentValue: true     // ✅ Add this flag
+  }
+}
+,
         {
           name: 'description',
           label: 'Description',
@@ -1923,7 +1928,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Parent type',
-          showWhen: { field: 'componentType', value: ['SUB_MODULE', 'COMPONENT'] }, // <-- Only show for these
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] }, // <-- Only show for these
           options: {
             type: 'dependent',
             endpoint: 'component/search-component',
@@ -1950,7 +1955,7 @@ export class MasterFieldConfigService {
           },
           showWhen: { field: 'componentType', value: ['COMPONENT'] },
           placeholder: 'Router Path',
-          specialCase:'/-'
+          specialCase: '/-'
         },
         {
           name: 'icon',
@@ -1968,7 +1973,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Icon Class',
-                    specialCase:'-'
+          specialCase: '-'
 
         },
       ]
@@ -2064,11 +2069,9 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Z]+$'
             },
             errorMessages: {
               required: 'Article category is required',
-              pattern: 'Article category must contain only uppercase letters'
             }
           },
           placeholder: 'e.g. APPL',
@@ -3068,8 +3071,9 @@ export class MasterFieldConfigService {
             errorMessages: {
               required: 'GHU code is required',
               pattern: 'GHU code must be 3 uppercase letters followed by 3 digits'
-            }
-          }
+            },
+          },
+          transformType: 'uppercaseWithNumbers'
         },
         {
           name: 'description',
@@ -3087,31 +3091,6 @@ export class MasterFieldConfigService {
               required: 'Description is required',
               pattern: 'Description must be 3-100 characters and contain valid characters only'
             }
-          }
-        },
-        {
-          name: 'status',
-          label: 'Status',
-          placeholder: 'e.g., Active',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Status is required'
-            }
-          }
-        },
-        {
-          name: 'reusable',
-          label: 'Reusable',
-          colClass: 'col-span-3',
-          config: {
-            type: 'checkbox',
-            editable: true
           }
         },
         {
@@ -3359,7 +3338,7 @@ export class MasterFieldConfigService {
             },
             errorMessages: {
               required: 'Material is required',
-              pattern: 'Material must be 3-50 characters and contain valid characters only'
+              pattern: 'Material must be contain valid characters only'
             }
           }
         },
@@ -3371,7 +3350,6 @@ export class MasterFieldConfigService {
             type: 'checkbox',
             editable: true
           }
-          // To enforce mandatory selection use Validators.requiredTrue
         },
         {
           name: 'checkVolumeConstraints',
@@ -3381,9 +3359,37 @@ export class MasterFieldConfigService {
             type: 'checkbox',
             editable: true
           }
+        },
+        {
+          name: 'status',
+          label: 'Status',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select status'
+            }
+          },
+          options: [
+            { label: 'Active', value: 'Active' },
+            { label: 'In Active', value: 'InActive' }
+          ],
+          placeholder: 'Select Status'
+        },
+        {
+          name: 'reusable',
+          label: 'Reusable',
+          colClass: 'col-span-3',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
         }
       ]
-
     }
     if (master === 'cusGhuMap') {
       return [
@@ -3839,6 +3845,256 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           },
         }
+      ]
+    }
+    if (master === 'customer') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'User name is required',
+              pattern: 'Name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Name'
+        },
+        {
+          name: 'mobile',
+          label: 'Mobile',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[6-9]\\d{9}$',
+              minlength: 10,
+              maxlength: 10
+            },
+            errorMessages: {
+              required: 'Mobile number is required',
+              pattern: 'Mobile number must start with 6, 7, 8, or 9',
+              minlength: 'Mobile number must be exactly 10 digits',
+              maxlength: 'Mobile number must be exactly 10 digits'
+            }
+          },
+          placeholder: 'e.g. 9876543210',
+          transformType: 'numbers-only'
+        },
+        {
+          name: 'email',
+          label: 'Email',
+          colClass: 'col-span-3',
+          config: {
+            type: 'email',
+            editable: true,
+            validations: {
+              required: true,
+              email: true,
+              pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+            },
+            errorMessages: {
+              required: 'Email address is required',
+              email: 'Please enter a valid email address',
+              pattern: 'Please enter a valid email address format'
+            }
+          },
+          placeholder: 'e.g. user@example.com',
+        },
+        {
+          name: 'type',
+          label: 'Company Type',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select a Type'
+            }
+          },
+          placeholder: 'Select a company type',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Company Type' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
+        },
+        {
+          name: 'address1',
+          label: 'Address 1',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
+          placeholder: "e.g. 123 Main St, Apt 4B"
+        },
+        {
+          name: 'address2',
+          label: 'Address 2',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+            }
+          },
+          placeholder: 'e.g. 12 Main St, Apt 4C'
+        },
+        {
+          name: 'stateId',
+          label: 'State Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            errorMessages: {
+              required: 'Please select a state'
+            }
+          },
+          placeholder: 'Select a State',
+          options: {
+            type: 'dynamic',
+            endpoint: 'state/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'cityId',
+          label: 'City Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+            },
+            errorMessages: {
+              required: 'Please select a city'
+            }
+          },
+          placeholder: 'Select a city',
+          options: {
+            type: 'dependent',
+            endpoint: 'city/search-city',
+            params: {},
+            optionLabel: 'name',
+            optionValue: 'id',
+            parentField: 'stateId',
+          }
+        },
+        {
+          name: 'postalCodeId',
+          label: 'Postal Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'Please select a postal code'
+            }
+          },
+          placeholder: 'Select a postal code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'postalCode/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'gstNo',
+          label: 'GST No.',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+            },
+            errorMessages: {
+              pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+            }
+          },
+          placeholder: 'e.g. 22AAAAA0000A1Z5',
+          transformType: 'uppercase'
+        },
+
+        {
+          name: 'tin',
+          label: 'TIN No',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[0-9]{11}$',
+              minlength: 11,
+              maxlength: 11
+            },
+            errorMessages: {
+              minlength: 'TIN number must be exactly 11 digits',
+              maxlength: 'TIN number must be exactly 11 digits'
+            }
+          },
+          placeholder: 'e.g. 98765432190',
+          transformType: 'numbers-only'
+        },
+        {
+          name: 'CIN',
+          label: 'CIN',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$'
+            },
+            errorMessages: {
+              pattern: 'CIN must be in format: L12345MH2020PLC123456'
+            }
+          },
+          placeholder: 'e.g. L12345MH2020PLC123456',
+          transformType: 'uppercaseWithNumbers'
+        },        
+        {
+          name: 'gstRegistered',
+          label: 'Gst Registered',
+          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          config: {
+            type: 'checkbox',
+            editable: true
+          }
+        },
       ]
     }
     // Add more master configs as needed
