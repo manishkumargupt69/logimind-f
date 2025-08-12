@@ -304,6 +304,8 @@ if (initialParentValue) {
           if (initialParentValue && currentChildValue) {
             this.loadDependentOptions(field, initialParentValue, currentChildValue);
           }
+        } else {
+          console.warn(`Parent control not found for field: ${field.name}, parent: ${parentField}`);
         }
       }
     });
@@ -311,41 +313,32 @@ if (initialParentValue) {
 
 
 loadDependentOptions(field: any, parentValue: string, childValue?: any) {
-  const rawParentValue = parentValue?.toUpperCase().replace('-', '_');
+ 
   let filterValue = '';
   let payloadKey = 'codeType';
 
-  const preserveParent = field.options?.preserveParentValue === true;
-
-  if (preserveParent) {
-    // ✅ Use the exact value from parent (e.g., "Sub-Module")
-    filterValue = parentValue;
-  } else {
-    // 🧠 Default mapping logic for fields like moduleName
-    if (field.options?.parentField === 'componentType') {
-      if (parentValue === 'Sub-Module') {
-        filterValue = 'Module';
-      } else if (parentValue === 'Component') {
-        filterValue = 'Sub-Module';
-      } else if (parentValue === 'Sub-Component') {
-        filterValue = 'Component';
-      } else if (parentValue === 'Module') {
-        filterValue = 'Module';
-      } else {
-        filterValue = parentValue;
-      }
-
-      if (field.name === 'parentId') {
-        payloadKey = 'componentType';
-      }
+  // Special handling for componentType dependent fields (keep existing logic)
+  if (field.options?.parentField === 'componentType') {
+    console.log('Using componentType special logic');
+    if (field.name === 'moduleName') {
+      filterValue = parentValue;
+    } else if (field.name === 'componentName') {
+      filterValue = parentValue;
+    } else if (field.name === 'parentId') {
+      payloadKey = 'componentType';
+      filterValue = parentValue;
     }
+  } else {
+    // Dynamic handling for all other dependent fields
+    // Use the parent field name as the payload key and parent value as filter
+    payloadKey = field.options?.parentField || 'codeType';
+    filterValue = parentValue;
   }
+
+
 
   this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
     .subscribe(options => {
-          console.log(`Options for ${field.name}:`, options); // 👈 Add this line
-
-   
       this.fieldOptions[field.name] = options;
 
       const control = this.form.get(field.name);
@@ -368,7 +361,6 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
           }
           
           control.setValue(valueToSet);
-        
         } else {
           control.setValue('');
         }

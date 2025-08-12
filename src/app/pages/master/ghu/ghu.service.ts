@@ -36,18 +36,29 @@ export class GhuService {
     );
   }
 
-
-
-  // GHU api  
+  //Cus GHU Map api  
   getCusGHUMap(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['GET_ALL']}`, payload);
   }
 
- deleteCusGHUMap(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['DELETE']}`, {
-    body: { ids }
-  });
-}
+  deleteCusGHUMap(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
+  updateCusGHUMap(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addCusGHUMap(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUS_GHU_MAP_ENDPOINTS['ADD']}`, data
+    );
+  }
 
 }

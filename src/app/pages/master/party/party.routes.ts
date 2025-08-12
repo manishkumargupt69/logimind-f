@@ -4,6 +4,7 @@ import { CustomerComponent } from "./customer/customer.component";
 import { VendorComponent } from "./vendor/vendor.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { CustomerContractComponent } from "./customer-contract/customer-contract.component";
 
 export const PARTY_ROUTES: Routes = [
     { 
@@ -25,6 +26,17 @@ export const PARTY_ROUTES: Routes = [
     { 
         path: 'vendor/vendor-form', 
         data: { breadcrumb: 'Vendor Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'customer-contract', 
+        data: { breadcrumb: 'Customer Contract' }, 
+        component: CustomerContractComponent
+    },
+    { 
+        path: 'customer-contract/customer-contract-form', 
+        data: { breadcrumb: 'Customer-Contract Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     }
