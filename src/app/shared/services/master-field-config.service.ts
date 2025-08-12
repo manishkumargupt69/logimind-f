@@ -926,23 +926,19 @@ export class MasterFieldConfigService {
           label: 'Department',
           colClass: 'col-span-3',
           config: {
-            type: 'select',
+            type: 'text',
             editable: true,
             validations: {
-              required: true
+              required: true,
+              pattern: '^[A-Za-z\\s&-]+$'
             },
             errorMessages: {
-              required: 'Please select a Department'
+              required: 'Department is required',
+              pattern: 'Department can only contain letters and spaces'
             }
           },
-          placeholder: 'Select a department',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Department' } },
-            optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          }
+          transformType: 'capitalize',
+          placeholder: 'Department'
         },
         {
           name: 'companyIds',
@@ -962,7 +958,6 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'company/search-company',
-            payload: { filters: { clientId: 1001 } },
             optionLabel: 'name',
             optionValue: 'id'
           }
@@ -1010,7 +1005,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'postalCodeId',
+          name: 'postalCode',
           label: 'Postal Code',
           colClass: 'col-span-3',
           config: {
@@ -1031,6 +1026,7 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           }
         },
+
         {
           name: 'dob',
           label: 'DOB',
@@ -1039,7 +1035,7 @@ export class MasterFieldConfigService {
             type: 'date',
             editable: true,
             minDate: new Date('1900-01-01'),
-            maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+            maxDate: new Date('2025-12-31')
           },
           placeholder: 'DOB'
         },
@@ -1838,11 +1834,10 @@ export class MasterFieldConfigService {
                 codeType: ''
               }
             },
-            optionLabel: 'moduleName', // ✅ Correct field
-            optionValue: 'id'          // ✅ Correct value field
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
           }
         },
-
 
         {
           name: 'componentName',
@@ -1860,13 +1855,20 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select a component',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
+            parentField: 'componentType',
             endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'componentName' } },
+            payload: {
+              filters: {
+                codeType: ''
+              }
+            },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          },
-        },
+            optionValue: 'codeValue',
+            preserveParentValue: true     // ✅ Add this flag
+          }
+        }
+        ,
         {
           name: 'description',
           label: 'Description',
@@ -1922,7 +1924,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a Parent type',
-          showWhen: { field: 'componentType', value: ['SUB_MODULE', 'COMPONENT'] }, // <-- Only show for these
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
           options: {
             type: 'dependent',
             endpoint: 'component/search-component',
@@ -1947,9 +1949,8 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['COMPONENT'] },
-          placeholder: 'Router Path',
-          specialCase: '/-'
+          showWhen: { field: 'componentType', value: ['Component'] },
+          placeholder: 'Router Path', specialCase: '/-'
         },
         {
           name: 'icon',
@@ -1968,7 +1969,6 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Icon Class',
           specialCase: '-'
-
         },
       ]
     }
