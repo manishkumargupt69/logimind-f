@@ -303,44 +303,97 @@ ngOnInit() {
     });
   }
 
-  loadDependentOptions(field: any, parentValue: any, childValue?: any) {
-    if (field.name === 'parentId' && field.options?.parentField === 'componentType') {
-      let filterValue = '';
-      if (parentValue === 'SUB_MODULE') {
-        filterValue = 'MODULE';
-      } else if (parentValue === 'COMPONENT') {
-        filterValue = 'SUB_MODULE';
-      }
+// loadDependentOptions(field: any, parentValue: string, childValue?: any) {
+//   const rawParentValue = parentValue?.toUpperCase().replace('-', '_');
+//   let filterValue = '';
+//   let payloadKey = 'codeType';
 
-      if (filterValue) {
-        this.dynamicOptionsService.getDependentOptions(field.options, filterValue)
-          .subscribe(options => {
-            this.fieldOptions[field.name] = options;
+//   console.log('--- Load Dependent Options ---');
+//   console.log('Field:', field.name);
+//   console.log('Parent value (raw):', parentValue);
+//   console.log('Parent field:', field.options?.parentField , rawParentValue);
 
-            if (childValue && options.some(opt => opt.id === childValue)) {
-              this.form.get(field.name)?.setValue(childValue);
-            } else {
-              this.form.get(field.name)?.setValue('');
-            }
-          });
+//    if (field.options?.parentField === 'componentType') {
+//     if (parentValue === 'Sub-Module') {
+//       filterValue = 'Module';
+//     } else if (parentValue === 'Component') {
+//         filterValue = 'Sub-Module';
+//         console.log("Filter Access" , filterValue);
+//     } else if (parentValue === 'Sub-Component') {
+//       filterValue = 'Component';
+//     } else if (parentValue === 'Module') {
+//       filterValue = 'Module';
+//     } else {
+//       filterValue = parentValue;
+//     }
+
+//     if (field.name === 'parentId') {
+//       payloadKey = 'componentType';
+//     }
+//   }
+
+
+//   console.log('Mapped filter value:', filterValue , parentValue);
+//   console.log('Payload key:', payloadKey);
+//   console.log('Endpoint:', field.options.endpoint);
+
+//   this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
+//     .subscribe(options => {
+//       this.fieldOptions[field.name] = options;
+
+//       const control = this.form.get(field.name);
+//       if (childValue && options.some(o => o.id === childValue)) {
+//         control?.setValue(childValue);
+//       } else {
+//         control?.setValue('');
+//       }
+//     });
+// }
+loadDependentOptions(field: any, parentValue: string, childValue?: any) {
+  const rawParentValue = parentValue?.toUpperCase().replace('-', '_');
+  let filterValue = '';
+  let payloadKey = 'codeType';
+
+  const preserveParent = field.options?.preserveParentValue === true;
+
+  if (preserveParent) {
+    // ✅ Use the exact value from parent (e.g., "Sub-Module")
+    filterValue = parentValue;
+  } else {
+    // 🧠 Default mapping logic for fields like moduleName
+    if (field.options?.parentField === 'componentType') {
+      if (parentValue === 'Sub-Module') {
+        filterValue = 'Module';
+      } else if (parentValue === 'Component') {
+        filterValue = 'Sub-Module';
+      } else if (parentValue === 'Sub-Component') {
+        filterValue = 'Component';
+      } else if (parentValue === 'Module') {
+        filterValue = 'Module';
       } else {
-        this.fieldOptions[field.name] = [];
-        this.form.get(field.name)?.setValue('');
+        filterValue = parentValue;
       }
 
-    } else {
-      this.dynamicOptionsService.getDependentOptions(field.options, parentValue)
-        .subscribe(options => {
-          this.fieldOptions[field.name] = options;
-
-          if (childValue && options.some(opt => opt.id === childValue)) {
-            this.form.get(field.name)?.setValue(childValue);
-          } else {
-            this.form.get(field.name)?.setValue('');
-          }
-        });
+      if (field.name === 'parentId') {
+        payloadKey = 'componentType';
+      }
     }
   }
+
+  this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
+    .subscribe(options => {
+      this.fieldOptions[field.name] = options;
+
+      const control = this.form.get(field.name);
+      if (childValue && options.some(o => o.id === childValue)) {
+        control?.setValue(childValue);
+      } else {
+        control?.setValue('');
+      }
+    });
+}
+
+
 
   getFieldOptions(fieldName: string): any[] {
     return this.fieldOptions[fieldName] || [];
