@@ -78,14 +78,9 @@ export class CustomerContractComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        postalCode: { select: { code: true } },
-        state: { select: { name: true } },
-        city: { select: { name: true } }
-      }
+      ...(payload.filters ? { filters: payload.filters } : {})
     };
-    this.partyService.getCustomer(apiPayload).subscribe(response => {
+    this.partyService.getContract(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -94,7 +89,7 @@ export class CustomerContractComponent {
   async addData() {
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
       info: {
-        master: 'customer',
+        master: 'customerContract',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -111,7 +106,7 @@ export class CustomerContractComponent {
     console.log(selected, 'row');
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
       info: {
-        master: 'customer',
+        master: 'customerContract',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -128,24 +123,24 @@ export class CustomerContractComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one customer to delete.');
+      this.utilityService.openSnackBar('Please select at least one customer contract to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} customer(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} customer contract(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         console.log('Deleting customer IDs:', idArray);
-        this.partyService.deleteCustomer(idArray).subscribe({
+        this.partyService.deleteContract(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Customer(s) deleted successfully');
+            this.utilityService.openSnackBar('Customer contract(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting customer(s).');
+            this.utilityService.openSnackBar('Error deleting customer contract(s).');
           }
         });
       },
@@ -159,7 +154,7 @@ export class CustomerContractComponent {
 
     if (id) {
       // Update
-      this.partyService.updateCustomer(id, payload).subscribe({
+      this.partyService.updateContract(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/party/customer-contract']);
@@ -167,7 +162,7 @@ export class CustomerContractComponent {
       });
     } else {
       // Add
-      this.partyService.addCustomer(payload).subscribe({
+      this.partyService.addContract(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/party/customer-contract']);
