@@ -382,13 +382,33 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
 
   this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
     .subscribe(options => {
+   
       this.fieldOptions[field.name] = options;
 
       const control = this.form.get(field.name);
-      if (childValue && options.some(o => o.id === childValue)) {
-        control?.setValue(childValue);
-      } else {
-        control?.setValue('');
+      if (control && childValue) {
+        // Try to find a matching option
+        const matchingOption = options.find(o => 
+          o.id === childValue || 
+          o.codeValue === childValue || 
+          o.value === childValue ||
+          o.componentName === childValue ||
+          o.name === childValue ||
+          o.parentId === childValue  // Add this for parentId field
+        );
+        
+        if (matchingOption) {
+          // For parentId field, we need to set the option's id, not the parentId
+          let valueToSet = childValue;
+          if (field.name === 'parentId') {
+            valueToSet = matchingOption.id;
+          }
+          
+          control.setValue(valueToSet);
+        
+        } else {
+          control.setValue('');
+        }
       }
     });
 }
