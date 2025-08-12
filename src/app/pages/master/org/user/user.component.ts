@@ -30,7 +30,12 @@ export class UserComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [];
+  columnDefs = [
+    { field: 'name', headerName: 'Name', filter: true, sortable: true },
+    { field: 'email', headerName: 'Email', filter: true, sortable: true },
+    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
+    { field: 'userId', headerName: 'User Id', filter: true, sortable: true }
+  ];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -42,6 +47,7 @@ export class UserComponent {
     suppressFilterSync: true
   };
 
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -49,10 +55,6 @@ export class UserComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => {
-  return this.orgService.getUser({ ...payload, Excel: true, });
-};
-
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -133,89 +135,79 @@ export class UserComponent {
     });
   }
 
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+    ? [item]
+    : item && typeof item === 'object' && item.id
+    ? [item.id]
+    : [];
 
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one user to delete.');
-      return;
-    }
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one user to delete.');
+    return;
+  }
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} user(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        console.log('Deleting user IDs:', idArray);
-        this.orgService.deleteUser(idArray).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('User(s) deleted successfully');
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting user(s).');
-          }
-        });
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} user(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      console.log('Deleting user IDs:', idArray);
+      this.orgService.deleteUser(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('User(s) deleted successfully');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting user(s).');
+        }
+      });
+    },
+  });
+}
+
+
+handleFormSubmit(value: any, id: any) {
+  const payload = { ...value };
+
+  // ✅ Map postalCode → postalCodeId for backend
+  if (payload.postalCode) {
+    payload.postalCodeId = payload.postalCode;
+    delete payload.postalCode;
+  }
+
+  // ✅ Convert mobile to string only for new entries
+  if (!id && payload.mobile) {
+    payload.mobile = String(payload.mobile);
+  }
+
+  if (id) {
+    // Update
+    this.orgService.updateUser(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      },
+    });
+  } else {
+    // Add
+    this.orgService.addUser(payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Create Successfully.');
+        this.router.navigate(['/master/org/user']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
       },
     });
   }
-
-
-  handleFormSubmit(value: any, id: any) {
-    // Start with a shallow copy
-    let payload = { ...value };
-
-    // ✅ Map postalCode → postalCodeId for backend
-    if (payload.postalCode) {
-      payload.postalCodeId = payload.postalCode;
-      delete payload.postalCode;
-    }
-
-    // ✅ Convert mobile to string only for new entries
-    if (!id && payload.mobile) {
-      payload.mobile = String(payload.mobile);
-    }
-
-    // ✅ Remove keys with null, undefined, or 'none' string
-    Object.keys(payload).forEach(key => {
-      const val = payload[key];
-      if (val === null || val === undefined || val === 'none') {
-        delete payload[key];
-      }
-    });
-
-    if (id) {
-      // Update
-      this.orgService.updateUser(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addUser(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
-  }
-
+}
 
 
   handleFormCancel() {
