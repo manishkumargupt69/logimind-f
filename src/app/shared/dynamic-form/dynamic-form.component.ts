@@ -360,7 +360,17 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   if (field.options?.parentField === 'componentType') {
     console.log('Using componentType special logic');
     if (field.name === 'moduleName') {
-      filterValue = parentValue;
+
+     if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+            filterValue = 'Sub-Module';
+            console.log("Filter Access" , filterValue);
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+        } 
     } else if (field.name === 'componentName') {
       filterValue = parentValue;
     } else if (field.name === 'parentId') {
