@@ -50,7 +50,7 @@ export class VendorComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.partyService.getVendor(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     

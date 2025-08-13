@@ -393,6 +393,7 @@ onColumnVisible(event: any) {
     this.searchString = search;
     this.page = 1;
     this.emitPayload();
+    
   }
 
   onRowClicked(event: any) {

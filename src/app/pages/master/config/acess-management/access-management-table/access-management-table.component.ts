@@ -59,7 +59,7 @@ export class AccessManagementTableComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.geoService.getAllUsers(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
 

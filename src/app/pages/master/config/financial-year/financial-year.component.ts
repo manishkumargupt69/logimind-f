@@ -55,7 +55,7 @@ export class FinancialYearComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.config_Service.getFinancialYear(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
