@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 
 @Component({
   selector: 'app-user',
@@ -58,12 +57,13 @@ export class UserComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'user') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'user') {
         this.handleFormCancel();

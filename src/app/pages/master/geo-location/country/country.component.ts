@@ -7,7 +7,6 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -68,12 +67,15 @@ export class CountryComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    // Subscribe to form submit events - allow retries after failures
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'country') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
+    // Subscribe to form cancel events
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'country') {
         this.handleFormCancel();
@@ -170,6 +172,7 @@ confirmDelete(ids: string[] | string) {
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);
+          // Don't navigate on error - allow user to retry
         }
       });
     } else {
@@ -181,6 +184,7 @@ confirmDelete(ids: string[] | string) {
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);
+          // Don't navigate on error - allow user to retry
         }
       });
     }

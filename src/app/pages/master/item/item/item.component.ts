@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
 @Component({
@@ -53,12 +52,13 @@ export class ItemsComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'item') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'item') {
         this.handleFormCancel();
@@ -106,9 +106,7 @@ export class ItemsComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/item/item/item-form'], {
       info: {
         master: 'item',
@@ -138,8 +136,7 @@ confirmDelete(ids: string[] | string) {
           this.utilityService.openSnackBar('Item(s) deleted successfully.');
         },
         error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting item(s).');
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }
@@ -153,17 +150,23 @@ confirmDelete(ids: string[] | string) {
     };
 
     if (id) {
-      // Update
       this.itemService.updateItem(id, payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/item/item']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.itemService.addItem(payload).subscribe({
         next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/item/item']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

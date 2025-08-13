@@ -1950,8 +1950,8 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Component'] },
-          placeholder: 'Router Path', specialCase: '/-'
+          showWhen: { field: 'componentType', value: ['Component','Sub-Component'] },
+          placeholder: 'Router Path',specialCase: '/-'
         },
         {
           name: 'icon',
@@ -2073,7 +2073,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
-            params: { codeType: 'articleCategory' },
+            payload: { filters: { codeType: 'Article Category' } },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
@@ -2132,7 +2132,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
-            params: { codeType: 'articleLocation' },
+            payload: { filters: {codeType: 'Article Location'} },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },

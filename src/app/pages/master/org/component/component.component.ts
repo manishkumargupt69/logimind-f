@@ -95,12 +95,16 @@ export class ComponentComponent {
     console.log(this.moduleName, this.componentName, 'moduleName, componentName');
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    // Subscribe to form submit events - allow retries after failures
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'component') {
-        console.log(event, 'event')
+        console.log('Form submit event received:', event);
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
+    // Subscribe to form cancel events
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'component') {
         this.handleFormCancel();
@@ -198,7 +202,7 @@ confirmDelete(item: string | any | any[]) {
 }
 
 
-  handleFormSubmit(value: any, id: any) {
+  handleFormSubmit(value: any, id?: any) {
     const payload = {
       ...value
     };
@@ -209,6 +213,11 @@ confirmDelete(item: string | any | any[]) {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/component']);
+        },
+        error: (err) => {
+          console.error('Update API error:', err);
+          this.utilityService.openSnackBar('Error updating component(s).');
+          // Don't navigate on error - allow user to retry
         }
       });
     } else {
@@ -216,7 +225,12 @@ confirmDelete(item: string | any | any[]) {
       this.orgService.addComponent(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
-          // this.router.navigate(['/master/org/component']);
+          this.router.navigate(['/master/org/component']);
+        },
+        error: (err) => {
+          console.error('Add API error:', err);
+          this.utilityService.openSnackBar('Error creating component(s).');
+          // Don't navigate on error - allow user to retry
         }
       });
     }
