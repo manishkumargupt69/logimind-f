@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
 @Component({
@@ -49,21 +48,21 @@ export class CustomerContractComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.partyService.getContract(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'customerContract') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'customerContract') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
@@ -101,9 +100,7 @@ export class CustomerContractComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
       info: {
         master: 'customerContract',
@@ -132,15 +129,13 @@ export class CustomerContractComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting customer IDs:', idArray);
         this.partyService.deleteContract(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('Customer contract(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting customer contract(s).');
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
@@ -153,19 +148,23 @@ export class CustomerContractComponent {
     };
 
     if (id) {
-      // Update
       this.partyService.updateContract(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/party/customer-contract']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.partyService.addContract(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/party/customer-contract']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

@@ -50,7 +50,7 @@ export class GhuComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

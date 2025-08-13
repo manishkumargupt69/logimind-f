@@ -11,6 +11,7 @@
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
 (add)="addData()"
+[exportFn]="exportFn"
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
 (payloadChange)="onTablePayload($event)">

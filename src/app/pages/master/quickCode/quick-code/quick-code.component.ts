@@ -6,7 +6,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { QuickCodeService } from '../quick-code.service';
 
 @Component({
@@ -49,21 +48,21 @@ export class QuickCodeComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.quickService.getQuickCode(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'quickCode') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'quickCode') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
@@ -101,9 +100,7 @@ export class QuickCodeComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
       info: {
         master: 'quickCode',
@@ -138,8 +135,7 @@ export class QuickCodeComponent {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting quick code(s).');
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
@@ -152,19 +148,23 @@ export class QuickCodeComponent {
     };
 
     if (id) {
-      // Update
       this.quickService.updateQuickCode(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully')
           this.router.navigate(['/master/quick-code/quick-code']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.quickService.addQuickCode(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully')
           this.router.navigate(['/master/quick-code/quick-code']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

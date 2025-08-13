@@ -47,7 +47,7 @@ export class LanguageComponent {
       suppressSorting: false,
       suppressFilterSync: true,  
     };
-  
+  exportFn = (payload: any) => this.config_Service.getLanguage(payload);
     // theme = themeQuartz.withParams({ accentColor: 'blue' });
     gridOptions = {
       rowSelection: {

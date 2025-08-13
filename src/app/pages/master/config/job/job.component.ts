@@ -55,7 +55,7 @@ export class JobComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.config_Service.getJob(payload);
 fields =[
   { field: 'jobName', headerName: 'Job Name', filter: true, sortable: true },
   { field: 'jobSequence', headerName: 'Job Sequence', filter: true, sortable: true },

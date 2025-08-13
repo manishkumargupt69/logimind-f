@@ -51,6 +51,7 @@ export class TransportRouteComponent {
       headerCheckbox: true
     }
   };
+      exportFn = (payload: any) => this.networkService.getTransportRoute(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);

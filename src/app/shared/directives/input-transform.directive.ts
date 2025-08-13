@@ -187,7 +187,7 @@ onInput(event: any) {
         basePattern = `[^A-Za-z0-9${allowedExtras}]`; // allow letters + numbers
         break;
       default:
-        basePattern = `[^A-Za-z\\s${allowedExtras}]`;
+        basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
         break;
     }
 

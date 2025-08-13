@@ -49,6 +49,7 @@ export class ServiceNetworkComponent {
       headerCheckbox: true
     }
   };
+exportFn = (payload: any) => this.networkService.getServiceNetwork(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);

@@ -68,6 +68,7 @@ export class ClientComponent {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => this.clientService.getClient(payload);
   constructor(private route: ActivatedRoute) {}
 
 
