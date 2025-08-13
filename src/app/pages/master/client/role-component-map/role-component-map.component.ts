@@ -83,6 +83,16 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     if (!node.parent) return false; // no parent → root node
     return this.selectedNodes.includes(node.parent);
   }
+
+  hasSelectedChildren(node: TreeNode): boolean {
+    if (!node.children?.length) return false;
+    return node.children.some(child => this.selectedNodes.includes(child));
+  }
+
+  isCheckboxDisabled(node: TreeNode): boolean {
+    // Disable child checkbox if parent is selected
+    return this.isParentSelected(node);
+  }
   getRoleComponentMap(selectedRoleId: number) {
     this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
       const rawData = res?.data;
@@ -104,6 +114,12 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       
       // Check if the click was on a checkbox
       if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
+        // Prevent selection of children if parent is already selected
+        if (this.isParentSelected(event.node)) {
+          // Remove the node from selection since parent is already selected
+          this.selectedNodes = this.selectedNodes.filter(node => node.key !== event.node.key);
+          return;
+        }
         // Allow the selection and handle parent-child relationships manually
         this.handleCheckboxSelection(event.node, true);
       } else {
@@ -150,6 +166,11 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       // Remove the node from selection
       this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
       
+      // Clear the assigned actions when node is unchecked
+      if (node.data) {
+        node.data.assignedActions = [];
+      }
+      
       // If parent is unselected, add children back to selection if they had access
       if (node.children?.length) {
         this.addChildrenBackToSelection(node);
@@ -161,6 +182,10 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
   private removeChildrenFromSelection(parentNode: TreeNode) {
     const removeChildren = (node: TreeNode) => {
       this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      // Clear child actions when parent is selected
+      if (node.data) {
+        node.data.assignedActions = [];
+      }
       if (node.children?.length) {
         node.children.forEach(removeChildren);
       }
@@ -225,12 +250,17 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     };
   }
   setSelectedNodes(nodes: TreeNode[]) {
+    this.selectedNodes = []; // Reset and ensure it's an array
     const collectSelected = (tree: TreeNode[], parentHasAccess = false) => {
       for (let node of tree) {
         const currentHasAccess = node.data?.hasAccess || parentHasAccess;
   
         if (currentHasAccess) {
           this.selectedNodes.push(node);
+          // If parent has access, also add children for visual feedback
+          if (node.children?.length) {
+            this.addChildrenForVisualFeedback(node);
+          }
         }
   
         if (node.children?.length) {
@@ -240,6 +270,21 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     };
   
     collectSelected(nodes);
+  }
+
+  private addChildrenForVisualFeedback(parentNode: TreeNode) {
+    const addChildren = (node: TreeNode) => {
+      if (!this.selectedNodes.find(n => n.key === node.key)) {
+        this.selectedNodes.push(node);
+      }
+      if (node.children?.length) {
+        node.children.forEach(addChildren);
+      }
+    };
+    
+    if (parentNode.children?.length) {
+      parentNode.children.forEach(addChildren);
+    }
   }
 
   getActionOptions(actions: string[]): { label: string; value: string }[] {
