@@ -359,13 +359,31 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   // Special handling for componentType dependent fields (keep existing logic)
   if (field.options?.parentField === 'componentType') {
     console.log('Using componentType special logic');
-    if (field.name === 'moduleName') {
-      filterValue = parentValue;
+    if (field.name === 'moduleName' ) {
+     if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+            filterValue = 'Sub-Module';
+            console.log("Filter Access" , filterValue);
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+      } 
     } else if (field.name === 'componentName') {
       filterValue = parentValue;
     } else if (field.name === 'parentId') {
       payloadKey = 'componentType';
-      filterValue = parentValue;
+      if (parentValue === 'Sub-Module') {
+        filterValue = 'Module';
+      } else if (parentValue === 'Component') {
+          filterValue = 'Sub-Module';
+          console.log("Filter Access" , filterValue);
+      } else if (parentValue === 'Sub-Component') {
+        filterValue = 'Component';
+      } else if (parentValue === 'Module') {
+        filterValue = 'Module';
+    } 
     }
   } else {
     // Dynamic handling for all other dependent fields
