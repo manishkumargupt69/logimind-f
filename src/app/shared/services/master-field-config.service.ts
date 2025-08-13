@@ -1949,7 +1949,7 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Component'] },
+          showWhen: { field: 'componentType', value: ['Component','Sub-Component'] },
           placeholder: 'Router Path',specialCase: '/-'
         },
         {
