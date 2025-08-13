@@ -657,10 +657,22 @@ export class AppTopbar {
             return;
         }
         // 2. Check for login profile image
-        const loginData = localStorage.getItem('loginDataInfo');
-        if (loginData) {
+        const loginDataInfo = localStorage.getItem('loginDataInfo');
+        if (loginDataInfo) {
+          console.log(loginDataInfo,'loginDataInfo');
             try {
-                const parsed = JSON.parse(loginData);
+                const parsed = JSON.parse(loginDataInfo);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) { }
+        }
+        const loginInfo = localStorage.getItem('loginInfo');
+        if (loginInfo) {
+          console.log(loginInfo,'loginInfo');
+            try {
+                const parsed = JSON.parse(loginInfo);
                 if (parsed?.userData?.profile) {
                     this.profileImageUrl = parsed.userData.profile;
                     return;
@@ -668,7 +680,6 @@ export class AppTopbar {
             } catch (e) { }
         }
         // 3. Fallback to default avatar
-        this.profileImageUrl = '/images/default-image.png';
     }
     selectedinfo: any = {}
 }
