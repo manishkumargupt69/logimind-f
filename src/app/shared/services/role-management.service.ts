@@ -11,6 +11,7 @@ export interface Component {
   icon?: string | null;
   children?: Component[];
   permission?: string[]; // ['read', 'write', 'delete', 'create']
+  hasAccess?: boolean; // Added for backward compatibility
 }
 
 export interface Role {
@@ -295,16 +296,22 @@ export class RoleManagementService {
           component.moduleName.toLowerCase() === targetModuleName.toLowerCase() &&
           component.componentName.toLowerCase() === targetComponentName.toLowerCase()) {
         
-        console.log(`Found matching component: ${component.componentName} with permissions:`, component.permission);
+        console.log(`Found matching component: ${component.componentName} with permissions:`, component.permission, 'hasAccess:', component.hasAccess);
         
         // Check if user has permission for this component
-        // Note: hasAccess is not in our interface, so we check permissions instead
-        const hasAccess = !!(component.permission && 
-               Array.isArray(component.permission) && 
-               component.permission.length > 0);
-        
-        console.log(`Access granted for ${component.componentName}:`, hasAccess);
-        return hasAccess;
+        // First check hasAccess if it exists, then fall back to permissions
+        if (component.hasAccess !== undefined) {
+          const hasAccess = component.hasAccess === true;
+          console.log(`Access granted for ${component.componentName} (from hasAccess):`, hasAccess);
+          return hasAccess;
+        } else {
+          // Fallback to permission check for backward compatibility
+          const hasAccess = !!(component.permission && 
+                 Array.isArray(component.permission) && 
+                 component.permission.length > 0);
+          console.log(`Access granted for ${component.componentName} (from permissions):`, hasAccess);
+          return hasAccess;
+        }
       }
       
       // Recursively check children
@@ -528,27 +535,52 @@ export class RoleManagementService {
   }
 
   /**
-   * Get permissions for a specific module/component
+   * Get permissions for a specific module/component by recursively traversing the hierarchy
    */
   getPermissionsForComponent(moduleName: string, componentName: string): string[] {
+    console.log(`Getting permissions for: ${moduleName}/${componentName}`);
+    
     const roleComponent = this.currentRoleObject?.roleComponent;
     if (!roleComponent || !Array.isArray(roleComponent)) {
+      console.log('No role component found');
       return [];
     }
-    // Traverse the hierarchy to find the component
-    for (const module of roleComponent) {
-      if (module?.moduleName === moduleName && module?.children && Array.isArray(module.children)) {
-        for (const subModule of module.children) {
-          if (subModule?.children && Array.isArray(subModule.children)) {
-            for (const component of subModule.children) {
-              if (component?.componentName === componentName) {
-                return component?.permission || [];
-              }
-            }
-          }
+    
+    // Recursively search through the hierarchy
+    const permissions = this.findComponentPermissionsInHierarchy(roleComponent, moduleName, componentName);
+    console.log(`Found permissions for ${moduleName}/${componentName}:`, permissions);
+    return permissions;
+  }
+
+  /**
+   * Recursively search for component permissions in the hierarchy
+   */
+  private findComponentPermissionsInHierarchy(components: Component[], targetModuleName: string, targetComponentName: string): string[] {
+    if (!components || !Array.isArray(components)) {
+      return [];
+    }
+    
+    for (const component of components) {
+      if (!component) continue;
+      
+      // Check if this component matches our target
+      if (component.moduleName && component.componentName &&
+          component.moduleName.toLowerCase() === targetModuleName.toLowerCase() &&
+          component.componentName.toLowerCase() === targetComponentName.toLowerCase()) {
+        
+        console.log(`Found matching component: ${component.componentName} with permissions:`, component.permission);
+        return component?.permission || [];
+      }
+      
+      // Recursively check children
+      if (component.children && Array.isArray(component.children)) {
+        const foundInChildren = this.findComponentPermissionsInHierarchy(component.children, targetModuleName, targetComponentName);
+        if (foundInChildren && foundInChildren.length > 0) {
+          return foundInChildren;
         }
       }
     }
+    
     return [];
   }
 } 
