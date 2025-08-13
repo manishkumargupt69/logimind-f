@@ -97,7 +97,6 @@ export class AppMenu implements OnInit {
             return null;
         }
         
-        
         const moduleMenuItems: MenuItem[] = [];
 
         // Generate menu items for each sub-module
@@ -108,16 +107,13 @@ export class AppMenu implements OnInit {
             }
         });
 
-        // If no menu items found, return null
-        if (moduleMenuItems.length === 0) {
-            return null;
-        }
-
+        // Always show the module, even if it has no sub-modules
+        // This provides organizational structure even when empty
         const finalMenuItem = {
             label: module.componentName,
             icon: (module?.icon && module.icon !== null) ? module?.icon : 'pi pi-fw pi-user',
             visible: this.roleManagementService.hasModuleAccess(module?.componentName),
-            items: moduleMenuItems,
+            items: moduleMenuItems, // Can be empty array
             moduleName: module?.moduleName,
             componentName: module?.componentName,
             queryParams: {
@@ -139,11 +135,13 @@ export class AppMenu implements OnInit {
                 
         // Check if this sub-module has children
         const hasChildren = subModule?.children && Array.isArray(subModule?.children) && subModule.children.length > 0;
+        // Check if this sub-module has a route
+        const hasRoute = subModule?.routeLink && subModule.routeLink !== null;
         
         if (hasChildren) {
             // Sub-module has children - make it a container
             const menuItem: MenuItem = {
-                label: subModule.componentName,
+                label: subModule?.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
                 visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 items: [],
@@ -167,19 +165,34 @@ export class AppMenu implements OnInit {
                 }
             });
 
-            return menuItem.items!.length > 0 ? menuItem : null;
-        } else {
-            // Sub-module has no children - make it clickable if it has a route
-            const routePath = (subModule?.routeLink && subModule.routeLink !== null)
-                ? subModule.routeLink
-                : '/dashboards/analytics';
-            
+            return menuItem;
+        } else if (hasRoute) {
+            // Sub-module has no children but has a route - make it clickable
             return {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
-                routerLink: [routePath],
+                routerLink: [subModule?.routeLink],
                 visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 menuClick: true,
+                moduleName: subModule?.moduleName,
+                componentName: subModule?.componentName,
+                queryParams: {
+                    moduleName: subModule?.moduleName,
+                    componentName: subModule?.componentName
+                },
+                command: () => {
+                    // Set context when sub-module is accessed
+                    this.contextService.setContext(subModule?.moduleName || '', subModule?.componentName || '');
+                }
+            };
+        } else {
+            // Sub-module has no children and no route - show it as a non-clickable container
+            // This provides organizational structure even when empty
+            return {
+                label: subModule.componentName,
+                icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
+                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
+                items: [], // Empty items array
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
                 queryParams: {
@@ -201,6 +214,8 @@ export class AppMenu implements OnInit {
             
         // Check if this component has children (Sub-Components)
         const hasChildren = component?.children && Array.isArray(component?.children) && component.children.length > 0;
+        // Check if this component has a route
+        const hasRoute = component?.routeLink && component.routeLink !== null;
         
         if (hasChildren) {
             // Component has children (Sub-Components) - make it a container
@@ -229,19 +244,34 @@ export class AppMenu implements OnInit {
                 }
             });
 
-            return menuItem.items!.length > 0 ? menuItem : null;
-        } else {
-            // Component has no children - make it clickable if it has a route
-            const routePath = (component?.routeLink && component.routeLink !== null) 
-                ? component.routeLink 
-                : '/dashboards/analytics';
-
+            return menuItem;
+        } else if (hasRoute) {
+            // Component has no children but has a route - make it clickable
             return {
                 label: component.componentName,
                 icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
-                routerLink: [routePath],
+                routerLink: [component?.routeLink],
                 visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
                 menuClick: true,
+                moduleName: component?.moduleName,
+                componentName: component?.componentName,
+                queryParams: {
+                    moduleName: component?.moduleName,
+                    componentName: component?.componentName
+                },
+                command: () => {
+                    // Set context when component is accessed
+                    this.contextService.setContext(component?.moduleName || '', component?.componentName || '');
+                }
+            };
+        } else {
+            // Component has no children and no route - show it as a non-clickable container
+            // This provides organizational structure even when empty
+            return {
+                label: component.componentName,
+                icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
+                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                items: [], // Empty items array
                 moduleName: component?.moduleName,
                 componentName: component?.componentName,
                 queryParams: {
