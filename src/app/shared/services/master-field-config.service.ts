@@ -774,7 +774,7 @@ export class MasterFieldConfigService {
           placeholder: 'e.g. ABCDE1234F',
         },
         {
-          name: 'gstNo',
+          name: 'gstNoClient',
           label: 'GST No.',
           colClass: 'col-span-3',
           config: {
@@ -1026,7 +1026,6 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           }
         },
-
         {
           name: 'dob',
           label: 'DOB',
@@ -1035,11 +1034,16 @@ export class MasterFieldConfigService {
             type: 'date',
             editable: true,
             minDate: new Date('1900-01-01'),
-            maxDate: new Date('2025-12-31')
+            maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18)),  // ✅ Must be at least 18
+            validations: {
+              maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+            },
+            errorMessages: {
+              maxDate: 'You must be at least 18 years old'
+            }
           },
           placeholder: 'DOB'
-        },
-
+        }
       ]
     }
     if (master === 'company') {
@@ -2094,19 +2098,21 @@ export class MasterFieldConfigService {
         {
           name: 'articleDescription',
           label: 'Article Description',
-          colClass: 'w-full px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
-            type: 'textarea',
+            type: 'text',
             editable: true,
             required: true,
             validations: {
-              required: true
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'Article description is required'
+              required: 'Description is required',
+              pattern: 'Description can only contain letters and spaces'
             }
           },
-          placeholder: 'e.g. 800W digital microwave'
+          placeholder: 'Description'
         },
         {
           name: 'articleLocation',
@@ -2172,7 +2178,7 @@ export class MasterFieldConfigService {
         {
           name: 'dimensionLength',
           label: 'Length (cm)',
-          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2191,7 +2197,7 @@ export class MasterFieldConfigService {
         {
           name: 'dimensionWidth',
           label: 'Width (cm)',
-          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2210,7 +2216,7 @@ export class MasterFieldConfigService {
         {
           name: 'dimensionHeight',
           label: 'Height (cm)',
-          colClass: 'w-full md:w-1/3 px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'number',
             editable: true,
@@ -2237,7 +2243,6 @@ export class MasterFieldConfigService {
           defaultValue: 0,
           disabled: true
         },
-
         {
           name: 'dimensionUom',
           label: 'Dimension Unit',
@@ -2313,7 +2318,7 @@ export class MasterFieldConfigService {
         {
           name: 'skillsRequired',
           label: 'Skills Required',
-          colClass: 'w-full px-2 mb-4',
+          colClass: 'col-span-3',
           config: {
             type: 'text',
             editable: true
@@ -2387,21 +2392,27 @@ export class MasterFieldConfigService {
           placeholder: 'e.g. 0',
           showWhen: { field: 'installationRequired', value: true }
         },
-
         {
           name: 'remarks',
-          label: 'Remarks',
-          colClass: 'w-full px-2 mb-4',
+          label: 'Remark',
+          placeholder: 'Remark',
+          colClass: 'col-span-3',
           config: {
             type: 'textarea',
-            editable: true
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+            },
+            errorMessages: {
+              pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+            }
           },
-          placeholder: 'Any additional notes'
+          specialCase: ".,-"
         },
         {
           name: 'isActive',
           label: 'Is Active',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2410,7 +2421,7 @@ export class MasterFieldConfigService {
         {
           name: 'deinstallationRequired',
           label: 'Deinstallation Required',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2419,7 +2430,7 @@ export class MasterFieldConfigService {
         {
           name: 'installationRequired',
           label: 'Installation Required',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2428,7 +2439,7 @@ export class MasterFieldConfigService {
         {
           name: 'fragile',
           label: 'Fragile',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -2437,7 +2448,7 @@ export class MasterFieldConfigService {
         {
           name: 'cratingRequired',
           label: 'Crating Required',
-          colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+          colClass: 'col-span-3',
           config: {
             type: 'checkbox',
             editable: true
@@ -3833,7 +3844,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'component/search-component',
-            payload:{page:1,limit:150},
+            payload: { page: 1, limit: 150 },
             optionLabel: 'componentName',
             optionValue: 'id'
           },
@@ -3942,7 +3953,9 @@ export class MasterFieldConfigService {
               pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
             }
           },
-          placeholder: "e.g. 123 Main St, Apt 4B"
+          placeholder: "e.g. 123 Main St, Apt 4B",
+          transformType: 'none',
+          specialCase: "-./#&, ()'"
         },
         {
           name: 'address2',
@@ -3958,7 +3971,9 @@ export class MasterFieldConfigService {
               pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
             }
           },
-          placeholder: 'e.g. 12 Main St, Apt 4C'
+          placeholder: 'e.g. 12 Main St, Apt 4C',
+          transformType: 'none',
+          specialCase: "-./#&,()'"
         },
         {
           name: 'stateId',
@@ -4039,7 +4054,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'e.g. 22AAAAA0000A1Z5',
-          transformType: 'uppercase'
+          transformType: 'uppercaseWithNumbers'
         },
 
         {
@@ -4127,6 +4142,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
+          specialCase:'.,-',
           placeholder: 'e.g. v1.0, 2023-release'
         },
         {
@@ -4144,7 +4160,7 @@ export class MasterFieldConfigService {
               pattern: 'Contract Description cannot contain numbers'
             }
           },
-          placeholder: 'Contract Description',
+          placeholder: 'Contract Description'
         },
         {
           name: 'customerProjectName',
@@ -4162,6 +4178,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Customer Project Name',
+          transformType: 'none'
         },
         {
           name: 'rfpNumber',
@@ -4180,14 +4197,15 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'uppercaseWithNumbers',
-          placeholder: 'e.g. RFP-2025-001'
+          placeholder: 'e.g. RFP-2025-001',
+          specialCase: '-'
         },
         {
           name: 'rfpDate',
           label: 'RFP Date',
           colClass: 'col-span-3',
           config: {
-            type: 'datetime-local',
+            type: 'date',
             editable: true,
             validations: {
               required: true
@@ -4223,7 +4241,7 @@ export class MasterFieldConfigService {
           label: 'Contract Start Date',
           colClass: 'col-span-3',
           config: {
-            type: 'datetime-local',
+            type: 'date',
             editable: true,
             validations: {
               required: true
@@ -4240,7 +4258,7 @@ export class MasterFieldConfigService {
           label: 'Contract End Date',
           colClass: 'col-span-3',
           config: {
-            type: 'datetime-local',
+            type: 'date',
             editable: true,
             validations: {
               required: true
@@ -4254,7 +4272,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'contractStatus',
-          label: 'Contract Status',
+          label: 'Status',
           colClass: 'col-span-3',
           config: {
             type: 'select',
@@ -4263,11 +4281,14 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Contract status is required'
+              required: 'Please select status'
             }
           },
-          transformType: 'none',
-          placeholder: 'e.g. Active'
+          options: [
+            { label: 'Active', value: 'Active' },
+            { label: 'In Active', value: 'InActive' }
+          ],
+          placeholder: 'Select Status'
         },
         {
           name: 'customerCode',
