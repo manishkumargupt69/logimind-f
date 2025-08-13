@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 
@@ -55,12 +54,16 @@ export class RoleComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    // Subscribe to form submit events - allow retries after failures
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'role') {
-        console.log(event, 'event')
+        console.log('Form submit event received:', event);
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
+    // Subscribe to form cancel events
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'role') {
         this.handleFormCancel();
@@ -150,6 +153,9 @@ export class RoleComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/role']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
@@ -158,6 +164,9 @@ export class RoleComponent {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/org/role']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

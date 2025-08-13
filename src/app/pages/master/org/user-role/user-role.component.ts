@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
 @Component({
@@ -54,18 +53,18 @@ export class UserRoleComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'userRole') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'userRole') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
@@ -118,7 +117,6 @@ export class UserRoleComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/org/user-role/user-role-form'], {
       info: {
         master: 'userRole',
@@ -130,7 +128,6 @@ export class UserRoleComponent {
   }
 
   confirmDelete(id: any) {
-    console.log('Delete called with id:', id);
     if (!id) {
       this.utilityService.openSnackBar('Please select a row to delete.');
       return;
@@ -143,9 +140,10 @@ export class UserRoleComponent {
         this.orgService.deleteUserRole(id).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('User role deleted successfully');
           },
           error: (err) => {
-            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       }
@@ -158,19 +156,23 @@ export class UserRoleComponent {
     };
 
     if (id) {
-      // Update
       this.orgService.updateUserRole(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/user-role']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.orgService.addUserRole(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/org/user-role']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }
