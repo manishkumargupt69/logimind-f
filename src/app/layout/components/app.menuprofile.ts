@@ -168,7 +168,17 @@ export class AppMenuProfile implements OnDestroy {
             return;
         }
         // 2. Check for login profile image
-        const loginData = localStorage.getItem('loginDataInfo');
+        const loginDataInfo = localStorage.getItem('loginDataInfo');
+        if (loginDataInfo) {
+            try {
+                const parsed = JSON.parse(loginDataInfo);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) { }
+        }
+        const loginData = localStorage.getItem('loginData');
         if (loginData) {
             try {
                 const parsed = JSON.parse(loginData);
