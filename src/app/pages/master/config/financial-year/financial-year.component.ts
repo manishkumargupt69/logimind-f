@@ -8,8 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { MasterService } from '../../master.service';
 
 @Component({
   selector: 'app-financial-year',
@@ -28,6 +27,7 @@ export class FinancialYearComponent {
   private config_Service = inject(ConfigService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService)
 
   rowData: any[] = [];
   totalItems: number = 0;
