@@ -33,7 +33,7 @@
               {{ field.label }} <span *ngIf="isRequired(field)">*</span>
             </label>
 
-              <!-- <input
+              <input
               *ngIf="field.config?.type === 'text'"
               pInputText
               [id]="field.name"
@@ -42,11 +42,11 @@
               [maxlength]="field.config?.validations?.maxlength"
               appInputTransform
               [transformType]="field.transformType"
-  
+              [specialCase]="field.specialCase"  
               class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-            /> -->
+            />
 <!-- For gstNo field -->
-<input
+<!-- <input
   *ngIf="field.config?.type === 'text' && field.name === 'gstNo'"
   pInputText
   [id]="field.name"
@@ -57,10 +57,10 @@
   [transformType]="'uppercaseWithNumbers'"
   [partialReadonlyLength]="12" 
   class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-/>
+/> -->
 
 <!-- For all other text fields except gstNo -->
-<input
+<!-- <input
   *ngIf="field.config?.type === 'text' && field.name !== 'gstNo'"
   pInputText
   [id]="field.name"
@@ -71,7 +71,7 @@
   [transformType]="field.transformType"
   [specialCase]="field.specialCase"
   class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
-/>
+/> -->
 
 
             <textarea

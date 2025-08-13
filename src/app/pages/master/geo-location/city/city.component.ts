@@ -66,6 +66,7 @@ export class CityComponent {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => this.geoService.getCity(payload); 
 
   ngOnInit() {
     this.getData(this.lastPayload);

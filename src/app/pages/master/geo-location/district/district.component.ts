@@ -59,7 +59,7 @@ export class DistrictComponent {
   fields = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true }
   ]
-
+exportFn = (payload: any) => this.geoService.getDistrict(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
       this.formEvents.formSubmit$.subscribe(event => {

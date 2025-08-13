@@ -69,7 +69,7 @@ export class SuburbComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.geoService.getSuburb(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     
