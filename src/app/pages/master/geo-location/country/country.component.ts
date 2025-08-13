@@ -65,6 +65,7 @@ export class CountryComponent {
     { field: 'continent', headerName: 'Currency Symbol', filter: true, sortable: true },
     { field: 'timezone', headerName: 'Currency Name', filter: true, sortable: true }
   ]
+  exportFn = (payload: any) => this.geoService.getCountry(payload); 
 
   ngOnInit() {
     this.getData(this.lastPayload);

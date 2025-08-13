@@ -51,7 +51,7 @@ export class RegionListComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.geoService.getRegion(payload);
   fields = [
     { field: 'name', headerName: 'Name', filter: true, sortable: true }
   ];

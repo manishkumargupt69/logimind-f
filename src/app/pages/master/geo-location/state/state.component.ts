@@ -61,7 +61,7 @@ export class StateListComponent {
     },
   };
 
-
+exportFn = (payload: any) => this.geoService.getStates(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

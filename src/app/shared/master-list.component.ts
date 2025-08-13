@@ -100,13 +100,17 @@ template: `
   <!-- Export buttons and pagination at bottom -->
   <div
     style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px;">
-    <app-export-buttons
-      *ngIf="showExportButtons"
-      [rowData]="rowData"
-      [columnDefs]="columnDefs"
-      [exportFn]="exportFn"
-      (limitChange)="onExportLimitChange($event)">
-    </app-export-buttons>
+ <app-export-buttons
+  *ngIf="showExportButtons"
+  [exportFn]="exportFn"
+  [sortBy]="sortModel?.colId"
+  [sortOrder]="sortModel?.sort"
+  [filters]="parseFilterModel(lastFilterModel)"
+  [search]="searchString"
+  [totalItems]="totalItems"
+  (limitChange)="onExportLimitChange($event)">
+</app-export-buttons>
+
 
     <app-pagination
       *ngIf="showPagination"
@@ -157,8 +161,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   searchString: string = '';
   selectedRow: any = null;
-  private sortModel: any;
-  private lastFilterModel: any = {};
+  public sortModel: any;
+  public lastFilterModel: any = {};
   private gridApi!: GridApi;
   showColumnSettings = false;
   columnSettings: ColumnSetting[] = [];

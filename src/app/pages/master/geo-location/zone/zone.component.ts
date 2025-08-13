@@ -66,7 +66,7 @@ export class ZoneComponent {
   fields = [
     { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
   ]
-
+exportFn = (payload: any) => this.geoService.getZone(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

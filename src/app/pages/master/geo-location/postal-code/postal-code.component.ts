@@ -64,7 +64,7 @@ export class PostalCodeComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.geoService.getPostalCode(payload);
   fields = [
     { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
   ]
