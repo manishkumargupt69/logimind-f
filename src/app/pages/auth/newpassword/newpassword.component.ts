@@ -71,12 +71,12 @@ export class NewPassword {
         const ciphertext = this.commonService.getSecretKey(environment?.secretKey, this.password1);
         const payload = {
             mobile,
-            password: ciphertext.password,
+            password: ciphertext?.password,
             iv: ciphertext.ivBase64
         };
         this.authService.resetPassword(payload).subscribe({
             next: () => {
-                this.authService.logoutFunction();
+                this.authService.removeToken();
             },
             error: (err) => {
                 // Optionally show a different error here
