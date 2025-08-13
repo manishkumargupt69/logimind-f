@@ -65,46 +65,66 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
+  private isSubmitting = false;
+  private subscriptions: any[] = [];
 
   constructor(private dynamicOptionsService: DynamicOptionsService) { }
 
-ngOnInit() {
-  this.buildForm();
-  this.loadDynamicOptions();
-  this.setupDependentFields();
-  this.updateShowWhenValidators();
-
-  // Unified GST update logic
-  const updateGstFromStateAndPan = () => {
-    const stateId = this.form.get('stateId')?.value;
-    const panNo = this.form.get('panNo')?.value;
-    const gstControl = this.form.get('gstNo');
-
-    if (!stateId || !panNo || !gstControl) return;
-
-    const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
-    if (!selectedState) return;
-
-    const stateCode = selectedState.stateCode || '';
-    const panUpper = panNo.toUpperCase();
-
-    // Fixed middle character and suffix (can adjust as needed)
-  // Or pull from existing gst value if needed
-
-    const newGst = `${stateCode}${panUpper}`;
-
-    if (gstControl.value !== newGst) {
-      gstControl.setValue(newGst, { emitEvent: false });
-    }
-  };
-
-  this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
-  this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
-}
-
-
-  ngOnChanges() {
+  ngOnInit() {
     this.buildForm();
+    this.loadDynamicOptions();
+    this.setupDependentFields();
+    this.updateShowWhenValidators();
+
+    // Unified GST update logic
+    const updateGstFromStateAndPan = () => {
+      const stateId = this.form.get('stateId')?.value;
+      const panNo = this.form.get('panNo')?.value;
+      const gstControl = this.form.get('gstNo');
+
+      if (!stateId || !panNo || !gstControl) return;
+
+      const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+      if (!selectedState) return;
+
+      const stateCode = selectedState.stateCode || '';
+      const panUpper = panNo.toUpperCase();
+
+      // Fixed middle character and suffix (can adjust as needed)
+    // Or pull from existing gst value if needed
+
+      const newGst = `${stateCode}${panUpper}`;
+
+      if (gstControl.value !== newGst) {
+        gstControl.setValue(newGst, { emitEvent: false });
+      }
+    };
+
+    this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
+    this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    // Only rebuild form if fields or initialValue actually changed
+    if (changes['fields'] || changes['initialValue']) {
+      // Clean up existing subscriptions before rebuilding
+      this.cleanupSubscriptions();
+
+      this.buildForm();
+      this.loadDynamicOptions();
+      this.setupDependentFields();
+      this.updateShowWhenValidators();
+    }
+  }
+
+  private cleanupSubscriptions() {
+    // Clean up all existing subscriptions
+    this.subscriptions.forEach(sub => {
+      if (sub && !sub.closed) {
+        sub.unsubscribe();
+      }
+    });
+    this.subscriptions = [];
   }
 
   buildForm() {
@@ -153,7 +173,22 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
   }
 
   onSubmit() {
+    if (this.isSubmitting) {
+      console.log('Form submission already in progress');
+      return;
+    }
+
+    if (!this.form || this.form.disabled) {
+      console.log('Form is not ready or disabled');
+      return;
+    }
+
     if (this.form.valid) {
+      this.isSubmitting = true;
+
+      // Disable the form to prevent multiple submissions
+      this.form.disable();
+
       const rawValue = this.form.getRawValue();
 
       const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
@@ -179,7 +214,15 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
         return acc;
       }, {} as any);
 
+      // Emit the form submission event
       this.formSubmit.emit(transformedValue);
+
+      // Reset submission state after a delay to allow for API response
+      // This prevents immediate resubmission while allowing retries after failures
+      setTimeout(() => {
+        this.isSubmitting = false;
+        this.form.enable(); // Re-enable form after submission
+      }, 1000);
     } else {
       this.form.markAllAsTouched();
     }
@@ -320,13 +363,31 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   // Special handling for componentType dependent fields (keep existing logic)
   if (field.options?.parentField === 'componentType') {
     console.log('Using componentType special logic');
-    if (field.name === 'moduleName') {
-      filterValue = parentValue;
+    if (field.name === 'moduleName' ) {
+     if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+            filterValue = 'Sub-Module';
+            console.log("Filter Access" , filterValue);
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+      } 
     } else if (field.name === 'componentName') {
       filterValue = parentValue;
     } else if (field.name === 'parentId') {
       payloadKey = 'componentType';
-      filterValue = parentValue;
+      if (parentValue === 'Sub-Module') {
+        filterValue = 'Module';
+      } else if (parentValue === 'Component') {
+          filterValue = 'Sub-Module';
+          console.log("Filter Access" , filterValue);
+      } else if (parentValue === 'Sub-Component') {
+        filterValue = 'Component';
+      } else if (parentValue === 'Module') {
+        filterValue = 'Module';
+    } 
     }
   } else {
     // Dynamic handling for all other dependent fields

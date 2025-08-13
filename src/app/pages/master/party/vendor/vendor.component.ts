@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
 @Component({
@@ -54,19 +53,18 @@ export class VendorComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'vendor') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'vendor') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
@@ -109,9 +107,7 @@ export class VendorComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
@@ -140,15 +136,13 @@ export class VendorComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting customer IDs:', idArray);
         this.partyService.deleteVendor(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('Vendor(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting vendor(s).');
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
@@ -161,19 +155,23 @@ export class VendorComponent {
     };
 
     if (id) {
-      // Update
       this.partyService.updateVendor(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/party/vendor']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.partyService.addVendor(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/party/vendor']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

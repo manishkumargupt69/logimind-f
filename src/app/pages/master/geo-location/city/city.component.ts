@@ -8,9 +8,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs/operators';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-city',
@@ -73,14 +70,13 @@ export class CityComponent {
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$
-      .pipe(take(1))
-      .subscribe(event => {
-        if (event.master === 'city') {
-          console.log(event, 'event')
-          this.handleFormSubmit(event.value, event?.id);
-        }
-      });
+    
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'city') {
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'city') {
         this.handleFormCancel();
@@ -134,7 +130,6 @@ export class CityComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/geo-location/city/city-form'], {
       info: {
         master: 'city',
@@ -163,7 +158,6 @@ confirmDelete(item: string | any | any[]) {
     header: 'Delete Confirmation',
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      console.log('Deleting city IDs:', idArray);
       this.geoService.deleteCity(idArray).subscribe({
         next: () => {
           this.utilityService.openSnackBar('City(s) deleted successfully');

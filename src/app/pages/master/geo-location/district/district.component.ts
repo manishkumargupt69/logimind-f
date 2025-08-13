@@ -8,7 +8,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
 import { Dialog } from "primeng/dialog";
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
@@ -63,13 +62,12 @@ export class DistrictComponent {
 exportFn = (payload: any) => this.geoService.getDistrict(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'district') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
-    this.formEvents.formCancel$.subscribe(event => {
+      this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'district') {
         this.handleFormCancel();
       }
