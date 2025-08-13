@@ -8,7 +8,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
 // import { themeQuartz } from 'ag-grid-community';
 // import type { RowSelectionOptions } from 'ag-grid-community';
 @Component({
@@ -70,15 +69,16 @@ export class SuburbComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.geoService.getSuburb(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'suburb') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'suburb') {
         this.handleFormCancel();

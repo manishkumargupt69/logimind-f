@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 
 @Component({
   selector: 'app-default-component',
@@ -49,16 +48,14 @@ export class DefaultComponentComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => {
-    return this.orgService.getDefaultComponent({ ...payload, Excel: true });
-  };
+       exportFn = (payload: any) => this.orgService.getDefaultComponent(payload);
+
 
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'defaultComponent') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });

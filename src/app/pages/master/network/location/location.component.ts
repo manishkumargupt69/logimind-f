@@ -45,7 +45,8 @@ export class LocationComponent {
         headerCheckbox: true
       }
     };
-  
+  exportFn = (payload: any) => this.networkService.getLocation(payload);
+
     ngOnInit() {
       this.getData(this.lastPayload);
     }

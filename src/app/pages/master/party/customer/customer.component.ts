@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 
 @Component({
@@ -49,21 +48,21 @@ export class CustomerComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.partyService.getCustomer(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'customer') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'customer') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
@@ -106,9 +105,7 @@ export class CustomerComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/party/customer/customer-form'], {
       info: {
         master: 'customer',
@@ -137,15 +134,13 @@ export class CustomerComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting customer IDs:', idArray);
         this.partyService.deleteCustomer(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('Customer(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting customer(s).');
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
@@ -158,19 +153,23 @@ export class CustomerComponent {
     };
 
     if (id) {
-      // Update
       this.partyService.updateCustomer(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/party/customer']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.partyService.addCustomer(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/party/customer']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

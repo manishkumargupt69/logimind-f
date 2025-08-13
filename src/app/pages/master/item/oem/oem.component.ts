@@ -48,6 +48,7 @@ export class OemComponent {
       headerCheckbox: true
     }
   };
+exportFn = (payload: any) => this.itemService.getOem(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);

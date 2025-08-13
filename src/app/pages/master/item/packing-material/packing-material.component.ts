@@ -51,6 +51,7 @@ export class PackingMaterialComponent {
       headerCheckbox: true
     }
   };
+exportFn = (payload: any) => this.itemService.getPackingMaterial(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);

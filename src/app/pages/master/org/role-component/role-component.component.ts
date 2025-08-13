@@ -8,7 +8,6 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
 
 @Component({
   selector: 'app-role-component',
@@ -53,15 +52,16 @@ export class RoleComponentComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.orgService.getRoleComponent(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'roleComponent') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'roleComponent') {
         this.handleFormCancel();
@@ -111,9 +111,7 @@ export class RoleComponentComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/org/role-component/role-component-form'], {
       info: {
         master: 'roleComponent',
@@ -138,9 +136,10 @@ export class RoleComponentComponent {
         this.orgService.deleteRoleComponent(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Role component(s) deleted successfully');
           },
           error: (err) => {
-            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
@@ -153,19 +152,23 @@ export class RoleComponentComponent {
     };
 
     if (id) {
-      // Update
       this.orgService.updateRoleComponent(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/org/role-component']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     } else {
-      // Add
       this.orgService.addRoleComponent(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/org/role-component']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
         }
       });
     }

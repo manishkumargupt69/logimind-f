@@ -41,7 +41,7 @@ export class SystemLevelComponent {
     suppressSorting: false,
     suppressFilterSync: true
   };
-
+exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
