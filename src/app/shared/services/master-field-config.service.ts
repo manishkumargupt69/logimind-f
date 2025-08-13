@@ -1910,31 +1910,7 @@ export class MasterFieldConfigService {
           placeholder: 'Enter Order Number',
           transformType: 'number-only',
         },
-        {
-          name: 'parentId',
-          label: 'Parent ID',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select a Parent type'
-            }
-          },
-          placeholder: 'Select a Parent type',
-          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
-          options: {
-            type: 'dependent',
-            endpoint: 'component/search-component',
-            optionLabel: 'componentName',
-            optionValue: 'id',
-            parentField: 'componentType',
-            params: { filters: {} }
-          }
-        },
+      
         {
           name: 'routeLink',
           label: 'Router path',
@@ -1950,8 +1926,9 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Component','Sub-Component'] },
-          placeholder: 'Router Path',specialCase: '/-'
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] }, // <-- Only show for these
+          placeholder: 'Router Path',
+          specialCase: '/-'
         },
         {
           name: 'icon',

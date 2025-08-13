@@ -48,7 +48,7 @@ export class CustomerComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.partyService.getCustomer(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     

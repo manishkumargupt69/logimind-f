@@ -40,7 +40,8 @@ export class ShipPointComponent {
           flex: 1,
           minWidth: 150
         };
-      
+      exportFn = (payload: any) => this.networkService.getShipPoint(payload);
+
         // theme = themeQuartz.withParams({ accentColor: 'blue' });
         gridOptions = {
           rowSelection: {

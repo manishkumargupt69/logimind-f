@@ -49,7 +49,7 @@ export class CusGHUMapComponent {
         headerCheckbox: true
       }
     };
-  
+  exportFn = (payload: any) => this.ghuService.getGHU(payload);
     ngOnInit() {
       this.getData(this.lastPayload);
       this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

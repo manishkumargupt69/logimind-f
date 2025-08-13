@@ -45,6 +45,7 @@ export class RoleComponentMapComponent implements OnInit {
 constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder,private router: Router,private utilityService: UtilityService) {
 
 }
+
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {

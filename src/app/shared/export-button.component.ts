@@ -1,19 +1,20 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, HostListener } from '@angular/core';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ElementRef,
+  ViewChild,
+  HostListener
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { Observable } from 'rxjs';
-import { Environment } from 'ag-grid-community';
 import { environment } from 'src/environment/environment';
 @Component({
   selector: 'app-export-buttons',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="export-wrapper">
+  template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
       <button class="dropdown-toggle" (click)="toggleLimitDropdown()" #toggleBtn>
         Export Limit: {{ selectedLabel }}
@@ -63,7 +64,7 @@ import { environment } from 'src/environment/environment';
       </div>
     </div>
   `,
-  styles: [`
+ styles: [`
     .export-wrapper {
       display: flex;
       align-items: center;
@@ -152,30 +153,27 @@ import { environment } from 'src/environment/environment';
       position: relative;
       /* will update positioning from TS */
     }
-  `]
-})
+  `]})
 export class ExportButtonsComponent {
-  @Input() rowData: any[] = [];
-  
-  @Input() columnDefs: any[] = [];
+  @Input() exportFn!: (payload: any) => Observable<{ data: { url: string } }>;
+
+  @Input() sortBy = '';
+  @Input() sortOrder = '';
+  @Input() filters: any = {};
+  @Input() search = '';
+  @Input() page = 1;
+  @Input() totalItems = 0;
+
   @Output() limitChange = new EventEmitter<number | 'all'>();
 
   @ViewChild('toggleBtn', { static: false }) toggleBtn!: ElementRef;
   @ViewChild('downloadBtnWrapper', { static: false }) downloadBtnWrapper!: ElementRef;
-@Input() exportFn!: (payload: any) => Observable<any>;
-@Input() sortBy: string = '';
-@Input() sortOrder: string = '';
-@Input() filters: any = {};
-@Input() search: string = '';
-@Input() page: number = 1;
-@Input() limit: number = 10;
 
   limitDropdownOpen = false;
   downloadDropdownOpen = false;
 
   dropdownTop = 0;
   dropdownLeft = 0;
-
   downloadTop = 0;
   downloadLeft = 0;
 
@@ -195,10 +193,8 @@ export class ExportButtonsComponent {
 
     if (this.limitDropdownOpen && this.toggleBtn) {
       const rect = this.toggleBtn.nativeElement.getBoundingClientRect();
-
-      // Open upwards by positioning dropdown above the button
       this.dropdownLeft = rect.left;
-      this.dropdownTop = rect.top - (this.options.length * 36 + 8); // 36px per item + padding
+      this.dropdownTop = rect.top - (this.options.length * 36 + 8);
     }
   }
 
@@ -208,10 +204,7 @@ export class ExportButtonsComponent {
 
     if (this.downloadDropdownOpen && this.downloadBtnWrapper) {
       const rect = this.downloadBtnWrapper.nativeElement.getBoundingClientRect();
-
-      // Open upwards by positioning dropdown above the button
-      const dropdownHeight = 3 * 36 + 8; // 3 items * 36px height + padding
-
+      const dropdownHeight = 3 * 36 + 8;
       this.downloadLeft = rect.left;
       this.downloadTop = rect.top - dropdownHeight;
     }
@@ -220,7 +213,6 @@ export class ExportButtonsComponent {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
-
     if (
       !this.toggleBtn?.nativeElement.contains(target) &&
       !target.closest('.download-dropdown') &&
@@ -232,128 +224,67 @@ export class ExportButtonsComponent {
     }
   }
 
-  selectLimit(opt: { label: string, value: number | 'all' }) {
+  selectLimit(opt: { label: string; value: number | 'all' }) {
     this.selectedLimit = opt.value;
     this.selectedLabel = opt.label;
     this.limitChange.emit(opt.value);
     this.limitDropdownOpen = false;
   }
 
-  private getLimitedData() {
-    if (this.selectedLimit === 'all') return this.rowData;
-    return this.rowData.slice(0, this.selectedLimit);
+  download(format: 'excel' | 'csv' | 'pdf') {
+    const formatKey = format.charAt(0).toUpperCase() + format.slice(1).toLowerCase(); // Excel, Csv, Pdf
+    const payload: any = {
+      page: 1,
+      limit: this.selectedLimit === 'all' ? this.totalItems : this.selectedLimit,
+      filters: this.filters,
+      sortBy: this.sortBy,
+      sortOrder: this.sortOrder,
+      search: this.search,
+      [formatKey]: true
+    };
+
+    const cleanedPayload = Object.fromEntries(
+      Object.entries(payload).filter(([_, value]) => {
+        if (value === '' || value === null || value === undefined) return false;
+        if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
+        return true;
+      })
+    );
+
+    this.exportFn(cleanedPayload).subscribe({
+      next: (response) => {
+        if (response?.data?.url) {
+             const baseUrl = environment.baseUrl.replace(/\/$/, '');
+const fileUrl = baseUrl + (response.data.url.startsWith('/') ? response.data.url : '/' + response.data.url);
+          const link = document.createElement('a');
+          link.href = fileUrl;
+          link.download = ''; // or set a default file name
+          link.target = '_blank';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } else {
+          alert('Export failed: No file URL received from server.');
+        }
+      },
+      error: (err) => {
+        console.error('Export failed', err);
+        alert('Export failed: ' + (err?.error?.message || 'Unknown error'));
+      }
+    });
+
+    this.downloadDropdownOpen = false;
+  }
+
+  exportExcel() {
+    this.download('excel');
   }
 
   exportCsv() {
-    const data = this.getLimitedData();
-    const headers = this.columnDefs.map(col => col.headerName || col.field || '');
-    const rows = data.map(row =>
-      this.columnDefs.map(col => {
-        const val = row[col.field];
-        const escaped = (val !== undefined && val !== null) ? String(val).replace(/"/g, '""') : '';
-        return `"${escaped}"`;
-      }).join(',')
-    );
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    saveAs(blob, 'exported-data.csv');
-    this.downloadDropdownOpen = false;
+    this.download('csv');
   }
-
-exportExcel() {
-  const rawPayload = {
-    page: 1,
-    limit: this.selectedLimit === 'all' ? 10000 : this.selectedLimit,
-    filters: this.filters,
-    sortBy: this.sortBy,
-    sortOrder: this.sortOrder,
-    search: this.search,
-    Excel: true
-  };
-
-  // Remove empty values from the payload
-  const cleanedPayload = Object.fromEntries(
-    Object.entries(rawPayload).filter(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return false;
-      if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
-      return true;
-    })
-  );
-
-  this.exportFn(cleanedPayload).subscribe({
-    next: (response) => {
-      const fileUrl = environment.baseUrl + response.data.url;
-      const link = document.createElement('a');
-      link.href = fileUrl;
-      link.download = '';
-      link.target = '_blank';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    },
-    error: (err) => {
-      console.error('Export failed', err);
-      alert('Export failed: ' + (err?.error?.message || 'Unknown error'));
-    }
-  });
-}
 
   exportPDF() {
-    const data = this.getLimitedData();
-    // const doc = new jsPDF();
-const doc = new jsPDF('landscape');
-
-    const headers = [this.columnDefs.map(col => col.headerName || col.field)];
-    const rows = data.map(row =>
-      this.columnDefs.map(col => (row[col.field] !== undefined ? row[col.field] : ''))
-    );
-
-    autoTable(doc, {
-      head: headers,
-      body: rows,
-      styles: { fontSize: 8 },
-      margin: { top: 10 },
-    });
-
-    doc.save('exported-data.pdf');
-    this.downloadDropdownOpen = false;
+    this.download('pdf');
   }
-
-
-
-// exportPDF() {
-//   const data = this.getLimitedData();
-//   const doc = new jsPDF();
-
-//   const chunkSize = 5; // number of columns per chunk
-//   let lastY = 10; // initial vertical offset
-
-//   for (let i = 0; i < this.columnDefs.length; i += chunkSize) {
-//     const colsChunk = this.columnDefs.slice(i, i + chunkSize);
-//     const headersChunk = [colsChunk.map(col => col.headerName || col.field)];
-//     const rowsChunk = data.map(row =>
-//       colsChunk.map(col => (row[col.field] !== undefined ? row[col.field] : ''))
-//     );
-
-//     autoTable(doc, {
-//       head: headersChunk,
-//       body: rowsChunk,
-//       startY: lastY,
-//       styles: { fontSize: 8, overflow: 'ellipsize' },
-//       headStyles: { overflow: 'ellipsize' },
-//       tableWidth: 'auto',
-//       pageBreak: 'auto',
-//       didDrawPage: (dataArg) => {
-//         if (dataArg.cursor && dataArg.cursor.y) {
-//           lastY = dataArg.cursor.y + 10; // add some padding
-//         }
-//       },
-//     });
-//   }
-
-//   doc.save('exported-data.pdf');
-//   this.downloadDropdownOpen = false;
-// }
-
-
 }

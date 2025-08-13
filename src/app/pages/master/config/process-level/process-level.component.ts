@@ -51,7 +51,7 @@ export class ProcessLevelComponent {
         headerCheckbox: true
       }
     };
-  
+exportFn = (payload: any) => this.config_Service.getProcessLevel(payload);
 ngOnInit() {
   this.getData(this.lastPayload);
   this.subscribeToFormSubmit();

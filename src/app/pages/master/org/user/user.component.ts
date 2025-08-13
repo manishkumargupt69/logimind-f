@@ -54,7 +54,7 @@ export class UserComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.orgService.getUser(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     
