@@ -36,11 +36,14 @@
         <ng-template let-node pTemplate="default">
           <div class="flex items-center justify-between w-full px-2 py-2 gap-4 hover:bg-gray-50">
             <div class="flex-1 text-sm text-gray-800 flex items-center gap-2">
-                 {{ node.label }}
+                 <span [class.text-gray-400]="isCheckboxDisabled(node)" [class.cursor-not-allowed]="isCheckboxDisabled(node)">
+                   {{ node.label }}
+                 </span>
+                 <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">(Parent Selected)</span>
             </div>
             <div
-            *ngIf="node?.data?.availableActions?.length && !isParentSelected(node)"
-            class="min-w-[200px] max-w-sm"
+            *ngIf="node?.data?.availableActions?.length && !isParentSelected(node) && !hasSelectedChildren(node)"
+            class="min-w-[300px] max-w-sm"
             (click)="$event.stopPropagation()"
           >
             <p-multiSelect
@@ -50,6 +53,7 @@
               display="chip"
               placeholder="Actions"
               class="w-full"
+              [appendTo]="'body'"
             ></p-multiSelect>
           </div>
           </div>
