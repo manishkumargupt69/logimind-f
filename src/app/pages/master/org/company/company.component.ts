@@ -7,7 +7,6 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 
 @Component({
   selector: 'app-company',
@@ -49,19 +48,19 @@ export class CompanyComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => {
-  return this.orgService.getCompany({ ...payload, Excel: true });
-};
 
+
+      exportFn = (payload: any) => this.orgService.getCompany(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'company') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'company') {
         this.handleFormCancel();

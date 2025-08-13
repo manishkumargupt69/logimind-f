@@ -26,6 +26,7 @@ export class MasterFormComponent {
   submitLabel = 'Save';
   returnUrl: string = '/dashboards';
   master: string = '';
+  private isSubmitting = false;
 
   constructor(
     private router: Router,
@@ -71,9 +72,21 @@ export class MasterFormComponent {
   }
 
   formSubmit(value: any) {
+    if (this.isSubmitting) {
+      console.log('Form submission already in progress, ignoring duplicate call');
+      return;
+    }
+
+    this.isSubmitting = true;
     const id = this.initialValue?.id;
     console.log('Emitting formSubmit event:', { master: this.master, value, id });  
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
+
+    // Reset submission state after a delay to allow for API response
+    // This prevents immediate resubmission while allowing retries after failures
+    setTimeout(() => {
+      this.isSubmitting = false;
+    }, 1000);
   }
   
   formCancel() {

@@ -34,7 +34,7 @@ export class AuditChangeLogComponent {
         headerCheckbox: true
       }
     };
-  
+  exportFn = (payload: any) => this.config_Service.getChangeAuditLog(payload);
     ngOnInit() {
       this.getData(this.lastPayload);
     }
