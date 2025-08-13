@@ -92,6 +92,7 @@ export class ComponentComponent {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    console.log(this.moduleName, this.componentName, 'moduleName, componentName');
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
@@ -108,7 +109,8 @@ export class ComponentComponent {
   }
 
   setToolbarPermissions() {
-const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    console.log(this.moduleName, this.componentName, 'moduleName, componentName',permissions);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
