@@ -15,25 +15,40 @@ import { InputTransformDirective } from '../directives/input-transform.directive
 import { DynamicOptionsService } from '../services/dynamic-options.service';
 import { BackButtonComponent } from '../components/back-button/back-button.component';
 import { MultiSelect } from 'primeng/multiselect';
+import { debounceTime } from 'rxjs/operators';
+
 
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { ButtonGroupModule } from 'primeng/buttongroup';
 
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
-  const withoutPacking = form.get('volumeWithoutPacking')?.value;
-  const withPacking = form.get('volumeWithPacking')?.value;
+  const withoutPacking = form.get('volumeWithoutPacking');
+  const withPacking = form.get('volumeWithPacking');
 
-  if (
-    withoutPacking != null &&
-    withPacking != null &&
-    withoutPacking > withPacking
-  ) {
+  if (!withoutPacking || !withPacking) return null;
+
+  const val1 = withoutPacking.value;
+  const val2 = withPacking.value;
+
+  if (val1 != null && val2 != null && val1 > val2) {
+    withPacking.setErrors({ volumeMismatch: true });
     return { volumeMismatch: true };
+  } else {
+    // Only clear if no other error exists
+    if (withPacking.hasError('volumeMismatch')) {
+      const otherErrors = { ...withPacking.errors };
+      delete otherErrors['volumeMismatch'];
+      if (Object.keys(otherErrors).length === 0) {
+        withPacking.setErrors(null);
+      } else {
+        withPacking.setErrors(otherErrors);
+      }
+    }
+    return null;
   }
-
-  return null;
 }
+
 
 @Component({
   selector: 'app-dynamic-form',
@@ -75,7 +90,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.updateShowWhenValidators();
-
+  this.setupSyncFields();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -148,29 +163,41 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
 
-    const lengthControl = this.form.get('dimensionLength');
-    const widthControl = this.form.get('dimensionWidth');
-    const heightControl = this.form.get('dimensionHeight');
-    const volumeCalculatedControl = this.form.get('volumeCalculated');
+  const lengthControl = this.form.get('dimensionLength');
+const widthControl = this.form.get('dimensionWidth');
+const heightControl = this.form.get('dimensionHeight');
+const volumeCalculatedControl = this.form.get('volumeCalculated');
 
-    if (volumeCalculatedControl) {
-      volumeCalculatedControl.disable();
+if (volumeCalculatedControl) {
+  volumeCalculatedControl.disable();
+}
+
+if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+  this.form.valueChanges.subscribe(() => {
+    const length = parseFloat(lengthControl.value) || 0;
+    const width = parseFloat(widthControl.value) || 0;
+    const height = parseFloat(heightControl.value) || 0;
+    const volume = length * width * height;
+
+    if (volumeCalculatedControl.value !== volume) {
+      volumeCalculatedControl.setValue(volume, { emitEvent: false });
     }
+  });
 
-    if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
-      this.form.valueChanges.subscribe(() => {
-        const length = parseFloat(lengthControl.value) || 0;
-        const width = parseFloat(widthControl.value) || 0;
-        const height = parseFloat(heightControl.value) || 0;
+  // ✅ Initial volume prefill on form build
+  const length = parseFloat(lengthControl.value) || 0;
+  const width = parseFloat(widthControl.value) || 0;
+  const height = parseFloat(heightControl.value) || 0;
+  const volume = length * width * height;
 
-        const volume = length * width * height;
-
-        if (volumeCalculatedControl.value !== volume) {
-          volumeCalculatedControl.setValue(volume, { emitEvent: false });
-        }
-      });
-    }
+  if (volumeCalculatedControl.value !== volume) {
+    volumeCalculatedControl.setValue(volume, { emitEvent: false });
   }
+}
+
+      };
+    
+  
 
   onSubmit() {
     if (this.isSubmitting) {
@@ -535,5 +562,50 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
       gstControl.setValue(stateCode + panSegment + userSuffix, { emitEvent: false });
     }
   }
-  
+private setupSyncFields() {
+  const syncGroups: Record<string, string[]> = {};
+
+  // Group fields by syncKey
+  this.fields.forEach(f => {
+    const key = (f as any).syncKey || (f as any).synckey; // support both keys
+    if (key) {
+      if (!syncGroups[key]) syncGroups[key] = [];
+      syncGroups[key].push(f.name);
+    }
+  });
+
+  Object.values(syncGroups).forEach(fieldNames => {
+    fieldNames.forEach(sourceName => {
+      const sourceControl = this.form.get(sourceName);
+      if (!sourceControl) return;
+
+      const sub = sourceControl.valueChanges.subscribe(value => {
+        fieldNames.forEach(targetName => {
+          if (targetName === sourceName) return;
+
+          const targetControl = this.form.get(targetName);
+          if (!targetControl) return;
+
+          if (targetControl.value !== value) {
+            // If target field is a select, just sync the primitive value (string/number)
+            const targetField = this.fields.find(f => f.name === targetName);
+            const type = targetField?.config?.type;
+
+            if (type === 'select') {
+              // Assume value is already the primitive used by dropdown optionValue
+              targetControl.setValue(value, { emitEvent: false });
+            } else {
+              // For text, number, other input types — sync value directly
+              targetControl.setValue(value, { emitEvent: false });
+            }
+          }
+        });
+      });
+
+      this.subscriptions.push(sub);
+    });
+  });
+}
+
+
 }

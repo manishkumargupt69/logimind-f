@@ -1910,7 +1910,7 @@ export class MasterFieldConfigService {
           placeholder: 'Enter Order Number',
           transformType: 'number-only',
         },
-      
+
         {
           name: 'routeLink',
           label: 'Router path',
@@ -1926,7 +1926,7 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] }, // <-- Only show for these
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
           placeholder: 'Router Path',
           specialCase: '/-'
         },
@@ -2064,13 +2064,16 @@ export class MasterFieldConfigService {
             type: 'text',
             editable: true,
             validations: {
-              required: true
+              required: true,
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+
             },
             errorMessages: {
               required: 'Article name is required'
             }
           },
-          placeholder: 'e.g. Microwave Oven'
+          placeholder: 'e.g. Microwave Oven',
+          specialCase: "-./#&, ()'"
         },
         {
           name: 'articleDescription',
@@ -2082,14 +2085,16 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
             },
             errorMessages: {
               required: 'Description is required',
               pattern: 'Description can only contain letters and spaces'
             }
           },
-          placeholder: 'Description'
+          placeholder: 'Description',
+          transformType: 'none',
+          specialCase: "-./#&, ()'"
         },
         {
           name: 'articleLocation',
@@ -2109,7 +2114,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
-            payload: { filters: {codeType: 'Article Location'} },
+            payload: { filters: { codeType: 'Article Location' } },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
@@ -2188,6 +2193,8 @@ export class MasterFieldConfigService {
               min: 'Width must be at least 0'
             }
           },
+                    synckey:'test',
+
           placeholder: 'e.g. 40'
         },
         {
@@ -2206,10 +2213,11 @@ export class MasterFieldConfigService {
               min: 'Height must be at least 0'
             }
           },
+          synckey:'test',
           placeholder: 'e.g. 35'
         },
         {
-          name: 'volume',
+          name: 'volumeCalculated',
           label: 'Volume',
           colClass: 'col-span-3',
           config: {
@@ -2225,26 +2233,31 @@ export class MasterFieldConfigService {
           label: 'Dimension Unit',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            required: true,
             validations: {
-              required: true,
-              pattern: '^[A-Z]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Dimension unit is required',
-              pattern: 'Dimension unit must contain only uppercase letters'
+              required: 'Dimension unit is required'
             }
           },
-          placeholder: 'e.g. CM'
+            syncKey: 'unitUom',
+          placeholder: 'Select unit',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
         },
         {
           name: 'volumeUom',
           label: 'Volume Unit',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
               required: true
@@ -2252,8 +2265,15 @@ export class MasterFieldConfigService {
             errorMessages: {
               required: 'Volume unit is required'
             }
-          },
-          placeholder: 'e.g. Cubic Meter'
+          },  syncKey: 'unitUom',
+          placeholder: 'Select volume unit',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
         },
         {
           name: 'volumeWithoutPacking',
@@ -2287,7 +2307,9 @@ export class MasterFieldConfigService {
             },
             errorMessages: {
               required: 'Volume with packing is required',
-              min: 'Volume with packing must be at least 0'
+              min: 'Volume with packing must be at least 0',
+              volumeMismatch: 'Volume with packing cannot be less than volume without packing' // ✅ Add this
+
             }
           },
           placeholder: 'e.g. 0.1'
@@ -2297,10 +2319,23 @@ export class MasterFieldConfigService {
           label: 'Skills Required',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
-            editable: true
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Skill is required'
+            }
           },
-          placeholder: 'e.g. Electrical'
+          placeholder: 'Select skill',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Skill' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
         },
         {
           name: 'deinstallationEffortHrs',
@@ -2316,7 +2351,9 @@ export class MasterFieldConfigService {
               min: 'Deinstallation effort must be at least 0'
             }
           },
-          placeholder: 'e.g. 0'
+          placeholder: 'e.g. 0',
+          showWhen: { field: 'deinstallationRequired', value: true }
+
         },
         {
           name: 'deinstallationCost',
@@ -4119,7 +4156,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          specialCase:'.,-',
+          specialCase: '.,-',
           placeholder: 'e.g. v1.0, 2023-release'
         },
         {
