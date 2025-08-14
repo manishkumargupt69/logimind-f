@@ -1950,8 +1950,8 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Component','Sub-Component'] },
-          placeholder: 'Router Path',specialCase: '/-'
+          showWhen: { field: 'componentType', value: ['Component', 'Sub-Component'] },
+          placeholder: 'Router Path', specialCase: '/-'
         },
         {
           name: 'icon',
@@ -2132,11 +2132,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
-            payload: { filters: {codeType: 'Article Location'} },
+            payload: { filters: { codeType: 'Article Location' } },
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
-
         },
         {
           name: 'weightKg',
@@ -3136,25 +3135,26 @@ export class MasterFieldConfigService {
         },
         {
           name: 'uom',
-          label: 'Unit of Measure',
+          label: 'UOM',
           colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
-            required: true,
             validations: {
               required: true
             },
             errorMessages: {
-              required: 'Please select unit of measure'
+              required: 'Uom is required'
             }
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select UOM'
+          placeholder: 'Select UOM',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
         {
           name: 'internalLength',
@@ -3217,20 +3217,10 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select internal UOM'
-            }
+            editable: false,
+            disable: true,
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select Internal UOM'
+          placeholder: 'Auto-filled from UOM'
         },
         {
           name: 'externalLength',
@@ -3292,20 +3282,10 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select external UOM'
-            }
+            editable: false,
+            disable: true
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select External UOM'
+          placeholder: 'Auto-filled from UOM'
         },
         {
           name: 'material',
@@ -4142,7 +4122,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          specialCase:'.,-',
+          specialCase: '.,-',
           placeholder: 'e.g. v1.0, 2023-release'
         },
         {
@@ -4347,7 +4327,7 @@ export class MasterFieldConfigService {
               pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'Client name is required',
+              required: 'Vendor name is required',
               pattern: 'Name can only contain letters and spaces'
             }
           },
@@ -4507,6 +4487,48 @@ export class MasterFieldConfigService {
             type: 'checkbox',
             editable: true
           }
+        }
+      ]
+    }
+    if (master === 'equipment') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Equipment name is required',
+              pattern: 'Name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Name',
+        },
+        {
+          name: 'description',
+          label: 'Description',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Description is required',
+              pattern: 'Description can only contain letters and spaces'
+            }
+          },
+          placeholder: 'Description'
         }
       ]
     }
