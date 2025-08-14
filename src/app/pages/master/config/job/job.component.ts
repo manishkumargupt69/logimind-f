@@ -8,8 +8,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-job',
@@ -32,10 +30,7 @@ export class JobComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'jobName', headerName: 'Job Name', filter: true, sortable: true },
-    { field: 'jobSequence', headerName: 'Job Sequence', filter: true, sortable: true }
-  ];
+  columnDefs = []
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -44,10 +39,9 @@ export class JobComponent {
     flex: 1,
     minWidth: 150,
     suppressSorting: false,
-    suppressFilterSync: true,
+    suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,11 +50,6 @@ export class JobComponent {
     }
   };
 exportFn = (payload: any) => this.config_Service.getJob(payload);
-fields =[
-  { field: 'jobName', headerName: 'Job Name', filter: true, sortable: true },
-  { field: 'jobSequence', headerName: 'Job Sequence', filter: true, sortable: true },
-  { field: 'instructions', headerName: 'Instructions', filter: true, sortable: true }
-]
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -91,7 +80,11 @@ fields =[
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})    };
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        jobName : { select : { codeValue : true}}
+      }
+    };
     this.config_Service.getJob(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
@@ -125,29 +118,31 @@ fields =[
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+  confirmDelete(ids: string | string[]) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
+  
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one job to delete.');
       return;
     }
-
+  
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} job(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} job(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
         this.config_Service.deleteJob(idArray).subscribe({
-          next: (response) => {
+          next: () => {
             this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Job(s) deleted successfully.');
           },
           error: (err) => {
-            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting job(s).');
           }
         });
       },
     });
-  }
+  }  
 
   handleFormSubmit(value: any, id: any) {
     const payload = {
@@ -160,6 +155,9 @@ fields =[
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/config/job']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message);
         }
       });
     } else {
@@ -168,6 +166,9 @@ fields =[
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/config/job']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message);
         }
       });
     }

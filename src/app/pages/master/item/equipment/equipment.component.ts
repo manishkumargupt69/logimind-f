@@ -30,7 +30,7 @@ export class EquipmentComponent {
     rowData: any[] = [];
     totalItems: number = 0;
     lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-  
+    exportFn = (payload: any) => this.itemService.getEquipment(payload);
     columnDefs = [];
     defaultColDef = {
       resizable: true,
@@ -135,7 +135,7 @@ export class EquipmentComponent {
               this.getData(this.lastPayload);
             },
             error: (err) => {
-              this.utilityService.openSnackBar(err.error.message);
+              this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s)' );
             }
           });
         },
@@ -154,7 +154,7 @@ export class EquipmentComponent {
             this.router.navigate(['/master/item/equipment']);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.openSnackBar(err?.error?.message);
           }
         });
       } else {
@@ -164,7 +164,7 @@ export class EquipmentComponent {
             this.router.navigate(['/master/item/equipment']);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.openSnackBar(err?.error?.message);
           }
         });
       }
