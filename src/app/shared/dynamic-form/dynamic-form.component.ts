@@ -129,8 +129,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   buildForm() {
     const group: any = {};
-console.log(this.fields,'dynamic form fields ',this.initialValue);
-    for (const field of this.fields) {
+    console.log(this.fields,'dynamic form fields ',this.initialValue);
+    
+    // Handle both grouped and flat field structures
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for form building
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToProcess = this.fields;
+    }
+    
+    for (const field of fieldsToProcess) {
       group[field.name] = [
         this.initialValue[field.name] ??
           field.defaultValue ??
@@ -141,9 +152,8 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
               : ''
           ),
         this.buildValidators(field)
-        
-      ];          console.log(field,'dynamic form last field')
-
+      ];
+      console.log(field,'dynamic form last field')
     }
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
@@ -192,7 +202,17 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
       const rawValue = this.form.getRawValue();
 
       const transformedValue = Object.entries(rawValue).reduce((acc, [key, value]) => {
-        const field = this.fields?.find(f => f.name === key);
+        // Handle both grouped and flat field structures
+        let fieldsToProcess: any[] = [];
+        if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+          // Grouped structure - flatten for processing
+          fieldsToProcess = this.flattenGroupedFields(this.fields);
+        } else {
+          // Flat structure
+          fieldsToProcess = this.fields;
+        }
+        
+        const field = fieldsToProcess?.find(f => f.name === key);
         const fieldType = field?.config?.type;
 
         const isEmpty = value === null || value === undefined || value === '';
@@ -306,7 +326,17 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
   }
 
   loadDynamicOptions() {
-    this.fields.forEach(field => {
+    // Handle both grouped and flat field structures
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for processing
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToProcess = this.fields;
+    }
+    
+    fieldsToProcess.forEach(field => {
       if (
         (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
         field.options
@@ -321,7 +351,17 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
   }
 
   setupDependentFields() {
-    this.fields.forEach(field => {
+    // Handle both grouped and flat field structures
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for processing
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToProcess = this.fields;
+    }
+    
+    fieldsToProcess.forEach(field => {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
         const parentField = field.options.parentField;
         const parentControl = this.form.get(parentField);
@@ -339,10 +379,10 @@ console.log(this.fields,'dynamic form fields ',this.initialValue);
 
           const initialParentValue = parentControl.value;
           const currentChildValue = this.form.get(field.name)?.value;
-if (initialParentValue) {
-  console.log(`Loading options for ${field.name} using parent ${parentField} =`, initialParentValue);
-  this.loadDependentOptions(field, initialParentValue, currentChildValue);
-}
+          if (initialParentValue) {
+            console.log(`Loading options for ${field.name} using parent ${parentField} =`, initialParentValue);
+            this.loadDependentOptions(field, initialParentValue, currentChildValue);
+          }
 
           if (initialParentValue && currentChildValue) {
             this.loadDependentOptions(field, initialParentValue, currentChildValue);
@@ -456,7 +496,17 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   }
 
   updateShowWhenValidators() {
-    this.fields.forEach(field => {
+    // Handle both grouped and flat field structures
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for processing
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToProcess = this.fields;
+    }
+    
+    fieldsToProcess.forEach(field => {
       if (field.showWhen) {
         const dependency = this.form.get(field?.showWhen?.field);
         const expectedValue = field?.showWhen?.value;
@@ -536,4 +586,27 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
     }
   }
   
+  getGroupedFields(fields: any[]): any[] {
+    // Return grouped fields if available, otherwise return empty array
+    if (fields && fields.length > 0 && fields[0].group) {
+      return fields;
+    }
+    return [];
+  }
+
+  private flattenGroupedFields(groupedFields: any[]): any[] {
+    const flattened: any[] = [];
+    groupedFields.forEach(group => {
+      if (group.fields && Array.isArray(group.fields)) {
+        group.fields.forEach((field: any) => {
+          if (!field.hidden) {
+            if (!field.showWhen || this.evaluateShowWhen(field.showWhen, this.form?.getRawValue())) {
+              flattened.push(field);
+            }
+          }
+        });
+      }
+    });
+    return flattened;
+  }
 }
