@@ -1731,23 +1731,27 @@ export class MasterFieldConfigService {
     if (master === 'job') {
       return [
         {
-          name: 'jobName',
+          name: 'quickCodeId',
           label: 'Job Name',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
-            required: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Job name is required',
-              pattern: 'Job name can only contain letters and spaces'
+              required: 'Please select a Job Name'
             }
           },
-          placeholder: 'Job Name',
+          placeholder: 'Select a Job Name',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'JobMaster' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         },
         {
           name: 'jobSequence',
@@ -1774,13 +1778,10 @@ export class MasterFieldConfigService {
           config: {
             type: 'text',
             editable: true,
-            required: true,
             validations: {
-              required: true,
               pattern: '^[A-Za-z\\s]+$'
             },
             errorMessages: {
-              required: 'Instructions are required',
               pattern: 'Instructions can only contain letters and spaces'
             }
           },
@@ -3063,16 +3064,19 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select a size'
+              required: 'Please select a Size'
             }
           },
-          options: [
-            { label: 'Small', value: 'Small' },
-            { label: 'Medium', value: 'Medium' },
-            { label: 'Large', value: 'Large' }
-          ],
-          placeholder: 'Select Size'
+          placeholder: 'Select a size',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Size' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
+
         {
           name: 'tareWeight',
           label: 'Tare Weight',
@@ -3194,10 +3198,22 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: false,
-            disable: true,
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Internal Uom is required'
+            }
           },
-          placeholder: 'Auto-filled from UOM'
+          placeholder: 'Select Internal UOM',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
         {
           name: 'externalLength',
@@ -3259,10 +3275,22 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: false,
-            disable: true
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'External Uom is required'
+            }
           },
-          placeholder: 'Auto-filled from UOM'
+          placeholder: 'Select External UOM',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
         {
           name: 'material',
@@ -3311,14 +3339,17 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select status'
+              required: 'Status is required'
             }
           },
-          options: [
-            { label: 'Active', value: 'Active' },
-            { label: 'In Active', value: 'InActive' }
-          ],
-          placeholder: 'Select Status'
+          placeholder: 'Select Status',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Status' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
         {
           name: 'reusable',
@@ -3495,30 +3526,11 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'code',
-          label: 'OEM Code',
-          placeholder: 'e.g., OEM123',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^OEM\\d{3}$'
-            },
-            errorMessages: {
-              required: 'OEM code is required',
-              pattern: 'OEM code must be in format: OEM followed by 3 digits'
-            }
-          }
-        },
-        {
-          name: 'product',
+          name: 'quickCodeId',
           label: 'Product',
-          placeholder: 'e.g., Engine Assembly',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
               required: true
@@ -3526,7 +3538,15 @@ export class MasterFieldConfigService {
             errorMessages: {
               required: 'Product is required'
             }
-          }
+          },
+          placeholder: 'Select Product',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Product' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         }
       ]
     }
