@@ -51,7 +51,7 @@ export class RoleComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.orgService.getRole(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     

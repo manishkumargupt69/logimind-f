@@ -47,7 +47,7 @@ export class ArticleComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.itemService.getArticle(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {

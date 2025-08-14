@@ -49,6 +49,7 @@ export class ItemsComponent {
       headerCheckbox: true
     }
   };
+exportFn = (payload: any) => this.itemService.getItem(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);

@@ -48,7 +48,7 @@ export class QuickCodeComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.quickService.getQuickCode(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
     

@@ -58,9 +58,8 @@ export class ComponentComponent {
       headerCheckbox: true
     }
   };
-    exportFn = (payload: any) => {
-  return this.orgService.getComponent({ ...payload,});
-};
+      exportFn = (payload: any) => this.orgService.getComponent(payload);
+
   fields = [
     { field: 'moduleName', headerName: 'Module Name', filter: true, sortable: true },
     { field: 'componentName', headerName: 'Component Name', filter: true, sortable: true },

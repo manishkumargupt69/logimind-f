@@ -48,9 +48,8 @@ export class DefaultComponentComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => {
-    return this.orgService.getDefaultComponent({ ...payload, Excel: true });
-  };
+       exportFn = (payload: any) => this.orgService.getDefaultComponent(payload);
+
 
 
   ngOnInit() {

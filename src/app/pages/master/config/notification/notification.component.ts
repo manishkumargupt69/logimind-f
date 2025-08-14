@@ -35,7 +35,7 @@ export class NotificationComponent {
       headerCheckbox: true
     }
   };
-
+exportFn = (payload: any) => this.config_Service.getNotification(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
   }

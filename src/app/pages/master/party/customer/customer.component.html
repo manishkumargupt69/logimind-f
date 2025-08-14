@@ -12,6 +12,7 @@
 [limit]="lastPayload.limit"
 (add)="addData()"
 (edit)="editData($event)"
+[exportFn]="exportFn"
 (delete)="confirmDelete($event)"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>
