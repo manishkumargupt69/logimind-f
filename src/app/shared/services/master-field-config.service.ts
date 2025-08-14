@@ -2193,8 +2193,6 @@ export class MasterFieldConfigService {
               min: 'Width must be at least 0'
             }
           },
-                    synckey:'test',
-
           placeholder: 'e.g. 40'
         },
         {
@@ -2213,7 +2211,6 @@ export class MasterFieldConfigService {
               min: 'Height must be at least 0'
             }
           },
-          synckey:'test',
           placeholder: 'e.g. 35'
         },
         {
