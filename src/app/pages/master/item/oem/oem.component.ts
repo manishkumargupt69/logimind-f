@@ -40,7 +40,6 @@ export class OemComponent {
     minWidth: 150
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -77,7 +76,10 @@ exportFn = (payload: any) => this.itemService.getOem(payload);
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        product : { select : { codeValue : true}}
+      }
 
     };
     this.itemService.getOem(apiPayload).subscribe(response => {
@@ -132,7 +134,6 @@ confirmDelete(ids: string | string[]) {
           this.utilityService.openSnackBar('OEM(s) deleted successfully.');
         },
         error: (err) => {
-          console.error('Delete API error:', err);
           this.utilityService.openSnackBar('Error deleting OEM(s).');
         }
       });
@@ -152,6 +153,9 @@ confirmDelete(ids: string | string[]) {
       this.itemService.updateOem(id, payload).subscribe({
         next: () => {
           this.router.navigate(['/master/item/oem']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s).');
         }
       });
     } else {
@@ -159,6 +163,9 @@ confirmDelete(ids: string | string[]) {
       this.itemService.addOem(payload).subscribe({
         next: () => {
           this.router.navigate(['/master/item/oem']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s).');
         }
       });
     }

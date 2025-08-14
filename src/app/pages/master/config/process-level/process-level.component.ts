@@ -7,7 +7,6 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -61,7 +60,6 @@ private subscribeToFormSubmit() {
   this.formSubmitSub?.unsubscribe(); // clean up existing sub
   this.formSubmitSub = this.formEvents.formSubmit$.subscribe(event => {
     if (event.master === 'processLevel') {
-      console.log('✅ Received formSubmit event in ProcessLevelComponent:', event);
       this.handleFormSubmit(event.value, event?.id);
     }
   });
@@ -151,8 +149,7 @@ confirmDelete(items: any[] | any | string) {
           this.getData(this.lastPayload);
         },
         error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting process level(s).');
+          this.utilityService.openSnackBar(err?.error?.message || 'Error deleting process level(s).');
         }
       });
     },
@@ -170,7 +167,10 @@ confirmDelete(items: any[] | any | string) {
           next: () => {
             this.utilityService.openSnackBar('Data Updated Successfully');
             this.router.navigate(['/master/config/process-level']);
-          }
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err?.error?.message);
+          },
         });
       } else {
         // Add
@@ -178,7 +178,10 @@ confirmDelete(items: any[] | any | string) {
           next: () => {
             this.utilityService.openSnackBar('Data Create Successfully');
             this.router.navigate(['/master/config/process-level']);
-          }
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err?.error?.message);
+          },
         });
       }
     }
