@@ -1926,7 +1926,7 @@ export class MasterFieldConfigService {
               required: 'Router path is required',
             }
           },
-          showWhen: { field: 'componentType', value: ['Component','Sub-Component'] },
+          showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] }, // <-- Only show for these
           placeholder: 'Router Path',
           specialCase: '/-'
         },
