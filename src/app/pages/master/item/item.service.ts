@@ -15,11 +15,11 @@ export class ItemService {
     return this.http.post(`${environment.baseUrl}${ITEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteItem(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ITEM_ENDPOINTS['DELETE']}`, {
-    body: { ids }
-  });
-}
+  deleteItem(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ITEM_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
+  }
 
   updateItem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -39,11 +39,11 @@ deleteItem(ids: string[]): Observable<{ status: string; data: any }> {
   }
 
 
-deleteArticle(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ARTICLE_ENDPOINTS['DELETE']}`, {
-    body: { ids }
-  });
-}
+  deleteArticle(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ARTICLE_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
+  }
   updateArticle(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${ARTICLE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -60,14 +60,13 @@ deleteArticle(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-
-deletePackingMaterial(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', 
-    `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['DELETE']}`, {
+  deletePackingMaterial(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['DELETE']}`, {
       body: { ids }
     }
-  );
-}
+    );
+  }
   updatePackingMaterial(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${PACKING_MATERIAL_ENDPOINTS['UPDATE']}/${id}`, data
@@ -85,13 +84,13 @@ deletePackingMaterial(ids: string[]): Observable<{ status: string; data: any }> 
     return this.http.post(`${environment.baseUrl}${OEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteOem(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', 
-    `${environment.baseUrl}${OEM_ENDPOINTS['DELETE']}`, {
+  deleteOem(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${OEM_ENDPOINTS['DELETE']}`, {
       body: { ids }
     }
-  );
-}
+    );
+  }
 
   updateOem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
@@ -110,15 +109,15 @@ deleteOem(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${EQUIPMENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
+  deleteEquipment(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
-deleteEquipment(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['DELETE']}`, {
-    body: { ids }
-  });
-}
-
-
-    updateEquipment(id: string, data: any): Observable<{ status: string; data: any }> {
+  updateEquipment(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['UPDATE']}/${id}`, data
     );

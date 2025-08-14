@@ -2015,12 +2015,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
-            }
-          ]
-        },
-        {
-          group: 'Component Details',
-          fields: [
+            },
             {
               name: 'componentName',
               label: 'Component Name',
@@ -2068,13 +2063,9 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
               transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Configuration',
-          fields: [
+            },
             {
+         
               name: 'orderNo',
               label: 'Order Number',
               colClass: 'col-span-3',
@@ -2092,23 +2083,50 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Order Number',
               transformType: 'number-only'
-            },
+          
+            }, 
             {
-              name: 'routeLink',
-              label: 'Router Path',
+              name: 'parentId',
+              label: 'Parent ID',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Router path is required'
+                  required: 'Please select a Parent type'
                 }
               },
-              showWhen: { field: 'componentType', value: ['Sub-Component', 'Component','Sub-Module'] },
-              placeholder: 'Enter Router Path',
+              placeholder: 'Select a Parent type',
+              showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
+              options: {
+                type: 'dependent',
+                endpoint: 'component/search-component',
+                optionLabel: 'componentName',
+                optionValue: 'id',
+                parentField: 'componentType',
+                params: { filters: {} }
+              }
+            },
+            {
+              name: 'routeLink',
+              label: 'Router path',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Router path is required',
+                }
+              },
+              showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
+              placeholder: 'Router Path',
               specialCase: '/-'
             },
             {
@@ -2118,18 +2136,20 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
+                required: true,
                 validations: {
-                  required: true
+                  required: true,
                 },
                 errorMessages: {
-                  required: 'Icon class is required'
+                  required: 'Icon class is required',
                 }
               },
-              placeholder: 'Enter Icon Class',
+              placeholder: 'Icon Class',
               specialCase: '-'
             }
           ]
-        }
+        },
+        
       ]
     }
     if (master === 'role') {
@@ -2247,7 +2267,7 @@ export class MasterFieldConfigService {
                 payload: { filters: { codeType: 'Article Category' } },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
-              }
+              },
             },
             {
               name: 'articleName',
@@ -2265,32 +2285,28 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Microwave Oven',
               transformType: 'capitalize'
-            },
-            {
-              name: 'articleDescription',
-              label: 'Article Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
+           
+          },
+          {
+            name: 'articleDescription',
+            label: 'Article Description',
+            colClass: 'col-span-3',
+            config: {
+              type: 'text',
+              editable: true,
+              validations: {
+                required: true,
+                pattern: '^[A-Za-z\\s]+$'
               },
-              placeholder: 'Enter Description',
-              transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Location & Physical Properties',
-          fields: [
-            {
+              errorMessages: {
+                required: 'Description is required',
+                pattern: 'Description can only contain letters and spaces'
+              }
+            },
+            placeholder: 'Enter Description',
+            transformType: 'capitalize'
+          },
+           {
               name: 'articleLocation',
               label: 'Article Location',
               colClass: 'col-span-3',
@@ -2330,7 +2346,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 12'
-            },
+          },
             {
               name: 'pieces',
               label: 'Pieces',
@@ -2348,7 +2364,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 1'
-            }
+            },
           ]
         },
         {
@@ -2460,12 +2476,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Cubic Meter',
               transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Volume Details',
-          fields: [
+            },
             {
               name: 'volumeWithoutPacking',
               label: 'Volume Without Packing',
@@ -2477,10 +2488,12 @@ export class MasterFieldConfigService {
                   required: true,
                   min: 0
                 },
-                errorMessages: {
-                  required: 'Volume without packing is required',
-                  min: 'Volume without packing must be at least 0'
-                }
+                 errorMessages: {
+              required: 'Volume with packing is required',
+              min: 'Volume with packing must be at least 0',
+              volumeMismatch: 'Volume with packing cannot be less than volume without packing' // ✅ Add this
+
+            }
               },
               placeholder: 'e.g. 0.08'
             },
@@ -2497,7 +2510,9 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Volume with packing is required',
-                  min: 'Volume with packing must be at least 0'
+                  min: 'Volume with packing must be at least 0',
+                  volumeMismatch: 'Volume with packing cannot be less than volume without packing' // ✅ Add this
+    
                 }
               },
               placeholder: 'e.g. 0.1'
@@ -2505,19 +2520,8 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Skills & Effort',
+          group: 'Other Information',
           fields: [
-            {
-              name: 'skillsRequired',
-              label: 'Skills Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true
-              },
-              placeholder: 'e.g. Electrical',
-              transformType: 'capitalize'
-            },
             {
               name: 'deinstallationEffortHrs',
               label: 'Deinstallation Effort (hrs)',
@@ -2533,30 +2537,9 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 0'
-            },
-            {
-              name: 'installationEffortHrs',
-              label: 'Installation Effort (hrs)',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  min: 0
-                },
-                errorMessages: {
-                  min: 'Installation effort must be at least 0'
-                }
-              },
-              placeholder: 'e.g. 0',
-              showWhen: { field: 'installationRequired', value: true }
-            }
-          ]
+      
         },
         {
-          group: 'Costs',
-          fields: [
-            {
               name: 'deinstallationCost',
               label: 'Deinstallation Cost',
               colClass: 'col-span-3',
@@ -2589,12 +2572,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 0',
               showWhen: { field: 'installationRequired', value: true }
-            }
-          ]
-        },
-        {
-          group: 'Additional Information',
-          fields: [
+            },
             {
               name: 'remarks',
               label: 'Remark',
@@ -2611,12 +2589,8 @@ export class MasterFieldConfigService {
                 }
               },
               specialCase: ".,-"
-            }
-          ]
-        },
-        {
-          group: 'Flags & Status',
-          fields: [
+            },
+         
             {
               name: 'isActive',
               label: 'Is Active',
@@ -2643,7 +2617,50 @@ export class MasterFieldConfigService {
                 type: 'checkbox',
                 editable: true
               }
+         
+          },
+        {
+          name: 'skillsRequired',
+          label: 'Skills Required',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
             },
+            errorMessages: {
+              required: 'Skill is required'
+            }
+          },
+          placeholder: 'Select skill',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Skill' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          }
+        },
+        {
+          name: 'deinstallationEffortHrs',
+          label: 'Deinstallation Effort (hrs)',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              min: 0
+            },
+            errorMessages: {
+              min: 'Deinstallation effort must be at least 0'
+            }
+          },
+          placeholder: 'e.g. 0',
+          showWhen: { field: 'deinstallationRequired', value: true }
+
+        },
+        
             {
               name: 'fragile',
               label: 'Fragile',
@@ -3381,25 +3398,26 @@ export class MasterFieldConfigService {
         },
         {
           name: 'uom',
-          label: 'Unit of Measure',
+          label: 'UOM',
           colClass: 'col-span-3',
           config: {
             type: 'select',
             editable: true,
-            required: true,
             validations: {
               required: true
             },
             errorMessages: {
-              required: 'Please select unit of measure'
+              required: 'Uom is required'
             }
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select UOM'
+          placeholder: 'Select UOM',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'UOM' } },
+            optionLabel: 'codeValue',
+            optionValue: 'codeValue'
+          },
         },
         {
           name: 'internalLength',
@@ -3462,20 +3480,10 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select internal UOM'
-            }
+            editable: false,
+            disable: true,
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select Internal UOM'
+          placeholder: 'Auto-filled from UOM'
         },
         {
           name: 'externalLength',
@@ -3537,20 +3545,10 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select external UOM'
-            }
+            editable: false,
+            disable: true
           },
-          options: [
-            { label: 'Cubic Meter', value: 'CubicMeter' },
-            { label: 'Cubic Feet', value: 'CubicFeet' },
-            { label: 'Kilogram', value: 'Kilogram' }
-          ],
-          placeholder: 'Select External UOM'
+          placeholder: 'Auto-filled from UOM'
         },
         {
           name: 'material',
@@ -4402,7 +4400,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          specialCase:'.,-',
+          specialCase: '.,-',
           placeholder: 'e.g. v1.0, 2023-release'
         },
         {
@@ -4610,7 +4608,7 @@ export class MasterFieldConfigService {
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Client name is required',
+                  required: 'Vendor name is required',
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
@@ -4697,12 +4695,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 12 Main St, Apt 4C'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
+            },
             {
               name: 'stateId',
               label: 'State Name',
@@ -4770,12 +4763,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'code',
                 optionValue: 'id'
               }
-            }
-          ]
-        },
-        {
-          group: 'Status',
-          fields: [
+            },
             {
               name: 'active',
               label: 'Active',
@@ -4787,6 +4775,48 @@ export class MasterFieldConfigService {
               
             }
           ]
+        },
+      ]
+    }
+    if (master === 'equipment') {
+      return [
+        {
+          name: 'name',
+          label: 'Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Equipment name is required',
+              pattern: 'Name can only contain letters and spaces'
+            }
+          },
+          transformType: 'capitalize',
+          placeholder: 'Name',
+        },
+        {
+          name: 'description',
+          label: 'Description',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z\\s]+$'
+            },
+            errorMessages: {
+              required: 'Description is required',
+              pattern: 'Description can only contain letters and spaces'
+            }
+          },
+          placeholder: 'Description'
         }
       ]
     }
@@ -4810,23 +4840,6 @@ export class MasterFieldConfigService {
     { label: 'SLOW', value: 'SLOW' },
     { label: 'NO_MOVING', value: 'NO_MOVING' }
   ];
+}
 
-  // imageFileValidator(control: AbstractControl): ValidationErrors | null {
-  //   const file = control.value;
-  //   if (!file) return null;
 
-  //   const isImage = file.type?.startsWith('image/');
-  //   const isValidSize = file.size <= 3 * 1024 * 1024;
-
-  //   if (!isImage) {
-  //     return { invalidType: true };
-  //   }
-
-  //   if (!isValidSize) {
-  //     return { maxSizeExceeded: true };
-  //   }
-
-  //   return null;
-  // }
-
-} 
