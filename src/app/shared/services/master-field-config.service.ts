@@ -525,11 +525,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Suburb name is required',
-                  pattern: 'Suburb name cannot contain numbers or special characters'
+                  pattern: 'Suburb name cannot contain numbers'
                 }
               },
               placeholder: 'Enter Suburb Name',
@@ -1611,7 +1610,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. HINDI',
-              transformType: 'uppercase'
             },
             {
               name: 'code',
@@ -1748,7 +1746,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s]+$',
+                  min: 0
+    
                 },
                 errorMessages: {
                   required: 'Impact is required',
@@ -1911,7 +1911,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Job Name',
-              transformType: 'capitalize'
             },
             {
               name: 'jobSequence',
@@ -1953,7 +1952,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Instructions',
-              transformType: 'capitalize',
             }
           ]
         }
@@ -2062,7 +2060,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-              transformType: 'capitalize'
             },
             {
          
@@ -2277,14 +2274,16 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true
+                  required: true,
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
                   required: 'Article name is required'
                 }
               },
               placeholder: 'e.g. Microwave Oven',
-              transformType: 'capitalize'
+              specialCase: "-./#&, ()'"
+
            
           },
           {
@@ -2296,7 +2295,7 @@ export class MasterFieldConfigService {
               editable: true,
               validations: {
                 required: true,
-                pattern: '^[A-Za-z\\s]+$'
+                pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
               },
               errorMessages: {
                 required: 'Description is required',
@@ -2304,7 +2303,9 @@ export class MasterFieldConfigService {
               }
             },
             placeholder: 'Enter Description',
-            transformType: 'capitalize'
+            transformType: 'none',
+            specialCase: "-./#&, ()'"
+  
           },
            {
               name: 'articleLocation',
@@ -2446,36 +2447,51 @@ export class MasterFieldConfigService {
               label: 'Dimension Unit',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]+$'
                 },
                 errorMessages: {
-                  required: 'Dimension unit is required',
-                  pattern: 'Dimension unit must contain only uppercase letters'
+                  required: 'Dimension unit is required'
                 }
               },
-              placeholder: 'e.g. CM',
-              transformType: 'uppercase'
+              syncKey: 'unitUom', 
+              //    this key is uesd to sync fileds with each other 
+            placeholder: 'Select unit',
+            options: {
+              type: 'dynamic',
+              endpoint: 'quick/search-generalCode',
+              payload: { filters: { codeType: 'UOM' } },
+              optionLabel: 'codeValue',
+              optionValue: 'codeValue'
+            }
+  
             },
             {
               name: 'volumeUom',
               label: 'Volume Unit',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true
                 },
                 errorMessages: {
                   required: 'Volume unit is required'
-                }
-              },
-              placeholder: 'e.g. Cubic Meter',
-              transformType: 'capitalize'
+                },
+
+                syncKey: 'unitUom',
+                placeholder: 'Select volume unit',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'UOM' } },
+                  optionLabel: 'codeValue',
+                  optionValue: 'codeValue',
+                },
+              }
             },
             {
               name: 'volumeWithoutPacking',
@@ -2489,10 +2505,8 @@ export class MasterFieldConfigService {
                   min: 0
                 },
                  errorMessages: {
-              required: 'Volume with packing is required',
-              min: 'Volume with packing must be at least 0',
-              volumeMismatch: 'Volume with packing cannot be less than volume without packing' // ✅ Add this
-
+                  required: 'Volume without packing is required',
+                  min: 'Volume without packing must be at least 0'
             }
               },
               placeholder: 'e.g. 0.08'
@@ -2536,7 +2550,9 @@ export class MasterFieldConfigService {
                   min: 'Deinstallation effort must be at least 0'
                 }
               },
-              placeholder: 'e.g. 0'
+              placeholder: 'e.g. 0',
+              showWhen: { field: 'deinstallationRequired', value: true }
+    
       
         },
         {
@@ -2573,6 +2589,23 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 0',
               showWhen: { field: 'installationRequired', value: true }
             },
+            {
+            name: 'installationEffortHrs',
+            label: 'Installation Effort (hrs)',
+            colClass: 'col-span-3',
+            config: {
+              type: 'number',
+              editable: true,
+              validations: {
+                min: 0
+              },
+              errorMessages: {
+                min: 'Installation effort must be at least 0'
+              }
+            },
+            placeholder: 'e.g. 0',
+            showWhen: { field: 'installationRequired', value: true }
+          },
             {
               name: 'remarks',
               label: 'Remark',
@@ -2642,24 +2675,7 @@ export class MasterFieldConfigService {
             optionValue: 'codeValue'
           }
         },
-        {
-          name: 'deinstallationEffortHrs',
-          label: 'Deinstallation Effort (hrs)',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              min: 0
-            },
-            errorMessages: {
-              min: 'Deinstallation effort must be at least 0'
-            }
-          },
-          placeholder: 'e.g. 0',
-          showWhen: { field: 'deinstallationRequired', value: true }
-
-        },
+        
         
             {
               name: 'fragile',
@@ -2705,7 +2721,6 @@ export class MasterFieldConfigService {
                   pattern: 'Item ID must be at least 5 characters and contain only uppercase letters and numbers'
                 }
               },
-              transformType: 'uppercase'
             },
             {
               name: 'itemCode',
@@ -2724,7 +2739,6 @@ export class MasterFieldConfigService {
                   pattern: 'Item code must contain only uppercase letters and numbers'
                 }
               },
-              transformType: 'uppercase'
             },
             {
               name: 'itemName',
@@ -2743,7 +2757,6 @@ export class MasterFieldConfigService {
                   pattern: 'Item name can only contain letters, numbers, spaces, hyphens, and parentheses'
                 }
               },
-              transformType: 'capitalize'
             }
           ]
         },
@@ -2784,7 +2797,6 @@ export class MasterFieldConfigService {
                   pattern: 'Item type can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             },
             {
               name: 'purpose',
@@ -2801,7 +2813,6 @@ export class MasterFieldConfigService {
                   pattern: 'Purpose can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             }
           ]
         },
@@ -2817,7 +2828,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercase'
             },
             {
               name: 'oemid',
@@ -2870,7 +2880,6 @@ export class MasterFieldConfigService {
                   pattern: 'Work group can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             },
             {
               name: 'workSubGroup',
@@ -2887,7 +2896,6 @@ export class MasterFieldConfigService {
                   pattern: 'Work sub group can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             }
           ]
         },
@@ -2909,7 +2917,6 @@ export class MasterFieldConfigService {
                   pattern: 'Used in item code must contain only uppercase letters and numbers'
                 }
               },
-              transformType: 'uppercase'
             },
             {
               name: 'afterUse',
@@ -2926,7 +2933,6 @@ export class MasterFieldConfigService {
                   pattern: 'After use can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             },
             {
               name: 'itemGroup',
@@ -2943,7 +2949,6 @@ export class MasterFieldConfigService {
                   pattern: 'Item group can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
             }
           ]
         },
@@ -3105,7 +3110,6 @@ export class MasterFieldConfigService {
                   pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'uppercase'
             },
             {
               name: 'safetyStock',
@@ -3157,7 +3161,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercase'
             },
             {
               name: 'vendorLeadTime',
@@ -3230,7 +3233,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'capitalize'
             },
             {
               name: 'assetId',
@@ -3241,7 +3243,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercase'
             },
             {
               name: 'serialNumber',
@@ -3258,7 +3259,6 @@ export class MasterFieldConfigService {
                   pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
                 }
               },
-              transformType: 'uppercase'
             }
           ]
         },
@@ -3274,7 +3274,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'capitalize'
             },
             {
               name: 'expectedLife',
@@ -4352,7 +4351,7 @@ export class MasterFieldConfigService {
             {
               name: 'gstRegistered',
               label: 'Gst Registered',
-              colClass: 'col-span-3',
+              colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -4767,7 +4766,7 @@ export class MasterFieldConfigService {
             {
               name: 'active',
               label: 'Active',
-              colClass: 'col-span-3',
+              colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
               config: {
                 type: 'checkbox',
                 editable: true
