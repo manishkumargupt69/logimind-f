@@ -29,8 +29,7 @@ export const CONFIG_ROUTES: Routes = [
     { 
         path: 'financial-year', 
         data: { breadcrumb: 'Financial-Year' }, 
-        component: FinancialYearComponent,
-        canActivate: [FormAccessGuard]
+        component: FinancialYearComponent
     },
     { 
         path: 'financial-year/financial-year-form', 
@@ -63,8 +62,7 @@ export const CONFIG_ROUTES: Routes = [
     { 
         path: 'job', 
         data: { breadcrumb: 'Job' }, 
-        component: JobComponent,
-        canActivate: [FormAccessGuard]
+        component: JobComponent
     },
     { 
         path: 'job/job-form', 
