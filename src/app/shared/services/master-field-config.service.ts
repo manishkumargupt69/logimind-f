@@ -2238,7 +2238,8 @@ export class MasterFieldConfigService {
               required: 'Dimension unit is required'
             }
           },
-            syncKey: 'unitUom',
+            syncKey: 'unitUom', 
+            //    this key is uesd to sync fileds with each other 
           placeholder: 'Select unit',
           options: {
             type: 'dynamic',

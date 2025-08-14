@@ -563,43 +563,55 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
     }
   }
 private setupSyncFields() {
+  // Object to group field names by their syncKey
   const syncGroups: Record<string, string[]> = {};
 
-  // Group fields by syncKey
+  // Group fields based on syncKey or synckey (to support both naming conventions)
   this.fields.forEach(f => {
-    const key = (f as any).syncKey || (f as any).synckey; // support both keys
+    const key = (f as any).syncKey ? (f as any).syncKey : (f as any).synckey;
     if (key) {
-      if (!syncGroups[key]) syncGroups[key] = [];
+      syncGroups[key] = syncGroups[key] ? syncGroups[key] : [];
       syncGroups[key].push(f.name);
     }
   });
 
+  // For each group of fields sharing the same syncKey
   Object.values(syncGroups).forEach(fieldNames => {
     fieldNames.forEach(sourceName => {
       const sourceControl = this.form.get(sourceName);
-      if (!sourceControl) return;
+      if (!sourceControl) {
+        console.warn(`Form control not found for source field: ${sourceName}`);
+        return;
+      }
 
+      // Subscribe to value changes of the source field
       const sub = sourceControl.valueChanges.subscribe(value => {
-        fieldNames.forEach(targetName => {
-          if (targetName === sourceName) return;
+        try {
+          // For each other field in the same sync group
+          fieldNames.forEach(targetName => {
+            if (targetName === sourceName) return; // skip syncing with itself
 
-          const targetControl = this.form.get(targetName);
-          if (!targetControl) return;
-
-          if (targetControl.value !== value) {
-            // If target field is a select, just sync the primitive value (string/number)
-            const targetField = this.fields.find(f => f.name === targetName);
-            const type = targetField?.config?.type;
-
-            if (type === 'select') {
-              // Assume value is already the primitive used by dropdown optionValue
-              targetControl.setValue(value, { emitEvent: false });
-            } else {
-              // For text, number, other input types — sync value directly
-              targetControl.setValue(value, { emitEvent: false });
+            const targetControl = this.form.get(targetName);
+            if (!targetControl) {
+              console.warn(`Form control not found for target field: ${targetName}`);
+              return;
             }
-          }
-        });
+
+            // Only update if target value is different from source value
+            if (targetControl.value !== value) {
+              const targetField = this.fields.find(f => f.name === targetName);
+              const type = targetField?.config?.type ?? '';
+
+              // Use ternary operator for type check and setValue call
+              type === 'select'
+                ? targetControl.setValue(value, { emitEvent: false })
+                : targetControl.setValue(value, { emitEvent: false });
+              // In this case both branches do the same but left here for future extension
+            }
+          });
+        } catch (error) {
+          console.error(`Error syncing fields for source: ${sourceName}`, error);
+        }
       });
 
       this.subscriptions.push(sub);
