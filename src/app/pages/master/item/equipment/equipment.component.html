@@ -1,5 +1,3 @@
-<p-confirmDialog></p-confirmDialog>
-
 <app-master-list
   [tableKey]="'EQUIPMENT'"
 
@@ -14,9 +12,10 @@
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
 [showActionToolbar]="true"
-[exportFn]="exportFn"
 [showGlobalSearch]="true"
 [showExportButtons]="true"
 [showPagination]="true"
+[exportFn]="exportFn"
 (payloadChange)="onTablePayload($event)">
 </app-master-list>
+<p-confirmDialog></p-confirmDialog>
