@@ -160,6 +160,7 @@
               [placeholder]="field.placeholder"
               [max]="field.config?.validations?.max"
               [min]="field.config?.validations?.min"
+              [readonly]="field.config?.editable === false"
               (input)="onNumberInput($event, field)"
               class="w-full border-b border-gray-300 focus:border-blue-500 outline-none py-2"
             />
