@@ -146,23 +146,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const group: any = {};
     console.log(this.fields,'dynamic form fields ',this.initialValue);
     
+    // Validate fields structure
+    if (!this.fields || !Array.isArray(this.fields)) {
+      return;
+    }
+    
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
-    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+    if (this.fields && this.fields.length > 0 && this.fields[0]?.group) {
       // Grouped structure - flatten for form building
-      fieldsToProcess = this.flattenGroupedFields(this.fields);
+      // Skip showWhen checks during initial form building since form is not yet available
+      console.log('Processing grouped fields structure');
+      fieldsToProcess = this.flattenGroupedFields(this.fields, true);
     } else {
       // Flat structure
       fieldsToProcess = this.fields;
     }
-    
+        
     for (const field of fieldsToProcess) {
+      
+      // Validate field structure
+      if (!field || typeof field !== 'object') {
+        console.error('buildForm: invalid field structure:', field);
+        continue;
+      }
+      
+      if (!field.name) {
+        console.error('buildForm: field missing name property:', field);
+        continue;
+      }
+      
       group[field.name] = [
-        this.initialValue[field.name] ??
-          field.defaultValue ??
-          (field.config?.type === 'checkbox'
+        this.initialValue[field?.name] ??
+          field?.defaultValue ??
+          (field?.config?.type === 'checkbox'
             ? false
-            : field.config?.type === 'multi-select'
+            : field?.config?.type === 'multi-select'
               ? []
               : ''
           ),
@@ -173,41 +192,38 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     this.form = new FormBuilder().group(group, { validators: volumePackingValidator });
 
-  const lengthControl = this.form.get('dimensionLength');
-const widthControl = this.form.get('dimensionWidth');
-const heightControl = this.form.get('dimensionHeight');
-const volumeCalculatedControl = this.form.get('volumeCalculated');
+    const lengthControl = this.form.get('dimensionLength');
+    const widthControl = this.form.get('dimensionWidth');
+    const heightControl = this.form.get('dimensionHeight');
+    const volumeCalculatedControl = this.form.get('volumeCalculated');
 
-if (volumeCalculatedControl) {
-  volumeCalculatedControl.disable();
-}
-
-if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
-  this.form.valueChanges.subscribe(() => {
-    const length = parseFloat(lengthControl.value) || 0;
-    const width = parseFloat(widthControl.value) || 0;
-    const height = parseFloat(heightControl.value) || 0;
-    const volume = length * width * height;
-
-    if (volumeCalculatedControl.value !== volume) {
-      volumeCalculatedControl.setValue(volume, { emitEvent: false });
+    if (volumeCalculatedControl) {
+      volumeCalculatedControl.disable();
     }
-  });
 
-  // ✅ Initial volume prefill on form build
-  const length = parseFloat(lengthControl.value) || 0;
-  const width = parseFloat(widthControl.value) || 0;
-  const height = parseFloat(heightControl.value) || 0;
-  const volume = length * width * height;
+    if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+      this.form?.valueChanges?.subscribe(() => {
+        const length = parseFloat(lengthControl.value) || 0;
+        const width = parseFloat(widthControl.value) || 0;
+        const height = parseFloat(heightControl.value) || 0;
+        const volume = length * width * height;
 
-  if (volumeCalculatedControl.value !== volume) {
-    volumeCalculatedControl.setValue(volume, { emitEvent: false });
+        if (volumeCalculatedControl.value !== volume) {
+          volumeCalculatedControl.setValue(volume, { emitEvent: false });
+        }
+      });
+
+      // ✅ Initial volume prefill on form build
+      const length = parseFloat(lengthControl.value) || 0;
+      const width = parseFloat(widthControl.value) || 0;
+      const height = parseFloat(heightControl.value) || 0;
+      const volume = length * width * height;
+
+      if (volumeCalculatedControl.value !== volume) {
+        volumeCalculatedControl.setValue(volume, { emitEvent: false });
+      }
+    }
   }
-}
-
-      };
-    
-  
 
   onSubmit() {
     if (this.isSubmitting) {
@@ -353,6 +369,8 @@ if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
   }
 
   loadDynamicOptions() {
+   
+
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
     if (this.fields && this.fields.length > 0 && this.fields[0].group) {
@@ -378,6 +396,7 @@ if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
   }
 
   setupDependentFields() {
+  
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
     if (this.fields && this.fields.length > 0 && this.fields[0].group) {
@@ -423,7 +442,8 @@ if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
 
 
 loadDependentOptions(field: any, parentValue: string, childValue?: any) {
- 
+
+
   let filterValue = '';
   let payloadKey = 'codeType';
 
@@ -469,10 +489,10 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
     .subscribe(options => {
       this.fieldOptions[field.name] = options;
 
-      const control = this.form.get(field.name);
+      const control = this.form.get(field?.name);
       if (control && childValue) {
         // Try to find a matching option
-        const matchingOption = options.find(o => 
+        const matchingOption = options?.find(o => 
           o.id === childValue || 
           o.codeValue === childValue || 
           o.value === childValue ||
@@ -523,9 +543,10 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   }
 
   updateShowWhenValidators() {
+  
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
-    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+    if (this.fields && this.fields?.length > 0 && this.fields[0]?.group) {
       // Grouped structure - flatten for processing
       fieldsToProcess = this.flattenGroupedFields(this.fields);
     } else {
@@ -533,7 +554,7 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
       fieldsToProcess = this.fields;
     }
     
-    fieldsToProcess.forEach(field => {
+    fieldsToProcess?.forEach(field => {
       if (field.showWhen) {
         const dependency = this.form.get(field?.showWhen?.field);
         const expectedValue = field?.showWhen?.value;
@@ -558,33 +579,70 @@ loadDependentOptions(field: any, parentValue: string, childValue?: any) {
   }
 
 evaluateShowWhen(condition: any, formValue: any): boolean {
+  
+  // Add null check for condition
+  if (!condition || typeof condition !== 'object') {
+    return true; // Default: show the field if condition cannot be evaluated
+  }
+
+  // Add null check for formValue
+  if (!formValue || typeof formValue !== 'object') {
+    return true; // Default: show the field if formValue cannot be evaluated
+  }
+
+  // Validate condition structure
   if ('anyOf' in condition) {
+    if (!Array.isArray(condition.anyOf)) {
+      return true;
+    }
     return condition.anyOf.some((cond: any) => this.evaluateShowWhen(cond, formValue));
   }
 
   if ('allOf' in condition) {
+    if (!Array.isArray(condition.allOf)) {
+      return true;
+    }
     return condition.allOf.every((cond: any) => this.evaluateShowWhen(cond, formValue));
   }
 
   if ('noneOf' in condition) {
+    if (!Array.isArray(condition.noneOf)) {
+      return true;
+    }
     return condition.noneOf.every((cond: any) => !this.evaluateShowWhen(cond, formValue));
   }
 
   if ('isSet' in condition) {
+    if (typeof condition.field !== 'string') {
+      return true;
+    }
     return !!formValue[condition.field];
   }
 
   if ('minLength' in condition) {
+    if (typeof condition.field !== 'string' || typeof condition.minLength !== 'number') {
+      return true;
+    }
     const val = formValue[condition.field];
     return typeof val === 'string' && val.length >= condition.minLength;
   }
 
   // ✅ THIS is the missing part — check for a specific field value
   if ('field' in condition && 'value' in condition) {
+    if (typeof condition.field !== 'string') {
+      return true;
+    }
+    
     const fieldValue = formValue[condition.field];
     const expectedValue = condition.value;
+    
+    // Additional safety check for field value
+    if (fieldValue === undefined || fieldValue === null) {
+      return false; // Hide the field if the referenced field has no value
+    }
+    
     return Array.isArray(expectedValue)
-      ? expectedValue.includes(fieldValue)
+      ? expectedValue?.includes(fieldValue)
       : expectedValue === fieldValue;
   }
 
@@ -621,22 +679,48 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
     return [];
   }
 
-  private flattenGroupedFields(groupedFields: any[]): any[] {
+  private flattenGroupedFields(groupedFields: any[], skipShowWhenCheck: boolean = false): any[] {
+    
+    // Validate input
+    if (!groupedFields || !Array.isArray(groupedFields)) {
+      return [];
+    }
+    
     const flattened: any[] = [];
-    groupedFields.forEach(group => {
-      if (group.fields && Array.isArray(group.fields)) {
-        group.fields.forEach((field: any) => {
-          if (!field.hidden) {
-            if (!field.showWhen || this.evaluateShowWhen(field.showWhen, this.form?.getRawValue())) {
-              flattened.push(field);
-            }
-          }
-        });
+    groupedFields.forEach((group, groupIndex) => {
+      
+      // Validate group structure
+      if (!group || typeof group !== 'object') {
+        return;
       }
+      
+      if (!group.fields || !Array.isArray(group.fields)) {
+        return;
+      }
+      
+      group.fields.forEach((field: any, fieldIndex: number) => {
+        
+        // Validate field structure
+        if (!field || typeof field !== 'object') {
+          return;
+        }
+        
+        if (!field.hidden) {
+          // During initial form building, skip showWhen checks since form is not yet available
+          if (skipShowWhenCheck || !field.showWhen || !this.form || this.evaluateShowWhen(field.showWhen, this.form.getRawValue())) {
+            flattened.push(field);
+          }
+        }
+      });
     });
     return flattened;
   }
 private setupSyncFields() {
+  // Ensure form is available before processing
+  if (!this.form) {
+    return;
+  }
+
   // Object to group field names by their syncKey
   const syncGroups: Record<string, string[]> = {};
 
