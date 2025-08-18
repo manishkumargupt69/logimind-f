@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">

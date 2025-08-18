@@ -126,7 +126,7 @@ export class AuthService {
   }
   
   getUserDetail(id: string) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DEATILS']}/${id}`, {});
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
   }
 
   /**

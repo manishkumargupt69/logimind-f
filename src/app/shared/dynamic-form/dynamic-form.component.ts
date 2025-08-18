@@ -91,6 +91,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDependentFields();
     this.updateShowWhenValidators();
   this.setupSyncFields();
+    this.setupGeoAutoFill();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -129,6 +130,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.loadDynamicOptions();
       this.setupDependentFields();
       this.updateShowWhenValidators();
+      this.setupGeoAutoFill();
     }
   }
 
@@ -636,6 +638,81 @@ evaluateShowWhen(condition: any, formValue: any): boolean {
     });
     return flattened;
   }
+
+  private setupGeoAutoFill() {
+    const geofencingControl = this.form?.get('Geofencing');
+    const locationNameControl = this.form?.get('locationName');
+
+    if (!geofencingControl || !locationNameControl) {
+      return;
+    }
+
+    const fillFromApi = () => {
+      const geofencing = geofencingControl.value;
+      const locationName = locationNameControl.value;
+
+      if (geofencing === 'YES' && locationName && String(locationName).trim().length > 0) {
+        const sub = this.dynamicOptionsService
+          .getGeoFromLocationName(locationName)
+          .subscribe((res: any) => {
+            const data = res || {};
+            const lat = data?.location?.lat;
+            const lng = data?.location?.lng;
+            const formatted = data?.formattedAddress || '';
+
+            const latCtrl = this.form.get('latitude');
+            const lngCtrl = this.form.get('longitude');
+            const linkCtrl = this.form.get('googleLocation');
+
+            // Defer to next tick to ensure controls are present and visible
+            setTimeout(() => {
+              if (latCtrl && lat != null) {
+                latCtrl.setValue(lat, { emitEvent: false });
+                latCtrl.updateValueAndValidity({ emitEvent: false });
+              }
+              if (lngCtrl && lng != null) {
+                lngCtrl.setValue(lng, { emitEvent: false });
+                lngCtrl.updateValueAndValidity({ emitEvent: false });
+              }
+              if (linkCtrl) {
+                let link = '';
+                if (lat != null && lng != null) {
+                  link = `https://www.google.com/maps?q=${lat},${lng}`;
+                } else if (formatted) {
+                  link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
+                }
+                if (link) {
+                  linkCtrl.setValue(link, { emitEvent: false });
+                  linkCtrl.updateValueAndValidity({ emitEvent: false });
+                }
+              }
+            });
+          });
+        this.subscriptions.push(sub);
+      }
+    };
+
+    const sub1 = geofencingControl.valueChanges.subscribe((val: any) => {
+      if (val !== 'YES') {
+        const latCtrl = this.form.get('latitude');
+        const lngCtrl = this.form.get('longitude');
+        const linkCtrl = this.form.get('googleLocation');
+        latCtrl?.setValue('', { emitEvent: false });
+        lngCtrl?.setValue('', { emitEvent: false });
+        linkCtrl?.setValue('', { emitEvent: false });
+        latCtrl?.updateValueAndValidity({ emitEvent: false });
+        lngCtrl?.updateValueAndValidity({ emitEvent: false });
+        linkCtrl?.updateValueAndValidity({ emitEvent: false });
+        return;
+      }
+      fillFromApi();
+    });
+    const sub2 = locationNameControl.valueChanges.pipe(debounceTime(1000)).subscribe(() => fillFromApi());
+    this.subscriptions.push(sub1, sub2);
+ 
+    fillFromApi();
+  }
+
 private setupSyncFields() {
   // Object to group field names by their syncKey
   const syncGroups: Record<string, string[]> = {};

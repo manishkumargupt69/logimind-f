@@ -4183,7 +4183,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. user@example.com',
             },
             {
-              name: 'type',
+              name: 'companyType',
               label: 'Company Type',
               colClass: 'col-span-3',
               config: {
@@ -4383,7 +4383,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'customerContract') {
       return [
         {
@@ -4838,6 +4837,280 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Description'
+        }
+      ]
+    }
+    if (master === 'consignor-consignee'){
+      return [
+        {
+          group : 'Basic Information',
+          fields: [
+            {
+              name: 'type',
+              label: 'Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select type'
+                }
+              },
+              options: [
+                {label: 'Consignor', value: 'CONSIGNOR'},
+                {label: 'Consignee', value: 'CONSIGNEE'}
+              ],
+              placeholder: 'type'
+            },
+            {
+              name: 'customerId',
+              label: 'Customer Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a customer'
+                }
+              },
+              placeholder: 'Select a Customer',
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: {page:1, limit:50},
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'locationName',
+              label: 'Location Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Location name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'none',
+              placeholder: 'Name'
+            },
+            {
+              name: 'address',
+              label: 'Address',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                },
+                errorMessages: {
+                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: `./-',;:`
+            },
+            {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a State',
+              options: {
+                type: 'dynamic',
+                endpoint: 'state/search-state',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
+              }
+            },
+            {
+              name: 'postalCodeId',
+              label: 'Postal Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a postal code'
+                }
+              },
+              placeholder: 'Select a postal code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'postalCode/search-postalCode',
+                optionLabel: 'code',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'Geofencing',
+              label: 'Geofencing',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select Geofencing'
+                }
+              },
+              options: [
+                {label: 'YES', value: 'YES'},
+                {label: 'NO', value: 'NO'},
+                {label: 'NOT_REQUIRED', value: 'NOT_REQUIRED'}
+              ],
+              placeholder: 'type'
+            },
+            {
+              name: 'latitude',
+              label: 'Latitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Latitude',
+              readOnly: true
+            },
+            {
+              name: 'longitude',
+              label: 'Longitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Longitude',
+              readOnly: true
+            },
+            {
+              name: 'googleLocation',
+              label: 'Google Maps Link',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Google Maps URL',
+              readOnly: true,
+              specialCase: `./-',;:`
+            }
+            ]
+        },
+        {
+          group: 'Contact Person Detail',
+          fields: [
+            {
+              name: 'contactPerson',
+              label: 'Contact Person Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Contact person name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'phone',
+              label: 'Phone',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  required: 'Phone number is required',
+                  pattern: 'Phone number must start with 6, 7, 8, or 9',
+                  minlength: 'Phone number must be exactly 10 digits',
+                  maxlength: 'Phone number must be exactly 10 digits'
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 9876543210',
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                  pattern: 'Please enter a valid email address format'
+                }
+              },
+              placeholder: 'e.g. user@example.com',
+            }
+          ]
         }
       ]
     }
