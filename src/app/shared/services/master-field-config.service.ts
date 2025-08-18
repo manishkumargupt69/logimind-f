@@ -2254,8 +2254,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
+                                 },
                 errorMessages: {
                   required: 'Article category is required'
                 }
@@ -2277,7 +2276,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
@@ -2297,7 +2296,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
@@ -2318,8 +2317,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
+                                 },
                 errorMessages: {
                   required: 'Article location is required'
                 }
@@ -2341,7 +2339,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2359,7 +2357,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 1
                 },
                 errorMessages: {
@@ -2382,7 +2380,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2400,7 +2398,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2418,7 +2416,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2453,7 +2451,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                 },
                 errorMessages: {
                   required: 'Dimension unit is required'
@@ -2479,8 +2477,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
+                                 },
                 errorMessages: {
                   required: 'Volume unit is required'
                 },
@@ -2504,7 +2501,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2522,7 +2519,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                 
                   min: 0
                 },
                 errorMessages: {
@@ -2663,8 +2660,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
+                                 },
                 errorMessages: {
                   required: 'Skill is required'
                 }
@@ -2678,7 +2674,6 @@ export class MasterFieldConfigService {
                 optionValue: 'codeValue'
               }
             },
-
 
             {
               name: 'fragile',
@@ -2697,7 +2692,86 @@ export class MasterFieldConfigService {
                 type: 'checkbox',
                 editable: true
               }
-            }
+            },
+            // New Tabular Field Configuration
+            {
+              name: 'contactDetails',
+              label: 'Contact Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one contact detail is required'
+                },
+                // Tabular configuration
+                tabular: {
+                  columns: [
+                    {
+                      name: 'contactName',
+                      label: 'Contact Name',
+                      type: 'text',
+                     
+                      validations: {},
+                      errorMessages: { required: 'Contact name is required' },
+                      placeholder: 'Enter contact name'
+                    },
+                 
+                    {
+                      name: 'phoneNumber',
+                      label: 'Phone Number',
+                      type: 'text',
+                     
+                      validations: { 
+                       
+                        pattern: '^[0-9+\\-()\\s]+$'
+                      },
+                      errorMessages: { 
+                        required: 'Phone number is required',
+                        pattern: 'Invalid phone number format'
+                      },
+                      placeholder: 'Enter phone number'
+                    },
+                    {
+                      name: 'email',
+                      label: 'Email',
+                      type: 'email',
+                     
+                      validations: { 
+                       
+                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                      },
+                      errorMessages: { 
+                        required: 'Email is required',
+                        pattern: 'Invalid email format'
+                      },
+                      placeholder: 'Enter email address'
+                    },
+                    {
+                      name: 'designation',
+                      label: 'Designation',
+                      type: 'text',
+                     
+                      validations: { required: false },
+                      placeholder: 'Enter designation'
+                    }
+                  ],
+                  // Default data structure
+                  defaultData: [],
+                  // Table settings
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 10,
+                  minRows: 0
+                }
+              }
+            },
+           
           ]
         }
       ]
@@ -4313,6 +4387,7 @@ export class MasterFieldConfigService {
             }
           ]
         },
+
         {
           group: 'Tax & Registration',
           fields: [
@@ -4792,52 +4867,57 @@ export class MasterFieldConfigService {
                 type: 'checkbox',
                 editable: true
               }
-
             }
           ]
         },
+
       ]
     }
     if (master === 'equipment') {
       return [
         {
-          name: 'name',
-          label: 'Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Equipment name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
             },
-            errorMessages: {
-              required: 'Equipment name is required',
-              pattern: 'Name can only contain letters and spaces'
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters and spaces'
+                }
+              },
+              placeholder: 'Description'
             }
-          },
-          transformType: 'capitalize',
-          placeholder: 'Name',
+          ]
         },
-        {
-          name: 'description',
-          label: 'Description',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            required: true,
-            validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
-            },
-            errorMessages: {
-              required: 'Description is required',
-              pattern: 'Description can only contain letters and spaces'
-            }
-          },
-          placeholder: 'Description'
-        }
+
       ]
     }
     if (master === 'consignor-consignee'){
@@ -5134,6 +5214,9 @@ export class MasterFieldConfigService {
     { label: 'SLOW', value: 'SLOW' },
     { label: 'NO_MOVING', value: 'NO_MOVING' }
   ];
+
+
+
 }
 
 
