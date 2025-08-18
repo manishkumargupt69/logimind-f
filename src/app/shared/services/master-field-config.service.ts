@@ -2247,7 +2247,7 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'articleCategory',
+              name: 'ArticleCategory',
               label: 'Article Category',
               colClass: 'col-span-3',
               config: {
@@ -2264,13 +2264,13 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Article Category' } },
+                payload: { filters: { codeType: 'ArticleCategory' } },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
             },
             {
-              name: 'articleName',
+              name: 'ArticleName',
               label: 'Article Name',
               colClass: 'col-span-3',
               config: {
@@ -2328,7 +2328,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Article Location' } },
+                payload: { filters: { codeType: 'ArticleLocation' } },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
@@ -2339,6 +2339,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                    step: 'any',
                 editable: true,
                 validations: {
                   required: true,
@@ -2351,24 +2352,27 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 12'
             },
-            {
-              name: 'pieces',
-              label: 'Pieces',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: 1
-                },
-                errorMessages: {
-                  required: 'Pieces is required',
-                  min: 'Pieces must be at least 1'
-                }
-              },
-              placeholder: 'e.g. 1'
-            },
+           {
+  name: 'pieces',
+  label: 'Pieces',
+  colClass: 'col-span-3',
+  config: {
+    type: 'number',
+    editable: true,
+    validations: {
+      required: true,
+      min: 1,
+      pattern: '^[0-9]+$'  // ⛔ Disallow dot and anything other than digits
+    },
+    errorMessages: {
+      required: 'Pieces is required',
+      min: 'Pieces must be at least 1',
+      pattern: 'Only whole numbers are allowed'
+    }
+  },
+  placeholder: 'e.g. 1'
+},
+
           ]
         },
         {
@@ -2436,7 +2440,7 @@ export class MasterFieldConfigService {
           group: 'Volume & Units',
           fields: [
             {
-              name: 'volume',
+              name: 'volumeCalculated',
               label: 'Volume',
               colClass: 'col-span-3',
               config: {
@@ -2485,17 +2489,16 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Volume unit is required'
-                },
-
-                syncKey: 'unitUom',
-                placeholder: 'Select volume unit',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'UOM' } },
-                  optionLabel: 'codeValue',
-                  optionValue: 'codeValue',
-                },
+                }
+              },
+              syncKey: 'unitUom', // ✅ move here
+              placeholder: 'Select volume unit',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'UOM' } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue',
               }
             },
             {
@@ -2675,7 +2678,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Skill' } },
+                payload: { filters: { codeType: 'ArticleSkill' } },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
@@ -2978,22 +2981,22 @@ export class MasterFieldConfigService {
 
             },
             {
-  name: 'defaultFitmentPos',
-  label: 'Default Fitment Position',
-  colClass: 'col-span-3',
-  config: {
-    type: 'text',
-    editable: true,
-    validations: {
-      pattern: '^[A-Za-z\\s]+$'
-    },
-    errorMessages: {
-      pattern: 'Only letters and spaces are allowed'
-    }
-  },
-                transformType: 'capitalize',
-  placeholder: 'e.g., Front Left'
-},
+              name: 'defaultFitmentPos',
+              label: 'Default Fitment Position',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'Only letters and spaces are allowed'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'e.g., Front Left'
+            },
 
             {
               name: 'afterUse',
@@ -3010,7 +3013,7 @@ export class MasterFieldConfigService {
                   pattern: 'After use can only contain letters and spaces'
                 }
               },
-                            transformType: 'capitalize'
+              transformType: 'capitalize'
 
             },
             {
@@ -3436,25 +3439,25 @@ export class MasterFieldConfigService {
         {
           group: 'Depreciation & Lifecycle',
           fields: [
-           {
-  name: 'depreciationMethod',
-  label: 'Depreciation Method',
-  placeholder: 'e.g., Straight Line',
-  colClass: 'col-span-3',
-  config: {
-    type: 'text',
-    editable: true,
-    validations: {
-      pattern: '^[^0-9]*$'
-    },
-    errorMessages: {
-      pattern: 'Numbers are not allowed'
-    }
-    
-  },
-                transformType: 'capitalize'
+            {
+              name: 'depreciationMethod',
+              label: 'Depreciation Method',
+              placeholder: 'e.g., Straight Line',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[^0-9]*$'
+                },
+                errorMessages: {
+                  pattern: 'Numbers are not allowed'
+                }
 
-},
+              },
+              transformType: 'capitalize'
+
+            },
 
             {
               name: 'expectedLife',

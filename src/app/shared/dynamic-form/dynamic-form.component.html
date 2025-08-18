@@ -191,6 +191,9 @@
         [placeholder]="field.placeholder"
         [max]="field.config?.validations?.max"
         [min]="field.config?.validations?.min"
+         [step]="field.config?.step || 'any'" 
+        (keydown)="onNumberKeydown($event, field)"
+
         (input)="onNumberInput($event, field)"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />

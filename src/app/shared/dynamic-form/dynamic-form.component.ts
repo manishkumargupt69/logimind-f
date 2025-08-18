@@ -350,23 +350,119 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return `${this.submitLabel} ${masterLabel}`;
   }
 
-  onNumberInput(event: any, field: any) {
-    const input = event.target;
-    let value = input.value;
+  // onNumberInput(event: any, field: any) {
+  //   const input = event.target;
+  //   let value = input.value;
 
-    value = value.replace(/[^0-9]/g, '');
+  //   value = value.replace(/[^0-9]/g, '');
 
-    const maxLength = field.config?.validations?.maxlength;
-    if (maxLength && value.length > maxLength) {
-      value = value.substring(0, maxLength);
+  //   const maxLength = field.config?.validations?.maxlength;
+  //   if (maxLength && value.length > maxLength) {
+  //     value = value.substring(0, maxLength);
+  //   }
+
+  //   input.value = value;
+  //   const control = this.form.get(field.name);
+  //   if (control) {
+  //     control.setValue(value, { emitEvent: false });
+  //   }
+  // }
+// onNumberInput(event: any, field: any) {
+//   const input = event.target;
+//   let value = input.value;
+
+//   // Save initial cursor position
+//   const selectionStart = input.selectionStart ?? 0;
+//   const selectionEnd = input.selectionEnd ?? 0;
+
+//   // Only allow digits and dot
+//   let newValue = value.replace(/[^0-9.]/g, '');
+
+//   // Allow only one dot
+//   const firstDotIndex = newValue.indexOf('.');
+//   if (firstDotIndex !== -1) {
+//     // Keep only first dot, remove other dots
+//     const beforeDot = newValue.slice(0, firstDotIndex + 1);
+//     const afterDot = newValue.slice(firstDotIndex + 1).replace(/\./g, '');
+//     newValue = beforeDot + afterDot;
+
+//     // Limit to 2 digits after decimal
+//     const decimalPart = afterDot.slice(0, 2);
+//     newValue = beforeDot + decimalPart;
+//   }
+
+//   // If value didn't change, just return
+//   if (newValue === value) {
+//     return;
+//   }
+
+//   // Calculate how many characters were removed before cursor
+//   let charsRemovedBeforeCursor = 0;
+//   for (let i = 0; i < selectionStart; i++) {
+//     if (value[i] !== newValue[i]) {
+//       charsRemovedBeforeCursor++;
+//     }
+//   }
+
+//   input.value = newValue;
+
+//   // Restore cursor position adjusted for removed chars
+//   const newCursorPos = Math.max(selectionStart - charsRemovedBeforeCursor, 0);
+//   input.setSelectionRange(newCursorPos, newCursorPos);
+
+//   // Update form control value without triggering event
+//   const control = this.form.get(field.name);
+//   if (control) {
+//     control.setValue(newValue, { emitEvent: false });
+//   }
+// }
+onNumberInput(event: any, field: any) {
+  const input = event.target as HTMLInputElement;
+  const originalValue = input.value;
+  const cursorPosition = input.selectionStart || 0;
+
+  let value = originalValue;
+
+  if (field.config?.step === 'any') {
+    // Allow digits + one dot and max 2 decimals
+    value = value.replace(/[^0-9.]/g, '');
+
+    const parts = value.split('.');
+    if (parts.length > 2) {
+      value = parts[0] + '.' + parts.slice(1).join('');
     }
 
-    input.value = value;
+    if (parts[1]?.length > 2) {
+      value = parts[0] + '.' + parts[1].substring(0, 2);
+    }
+
+  } else {
+    // Block decimals completely
+    value = value.replace(/[^0-9]/g, '');
+  }
+
+  // Update the value in control and input
+  if (value !== originalValue) {
+    const diff = originalValue.length - value.length;
+    const newCursorPos = cursorPosition - diff;
+
     const control = this.form.get(field.name);
     if (control) {
       control.setValue(value, { emitEvent: false });
     }
+
+    setTimeout(() => {
+      input.setSelectionRange(newCursorPos, newCursorPos);
+    });
   }
+}
+onNumberKeydown(event: KeyboardEvent, field: any): void {
+  // If decimals are not allowed and user presses '.', prevent it
+  if (field.config?.step !== 'any' && event.key === '.') {
+    event.preventDefault();
+  }
+}
+
 
   loadDynamicOptions() {
    
@@ -725,13 +821,18 @@ private setupSyncFields() {
   const syncGroups: Record<string, string[]> = {};
 
   // Group fields based on syncKey or synckey (to support both naming conventions)
-  this.fields.forEach(f => {
-    const key = (f as any).syncKey ? (f as any).syncKey : (f as any).synckey;
-    if (key) {
-      syncGroups[key] = syncGroups[key] ? syncGroups[key] : [];
-      syncGroups[key].push(f.name);
-    }
-  });
+const fieldsToProcess = this.fields[0]?.group 
+  ? this.flattenGroupedFields(this.fields, true)
+  : this.fields;
+
+fieldsToProcess.forEach(f => {
+  const key = f.syncKey || f.synckey;
+  if (key) {
+    syncGroups[key] = syncGroups[key] || [];
+    syncGroups[key].push(f.name);
+  }
+});
+
 
   // For each group of fields sharing the same syncKey
   Object.values(syncGroups).forEach(fieldNames => {
