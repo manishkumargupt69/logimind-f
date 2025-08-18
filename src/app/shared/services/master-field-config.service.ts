@@ -3436,16 +3436,26 @@ export class MasterFieldConfigService {
         {
           group: 'Depreciation & Lifecycle',
           fields: [
-            {
-              name: 'depreciationMethod',
-              label: 'Depreciation Method',
-              placeholder: 'e.g., Straight Line',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true
-              },
-            },
+           {
+  name: 'depreciationMethod',
+  label: 'Depreciation Method',
+  placeholder: 'e.g., Straight Line',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      pattern: '^[^0-9]*$'
+    },
+    errorMessages: {
+      pattern: 'Numbers are not allowed'
+    }
+    
+  },
+                transformType: 'capitalize'
+
+},
+
             {
               name: 'expectedLife',
               label: 'Expected Life (months)',
