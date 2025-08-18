@@ -62,7 +62,7 @@ ngOnInit() {
 private subscribeToFormSubmit() {
   this.formSubmitSub?.unsubscribe(); // clean up existing sub
   this.formSubmitSub = this.formEvents.formSubmit$.subscribe(event => {
-    if (event.master === 'processLevel') {
+    if (event.master === 'article') {
       console.log('✅ Received formSubmit event in ProcessLevelComponent:', event);
       this.handleFormSubmit(event.value, event?.id);
     }
@@ -72,7 +72,7 @@ private subscribeToFormSubmit() {
 private subscribeToFormCancel() {
   this.formCancelSub?.unsubscribe(); // clean up existing sub
   this.formCancelSub = this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'processLevel') {
+    if (event.master === 'article') {
       this.handleFormCancel();
     }
   });

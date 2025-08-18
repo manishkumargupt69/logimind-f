@@ -80,7 +80,7 @@ exportFn = (payload: any) => this.itemService.getItem(payload);
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { oem: true }
+      include: { oem: true ,  goodsService: true,}
     };
     this.itemService.getItem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -145,33 +145,37 @@ confirmDelete(ids: string[] | string) {
 }
 
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
+handleFormSubmit(value: any, id: any) {
+  // Remove null, undefined, and empty string values
+  const cleanedPayload = Object.fromEntries(
+    Object.entries(value).filter(
+      ([_, v]) => v !== null && v !== undefined && v !== ''
+    )
+  );
 
-    if (id) {
-      this.itemService.updateItem(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/item/item']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.itemService.addItem(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/item/item']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+  if (id) {
+    this.itemService.updateItem(id, cleanedPayload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully');
+        this.router.navigate(['/master/item/item']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
+  } else {
+    this.itemService.addItem(cleanedPayload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Created Successfully');
+        this.router.navigate(['/master/item/item']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
   }
+}
+
 
   handleFormCancel() {
     this.router.navigate(['/master/item/item']);
