@@ -161,7 +161,7 @@ confirmDelete(ids: string[] | string) {
     const payload = {
       ...value
     };
-
+console.log(payload,'payload');
     if (id) {
       // Update
       this.itemService.updateArticle(id, payload).subscribe({
