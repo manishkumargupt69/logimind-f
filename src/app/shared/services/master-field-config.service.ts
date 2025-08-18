@@ -2774,7 +2774,7 @@ export class MasterFieldConfigService {
           group: 'Classification',
           fields: [
             {
-              name: 'GoodsService',
+              name: 'goodsServiceId',
               label: 'Goods/Service',
               colClass: 'col-span-3',
               config: {
@@ -2799,7 +2799,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'ItemType',
+              name: 'itemTypeId',
               label: 'Item Type',
               colClass: 'col-span-3',
               config: {
@@ -2825,7 +2825,7 @@ export class MasterFieldConfigService {
             }
             ,
             {
-              name: 'Purpose',
+              name: 'purposeId',
               label: 'Purpose',
               colClass: 'col-span-3',
               config: {
@@ -2904,7 +2904,7 @@ export class MasterFieldConfigService {
           group: 'Work Classification',
           fields: [
             {
-              name: 'WorkGroup',
+              name: 'workGroupId',
               label: 'Work Group',
               colClass: 'col-span-3',
               config: {
@@ -2929,7 +2929,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'WorkSubGroup',
+              name: 'workSubGroupId',
               label: 'Work Sub Group',
               colClass: 'col-span-3',
               config: {
@@ -2971,9 +2971,11 @@ export class MasterFieldConfigService {
                   pattern: '^[A-Z0-9]+$'
                 },
                 errorMessages: {
-                  pattern: 'Used in item code must contain only uppercase letters and numbers'
+                  pattern: 'Used in item code must contain only uppercase letters and numbers',
                 }
               },
+              transformType: 'capitalize'
+
             },
             {
   name: 'defaultFitmentPos',
@@ -2989,6 +2991,7 @@ export class MasterFieldConfigService {
       pattern: 'Only letters and spaces are allowed'
     }
   },
+                transformType: 'capitalize',
   placeholder: 'e.g., Front Left'
 },
 
@@ -3007,9 +3010,11 @@ export class MasterFieldConfigService {
                   pattern: 'After use can only contain letters and spaces'
                 }
               },
+                            transformType: 'capitalize'
+
             },
             {
-              name: 'ItemGroup',
+              name: 'itemGroupId',
               label: 'Item Group',
               colClass: 'col-span-3',
               config: {
@@ -3039,7 +3044,7 @@ export class MasterFieldConfigService {
           group: 'Tax & Compliance',
           fields: [
             {
-              name: 'hsnOrSacCode',
+              name: 'hsnSacCode',
               label: 'HSN/SAC Code',
               placeholder: 'e.g., 12345678',
               colClass: 'col-span-3',
@@ -3064,7 +3069,7 @@ export class MasterFieldConfigService {
 
 
             {
-              name: 'InvTrackingMethod',
+              name: 'invTrackingMethodId',
               label: 'Inventory Tracking',
               colClass: 'col-span-3',
               config: {
@@ -3360,7 +3365,7 @@ export class MasterFieldConfigService {
           group: 'Asset Information',
           fields: [
             {
-              name: 'assetType',
+              name: 'assetTypeId',
               label: 'Asset Type',
               colClass: 'col-span-3',
               config: {
@@ -3460,7 +3465,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'fsnCategory',
+              name: 'fsnCategoryId',
               label: 'FSN Category',
               colClass: 'col-span-3',
               config: {
@@ -3486,7 +3491,7 @@ export class MasterFieldConfigService {
             },
 
             {
-              name: 'active',
+              name: 'isActive',
               label: 'Active/Inactive',
               colClass: 'col-span-3',
               config: {
