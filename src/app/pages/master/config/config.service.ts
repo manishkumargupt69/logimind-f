@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { CHANGE_AUDIT_LOG, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -150,4 +150,32 @@ export class ConfigService {
   getNotification(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${NOTIFICATION_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+  // Consignor-Consignee
+  getConsignorConsignee(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CONSIGNOR_CONSIGNEE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteConsignorConsignee(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${CONSIGNOR_CONSIGNEE_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateConsignorConsignee(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CONSIGNOR_CONSIGNEE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addConsignorConsignee(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CONSIGNOR_CONSIGNEE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
 }
