@@ -49,7 +49,7 @@
 
     <ng-template #fieldTemplate let-field>
       <div *ngIf="!field.hidden" [style.gridColumn]="getGridColumnSpan(field)">
-        <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
+        <label *ngIf="field.label && !isTabularField(field)" [for]="field.name" class="block text-gray-700 font-medium mb-2">
           {{ field.label }} <span *ngIf="isRequired(field)">*</span>
         </label>
 
@@ -94,6 +94,8 @@
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
         [maxlength]="field.config?.validations?.maxlength"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         appInputTransform
         [transformType]="field.transformType"
         [specialCase]="field.specialCase"  
@@ -107,6 +109,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       ></textarea>
     </ng-template>
@@ -121,6 +125,7 @@
         [placeholder]="field?.placeholder"
         [filter]="field?.filter ?? true"
         [appendTo]="'body'"
+        [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
         [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
       >
@@ -139,6 +144,7 @@
         [filter]="true"
         [showToggleAll]="true"
         [appendTo]="'body'"
+        [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '18.5rem', 'minHeight': '2.5rem'}"
       />
     </ng-template>
@@ -148,6 +154,7 @@
         [inputId]="field?.name"
         [formControlName]="field?.name"
         binary="true"
+        [disabled]="field.config?.editable === false"
         class="w-full"
       >
       </p-checkbox>
@@ -159,6 +166,7 @@
           [inputId]="field?.name + '_' + opt.value"
           [formControlName]="field?.name"
           [value]="opt.value"
+          [disabled]="field.config?.editable === false"
           class="w-full"
         >
         </p-radioButton>
@@ -173,6 +181,7 @@
         [placeholder]="field?.placeholder"
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
+        [disabled]="field.config?.editable === false"
         class="w-full"
         [style]="{
           'minHeight': '2.5rem',
@@ -192,8 +201,9 @@
         [max]="field.config?.validations?.max"
         [min]="field.config?.validations?.min"
          [step]="field.config?.step || 'any'" 
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         (keydown)="onNumberKeydown($event, field)"
-
         (input)="onNumberInput($event, field)"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
@@ -206,6 +216,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -216,6 +228,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -226,6 +240,7 @@
         [id]="field.name"
         [formControlName]="field.name"
         [multiple]="field.multiple"
+        [disabled]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -272,7 +287,7 @@
                     [formControlName]="column.name"
                     [placeholder]="column.placeholder || column.label"
                     [disabled]="column.config?.editable === false"
-
+                    [readonly]="column.config?.editable === false"
                   />
                 </ng-container>
 
@@ -283,6 +298,8 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
                   ></textarea>
                 </ng-container>
 
@@ -297,8 +314,8 @@
                     [placeholder]="column?.placeholder"
                     [filter]="true"
                     [appendTo]="'body'"
+                    [disabled]="column.config?.editable === false"
                     [style]="{ height: '2.5rem', 'line-height': '2.5rem' }"
-
                   ></p-dropdown>
                 </ng-container>
 
@@ -315,6 +332,7 @@
                     [filter]="true"
                     [showToggleAll]="true"
                     [appendTo]="'body'"
+                    [disabled]="column.config?.editable === false"
                   ></p-multiSelect>
                 </ng-container>
 
@@ -324,6 +342,7 @@
                     [inputId]="column.name"
                     [formControlName]="column.name"
                     binary="true"
+                    [disabled]="column.config?.editable === false"
                   ></p-checkbox>
                 </ng-container>
 
@@ -334,6 +353,7 @@
                       [inputId]="column.name + '_' + opt.value"
                       [formControlName]="column.name"
                       [value]="opt.value"
+                      [disabled]="column.config?.editable === false"
                     ></p-radioButton>
                     <label [for]="column.name + '_' + opt.value">{{ opt.label }}</label>
                   </div>
@@ -347,6 +367,7 @@
                     [placeholder]="column.placeholder || column.label"
                     [minDate]="column.config?.minDate"
                     [maxDate]="column.config?.maxDate"
+                    [disabled]="column.config?.editable === false"
                   ></p-calendar>
                 </ng-container>
 
@@ -360,6 +381,8 @@
                     [placeholder]="column.placeholder || column.label"
                     [max]="column.validations?.max"
                     [min]="column.validations?.min"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
                   />
                 </ng-container>
 
@@ -371,6 +394,8 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
                   />
                 </ng-container>
 
@@ -381,6 +406,8 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
                   />
                 </ng-container>
 
@@ -391,6 +418,7 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [multiple]="column.multiple"
+                    [disabled]="column.config?.editable === false"
                   />
                 </ng-container>
               </ng-container>

@@ -612,6 +612,61 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
         }
       }
     });
+
+    // Setup bidirectional field synchronization for fields with the same syncKey
+    this.setupBidirectionalFieldSync(fieldsToProcess);
+  }
+
+  /**
+   * Generic method to setup bidirectional synchronization between fields with the same syncKey
+   * This replaces the hardcoded setupUomFieldSync method and works for any fields that need bidirectional sync
+   */
+  private setupBidirectionalFieldSync(fields: any[]) {
+    // Group fields by syncKey
+    const syncGroups = new Map<string, string[]>();
+    
+    fields.forEach(field => {
+      if (field.syncKey && field.syncKey !== '') {
+        if (!syncGroups.has(field.syncKey)) {
+          syncGroups.set(field.syncKey, []);
+        }
+        syncGroups.get(field.syncKey)!.push(field.name);
+      }
+    });
+
+    // Setup bidirectional sync for each group with more than one field
+    syncGroups.forEach((fieldNames, syncKey) => {
+      if (fieldNames.length > 1) {
+        this.setupBidirectionalSyncForGroup(fieldNames, syncKey);
+      }
+    });
+  }
+
+  /**
+   * Setup bidirectional synchronization for a group of fields
+   */
+  private setupBidirectionalSyncForGroup(fieldNames: string[], syncKey: string) {
+    const controls = fieldNames.map(name => this.form.get(name)).filter(control => control !== null);
+    
+    if (controls.length < 2) {
+      return; // Need at least 2 controls for bidirectional sync
+    }
+
+    // Setup sync for each control
+    controls.forEach((control, index) => {
+      if (control) {
+        control.valueChanges.subscribe(value => {
+          if (value) {
+            // Sync this value to all other controls in the group
+            controls.forEach((otherControl, otherIndex) => {
+              if (otherIndex !== index && otherControl && otherControl.value !== value) {
+                otherControl.setValue(value, { emitEvent: false });
+              }
+            });
+          }
+        });
+      }
+    });
   }
 
 
@@ -1013,12 +1068,97 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
                 // In this case both branches do the same but left here for future extension
               }
             });
+
+            // Also sync with tabular forms that have matching syncKey
+            this.syncTabularFields(sourceName, value);
           } catch (error) {
+            console.error('Error in sync fields:', error);
           }
         });
 
         this.subscriptions.push(sub);
       });
+    });
+  }
+
+  // Sync main form field values with tabular form fields
+  private syncTabularFields(sourceFieldName: string, value: any) {
+    if (!this.tabularFields || this.tabularFields.length === 0) {
+      return;
+    }
+
+    this.tabularFields.forEach(tabularField => {
+      if (!tabularField.config?.tabular?.columns) {
+        return;
+      }
+
+      // Find columns in this tabular field that should sync with the source field
+      const syncColumns = tabularField.config.tabular.columns.filter((column: any) => 
+        column.syncKey === sourceFieldName
+      );
+
+      if (syncColumns.length === 0) {
+        return;
+      }
+
+      const tabularForm = this.tabularForms[tabularField.name];
+      if (!tabularForm) {
+        return;
+      }
+
+      // Get the source field configuration to determine how to display the value
+      const sourceField = this.getFieldByName(sourceFieldName);
+      
+      // Update all matching columns in the tabular form
+      syncColumns.forEach((column: any) => {
+        const control = tabularForm.get(column.name);
+        if (control) {
+          let displayValue = value;
+          
+          // If source field is a select field, get the display value based on optionLabel
+          if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
+            const sourceOptions = this.fieldOptions[sourceFieldName];
+            const sourceFieldConfig = sourceField.options || {};
+            const optionLabel = sourceFieldConfig.optionLabel || 'label';
+            const optionValue = sourceFieldConfig.optionValue || 'value';
+            
+            const selectedOption = sourceOptions.find((option: any) => option[optionValue] === value);
+            if (selectedOption) {
+              displayValue = selectedOption[optionLabel];
+            }
+          }
+          
+          if (control.value !== displayValue) {
+            control.setValue(displayValue, { emitEvent: false });
+          }
+        }
+      });
+
+      // Also update existing data in tabularFieldData
+      if (this.tabularFieldData[tabularField.name]) {
+        this.tabularFieldData[tabularField.name] = this.tabularFieldData[tabularField.name].map(item => ({
+          ...item,
+          ...syncColumns.reduce((acc: any, column: any) => {
+            let displayValue = value;
+            
+            // If source field is a select field, get the display value
+            if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
+              const sourceOptions = this.fieldOptions[sourceFieldName];
+              const sourceFieldConfig = sourceField.options || {};
+              const optionLabel = sourceFieldConfig.optionLabel || 'label';
+              const optionValue = sourceFieldConfig.optionValue || 'value';
+              
+              const selectedOption = sourceOptions.find((option: any) => option[optionValue] === value);
+              if (selectedOption) {
+                displayValue = selectedOption[optionLabel];
+              }
+            }
+            
+            acc[column.name] = displayValue;
+            return acc;
+          }, {} as any)
+        }));
+      }
     });
   }
 
@@ -1044,7 +1184,62 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
           this.tabularFieldData[fieldName] = [];
         }
       });
+
+      // Sync current main form values to tabular forms after initialization
+      this.syncCurrentValuesToTabularForms();
     }
+  }
+
+  // Sync current main form values to all tabular forms
+  private syncCurrentValuesToTabularForms() {
+    if (!this.form || !this.tabularFields || this.tabularFields.length === 0) {
+      return;
+    }
+
+    this.tabularFields.forEach(tabularField => {
+      if (!tabularField.config?.tabular?.columns) {
+        return;
+      }
+
+      const tabularForm = this.tabularForms[tabularField.name];
+      if (!tabularForm) {
+        return;
+      }
+
+      // Find columns that should be synchronized
+      const syncColumns = tabularField.config.tabular.columns.filter((column: any) => 
+        column.syncKey && this.form.get(column.syncKey)
+      );
+
+      // Set current values from main form to tabular form
+      syncColumns.forEach((column: any) => {
+        const mainFormValue = this.form.get(column.syncKey)?.value;
+        if (mainFormValue !== undefined && mainFormValue !== null) {
+          const control = tabularForm.get(column.name);
+          if (control) {
+            let displayValue = mainFormValue;
+            
+            // Get the source field configuration to determine how to display the value
+            const sourceField = this.getFieldByName(column.syncKey);
+            
+            // If source field is a select field, get the display value based on optionLabel
+            if (sourceField?.config?.type === 'select' && mainFormValue && this.fieldOptions[column.syncKey]) {
+              const sourceOptions = this.fieldOptions[column.syncKey];
+              const sourceFieldConfig = sourceField.options || {};
+              const optionLabel = sourceFieldConfig.optionLabel || 'label';
+              const optionValue = sourceFieldConfig.optionValue || 'value';
+              
+              const selectedOption = sourceOptions.find((option: any) => option[optionValue] === mainFormValue);
+              if (selectedOption) {
+                displayValue = selectedOption[optionLabel];
+              }
+            }
+            
+            control.setValue(displayValue, { emitEvent: false });
+          }
+        }
+      });
+    });
   }
   // Recursively find tabular fields in nested field structures
   findTabularFields(fields: any[]) {
@@ -1340,6 +1535,21 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     const tabularFields = flattened?.filter(field => field.config?.type === 'tabular');
 
     return flattened;
+  }
+
+  // Get field configuration by name
+  private getFieldByName(fieldName: string): any {
+    // Handle both grouped and flat field structures
+    let fieldsToSearch: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for searching
+      fieldsToSearch = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToSearch = this.fields;
+    }
+
+    return fieldsToSearch.find(field => field.name === fieldName);
   }
 
   // Track by function for ngFor to prevent ngClass errors
