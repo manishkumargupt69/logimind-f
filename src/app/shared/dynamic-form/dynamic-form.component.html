@@ -271,6 +271,8 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+
                   />
                 </ng-container>
 
@@ -289,10 +291,10 @@
                   <p-dropdown
                     [id]="column.name"
                     [formControlName]="column.name"
-                    [options]="getTabularFieldOptions(column, field.name)"
-                    [optionLabel]="column.options?.optionLabel || 'label'"
-                    [optionValue]="column.options?.optionValue || 'value'"
-                    [placeholder]="column.placeholder || 'Select ' + column.label"
+                    [options]="getTabularFieldOptions(column, field?.name)"
+                    [optionLabel]="column?.options?.optionLabel"
+                    [optionValue]="column.options?.optionValue "
+                    [placeholder]="column?.placeholder"
                     [filter]="true"
                     [appendTo]="'body'"
                     [style]="{ height: '2.5rem', 'line-height': '2.5rem' }"
