@@ -3499,30 +3499,23 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
+            
             {
               name: 'assetId',
               label: 'Asset ID',
               colClass: 'col-span-3',
+              placeholder: 'e.g., AST-1001',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
-                  required: false
+                  pattern: '^[A-Z]{3}-[0-9]+$'
                 },
                 errorMessages: {
-                  required: 'Asset ID is required'
+                  pattern: 'Asset Id can only contain letters, numbers, hyphens'
                 }
               },
-              placeholder: 'e.g., AST-1001',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'AssetId' }
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
+              transformType: 'capitalWithHyphenAndNumber'
             },
 
             {
@@ -4887,31 +4880,523 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a customer',
+          syncKey: 'customerCode',
           options: {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
-            optionLabel: 'name',
+            payload: {page:1, limit:50},
+            optionLabel: 'code',
             optionValue: 'code'
-          },
-          optionLabel: 'name',
-          optionValue: 'code'
+          }
         },
         {
-          name: 'billingParty',
-          label: 'Billing Party',
+          name: 'customerId',
+          label: 'Customer Id',
           colClass: 'col-span-3',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
               required: true
             },
             errorMessages: {
-              required: 'Billing party is required'
+              required: 'Please select a customer'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'e.g. ABC Corp Finance Dept'
+          placeholder: 'Select a customer id',
+          syncKey: 'customerId',
+          options: {
+            type: 'dynamic',
+            endpoint: 'customer/search-customer',
+            payload: {page:1, limit:50},
+          optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+
+        {
+          name: 'liabilities',
+          label: 'Liabilities',
+          colClass: 'col-span-12',
+          config: {
+            type: 'tabular',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'At least one liability is required'
+            },
+            tabular: {
+              columns: [
+                {
+                  name: 'mainClauseCodeId',
+                  label: 'Main Clause Code',
+          colClass: 'col-span-3',
+                  type: 'select',
+          config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Main clause code is required'
+                    }
+                  },
+                  placeholder: 'Select main clause code',
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'MainClause' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'id'
+                  }
+                },
+                {
+                  name: 'subClauseCodeId',
+                  label: 'Sub Clause Code',
+                  colClass: 'col-span-3',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Sub clause code is required'
+                    }
+                  },
+                  placeholder: 'Select sub clause code',
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'SubClause' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'id'
+                  }
+                },
+                {
+                  name: 'applicable',
+                  label: 'Applicable',
+                  colClass: 'col-span-2',
+                  type: 'checkbox',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: false
+                    }
+                  }
+                },
+                {
+                  name: 'rate',
+                  label: 'Rate (%)',
+                  colClass: 'col-span-2',
+                  type: 'number',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true,
+                      min: 0,
+                      max: 100
+                    },
+                    errorMessages: {
+                      required: 'Rate is required',
+                      min: 'Rate must be at least 0%',
+                      max: 'Rate cannot exceed 100%'
+                    }
+                  },
+                  placeholder: 'Enter rate percentage'
+                },
+                {
+                  name: 'rateUoMCodeId',
+                  label: 'Rate UOM',
+                  colClass: 'col-span-2',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Rate UOM is required'
+                    }
+                  },
+                  placeholder: 'Select rate UOM',
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'RateUomCode' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue'
+                  },
+                },
+                {
+                  name: 'clauseDetails',
+                  label: 'Clause Details',
+                  colClass: 'col-span-12',
+            type: 'text',
+                  config: {
+            editable: true,
+                    validations: {
+                      required: false
+                    }
+                  },
+                  placeholder: 'Enter clause details'
+                }
+              ],
+              defaultData: [],
+              allowAdd: true,
+              allowEdit: true,
+              allowDelete: true,
+              allowView: true,
+              maxRows: 10,
+              minRows: 0
+            }
+          }
+        },
+        {
+          name: 'rateCharts',
+          label: 'Rate Charts',
+          colClass: 'col-span-12',
+          config: {
+            type: 'tabular',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'At least one rate chart is required'
+            },
+            tabular: {
+              columns: [
+                {
+                  name: 'customerCode',
+                  label: 'Customer Code',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: false,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+                      required: 'Customer code is required'
+                    }
+                  },
+                  syncKey: 'customerCode',
+                  placeholder: 'Customer code will be prefilled',
+                  readonly: true
+                },
+                {
+                  name: 'customerId',
+                  label: 'Customer ID',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: false,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Customer ID is required'
+                    }
+                  },
+                  syncKey: 'customerId',
+                  placeholder: 'Customer ID will be prefilled',
+                  readonly: true
+                },
+                {
+                  name: 'customerName',
+                  label: 'Customer Name',
+                  colClass: 'col-span-3',
+                  type: 'text',
+                  config: {
+                    editable: false,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Customer name is required'
+                    }
+                  },
+                  placeholder: 'Enter customer name',
+                  readonly: true
+                },
+                {
+                  name: 'fromGeoType',
+                  label: 'From Geo Type',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'From geo type is required'
+                    }
+                  },
+                  placeholder: 'Select geo type',
+                 
+                },
+                {
+                  name: 'fromGeoName',
+                  label: 'From Geo Name',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'From geo name is required'
+                    }
+                  },
+                  placeholder: 'Enter from location'
+                },
+                {
+                  name: 'toGeoType',
+                  label: 'To Geo Type',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'To geo type is required'
+                    }
+                  },
+                  placeholder: 'Select geo type',
+                
+                },
+                {
+                  name: 'toGeoName',
+                  label: 'To Geo Name',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'To geo name is required'
+                    }
+                  },
+                  placeholder: 'Enter to location'
+                },
+                {
+                  name: 'materialType',
+                  label: 'Material Type',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Material type is required'
+                    }
+                  },
+                  placeholder: 'Enter material type'
+                },
+                {
+                  name: 'vehicleType',
+                  label: 'Vehicle Type',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Vehicle type is required'
+                    }
+                  },
+                  placeholder: 'Enter vehicle type'
+                },
+                {
+                  name: 'serviceType',
+                  label: 'Service Type',
+                  colClass: 'col-span-2',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Service type is required'
+                    }
+                  },
+                  placeholder: 'Enter service type'
+                },
+                {
+                  name: 'freightRate',
+                  label: 'Freight Rate',
+                  colClass: 'col-span-2',
+                  type: 'number',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true,
+                      min: 0
+                    },
+                    errorMessages: {
+                      required: 'Freight rate is required',
+                      min: 'Freight rate must be at least 0'
+                    }
+                  },
+                  placeholder: 'Enter freight rate'
+                },
+                {
+                  name: 'rateBasisCodeId',
+                  label: 'Rate Basis',
+                  colClass: 'col-span-2',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Rate basis is required'
+                    }
+                  },
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'RateBasisCode' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue'
+                  },
+                  placeholder: 'Select rate basis',
+                 
+                },
+                {
+                  name: 'startDate',
+                  label: 'Start Date',
+                  colClass: 'col-span-2',
+                  type: 'date',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Start date is required'
+                    }
+                  },
+                  placeholder: 'Enter start date'
+                },
+                {
+                  name: 'endDate',
+                  label: 'End Date',
+                  colClass: 'col-span-2',
+                  type: 'date',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'End date is required'
+                    }
+                  },
+                  placeholder: 'Enter end date'
+                }
+              ],
+              defaultData: [],
+              allowAdd: true,
+              allowEdit: true,
+              allowDelete: true,
+              allowView: true,
+              maxRows: 20,
+              minRows: 0
+            }
+          }
+        },
+        {
+          name: 'versions',
+          label: 'Contract Versions',
+          colClass: 'col-span-12',
+          config: {
+            type: 'tabular',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'At least one version is required'
+            },
+            tabular: {
+              columns: [
+                {
+                  name: 'versionNo',
+                  label: 'Version Number',
+                  colClass: 'col-span-3',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true,
+                      pattern: '^[A-Za-z0-9._-]+$'
+                    },
+                    errorMessages: {
+                      required: 'Version number is required',
+                      pattern: 'Version number can contain letters, numbers, dots, underscores, and hyphens only'
+                    }
+                  },
+                  placeholder: 'e.g. v1.0, 2023-release'
+                },
+                {
+                  name: 'versionDate',
+                  label: 'Version Date',
+                  colClass: 'col-span-3',
+                  type: 'date',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Version date is required'
+                    }
+                  },
+                  placeholder: 'Enter version date'
+                },
+                {
+                  name: 'viewUrl',
+                  label: 'View URL',
+                  colClass: 'col-span-6',
+                  type: 'text',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: false,
+                      url: true
+                    },
+                    errorMessages: {
+                      url: 'Please enter a valid URL'
+                    }
+                  },
+                  placeholder: 'https://example.com/contracts/version'
+                }
+              ],
+              defaultData: [],
+              allowAdd: true,
+              allowEdit: true,
+              allowDelete: true,
+              allowView: true,
+              maxRows: 10,
+              minRows: 0
+            }
+          }
         }
       ]
     }
