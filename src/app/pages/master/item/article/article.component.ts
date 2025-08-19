@@ -55,12 +55,13 @@ exportFn = (payload: any) => this.itemService.getArticle(payload);
 
 ngOnInit() {
     this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'article') {
-        console.log(event, 'event')
         this.handleFormSubmit(event.value, event?.id);
       }
     });
+    
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'article') {
         this.handleFormCancel();
@@ -154,15 +155,21 @@ handleFormSubmit(value: any, id: any) {
     // Update
     this.itemService.updateArticle(id, payload).subscribe({
       next: () => {
+                  this.utilityService.openSnackBar('Data Updated Successfully.');
         this.router.navigate(['/master/item/article']);
-      }
+      }, error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
     });
   } else {
     // Add
     this.itemService.addArticle(payload).subscribe({
       next: () => {
+                  this.utilityService.openSnackBar('Data Create Successfully.');
         this.router.navigate(['/master/item/article']);
-      }
+      }, error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
     });
   }
 }
