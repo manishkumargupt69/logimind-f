@@ -1,0 +1,21 @@
+<app-master-list
+  [tableKey]="'CONSIGNOR-CONSIGNEE'"
+
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+(add)="addData()"
+(edit)="editData($event)"
+(delete)="confirmDelete($event)"
+[showActionToolbar]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
+[exportFn]="exportFn"
+(payloadChange)="onTablePayload($event)">
+</app-master-list>
+<p-confirmDialog></p-confirmDialog>
