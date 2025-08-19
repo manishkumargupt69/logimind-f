@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
+import { LONGITUDE_LATITUDE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -81,6 +82,25 @@ getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string):
     })
   );
 }
+
+
+  // Geo location by free-text location name
+  getGeoFromLocationName(locationName: string): Observable<any> {
+    if (!locationName) {
+      return of(null);
+    }
+
+    const payload = { address: locationName };
+
+    return this.http
+      .post(`${this.baseUrl}${LONGITUDE_LATITUDE_ENDPOINTS.LOCATION}`, payload)
+      .pipe(
+        map((res: any) => res?.data ),
+        catchError(err => {
+          return of(null);
+        })
+      );
+  }
 
 
 } 

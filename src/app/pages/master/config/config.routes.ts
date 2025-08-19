@@ -13,6 +13,7 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { NotificationComponent } from "./notification/notification.component";
 import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
 import { StationaryComponent } from "./stationary/stationary.component";
+import { ConsignorConsigneeComponent } from "./consignorConsignee/consignor-consignee/consignor-consignee.component";
 
 export const CONFIG_ROUTES: Routes = [
     { 
@@ -106,5 +107,16 @@ export const CONFIG_ROUTES: Routes = [
         path: 'stationary',
         data: { breadcrumb: 'Stationary' },
         component: StationaryComponent
-    }
+    },
+    { 
+        path: 'consignor-consignee', 
+        data: { breadcrumb: 'Consignor-Consignee' }, 
+        component: ConsignorConsigneeComponent
+    },
+    { 
+        path: 'consignor-consignee/consignor-consignee-form', 
+        data: { breadcrumb: 'consignor-consignee Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]
