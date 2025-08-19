@@ -54,34 +54,19 @@ private formCancelSub?: Subscription;
 exportFn = (payload: any) => this.itemService.getArticle(payload);
 
 ngOnInit() {
-  this.getData(this.lastPayload);
-  this.subscribeToFormSubmit();
-  this.subscribeToFormCancel();
-}
-
-private subscribeToFormSubmit() {
-  this.formSubmitSub?.unsubscribe(); // clean up existing sub
-  this.formSubmitSub = this.formEvents.formSubmit$.subscribe(event => {
-    if (event.master === 'article') {
-      console.log('✅ Received formSubmit event in ProcessLevelComponent:', event);
-      this.handleFormSubmit(event.value, event?.id);
-    }
-  });
-}
-
-private subscribeToFormCancel() {
-  this.formCancelSub?.unsubscribe(); // clean up existing sub
-  this.formCancelSub = this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'article') {
-      this.handleFormCancel();
-    }
-  });
-}
-
-ngOnDestroy() {
-  this.formSubmitSub?.unsubscribe();
-  this.formCancelSub?.unsubscribe();
-}
+    this.getData(this.lastPayload);
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'article') {
+        console.log(event, 'event')
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'article') {
+        this.handleFormCancel();
+      }
+    });
+  }
   onTablePayload(payload: any) {
     this.lastPayload = payload;
     this.getData(payload);
@@ -157,27 +142,31 @@ confirmDelete(ids: string[] | string) {
   });
 }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
-console.log(payload,'payload');
-    if (id) {
-      // Update
-      this.itemService.updateArticle(id, payload).subscribe({
-        next: () => {
-          this.router.navigate(['/master/item/article']);
-        }
-      });
-    } else {
-      // Add
-      this.itemService.addArticle(payload).subscribe({
-        next: () => {
-          this.router.navigate(['/master/item/article']);
-        }
-      });
-    }
+handleFormSubmit(value: any, id: any) {
+  // Remove keys with null or undefined values
+  const payload = Object.fromEntries(
+    Object.entries(value).filter(([_, v]) => v !== null && v !== undefined)
+  );
+
+  console.log(payload, 'payload');
+
+  if (id) {
+    // Update
+    this.itemService.updateArticle(id, payload).subscribe({
+      next: () => {
+        this.router.navigate(['/master/item/article']);
+      }
+    });
+  } else {
+    // Add
+    this.itemService.addArticle(payload).subscribe({
+      next: () => {
+        this.router.navigate(['/master/item/article']);
+      }
+    });
   }
+}
+
 
   handleFormCancel() {
     this.router.navigate(['/master/item/article']);

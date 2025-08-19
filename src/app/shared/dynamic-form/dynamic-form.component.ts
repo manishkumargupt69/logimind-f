@@ -316,7 +316,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     
 
       // Emit the form submission event
-      this.formSubmit.emit(transformedValue);
+      this.formSubmit.emit(transformedValue,);
        console.log(transformedValue,'transformedValue');
       // Reset submission state after a delay to allow for API response
       // This prevents immediate resubmission while allowing retries after failures

@@ -2247,14 +2247,15 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'ArticleCategory',
+              name: 'articleCategoryId',
               label: 'Article Category',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                                 },
+                                              required: true
+     },
                 errorMessages: {
                   required: 'Article category is required'
                 }
@@ -2265,7 +2266,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'ArticleCategory' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
             },
             {
@@ -2276,7 +2277,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                 
+                                   required: true,
+
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
@@ -2296,7 +2298,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
@@ -2310,14 +2312,15 @@ export class MasterFieldConfigService {
 
             },
             {
-              name: 'articleLocation',
+              name: 'articleLocationId',
               label: 'Article Location',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                                 },
+                            required: true,
+                               },
                 errorMessages: {
                   required: 'Article location is required'
                 }
@@ -2328,7 +2331,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'ArticleLocation' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               }
             },
             {
@@ -2340,7 +2343,7 @@ export class MasterFieldConfigService {
                     step: 'any',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2358,7 +2361,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 1
                 },
                 errorMessages: {
@@ -2378,10 +2381,11 @@ export class MasterFieldConfigService {
               label: 'Length (cm)',
               colClass: 'col-span-3',
               config: {
+                
                 type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2396,10 +2400,10 @@ export class MasterFieldConfigService {
               label: 'Width (cm)',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2419,7 +2423,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2447,14 +2451,14 @@ export class MasterFieldConfigService {
               disabled: true
             },
             {
-              name: 'dimensionUom',
+              name: 'dimensionUomId',
               label: 'Dimension Unit',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                 },
                 errorMessages: {
                   required: 'Dimension unit is required'
@@ -2468,19 +2472,20 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'UOM' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               }
 
             },
             {
-              name: 'volumeUom',
+              name: 'volumeUomId',
               label: 'Volume Unit',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                                 },
+                       required: true,
+                                },
                 errorMessages: {
                   required: 'Volume unit is required'
                 }
@@ -2492,8 +2497,9 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'UOM' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue',
+                optionValue: 'id',
               }
+              
             },
             {
               name: 'volumeWithoutPacking',
@@ -2503,7 +2509,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2521,7 +2527,7 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                 
+                 required: true,
                   min: 0
                 },
                 errorMessages: {
@@ -2695,84 +2701,114 @@ export class MasterFieldConfigService {
                 editable: true
               }
             },
-            // New Tabular Field Configuration
-            {
-              name: 'contactDetails',
-              label: 'Contact Details',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'At least one contact detail is required'
-                },
-                // Tabular configuration
-                tabular: {
-                  columns: [
-                    {
-                      name: 'contactName',
-                      label: 'Contact Name',
-                      type: 'text',
-                     
-                      validations: {},
-                      errorMessages: { required: 'Contact name is required' },
-                      placeholder: 'Enter contact name'
-                    },
-                 
-                    {
-                      name: 'phoneNumber',
-                      label: 'Phone Number',
-                      type: 'text',
-                     
-                      validations: { 
-                       
-                        pattern: '^[0-9+\\-()\\s]+$'
-                      },
-                      errorMessages: { 
-                        required: 'Phone number is required',
-                        pattern: 'Invalid phone number format'
-                      },
-                      placeholder: 'Enter phone number'
-                    },
-                    {
-                      name: 'email',
-                      label: 'Email',
-                      type: 'email',
-                     
-                      validations: { 
-                       
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
-                      },
-                      errorMessages: { 
-                        required: 'Email is required',
-                        pattern: 'Invalid email format'
-                      },
-                      placeholder: 'Enter email address'
-                    },
-                    {
-                      name: 'designation',
-                      label: 'Designation',
-                      type: 'text',
-                     
-                      validations: { required: false },
-                      placeholder: 'Enter designation'
-                    }
-                  ],
-                  // Default data structure
-                  defaultData: [],
-                  // Table settings
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true,
-                  allowView: true,
-                  maxRows: 10,
-                  minRows: 0
-                }
-              }
-            },
+           {
+  name: 'packingMaterials',
+  label: 'Packing Materials',
+  colClass: 'col-span-12',
+  config: {
+    type: 'tabular',
+    editable: true,
+    validations: {
+      required: false
+    },
+    errorMessages: {
+      required: 'At least one packing material is required'
+    },
+    tabular: {
+      columns: [
+       {
+  name: 'itemCode',
+  label: 'Item Code',
+  colClass: 'col-span-3',
+            type: 'select',
+
+  config: {
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'Item code is required'
+    }
+  },
+  placeholder: 'Select an item code',
+  options: {
+    type: 'dynamic',
+    endpoint: 'item/search-item',        // <-- update to your actual endpoint
+    optionLabel: 'itemCode',             // <-- label shown in dropdown
+    optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
+  },
+  optionLabel: 'itemCode',
+  optionValue: 'itemCode'
+}
+,
+        {
+          name: 'itemName',
+          label: 'Item Name',
+          type: 'text',
+          validations: { required: true },
+          errorMessages: { required: 'Item name is required' },
+          placeholder: 'Enter item name'
+        },
+        {
+          name: 'requiredUomId',
+          label: 'Required UOM ID',
+          type: 'text',
+          validations: { required: true },
+          errorMessages: { required: 'Required UOM ID is required' },
+          placeholder: 'Enter required UOM ID'
+        },
+        {
+          name: 'requiredQty',
+          label: 'Required Quantity',
+          type: 'number',
+          validations: { required: true, min: 1 },
+          errorMessages: { required: 'Required quantity is required' },
+          placeholder: 'Enter required quantity'
+        },
+        {
+          name: 'stockedUomId',
+          label: 'Stocked UOM ID',
+          type: 'text',
+          validations: { required: true },
+          errorMessages: { required: 'Stocked UOM ID is required' },
+          placeholder: 'Enter stocked UOM ID'
+        },
+        {
+          name: 'stockedQty',
+          label: 'Stocked Quantity',
+          type: 'number',
+          validations: { required: true, min: 0 },
+          errorMessages: { required: 'Stocked quantity is required' },
+          placeholder: 'Enter stocked quantity'
+        },
+        {
+          name: 'stockedToRequiredRatio',
+          label: 'Stocked to Required Ratio',
+          type: 'number',
+          validations: { required: true, min: 0 },
+          errorMessages: { required: 'Ratio is required' },
+          placeholder: 'Enter ratio'
+        },
+        {
+          name: 'remarks',
+          label: 'Remarks',
+          type: 'text',
+          validations: { required: false },
+          placeholder: 'Enter remarks'
+        }
+      ],
+      defaultData: [],
+      allowAdd: true,
+      allowEdit: true,
+      allowDelete: true,
+      allowView: true,
+      maxRows: 20,
+      minRows: 0
+    }
+  }
+},
+
            
           ]
         }
