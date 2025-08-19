@@ -99,10 +99,7 @@
         appInputTransform
         [transformType]="field.transformType"
         [specialCase]="field.specialCase"  
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
 
@@ -114,10 +111,7 @@
         [placeholder]="field.placeholder"
         [disabled]="field.config?.editable === false"
         [readonly]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       ></textarea>
     </ng-template>
 
@@ -134,9 +128,6 @@
         [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
         [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
-        [ngClass]="{
-          'cursor-not-allowed': field.config?.editable === false
-        }"
       >
       </p-dropdown>
     </ng-template>
@@ -155,9 +146,6 @@
         [appendTo]="'body'"
         [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '18.5rem', 'minHeight': '2.5rem'}"
-        [ngClass]="{
-          'cursor-not-allowed': field.config?.editable === false
-        }"
       />
     </ng-template>
 
@@ -167,10 +155,7 @@
         [formControlName]="field?.name"
         binary="true"
         [disabled]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full': field.config?.editable !== false,
-          'w-full cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full"
       >
       </p-checkbox>
     </ng-template>
@@ -182,13 +167,10 @@
           [formControlName]="field?.name"
           [value]="opt.value"
           [disabled]="field.config?.editable === false"
-          [ngClass]="{
-            'w-full': field.config?.editable !== false,
-            'w-full cursor-not-allowed': field.config?.editable === false
-          }"
+          class="w-full"
         >
         </p-radioButton>
-        <label [for]="field.name + '_' + opt.value" [ngClass]="{'cursor-not-allowed': field.config?.editable === false}">{{ opt.label }}</label>
+        <label [for]="field.name + '_' + opt.value">{{ opt.label }}</label>
       </div>
     </ng-template>
 
@@ -200,10 +182,7 @@
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
         [disabled]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full': field.config?.editable !== false,
-          'w-full cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full"
         [style]="{
           'minHeight': '2.5rem',
           'maxWidth': '18.5rem',
@@ -226,10 +205,7 @@
         [readonly]="field.config?.editable === false"
         (keydown)="onNumberKeydown($event, field)"
         (input)="onNumberInput($event, field)"
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
 
@@ -242,10 +218,7 @@
         [placeholder]="field.placeholder"
         [disabled]="field.config?.editable === false"
         [readonly]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
 
@@ -257,10 +230,7 @@
         [placeholder]="field.placeholder"
         [disabled]="field.config?.editable === false"
         [readonly]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
 
@@ -271,10 +241,7 @@
         [formControlName]="field.name"
         [multiple]="field.multiple"
         [disabled]="field.config?.editable === false"
-        [ngClass]="{
-          'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': field.config?.editable !== false,
-          'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': field.config?.editable === false
-        }"
+        class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
 
@@ -321,10 +288,6 @@
                     [placeholder]="column.placeholder || column.label"
                     [disabled]="column.config?.editable === false"
                     [readonly]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   />
                 </ng-container>
 
@@ -337,10 +300,6 @@
                     [placeholder]="column.placeholder || column.label"
                     [disabled]="column.config?.editable === false"
                     [readonly]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   ></textarea>
                 </ng-container>
 
@@ -357,9 +316,6 @@
                     [appendTo]="'body'"
                     [disabled]="column.config?.editable === false"
                     [style]="{ height: '2.5rem', 'line-height': '2.5rem' }"
-                    [ngClass]="{
-                      'cursor-not-allowed': column.config?.editable === false
-                    }"
                   ></p-dropdown>
                 </ng-container>
 
@@ -377,9 +333,6 @@
                     [showToggleAll]="true"
                     [appendTo]="'body'"
                     [disabled]="column.config?.editable === false"
-                    [ngClass]="{
-                      'cursor-not-allowed': column.config?.editable === false
-                    }"
                   ></p-multiSelect>
                 </ng-container>
 
@@ -390,9 +343,6 @@
                     [formControlName]="column.name"
                     binary="true"
                     [disabled]="column.config?.editable === false"
-                    [ngClass]="{
-                      'cursor-not-allowed': column.config?.editable === false
-                    }"
                   ></p-checkbox>
                 </ng-container>
 
@@ -404,11 +354,8 @@
                       [formControlName]="column.name"
                       [value]="opt.value"
                       [disabled]="column.config?.editable === false"
-                      [ngClass]="{
-                        'cursor-not-allowed': column.config?.editable === false
-                      }"
                     ></p-radioButton>
-                    <label [for]="column.name + '_' + opt.value" [ngClass]="{'cursor-not-allowed': column.config?.editable === false}">{{ opt.label }}</label>
+                    <label [for]="column.name + '_' + opt.value">{{ opt.label }}</label>
                   </div>
                 </ng-container>
 
@@ -421,9 +368,6 @@
                     [minDate]="column.config?.minDate"
                     [maxDate]="column.config?.maxDate"
                     [disabled]="column.config?.editable === false"
-                    [ngClass]="{
-                      'cursor-not-allowed': column.config?.editable === false
-                    }"
                   ></p-calendar>
                 </ng-container>
 
@@ -439,10 +383,6 @@
                     [min]="column.validations?.min"
                     [disabled]="column.config?.editable === false"
                     [readonly]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   />
                 </ng-container>
 
@@ -456,10 +396,6 @@
                     [placeholder]="column.placeholder || column.label"
                     [disabled]="column.config?.editable === false"
                     [readonly]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   />
                 </ng-container>
 
@@ -472,10 +408,6 @@
                     [placeholder]="column.placeholder || column.label"
                     [disabled]="column.config?.editable === false"
                     [readonly]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   />
                 </ng-container>
 
@@ -487,10 +419,6 @@
                     [formControlName]="column.name"
                     [multiple]="column.multiple"
                     [disabled]="column.config?.editable === false"
-                    [ngClass]="{
-                      'w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none': column.config?.editable !== false,
-                      'w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed': column.config?.editable === false
-                    }"
                   />
                 </ng-container>
               </ng-container>

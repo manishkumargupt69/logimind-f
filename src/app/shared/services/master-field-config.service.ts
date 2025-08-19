@@ -5025,7 +5025,7 @@ export class MasterFieldConfigService {
                   options: {
                     type: 'dynamic',
                     endpoint: 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'UOM' } },
+                    payload: { filters: { codeType: 'RateUomCode' } },
                     optionLabel: 'codeValue',
                     optionValue: 'codeValue'
                   },
@@ -5268,12 +5268,15 @@ export class MasterFieldConfigService {
                       required: 'Rate basis is required'
                     }
                   },
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'RateBasisCode' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue'
+                  },
                   placeholder: 'Select rate basis',
-                  options: [
-                    { label: 'Per Trip', value: 'PER_TRIP' },
-                    { label: 'Per KM', value: 'PER_KM' },
-                    { label: 'Per Ton', value: 'PER_TON' }
-                  ]
+                 
                 },
                 {
                   name: 'startDate',
