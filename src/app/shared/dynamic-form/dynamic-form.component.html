@@ -116,6 +116,7 @@
     </ng-template>
 
     <ng-template #selectField let-field>
+      
       <p-dropdown
         [id]="field?.name"
         [formControlName]="field?.name"
@@ -276,6 +277,7 @@
             <div class="form-field col-span-3">
               <label [for]="column?.name" class="form-label">
                 {{ column?.label }}
+                <span *ngIf="isRequired(column)" class="required-mark">*</span>
               </label>
 
               <ng-container [ngSwitch]="column.type">
@@ -309,13 +311,14 @@
                     [id]="column.name"
                     [formControlName]="column.name"
                     [options]="getTabularFieldOptions(column, field.name)"
-                    [optionLabel]="column.options?.optionLabel || 'label'"
-                    [optionValue]="column.options?.optionValue || 'value'"
-                    [placeholder]="column.placeholder || 'Select ' + column.label"
+                    [optionLabel]="column.options?.optionLabel"
+                    [optionValue]="column.options?.optionValue"
+                    [placeholder]="column.placeholder"
                     [filter]="true"
                     [appendTo]="'body'"
                     [disabled]="column.config?.editable === false"
-                    [style]="{ height: '2.5rem', 'line-height': '2.5rem' }"
+                    class="tabular-dropdown"
+                    [style]="{ height: '2.5rem', 'min-width': '150px', 'position': 'relative' }"
                   ></p-dropdown>
                 </ng-container>
 
@@ -442,7 +445,7 @@
             pButton
             [label]="editingIndex >= 0 ? 'Update' : 'ADD'"
             class="p-button-success"
-            [disabled]="!hasTabularFormContent(field?.name)"
+            [disabled]="(editingIndex < 0 && tabularForms[field.name] && tabularForms[field.name].invalid)"
           ></button>
 
           <button
@@ -522,7 +525,7 @@
                   pButton
                   icon="pi pi-pencil"
                   class="p-button-sm p-button-outlined p-button-info"
-                  (click)="onTabularEdit(item, i, field.name)"
+                  (click)="onTabularEdit(item, i, field?.name)"
                   pTooltip="Edit"
                   tooltipPosition="top"
                 ></button>

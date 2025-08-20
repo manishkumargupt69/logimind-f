@@ -2638,7 +2638,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to active
               }
             },
             {
@@ -2647,7 +2648,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
             },
             {
@@ -2656,7 +2658,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
 
             },
@@ -2689,7 +2692,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not fragile
               }
             },
             {
@@ -2698,7 +2702,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
             },
            {
@@ -3609,7 +3614,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to active/checked
               }
             }
           ]
@@ -3899,7 +3905,8 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'checkbox',
-            editable: true
+            editable: true,
+            defaultValue: false  // Default to checking weight constraints
           }
         },
         {
@@ -4982,6 +4989,7 @@ export class MasterFieldConfigService {
                   type: 'checkbox',
                   config: {
                     editable: true,
+                    defaultValue: false,
                     validations: {
                       required: false
                     }
@@ -5027,7 +5035,7 @@ export class MasterFieldConfigService {
                     endpoint: 'quick/search-generalCode',
                     payload: { filters: { codeType: 'RateUomCode' } },
                     optionLabel: 'codeValue',
-                    optionValue: 'codeValue'
+                    optionValue: 'id'
                   },
                 },
                 {
@@ -5087,24 +5095,7 @@ export class MasterFieldConfigService {
                   placeholder: 'Customer code will be prefilled',
                   readonly: true
                 },
-                {
-                  name: 'customerId',
-                  label: 'Customer ID',
-                  colClass: 'col-span-2',
-                  type: 'text',
-                  config: {
-                    editable: false,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Customer ID is required'
-                    }
-                  },
-                  syncKey: 'customerId',
-                  placeholder: 'Customer ID will be prefilled',
-                  readonly: true
-                },
+              
                 {
                   name: 'customerName',
                   label: 'Customer Name',
@@ -5119,8 +5110,9 @@ export class MasterFieldConfigService {
                       required: 'Customer name is required'
                     }
                   },
+                  syncKey: 'customerId',
                   placeholder: 'Enter customer name',
-                  readonly: true
+                
                 },
                 {
                   name: 'fromGeoType',
@@ -5273,7 +5265,7 @@ export class MasterFieldConfigService {
                     endpoint: 'quick/search-generalCode',
                     payload: { filters: { codeType: 'RateBasisCode' } },
                     optionLabel: 'codeValue',
-                    optionValue: 'codeValue'
+                    optionValue: 'id'
                   },
                   placeholder: 'Select rate basis',
                  
