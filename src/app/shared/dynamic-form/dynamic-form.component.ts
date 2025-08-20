@@ -161,9 +161,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       const newGst = `${stateCode}${panUpper}`;
 
-      if (gstControl.value !== newGst) {
-        gstControl.setValue(newGst, { emitEvent: false });
-      }
+              if (gstControl?.value !== newGst) {
+          gstControl?.setValue(newGst, { emitEvent: false });
+        }
     };
 
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
@@ -253,24 +253,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
       this.form?.valueChanges?.subscribe(() => {
-        const length = parseFloat(lengthControl.value) || 0;
-        const width = parseFloat(widthControl.value) || 0;
-        const height = parseFloat(heightControl.value) || 0;
+              const length = parseFloat(lengthControl?.value) || 0;
+      const width = parseFloat(widthControl?.value) || 0;
+      const height = parseFloat(heightControl?.value) || 0;
         const volume = length * width * height;
 
-        if (volumeCalculatedControl.value !== volume) {
-          volumeCalculatedControl.setValue(volume, { emitEvent: false });
+        if (volumeCalculatedControl?.value !== volume) {
+          volumeCalculatedControl?.setValue(volume, { emitEvent: false });
         }
       });
 
       // ✅ Initial volume prefill on form build
-      const length = parseFloat(lengthControl.value) || 0;
-      const width = parseFloat(widthControl.value) || 0;
-      const height = parseFloat(heightControl.value) || 0;
+      const length = parseFloat(lengthControl?.value) || 0;
+      const width = parseFloat(widthControl?.value) || 0;
+      const height = parseFloat(heightControl?.value) || 0;
       const volume = length * width * height;
 
-      if (volumeCalculatedControl.value !== volume) {
-        volumeCalculatedControl.setValue(volume, { emitEvent: false });
+      if (volumeCalculatedControl?.value !== volume) {
+        volumeCalculatedControl?.setValue(volume, { emitEvent: false });
       }
     }
   }
@@ -343,7 +343,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       // Emit the form submission event
       this.formSubmit.emit(transformedValue);
-      console.log(transformedValue, 'transformedValue');
       // Reset submission state after a delay to allow for API response
       // This prevents immediate resubmission while allowing retries after failures
       setTimeout(() => {
@@ -685,9 +684,9 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
           if (value) {
             // Sync this value to all other controls in the group
             controls.forEach((otherControl, otherIndex) => {
-              if (otherIndex !== index && otherControl && otherControl.value !== value) {
-                otherControl.setValue(value, { emitEvent: false });
-              }
+                      if (otherIndex !== index && otherControl && otherControl?.value !== value) {
+          otherControl?.setValue(value, { emitEvent: false });
+        }
             });
           }
         });
@@ -747,25 +746,25 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
         if (control && childValue) {
           // Try to find a matching option
           const matchingOption = options?.find(o =>
-            o.id === childValue ||
-            o.codeValue === childValue ||
-            o.value === childValue ||
-            o.componentName === childValue ||
-            o.name === childValue ||
-            o.parentId === childValue  // Add this for parentId field
+            o?.id === childValue ||
+            o?.codeValue === childValue ||
+            o?.value === childValue ||
+            o?.componentName === childValue ||
+            o?.name === childValue ||
+            o?.parentId === childValue  // Add this for parentId field
           );
 
           if (matchingOption) {
             // For parentId field, we need to set the option's id, not the parentId
             let valueToSet = childValue;
-            if (field.name === 'parentId') {
-              valueToSet = matchingOption.id;
+            if (field?.name === 'parentId') {
+              valueToSet = matchingOption?.id;
             }
 
-            control.setValue(valueToSet, { emitEvent: false });
-          } else {
-            control.setValue('', { emitEvent: false });
-          }
+                    control?.setValue(valueToSet, { emitEvent: false });
+      } else {
+        control?.setValue('', { emitEvent: false });
+      }
         }
       });
   }
@@ -777,21 +776,21 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   }
 
   getGridColumnSpan(field: any): string {
-    if (!field.colClass) return 'span 3';
+    if (!field?.colClass) return 'span 3';
 
-    const colClass = field.colClass;
+    const colClass = field?.colClass;
 
-    if (colClass.includes('col-span-12')) return 'span 12';
-    if (colClass.includes('col-span-6')) return 'span 6';
-    if (colClass.includes('col-span-4')) return 'span 4';
-    if (colClass.includes('col-span-3')) return 'span 3';
-    if (colClass.includes('col-span-2')) return 'span 2';
-    if (colClass.includes('col-span-1')) return 'span 1';
+    if (colClass?.includes('col-span-12')) return 'span 12';
+    if (colClass?.includes('col-span-6')) return 'span 6';
+    if (colClass?.includes('col-span-4')) return 'span 4';
+    if (colClass?.includes('col-span-3')) return 'span 3';
+    if (colClass?.includes('col-span-2')) return 'span 2';
+    if (colClass?.includes('col-span-1')) return 'span 1';
 
-    if (colClass.includes('w-full')) return 'span 12';
-    if (colClass.includes('w-1/2')) return 'span 6';
-    if (colClass.includes('w-1/3')) return 'span 4';
-    if (colClass.includes('w-1/4')) return 'span 3';
+    if (colClass?.includes('w-full')) return 'span 12';
+    if (colClass?.includes('w-1/2')) return 'span 6';
+    if (colClass?.includes('w-1/3')) return 'span 4';
+    if (colClass?.includes('w-1/4')) return 'span 3';
 
     return 'span 3';
   }
@@ -815,7 +814,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
         const currentValue = dependency?.value;
 
         const shouldShow = Array.isArray(expectedValue)
-          ? expectedValue.includes(currentValue)
+          ? expectedValue?.includes(currentValue)
           : expectedValue === currentValue;
 
         const control = this.form.get(field?.name);
@@ -849,21 +848,21 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       if (!Array.isArray(condition.anyOf)) {
         return true;
       }
-      return condition.anyOf.some((cond: any) => this.evaluateShowWhen(cond, formValue));
+      return condition.anyOf?.some((cond: any) => this.evaluateShowWhen(cond, formValue));
     }
 
     if ('allOf' in condition) {
       if (!Array.isArray(condition.allOf)) {
         return true;
       }
-      return condition.allOf.every((cond: any) => this.evaluateShowWhen(cond, formValue));
+      return condition.allOf?.every((cond: any) => this.evaluateShowWhen(cond, formValue));
     }
 
     if ('noneOf' in condition) {
       if (!Array.isArray(condition.noneOf)) {
         return true;
       }
-      return condition.noneOf.every((cond: any) => !this.evaluateShowWhen(cond, formValue));
+      return condition.noneOf?.every((cond: any) => !this.evaluateShowWhen(cond, formValue));
     }
 
     if ('isSet' in condition) {
@@ -911,8 +910,8 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
     if (!gstControl) return;
 
-    const stateField = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
-    const stateCode = stateField?.stateCode;
+            const stateField = this.fieldOptions['stateId']?.find((s: any) => s?.id === stateId);
+        const stateCode = stateField?.stateCode;
 
     let gstValue = gstControl.value || '';
 
@@ -982,7 +981,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       const geofencing = geofencingControl.value;
       const locationName = locationNameControl.value;
 
-      if (geofencing === 'YES' && locationName && String(locationName).trim().length > 0) {
+              if (geofencing === 'YES' && locationName && String(locationName)?.trim()?.length > 0) {
         const sub = this.dynamicOptionsService
           .getGeoFromLocationName(locationName)
           .subscribe((res: any) => {
@@ -997,26 +996,26 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
             // Defer to next tick to ensure controls are present and visible
             setTimeout(() => {
-              if (latCtrl && lat != null) {
-                latCtrl.setValue(lat, { emitEvent: false });
-                latCtrl.updateValueAndValidity({ emitEvent: false });
-              }
-              if (lngCtrl && lng != null) {
-                lngCtrl.setValue(lng, { emitEvent: false });
-                lngCtrl.updateValueAndValidity({ emitEvent: false });
-              }
-              if (linkCtrl) {
-                let link = '';
-                if (lat != null && lng != null) {
-                  link = `https://www.google.com/maps?q=${lat},${lng}`;
-                } else if (formatted) {
-                  link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
-                }
-                if (link) {
-                  linkCtrl.setValue(link, { emitEvent: false });
-                  linkCtrl.updateValueAndValidity({ emitEvent: false });
-                }
-              }
+                      if (latCtrl && lat != null) {
+          latCtrl?.setValue(lat, { emitEvent: false });
+          latCtrl?.updateValueAndValidity({ emitEvent: false });
+        }
+        if (lngCtrl && lng != null) {
+          lngCtrl?.setValue(lng, { emitEvent: false });
+          lngCtrl?.updateValueAndValidity({ emitEvent: false });
+        }
+        if (linkCtrl) {
+          let link = '';
+          if (lat != null && lng != null) {
+            link = `https://www.google.com/maps?q=${lat},${lng}`;
+          } else if (formatted) {
+            link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
+          }
+          if (link) {
+            linkCtrl?.setValue(link, { emitEvent: false });
+            linkCtrl?.updateValueAndValidity({ emitEvent: false });
+          }
+        }
             });
           });
         this.subscriptions.push(sub);
@@ -1055,7 +1054,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
     // Group fields based on syncKey or synckey (to support both naming conventions)
     this.fields.forEach(f => {
-      const key = (f as any).syncKey ? (f as any).syncKey : (f as any).synckey;
+              const key = (f as any)?.syncKey ? (f as any)?.syncKey : (f as any)?.synckey;
       if (key) {
         syncGroups[key] = syncGroups[key] ? syncGroups[key] : [];
         syncGroups[key].push(f.name);
@@ -1083,9 +1082,9 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
               }
 
               // Only update if target value is different from source value
-              if (targetControl.value !== value) {
-                const targetField = this.fields.find(f => f.name === targetName);
-                const type = targetField?.config?.type ?? '';
+                      if (targetControl?.value !== value) {
+                  const targetField = this.fields.find(f => f?.name === targetName);
+        const type = targetField?.config?.type ?? '';
 
                 // Use ternary operator for type check and setValue call
                 type === 'select'
@@ -1133,58 +1132,58 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       }
 
       // Get the source field configuration to determine how to display the value
-      const sourceField = this.getFieldByName(sourceFieldName);
-      
-      // Update all matching columns in the tabular form
-      syncColumns.forEach((column: any) => {
-        const control = tabularForm.get(column.name);
-        if (control) {
-          let displayValue = value;
-          
-          // If source field is a select field, get the display value based on optionLabel
-          if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
-            const sourceOptions = this.fieldOptions[sourceFieldName];
-            const sourceFieldConfig = sourceField.options || {};
-            const optionLabel = sourceFieldConfig.optionLabel || 'label';
-            const optionValue = sourceFieldConfig.optionValue || 'value';
+              const sourceField = this.getFieldByName(sourceFieldName);
+        
+        // Update all matching columns in the tabular form
+        syncColumns.forEach((column: any) => {
+          const control = tabularForm.get(column?.name);
+          if (control) {
+            let displayValue = value;
             
-            const selectedOption = sourceOptions.find((option: any) => option[optionValue] === value);
-            if (selectedOption) {
-              displayValue = selectedOption[optionLabel];
+            // If source field is a select field, get the display value based on optionLabel
+            if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
+              const sourceOptions = this.fieldOptions[sourceFieldName];
+              const sourceFieldConfig = sourceField?.options || {};
+              const optionLabel = sourceFieldConfig?.optionLabel || 'label';
+              const optionValue = sourceFieldConfig?.optionValue || 'value';
+              
+              const selectedOption = sourceOptions?.find((option: any) => option?.[optionValue] === value);
+              if (selectedOption) {
+                displayValue = selectedOption?.[optionLabel];
+              }
             }
-          }
           
-          if (control.value !== displayValue) {
-            control.setValue(displayValue, { emitEvent: false });
-          }
+                  if (control?.value !== displayValue) {
+          control?.setValue(displayValue, { emitEvent: false });
+        }
         }
       });
 
       // Also update existing data in tabularFieldData
-      if (this.tabularFieldData[tabularField.name]) {
-        this.tabularFieldData[tabularField.name] = this.tabularFieldData[tabularField.name].map(item => ({
-          ...item,
-          ...syncColumns.reduce((acc: any, column: any) => {
-            let displayValue = value;
-            
-            // If source field is a select field, get the display value
-            if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
-              const sourceOptions = this.fieldOptions[sourceFieldName];
-              const sourceFieldConfig = sourceField.options || {};
-              const optionLabel = sourceFieldConfig.optionLabel || 'label';
-              const optionValue = sourceFieldConfig.optionValue || 'value';
+              if (this.tabularFieldData[tabularField?.name]) {
+          this.tabularFieldData[tabularField?.name] = this.tabularFieldData[tabularField?.name]?.map(item => ({
+            ...item,
+            ...syncColumns.reduce((acc: any, column: any) => {
+              let displayValue = value;
               
-              const selectedOption = sourceOptions.find((option: any) => option[optionValue] === value);
-              if (selectedOption) {
-                displayValue = selectedOption[optionLabel];
+              // If source field is a select field, get the display value
+              if (sourceField?.config?.type === 'select' && value && this.fieldOptions[sourceFieldName]) {
+                const sourceOptions = this.fieldOptions[sourceFieldName];
+                const sourceFieldConfig = sourceField?.options || {};
+                const optionLabel = sourceFieldConfig?.optionLabel || 'label';
+                const optionValue = sourceFieldConfig?.optionValue || 'value';
+                
+                const selectedOption = sourceOptions?.find((option: any) => option?.[optionValue] === value);
+                if (selectedOption) {
+                  displayValue = selectedOption?.[optionLabel];
+                }
               }
-            }
-            
-            acc[column.name] = displayValue;
-            return acc;
-          }, {} as any)
-        }));
-      }
+              
+              acc[column?.name] = displayValue;
+              return acc;
+            }, {} as any)
+          }));
+        }
     });
   }
 
@@ -1239,25 +1238,25 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
       // Set current values from main form to tabular form
       syncColumns.forEach((column: any) => {
-        const mainFormValue = this.form.get(column.syncKey)?.value;
+        const mainFormValue = this.form.get(column?.syncKey)?.value;
         if (mainFormValue !== undefined && mainFormValue !== null) {
-          const control = tabularForm.get(column.name);
+          const control = tabularForm.get(column?.name);
           if (control) {
             let displayValue = mainFormValue;
             
             // Get the source field configuration to determine how to display the value
-            const sourceField = this.getFieldByName(column.syncKey);
+            const sourceField = this.getFieldByName(column?.syncKey);
             
             // If source field is a select field, get the display value based on optionLabel
-            if (sourceField?.config?.type === 'select' && mainFormValue && this.fieldOptions[column.syncKey]) {
-              const sourceOptions = this.fieldOptions[column.syncKey];
-              const sourceFieldConfig = sourceField.options || {};
-              const optionLabel = sourceFieldConfig.optionLabel || 'label';
-              const optionValue = sourceFieldConfig.optionValue || 'value';
+            if (sourceField?.config?.type === 'select' && mainFormValue && this.fieldOptions[column?.syncKey]) {
+              const sourceOptions = this.fieldOptions[column?.syncKey];
+              const sourceFieldConfig = sourceField?.options || {};
+              const optionLabel = sourceFieldConfig?.optionLabel || 'label';
+              const optionValue = sourceFieldConfig?.optionValue || 'value';
               
-              const selectedOption = sourceOptions.find((option: any) => option[optionValue] === mainFormValue);
+              const selectedOption = sourceOptions?.find((option: any) => option?.[optionValue] === mainFormValue);
               if (selectedOption) {
-                displayValue = selectedOption[optionLabel];
+                displayValue = selectedOption?.[optionLabel];
               }
             }
             
@@ -1479,21 +1478,21 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
           const optionValue = column.options?.optionValue || 'value';
           const optionLabel = column.options?.optionLabel || 'label';
           
-          const matchingOption = cachedOptions.find((opt: any) => 
-            opt[optionValue] === value || opt.id === value || opt.value === value
-          );
-          
-          if (matchingOption) {
-            return matchingOption[optionLabel] || matchingOption.label || matchingOption.name || value;
-          }
+                  const matchingOption = cachedOptions?.find((opt: any) => 
+          opt?.[optionValue] === value || opt?.id === value || opt?.value === value
+        );
+        
+        if (matchingOption) {
+          return matchingOption?.[optionLabel] || matchingOption?.label || matchingOption?.name || value;
+        }
         }
       }
       return value;
     }
 
     if (column.options && column.options.data) {
-      const option = column.options.data.find((opt: any) => opt.value === value);
-      return option ? option.label : value;
+      const option = column.options?.data?.find((opt: any) => opt?.value === value);
+      return option ? option?.label : value;
     }
 
     return value;
@@ -1621,7 +1620,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   private findTabularFieldNameForColumn(column: any): string | null {
     for (const tabularField of this.tabularFields) {
       if (tabularField.config?.tabular?.columns) {
-        const foundColumn = tabularField.config.tabular.columns.find((col: any) => col.name === column.name);
+        const foundColumn = tabularField.config?.tabular?.columns?.find((col: any) => col?.name === column?.name);
         if (foundColumn) {
           return tabularField.name;
         }
