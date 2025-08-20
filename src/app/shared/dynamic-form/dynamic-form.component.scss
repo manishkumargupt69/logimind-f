@@ -1,3 +1,12 @@
+// General form label styling
+.form-label {
+  .required-mark {
+    color: #dc2626;
+    margin-left: 0.25rem;
+    font-weight: 600;
+  }
+}
+
 .responsive-multiselect {
   width: 100%;
   min-height: 2.5rem;
@@ -43,6 +52,12 @@
         color: #374151;
         margin-bottom: 0.5rem;
         font-size: 0.875rem;
+
+        .required-mark {
+          color: #dc2626;
+          margin-left: 0.25rem;
+          font-weight: 600;
+        }
       }
 
       input, p-dropdown {
@@ -145,6 +160,86 @@
           grid-column: span 12;
         }
       }
+    }
+  }
+}
+
+// Fix for PrimeNG dropdown width issue in tabular forms
+:host ::ng-deep {
+  // Fix the width issue for all p-dropdown components
+  .p-dropdown .p-select-label {
+    width: auto !important;
+    min-width: 120px !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
+  
+  // Specific fix for tabular form dropdowns
+  .tabular-field-container .p-dropdown .p-select-label {
+    width: auto !important;
+    min-width: 150px !important;
+    max-width: none !important;
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
+  
+  // Ensure dropdown container has proper width and positioning
+  .p-dropdown {
+    min-width: 150px !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  // Fix for the dropdown trigger button
+  .p-dropdown-trigger {
+    flex-shrink: 0;
+    position: relative !important;
+  }
+  
+  // Specific styling for tabular dropdowns
+  .tabular-dropdown {
+    min-width: 150px !important;
+    position: relative !important;
+    
+    .p-select-label {
+      width: auto !important;
+      min-width: 120px !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      display: block !important;
+      line-height: normal !important;
+    }
+    
+    // Ensure the dropdown container has proper layout
+    .p-dropdown-panel {
+      position: absolute !important;
+      z-index: 1000 !important;
+    }
+  }
+  
+  // Fix for dropdown input container
+  .p-dropdown-input {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
+  
+  // Ensure proper flexbox layout for dropdown
+  .p-dropdown {
+    .p-dropdown-label {
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      display: flex !important;
+      align-items: center !important;
     }
   }
 }
