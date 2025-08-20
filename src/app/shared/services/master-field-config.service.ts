@@ -2707,112 +2707,110 @@ export class MasterFieldConfigService {
               }
             },
            {
-  name: 'packingMaterials',
-  label: 'Packing Materials',
-  colClass: 'col-span-12',
-  config: {
-    type: 'tabular',
-    editable: true,
-    validations: {
-      required: false
-    },
-    errorMessages: {
-      required: 'At least one packing material is required'
-    },
-    tabular: {
-      columns: [
-       {
-  name: 'itemCode',
-  label: 'Item Code',
-  colClass: 'col-span-3',
-            type: 'select',
-
-  config: {
-    editable: true,
-    validations: {
-      required: true
-    },
-    errorMessages: {
-      required: 'Item code is required'
-    }
-  },
-  placeholder: 'Select an item code',
-  options: {
-    type: 'dynamic',
-    endpoint: 'item/search-item',        // <-- update to your actual endpoint
-    optionLabel: 'itemCode',             // <-- label shown in dropdown
-    optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
-  },
-  optionLabel: 'itemCode',
-  optionValue: 'itemCode'
-}
-,
-        {
-          name: 'itemName',
-          label: 'Item Name',
-          type: 'text',
-          validations: { required: true },
-          errorMessages: { required: 'Item name is required' },
-          placeholder: 'Enter item name'
-        },
-        {
-          name: 'requiredUomId',
-          label: 'Required UOM ID',
-          type: 'text',
-          validations: { required: true },
-          errorMessages: { required: 'Required UOM ID is required' },
-          placeholder: 'Enter required UOM ID'
-        },
-        {
-          name: 'requiredQty',
-          label: 'Required Quantity',
-          type: 'number',
-          validations: { required: true, min: 1 },
-          errorMessages: { required: 'Required quantity is required' },
-          placeholder: 'Enter required quantity'
-        },
-        {
-          name: 'stockedUomId',
-          label: 'Stocked UOM ID',
-          type: 'text',
-          validations: { required: true },
-          errorMessages: { required: 'Stocked UOM ID is required' },
-          placeholder: 'Enter stocked UOM ID'
-        },
-        {
-          name: 'stockedQty',
-          label: 'Stocked Quantity',
-          type: 'number',
-          validations: { required: true, min: 0 },
-          errorMessages: { required: 'Stocked quantity is required' },
-          placeholder: 'Enter stocked quantity'
-        },
-        {
-          name: 'stockedToRequiredRatio',
-          label: 'Stocked to Required Ratio',
-          type: 'number',
-          validations: { required: true, min: 0 },
-          errorMessages: { required: 'Ratio is required' },
-          placeholder: 'Enter ratio'
-        },
-        {
-          name: 'remarks',
-          label: 'Remarks',
-          type: 'text',
-          validations: { required: false },
-          placeholder: 'Enter remarks'
-        }
-      ],
-      defaultData: [],
-      allowAdd: true,
-      allowEdit: true,
-      allowDelete: true,
-      allowView: true,
-      maxRows: 20,
-      minRows: 0
-    }
-  }
-},
+          name: 'packingMaterials',
+          label: 'Packing Materials',
+          colClass: 'col-span-12',
+          config: {
+            type: 'tabular',
+            editable: true,
+            validations: {
+              required: false
+            },
+            errorMessages: {
+              required: 'At least one packing material is required'
+            },
+            tabular: {
+              columns: [
+              {
+                  name: 'itemCode',
+                  label: 'Item Code',
+                  colClass: 'col-span-3',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'Item code is required'
+                    }
+                  },
+                  placeholder: 'Select an item code',
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'item/search-item',        // <-- update to your actual endpoint
+                    optionLabel: 'itemCode',             // <-- label shown in dropdown
+                    optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
+                  },
+                  optionLabel: 'itemCode',
+                  optionValue: 'itemCode'
+                },
+                {
+                  name: 'itemName',
+                  label: 'Item Name',
+                  type: 'text',
+                  validations: { required: true },
+                  errorMessages: { required: 'Item name is required' },
+                  placeholder: 'Enter item name'
+                },
+                {
+                  name: 'requiredUomId',
+                  label: 'Required UOM ID',
+                  type: 'text',
+                  validations: { required: true },
+                  errorMessages: { required: 'Required UOM ID is required' },
+                  placeholder: 'Enter required UOM ID'
+                },
+                {
+                  name: 'requiredQty',
+                  label: 'Required Quantity',
+                  type: 'number',
+                  validations: { required: true, min: 1 },
+                  errorMessages: { required: 'Required quantity is required' },
+                  placeholder: 'Enter required quantity'
+                },
+                {
+                  name: 'stockedUomId',
+                  label: 'Stocked UOM ID',
+                  type: 'text',
+                  validations: { required: true },
+                  errorMessages: { required: 'Stocked UOM ID is required' },
+                  placeholder: 'Enter stocked UOM ID'
+                },
+                {
+                  name: 'stockedQty',
+                  label: 'Stocked Quantity',
+                  type: 'number',
+                  validations: { required: true, min: 0 },
+                  errorMessages: { required: 'Stocked quantity is required' },
+                  placeholder: 'Enter stocked quantity'
+                },
+                {
+                  name: 'stockedToRequiredRatio',
+                  label: 'Stocked to Required Ratio',
+                  type: 'number',
+                  validations: { required: true, min: 0 },
+                  errorMessages: { required: 'Ratio is required' },
+                  placeholder: 'Enter ratio'
+                },
+                {
+                  name: 'remarks',
+                  label: 'Remarks',
+                  type: 'text',
+                  validations: { required: false },
+                  placeholder: 'Enter remarks'
+                }
+              ],
+              defaultData: [],
+              allowAdd: true,
+              allowEdit: true,
+              allowDelete: true,
+              allowView: true,
+              maxRows: 20,
+              minRows: 0
+            }
+          }
+          },
 
            
           ]
@@ -4442,49 +4440,7 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               placeholder: 'Name'
             },
-            {
-              name: 'mobile',
-              label: 'Mobile',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
-                },
-                errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
-                }
-              },
-              placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
-            },
-            {
-              name: 'email',
-              label: 'Email',
-              colClass: 'col-span-3',
-              config: {
-                type: 'email',
-                editable: true,
-                validations: {
-                  required: true,
-                  email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
-                },
-                errorMessages: {
-                  required: 'Email address is required',
-                  email: 'Please enter a valid email address',
-                  pattern: 'Please enter a valid email address format'
-                }
-              },
-              placeholder: 'e.g. user@example.com',
-            },
+          
             {
               name: 'companyType',
               label: 'Company Type',
@@ -4507,7 +4463,85 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
-            }
+            },
+              // New Tabular Field Configuration
+              {
+                name: 'contacts',
+                label: 'Contact Details',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'tabular',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'At least one contact detail is required'
+                  },
+                  // Tabular configuration
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'name',
+                        label: 'Contact Name',
+                        type: 'text',
+                       
+                        validations: {},
+                        errorMessages: { required: 'Contact name is required' },
+                        placeholder: 'Enter contact name'
+                      },
+                   
+                      {
+                        name: 'phone',
+                        label: 'Phone Number',
+                        type: 'text',
+                       
+                        validations: { 
+                         
+                          pattern: '^[0-9+\\-()\\s]+$'
+                        },
+                        errorMessages: { 
+                          required: 'Phone number is required',
+                          pattern: 'Invalid phone number format'
+                        },
+                        placeholder: 'Enter phone number'
+                      },
+                      {
+                        name: 'email',
+                        label: 'Email',
+                        type: 'email',
+                       
+                        validations: { 
+                         
+                          pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        },
+                        errorMessages: { 
+                          required: 'Email is required',
+                          pattern: 'Invalid email format'
+                        },
+                        placeholder: 'Enter email address'
+                      },
+                      {
+                        name: 'role',
+                        label: 'Designation',
+                        type: 'text',
+                       
+                        validations: { required: false },
+                        placeholder: 'Enter designation'
+                      }
+                    ],
+                    // Default data structure
+                    defaultData: [],
+                    // Table settings
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true,
+                    allowView: true,
+                    maxRows: 10,
+                    minRows: 0
+                  }
+                },
+              }
           ]
         },
         {
@@ -4549,6 +4583,28 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 12 Main St, Apt 4C',
               transformType: 'none',
               specialCase: "-./#&,()'"
+            },
+            {
+              name: 'countryId',
+              label: 'Country Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
             },
             {
               name: 'stateId',
@@ -4613,7 +4669,45 @@ export class MasterFieldConfigService {
                 optionLabel: 'code',
                 optionValue: 'id'
               }
-            }
+            },
+            {
+              name: 'website',
+              label: 'Website',
+              colClass: 'col-span-3',
+             
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  url: true
+                },
+                errorMessages: {
+                  url: 'Please enter a valid Website'
+                }
+              },
+              placeholder: 'https://www.abclogistics.com'
+            },
+            {
+              name: 'status',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select status'
+                }
+              },
+              options: [
+                { label: 'Active', value: 'Active' },
+                { label: 'In Active', value: 'InActive' }
+              ],
+              placeholder: 'Select Status'
+            },
           ]
         },
 
@@ -4636,6 +4730,25 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
               transformType: 'uppercaseWithNumbers'
+            },
+            {
+              name: 'panNumber',
+              label: 'PAN No.',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  minlength: 10,
+                  maxlength: 10,
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                },
+                errorMessages: {
+                  pattern: 'PAN number must be in format: ABCDE1234F'
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. ABCDE1234F',
             },
             {
               name: 'tin',
@@ -4675,14 +4788,214 @@ export class MasterFieldConfigService {
               transformType: 'uppercaseWithNumbers'
             },
             {
+              name: 'creditLimit',
+              label: 'Credit Limit',
+              placeholder: 'e.g., 50000',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  
+                  
+                },
+                errorMessages: {
+                  required: 'Credit Limit is required',
+                  pattern: 'Credit Limit must be a valid number'
+                }
+              }
+            },
+            {
               name: 'gstRegistered',
               label: 'Gst Registered',
-              colClass: 'w-full md:w-1/5 px-2 flex items-center mb-0',
+              colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
                 editable: true
               }
-            }
+            },
+            {
+              name: 'grRequired',
+              label: 'Gr Required',
+              colClass: 'col-span-3',
+              
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'rateOnFirstGr',
+              label: 'Rate On First Gr',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'billingDateManual',
+              label: 'Billing Date Manual',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'blacklisted',
+              label: 'Blacklisted',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'customerGroupId',
+              label: 'Customer Group',
+              colClass: 'col-span-3',
+              type: 'select',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Customer Group is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'CustomerGroup' } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select customer group',
+            
+          
+            },
+            {
+              name: 'categoryId',
+              label: 'Category',
+              colClass: 'col-span-3',
+              type: 'select',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Category is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Category' } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select Category',
+            
+          
+            },
+            {
+              name: 'LOBId',
+              label: 'LOB',
+              colClass: 'col-span-3',
+              type: 'select',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'LOB is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'LOB' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select LOB',
+            
+          
+            },
+            {
+              name: 'salesPersonId',
+              label: 'Sales Person',
+              colClass: 'col-span-3',
+              type: 'select',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Sales Person is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'userId',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Sales Person',
+            
+          
+            },
+            {
+              name: 'accountManagerId',
+              label: 'Account Manager',
+              colClass: 'col-span-3',
+             
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Account Manager is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'userId',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Account Manager',
+            
+          
+            },
+            
           ]
         }
       ];
