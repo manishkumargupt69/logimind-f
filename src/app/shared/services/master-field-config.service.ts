@@ -2638,7 +2638,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to active
               }
             },
             {
@@ -2647,7 +2648,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
             },
             {
@@ -2656,7 +2658,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
 
             },
@@ -2689,7 +2692,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not fragile
               }
             },
             {
@@ -2698,7 +2702,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to not required
               }
             },
            {
@@ -3609,7 +3614,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                defaultValue: false  // Default to active/checked
               }
             }
           ]
@@ -3899,7 +3905,8 @@ export class MasterFieldConfigService {
           colClass: 'col-span-3',
           config: {
             type: 'checkbox',
-            editable: true
+            editable: true,
+            defaultValue: false  // Default to checking weight constraints
           }
         },
         {
@@ -4982,6 +4989,7 @@ export class MasterFieldConfigService {
                   type: 'checkbox',
                   config: {
                     editable: true,
+                    defaultValue: false,
                     validations: {
                       required: false
                     }

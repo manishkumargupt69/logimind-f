@@ -225,11 +225,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         continue;
       }
 
+      // Set default values based on field type and configuration
+      // Priority: initialValue > field.defaultValue > field.config.defaultValue > type-specific defaults
       group[field.name] = [
         this.initialValue[field?.name] ??
         field?.defaultValue ??
         (field?.config?.type === 'checkbox'
-          ? false
+          ? (field?.config?.defaultValue ?? false)  // Checkbox defaults to false if no defaultValue specified
           : field?.config?.type === 'multi-select'
             ? []
             : ''
@@ -304,19 +306,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const field = fieldsToProcess?.find(f => f.name === key);
         const fieldType = field?.config?.type;
 
-        const isEmpty = value === null || value === undefined || value === '';
-
-        if (isEmpty) {
-          if (fieldType === 'number') {
-            acc[key] = 0;
-          } else {
-            acc[key] = null;
-          }
+        // Special handling for checkbox fields - they should always send boolean values
+        if (fieldType === 'checkbox') {
+          acc[key] = value === true; // Ensure boolean value (true/false, not null/undefined)
         } else {
-          if (fieldType === 'number') {
-            acc[key] = Number(value); // convert string to number
+          const isEmpty = value === null || value === undefined || value === '';
+
+          if (isEmpty) {
+            if (fieldType === 'number') {
+              acc[key] = 0;
+            } else {
+              acc[key] = null;
+            }
           } else {
-            acc[key] = value;
+            if (fieldType === 'number') {
+              acc[key] = Number(value); // convert string to number
+            } else {
+              acc[key] = value;
+            }
           }
         }
 
@@ -1283,6 +1290,37 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     this.buildTabularForm(fieldName);
   }
 
+  /**
+   * Get default values for tabular form fields
+   * 
+   * Example field configuration for checkbox with default value:
+   * {
+   *   name: 'isActive',
+   *   label: 'Active Status',
+   *   type: 'checkbox',
+   *   config: {
+   *     defaultValue: true  // This will be the default value for the checkbox
+   *   }
+   * }
+   * 
+   * @param fieldName - The name of the tabular field
+   * @returns Object with default values for each column
+   */
+  private getTabularFormDefaultValues(fieldName: string): any {
+    const tabularField = this.tabularFields.find(f => f.name === fieldName);
+    if (!tabularField?.config?.tabular?.columns) {
+      return {};
+    }
+
+    const defaultValues: any = {};
+    tabularField.config.tabular.columns.forEach((column: any) => {
+      defaultValues[column.name] = column.type === 'checkbox' 
+        ? (column.config?.defaultValue ?? false) 
+        : '';
+    });
+    return defaultValues;
+  }
+
   // Build tabular form for a specific field
   private buildTabularForm(fieldName: string): FormGroup {
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
@@ -1293,7 +1331,10 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     const formGroup: { [key: string]: any } = {};
     tabularField.config.tabular.columns.forEach((column: any) => {
       const validators = this.buildValidators(column);
-      formGroup[column.name] = ['', validators];
+      const defaultValue = column.type === 'checkbox' 
+        ? (column.config?.defaultValue ?? false) 
+        : '';
+      formGroup[column.name] = [defaultValue, validators];
     });
 
     const form = this.fb.group(formGroup);
@@ -1306,8 +1347,10 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   onTabularAdd(fieldName: string) {
     this.editingIndex = -1;
     this.editingFieldName = fieldName;
-    // Reset with emitEvent: false to prevent unnecessary API calls
-    this.tabularForms[fieldName].reset({ emitEvent: false });
+    
+    // Reset to default values with emitEvent: false to prevent unnecessary API calls
+    const defaultValues = this.getTabularFormDefaultValues(fieldName);
+    this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
   }
 
   // Handle editing existing row
@@ -1337,8 +1380,9 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
         this.tabularFieldData[fieldName].push({ ...convertedValue });
       }
 
-      // Reset form and editing state with emitEvent: false to prevent unnecessary API calls
-      this.tabularForms[fieldName].reset({ emitEvent: false });
+      // Reset form to default values and editing state with emitEvent: false to prevent unnecessary API calls
+      const defaultValues = this.getTabularFormDefaultValues(fieldName);
+      this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
       this.editingIndex = -1;
       this.editingFieldName = '';
     } else {
@@ -1373,8 +1417,9 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   // Handle canceling add/edit
   onTabularCancel() {
     if (this.editingFieldName) {
-      // Reset with emitEvent: false to prevent unnecessary API calls
-      this.tabularForms[this.editingFieldName].reset({ emitEvent: false });
+      // Reset to default values with emitEvent: false to prevent unnecessary API calls
+      const defaultValues = this.getTabularFormDefaultValues(this.editingFieldName);
+      this.tabularForms[this.editingFieldName].reset(defaultValues, { emitEvent: false });
     }
     this.editingIndex = -1;
     this.editingFieldName = '';
