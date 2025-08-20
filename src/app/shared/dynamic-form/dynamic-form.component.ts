@@ -126,6 +126,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   editingIndex: number = -1;
   editingFieldName: string = '';
   tabularFormSubscriptions: Map<string, any> = new Map();
+  
+  // Tabular field dependencies
+  tabularDependencies: Map<string, any> = new Map();
 
   constructor(
     private fb: FormBuilder,
@@ -575,13 +578,16 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     this.tabularFields.forEach(tabularField => {
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
-          if (column.type === 'select' && column.options && column.options.type === 'dynamic') {
-            const fieldName = `tabular_${tabularField.name}_${column.name}`;
-            // Only load options if we don't already have them
-            if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-              this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
-                this.fieldOptions[fieldName] = options;
-              });
+          if (column.type === 'select' && column.options) {
+            // Skip dependent fields - they will be handled by setupDependentFields
+            if (column.options.type === 'dynamic' && column.options.type !== 'dependent') {
+              const fieldName = `tabular_${tabularField.name}_${column.name}`;
+              // Only load options if we don't already have them
+              if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
+                this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
+                  this.fieldOptions[fieldName] = options;
+                });
+              }
             }
           }
         });
@@ -600,46 +606,167 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       fieldsToProcess = this.fields;
     }
 
+    // Process main form dependent fields
     fieldsToProcess.forEach(field => {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
-        const parentField = field.options.parentField;
-        const parentControl = this.form.get(parentField);
-
-        if (parentControl) {
-          parentControl.valueChanges.subscribe(parentValue => {
-            if (parentValue) {
-              // Only load dependent options if we don't already have them
-              if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-                this.loadDependentOptions(field, parentValue);
-              }
-            } else {
-              this.fieldOptions[field.name] = [];
-              this.form.get(field.name)?.setValue('', { emitEvent: false });
-            }
-            this.updateShowWhenValidators();
-          });
-
-          const initialParentValue = parentControl.value;
-          const currentChildValue = this.form.get(field.name)?.value;
-          if (initialParentValue) {
-            // Only load dependent options if we don't already have them
-            if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-              this.loadDependentOptions(field, initialParentValue, currentChildValue);
-            }
-          }
-
-          if (initialParentValue && currentChildValue) {
-            // Only load dependent options if we don't already have them
-            if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-              this.loadDependentOptions(field, initialParentValue, currentChildValue);
-            }
-          }
-        }
+        this.setupDependentField(field);
       }
     });
 
+    // Process tabular form dependent fields
+    this.tabularFields?.forEach(tabularField => {
+      if (tabularField.config?.tabular?.columns) {
+        tabularField.config.tabular.columns.forEach((column: any) => {
+          if (column.options?.type === 'dependent' && column.options?.parentField) {
+            // For tabular fields, we need to handle dependencies differently
+            this.setupTabularDependentField(column, tabularField.name);
+          }
+        });
+      }
+    });
+
+
+
     // Setup bidirectional field synchronization for fields with the same syncKey
     this.setupBidirectionalFieldSync(fieldsToProcess);
+  }
+
+  /**
+   * Setup dependent field for main form fields
+   */
+  private setupDependentField(field: any) {
+    const parentField = field.options.parentField;
+    const parentControl = this.form.get(parentField);
+
+    if (parentControl) {
+             parentControl.valueChanges.subscribe(parentValue => {
+         if (parentValue) {
+           // Always reload dependent options when parent value changes
+           this.loadDependentOptions(field, parentValue);
+         } else {
+           this.fieldOptions[field.name] = [];
+           this.form.get(field.name)?.setValue('', { emitEvent: false });
+         }
+         this.updateShowWhenValidators();
+       });
+
+      const initialParentValue = parentControl.value;
+      const currentChildValue = this.form.get(field.name)?.value;
+      if (initialParentValue) {
+        // Only load dependent options if we don't already have them
+        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+          this.loadDependentOptions(field, initialParentValue, currentChildValue);
+        }
+      }
+
+      if (initialParentValue && currentChildValue) {
+        // Only load dependent options if we don't already have them
+        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+          this.loadDependentOptions(field, initialParentValue, currentChildValue);
+        }
+      }
+    }
+  }
+
+  /**
+   * Setup dependent field for tabular form columns
+   */
+  private setupTabularDependentField(column: any, tabularFieldName: string) {
+    const parentField = column.options.parentField;
+    
+    // For tabular fields, the parent field might be in the main form or in the same tabular form
+    let parentControl = this.form.get(parentField);
+    
+    if (parentControl) {
+      // Parent field is in main form
+             parentControl.valueChanges.subscribe(parentValue => {
+         if (parentValue) {
+           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
+           // Always reload dependent options when parent value changes
+           this.loadDependentOptions(column, parentValue, null, fieldName);
+         }
+       });
+
+      // Handle initial value
+      const initialParentValue = parentControl.value;
+      if (initialParentValue) {
+        const fieldName = `tabular_${tabularFieldName}_${column.name}`;
+        if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
+          this.loadDependentOptions(column, initialParentValue, null, fieldName);
+        }
+      }
+    } else {
+      // Parent field is in the same tabular form - set up tabular form dependency
+      this.setupTabularFormDependency(column, tabularFieldName, parentField);
+    }
+  }
+
+  /**
+   * Setup dependency between columns in the same tabular form
+   */
+  private setupTabularFormDependency(column: any, tabularFieldName: string, parentField: string) {
+    // Set up the dependency listener on the tabular form
+    const tabularField = this.tabularFields.find(f => f.name === tabularFieldName);
+    if (tabularField && tabularField.config?.tabular?.columns) {
+      const parentColumn = tabularField.config.tabular.columns.find((col: any) => col.name === parentField);
+      if (parentColumn) {
+        // Store the dependency information
+        if (!this.tabularDependencies) {
+          this.tabularDependencies = new Map();
+        }
+        this.tabularDependencies.set(`${tabularFieldName}_${column.name}`, {
+          parentField,
+          column,
+          tabularFieldName
+        });
+
+        // Set up the actual dependency listener on the tabular form
+        this.setupTabularFormColumnDependency(tabularFieldName, parentField, column);
+      }
+    }
+  }
+
+  /**
+   * Set up dependency listener for columns within the same tabular form
+   */
+  private setupTabularFormColumnDependency(tabularFieldName: string, parentField: string, dependentColumn: any) {
+    // Get the tabular form
+    const tabularForm = this.tabularForms[tabularFieldName];
+    if (!tabularForm) {
+      // If form doesn't exist yet, wait for it to be created
+      setTimeout(() => {
+        this.setupTabularFormColumnDependency(tabularFieldName, parentField, dependentColumn);
+      }, 100);
+      return;
+    }
+
+    // Get the parent field control from the tabular form
+    const parentControl = tabularForm.get(parentField);
+    if (!parentControl) {
+      return;
+    }
+
+         // Subscribe to value changes of the parent field in the tabular form
+     parentControl.valueChanges.subscribe(parentValue => {
+       if (parentValue) {
+         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
+         // Always reload dependent options when parent value changes
+         this.loadDependentOptions(dependentColumn, parentValue, null, fieldName);
+       } else {
+         // Clear options when parent value is empty
+         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
+         this.fieldOptions[fieldName] = [];
+       }
+     });
+
+    // Handle initial value if it exists
+    const initialParentValue = parentControl.value;
+    if (initialParentValue) {
+      const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
+      if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
+        this.loadDependentOptions(dependentColumn, initialParentValue, null, fieldName);
+      }
+    }
   }
 
   /**
@@ -695,7 +822,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   }
 
 
-  loadDependentOptions(field: any, parentValue: string, childValue?: any) {
+  loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
 
 
     let filterValue = '';
@@ -708,7 +835,6 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
           filterValue = 'Module';
         } else if (parentValue === 'Component') {
           filterValue = 'Sub-Module';
-          console.log("Filter Access", filterValue);
         } else if (parentValue === 'Sub-Component') {
           filterValue = 'Component';
         } else if (parentValue === 'Module') {
@@ -722,7 +848,6 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
           filterValue = 'Module';
         } else if (parentValue === 'Component') {
           filterValue = 'Sub-Module';
-          console.log("Filter Access", filterValue);
         } else if (parentValue === 'Sub-Component') {
           filterValue = 'Component';
         } else if (parentValue === 'Module') {
@@ -738,35 +863,93 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
 
 
-    this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
-      .subscribe(options => {
-        this.fieldOptions[field.name] = options;
+    // Check if this field has dynamic endpoints configuration OR endpoint is 'dynamic'
+    if (field.options?.dynamicEndpoints || field.options?.endpoint === 'dynamic') {
+      // Use the new method for dynamic endpoints
+      this.dynamicOptionsService.getDependentOptionsWithDynamicEndpoints(
+        field.options, 
+        filterValue, 
+        payloadKey, 
+        parentValue
+      ).subscribe(options => {
+        // Use provided fieldName for tabular fields, otherwise use field.name
+        const targetFieldName = fieldName || field.name;
+        this.fieldOptions[targetFieldName] = options;
 
-        const control = this.form.get(field?.name);
-        if (control && childValue) {
-          // Try to find a matching option
-          const matchingOption = options?.find(o =>
-            o?.id === childValue ||
-            o?.codeValue === childValue ||
-            o?.value === childValue ||
-            o?.componentName === childValue ||
-            o?.name === childValue ||
-            o?.parentId === childValue  // Add this for parentId field
-          );
+        // Update the field's optionLabel and optionValue to match the dynamic endpoint configuration
+        if (field.options?.dynamicEndpoints && parentValue) {
+          const dynamicConfig = field.options.dynamicEndpoints[parentValue];
+          if (dynamicConfig) {
+            field.options.optionLabel = dynamicConfig.optionLabel;
+            field.options.optionValue = dynamicConfig.optionValue;
+          }
+        }
 
-          if (matchingOption) {
-            // For parentId field, we need to set the option's id, not the parentId
-            let valueToSet = childValue;
-            if (field?.name === 'parentId') {
-              valueToSet = matchingOption?.id;
+        // For tabular fields, we don't need to set form control values
+        if (!fieldName) {
+          const control = this.form.get(field?.name);
+          if (control && childValue) {
+            // Try to find a matching option
+            const matchingOption = options?.find(o =>
+              o?.id === childValue ||
+              o?.codeValue === childValue ||
+              o?.value === childValue ||
+              o?.componentName === childValue ||
+              o?.name === childValue ||
+              o?.parentId === childValue  // Add this for parentId field
+            );
+
+            if (matchingOption) {
+              // For parentId field, we need to set the option's id, not the parentId
+              let valueToSet = childValue;
+              if (field?.name === 'parentId') {
+                valueToSet = matchingOption?.id;
+              }
+
+              control?.setValue(valueToSet, { emitEvent: false });
+            } else {
+              control?.setValue('', { emitEvent: false });
             }
-
-                    control?.setValue(valueToSet, { emitEvent: false });
-      } else {
-        control?.setValue('', { emitEvent: false });
-      }
+          }
         }
       });
+    } else {
+      // Use existing method for regular dependent options
+      this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
+        .subscribe(options => {
+          // Use provided fieldName for tabular fields, otherwise use field.name
+          const targetFieldName = fieldName || field.name;
+          this.fieldOptions[targetFieldName] = options;
+
+          // For tabular fields, we don't need to set form control values
+          if (!fieldName) {
+            const control = this.form.get(field?.name);
+            if (control && childValue) {
+              // Try to find a matching option
+              const matchingOption = options?.find(o =>
+                o?.id === childValue ||
+                o?.codeValue === childValue ||
+                o?.value === childValue ||
+                o?.componentName === childValue ||
+                o?.name === childValue ||
+                o?.parentId === childValue  // Add this for parentId field
+              );
+
+              if (matchingOption) {
+                // For parentId field, we need to set the option's id, not the parentId
+                let valueToSet = childValue;
+                if (field?.name === 'parentId') {
+                  valueToSet = matchingOption?.id;
+                }
+
+                control?.setValue(valueToSet, { emitEvent: false });
+              } else {
+                control?.setValue('', { emitEvent: false });
+              }
+            }
+          }
+        });
+    }
   }
 
 
@@ -1212,6 +1395,9 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
       // Sync current main form values to tabular forms after initialization
       this.syncCurrentValuesToTabularForms();
+      
+      // Setup internal synchronization between fields within tabular forms
+      this.setupTabularFormInternalSync();
     }
   }
 
@@ -1266,6 +1452,96 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       });
     });
   }
+  // Setup synchronization between fields within the same tabular form
+  private setupTabularFormInternalSync() {
+    this.tabularFields.forEach(tabularField => {
+      if (!tabularField.config?.tabular?.columns) {
+        return;
+      }
+
+      // Group columns by syncKey within this tabular form
+      const syncGroups = new Map<string, any[]>();
+      
+      tabularField.config.tabular.columns.forEach((column: any) => {
+        if (column.syncKey) {
+          if (!syncGroups.has(column.syncKey)) {
+            syncGroups.set(column.syncKey, []);
+          }
+          syncGroups.get(column.syncKey)!.push(column);
+        }
+      });
+
+      // Setup bidirectional sync for each group with more than one column
+      syncGroups.forEach((columns, syncKey) => {
+        if (columns.length > 1) {
+          this.setupTabularFormBidirectionalSync(tabularField.name, columns);
+        }
+      });
+    });
+  }
+
+  // Setup bidirectional synchronization for columns within the same tabular form
+  private setupTabularFormBidirectionalSync(tabularFieldName: string, columns: any[]) {
+    const tabularForm = this.tabularForms[tabularFieldName];
+    if (!tabularForm) {
+      return;
+    }
+
+    // Get controls for all columns in the sync group
+    const controls = columns.map(column => tabularForm.get(column.name)).filter(control => control !== null);
+    
+    if (controls.length < 2) {
+      return; // Need at least 2 controls for bidirectional sync
+    }
+
+    // Setup sync for each control (using your existing bidirectional pattern)
+    controls.forEach((control, index) => {
+      if (control) {
+        control.valueChanges.subscribe(value => {
+          if (value) {
+            // Sync this value to all other controls in the group
+            controls.forEach((otherControl, otherIndex) => {
+              if (otherIndex !== index && otherControl && otherControl?.value !== value) {
+                otherControl?.setValue(value, { emitEvent: false });
+                
+                // After syncing, trigger dependent field updates for the synced field
+                const syncedColumn = columns[otherIndex];
+                if (syncedColumn) {
+                  // Find dependent columns that depend on this synced field
+                  const dependentColumns = this.findDependentColumns(tabularFieldName, syncedColumn.name);
+                  dependentColumns.forEach(depColumn => {
+                    this.loadDependentOptions(depColumn, value, null, `tabular_${tabularFieldName}_${depColumn.name}`);
+                  });
+                }
+              }
+            });
+            
+            // Also trigger dependent field updates for the current field that changed
+            const currentColumn = columns[index];
+            if (currentColumn) {
+              const dependentColumns = this.findDependentColumns(tabularFieldName, currentColumn.name);
+              dependentColumns.forEach(depColumn => {
+                this.loadDependentOptions(depColumn, value, null, `tabular_${tabularFieldName}_${depColumn.name}`);
+              });
+            }
+          }
+        });
+      }
+    });
+  }
+
+  // Find columns that depend on a specific parent field
+  private findDependentColumns(tabularFieldName: string, parentFieldName: string): any[] {
+    const tabularField = this.tabularFields.find(f => f.name === tabularFieldName);
+    if (!tabularField?.config?.tabular?.columns) {
+      return [];
+    }
+
+    return tabularField.config.tabular.columns.filter((column: any) => 
+      column.options?.type === 'dependent' && column.options?.parentField === parentFieldName
+    );
+  }
+
   // Recursively find tabular fields in nested field structures
   findTabularFields(fields: any[]) {
     if (!fields || !Array.isArray(fields)) return;
@@ -1442,7 +1718,15 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
   // Get options for select fields in tabular data
   getTabularFieldOptions(column: any, fieldName: string): any[] {
     const key = `tabular_${fieldName}_${column.name}`;
-    return this.fieldOptions[key] || [];
+    let options = this.fieldOptions[key] || [];
+    
+    // If this is a dependent field with dynamic endpoints, we need to handle it specially
+    if (column.options?.type === 'dependent' && column.options?.dynamicEndpoints) {
+      // For now, return the cached options - the dependency should be handled by setupTabularDependentField
+      return options;
+    }
+    
+    return options;
   }
 
   // Get display value for a table cell
