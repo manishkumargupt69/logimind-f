@@ -88,12 +88,16 @@ getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string):
  * This method is separate from the existing getDependentOptions to avoid breaking existing functionality
  */
 getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string): Observable<any[]> {
+  console.log('getDependentOptionsWithDynamicEndpoints called with:', { filterValue, payloadKey, parentFieldValue, hasDynamicEndpoints: !!fieldOptions.dynamicEndpoints });
+  
   if (!fieldOptions || !filterValue) return of([]);
 
   // Check if this field has dynamic endpoints configuration
   if (fieldOptions.dynamicEndpoints && parentFieldValue) {
+    console.log('Using dynamic endpoints for:', parentFieldValue);
     // Validate dynamic endpoints configuration
     if (!this.isValidDynamicEndpointsConfig(fieldOptions.dynamicEndpoints)) {
+      console.log('Invalid dynamic endpoints config, falling back to regular method');
       return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
     }
     return this.fetchDynamicEndpointOptions(fieldOptions, filterValue, payloadKey, parentFieldValue);
@@ -126,6 +130,8 @@ private isValidDynamicEndpointsConfig(dynamicEndpoints: any): boolean {
  */
 private fetchDynamicEndpointOptions(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue: string): Observable<any[]> {
   const { dynamicEndpoints, endpoint: fallbackEndpoint } = fieldOptions;
+  
+  console.log('fetchDynamicEndpointOptions called with:', { parentFieldValue, dynamicEndpoints: Object.keys(dynamicEndpoints || {}) });
 
 
 

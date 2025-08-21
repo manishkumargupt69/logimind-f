@@ -2107,7 +2107,23 @@ export class MasterFieldConfigService {
                 optionLabel: 'componentName',
                 optionValue: 'id',
                 parentField: 'componentType',
-                params: { filters: {} }
+                dynamicEndpoints: {
+                  'Sub-Component': {
+                    endpoint: 'component/search-component',
+                    optionLabel: 'componentName',
+                    optionValue: 'id'
+                  },
+                  'Component': {
+                    endpoint: 'component/search-component',
+                    optionLabel: 'componentName',
+                    optionValue: 'id'
+                  },
+                  'Sub-Module': {
+                    endpoint: 'component/search-component',
+                    optionLabel: 'componentName',
+                    optionValue: 'id'
+                  }
+                }
               }
             },
             {
@@ -5268,7 +5284,6 @@ export class MasterFieldConfigService {
                 }
               }
             },
-        
               // New Tabular Field Configuration
               {
                 name: 'contacts',
@@ -5500,7 +5515,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'gstNo',
+              name: 'gstNumber',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -5538,7 +5553,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. ABCDE1234F',
             },
             {
-              name: 'tin',
+              name: 'tinNumber',
               label: 'TIN No',
               colClass: 'col-span-3',
               config: {
@@ -5559,7 +5574,7 @@ export class MasterFieldConfigService {
               transformType: 'numbers-only'
             },
             {
-              name: 'CIN',
+              name: 'cin',
               label: 'CIN',
               colClass: 'col-span-3',
               config: {
