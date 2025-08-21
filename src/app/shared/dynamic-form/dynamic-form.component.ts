@@ -145,6 +145,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.updateShowWhenValidators();
     this.setupSyncFields();
     this.setupGeoAutoFill();
+this.setupTabularLinkFieldHandlers(); 
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -1988,4 +1989,55 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       return false;
     }
   }
+private setupTabularLinkFieldHandlers(): void {
+  this.tabularFields.forEach(tabularField => {
+    const fieldName = tabularField.name;
+    const columns = tabularField.config?.tabular?.columns || [];
+
+   columns.forEach((column: any)=> {
+      if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
+        const formGroup = this.tabularForms[fieldName];
+        if (!formGroup) return;
+
+        const control = formGroup.get(column.name);
+        if (!control) return;
+
+        const sub = control.valueChanges.subscribe(selectedId => {
+          const key = `tabular_${fieldName}_${column.name}`;
+          const options = this.fieldOptions[key] || [];
+          const selectedObject = options.find((opt: any) =>
+            opt[column.options.optionValue] === selectedId
+          );
+
+          if (selectedObject) {
+            this.populateTabularLinkedFields(fieldName, column.linkKey, selectedObject);
+          }
+        });
+
+        this.subscriptions.push(sub);
+      }
+    });
+  });
 }
+
+private populateTabularLinkedFields(
+  fieldName: string,
+  linkKey: string,
+  selectedObject: any
+): void {
+  const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+
+columns.forEach((col: any)=> {
+    if (col.linkedTo === linkKey && col.linkedField) {
+      const control = this.tabularForms[fieldName]?.get(col.name);
+      if (control && selectedObject[col.linkedField] !== undefined) {
+        control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+      }
+    }
+  });
+}
+
+
+}
+
+

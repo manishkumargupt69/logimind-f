@@ -2270,7 +2270,7 @@ export class MasterFieldConfigService {
               },
             },
             {
-              name: 'ArticleName',
+              name: 'articleName',
               label: 'Article Name',
               colClass: 'col-span-3',
               config: {
@@ -2707,109 +2707,160 @@ export class MasterFieldConfigService {
               }
             },
            {
-          name: 'packingMaterials',
-          label: 'Packing Materials',
-          colClass: 'col-span-12',
-          config: {
-            type: 'tabular',
-            editable: true,
-            validations: {
-              required: false
+            name: 'packingMaterials',
+            label: 'Packing Materials',
+            colClass: 'col-span-12',
+            config: {
+              type: 'tabular',
+              editable: true,
+              validations: {
+                required: false
+              },
+              errorMessages: {
+                required: 'At least one packing material is required'
+              },
+              tabular: {
+                columns: [
+                {
+            name: 'itemCode',
+            label: 'Item Code',
+            colClass: 'col-span-3',
+                      type: 'select',
+
+            config: {
+              editable: true,
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Item code is required'
+              }
             },
-            errorMessages: {
-              required: 'At least one packing material is required'
+            placeholder: 'Select an item code',
+            linkKey: 'item', // 🔑 This identifies related fields
+            options: {
+              type: 'dynamic',
+              endpoint: 'item/search-item',        // <-- update to your actual endpoint
+              optionLabel: 'itemCode',             // <-- label shown in dropdown
+              optionValue: 'id'              // <-- value submitted (can be 'id' if needed)
             },
-            tabular: {
-              columns: [
+
+          },
               {
-                  name: 'itemCode',
-                  label: 'Item Code',
-                  colClass: 'col-span-3',
-                  type: 'select',
-                  config: {
-                    editable: true,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Item code is required'
-                    }
-                  },
-                  placeholder: 'Select an item code',
-                  options: {
-                    type: 'dynamic',
-                    endpoint: 'item/search-item',        // <-- update to your actual endpoint
-                    optionLabel: 'itemCode',             // <-- label shown in dropdown
-                    optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
-                  },
-                  optionLabel: 'itemCode',
-                  optionValue: 'itemCode'
-                },
+            name: 'itemId',
+            label: 'Item id',
+            colClass: 'col-span-3',
+            type: 'text',
+            placeholder: 'Auto-filled from item code',
+            linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
+            linkedField: 'id', // The key from the selected object to use
+            config: {
+                          editable: false
+                        }
+          },
                 {
-                  name: 'itemName',
-                  label: 'Item Name',
-                  type: 'text',
-                  validations: { required: true },
-                  errorMessages: { required: 'Item name is required' },
-                  placeholder: 'Enter item name'
-                },
-                {
-                  name: 'requiredUomId',
-                  label: 'Required UOM ID',
-                  type: 'text',
-                  validations: { required: true },
-                  errorMessages: { required: 'Required UOM ID is required' },
-                  placeholder: 'Enter required UOM ID'
-                },
-                {
-                  name: 'requiredQty',
-                  label: 'Required Quantity',
-                  type: 'number',
-                  validations: { required: true, min: 1 },
-                  errorMessages: { required: 'Required quantity is required' },
-                  placeholder: 'Enter required quantity'
-                },
-                {
-                  name: 'stockedUomId',
-                  label: 'Stocked UOM ID',
-                  type: 'text',
-                  validations: { required: true },
-                  errorMessages: { required: 'Stocked UOM ID is required' },
-                  placeholder: 'Enter stocked UOM ID'
-                },
-                {
-                  name: 'stockedQty',
-                  label: 'Stocked Quantity',
-                  type: 'number',
-                  validations: { required: true, min: 0 },
-                  errorMessages: { required: 'Stocked quantity is required' },
-                  placeholder: 'Enter stocked quantity'
-                },
-                {
-                  name: 'stockedToRequiredRatio',
-                  label: 'Stocked to Required Ratio',
-                  type: 'number',
-                  validations: { required: true, min: 0 },
-                  errorMessages: { required: 'Ratio is required' },
-                  placeholder: 'Enter ratio'
-                },
-                {
-                  name: 'remarks',
-                  label: 'Remarks',
-                  type: 'text',
-                  validations: { required: false },
-                  placeholder: 'Enter remarks'
-                }
-              ],
-              defaultData: [],
-              allowAdd: true,
-              allowEdit: true,
-              allowDelete: true,
-              allowView: true,
-              maxRows: 20,
-              minRows: 0
+            name: 'itemName',
+            label: 'Item Name',
+            colClass: 'col-span-3',
+            type: 'text',
+            placeholder: 'Auto-filled from item code',
+            linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
+            linkedField: 'itemName', // The key from the selected object to use
+            config: {
+               editable: false
+              }
+          },
+          {
+            name: 'requiredUomId',
+            label: 'Required UOM ID',
+            colClass: 'col-span-3',
+            type: 'select',
+            config: {
+              editable: true,
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Required UOM ID is required'
+              }
+            },
+            placeholder: 'Select required UOM ID',
+            options: {
+              type: 'dynamic',
+              payload: {
+                filters: { codeType: 'UOM' }
+              },
+              endpoint: 'quick/search-generalCode',
+              optionLabel: 'codeValue',  // label shown in dropdown
+              optionValue: 'id'          // value submitted
             }
-          }
+          },
+                    {
+                    name: 'requiredQty',
+                    label: 'Required Quantity',
+                    type: 'number',
+                    validations: { required: true, min: 1 },
+                    errorMessages: { required: 'Required quantity is required' },
+                    placeholder: 'Enter required quantity'
+                  },
+                {
+            name: 'stockedUomId',
+            label: 'Stocked UOM ID',
+            colClass: 'col-span-3',
+            type: 'select',
+            config: {
+              editable: true,
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Stocked UOM ID is required'
+              }
+            },
+            placeholder: 'Select stocked UOM ID',
+            options: {
+              type: 'dynamic',
+              payload: {
+                filters: { codeType: 'UOM' }
+              },
+              endpoint: 'quick/search-generalCode',
+              optionLabel: 'codeValue',
+              optionValue: 'id'
+            }
+          },
+                  {
+                    name: 'stockedQty',
+                    label: 'Stocked Quantity',
+                    type: 'number',
+                    validations: { required: true, min: 0 },
+                    errorMessages: { required: 'Stocked quantity is required' },
+                    placeholder: 'Enter stocked quantity'
+                  },
+                  {
+                    name: 'stockedToRequiredRatio',
+                    label: 'Stocked to Required Ratio',
+                    type: 'number',
+                    validations: { required: true, min: 0 },
+                    errorMessages: { required: 'Ratio is required' },
+                    placeholder: 'Enter ratio'
+                  },
+                  {
+                    name: 'remarks',
+                    label: 'Remarks',
+                    type: 'text',
+                    validations: { required: false },
+                    placeholder: 'Enter remarks'
+                  }
+                ],
+                defaultData: [],
+                allowAdd: true,
+                allowEdit: true,
+                allowDelete: true,
+                allowView: true,
+                maxRows: 20,
+                minRows: 0
+              }
+            }
           },
 
            
