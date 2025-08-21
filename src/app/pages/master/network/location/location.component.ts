@@ -5,6 +5,11 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
+import { ItemService } from '../../item/item.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { Subscription } from 'rxjs';
+import { MasterService } from '../../master.service';
 
 @Component({
   selector: 'app-location',
@@ -15,19 +20,22 @@ import { MasterListComponent } from '@/shared/master-list.component';
   styleUrl: './location.component.scss'
 })
 export class LocationComponent {
-    private router = inject(Router);
-    private confirmationService = inject(ConfirmationService);
-    private utilityService = inject(UtilityService);
-    private networkService = inject(NetworkService);
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private itemService = inject(ItemService);
+  private NetworkService = inject(NetworkService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+  private formSubmitSub?: Subscription;
+private formCancelSub?: Subscription;
   
     rowData: any[] = [];
     totalItems: number = 0;
     lastPayload: any = { page: 1, limit: 10, search: '' };
   
-    columnDefs = [
-      { field: 'name', headerName: 'Name', filter: true, sortable: true },
-      { field: 'code', headerName: 'Code', filter: true, sortable: true }
-    ];
+    columnDefs = []
     defaultColDef = {
       resizable: true,
       editable: true,
@@ -45,39 +53,69 @@ export class LocationComponent {
         headerCheckbox: true
       }
     };
-  exportFn = (payload: any) => this.networkService.getLocation(payload);
+exportFn = (payload: any) => this.itemService.getArticle(payload);
 
-    ngOnInit() {
-      this.getData(this.lastPayload);
-    }
-  
-    onTablePayload(payload: any) {
-      this.lastPayload = payload;
-      this.getData(payload);
-    }
-  
+  ngOnInit() {
+    this.getData(this.lastPayload);
+    
+    this.formEvents.formSubmit$.subscribe((event:any) => {
+      if (event.master === 'location') {
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+    
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'location') {
+        this.handleFormCancel();
+      }
+    });
+  }
+  onTablePayload(payload: any) {
+    this.lastPayload = payload;
+    this.getData(payload);
+  }
+
     getData(payload: any) {
       const apiPayload = {
         page: payload.page,
         limit: payload.limit,
-        ...(payload.search ? { search: { name: payload.search } } : {})
+        ...(payload.search ? { search: { name: payload.search } } : {}),
+        ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+        ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+        ...(payload.filters ? { filters: payload.filters } : {})
       };
-      this.networkService.getLocation(apiPayload).subscribe(response => {
+
+      this.NetworkService.getLocation(apiPayload).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
     }
   
     addData() {
-      this.router.navigate(['/article-form']);
+      this.router.navigate(['master/network/location/location-form'],{
+        info: {
+          master: 'location',
+          initialValue: {},
+          returnUrl: this.router.url
+        }
+      });
     }
   
     editData(row: any) {
-      if (row) {
+      if (!row) {
         this.utilityService.openSnackBar('Please select a row to edit.');
-      } else {
-        this.router.navigate(['/article-form'], { queryParams: { id: row.id } });
+        return
       }
+       // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['master/network/location/location-form'], {
+      info: {
+        master: 'location',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
     }
   
 confirmDelete(ids: string | string[]) {
@@ -93,7 +131,7 @@ confirmDelete(ids: string | string[]) {
     header: 'Delete Confirmation',
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      this.networkService.deleteLocation(idArray).subscribe({
+      this.NetworkService.deleteLocation(idArray).subscribe({
         next: () => {
           this.getData(this.lastPayload);
           this.utilityService.openSnackBar('Location(s) deleted successfully.');
@@ -105,7 +143,43 @@ confirmDelete(ids: string | string[]) {
       });
     }
   });
+
 }
+handleFormSubmit(value: any, id: any) {
+  // Remove keys with null or undefined values
+  const payload = Object.fromEntries(
+    Object.entries(value).filter(([_, v]) => v !== null && v !== undefined)
+  );
+
+  console.log(payload, 'payload');
+
+  if (id) {
+    // Update
+    this.NetworkService.updateLocation(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully.');
+        this.router.navigate(['master/network/location']);
+      }, error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
+    });
+  } else {
+    // Add
+    this.NetworkService.addLocation(payload).subscribe({
+      next: () => {
+                  this.utilityService.openSnackBar('Data Create Successfully.');
+        this.router.navigate(['master/network/location']);
+      }, error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
+    });
+  }
+}
+
+
+  handleFormCancel() {
+    this.router.navigate(['master/network/location']);
+  }
 
     
 }
