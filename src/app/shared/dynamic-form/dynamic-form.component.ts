@@ -142,7 +142,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.buildForm();
     this.loadDynamicOptions();
     this.setupDependentFields();
-    this.updateShowWhenValidators();
     this.setupSyncFields();
     this.setupGeoAutoFill();
 this.setupTabularLinkFieldHandlers(); 
@@ -183,7 +182,6 @@ this.setupTabularLinkFieldHandlers();
       this.buildForm();
       this.loadDynamicOptions();
       this.setupDependentFields();
-      this.updateShowWhenValidators();
       this.setupGeoAutoFill();
       this.setupSyncFields();
     }
@@ -368,6 +366,8 @@ this.setupTabularLinkFieldHandlers();
       return this.evaluateShowWhen(field.showWhen, formValue);
     });
   }
+
+
 
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
@@ -645,11 +645,10 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
            // Always reload dependent options when parent value changes
            this.loadDependentOptions(field, parentValue);
          } else {
-           this.fieldOptions[field.name] = [];
-           this.form.get(field.name)?.setValue('', { emitEvent: false });
-         }
-         this.updateShowWhenValidators();
-       });
+                    this.fieldOptions[field.name] = [];
+         this.form.get(field.name)?.setValue('', { emitEvent: false });
+       }
+     });
 
       const initialParentValue = parentControl.value;
       const currentChildValue = this.form.get(field.name)?.value;
@@ -979,41 +978,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     return 'span 3';
   }
 
-  updateShowWhenValidators() {
 
-    // Handle both grouped and flat field structures
-    let fieldsToProcess: any[] = [];
-    if (this.fields && this.fields?.length > 0 && this.fields[0]?.group) {
-      // Grouped structure - flatten for processing
-      fieldsToProcess = this.flattenGroupedFields(this.fields);
-    } else {
-      // Flat structure
-      fieldsToProcess = this.fields;
-    }
-
-    fieldsToProcess?.forEach(field => {
-      if (field.showWhen) {
-        const dependency = this.form.get(field?.showWhen?.field);
-        const expectedValue = field?.showWhen?.value;
-        const currentValue = dependency?.value;
-
-        const shouldShow = Array.isArray(expectedValue)
-          ? expectedValue?.includes(currentValue)
-          : expectedValue === currentValue;
-
-        const control = this.form.get(field?.name);
-        if (control) {
-          if (shouldShow) {
-            control?.setValidators(this.buildValidators(field));
-          } else {
-            control?.clearValidators();
-            control?.setValue('', { emitEvent: false });
-          }
-          control.updateValueAndValidity({ emitEvent: false });
-        }
-      }
-    });
-  }
 
   evaluateShowWhen(condition: any, formValue: any): boolean {
 
@@ -1288,7 +1253,11 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
         this.subscriptions.push(sub);
       });
     });
+
+
   }
+
+
 
   // Sync main form field values with tabular form fields
   private syncTabularFields(sourceFieldName: string, value: any) {
