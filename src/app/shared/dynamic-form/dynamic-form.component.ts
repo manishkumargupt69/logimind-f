@@ -653,7 +653,8 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     let fieldsToProcess: any[] = [];
     if (this.fields && this.fields.length > 0 && this.fields[0].group) {
       // Grouped structure - flatten for processing
-      fieldsToProcess = this.flattenGroupedFields(this.fields);
+      // Use skipShowWhenCheck: true for dependency setup so all dependent fields are processed
+      fieldsToProcess = this.flattenGroupedFields(this.fields, true);
     } else {
       // Flat structure
       fieldsToProcess = this.fields;
@@ -688,6 +689,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
+    console.log('Setting up dependent field:', field.name, 'parentField:', field.options?.parentField);
     const parentField = field.options.parentField;
     const parentControl = this.form.get(parentField);
 
@@ -875,7 +877,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 
 
   loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
-
+    console.log('loadDependentOptions called for field:', field.name, 'parentValue:', parentValue, 'hasDynamicEndpoints:', !!field.options?.dynamicEndpoints);
 
     let filterValue = '';
     let payloadKey = 'codeType';
@@ -895,16 +897,10 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       } else if (field.name === 'componentName') {
         filterValue = parentValue;
       } else if (field.name === 'parentId') {
+        // For parentId, we don't need to set filterValue or payloadKey since it uses dynamicEndpoints
+        // The dynamicEndpoints will handle the API call directly
+        filterValue = parentValue;
         payloadKey = 'componentType';
-        if (parentValue === 'Sub-Module') {
-          filterValue = 'Module';
-        } else if (parentValue === 'Component') {
-          filterValue = 'Sub-Module';
-        } else if (parentValue === 'Sub-Component') {
-          filterValue = 'Component';
-        } else if (parentValue === 'Module') {
-          filterValue = 'Module';
-        }
       }
     } else {
       // Dynamic handling for all other dependent fields
