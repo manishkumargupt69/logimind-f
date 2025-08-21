@@ -25,31 +25,83 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
+  const errors: ValidationErrors = {};
+
+  // Volume validation
   const withoutPacking = form.get('volumeWithoutPacking');
   const withPacking = form.get('volumeWithPacking');
 
-  if (!withoutPacking || !withPacking) return null;
+  if (withoutPacking && withPacking) {
+    const val1 = withoutPacking.value;
+    const val2 = withPacking.value;
 
-  const val1 = withoutPacking.value;
-  const val2 = withPacking.value;
-
-  if (val1 != null && val2 != null && val1 > val2) {
-    withPacking.setErrors({ volumeMismatch: true });
-    return { volumeMismatch: true };
-  } else {
-    // Only clear if no other error exists
-    if (withPacking.hasError('volumeMismatch')) {
-      const otherErrors = { ...withPacking.errors };
-      delete otherErrors['volumeMismatch'];
-      if (Object.keys(otherErrors).length === 0) {
-        withPacking.setErrors(null);
-      } else {
-        withPacking.setErrors(otherErrors);
+    if (val1 != null && val2 != null && val1 > val2) {
+      withPacking.setErrors({ volumeMismatch: true });
+      errors['volumeMismatch'] = true;
+    } else {
+      // Only clear if no other error exists
+      if (withPacking.hasError('volumeMismatch')) {
+        const otherErrors = { ...withPacking.errors };
+        delete otherErrors['volumeMismatch'];
+        if (Object.keys(otherErrors).length === 0) {
+          withPacking.setErrors(null);
+        } else {
+          withPacking.setErrors(otherErrors);
+        }
       }
     }
-    return null;
   }
+
+  // Internal vs External dimensions validation
+  const dimensionPairs = [
+    { internal: 'internalLength', external: 'externalLength' },
+    { internal: 'internalWidth', external: 'externalWidth' },
+    { internal: 'internalHeight', external: 'externalHeight' }
+  ];
+
+  dimensionPairs.forEach(pair => {
+    const internalControl = form.get(pair.internal);
+    const externalControl = form.get(pair.external);
+
+    if (internalControl && externalControl) {
+      const internalValue = internalControl.value;
+      const externalValue = externalControl.value;
+
+      // Only validate if both values exist and are numbers
+      if (internalValue != null && externalValue != null && 
+          !isNaN(Number(internalValue)) && !isNaN(Number(externalValue))) {
+        
+        if (Number(internalValue) > Number(externalValue)) {
+          // Set error on internal field
+          const currentErrors = { ...internalControl.errors };
+          currentErrors['dimensionMismatch'] = {
+            message: `${pair.internal.replace('internal', 'Internal')} cannot be greater than ${pair.external.replace('external', 'External')}`,
+            externalValue: externalValue
+          };
+          internalControl.setErrors(currentErrors);
+          
+          // Add to overall form errors
+          errors[`${pair.internal}_mismatch`] = true;
+        } else {
+          // Clear dimension mismatch error if it exists
+          if (internalControl.hasError('dimensionMismatch')) {
+            const currentErrors = { ...internalControl.errors };
+            delete currentErrors['dimensionMismatch'];
+            if (Object.keys(currentErrors).length === 0) {
+              internalControl.setErrors(null);
+            } else {
+              internalControl.setErrors(currentErrors);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  return Object.keys(errors).length > 0 ? errors : null;
 }
+
+
 
 
 @Component({
@@ -242,7 +294,7 @@ this.setupTabularLinkFieldHandlers();
       ];
     }
 
-    this.form = this.fb.group(group, { validators: volumePackingValidator });
+    this.form = this.fb.group(group, { validators: [volumePackingValidator] });
 
     const lengthControl = this.form.get('dimensionLength');
     const widthControl = this.form.get('dimensionWidth');

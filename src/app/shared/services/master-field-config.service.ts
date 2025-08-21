@@ -3798,61 +3798,7 @@ export class MasterFieldConfigService {
           },
           syncKey: 'uom',
         },
-        {
-          name: 'internalLength',
-          label: 'Internal Length',
-          placeholder: 'e.g., 100.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            required: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
-            },
-            errorMessages: {
-              required: 'Internal length is required',
-              pattern: 'Internal length must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'internalWidth',
-          label: 'Internal Width',
-          placeholder: 'e.g., 80.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
-            },
-            errorMessages: {
-              required: 'Internal width is required',
-              pattern: 'Internal width must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'internalHeight',
-          label: 'Internal Height',
-          placeholder: 'e.g., 60.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
-            },
-            errorMessages: {
-              required: 'Internal height is required',
-              pattern: 'Internal height must be a valid number'
-            }
-          }
-        },
+       
         {
           name: 'internalUom',
           label: 'Internal UOM',
@@ -3928,6 +3874,64 @@ export class MasterFieldConfigService {
             errorMessages: {
               required: 'External height is required',
               pattern: 'External height must be a valid number'
+            }
+          }
+        },
+        {
+          name: 'internalLength',
+          label: 'Internal Length',
+          placeholder: 'e.g., 100.5',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            required: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal length is required',
+              pattern: 'Internal length must be a valid number',
+              dimensionMismatch: 'Internal length cannot be greater than external length'
+            }
+          }
+        },
+        {
+          name: 'internalWidth',
+          label: 'Internal Width',
+          placeholder: 'e.g., 80.0',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal width is required',
+              pattern: 'Internal width must be a valid number',
+              dimensionMismatch: 'Internal width cannot be greater than external width'
+            }
+          }
+        },
+        {
+          name: 'internalHeight',
+          label: 'Internal Height',
+          placeholder: 'e.g., 60.0',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[0-9]+(\\.[0-9]+)?$'
+            },
+            errorMessages: {
+              required: 'Internal height is required',
+              pattern: 'Internal height must be a valid number',
+              dimensionMismatch: 'Internal height cannot be greater than external height'
             }
           }
         },
