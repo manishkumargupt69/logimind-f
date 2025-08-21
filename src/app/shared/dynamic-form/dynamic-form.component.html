@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
@@ -49,7 +49,7 @@
 
     <ng-template #fieldTemplate let-field>
       <div *ngIf="!field.hidden" [style.gridColumn]="getGridColumnSpan(field)">
-        <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
+        <label *ngIf="field.label && !isTabularField(field)" [for]="field.name" class="block text-gray-700 font-medium mb-2">
           {{ field.label }} <span *ngIf="isRequired(field)">*</span>
         </label>
 
@@ -94,6 +94,8 @@
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
         [maxlength]="field.config?.validations?.maxlength"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         appInputTransform
         [transformType]="field.transformType"
         [specialCase]="field.specialCase"  
@@ -107,11 +109,14 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       ></textarea>
     </ng-template>
 
     <ng-template #selectField let-field>
+      
       <p-dropdown
         [id]="field?.name"
         [formControlName]="field?.name"
@@ -121,6 +126,7 @@
         [placeholder]="field?.placeholder"
         [filter]="field?.filter ?? true"
         [appendTo]="'body'"
+        [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
         [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
       >
@@ -139,6 +145,7 @@
         [filter]="true"
         [showToggleAll]="true"
         [appendTo]="'body'"
+        [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '18.5rem', 'minHeight': '2.5rem'}"
       />
     </ng-template>
@@ -148,6 +155,7 @@
         [inputId]="field?.name"
         [formControlName]="field?.name"
         binary="true"
+        [disabled]="field.config?.editable === false"
         class="w-full"
       >
       </p-checkbox>
@@ -159,6 +167,7 @@
           [inputId]="field?.name + '_' + opt.value"
           [formControlName]="field?.name"
           [value]="opt.value"
+          [disabled]="field.config?.editable === false"
           class="w-full"
         >
         </p-radioButton>
@@ -173,6 +182,7 @@
         [placeholder]="field?.placeholder"
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
+        [disabled]="field.config?.editable === false"
         class="w-full"
         [style]="{
           'minHeight': '2.5rem',
@@ -191,6 +201,10 @@
         [placeholder]="field.placeholder"
         [max]="field.config?.validations?.max"
         [min]="field.config?.validations?.min"
+         [step]="field.config?.step || 'any'" 
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
+        (keydown)="onNumberKeydown($event, field)"
         (input)="onNumberInput($event, field)"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
@@ -203,6 +217,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -213,6 +229,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
+        [disabled]="field.config?.editable === false"
+        [readonly]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -223,6 +241,7 @@
         [id]="field.name"
         [formControlName]="field.name"
         [multiple]="field.multiple"
+        [disabled]="field.config?.editable === false"
         class="w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none"
       />
     </ng-template>
@@ -230,6 +249,305 @@
     <ng-template #defaultField let-field>
       <div class="text-gray-500 italic">Field type '{{ field.config?.type }}' not supported</div>
     </ng-template>
+
+    <!-- Debug Section -->
+    
+
+    <!-- Tabular Fields Section -->
+<div *ngFor="let field of flattenedFields">
+  <!-- Check if this field is a tabular field -->
+  <div *ngIf="isTabularField(field)" class="tabular-field-container mb-8">
+    <!-- Header -->
+    <div class="tabular-field-header mb-4">
+      <h3>{{ field?.label }}</h3>
+    </div>
+
+    <!-- Input Form Section -->
+    <div class="tabular-input-form">
+      <form
+        *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
+        [formGroup]="tabularForms[field.name]"
+        (ngSubmit)="onTabularSave(field.name)"
+        class="tabular-form"
+      >
+        <ng-container *ngIf="ensureTabularFormReady(field.name)"></ng-container>
+
+        <div class="form-row">
+          <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
+            <div class="form-field col-span-3">
+              <label [for]="column?.name" class="form-label">
+                {{ column?.label }}
+                <span *ngIf="isRequired(column)" class="required-mark">*</span>
+              </label>
+
+              <ng-container [ngSwitch]="column.type">
+                <!-- Text input -->
+                <ng-container *ngSwitchCase="'text'">
+                  <input
+                    pInputText
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
+                  />
+                </ng-container>
+
+                <!-- Textarea input -->
+                <ng-container *ngSwitchCase="'textarea'">
+                  <textarea
+                    pInputTextarea
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
+                  ></textarea>
+                </ng-container>
+
+                <!-- Select input -->
+                <ng-container *ngSwitchCase="'select'">
+                  <p-dropdown
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [options]="getTabularFieldOptions(column, field.name)"
+                    [optionLabel]="column.options?.optionLabel"
+                    [optionValue]="column.options?.optionValue"
+                    [placeholder]="column.placeholder"
+                    [filter]="true"
+                    [appendTo]="'body'"
+                    [disabled]="column.config?.editable === false"
+                    class="tabular-dropdown"
+                    [style]="{ height: '2.5rem', 'min-width': '150px', 'position': 'relative' }"
+                  ></p-dropdown>
+                </ng-container>
+
+                <!-- Multi-select input -->
+                <ng-container *ngSwitchCase="'multi-select'">
+                  <p-multiSelect
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [options]="getTabularFieldOptions(column, field.name)"
+                    [optionLabel]="column.options?.optionLabel || 'label'"
+                    [optionValue]="column.options?.optionValue || 'value'"
+                    [placeholder]="column.placeholder || 'Select ' + column.label"
+                    [display]="'chip'"
+                    [filter]="true"
+                    [showToggleAll]="true"
+                    [appendTo]="'body'"
+                    [disabled]="column.config?.editable === false"
+                  ></p-multiSelect>
+                </ng-container>
+
+                <!-- Checkbox input -->
+                <ng-container *ngSwitchCase="'checkbox'">
+                  <p-checkbox
+                    [inputId]="column.name"
+                    [formControlName]="column.name"
+                    binary="true"
+                    [disabled]="column.config?.editable === false"
+                  ></p-checkbox>
+                </ng-container>
+
+                <!-- Radio input -->
+                <ng-container *ngSwitchCase="'radio'">
+                  <div *ngFor="let opt of column.options" class="p-field-radiobutton">
+                    <p-radioButton
+                      [inputId]="column.name + '_' + opt.value"
+                      [formControlName]="column.name"
+                      [value]="opt.value"
+                      [disabled]="column.config?.editable === false"
+                    ></p-radioButton>
+                    <label [for]="column.name + '_' + opt.value">{{ opt.label }}</label>
+                  </div>
+                </ng-container>
+
+                <!-- Date input -->
+                <ng-container *ngSwitchCase="'date'">
+                  <p-calendar
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [minDate]="column.config?.minDate"
+                    [maxDate]="column.config?.maxDate"
+                    [disabled]="column.config?.editable === false"
+                  ></p-calendar>
+                </ng-container>
+
+                <!-- Number input -->
+                <ng-container *ngSwitchCase="'number'">
+                  <input
+                    pInputText
+                    type="number"
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [max]="column.validations?.max"
+                    [min]="column.validations?.min"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
+                  />
+                </ng-container>
+
+                <!-- Email input -->
+                <ng-container *ngSwitchCase="'email'">
+                  <input
+                    pInputText
+                    type="email"
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
+                  />
+                </ng-container>
+
+                <!-- Password input -->
+                <ng-container *ngSwitchCase="'password'">
+                  <input
+                    pPassword
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [placeholder]="column.placeholder || column.label"
+                    [disabled]="column.config?.editable === false"
+                    [readonly]="column.config?.editable === false"
+                  />
+                </ng-container>
+
+                <!-- File input -->
+                <ng-container *ngSwitchCase="'file'">
+                  <input
+                    type="file"
+                    [id]="column.name"
+                    [formControlName]="column.name"
+                    [multiple]="column.multiple"
+                    [disabled]="column.config?.editable === false"
+                  />
+                </ng-container>
+              </ng-container>
+
+              <div
+                *ngIf="
+                  tabularForms[field.name].get(column.name)?.invalid &&
+                  tabularForms[field.name].get(column.name)?.touched
+                "
+                class="error-message"
+              >
+                {{ getFieldErrorMessage(column, field.name) }}
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            pButton
+            [label]="editingIndex >= 0 ? 'Update' : 'ADD'"
+            class="p-button-success"
+            [disabled]="(editingIndex < 0 && tabularForms[field.name] && tabularForms[field.name].invalid)"
+          ></button>
+
+          <button
+            *ngIf="editingIndex >= 0"
+            type="button"
+            pButton
+            label="X"
+            class="p-button-secondary"
+            (click)="onTabularCancel()"
+          ></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabular Data Table -->
+    <div class="tabular-table-container">
+      <p-table
+        [value]="getTabularData(field.name)"
+        [paginator]="true"
+        [rows]="10"
+        [showCurrentPageReport]="true"
+        responsiveLayout="scroll"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [rowsPerPageOptions]="[5,10,25,50]"
+        styleClass="p-datatable-sm"
+      >
+        <!-- Header Template -->
+        <ng-template pTemplate="header">
+          <tr>
+            <th>#</th>
+            <th *ngFor="let column of getTabularColumns(field)">{{ column.label }}</th>
+            <th>REMOVE</th>
+          </tr>
+        </ng-template>
+
+        <!-- Body Template -->
+        <ng-template pTemplate="body" let-item let-i="rowIndex">
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td *ngFor="let column of getTabularColumns(field)">
+              <ng-container [ngSwitch]="column.type">
+                <!-- Text fields -->
+                <ng-container *ngSwitchCase="'text'">
+                  {{ getTabularFieldValue(item, column) }}
+                </ng-container>
+
+                <!-- Number fields -->
+                <ng-container *ngSwitchCase="'number'">
+                  {{ getTabularFieldValue(item, column) }}
+                </ng-container>
+
+                <!-- Email fields -->
+                <ng-container *ngSwitchCase="'email'">
+                  {{ getTabularFieldValue(item, column) }}
+                </ng-container>
+
+                <!-- Select fields -->
+                <ng-container *ngSwitchCase="'select'">
+                  {{ getTabularSelectDisplayValue(item, column) }}
+                </ng-container>
+
+                <!-- Date fields -->
+                <ng-container *ngSwitchCase="'date'">
+                  {{ getTabularFieldValue(item, column) | date: 'short' }}
+                </ng-container>
+
+                <!-- Default case -->
+                <ng-container *ngSwitchDefault>
+                  {{ getTabularFieldValue(item, column) }}
+                </ng-container>
+              </ng-container>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  pButton
+                  icon="pi pi-pencil"
+                  class="p-button-sm p-button-outlined p-button-info"
+                  (click)="onTabularEdit(item, i, field?.name)"
+                  pTooltip="Edit"
+                  tooltipPosition="top"
+                ></button>
+                <button
+                  pButton
+                  icon="pi pi-trash"
+                  class="p-button-sm p-button-outlined p-button-danger"
+                  (click)="onTabularDelete(item, i, field.name)"
+                  pTooltip="Delete"
+                  tooltipPosition="top"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+    <!-- Confirmation Dialog for Delete -->
+    <p-confirmDialog></p-confirmDialog>
 
     <div class="mt-8 flex justify-between items-center gap-4">
       <div class="flex gap-2">
