@@ -44,7 +44,17 @@ deleteServiceNetwork(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${LOCATION_ENDPOINTS['GET_ALL']}`, payload);
   }
 
+  updateLocation(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${LOCATION_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
 
+  addLocation(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${LOCATION_ENDPOINTS['ADD']}`, data
+    );
+  }
 deleteLocation(ids: string[]): Observable<{ status: string; data: any }> {
   return this.http.request<{ status: string; data: any }>('delete', 
     `${environment.baseUrl}${LOCATION_ENDPOINTS['DELETE']}`, 
