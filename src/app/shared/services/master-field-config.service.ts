@@ -3678,6 +3678,24 @@ export class MasterFieldConfigService {
     if (master === 'ghu') {
       return [
         {
+          name: 'name',
+          label: 'Name',
+          placeholder: "Name",
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[a-zA-Z0-9 ,.\'\\-/]{3,100}$'
+            },
+            errorMessages: {
+              required: 'Name is required',
+              pattern: 'Name must be and contain valid characters only'
+            }
+          }
+        },
+        {
           name: 'description',
           label: 'Description',
           placeholder: "e.g., Plastic Container - Large",
@@ -3778,6 +3796,7 @@ export class MasterFieldConfigService {
             optionLabel: 'codeValue',
             optionValue: 'codeValue'
           },
+          syncKey: 'uom',
         },
         {
           name: 'internalLength',
@@ -3848,6 +3867,7 @@ export class MasterFieldConfigService {
               required: 'Internal Uom is required'
             }
           },
+          syncKey: 'uom',
           placeholder: 'Select Internal UOM',
           options: {
             type: 'dynamic',
@@ -3925,6 +3945,7 @@ export class MasterFieldConfigService {
               required: 'External Uom is required'
             }
           },
+          syncKey: 'uom',
           placeholder: 'Select External UOM',
           options: {
             type: 'dynamic',
