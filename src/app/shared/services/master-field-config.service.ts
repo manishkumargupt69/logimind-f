@@ -4496,6 +4496,476 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'location') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'branchName',
+              label: 'Branch Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+                },
+                errorMessages: {
+                  required: 'Branch name is required',
+                  pattern: 'Branch name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Branch Name'
+            },
+            {
+              name: 'branchStatusId',
+              label: 'Branch Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch status'
+                }
+              },
+              placeholder: 'Select Branch Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'BranchStatus' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'branchTypeId',
+              label: 'Branch Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch type'
+                }
+              },
+              placeholder: 'Select Branch Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'BranchType' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'branchOpenDate',
+              label: 'Branch Open Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'datetime',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Branch open date is required'
+                }
+              },
+              placeholder: 'Select Branch Open Date'
+            }
+          ]
+        },
+        {
+          group: 'Address Information',
+          fields: [
+            {
+              name: 'branchAddress1',
+              label: 'Address Line 1',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  maxLength: 200
+                },
+                errorMessages: {
+                  required: 'Address line 1 is required',
+                  maxLength: 'Address line 1 cannot exceed 200 characters'
+                }
+              },
+              placeholder: 'Enter Address Line 1'
+            },
+            {
+              name: 'branchAddress2',
+              label: 'Address Line 2',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  maxLength: 200
+                },
+                errorMessages: {
+                  maxLength: 'Address line 2 cannot exceed 200 characters'
+                }
+              },
+              placeholder: 'Enter Address Line 2 (Optional)'
+            },
+            {
+              name: 'branchCity',
+              label: 'City',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select City',
+              options: {
+                type: 'dynamic',
+                endpoint: 'city/search-city',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'branchState',
+              label: 'State',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select State',
+              options: {
+                type: 'dynamic',
+                endpoint: 'state/search-state',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'branchPostalCode',
+              label: 'Postal Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a postal code'
+                }
+              },
+              placeholder: 'Select Postal Code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'postal/search-postalCode',
+                optionLabel: 'code',
+                optionValue: 'id'
+              }
+            }
+          ]
+        },
+        {
+          group: 'Geographic Information',
+          fields: [
+            {
+              name: 'latitude',
+              label: 'Latitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: -90,
+                  max: 90
+                },
+                errorMessages: {
+                  required: 'Latitude is required',
+                  min: 'Latitude must be between -90 and 90',
+                  max: 'Latitude must be between -90 and 90'
+                }
+              },
+              placeholder: 'Enter Latitude'
+            },
+            {
+              name: 'longitude',
+              label: 'Longitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: -180,
+                  max: 180
+                },
+                errorMessages: {
+                  required: 'Longitude is required',
+                  min: 'Longitude must be between -180 and 180',
+                  max: 'Longitude must be between -180 and 180'
+                }
+              },
+              placeholder: 'Enter Longitude'
+            },
+            {
+              name: 'zoneCode',
+              label: 'Zone Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9]+$'
+                },
+                errorMessages: {
+                  required: 'Zone code is required',
+                  pattern: 'Zone code must contain only uppercase letters and numbers'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Zone Code'
+            },
+            {
+              name: 'zoneName',
+              label: 'Zone Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+                },
+                errorMessages: {
+                  required: 'Zone name is required',
+                  pattern: 'Zone name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Zone Name'
+            }
+          ]
+        },
+        {
+          group: 'Contact Information',
+          fields: [
+            {
+              name: 'contactPerson',
+              label: 'Contact Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Contact person is required',
+                  pattern: 'Contact person name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Contact Person Name'
+            },
+            {
+              name: 'contactPhone',
+              label: 'Contact Phone',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9\\+\\-\\s\\(\\)]+$'
+                },
+                errorMessages: {
+                  required: 'Contact phone is required',
+                  pattern: 'Please enter a valid phone number'
+                }
+              },
+              placeholder: 'Enter Contact Phone'
+            },
+            {
+              name: 'contactEmail',
+              label: 'Contact Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Contact email is required',
+                  pattern: 'Please enter a valid email address'
+                }
+              },
+              placeholder: 'Enter Contact Email'
+            },
+            {
+              name: 'branchManager',
+              label: 'Branch Manager',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch manager'
+                }
+              },
+              placeholder: 'Select Branch Manager',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                payload: { filters: { role: 'BranchManager' } },
+                optionLabel: 'fullName',
+                optionValue: 'id'
+              }
+            }
+          ]
+        },
+        {
+          group: 'Billing Configuration',
+          fields: [
+            {
+              name: 'billSeries',
+              label: 'Bill Series',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Bill series is required',
+                  pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Bill Series'
+            },
+            {
+              name: 'billFormat',
+              label: 'Bill Format',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a bill format'
+                }
+              },
+              placeholder: 'Select Bill Format',
+              options: {
+                type: 'static',
+                options: [
+                  { label: 'PDF', value: 'PDF' },
+                  { label: 'Excel', value: 'Excel' },
+                  { label: 'Word', value: 'Word' }
+                ]
+              }
+            },
+            {
+              name: 'creditNoteSeries',
+              label: 'Credit Note Series',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Credit note series is required',
+                  pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Credit Note Series'
+            },
+            {
+              name: 'debitNoteSeries',
+              label: 'Debit Note Series',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Debit note series is required',
+                  pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Debit Note Series'
+            },
+            {
+              name: 'crdrFormat',
+              label: 'CR/DR Format',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a CR/DR format'
+                }
+              },
+              placeholder: 'Select CR/DR Format',
+              options: {
+                type: 'static',
+                options: [
+                  { label: 'Standard', value: 'Standard' },
+                  { label: 'Custom', value: 'Custom' }
+                ]
+              }
+            }
+          ]
+        }
+      ];
+    }
     if (master === 'customer') {
       return [
         {
@@ -4541,7 +5011,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'company' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               }
             },
             {
@@ -4564,7 +5034,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'CustomerGroup' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
               placeholder: 'Select customer group',
             
@@ -4590,7 +5060,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'Category' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
               placeholder: 'Select Category',
             
@@ -4814,16 +5284,24 @@ export class MasterFieldConfigService {
                         name: 'phone',
                         label: 'Phone Number',
                         type: 'text',
-                       
-                        validations: { 
-                         
-                          pattern: '^[0-9+\\-()\\s]+$'
+                        config: {
+                          type: 'text',
+                          editable: true,
+                          validations: {
+                            required: true,
+                            pattern: '^[6-9]\\d{9}$',
+                            minlength: 10,
+                            maxlength: 10
+                          },
+                          errorMessages: {
+                            required: 'Phone number is required',
+                            pattern: 'Phone number must start with 6, 7, 8, or 9',
+                            minlength: 'Phone number must be exactly 10 digits',
+                            maxlength: 'Phone number must be exactly 10 digits'
+                          }
                         },
-                        errorMessages: { 
-                          required: 'Phone number is required',
-                          pattern: 'Invalid phone number format'
-                        },
-                        placeholder: 'Enter phone number'
+                        transformType: 'numbers-only',
+                        placeholder: 'e.g. 9876543210',
                       },
                       {
                         name: 'email',
