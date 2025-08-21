@@ -5,6 +5,7 @@ import { ConfirmationService } from 'primeng/api';
 import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 
 @Component({
   selector: 'app-ship-point',
@@ -21,17 +22,13 @@ export class ShipPointComponent {
         private confirmationService = inject(ConfirmationService);
         private utilityService = inject(UtilityService);
         private networkService = inject(NetworkService);
-      
+        private NetworkService = inject(NetworkService);
+        private formEvents = inject(MasterFormEventsService);
         rowData: any[] = [];
         totalItems: number = 0;
         lastPayload: any = { page: 1, limit: 10, search: '' };
       
-        columnDefs = [
-          { field: 'code', headerName: 'Code', filter: true, sortable: true },
-          { field: 'name', headerName: 'Name', filter: true, sortable: true },
-          { field: 'type', headerName: 'Type', filter: true, sortable: true },
-          { field: 'address1', headerName: 'Address', filter: true, sortable: true },
-        ];
+        columnDefs = [];
         defaultColDef = {
           resizable: true,
           editable: true,
@@ -50,9 +47,19 @@ export class ShipPointComponent {
             headerCheckbox: true
           }
         };
-      
         ngOnInit() {
           this.getData(this.lastPayload);
+          this.formEvents.formSubmit$.subscribe((event:any) => {
+            if (event.master === 'ship-point') {
+              this.handleFormSubmit(event.value, event?.id);
+            }
+          });
+          
+          this.formEvents.formCancel$.subscribe(event => {
+            if (event.master === 'ship-point') {
+              this.handleFormCancel();
+            }
+          });
         }
       
         onTablePayload(payload: any) {
@@ -64,7 +71,11 @@ export class ShipPointComponent {
           const apiPayload = {
             page: payload.page,
             limit: payload.limit,
-            ...(payload.search ? { search: { name: payload.search } } : {})
+        ...(payload.search ? { search: { name: payload.search } } : {}),
+        ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+        ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+        ...(payload.filters ? { filters: payload.filters } : {}),
+        include: { type: true,state:true,city:true,postalCode:true}
           };
           this.networkService.getShipPoint(apiPayload).subscribe(response => {
             this.rowData = response?.data?.data || [];
@@ -73,42 +84,92 @@ export class ShipPointComponent {
         }
       
         addData() {
-          this.router.navigate(['/shipPoint-form']);
+          this.router.navigate(['master/network/ship-point/ship-point-form'],{
+            info: {
+              master: 'ship-point',
+              initialValue: {},
+              returnUrl: this.router.url
+            }
+          });
         }
       
         editData(row: any) {
-          if (row) {
+          if (!row) {
             this.utilityService.openSnackBar('Please select a row to edit.');
+            return
+          }
+           // Before navigating, resolve your options:
+        const selected = Array.isArray(row) ? row[0] : row;
+        console.log(selected, 'row');
+        this.router.navigate(['master/network/ship-point/ship-point-form'], {
+          info: {
+            master: 'ship-point',
+            initialValue: selected,
+            returnUrl: this.router.url
+          }
+        });
+        }
+        confirmDelete(ids: string | string[]) {
+          const idArray = Array.isArray(ids) ? ids : [ids];
+        
+          if (idArray.length === 0) {
+            this.utilityService.openSnackBar('Please select at least one ship point to delete.');
+            return;
+          }
+        
+          this.confirmationService.confirm({
+            message: `Are you sure you want to delete ${idArray.length} ship point(s)?`,
+            header: 'Delete Confirmation',
+            icon: 'pi pi-exclamation-triangle',
+            accept: () => {
+              this.networkService.deleteShipPoint(idArray).subscribe({
+                next: () => {
+                  this.getData(this.lastPayload);
+                  this.utilityService.openSnackBar('Ship point(s) deleted successfully.');
+                },
+                error: (err) => {
+                  console.error('Delete API error:', err);
+                  this.utilityService.openSnackBar('Error deleting ship point(s).');
+                }
+              });
+            }
+          });
+        }
+        handleFormSubmit(value: any, id: any) {
+          // Remove keys with null or undefined values
+          const payload = Object.fromEntries(
+            Object.entries(value).filter(([_, v]) => v !== null && v !== undefined)
+          );
+        
+          console.log(payload, 'payload');
+        
+          if (id) {
+            // Update
+            this.NetworkService.updateShipPoint(id, payload).subscribe({
+              next: () => {
+                this.utilityService.openSnackBar('Data Updated Successfully.');
+                this.router.navigate(['master/network/ship-point']);
+              }, error: (err) => {
+                  this.utilityService.openSnackBar(err.error.message);
+                },
+            });
           } else {
-            this.router.navigate(['/shipPoint-form'], { queryParams: { id: row.id } });
+            // Add
+            this.NetworkService.addShipPoint(payload).subscribe({
+              next: () => {
+                          this.utilityService.openSnackBar('Data Create Successfully.');
+                this.router.navigate(['master/network/ship-point']);
+              }, error: (err) => {
+                  this.utilityService.openSnackBar(err.error.message);
+                },
+            });
           }
         }
-      
- confirmDelete(ids: string | string[]) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
-
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one ship point to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} ship point(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.networkService.deleteShipPoint(idArray).subscribe({
-        next: () => {
-          this.getData(this.lastPayload);
-          this.utilityService.openSnackBar('Ship point(s) deleted successfully.');
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting ship point(s).');
-        }
-      });
-    }
-  });
-}
+        
+        
+          handleFormCancel() {
+            this.router.navigate(['master/network/ship-point']);
+          }        
+ 
         
 }
