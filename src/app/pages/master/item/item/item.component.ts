@@ -80,7 +80,7 @@ exportFn = (payload: any) => this.itemService.getItem(payload);
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { oem: true ,  goodsService: true,}
+      include: { oem: true ,  goodsService: true,itemType:true,purpose:true,workGroup:true,workSubGroup:true,itemGroup:true,invTrackingMethod:true,preferredVendor:true,assetType:true,fsnCategory:true}
     };
     this.itemService.getItem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
