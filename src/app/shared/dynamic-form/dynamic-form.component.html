@@ -274,7 +274,7 @@
 
         <div class="form-row">
           <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
-            <div class="form-field col-span-3">
+            <div *ngIf="!column?.hidden" class="form-field col-span-3">
               <label [for]="column?.name" class="form-label">
                 {{ column?.label }}
                 <span *ngIf="isRequired(column)" class="required-mark">*</span>
@@ -476,7 +476,9 @@
         <ng-template pTemplate="header">
           <tr>
             <th>#</th>
-            <th *ngFor="let column of getTabularColumns(field)">{{ column.label }}</th>
+            <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
+              <th *ngIf="!column?.hidden">{{ column.label }}</th>
+            </ng-container>
             <th>REMOVE</th>
           </tr>
         </ng-template>
@@ -485,8 +487,9 @@
         <ng-template pTemplate="body" let-item let-i="rowIndex">
           <tr>
             <td>{{ i + 1 }}</td>
-            <td *ngFor="let column of getTabularColumns(field)">
-              <ng-container [ngSwitch]="column.type">
+            <ng-container *ngFor="let column of getTabularColumns(field)">
+              <td *ngIf="!column?.hidden">
+                <ng-container [ngSwitch]="column.type">
                 <!-- Text fields -->
                 <ng-container *ngSwitchCase="'text'">
                   {{ getTabularFieldValue(item, column) }}
@@ -518,6 +521,7 @@
                 </ng-container>
               </ng-container>
             </td>
+            </ng-container>
 
             <td>
               <div class="action-buttons">

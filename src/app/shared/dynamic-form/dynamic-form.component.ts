@@ -1605,7 +1605,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
     
     // Use patchValue with emitEvent: false to prevent triggering valueChanges subscriptions
     // that might cause unnecessary API calls
-    this.tabularForms[fieldName].patchValue(item, { emitEvent: false });
+    this.tabularForms[fieldName]?.patchValue(item, { emitEvent: false });
   }
 
   // Handle saving tabular data

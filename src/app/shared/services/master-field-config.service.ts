@@ -2442,6 +2442,7 @@ export class MasterFieldConfigService {
               name: 'volumeCalculated',
               label: 'Volume',
               colClass: 'col-span-3',
+              placeholder: 'Volume will be calculated automatically',
               config: {
                 type: 'number',
                 editable: false,
@@ -2545,6 +2546,100 @@ export class MasterFieldConfigService {
           group: 'Other Information',
           fields: [
             {
+              name: 'deinstallationRequired',
+              label: 'Deinstallation Required',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to not required
+              }
+            },
+            {
+              name: 'installationRequired',
+              label: 'Installation Required',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to not required
+              }
+
+            },
+           
+            {
+              name: 'remarks',
+              label: 'Remark',
+              placeholder: 'Enter Remark',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+                },
+                errorMessages: {
+                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                }
+              },
+              specialCase: ".,-"
+            },
+            {
+              name: 'skills',
+              label: 'Skills Required',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                                 },
+                errorMessages: {
+                  required: 'Skill is required'
+                }
+              },
+              placeholder: 'Select skill',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleSkill' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+
+            {
+              name: 'isActive',
+              label: 'Is Active',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to active
+              }
+            },
+          
+           
+            {
+              name: 'fragile',
+              label: 'Fragile',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to not fragile
+              }
+            },
+            {
+              name: 'cratingRequired',
+              label: 'Crating Required',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to not required
+              }
+            },
+            {
               name: 'deinstallationEffortHrs',
               label: 'Deinstallation Effort (hrs)',
               colClass: 'col-span-3',
@@ -2614,98 +2709,6 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 0',
               showWhen: { field: 'installationRequired', value: true }
             },
-            {
-              name: 'remarks',
-              label: 'Remark',
-              placeholder: 'Enter Remark',
-              colClass: 'col-span-3',
-              config: {
-                type: 'textarea',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
-                },
-                errorMessages: {
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
-                }
-              },
-              specialCase: ".,-"
-            },
-
-            {
-              name: 'isActive',
-              label: 'Is Active',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to active
-              }
-            },
-            {
-              name: 'deinstallationRequired',
-              label: 'Deinstallation Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to not required
-              }
-            },
-            {
-              name: 'installationRequired',
-              label: 'Installation Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to not required
-              }
-
-            },
-            {
-              name: 'skillsRequired',
-              label: 'Skills Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                                 },
-                errorMessages: {
-                  required: 'Skill is required'
-                }
-              },
-              placeholder: 'Select skill',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleSkill' } },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              }
-            },
-
-            {
-              name: 'fragile',
-              label: 'Fragile',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to not fragile
-              }
-            },
-            {
-              name: 'cratingRequired',
-              label: 'Crating Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to not required
-              }
-            },
            {
             name: 'packingMaterials',
             label: 'Packing Materials',
@@ -2754,6 +2757,7 @@ export class MasterFieldConfigService {
             placeholder: 'Auto-filled from item code',
             linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
             linkedField: 'id', // The key from the selected object to use
+            hidden: true, // Hide this field from UI
             config: {
                           editable: false
                         }
