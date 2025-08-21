@@ -4571,7 +4571,7 @@ export class MasterFieldConfigService {
               label: 'Branch Open Date',
               colClass: 'col-span-3',
               config: {
-                type: 'datetime',
+                type: 'date',
                 editable: true,
                 validations: {
                   required: true
@@ -4581,6 +4581,22 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Branch Open Date'
+            },
+            {
+              name: 'branchCloseDate',
+              label: 'Branch Close Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Branch Close date is required'
+                }
+              },
+              placeholder: 'Select Branch Close Date'
             }
           ]
         },
@@ -4596,14 +4612,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  maxLength: 200
+                  pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
                 },
                 errorMessages: {
-                  required: 'Address line 1 is required',
-                  maxLength: 'Address line 1 cannot exceed 200 characters'
+                  required: 'Address is required',
+                  pattern: 'Address must be 5-100 characters and contain valid characters only'
                 }
               },
-              placeholder: 'Enter Address Line 1'
+              placeholder: 'e.g. 123 Main St, Apt 4B',
             },
             {
               name: 'branchAddress2',
@@ -4613,39 +4629,17 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  maxLength: 200
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
-                  maxLength: 'Address line 2 cannot exceed 200 characters'
+                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'Enter Address Line 2 (Optional)'
+              placeholder: 'e.g. 12 Main St, Apt 4C'
             },
             {
-              name: 'branchCity',
-              label: 'City',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a city'
-                }
-              },
-              placeholder: 'Select City',
-              options: {
-                type: 'dynamic',
-                endpoint: 'city/search-city',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'branchState',
-              label: 'State',
+              name: 'stateId',
+              label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4657,7 +4651,7 @@ export class MasterFieldConfigService {
                   required: 'Please select a state'
                 }
               },
-              placeholder: 'Select State',
+              placeholder: 'Select a State',
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
@@ -4666,7 +4660,31 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'branchPostalCode',
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
+              }
+            },
+            {
+              name: 'postalCodeId',
               label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
@@ -4679,10 +4697,10 @@ export class MasterFieldConfigService {
                   required: 'Please select a postal code'
                 }
               },
-              placeholder: 'Select Postal Code',
+              placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postal/search-postalCode',
+                endpoint: 'postalCode/search-postalCode',
                 optionLabel: 'code',
                 optionValue: 'id'
               }
@@ -4797,20 +4815,25 @@ export class MasterFieldConfigService {
             {
               name: 'contactPhone',
               label: 'Contact Phone',
-              colClass: 'col-span-3',
+              type: 'text',
               config: {
                 type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[0-9\\+\\-\\s\\(\\)]+$'
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
                 },
                 errorMessages: {
-                  required: 'Contact phone is required',
-                  pattern: 'Please enter a valid phone number'
+                  required: 'Phone number is required',
+                  pattern: 'Phone number must start with 6, 7, 8, or 9',
+                  minlength: 'Phone number must be exactly 10 digits',
+                  maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              placeholder: 'Enter Contact Phone'
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 9876543210',
             },
             {
               name: 'contactEmail',
@@ -4848,8 +4871,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                payload: { filters: { role: 'BranchManager' } },
-                optionLabel: 'fullName',
+                payload: { },
+                optionLabel: 'name',
                 optionValue: 'id'
               }
             }
@@ -4866,7 +4889,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[A-Z0-9\\-]+$'
                 },
                 errorMessages: {
@@ -4885,21 +4908,17 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Please select a bill format'
                 }
               },
               placeholder: 'Select Bill Format',
-              options: {
-                type: 'static',
-                options: [
-                  { label: 'PDF', value: 'PDF' },
-                  { label: 'Excel', value: 'Excel' },
-                  { label: 'Word', value: 'Word' }
-                ]
-              }
+              options: [
+                { label: 'PDF', value: 'PDF' },
+                { label: 'Excel', value: 'Excel' }
+              ],
             },
             {
               name: 'creditNoteSeries',
@@ -4909,7 +4928,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[A-Z0-9\\-]+$'
                 },
                 errorMessages: {
@@ -4928,7 +4947,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[A-Z0-9\\-]+$'
                 },
                 errorMessages: {
@@ -4947,20 +4966,17 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Please select a CR/DR format'
                 }
               },
               placeholder: 'Select CR/DR Format',
-              options: {
-                type: 'static',
-                options: [
-                  { label: 'Standard', value: 'Standard' },
-                  { label: 'Custom', value: 'Custom' }
-                ]
-              }
+              options: [
+                { label: 'PDF', value: 'PDF' },
+                { label: 'Excel', value: 'Excel' }
+              ],
             }
           ]
         }
@@ -4992,7 +5008,7 @@ export class MasterFieldConfigService {
             },
           
             {
-              name: 'companyType',
+              name: 'companyTypeId',
               label: 'Company Type',
               colClass: 'col-span-3',
               config: {
@@ -5497,7 +5513,7 @@ export class MasterFieldConfigService {
                   pattern: 'GST must be in format: 22AAAAA0000A1Z5'
                 }
               },
-                            showWhen: { field: 'gstRegistered', value: true },
+               showWhen: { field: 'gstRegistered', value: true },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
               transformType: 'uppercaseWithNumbers'
             },
