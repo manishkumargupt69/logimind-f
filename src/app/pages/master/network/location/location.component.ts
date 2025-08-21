@@ -82,7 +82,8 @@ exportFn = (payload: any) => this.itemService.getArticle(payload);
         ...(payload.search ? { search: { name: payload.search } } : {}),
         ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-        ...(payload.filters ? { filters: payload.filters } : {})
+        ...(payload.filters ? { filters: payload.filters } : {}),
+        include: { branchStatus: true ,  branchType: true,state:true,city:true,postalCode:true,user:true}
       };
 
       this.NetworkService.getLocation(apiPayload).subscribe(response => {
