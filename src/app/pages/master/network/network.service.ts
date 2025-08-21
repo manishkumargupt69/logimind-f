@@ -74,5 +74,16 @@ deleteShipPoint(ids: string[]): Observable<{ status: string; data: any }> {
     { body: { ids } }
   );
 }
+updateShipPoint(id: string, data: any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['UPDATE']}/${id}`, data
+  );
+}
+
+addShipPoint(data: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['ADD']}`, data
+  );
+}
 
 }
