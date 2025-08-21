@@ -26,6 +26,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     | 'letters-only'
     | 'alphanumeric'
     | 'uppercaseWithNumbers'
+    | 'capitalWithHyphenAndNumber'
     | 'none' = 'none';
 
   /**
@@ -159,6 +160,7 @@ onInput(event: any) {
         | 'letters-only'
         | 'alphanumeric'
         | 'uppercaseWithNumbers'
+        | 'capitalWithHyphenAndNumber'
         | 'none';
       specialCase?: string;
     }
@@ -185,6 +187,9 @@ onInput(event: any) {
         break;
       case 'uppercaseWithNumbers':
         basePattern = `[^A-Za-z0-9${allowedExtras}]`; // allow letters + numbers
+        break;
+      case 'capitalWithHyphenAndNumber':
+        basePattern = `[^A-Za-z0-9\\-]+`; // allow letters, numbers, and hyphens
         break;
       default:
         basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
@@ -220,6 +225,19 @@ onInput(event: any) {
           )
           .join(' ');
         break;
+      case 'capitalWithHyphenAndNumber':
+        // For pattern ^[A-Z]{3}-[0-9]+$
+        // First part should be exactly 3 capital letters, second part should be numbers only
+        const parts = value.split('-');
+        if (parts.length === 2) {
+          const firstPart = parts[0].replace(/[^A-Z]/g, '').toUpperCase().substring(0, 3);
+          const secondPart = parts[1].replace(/[^0-9]/g, '');
+          value = firstPart + '-' + secondPart;
+        } else {
+          // If no hyphen, treat as single part and format accordingly
+          value = value.replace(/[^A-Z0-9]/g, '').toUpperCase();
+        }
+        break;
     }
 
     return value;
@@ -232,6 +250,7 @@ onInput(event: any) {
     | 'letters-only'
     | 'alphanumeric'
     | 'capitalizeWithSlash'
+    | 'capitalWithHyphenAndNumber'
     | 'none' {
     if (!this.field?.config?.validations?.pattern) {
       return 'none';
@@ -261,6 +280,10 @@ onInput(event: any) {
 
     if (pattern === '^[A-Za-z\\s\\/]+$') {
       return 'capitalizeWithSlash';
+    }
+
+    if (pattern === '^[A-Z]{3}-[0-9]+$') {
+      return 'capitalWithHyphenAndNumber';
     }
 
     return 'none';
