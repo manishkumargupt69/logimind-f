@@ -79,7 +79,14 @@ export class StationaryComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+        include: {
+        bookType:  true  ,
+        bookFor: true  ,
+        nature: true,
+        status: true ,
+
+      }
     };
 
     this.config_Service.getStationaries(apiPayload).subscribe(response => {

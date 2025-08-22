@@ -82,11 +82,12 @@ export class BillingPartyComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        postalCode: { select: { code: true } },
-        state: { select: { name: true } },
-        city: { select: { name: true } },
-        country: { select: { name: true } },
-
+        postalCode:  true  ,
+        state: true  ,
+        city: true,
+        country: true ,
+customer: true,
+billingBranch:true,
       }
     };
     
