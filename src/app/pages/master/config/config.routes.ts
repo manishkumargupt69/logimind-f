@@ -14,6 +14,7 @@ import { NotificationComponent } from "./notification/notification.component";
 import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
 import { StationaryComponent } from "./stationary/stationary.component";
 import { ConsignorConsigneeComponent } from "./consignorConsignee/consignor-consignee/consignor-consignee.component";
+import { MaterialComponent } from "./material/material.component";
 
 export const CONFIG_ROUTES: Routes = [
     { 
@@ -119,4 +120,18 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+
+        { 
+        path: 'material', 
+        data: { breadcrumb: 'Material' }, 
+        component: MaterialComponent
+    },
+    { 
+        path: 'material/material-form', 
+        data: { breadcrumb: 'Material Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+
+   
 ]

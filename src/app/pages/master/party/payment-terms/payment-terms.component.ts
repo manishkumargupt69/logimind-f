@@ -1,0 +1,179 @@
+import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
+import { PartyService } from '../party.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterService } from '../../master.service';
+
+@Component({
+  selector: 'app-payment-terms',
+  standalone: true,
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
+  templateUrl: './payment-terms.component.html',
+  styleUrl: './payment-terms.component.scss',
+  encapsulation: ViewEncapsulation.None
+})
+export class PaymentTermsComponent {
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private partyService = inject(PartyService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
+  columnDefs = [];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  exportFn = (payload: any) => this.partyService.getPaymentTerms(payload);
+
+  ngOnInit() {
+    this.getData(this.lastPayload);
+
+    this.formEvents.formSubmit$.subscribe(event => {
+      if (event.master === 'payment-terms') {
+        this.handleFormSubmit(event.value, event?.id);
+      }
+    });
+
+    this.formEvents.formCancel$.subscribe(event => {
+      if (event.master === 'payment-terms') {
+        this.handleFormCancel();
+      }
+    });
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
+    };
+
+    this.partyService.getPaymentTerms(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  addData() {
+    this.router.navigate(['/master/party/PaymentTerm/PaymentTerm-party-form'], {
+      info: {
+        master: 'payment-terms',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    this.router.navigate(['/master/party/PaymentTerm/PaymentTerm-party-form'], {
+      info: {
+        master: 'payment-terms',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one payment term to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} item(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.partyService.deletePaymentTerms(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Item(s) deleted successfully');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err.error.message);
+          }
+        });
+      },
+    });
+  }
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = { ...value };
+
+    if (id) {
+      this.partyService.updatePaymentTerm(id, payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.router.navigate(['/master/paymentTerm']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
+    } else {
+      this.partyService.addPaymentTerm(payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Created Successfully');
+          this.router.navigate(['/master/paymentTerm']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
+    }
+  }
+
+  handleFormCancel() {
+    this.router.navigate(['/master/payment-terms']);
+  }
+}
