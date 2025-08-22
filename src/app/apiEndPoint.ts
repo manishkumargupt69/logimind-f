@@ -341,4 +341,38 @@ export const CONSIGNOR_CONSIGNEE_ENDPOINTS = {
 
 export const LONGITUDE_LATITUDE_ENDPOINTS = {
     LOCATION : `public/getLocation`
-}
+};
+
+export const BILLING_PARTY_ENDPOINTS = {
+    ADD: `billingParty/add-billingParty`,
+    GET_ALL: `billingParty/search-billingParty`,
+    UPDATE: `billingParty/update-billingParty`,
+    DELETE: `billingParty/delete-billingParty`,
+    GET_DETAIL: `billingParty/details-billingParty`
+};
+
+export const MATERIAL_ENDPOINTS = {
+  ADD: 'material/add-material',
+  GET_ALL: 'material/search-material',
+  UPDATE: 'material/update-material',
+  DELETE: 'material/delete-material',
+  GET_DETAIL: 'material/details-material'
+};
+
+export const STATIONARY_ENDPOINTS = {
+  ADD: 'stationary/add-stationary',
+  GET_ALL: 'stationary/search-stationary',
+  UPDATE: 'stationary/update-stationary',
+  DELETE: 'stationary/delete-stationary',
+  GET_DETAIL: 'stationary/details-stationary'
+};
+
+
+
+export const PAYMENT_TERMS_ENDPOINTS = {
+  ADD: 'paymentTerm/add-paymentTerm',
+  GET_ALL: 'paymentTerm/search-paymentTerm',
+  UPDATE: 'paymentTerm/update-paymentTerm',
+  DELETE: 'paymentTerm/delete-paymentTerm',
+  GET_DETAIL: 'paymentTerm/details-paymentTerm'
+};
