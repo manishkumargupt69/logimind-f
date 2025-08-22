@@ -341,4 +341,12 @@ export const CONSIGNOR_CONSIGNEE_ENDPOINTS = {
 
 export const LONGITUDE_LATITUDE_ENDPOINTS = {
     LOCATION : `public/getLocation`
-}
+};
+
+export const BILLING_PARTY_ENDPOINTS = {
+    ADD: `billingParty/add-billingParty`,
+    GET_ALL: `billingParty/search-billingParty`,
+    UPDATE: `billingParty/update-billingParty`,
+    DELETE: `billingParty/delete-billingParty`,
+    GET_DETAIL: `billingParty/details-billingParty`
+};

@@ -1,4 +1,4 @@
-import { CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -85,6 +85,39 @@ export class PartyService {
         `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['ADD']}`, data
       );
     }
-  
+   
+    // billing party 
+    getBillingParty(payload: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_ALL']}`, payload
+  );
+}
+
+deleteBillingParty(ids: string[]): Observable<{ status: string; data: any }> {
+  return this.http.request<{ status: string; data: any }>(
+    'delete',
+    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['DELETE']}`,
+    { body: { ids } }
+  );
+}
+
+updateBillingParty(id: string, data: any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['UPDATE']}/${id}`, data
+  );
+}
+
+addBillingParty(data: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['ADD']}`, data
+  );
+}
+
+getBillingPartyDetail(id: string): Observable<{ status: string; data: any }> {
+  return this.http.get<{ status: string; data: any }>(
+    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_DETAIL']}/${id}`
+  );
+}
+
   
 }
