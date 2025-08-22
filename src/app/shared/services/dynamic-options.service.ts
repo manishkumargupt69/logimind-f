@@ -149,10 +149,16 @@ private fetchDynamicEndpointOptions(fieldOptions: any, filterValue: string, payl
       }
     }
 
-  if (dynamicConfig && (dynamicConfig as any).endpoint) {
+  if (dynamicConfig && (dynamicConfig as any)?.endpoint) {
     // Use the dynamic endpoint configuration
-    // For dynamic endpoints, we don't send filters in payload - the endpoint handles the filtering
-    const requestPayload = {};
+    // For dependent fields, we need to send the parent field value to filter results
+    const requestPayload = {
+      filters: {
+        [payloadKey]: { equals: filterValue }
+      }
+    };
+
+    console.log('Sending request to dynamic endpoint:', (dynamicConfig as any).endpoint, 'Payload:', requestPayload, 'filterValue:', filterValue, 'payloadKey:', payloadKey);
 
     return this.http.post(`${this.baseUrl}${(dynamicConfig as any).endpoint}`, requestPayload).pipe(
       map((res: any) => {
