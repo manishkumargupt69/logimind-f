@@ -10,7 +10,7 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const NETWORK_ROUTES: Routes = [
     { 
-        path: 'transport-route', 
+        path: 'route', 
         data: { breadcrumb: 'Transport-Route' }, 
         component: TransportRouteComponent
     },
