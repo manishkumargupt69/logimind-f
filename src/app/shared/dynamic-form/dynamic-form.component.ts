@@ -897,10 +897,16 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
       } else if (field.name === 'componentName') {
         filterValue = parentValue;
       } else if (field.name === 'parentId') {
-        // For parentId, we don't need to set filterValue or payloadKey since it uses dynamicEndpoints
-        // The dynamicEndpoints will handle the API call directly
-        filterValue = parentValue;
         payloadKey = 'componentType';
+        if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+          filterValue = 'Sub-Module';
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+        }
       }
     } else {
       // Dynamic handling for all other dependent fields
