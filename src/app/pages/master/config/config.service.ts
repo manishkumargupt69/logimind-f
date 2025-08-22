@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -178,4 +178,94 @@ export class ConfigService {
     );
   }
 
+  //  material 
+    getMaterials(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${MATERIAL_ENDPOINTS['GET_ALL']}`, payload
+    );
+  }
+
+  addMaterial(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${MATERIAL_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  updateMaterial(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${MATERIAL_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  deleteMaterials(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${MATERIAL_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  getTransportRoutes(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['GET_ALL']}`, payload
+    );
+  }
+
+  addTransportRoute(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  updateTransportRoute(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  deleteTransportRoutes(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  getTransportRouteDetail(id: string): Observable<{ status: string; data: any }> {
+    return this.http.get<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['GET_DETAIL']}/${id}`
+    );
+  }
+  // STATIONARY
+  
+  getStationaries(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${STATIONARY_ENDPOINTS['GET_ALL']}`, payload
+    );
+  }
+
+  addStationary(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${STATIONARY_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  updateStationary(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${STATIONARY_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  deleteStationaries(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${STATIONARY_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
 }
+
+
+
+
