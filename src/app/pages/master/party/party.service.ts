@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -119,5 +119,30 @@ getBillingPartyDetail(id: string): Observable<{ status: string; data: any }> {
   );
 }
 
-  
+// 
+  getPaymentTerms(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['GET_ALL']}`, payload
+    );
+  }
+
+  addPaymentTerm(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  updatePaymentTerm(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  deletePaymentTerms(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }  
 }

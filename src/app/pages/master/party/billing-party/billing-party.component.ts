@@ -8,12 +8,13 @@ import { PartyService } from '../party.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
+import { Select } from 'primeng/select';
 
 @Component({
   selector: 'app-billing-party',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './billing-party.component.html',
   styleUrl: './billing-party.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -83,7 +84,9 @@ export class BillingPartyComponent {
       include: {
         postalCode: { select: { code: true } },
         state: { select: { name: true } },
-        city: { select: { name: true } }
+        city: { select: { name: true } },
+        country: { select: { name: true } },
+
       }
     };
     
