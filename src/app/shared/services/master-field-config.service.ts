@@ -737,12 +737,12 @@ export class MasterFieldConfigService {
                 validations: {
                   pattern: '^[0-9]+$',
                   min: 0,
-                  max: 999999
+                  max: 10000
                 },
                 errorMessages: {
                   pattern: 'Employee count must be a positive number',
                   min: 'Employee count must be at least 0',
-                  max: 'Employee count cannot exceed 999,999'
+                  max: 'Employee count cannot exceed 10,000'
                 }
               },
               placeholder: 'e.g. 4'
@@ -856,7 +856,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. ABCDE1234F',
             },
             {
-              name: 'gstNoClient',
+              name: 'gstNo',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -1089,20 +1089,17 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'postalCode',
+              name: 'postalCodeId',
               label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
-                validations: {
-                  required: false
-                },
                 errorMessages: {
                   required: 'Please select a postal code'
                 }
               },
-              placeholder: 'Select a postal code',
+              placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
@@ -3732,7 +3729,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'size',
+          name: 'sizeId',
           label: 'Size',
           colClass: 'col-span-3',
           config: {
@@ -3751,7 +3748,7 @@ export class MasterFieldConfigService {
             endpoint: 'quick/search-generalCode',
             payload: { filters: { codeType: 'Size' } },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
+            optionValue: 'id'
           },
         },
 
@@ -3793,7 +3790,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'uom',
+          name: 'uomId',
           label: 'UOM',
           colClass: 'col-span-3',
           config: {
@@ -3812,13 +3809,12 @@ export class MasterFieldConfigService {
             endpoint: 'quick/search-generalCode',
             payload: { filters: { codeType: 'UOM' } },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
+            optionValue: 'id'
           },
-          syncKey: 'uom',
+          syncKey: 'uomId',
         },
-
         {
-          name: 'internalUom',
+          name: 'internalUomId',
           label: 'Internal UOM',
           colClass: 'col-span-3',
           config: {
@@ -3831,14 +3827,14 @@ export class MasterFieldConfigService {
               required: 'Internal Uom is required'
             }
           },
-          syncKey: 'uom',
+          syncKey: 'uomId',
           placeholder: 'Select Internal UOM',
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
             payload: { filters: { codeType: 'UOM' } },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
+            optionValue: 'id'
           },
         },
         {
@@ -3954,7 +3950,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'externalUom',
+          name: 'externalUomId',
           label: 'External UOM',
           colClass: 'col-span-3',
           config: {
@@ -3967,14 +3963,14 @@ export class MasterFieldConfigService {
               required: 'External Uom is required'
             }
           },
-          syncKey: 'uom',
+          syncKey: 'uomId',
           placeholder: 'Select External UOM',
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
             payload: { filters: { codeType: 'UOM' } },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
+            optionValue: 'id'
           },
         },
         {
@@ -4034,7 +4030,7 @@ export class MasterFieldConfigService {
             endpoint: 'quick/search-generalCode',
             payload: { filters: { codeType: 'Status' } },
             optionLabel: 'codeValue',
-            optionValue: 'codeValue'
+            optionValue: 'id'
           },
         },
         {
