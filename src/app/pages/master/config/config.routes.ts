@@ -109,6 +109,12 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Stationary' },
         component: StationaryComponent
     },
+      { 
+        path: 'stationary/stationary-form', 
+        data: { breadcrumb: 'stationary Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
     { 
         path: 'consignor-consignee', 
         data: { breadcrumb: 'Consignor-Consignee' }, 

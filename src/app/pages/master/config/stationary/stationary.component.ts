@@ -96,7 +96,7 @@ export class StationaryComponent {
   }
 
   addData() {
-    this.router.navigate(['/master/stationary/stationary-form'], {
+    this.router.navigate(['/master/config/stationary/stationary-form'], {
       info: {
         master: 'stationary',
         initialValue: {},
@@ -113,7 +113,7 @@ export class StationaryComponent {
 
     const selected = Array.isArray(row) ? row[0] : row;
 
-    this.router.navigate(['/master/stationary/stationary-form'], {
+    this.router.navigate(['/master/config/stationary/stationary-form'], {
       info: {
         master: 'stationary',
         initialValue: selected,
@@ -154,31 +154,35 @@ export class StationaryComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
+handleFormSubmit(value: any, id: any) {
+  const payload = {
+    ...value,
+    startDate: value.startDate ? new Date(value.startDate).toISOString() : null,
+    endDate: value.endDate ? new Date(value.endDate).toISOString() : null
+  };
 
-    if (id) {
-      this.config_Service.updateStationary(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/stationary']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.config_Service.addStationary(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/stationary']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+  if (id) {
+    this.config_Service.updateStationary(id, payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Updated Successfully');
+        this.router.navigate(['/master/config/stationary']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
+  } else {
+    this.config_Service.addStationary(payload).subscribe({
+      next: () => {
+        this.utilityService.openSnackBar('Data Created Successfully');
+        this.router.navigate(['/master/config/stationary']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err.error.message);
+      }
+    });
   }
+}
 
   handleFormCancel() {
     this.router.navigate(['/master/stationary']);
