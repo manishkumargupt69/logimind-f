@@ -7304,6 +7304,373 @@ export class MasterFieldConfigService {
     }
   ];
 }
+if (master === 'material') {
+  return [
+    {
+      group: 'Material Details',
+      fields: [
+        {
+          name: 'materialCode',
+          label: 'Material Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\-]+$'
+            },
+            errorMessages: {
+              required: 'Material code is required',
+              pattern: 'Only alphanumeric characters and hyphens allowed'
+            }
+          },
+          placeholder: 'e.g. MAT002',
+          transformType:'capitalize'
+
+        },
+        {
+          name: 'materialName',
+          label: 'Material Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s]+$'
+            },
+            errorMessages: {
+              required: 'Material name is required',
+              pattern: 'Only letters, numbers, and spaces allowed'
+            }
+          },
+          placeholder: 'e.g. Gold Sheet',
+                    transformType:'capitalize'
+
+        },
+      {
+  name: 'hsnCode',
+  label: 'HSN Code',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      required: true,
+      pattern: '^\\d{4,10}$'
+    },
+    errorMessages: {
+      required: 'HSN code is required',
+      pattern: 'HSN code must be 4 to 10 digits only'
+    }
+  },
+  placeholder: 'e.g. 76061110',
+  transformType: 'numbers-only' // <-- This ensures number-only behavior in your dynamic form
+}
+,
+        {
+          name: 'remarks',
+          label: 'Remarks',
+          colClass: 'col-span-3',
+          config: {
+            type: 'textarea',
+            editable: true,
+            validations: {
+              pattern: '^[A-Za-z0-9\\s,\\.\\-]*$'
+            },
+            errorMessages: {
+              pattern: 'Only letters, numbers, commas, periods, and hyphens allowed'
+            }
+          },
+          placeholder: 'e.g. Lightweight Gold sheet'
+        }
+      ]
+    }
+  ];
+}
+if (master === 'stationary') {
+  return [
+    {
+      group: 'Basic Information',
+      fields: [
+        {
+          name: 'bookName',
+          label: 'Book Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s\\-]+$'
+            },
+            errorMessages: {
+              required: 'Book Name is required',
+              pattern: 'Only alphanumeric characters, spaces, and hyphens allowed'
+            }
+          },
+          transformType: 'alphanumeric',
+          placeholder: 'e.g. Customer Bill Book - Branch 101'
+        },
+        {
+          name: 'bookTypeId',
+          label: 'Book Type',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Book Type is required'
+            }
+          },
+          placeholder: 'Select Book Type',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'BookType' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'bookForId',
+          label: 'Book For',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Book For is required'
+            }
+          },
+          placeholder: 'Select Book For',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'BookFor' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'branchId',
+          label: 'Branch',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Branch is required'
+            }
+          },
+          placeholder: 'Select Branch',
+          options: {
+            type: 'dynamic',
+            endpoint: 'location/search-location',
+            optionLabel: 'branchName',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'partyId',
+          label: 'Party',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true
+          },
+          placeholder: 'Select Party (optional)',
+          options: {
+            type: 'dynamic',
+            endpoint: 'billingParty/search-billingParty',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'natureId',
+          label: 'Nature',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Nature is required'
+            }
+          },
+          placeholder: 'Select Nature',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'BookNature' } },
+
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          }
+        }
+      ]
+    },
+    {
+      group: 'Numbering & Format',
+      fields: [
+        {
+          name: 'prefix',
+          label: 'Prefix',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Z]{2,10}$'
+            },
+            errorMessages: {
+              required: 'Prefix is required',
+              pattern: 'Only uppercase letters (2–10) allowed'
+            }
+          },
+          transformType: 'uppercase',
+          placeholder: 'e.g. BR101'
+        },
+        {
+          name: 'suffix',
+          label: 'Suffix',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              pattern: '^[A-Z]{1,5}$'
+            },
+            errorMessages: {
+              pattern: 'Only uppercase letters (1–5) allowed'
+            }
+          },
+          transformType: 'uppercase',
+          placeholder: 'e.g. CB'
+        },
+        {
+          name: 'startNumber',
+          label: 'Start Number',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              min: 1
+            },
+            errorMessages: {
+              required: 'Start Number is required',
+              min: 'Start Number must be at least 1'
+            }
+          },
+          transformType: 'numbers-only',
+          placeholder: 'e.g. 1'
+        },
+        {
+          name: 'endNumber',
+          label: 'End Number',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: {
+              required: true,
+              min: 1
+            },
+            errorMessages: {
+              required: 'End Number is required',
+              min: 'End Number must be at least 1'
+            }
+          },
+          transformType: 'numbers-only',
+          placeholder: 'e.g. 100'
+        }
+      ]
+    },
+    {
+      group: 'Validity Period',
+      fields: [
+        {
+          name: 'startDate',
+          label: 'Start Date',
+          colClass: 'col-span-3',
+          config: {
+            type: 'date',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Start Date is required'
+            }
+          },
+          placeholder: 'Select start date'
+        },
+        {
+          name: 'endDate',
+          label: 'End Date',
+          colClass: 'col-span-3',
+          config: {
+            type: 'date',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'End Date is required'
+            }
+          },
+          placeholder: 'Select end date'
+        }
+      ]
+    },
+    {
+      group: 'Status',
+      fields: [
+        {
+          name: 'statusId',
+          label: 'Status',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Status is required'
+            }
+          },
+          placeholder: 'Select status',
+          options: {
+            type: 'dynamic',
+          endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'BookStatus' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          }
+        }
+      ]
+    }
+  ];
+}
+
+
 
     // Add more master configs as needed
     return [];
