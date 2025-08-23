@@ -17,7 +17,19 @@ export class NetworkService {
     return this.http.post(`${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
+addTransportRoute(data: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['ADD']}`,
+    data
+  );
+}
 
+updateTransportRoute(id: string, data: any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['UPDATE']}/${id}`,
+    data
+  );
+}
 deleteTransportRoute(ids: string[]): Observable<{ status: string; data: any }> {
   return this.http.request<{ status: string; data: any }>(
     'delete',
@@ -30,6 +42,19 @@ deleteTransportRoute(ids: string[]): Observable<{ status: string; data: any }> {
   getServiceNetwork(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['GET_ALL']}`, payload);
   }
+addServiceNetwork(data: any): Observable<{ status: string; data: any }> {
+  return this.http.post<{ status: string; data: any }>(
+    `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['ADD']}`,
+    data
+  );
+}
+
+updateServiceNetwork(id: string, data: any): Observable<{ status: string; data: any }> {
+  return this.http.put<{ status: string; data: any }>(
+    `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['UPDATE']}/${id}`,
+    data
+  );
+}
 
 
 deleteServiceNetwork(ids: string[]): Observable<{ status: string; data: any }> {
