@@ -89,7 +89,7 @@ export class MaterialComponent {
   }
 
   addData() {
-    this.router.navigate(['/master/material/material-form'], {
+    this.router.navigate(['/master/config/material/material-form'], {
       info: {
         master: 'material',
         initialValue: {},
@@ -106,7 +106,7 @@ export class MaterialComponent {
 
     const selected = Array.isArray(row) ? row[0] : row;
 
-    this.router.navigate(['/master/material/material-form'], {
+    this.router.navigate(['/master/config/material/material-form'], {
       info: {
         master: 'material',
         initialValue: selected,
@@ -156,7 +156,7 @@ export class MaterialComponent {
       this.config_Service.updateMaterial(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/material']);
+          this.router.navigate(['/master/config/material']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);
@@ -166,7 +166,7 @@ export class MaterialComponent {
       this.config_Service.addMaterial(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/material']);
+          this.router.navigate(['/master/config/material']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);
