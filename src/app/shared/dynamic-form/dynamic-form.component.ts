@@ -600,131 +600,53 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
 }
 
 
-  // loadDynamicOptions() {
-  //   // Handle both grouped and flat field structures
-  //   let fieldsToProcess: any[] = [];
-  //   if (this.fields && this.fields.length > 0 && this.fields[0].group) {
-  //     // Grouped structure - flatten for processing
-  //     fieldsToProcess = this.flattenGroupedFields(this.fields);
-  //   } else {
-  //     // Flat structure
-  //     fieldsToProcess = this.fields;
-  //   }
-
-  //   fieldsToProcess.forEach(field => {
-  //     if (
-  //       (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
-  //       field.options
-  //     ) {
-  //       if (field.options.type !== 'dependent') {
-  //         // Only load options if we don't already have them
-  //         if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-  //           this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
-  //             this.fieldOptions[field.name] = options;
-  //           });
-  //         }
-  //       }
-  //     }
-  //   });
-
-  //   // Process tabular field columns
-  //   this.tabularFields.forEach(tabularField => {
-  //     if (tabularField.config?.tabular?.columns) {
-  //       tabularField.config.tabular.columns.forEach((column: any) => {
-  //         if (column.type === 'select' && column.options) {
-  //           // Skip dependent fields - they will be handled by setupDependentFields
-  //           if (column.options.type === 'dynamic' && column.options.type !== 'dependent') {
-  //             const fieldName = `tabular_${tabularField.name}_${column.name}`;
-  //             // Only load options if we don't already have them
-  //             if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-  //               this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
-  //                 this.fieldOptions[fieldName] = options;
-  //               });
-  //             }
-  //           }
-  //         }
-  //       });
-  //     }
-  //   });
-  // }
   loadDynamicOptions() {
-  // Handle both grouped and flat field structures
-  let fieldsToProcess: any[] = [];
-  if (this.fields && this.fields.length > 0 && this.fields[0].group) {
-    // Grouped structure - flatten for processing
-    fieldsToProcess = this.flattenGroupedFields(this.fields);
-  } else {
-    // Flat structure
-    fieldsToProcess = this.fields;
-  }
-
-  fieldsToProcess.forEach(field => {
-    if (
-      (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
-      field.options
-    ) {
-      if (field.options.type !== 'dependent') {
-        // Only load options if we don't already have them
-        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.dynamicOptionsService.getOptions(field.options).subscribe(response => {
-            let optionsData = response;
-
-            // ⬅️ NEW: Extract nested array based on responseKey if defined
-            if (field.options.responseKey) {
-              const keys = field.options.responseKey.split('.');
-              for (const key of keys) {
-                if (optionsData && optionsData.hasOwnProperty(key)) {
-                  optionsData = optionsData[key];
-                } else {
-                  optionsData = [];
-                  break;
-                }
-              }
-            }
-
-            this.fieldOptions[field.name] = optionsData;
-          });
-        }
-      }
+    // Handle both grouped and flat field structures
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      // Grouped structure - flatten for processing
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      // Flat structure
+      fieldsToProcess = this.fields;
     }
-  });
 
-  // Process tabular field columns
-  this.tabularFields.forEach(tabularField => {
-    if (tabularField.config?.tabular?.columns) {
-      tabularField.config.tabular.columns.forEach((column: any) => {
-        if (column.type === 'select' && column.options) {
-          // Skip dependent fields - they will be handled by setupDependentFields
-          if (column.options.type === 'dynamic' && column.options.type !== 'dependent') {
-            const fieldName = `tabular_${tabularField.name}_${column.name}`;
-            // Only load options if we don't already have them
-            if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-              this.dynamicOptionsService.getOptions(column.options).subscribe(response => {
-                let optionsData = response;
-
-                // ⬅️ NEW: Extract nested array based on responseKey if defined
-                if (column.options.responseKey) {
-                  const keys = column.options.responseKey.split('.');
-                  for (const key of keys) {
-                    if (optionsData && optionsData.hasOwnProperty(key)) {
-                      optionsData = optionsData[key];
-                    } else {
-                      optionsData = [];
-                      break;
-                    }
-                  }
-                }
-
-                this.fieldOptions[fieldName] = optionsData;
-              });
-            }
+    fieldsToProcess.forEach(field => {
+      if (
+        (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
+        field.options
+      ) {
+        if (field.options.type !== 'dependent') {
+          // Only load options if we don't already have them
+          if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+            this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+              this.fieldOptions[field.name] = options;
+            });
           }
         }
-      });
-    }
-  });
-}
+      }
+    });
 
+    // Process tabular field columns
+    this.tabularFields.forEach(tabularField => {
+      if (tabularField.config?.tabular?.columns) {
+        tabularField.config.tabular.columns.forEach((column: any) => {
+          if (column.type === 'select' && column.options) {
+            // Skip dependent fields - they will be handled by setupDependentFields
+            if (column.options.type === 'dynamic' && column.options.type !== 'dependent') {
+              const fieldName = `tabular_${tabularField.name}_${column.name}`;
+              // Only load options if we don't already have them
+              if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
+                this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
+                  this.fieldOptions[fieldName] = options;
+                });
+              }
+            }
+          }
+        });
+      }
+    });
+  }
   setupDependentFields() {
 
     // Handle both grouped and flat field structures
