@@ -7648,31 +7648,452 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
-
-
+    if (master === 'transport-route') {
+      return [
+        {
+          group: 'Route Details',
+          fields: [
+            {
+              name: 'name',
+              label: 'Route Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Route name is required' }
+              },
+              placeholder: 'Enter route name (e.g., route1)',
+              transformType:'capitalize'
+            },
+            {
+              name: 'from',
+              label: 'From City',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Starting city is required' }
+              },
+              placeholder: 'Starting city'
+            },
+            {
+              name: 'fromGoogleLoc.latitude',
+              label: 'From Latitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: -90, max: 90 },
+                errorMessages: {
+                  required: 'Latitude is required', 
+                  min: 'Minimum -90', 
+                  max: 'Maximum 90'
+                }
+              },
+              placeholder: 'e.g. 28.6448'
+            },
+            {
+              name: 'fromGoogleLoc.longitude',
+              label: 'From Longitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: -180, max: 180 },
+                errorMessages: {
+                  required: 'Longitude is required', 
+                  min: 'Minimum -180', 
+                  max: 'Maximum 180'
+                }
+              },
+              placeholder: 'e.g. 77.2167'
+            },
+            {
+              name: 'to',
+              label: 'To City',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Destination city is required' }
+              },
+              placeholder: 'Destination city'
+            },
+            {
+              name: 'toGoogleLoc.latitude',
+              label: 'To Latitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: -90, max: 90 },
+                errorMessages: {
+                  required: 'Latitude is required',
+                  min: 'Minimum -90',
+                  max: 'Maximum 90'
+                }
+              },
+              placeholder: 'e.g. 19.0760'
+            },
+            {
+              name: 'toGoogleLoc.longitude',
+              label: 'To Longitude',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: -180, max: 180 },
+                errorMessages: {
+                  required: 'Longitude is required',
+                  min: 'Minimum -180',
+                  max: 'Maximum 180'
+                }
+              },
+              placeholder: 'e.g. 72.8777'
+            },
+            {
+              name: 'transportModeId',
+              label: 'Transport Mode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Transport Mode is required' }
+              },
+              placeholder: 'Select transport mode',
+              options: {
+                type: 'dynamic',
+                endpoint: 'transportMode/search-transportMode',
+                optionLabel: 'mode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'googleKm',
+              label: 'Distance (Google, km)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: 0 },
+                errorMessages: {
+                  required: 'Distance is required',
+                  min: 'Distance must be at least 0'
+                }
+              },
+              placeholder: 'e.g. 1400.5'
+            },
+            {
+              name: 'routeKm',
+              label: 'Distance (Route, km)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: 0 },
+                errorMessages: {
+                  required: 'Route distance required',
+                  min: 'Must be at least 0'
+                }
+              },
+              placeholder: 'e.g. 1450.3'
+            },
+            {
+              name: 't_hrs',
+              label: 'Time (hours)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: 0 },
+                errorMessages: {
+                  required: 'Transit hours are required',
+                  min: 'Must be at least 0'
+                }
+              },
+              placeholder: 'Total hours'
+            },
+            {
+              name: 't_days',
+              label: 'Time (days)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true, min: 0 },
+                errorMessages: {
+                  required: 'Transit days are required',
+                  min: 'Must be at least 0'
+                }
+              },
+              placeholder: 'Total days'
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Status is required' }
+              },
+              placeholder: 'Select status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'RouteStatus' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            }
+          ]
+        },
+        {
+          group: 'Via Stops',
+          fields: [
+            {
+              name: 'via',
+              label: 'Via Stops',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Add at least one via segment' },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'from',
+                      label: 'From',
+                      type: 'text',
+                      placeholder: 'Start location',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      }
+                    },
+                    {
+                      name: 'to',
+                      label: 'To',
+                      type: 'text',
+                      placeholder: 'Next location',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      }
+                    },
+                    {
+                      name: 'kilometers',
+                      label: 'Distance (km)',
+                      type: 'number',
+                      placeholder: 'Distance in km',
+                      config: {
+                        editable: true,
+                        validations: { required: true, min: 0 },
+                        errorMessages: {
+                          required: 'Distance is required',
+                          min: 'Must be >= 0'
+                        }
+                      }
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  maxRows: 10
+                }
+              }
+            }
+          ]
+        }
+      ];
+    }
+    if (master === 'service-network') {
+      return [
+        {
+          group: 'Basic Route Details',
+          fields: [
+            {
+              name: 'name',
+              label: 'Service Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Service Name is required' }
+              },
+              placeholder: 'e.g. Delhi-Mumbai Express'
+            },
+            {
+              name: 'from',
+              label: 'From',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'From location is required' }
+              },
+              placeholder: 'Starting point'
+            },
+            {
+              name: 'to',
+              label: 'To',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'To location is required' }
+              },
+              placeholder: 'Ending point'
+            },
+            {
+              name: 'serviceId',
+              label: 'Main Service',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Service is required' }
+              },
+              options: {
+                type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'ServiceType' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+              },
+              placeholder: 'Select main service'
+            },
+            {
+              name: 'subServiceId',
+              label: 'Sub Service',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'SubServiceType' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+              },
+              placeholder: 'Select sub service (optional)'
+            }
+         ,
+        
+            {
+              name: 'network',
+              label: 'Transport Legs',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'At least one leg is required' },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'from',
+                      label: 'From',
+                      type: 'text',
+                      placeholder: 'From city',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      }
+                    },
+                    {
+                      name: 'to',
+                      label: 'To',
+                      type: 'text',
+                      placeholder: 'To city',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      }
+                    },
+                    {
+                      name: 'modeId',
+                      label: 'Mode of Transport',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'TransportService' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'e.g. Road, Air, Rail'
+                    },
+                    {
+                      name: 'routeId',
+                      label: 'Route',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Route is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'transportRoute/search-transport',
+                                    payload: {page:1, limit:50},
+                        optionLabel: 'name',
+                        optionValue: 'id',
+                        responseKey: 'transports'  
+                      },
+                      placeholder: 'Select route'
+                    },
+                    {
+                      name: 'transitTime',
+                      label: 'Transit Time (hrs)',
+                      type: 'number',
+                      placeholder: 'e.g. 5',
+                      config: {
+                        editable: true,
+                        validations: { required: true, min: 0 },
+                        errorMessages: {
+                          required: 'Transit time is required',
+                          min: 'Must be ≥ 0'
+                        }
+                      }
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            }
+          ]
+        }
+      ];
+    }
     // Add more master configs as needed
     return [];
   }
-
-  goodsServiceOptions = [
-    { label: 'GOODS', value: 'GOODS' },
-    { label: 'SERVICES', value: 'SERVICES' }
-  ];
-
-  invTrackingOptions = [
-    { label: 'SERIAL', value: 'SERIAL' },
-    { label: 'BATCH', value: 'BATCH' },
-    { label: 'NONE', value: 'NONE' }
-  ];
-
-  fsnCategoryOptions = [
-    { label: 'FAST', value: 'FAST' },
-    { label: 'SLOW', value: 'SLOW' },
-    { label: 'NO_MOVING', value: 'NO_MOVING' }
-  ];
-
-
 
 }
 
