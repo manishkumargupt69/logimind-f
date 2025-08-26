@@ -5474,14 +5474,18 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
+                  pattern: '^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$',
                   url: true
                 },
-                errorMessages: {
-                  url: 'Please enter a valid Website'
+                errorMessages: { 
+                  url: 'Please enter a valid Website',
+                  pattern: 'https://www.abclogistics.com',
+                  required: 'Website is required'
                 }
               },
-              placeholder: 'https://www.abclogistics.com'
+              placeholder: 'https://www.abclogistics.com',
+              specialCase: './,:'
             },
             {
               name: 'status',
@@ -5512,9 +5516,9 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
+                  pattern: '^[0-9]*$'
                 },
                 errorMessages: {
-                  required: 'Credit Limit is required',
                   pattern: 'Credit Limit must be a valid number'
                 }
               }
@@ -5580,7 +5584,7 @@ export class MasterFieldConfigService {
                 type: 'tabular',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
                   required: 'At least one contact detail is required'
@@ -5592,12 +5596,12 @@ export class MasterFieldConfigService {
                       name: 'name',
                       label: 'Contact Name',
                       type: 'text',
-
-                      validations: {},
+                      validations: {
+                        required:true
+                      },
                       errorMessages: { required: 'Contact name is required' },
                       placeholder: 'Enter contact name'
                     },
-
                     {
                       name: 'phone',
                       label: 'Phone Number',
@@ -5625,9 +5629,8 @@ export class MasterFieldConfigService {
                       name: 'email',
                       label: 'Email',
                       type: 'email',
-
                       validations: {
-
+                        required: true,
                         pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
                       },
                       errorMessages: {
@@ -5640,8 +5643,8 @@ export class MasterFieldConfigService {
                       name: 'role',
                       label: 'Designation',
                       type: 'text',
-
-                      validations: { required: false },
+                      validations: { required: true },
+                      errorMessages: {required:'Role is required'},
                       placeholder: 'Enter designation'
                     }
                   ],
@@ -5700,7 +5703,7 @@ export class MasterFieldConfigService {
               specialCase: "-./#&,()'"
             },
             {
-              name: 'country',
+              name: 'countryId',
               label: 'Country Name',
               colClass: 'col-span-3',
               config: {
@@ -5722,14 +5725,17 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'state',
+              name: 'stateId',
               label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
                 errorMessages: {
-                  required: 'Please select a state'
+                  required: 'Please select a country'
                 }
               },
               placeholder: 'Select a State',
@@ -5741,13 +5747,14 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'city',
+              name: 'cityId',
               label: 'City Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true,
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -5764,14 +5771,14 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'postalCode',
+              name: 'postalCodeId',
               label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a postal code'
@@ -5785,7 +5792,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-
           ]
         },
         {
