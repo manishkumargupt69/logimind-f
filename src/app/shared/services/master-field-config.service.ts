@@ -6378,8 +6378,8 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id'
-                      },
+                        optionValue: 'id',
+  payload: {}                       },
                       'City': {
                         endpoint: 'city/search-city',
                         optionLabel: 'name',
@@ -6472,7 +6472,8 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'City': {
                         endpoint: 'city/search-city',
@@ -7687,18 +7688,102 @@ if (master === 'transport-route') {
           placeholder: 'Enter route name (e.g., route1)',
           transformType:'capitalize'
         },
-        {
-          name: 'from',
-          label: 'From City',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: { required: true },
-            errorMessages: { required: 'Starting city is required' }
-          },
-          placeholder: 'Starting city'
-        },
+         {
+  name: 'fromGeoType',
+  label: 'From Geo Type',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select', 
+    editable: true,
+    validations: {
+      required: true
+    },
+    errorMessages: {
+      required: 'From geo type is required'
+    }
+  },
+  options: {
+    type: 'dynamic',
+    endpoint: 'quick/search-generalCode',
+    payload: { filters: { codeType: 'Geo' } },
+    optionLabel: 'codeValue',
+    optionValue: 'codeValue',
+    responseKey: 'generalCodes'
+  },
+  placeholder: 'Select geo type',
+  syncKey: 'fromGeoType'
+},
+                {
+                  name: 'fromGeoName',
+                  label: 'From Geo Name',
+                  colClass: 'col-span-3',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    type: 'select',
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'From geo name is required'
+                    }
+                  },
+                  placeholder: 'Enter from location',
+                  options: {
+                    type: 'dependent',
+                    parentField: 'fromGeoType',
+                    // Dynamic endpoints based on geo type selection
+                    dynamicEndpoints: {
+                      'State': {
+                        endpoint: 'state/search-state',
+                        optionLabel: 'name',
+                        optionValue: 'id',
+                        payload:{}
+
+                      },
+                      'City': {
+                        endpoint: 'city/search-city',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'District': {
+                        endpoint: 'district/search-district',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Country': {
+                        endpoint: 'country/search-country',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Suburb': {
+                        endpoint: 'Suburb/search-Suburb',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Subzone': {
+                        endpoint: 'subzone/search-subZone',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Zone': {
+                        endpoint: 'zone/search-zone',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Region': {
+                        endpoint: 'region/search-region',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Postalcode': {
+                        endpoint: 'postalCode/search-postalCode',
+                        optionLabel: 'code',
+                        optionValue: 'id'
+                      }
+                    }
+                  },
+                },
         {
           name: 'fromGoogleLoc.latitude',
           label: 'From Latitude',
@@ -7731,18 +7816,100 @@ if (master === 'transport-route') {
           },
           placeholder: 'e.g. 77.2167'
         },
-        {
-          name: 'to',
-          label: 'To City',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: { required: true },
-            errorMessages: { required: 'Destination city is required' }
-          },
-          placeholder: 'Destination city'
-        },
+       {
+                  name: 'toGeoType',
+                  label: 'To Geo Type',
+                  colClass: 'col-span-3',
+                  config: {
+                    type: 'select',
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'To geo type is required'
+                    }
+                  },
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'Geo' } },
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue'
+                  },
+                  placeholder: 'Select geo type',
+                  syncKey: 'fromGeoType',
+                },
+                {
+                  name: 'toGeoName',
+                  label: 'To Geo Name',
+                  colClass: 'col-span-3',
+                  config: {
+                  type: 'select',
+                    editable: true,
+                    validations: {
+                      required: true
+                    },
+                    errorMessages: {
+                      required: 'To geo name is required'
+                    }
+                  },
+               
+                  placeholder: 'Enter to location',
+                  options: {
+                    type: 'dependent',
+                    parentField: 'toGeoType',
+                    // Dynamic endpoints based on geo type selection
+                    dynamicEndpoints: {
+                      'State': {
+                        endpoint: 'state/search-state',
+                        optionLabel: 'name',
+                        optionValue: 'id',
+                        payload:{}
+                      },
+                      'City': {
+                        endpoint: 'city/search-city',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'District': {
+                        endpoint: 'district/search-district',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Country': {
+                        endpoint: 'country/search-country',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Suburb': {
+                        endpoint: 'Suburb/search-Suburb',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Subzone': {
+                        endpoint: 'subzone/search-subZone',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Zone': {
+                        endpoint: 'zone/search-zone',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Region': {
+                        endpoint: 'region/search-region',
+                        optionLabel: 'name',
+                        optionValue: 'id'
+                      },
+                      'Postalcode': {
+                        endpoint: 'postalCode/search-postalCode',
+                        optionLabel: 'code',
+                        optionValue: 'id'
+                      }
+                    }
+                  },
+                },
         {
           name: 'toGoogleLoc.latitude',
           label: 'To Latitude',
