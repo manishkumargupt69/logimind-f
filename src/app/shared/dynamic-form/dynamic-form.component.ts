@@ -365,16 +365,24 @@ this.setupTabularLinkFieldHandlers();
           acc[key] = value === true; // Ensure boolean value (true/false, not null/undefined)
         } else {
           const isEmpty = value === null || value === undefined || value === '';
+          const isNumericTextWithCommas =
+            field?.transformType === 'number-with-commas' ||
+            field?.config?.validations?.pattern === '^[0-9,]*$';
 
           if (isEmpty) {
             if (fieldType === 'number') {
               acc[key] = 0;
+            } else if (isNumericTextWithCommas) {
+              acc[key] = null; // empty numeric text becomes null
             } else {
               acc[key] = null;
             }
           } else {
             if (fieldType === 'number') {
               acc[key] = Number(value); // convert string to number
+            } else if (isNumericTextWithCommas) {
+              const numeric = Number(String(value).replace(/,/g, ''));
+              acc[key] = isNaN(numeric) ? null : numeric;
             } else {
               acc[key] = value;
             }

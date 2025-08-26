@@ -5447,7 +5447,6 @@ export class MasterFieldConfigService {
               name: 'accountManagerId',
               label: 'Account Manager',
               colClass: 'col-span-3',
-
               config: {
                 type: 'select',
                 editable: true,
@@ -5513,15 +5512,16 @@ export class MasterFieldConfigService {
               placeholder: 'e.g., 50000',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
+                type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]*$'
+                  pattern: '^[0-9,]*$'
                 },
                 errorMessages: {
                   pattern: 'Credit Limit must be a valid number'
                 }
-              }
+              },
+              transformType: 'number-with-commas'
             },
             {
               name: 'grRequired',
@@ -5731,11 +5731,8 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: {
-                  required: true
-                },
                 errorMessages: {
-                  required: 'Please select a country'
+                  required: 'Please select a state'
                 }
               },
               placeholder: 'Select a State',
@@ -5754,7 +5751,6 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -5777,21 +5773,18 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: {
-                  required: true
-                },
                 errorMessages: {
                   required: 'Please select a postal code'
                 }
               },
-              placeholder: 'Select a postal code',
+              placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
                 optionLabel: 'code',
                 optionValue: 'id'
               }
-            },
+            }
           ]
         },
         {
