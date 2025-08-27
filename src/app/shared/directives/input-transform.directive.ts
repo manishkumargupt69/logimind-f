@@ -161,6 +161,7 @@ onInput(event: any) {
         | 'alphanumeric'
         | 'uppercaseWithNumbers'
         | 'capitalWithHyphenAndNumber'
+        | 'number-with-commas'
         | 'none';
       specialCase?: string;
     }
@@ -177,6 +178,7 @@ onInput(event: any) {
     let basePattern = '';
     switch (opts.type) {
       case 'numbers-only':
+      case 'number-with-commas':
         basePattern = `[^0-9${allowedExtras}]`;
         break;
       case 'letters-only':
@@ -226,16 +228,20 @@ onInput(event: any) {
           .join(' ');
         break;
       case 'capitalWithHyphenAndNumber':
-        // For pattern ^[A-Z]{3}-[0-9]+$
-        // First part should be exactly 3 capital letters, second part should be numbers only
         const parts = value.split('-');
         if (parts.length === 2) {
           const firstPart = parts[0].replace(/[^A-Z]/g, '').toUpperCase().substring(0, 3);
           const secondPart = parts[1].replace(/[^0-9]/g, '');
           value = firstPart + '-' + secondPart;
         } else {
-          // If no hyphen, treat as single part and format accordingly
           value = value.replace(/[^A-Z0-9]/g, '').toUpperCase();
+        }
+        break;
+
+      case 'number-with-commas':   
+        const numericValue = value.replace(/,/g, '');
+        if (numericValue && !isNaN(Number(numericValue))) {
+          value = Number(numericValue).toLocaleString('en-US');
         }
         break;
     }
