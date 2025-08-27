@@ -874,7 +874,7 @@ onNumberKeydown(event: KeyboardEvent, field: any): void {
             // Sync this value to all other controls in the group
             controls.forEach((otherControl, otherIndex) => {
                       if (otherIndex !== index && otherControl && otherControl?.value !== value) {
-          otherControl?.setValue(value, { emitEvent: false });
+otherControl?.setValue(value);
         }
             });
           }
