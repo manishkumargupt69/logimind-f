@@ -1,0 +1,886 @@
+<div class="booking-request-create-container">
+  <!-- Header Section -->
+  <div class="create-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h3 class="main-title">
+          <i class="pi pi-plus-circle"></i>
+          Create New Booking Request
+        </h3>
+        <p class="subtitle">Complete all steps to create your logistics booking request</p>
+      </div>
+      <div class="progress-info">
+        <div class="progress-text">
+          Step {{ currentStep }} of {{ totalSteps }}
+        </div>
+        <div class="progress-percentage">
+          {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-section">
+    <p-progressBar 
+      [value]="(currentStep - 1) / (totalSteps - 1) * 100"
+      [showValue]="false"
+      styleClass="custom-progress-bar"
+    ></p-progressBar>
+  </div>
+
+  <!-- Multi-Step Form -->
+  <div class="form-container">
+    <p-card styleClass="form-card">
+      <div class="custom-steps">
+        <div 
+          *ngFor="let step of steps; let i = index" 
+          class="step-item"
+          [class.active]="i === currentStep - 1"
+          [class.completed]="i < currentStep - 1"
+          (click)="goToStep(i + 1)"
+        >
+          <div class="step-number">{{ i + 1 }}</div>
+          <div class="step-label">{{ step.label }}</div>
+        </div>
+      </div>
+
+      <div class="step-content">
+        <form *ngIf="bookingForm" [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+          
+          <!-- Step 1: Basic Information -->
+          <div *ngIf="currentStep === 1" class="step-panel">
+            <h3 class="step-title">Basic Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="brNumber">BR Number</label>
+                <input 
+                  pInputText 
+                  id="brNumber" 
+                  formControlName="brNumber"
+                  placeholder="System Generated"
+                  readonly
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="customerRef">Customer Reference #</label>
+                <input 
+                  pInputText 
+                  id="customerRef" 
+                  formControlName="customerRef"
+                  placeholder="Enter Customer Reference"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="brDate">BR Date</label>
+                <p-datepicker 
+                  id="brDate" 
+                  formControlName="brDate"
+                  dateFormat="dd/mm/yy"
+                  placeholder="Select Date"
+                  class="w-full"
+                ></p-datepicker>
+              </div>
+              
+              <div class="form-field">
+                <label for="customerCode">Customer Code / Name</label>
+                                    <p-select 
+                      id="customerCode" 
+                      [options]="customerOptions" 
+                      formControlName="customerCode"
+                      placeholder="Select Customer"
+                      optionLabel="name"
+                      optionValue="code"
+                      class="w-full"
+                    ></p-select>
+              </div>
+              
+              <div class="form-field">
+                <label for="serviceType">Transportation Service Type</label>
+                                    <p-select 
+                      id="serviceType" 
+                      [options]="serviceTypeOptions" 
+                      formControlName="serviceType"
+                      placeholder="Select Service Type"
+                      class="w-full"
+                    ></p-select>
+              </div>
+              
+              <div class="form-field">
+                <label for="subServiceType">Transportation Sub Service Type</label>
+                <p-select 
+                  id="subServiceType" 
+                  [options]="subServiceTypeOptions" 
+                  formControlName="subServiceType"
+                  placeholder="Select Sub Service Type"
+                  class="w-full"
+                ></p-select>
+              </div>
+              
+              <div class="form-field full-width">
+                <label for="additionalServices">Additional Services</label>
+                <p-multiSelect 
+                  id="additionalServices" 
+                  [options]="additionalServicesOptions" 
+                  formControlName="additionalServices"
+                  placeholder="Select Additional Services"
+                  optionLabel="name"
+                  optionValue="id"
+                  class="w-full"
+                ></p-multiSelect>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Consignor & Consignee Information -->
+          <div *ngIf="currentStep === 2" class="step-panel">
+            <h3 class="step-title">Consignor & Consignee Information</h3>
+            
+            <!-- Consignor Section -->
+            <div class="section-group">
+              <h4 class="section-title">Consignor Details</h4>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="consignorName">Consignor Name</label>
+                  <input 
+                    pInputText 
+                    id="consignorName" 
+                    formControlName="consignorName"
+                    placeholder="Enter Consignor Name"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consignorAddress1">Address Line 1</label>
+                  <input 
+                    pInputText 
+                    id="consignorAddress1" 
+                    formControlName="consignorAddress1"
+                    placeholder="Enter Address Line 1"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consignorAddress2">Address Line 2</label>
+                  <input 
+                    pInputText 
+                    id="consignorAddress2" 
+                    formControlName="consignorAddress2"
+                    placeholder="Enter Address Line 2 (Optional)"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consignorCity">City</label>
+                  <p-select 
+                    id="consignorCity" 
+                    [options]="cityOptions" 
+                    formControlName="consignorCity"
+                    placeholder="Select City"
+                    class="w-full"
+                  ></p-select>
+                </div>
+                
+                <div class="form-field">
+                  <label for="consignorState">State</label>
+                  <p-select 
+                    id="consignorState" 
+                    [options]="stateOptions" 
+                    formControlName="consignorState"
+                    placeholder="Select State"
+                    class="w-full"
+                  ></p-select>
+                </div>
+                
+                <div class="form-field">
+                  <label for="consignorPostalCode">Postal Code</label>
+                  <p-select 
+                    id="consignorPostalCode" 
+                    [options]="postalCodeOptions" 
+                    formControlName="consignorPostalCode"
+                    placeholder="Select Postal Code"
+                    class="w-full"
+                  ></p-select>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Consignee Section -->
+            <div class="section-group">
+              <h4 class="section-title">Consignee Details</h4>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="consigneeName">Consignee Name</label>
+                  <input 
+                    pInputText 
+                    id="consigneeName" 
+                    formControlName="consigneeName"
+                    placeholder="Enter Consignee Name"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consigneeAddress1">Address Line 1</label>
+                  <input 
+                    pInputText 
+                    id="consigneeAddress1" 
+                    formControlName="consigneeAddress1"
+                    placeholder="Enter Address Line 1"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consigneeAddress2">Address Line 2</label>
+                  <input 
+                    pInputText 
+                    id="consigneeAddress2" 
+                    formControlName="consigneeAddress2"
+                    placeholder="Enter Address Line 2 (Optional)"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="consigneeCity">City</label>
+                  <p-select 
+                    id="consigneeCity" 
+                    [options]="cityOptions" 
+                    formControlName="consigneeCity"
+                    placeholder="Select City"
+                    class="w-full"
+                  ></p-select>
+                </div>
+                
+                <div class="form-field">
+                  <label for="consigneeState">State</label>
+                  <p-select 
+                    id="consigneeState" 
+                    [options]="stateOptions" 
+                    formControlName="consigneeState"
+                    placeholder="Select State"
+                    class="w-full"
+                  ></p-select>
+                </div>
+                
+                <div class="form-field">
+                  <label for="consigneePostalCode">Postal Code</label>
+                  <p-select 
+                    id="consigneePostalCode" 
+                    [options]="postalCodeOptions" 
+                    formControlName="consigneePostalCode"
+                    placeholder="Select Postal Code"
+                    class="w-full"
+                  ></p-select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Goods Information -->
+          <div *ngIf="currentStep === 3" class="step-panel">
+            <h3 class="step-title">Goods Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="ghuCode">GHU Code</label>
+                <p-select 
+                  id="ghuCode" 
+                  [options]="ghuOptions" 
+                  formControlName="ghuCode"
+                  placeholder="Select GHU Code"
+                  class="w-full"
+                ></p-select>
+              </div>
+              
+              <div class="form-field">
+                <label for="material">Material</label>
+                <input 
+                  pInputText 
+                  id="material" 
+                  formControlName="material"
+                  placeholder="Enter Material Description"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="quantity">Quantity</label>
+                <input 
+                  pInputText
+                    type="number" 
+                  id="quantity" 
+                  formControlName="quantity"
+                  placeholder="Enter Quantity"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="weight">Weight (kg)</label>
+                <input 
+                  pInputText
+                    type="number" 
+                  id="weight" 
+                  formControlName="weight"
+                  placeholder="Enter Weight"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="volume">Volume (cft)</label>
+                <input 
+                  pInputText
+                    type="number" 
+                  id="volume" 
+                  formControlName="volume"
+                  placeholder="Enter Volume"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="hsnCode">HSN Code</label>
+                <input 
+                  pInputText 
+                  id="hsnCode" 
+                  formControlName="hsnCode"
+                  placeholder="Enter HSN Code"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="goodsValue">Goods Value</label>
+                <input 
+                  pInputText
+                    type="number" 
+                  id="goodsValue" 
+                  formControlName="goodsValue"
+                  placeholder="Enter Goods Value"
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="hazardous">Hazardous</label>
+                <p-checkbox 
+                  id="hazardous" 
+                  formControlName="hazardous"
+                  [binary]="true"
+                ></p-checkbox>
+              </div>
+              
+              <div class="form-field">
+                <label for="fragile">Fragile</label>
+                <p-checkbox 
+                  id="fragile" 
+                  formControlName="fragile"
+                  [binary]="true"
+                ></p-checkbox>
+              </div>
+              
+              <div class="form-field full-width">
+                <label for="instructions">Instructions</label>
+                <p-select 
+                  id="instructions" 
+                  [options]="instructionOptions" 
+                  formControlName="instructions"
+                  placeholder="Select Instructions"
+                  class="w-full"
+                ></p-select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Documents -->
+          <div *ngIf="currentStep === 4" class="step-panel">
+            <h3 class="step-title">Documents</h3>
+            <div class="documents-section">
+              <div class="documents-header">
+                <h4>Invoice Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Invoice" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addInvoice()"
+                ></button>
+              </div>
+              
+              <!-- Invoice Form for Adding/Editing -->
+              <div *ngIf="editingInvoiceIndex !== null" class="invoice-form">
+                <h5>{{ editingInvoiceIndex >= 0 ? 'Edit Invoice' : 'Add New Invoice' }}</h5>
+                <form [formGroup]="tempInvoiceForm">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>Invoice Number</label>
+                      <input 
+                        pInputText 
+                        formControlName="invoiceNumber"
+                        placeholder="Enter Invoice Number"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Invoice Date</label>
+                      <p-datepicker 
+                        formControlName="invoiceDate"
+                        dateFormat="dd/mm/yy"
+                        placeholder="Select Invoice Date"
+                        class="w-full"
+                      ></p-datepicker>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Value</label>
+                      <input 
+                        pInputText
+                    type="number" 
+                        formControlName="value"
+                        placeholder="Enter Value"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>e-Waybill</label>
+                      <input 
+                        pInputText 
+                        formControlName="eWaybill"
+                        placeholder="Enter e-Waybill"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Expiry Date</label>
+                      <p-datepicker 
+                        formControlName="expiryDate"
+                        dateFormat="dd/mm/yy"
+                        placeholder="Select Expiry Date"
+                        class="w-full"
+                      ></p-datepicker>
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveInvoice()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelInvoiceEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Invoice Table -->
+              <div *ngIf="invoiceArray.length > 0" class="invoice-table">
+                <p-table [value]="invoiceArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Invoice Number</th>
+                      <th>Invoice Date</th>
+                      <th>Value</th>
+                      <th>e-Waybill</th>
+                      <th>Expiry Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-invoice let-i="rowIndex">
+                    <tr>
+                      <td>{{ invoice.get('invoiceNumber')?.value }}</td>
+                      <td>{{ invoice.get('invoiceDate')?.value | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ invoice.get('value')?.value | number:'1.2-2' }}</td>
+                      <td>{{ invoice.get('eWaybill')?.value }}</td>
+                      <td>{{ invoice.get('expiryDate')?.value | date:'dd/MM/yyyy' }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editInvoice(i)"
+                          pTooltip="Edit Invoice"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeInvoice(i)"
+                          pTooltip="Delete Invoice"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              
+              <!-- Empty State -->
+              <div *ngIf="invoiceArray.length === 0 && editingInvoiceIndex === null" class="empty-state">
+                <p>No invoices added yet. Click "Add Invoice" to get started.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Charges -->
+          <div *ngIf="currentStep === 5" class="step-panel">
+            <h3 class="step-title">Charges</h3>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Charge Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Charge" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addCharge()"
+                ></button>
+              </div>
+              
+              <!-- Charge Form for Adding/Editing -->
+              <div *ngIf="editingChargeIndex !== null" class="charge-form">
+                <h5>{{ editingChargeIndex >= 0 ? 'Edit Charge' : 'Add New Charge' }}</h5>
+                <form [formGroup]="tempChargeForm">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>Charge Type</label>
+                      <p-select 
+                        [options]="chargeTypeOptions" 
+                        formControlName="chargeTypeId"
+                        placeholder="Select Charge Type"
+                        class="w-full"
+                      ></p-select>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Charge Rate</label>
+                      <input 
+                        pInputText
+                    type="number" 
+                        formControlName="chargeRate"
+                        placeholder="Enter Charge Rate"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Charge Value</label>
+                      <input 
+                        pInputText
+                    type="number" 
+                        formControlName="chargeValue"
+                        placeholder="Enter Charge Value"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveCharge()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelChargeEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Charge Table -->
+              <div *ngIf="ChargeArray.length > 0" class="charge-table">
+                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Charge Type</th>
+                      <th>Charge Rate</th>
+                      <th>Charge Value</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-charge let-i="rowIndex">
+                    <tr>
+                      <td>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</td>
+                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editCharge(i)"
+                          pTooltip="Edit Charge"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeCharge(i)"
+                          pTooltip="Delete Charge"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              
+              <!-- Empty State -->
+              <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
+                <p>No charges added yet. Click "Add Charge" to get started.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6: Other Information -->
+          <div *ngIf="currentStep === 6" class="step-panel">
+            <h3 class="step-title">Other Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="riskCover">Risk Cover</label>
+                <p-select 
+                  id="riskCover" 
+                  [options]="riskCoverOptions" 
+                  formControlName="riskCover"
+                  placeholder="Select Risk Cover"
+                  class="w-full"
+                ></p-select>
+              </div>
+              
+              <div class="form-field">
+                <label for="brStatus">BR Status</label>
+                <input 
+                  pInputText 
+                  id="brStatus" 
+                  formControlName="brStatus"
+                  value="Draft"
+                  readonly
+                  class="w-full"
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="edd">EDD (Estimated Delivery Date)</label>
+                <p-datepicker 
+                  id="edd" 
+                  formControlName="edd"
+                  [showIcon]="true"
+                  dateFormat="dd/mm/yy"
+                  placeholder="System Calculated"
+                  readonly
+                  class="w-full"
+                ></p-datepicker>
+              </div>
+              
+              <div class="form-field">
+                <label for="rdd">RDD (Required Delivery Date)</label>
+                <p-datepicker 
+                  id="rdd" 
+                  formControlName="rdd"
+                  [showIcon]="true"
+                  dateFormat="dd/mm/yy"
+                  placeholder="Select Required Delivery Date"
+                  class="w-full"
+                ></p-datepicker>
+              </div>
+              
+              <div class="form-field">
+                <label for="transportMode">Transportation Mode</label>
+                <p-select 
+                  id="transportMode" 
+                  [options]="transportModeOptions" 
+                  formControlName="transportMode"
+                  placeholder="Select Transportation Mode"
+                  class="w-full"
+                ></p-select>
+              </div>
+              
+              <div class="form-field full-width">
+                <label for="shippingInstructions">Shipping Instructions</label>
+                <textarea 
+                  pInputTextarea 
+                  id="shippingInstructions" 
+                  formControlName="shippingInstructions"
+                  placeholder="Enter Shipping Instructions"
+                  rows="3"
+                  class="w-full"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+                     <!-- Step 7: Review & Submit -->
+           <div *ngIf="currentStep === 7" class="step-panel">
+             <h3 class="step-title">Review & Submit</h3>
+             
+             <!-- Warning about incomplete form -->
+             <div *ngIf="!bookingForm.valid" class="warning-message">
+               <i class="pi pi-exclamation-triangle"></i>
+               <span>Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields.</span>
+             </div>
+             
+             <!-- Form completion status -->
+             <div class="completion-status">
+               <div class="completion-bar">
+                 <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
+               </div>
+               <div class="completion-text">
+                 Form Completion: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} fields ({{ getFormCompletionStatus().percentage }}%)
+               </div>
+             </div>
+             
+             <div class="review-section">
+               <div class="review-summary">
+                 <h4>Booking Request Summary</h4>
+                <div class="summary-grid">
+                  <div class="summary-item">
+                    <span class="label">BR Number:</span>
+                    <span class="value">{{ bookingForm.get('brNumber')?.value || 'System Generated' }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Customer:</span>
+                    <span class="value">{{ getCustomerName() }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Service Type:</span>
+                    <span class="value">{{ bookingForm.get('serviceType')?.value }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Origin:</span>
+                    <span class="value">{{ getLocationName('consignor') }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Destination:</span>
+                    <span class="value">{{ getLocationName('consignee') }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Total Weight:</span>
+                    <span class="value">{{ getTotalWeight() }} kg</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">Total Volume:</span>
+                    <span class="value">{{ getTotalVolume() }} cft</span>
+                  </div>
+                                      <div class="summary-item">
+                      <span class="label">Invoices:</span>
+                      <span class="value">{{ invoiceArray.length }} invoices</span>
+                    </div>
+                  <div class="summary-item">
+                    <span class="label">Charges:</span>
+                    <span class="value">{{ ChargeArray.length }} charges</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="review-actions">
+                <p-checkbox 
+                  id="confirmCheck" 
+                  [(ngModel)]="confirmSubmission"
+                  [binary]="true"
+                  label="I confirm that all information provided is accurate and complete"
+                ></p-checkbox>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Navigation Footer -->
+  <div class="navigation-footer">
+    <div class="footer-content">
+      <div class="footer-left">
+        <button 
+          pButton 
+          type="button" 
+          label="Save as Draft" 
+          icon="pi pi-save" 
+          class="p-button-outlined p-button-secondary"
+          (click)="saveAsDraft()"
+        ></button>
+      </div>
+      
+      <div class="footer-center">
+                 <button 
+         pButton 
+         type="button" 
+         [label]="'Submit'"
+         icon="pi pi-check" 
+         [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
+         (click)="onSubmit()"
+       ></button>
+      </div>
+      
+      <div class="footer-right">
+        <button 
+          pButton 
+          type="button" 
+          label="Previous" 
+          icon="pi pi-chevron-left" 
+          class="p-button-outlined p-button-secondary"
+          (click)="previousStep()"
+          [disabled]="currentStep === 1"
+        ></button>
+        
+        <button 
+          pButton 
+          type="button" 
+          label="Next" 
+          icon="pi pi-chevron-right" 
+          iconPos="right"
+          class="p-button-primary"
+          (click)="nextStep()"
+          [disabled]="currentStep === totalSteps"
+        ></button>
+        
+      
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog -->
+  <p-confirmDialog 
+    header="Confirm Action" 
+    icon="pi pi-exclamation-triangle"
+    acceptLabel="Yes" 
+    rejectLabel="No"
+  ></p-confirmDialog>
+
+  <!-- Toast Messages -->
+  <p-toast></p-toast>
+</div>
