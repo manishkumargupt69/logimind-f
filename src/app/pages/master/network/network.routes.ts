@@ -15,7 +15,7 @@ export const NETWORK_ROUTES: Routes = [
         component: TransportRouteComponent
     },
     { 
-        path: 'transport-route/transport-route-form', 
+        path: 'route/route-form', 
         data: { breadcrumb: 'Transport-Route Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]

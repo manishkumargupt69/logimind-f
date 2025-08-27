@@ -157,7 +157,7 @@ export class ServiceNetworkComponent {
       this.networkService.updateServiceNetwork(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/service-network']);
+          this.router.navigate(['/master/network/service-network']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error?.message || 'Update failed.');
@@ -167,7 +167,7 @@ export class ServiceNetworkComponent {
       this.networkService.addServiceNetwork(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Created Successfully.');
-          this.router.navigate(['/master/service-network']);
+          this.router.navigate(['/master/network/service-network']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error?.message || 'Creation failed.');
@@ -177,6 +177,6 @@ export class ServiceNetworkComponent {
   }
 
   handleFormCancel() {
-    this.router.navigate(['/master/service-network']);
+    this.router.navigate(['/master/network/service-network']);
   }
 }

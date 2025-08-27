@@ -1,19 +1,19 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterListComponent } from '@/shared/master-list.component';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
 
 @Component({
   selector: 'app-system-level',
-  standalone:true,
+  standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent,ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './system-level.component.html',
   styleUrl: './system-level.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -30,7 +30,7 @@ export class SystemLevelComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [];
+  columnDefs = []
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -41,7 +41,7 @@ export class SystemLevelComponent {
     suppressSorting: false,
     suppressFilterSync: true
   };
-exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
+
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -49,6 +49,7 @@ exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
 
   ngOnInit() {
     this.getData(this.lastPayload);
@@ -113,39 +114,31 @@ exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
     });
   }
 
-confirmDelete(items: any[] | any | string) {
-  const idArray = Array.isArray(items)
-    ? items.map((item: any) => item?.id ?? item).filter(Boolean)
-    : typeof items === 'string'
-    ? [items]
-    : items?.id
-    ? [items.id]
-    : [];
+  confirmDelete(ids: string | string[]) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-  if (!idArray.length) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one system level to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} system level(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.config_Service.deleteSystemLevel(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('System Level(s) deleted successfully.');
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar('Error deleting system level(s).');
+          }
+        });
+      },
+    });
   }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} system level(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.config_Service.deleteSystemLevel(idArray).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('System level(s) deleted successfully.');
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting system level(s).');
-        }
-      });
-    },
-  });
-}
-
 
   handleFormSubmit(value: any, id: any) {
     const payload = {
@@ -158,6 +151,9 @@ confirmDelete(items: any[] | any | string) {
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/config/system-level']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message);
         }
       });
     } else {
@@ -166,7 +162,10 @@ confirmDelete(items: any[] | any | string) {
         next: () => {
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/config/system-level']);
-        }
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message);
+        },
       });
     }
   }
@@ -174,4 +173,6 @@ confirmDelete(items: any[] | any | string) {
   handleFormCancel() {
     this.router.navigate(['/master/config/system-level']);
   }
-}
+
+
+}  
