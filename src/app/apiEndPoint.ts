@@ -376,3 +376,12 @@ export const PAYMENT_TERMS_ENDPOINTS = {
   DELETE: 'paymentTerm/delete-paymentTerm',
   GET_DETAIL: 'paymentTerm/details-paymentTerm'
 };
+
+export const BOOKING_ENDPOINTS = {
+  ADD: 'booking/add-booking',
+  GET_ALL: 'booking/search-booking',
+  UPDATE: 'booking/update-booking',
+  DELETE: 'booking/delete-booking',
+  GET_DETAIL: 'booking/details-booking',
+  GET_BY_ID: 'booking/get-booking'
+};
