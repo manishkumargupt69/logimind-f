@@ -57,7 +57,7 @@ export class DynamicOptionsService {
   }
 
 
-getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
+getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string,): Observable<any[]> {
   if (!fieldOptions || !filterValue) return of([]);
 
   const { endpoint } = fieldOptions;
@@ -87,7 +87,7 @@ getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string):
  * NEW METHOD: Handle dependent options with dynamic endpoints
  * This method is separate from the existing getDependentOptions to avoid breaking existing functionality
  */
-getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string): Observable<any[]> {
+getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string,): Observable<any[]> {
   console.log('getDependentOptionsWithDynamicEndpoints called with:', { filterValue, payloadKey, parentFieldValue, hasDynamicEndpoints: !!fieldOptions.dynamicEndpoints });
   
   if (!fieldOptions || !filterValue) return of([]);
@@ -128,46 +128,64 @@ private isValidDynamicEndpointsConfig(dynamicEndpoints: any): boolean {
 /**
  * Private method to handle dynamic endpoint selection and API calls
  */
-private fetchDynamicEndpointOptions(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue: string): Observable<any[]> {
+private fetchDynamicEndpointOptions(
+  fieldOptions: any, 
+  filterValue: string, 
+  payloadKey: string, 
+  parentFieldValue: string
+): Observable<any[]> {
   const { dynamicEndpoints, endpoint: fallbackEndpoint } = fieldOptions;
-  
-  console.log('fetchDynamicEndpointOptions called with:', { parentFieldValue, dynamicEndpoints: Object.keys(dynamicEndpoints || {}) });
 
+  console.log('fetchDynamicEndpointOptions called with:', {
+    parentFieldValue,
+    dynamicEndpointsKeys: Object.keys(dynamicEndpoints || {})
+  });
 
+  // Find the matching dynamic endpoint configuration (case-sensitive exact match)
+  let dynamicConfig = dynamicEndpoints ? dynamicEndpoints[parentFieldValue] : undefined;
 
-  // Find the matching dynamic endpoint configuration
-  // First try exact match
-  let dynamicConfig = dynamicEndpoints[parentFieldValue];
-
-      // If no exact match, try to find by looking at the actual values
-    if (!dynamicConfig) {
-      for (const [key, config] of Object.entries(dynamicEndpoints)) {
-        if (key.toLowerCase() === parentFieldValue.toLowerCase()) {
-          dynamicConfig = config;
-          break;
-        }
+  if (!dynamicConfig && dynamicEndpoints) {
+    // If no exact match, try case-insensitive match
+    for (const [key, config] of Object.entries(dynamicEndpoints)) {
+      if (key.toLowerCase() === parentFieldValue.toLowerCase()) {
+        dynamicConfig = config;
+        break;
       }
     }
+  }
 
-  if (dynamicConfig && (dynamicConfig as any)?.endpoint) {
-    // Use the dynamic endpoint configuration
-    // For dependent fields, we need to send the parent field value to filter results
-    const requestPayload = {
-      filters: {
-        [payloadKey]: { equals: filterValue }
-      }
-    };
+  console.log('dynamicConfig found:', dynamicConfig);
 
-    console.log('Sending request to dynamic endpoint:', (dynamicConfig as any).endpoint, 'Payload:', requestPayload, 'filterValue:', filterValue, 'payloadKey:', payloadKey);
+  // Check if payload is defined explicitly in dynamicConfig
+  console.log('dynamicConfig.payload:', dynamicConfig?.payload);
 
-    return this.http.post(`${this.baseUrl}${(dynamicConfig as any).endpoint}`, requestPayload).pipe(
+  if (dynamicConfig && dynamicConfig.endpoint) {
+    // Use provided payload if exists, else build default payload
+    const requestPayload = dynamicConfig.payload !== undefined && dynamicConfig.payload !== null
+      ? dynamicConfig.payload
+      : {
+          filters: {
+            [payloadKey]: { equals: filterValue }
+          }
+        };
+
+    console.log('Sending request to dynamic endpoint:', dynamicConfig.endpoint, 
+      'Payload:', requestPayload, 
+      'filterValue:', filterValue, 
+      'payloadKey:', payloadKey, 
+      'parentFieldValue:', parentFieldValue
+    );
+
+    return this.http.post(`${this.baseUrl}${dynamicConfig.endpoint}`, requestPayload).pipe(
       map((res: any) => {
         const data = res?.data?.data || res?.data || res || [];
         return Array.isArray(data) ? data : [];
       }),
       catchError(err => {
-        // Fall back to the fallback endpoint if dynamic endpoint fails
+        console.error('Error fetching from dynamic endpoint:', dynamicConfig.endpoint, err);
+        // Fallback if exists
         if (fallbackEndpoint) {
+          console.log('Falling back to fallback endpoint:', fallbackEndpoint);
           return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
         }
         return of([]);
@@ -175,13 +193,16 @@ private fetchDynamicEndpointOptions(fieldOptions: any, filterValue: string, payl
     );
   }
 
-  // If no dynamic config found, fall back to the fallback endpoint
+  // No matching dynamicConfig found — fallback to fallback endpoint if any
   if (fallbackEndpoint) {
+    console.log('No dynamic config found, using fallback endpoint:', fallbackEndpoint);
     return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
   }
 
+  console.log('No dynamic config or fallback endpoint found, returning empty array');
   return of([]);
 }
+
 
 
   // Geo location by free-text location name
