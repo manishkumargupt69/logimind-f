@@ -863,20 +863,19 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
                 },
                 errorMessages: {
-                  pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              showWhen: {
-                anyOf: [
-                  { field: 'stateId', isSet: true },
-                  { field: 'panNo', minLength: 10 }
-                ]
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'             
               }
-            },
+            },                       
             {
               name: 'tanNo',
               label: 'Tan No.',
