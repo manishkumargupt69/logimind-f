@@ -53,92 +53,208 @@
             <h3 class="step-title">Basic Information</h3>
             <div class="form-grid">
               <div class="form-field">
-                <label for="brNumber">BR Number</label>
-                <input 
-                  pInputText 
-                  id="brNumber" 
-                  formControlName="brNumber"
-                  placeholder="System Generated"
-                  readonly
+                <label for="transportServiceTypeId">Transport Service Type</label>
+                <p-select 
+                  id="transportServiceTypeId" 
+                  [options]="transportServiceTypeOptions" 
+                  formControlName="transportServiceTypeId"
+                  placeholder="Select Service Type"
                   class="w-full"
-                />
+                ></p-select>
               </div>
               
               <div class="form-field">
-                <label for="customerRef">Customer Reference #</label>
-                <input 
-                  pInputText 
-                  id="customerRef" 
-                  formControlName="customerRef"
-                  placeholder="Enter Customer Reference"
+                <label for="riskCoverId">Risk Cover</label>
+                <p-select 
+                  id="riskCoverId" 
+                  [options]="riskCoverOptions" 
+                  formControlName="riskCoverId"
+                  placeholder="Select Risk Cover"
                   class="w-full"
-                />
+                ></p-select>
               </div>
               
               <div class="form-field">
-                <label for="brDate">BR Date</label>
+                <label for="riskCoverAmount">Risk Cover Amount</label>
+                <p-inputNumber 
+                  id="riskCoverAmount" 
+                  formControlName="riskCoverAmount"
+                  placeholder="Enter Amount"
+                  class="w-full"
+                ></p-inputNumber>
+              </div>
+              
+              <div class="form-field">
+                <label for="serviceNetworkId">Service Network</label>
+                <p-select 
+                  id="serviceNetworkId" 
+                  [options]="serviceNetworkOptions" 
+                  formControlName="serviceNetworkId"
+                  placeholder="Select Service Network"
+                  class="w-full"
+                ></p-select>
+              </div>
+              
+              <div class="form-field">
+                <label for="pickupDateTime">Pickup Date & Time</label>
                 <p-datepicker 
-                  id="brDate" 
-                  formControlName="brDate"
+                  id="pickupDateTime" 
+                  formControlName="pickupDateTime"
                   dateFormat="dd/mm/yy"
-                  placeholder="Select Date"
+                  placeholder="Select Pickup Date"
                   class="w-full"
                 ></p-datepicker>
               </div>
               
               <div class="form-field">
-                <label for="customerCode">Customer Code / Name</label>
-                                    <p-select 
-                      id="customerCode" 
-                      [options]="customerOptions" 
-                      formControlName="customerCode"
-                      placeholder="Select Customer"
-                      optionLabel="name"
-                      optionValue="code"
-                      class="w-full"
-                    ></p-select>
+                <label for="rdd">Required Delivery Date (RDD)</label>
+                <p-datepicker 
+                  id="rdd" 
+                  formControlName="rdd"
+                  dateFormat="dd/mm/yy"
+                  placeholder="Select RDD"
+                  class="w-full"
+                ></p-datepicker>
               </div>
               
               <div class="form-field">
-                <label for="serviceType">Transportation Service Type</label>
-                                    <p-select 
-                      id="serviceType" 
-                      [options]="serviceTypeOptions" 
-                      formControlName="serviceType"
-                      placeholder="Select Service Type"
-                      class="w-full"
-                    ></p-select>
+                <label for="edd">Expected Delivery Date (EDD)</label>
+                <p-datepicker 
+                  id="edd" 
+                  formControlName="edd"
+                  dateFormat="dd/mm/yy"
+                  placeholder="Select EDD"
+                  class="w-full"
+                ></p-datepicker>
               </div>
               
               <div class="form-field">
-                <label for="subServiceType">Transportation Sub Service Type</label>
-                <p-select 
-                  id="subServiceType" 
-                  [options]="subServiceTypeOptions" 
-                  formControlName="subServiceType"
-                  placeholder="Select Sub Service Type"
-                  class="w-full"
-                ></p-select>
+                <label for="isHazardous">Is Hazardous Goods</label>
+                <p-checkbox 
+                  id="isHazardous" 
+                  formControlName="isHazardous"
+                  binary="true"
+                ></p-checkbox>
               </div>
               
-              <div class="form-field full-width">
-                <label for="additionalServices">Additional Services</label>
-                <p-multiSelect 
-                  id="additionalServices" 
-                  [options]="additionalServicesOptions" 
-                  formControlName="additionalServices"
-                  placeholder="Select Additional Services"
-                  optionLabel="name"
-                  optionValue="id"
-                  class="w-full"
-                ></p-multiSelect>
+              <div class="form-field">
+                <label for="isContracted">Is Contracted Customer</label>
+                <p-checkbox 
+                  id="isContracted" 
+                  formControlName="isContracted"
+                  binary="true"
+                ></p-checkbox>
+              </div>
+              
+              <div class="form-field">
+                <label for="isWalkinCustomer">Is Walk-in Customer</label>
+                <p-checkbox 
+                  id="isWalkinCustomer" 
+                  formControlName="isWalkinCustomer"
+                  binary="true"
+                ></p-checkbox>
               </div>
             </div>
           </div>
 
-          <!-- Step 2: Consignor & Consignee Information -->
+          <!-- Step 2: Customer & Consignor Information -->
           <div *ngIf="currentStep === 2" class="step-panel">
-            <h3 class="step-title">Consignor & Consignee Information</h3>
+            <h3 class="step-title">Customer & Consignor Information</h3>
+            
+            <!-- Customer Section -->
+            <div class="section-group">
+              <h4 class="section-title">Customer Details</h4>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="customerName">Customer Name</label>
+                  <input 
+                    pInputText 
+                    id="customerName" 
+                    formControlName="customerName"
+                    placeholder="Enter Customer Name"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerMobile">Customer Mobile</label>
+                  <input 
+                    pInputText 
+                    id="customerMobile" 
+                    formControlName="customerMobile"
+                    placeholder="Enter Mobile Number"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerEmail">Customer Email</label>
+                  <input 
+                    pInputText 
+                    id="customerEmail" 
+                    formControlName="customerEmail"
+                    placeholder="Enter Email Address"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerAddress">Customer Address</label>
+                  <input 
+                    pInputText 
+                    id="customerAddress" 
+                    formControlName="customerAddress"
+                    placeholder="Enter Complete Address"
+                    rows="3"
+                    class="w-full"
+                  >
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerPRNo">Purchase Request Number</label>
+                  <input 
+                    pInputText 
+                    id="customerPRNo" 
+                    formControlName="customerPRNo"
+                    placeholder="Enter PR Number"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerPRRef">Purchase Request Reference</label>
+                  <input 
+                    pInputText 
+                    id="customerPRRef" 
+                    formControlName="customerPRRef"
+                    placeholder="Enter PR Reference"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerId">Customer ID</label>
+                  <input 
+                    pInputText 
+                    id="customerId" 
+                    formControlName="customerId"
+                    placeholder="Enter Customer ID"
+                    class="w-full"
+                  />
+                </div>
+                
+                <div class="form-field">
+                  <label for="customerContractId">Customer Contract ID</label>
+                  <input 
+                    pInputText 
+                    id="customerContractId" 
+                    formControlName="customerContractId"
+                    placeholder="Enter Contract ID"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+            </div>
             
             <!-- Consignor Section -->
             <div class="section-group">
@@ -156,130 +272,37 @@
                 </div>
                 
                 <div class="form-field">
-                  <label for="consignorAddress1">Address Line 1</label>
+                  <label for="consignorMobile">Consignor Mobile</label>
                   <input 
                     pInputText 
-                    id="consignorAddress1" 
-                    formControlName="consignorAddress1"
-                    placeholder="Enter Address Line 1"
+                    id="consignorMobile" 
+                    formControlName="consignorMobile"
+                    placeholder="Enter Mobile Number"
                     class="w-full"
                   />
                 </div>
                 
                 <div class="form-field">
-                  <label for="consignorAddress2">Address Line 2</label>
+                  <label for="consignorEmail">Consignor Email</label>
                   <input 
                     pInputText 
-                    id="consignorAddress2" 
-                    formControlName="consignorAddress2"
-                    placeholder="Enter Address Line 2 (Optional)"
+                    id="consignorEmail" 
+                    formControlName="consignorEmail"
+                    placeholder="Enter Email Address"
                     class="w-full"
                   />
                 </div>
                 
                 <div class="form-field">
-                  <label for="consignorCity">City</label>
-                  <p-select 
-                    id="consignorCity" 
-                    [options]="cityOptions" 
-                    formControlName="consignorCity"
-                    placeholder="Select City"
-                    class="w-full"
-                  ></p-select>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consignorState">State</label>
-                  <p-select 
-                    id="consignorState" 
-                    [options]="stateOptions" 
-                    formControlName="consignorState"
-                    placeholder="Select State"
-                    class="w-full"
-                  ></p-select>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consignorPostalCode">Postal Code</label>
-                  <p-select 
-                    id="consignorPostalCode" 
-                    [options]="postalCodeOptions" 
-                    formControlName="consignorPostalCode"
-                    placeholder="Select Postal Code"
-                    class="w-full"
-                  ></p-select>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Consignee Section -->
-            <div class="section-group">
-              <h4 class="section-title">Consignee Details</h4>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="consigneeName">Consignee Name</label>
+                  <label for="consignorAddress">Consignor Address</label>
                   <input 
                     pInputText 
-                    id="consigneeName" 
-                    formControlName="consigneeName"
-                    placeholder="Enter Consignee Name"
+                    id="consignorAddress" 
+                    formControlName="consignorAddress"
+                    placeholder="Enter Complete Address"
+                    rows="3"
                     class="w-full"
-                  />
-                </div>
-                
-                <div class="form-field">
-                  <label for="consigneeAddress1">Address Line 1</label>
-                  <input 
-                    pInputText 
-                    id="consigneeAddress1" 
-                    formControlName="consigneeAddress1"
-                    placeholder="Enter Address Line 1"
-                    class="w-full"
-                  />
-                </div>
-                
-                <div class="form-field">
-                  <label for="consigneeAddress2">Address Line 2</label>
-                  <input 
-                    pInputText 
-                    id="consigneeAddress2" 
-                    formControlName="consigneeAddress2"
-                    placeholder="Enter Address Line 2 (Optional)"
-                    class="w-full"
-                  />
-                </div>
-                
-                <div class="form-field">
-                  <label for="consigneeCity">City</label>
-                  <p-select 
-                    id="consigneeCity" 
-                    [options]="cityOptions" 
-                    formControlName="consigneeCity"
-                    placeholder="Select City"
-                    class="w-full"
-                  ></p-select>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consigneeState">State</label>
-                  <p-select 
-                    id="consigneeState" 
-                    [options]="stateOptions" 
-                    formControlName="consigneeState"
-                    placeholder="Select State"
-                    class="w-full"
-                  ></p-select>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consigneePostalCode">Postal Code</label>
-                  <p-select 
-                    id="consigneePostalCode" 
-                    [options]="postalCodeOptions" 
-                    formControlName="consigneePostalCode"
-                    placeholder="Select Postal Code"
-                    class="w-full"
-                  ></p-select>
+                  >
                 </div>
               </div>
             </div>
@@ -288,115 +311,182 @@
           <!-- Step 3: Goods Information -->
           <div *ngIf="currentStep === 3" class="step-panel">
             <h3 class="step-title">Goods Information</h3>
-            <div class="form-grid">
-              <div class="form-field">
-                <label for="ghuCode">GHU Code</label>
-                <p-select 
-                  id="ghuCode" 
-                  [options]="ghuOptions" 
-                  formControlName="ghuCode"
-                  placeholder="Select GHU Code"
-                  class="w-full"
-                ></p-select>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Shipment Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Shipment" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addShipmentDetail()"
+                ></button>
               </div>
               
-              <div class="form-field">
-                <label for="material">Material</label>
-                <input 
-                  pInputText 
-                  id="material" 
-                  formControlName="material"
-                  placeholder="Enter Material Description"
-                  class="w-full"
-                />
+              <!-- Shipment Form for Adding/Editing -->
+              <div *ngIf="editingShipmentIndex !== null" class="charge-form">
+                <h5>{{ editingShipmentIndex >= 0 ? 'Edit Shipment' : 'Add New Shipment' }}</h5>
+                <form [formGroup]="tempShipmentForm">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>Article</label>
+                      <p-select 
+                        [options]="articleOptions" 
+                        formControlName="articleId"
+                        placeholder="Select Article"
+                        class="w-full"
+                      ></p-select>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Packing Type</label>
+                      <p-select 
+                        [options]="packingTypeOptions" 
+                        formControlName="packingTypeId"
+                        placeholder="Select Packing Type"
+                        class="w-full"
+                      ></p-select>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Quantity</label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="quantity"
+                        placeholder="Enter Quantity"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Weight (kg)</label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="weight"
+                        placeholder="Enter Weight"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Volume (cft)</label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="volume"
+                        placeholder="Enter Volume"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Material</label>
+                      <input 
+                        pInputText 
+                        formControlName="material"
+                        placeholder="Enter Material"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Goods Value</label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="goodsValue"
+                        placeholder="Enter Value"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>HSN Code</label>
+                      <input 
+                        pInputText 
+                        formControlName="hsnCode"
+                        placeholder="Enter HSN Code"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveShipmentDetail()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelShipmentEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
               </div>
               
-              <div class="form-field">
-                <label for="quantity">Quantity</label>
-                <input 
-                  pInputText
-                    type="number" 
-                  id="quantity" 
-                  formControlName="quantity"
-                  placeholder="Enter Quantity"
-                  class="w-full"
-                />
+              <!-- Shipment Table -->
+              <div *ngIf="shipmentDetailsArray.length > 0" class="charge-table">
+                <p-table [value]="shipmentDetailsArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Article</th>
+                      <th>Packing Type</th>
+                      <th>Quantity</th>
+                      <th>Weight (kg)</th>
+                      <th>Volume (cft)</th>
+                      <th>Material</th>
+                      <th>Goods Value</th>
+                      <th>HSN Code</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-shipment let-i="rowIndex">
+                    <tr>
+                      <td>{{ getArticleLabel(shipment.get('articleId')?.value) }}</td>
+                      <td>{{ getPackingTypeLabel(shipment.get('packingTypeId')?.value) }}</td>
+                      <td>{{ shipment.get('quantity')?.value }}</td>
+                      <td>{{ shipment.get('weight')?.value | number:'1.2-2' }}</td>
+                      <td>{{ shipment.get('volume')?.value | number:'1.2-2' }}</td>
+                      <td>{{ shipment.get('material')?.value }}</td>
+                      <td>{{ shipment.get('goodsValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ shipment.get('hsnCode')?.value }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editShipmentDetail(i)"
+                          pTooltip="Edit Shipment"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeShipmentDetail(i)"
+                          pTooltip="Delete Shipment"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
               </div>
               
-              <div class="form-field">
-                <label for="weight">Weight (kg)</label>
-                <input 
-                  pInputText
-                    type="number" 
-                  id="weight" 
-                  formControlName="weight"
-                  placeholder="Enter Weight"
-                  class="w-full"
-                />
-              </div>
-              
-              <div class="form-field">
-                <label for="volume">Volume (cft)</label>
-                <input 
-                  pInputText
-                    type="number" 
-                  id="volume" 
-                  formControlName="volume"
-                  placeholder="Enter Volume"
-                  class="w-full"
-                />
-              </div>
-              
-              <div class="form-field">
-                <label for="hsnCode">HSN Code</label>
-                <input 
-                  pInputText 
-                  id="hsnCode" 
-                  formControlName="hsnCode"
-                  placeholder="Enter HSN Code"
-                  class="w-full"
-                />
-              </div>
-              
-              <div class="form-field">
-                <label for="goodsValue">Goods Value</label>
-                <input 
-                  pInputText
-                    type="number" 
-                  id="goodsValue" 
-                  formControlName="goodsValue"
-                  placeholder="Enter Goods Value"
-                  class="w-full"
-                />
-              </div>
-              
-              <div class="form-field">
-                <label for="hazardous">Hazardous</label>
-                <p-checkbox 
-                  id="hazardous" 
-                  formControlName="hazardous"
-                  [binary]="true"
-                ></p-checkbox>
-              </div>
-              
-              <div class="form-field">
-                <label for="fragile">Fragile</label>
-                <p-checkbox 
-                  id="fragile" 
-                  formControlName="fragile"
-                  [binary]="true"
-                ></p-checkbox>
-              </div>
-              
-              <div class="form-field full-width">
-                <label for="instructions">Instructions</label>
-                <p-select 
-                  id="instructions" 
-                  [options]="instructionOptions" 
-                  formControlName="instructions"
-                  placeholder="Select Instructions"
-                  class="w-full"
-                ></p-select>
+              <!-- Empty State -->
+              <div *ngIf="shipmentDetailsArray.length === 0 && editingShipmentIndex === null" class="empty-state">
+                <p>No shipments added yet. Click "Add Shipment" to get started.</p>
               </div>
             </div>
           </div>
@@ -547,6 +637,89 @@
 
           <!-- Step 5: Charges -->
           <div *ngIf="currentStep === 5" class="step-panel">
+              <!-- Amount Fields -->
+              <div class="section-group" style="margin-top: 2rem;">
+                <h4 class="section-title">Amount Details</h4>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="freightCharge">Freight Charge</label>
+                    <p-inputNumber 
+                      id="freightCharge" 
+                      formControlName="freightCharge"
+                      placeholder="Enter Freight Charge"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      (onInput)="calculateTotalAmount()"
+                    ></p-inputNumber>
+                  </div>
+                  
+                  <div class="form-field">
+                    <label for="cgstAmount">CGST Amount</label>
+                    <p-inputNumber 
+                      id="cgstAmount" 
+                      formControlName="cgstAmount"
+                      placeholder="Enter CGST Amount"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      (onInput)="calculateTaxAmount()"
+                    ></p-inputNumber>
+                  </div>
+                  
+                  <div class="form-field">
+                    <label for="sgstAmount">SGST Amount</label>
+                    <p-inputNumber 
+                      id="sgstAmount" 
+                      formControlName="sgstAmount"
+                      placeholder="Enter SGST Amount"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      (onInput)="calculateTaxAmount()"
+                    ></p-inputNumber>
+                  </div>
+                  
+                  <div class="form-field">
+                    <label for="igstAmount">IGST Amount</label>
+                    <p-inputNumber 
+                      id="igstAmount" 
+                      formControlName="igstAmount"
+                      placeholder="Enter IGST Amount"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      (onInput)="calculateTaxAmount()"
+                    ></p-inputNumber>
+                  </div>
+                  
+                  <div class="form-field">
+                    <label for="taxAmount">Total Tax Amount</label>
+                    <p-inputNumber 
+                      id="taxAmount" 
+                      formControlName="taxAmount"
+                      placeholder="Enter Tax Amount"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      readonly
+                    ></p-inputNumber>
+                  </div>
+                  
+                  <div class="form-field">
+                    <label for="TotalAmount">Total Amount</label>
+                    <p-inputNumber 
+                      id="TotalAmount" 
+                      formControlName="TotalAmount"
+                      placeholder="Enter Total Amount"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      readonly
+                    ></p-inputNumber>
+                  </div>
+                </div>
+              </div>
             <h3 class="step-title">Charges</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -560,6 +733,7 @@
                   (click)="addCharge()"
                 ></button>
               </div>
+              
               
               <!-- Charge Form for Adding/Editing -->
               <div *ngIf="editingChargeIndex !== null" class="charge-form">
@@ -663,84 +837,126 @@
               <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
                 <p>No charges added yet. Click "Add Charge" to get started.</p>
               </div>
+              
+            
             </div>
           </div>
 
-          <!-- Step 6: Other Information -->
+          <!-- Step 6: Instructions -->
           <div *ngIf="currentStep === 6" class="step-panel">
-            <h3 class="step-title">Other Information</h3>
-            <div class="form-grid">
-              <div class="form-field">
-                <label for="riskCover">Risk Cover</label>
-                <p-select 
-                  id="riskCover" 
-                  [options]="riskCoverOptions" 
-                  formControlName="riskCover"
-                  placeholder="Select Risk Cover"
-                  class="w-full"
-                ></p-select>
+            <h3 class="step-title">Instructions</h3>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Special Handling Instructions</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Instruction" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addInstruction()"
+                ></button>
               </div>
               
-              <div class="form-field">
-                <label for="brStatus">BR Status</label>
-                <input 
-                  pInputText 
-                  id="brStatus" 
-                  formControlName="brStatus"
-                  value="Draft"
-                  readonly
-                  class="w-full"
-                />
+              <!-- Instructions Form for Adding/Editing -->
+              <div *ngIf="editingInstructionIndex !== null" class="charge-form">
+                <h5>{{ editingInstructionIndex >= 0 ? 'Edit Instruction' : 'Add New Instruction' }}</h5>
+                <form [formGroup]="tempInstructionForm">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>Instruction Type</label>
+                      <p-select 
+                        [options]="instructionOptions" 
+                        formControlName="instructionTypeId"
+                        placeholder="Select Instruction Type"
+                        class="w-full"
+                      ></p-select>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>Instruction Name</label>
+                      <input 
+                        pInputText 
+                        formControlName="name"
+                        placeholder="Enter Instruction Name"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field full-width">
+                      <label>Description</label>
+                      <input 
+                        pInputText 
+                        formControlName="description"
+                        placeholder="Enter Instruction Description"
+                        rows="3"
+                        class="w-full"
+                      >
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveInstruction()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelInstructionEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
               </div>
               
-              <div class="form-field">
-                <label for="edd">EDD (Estimated Delivery Date)</label>
-                <p-datepicker 
-                  id="edd" 
-                  formControlName="edd"
-                  [showIcon]="true"
-                  dateFormat="dd/mm/yy"
-                  placeholder="System Calculated"
-                  readonly
-                  class="w-full"
-                ></p-datepicker>
-              </div>
-              
-              <div class="form-field">
-                <label for="rdd">RDD (Required Delivery Date)</label>
-                <p-datepicker 
-                  id="rdd" 
-                  formControlName="rdd"
-                  [showIcon]="true"
-                  dateFormat="dd/mm/yy"
-                  placeholder="Select Required Delivery Date"
-                  class="w-full"
-                ></p-datepicker>
-              </div>
-              
-              <div class="form-field">
-                <label for="transportMode">Transportation Mode</label>
-                <p-select 
-                  id="transportMode" 
-                  [options]="transportModeOptions" 
-                  formControlName="transportMode"
-                  placeholder="Select Transportation Mode"
-                  class="w-full"
-                ></p-select>
-              </div>
-              
-              <div class="form-field full-width">
-                <label for="shippingInstructions">Shipping Instructions</label>
-                <textarea 
-                  pInputTextarea 
-                  id="shippingInstructions" 
-                  formControlName="shippingInstructions"
-                  placeholder="Enter Shipping Instructions"
-                  rows="3"
-                  class="w-full"
-                ></textarea>
+              <!-- Instructions Table -->
+              <div *ngIf="instructionsArray.length > 0" class="charge-table">
+                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Instruction Type</th>
+                      <th>Name</th>
+                      <th>Description</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-instruction let-i="rowIndex">
+                    <tr>
+                      <td>{{ getInstructionTypeLabel(instruction.get('instructionTypeId')?.value) }}</td>
+                      <td>{{ instruction.get('name')?.value }}</td>
+                      <td>{{ instruction.get('description')?.value }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editInstruction(i)"
+                          pTooltip="Edit Instruction"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeInstruction(i)"
+                          pTooltip="Delete Instruction"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
               </div>
             </div>
+            
+       
           </div>
 
                      <!-- Step 7: Review & Submit -->
@@ -759,62 +975,188 @@
                  <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
                </div>
                <div class="completion-text">
-                 Form Completion: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} fields ({{ getFormCompletionStatus().percentage }}%)
+                 Form Completion: {{ getFormCompletionStatus()?.completed }}/{{ getFormCompletionStatus().total }} fields ({{ getFormCompletionStatus().percentage }}%)
                </div>
              </div>
              
              <div class="review-section">
                <div class="review-summary">
                  <h4>Booking Request Summary</h4>
-                <div class="summary-grid">
-                  <div class="summary-item">
-                    <span class="label">BR Number:</span>
-                    <span class="value">{{ bookingForm.get('brNumber')?.value || 'System Generated' }}</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Customer:</span>
-                    <span class="value">{{ getCustomerName() }}</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Service Type:</span>
-                    <span class="value">{{ bookingForm.get('serviceType')?.value }}</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Origin:</span>
-                    <span class="value">{{ getLocationName('consignor') }}</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Destination:</span>
-                    <span class="value">{{ getLocationName('consignee') }}</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Total Weight:</span>
-                    <span class="value">{{ getTotalWeight() }} kg</span>
-                  </div>
-                  <div class="summary-item">
-                    <span class="label">Total Volume:</span>
-                    <span class="value">{{ getTotalVolume() }} cft</span>
-                  </div>
-                                      <div class="summary-item">
-                      <span class="label">Invoices:</span>
-                      <span class="value">{{ invoiceArray.length }} invoices</span>
-                    </div>
-                  <div class="summary-item">
-                    <span class="label">Charges:</span>
-                    <span class="value">{{ ChargeArray.length }} charges</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="review-actions">
-                <p-checkbox 
-                  id="confirmCheck" 
-                  [(ngModel)]="confirmSubmission"
-                  [binary]="true"
-                  label="I confirm that all information provided is accurate and complete"
-                ></p-checkbox>
-              </div>
-            </div>
+                 
+                 <!-- Basic Information Summary -->
+                 <div class="summary-section">
+                   <h5 class="section-title">Basic Information</h5>
+                   <div class="summary-grid">
+                     <div class="summary-item">
+                       <span class="label">Customer:</span>
+                       <span class="value">{{ bookingForm.get('customerName')?.value }}</span>
+                     </div>
+                     <div class="summary-item">
+                       <span class="label">Transport Service Type:</span>
+                       <span class="value">{{ getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
+                     </div>
+                     <div class="summary-item">
+                       <span class="label">Origin:</span>
+                       <span class="value">{{ bookingForm.get('consignorAddress')?.value }}</span>
+                     </div>
+                     <div class="summary-item">
+                       <span class="label">Pickup Date:</span>
+                       <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd/MM/yyyy' }}</span>
+                     </div>
+                     <div class="summary-item">
+                       <span class="label">RDD:</span>
+                       <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd/MM/yyyy' }}</span>
+                     </div>
+                     <div class="summary-item">
+                       <span class="label">EDD:</span>
+                       <span class="value">{{ bookingForm.get('edd')?.value | date:'dd/MM/yyyy' }}</span>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Goods Information Summary -->
+                 <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0">
+                   <h5 class="section-title">Goods Information</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Weight:</span>
+                         <span class="stat-value">{{ getTotalWeight() }} kg</span>
+                       </div>
+                       <div class="stat-item">
+                         <span class="stat-label">Total Volume:</span>
+                         <span class="stat-value">{{ getTotalVolume() }} cft</span>
+                       </div>
+                       <div class="stat-item">
+                         <span class="stat-label">Total Value:</span>
+                         <span class="stat-value">{{ getTotalGoodsValue() | currency:'INR' }}</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Shipment Details ({{ shipmentDetailsArray.length }} items)</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Article</span>
+                           <span>Packing</span>
+                           <span>Qty</span>
+                           <span>Weight</span>
+                           <span>Value</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ getArticleLabel(shipment.get('articleId')?.value) }}</span>
+                           <span>{{ getPackingTypeLabel(shipment.get('packingTypeId')?.value) }}</span>
+                           <span>{{ shipment.get('quantity')?.value }}</span>
+                           <span>{{ shipment.get('weight')?.value }} kg</span>
+                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Charges Summary -->
+                 <div class="summary-section" *ngIf="ChargeArray.length > 0">
+                   <h5 class="section-title">Charges & Amounts</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Charges:</span>
+                         <span class="stat-value">{{ ChargeArray.length }} items</span>
+                       </div>
+                       <div class="stat-item">
+                         <span class="stat-label">Freight Charge:</span>
+                         <span class="stat-value">{{ bookingForm.get('freightCharge')?.value | currency:'INR' }}</span>
+                       </div>
+                       <div class="stat-item">
+                         <span class="stat-label">Total Tax:</span>
+                         <span class="stat-value">{{ bookingForm.get('taxAmount')?.value | currency:'INR' }}</span>
+                       </div>
+                       <div class="stat-item total-amount">
+                         <span class="stat-label">Total Amount:</span>
+                         <span class="stat-value">{{ bookingForm.get('TotalAmount')?.value | currency:'INR' }}</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Charge Details</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Charge Type</span>
+                           <span>Rate</span>
+                           <span>Value</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
+                           <span>{{ charge.get('chargeRate')?.value }}%</span>
+                           <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Instructions Summary -->
+                 <div class="summary-section" *ngIf="instructionsArray.length > 0">
+                   <h5 class="section-title">Special Instructions</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Instructions:</span>
+                         <span class="stat-value">{{ instructionsArray.length }} items</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Instruction Details</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Type</span>
+                           <span>Name</span>
+                           <span>Description</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let instruction of instructionsArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ getInstructionTypeLabel(instruction.get('instructionTypeId')?.value) }}</span>
+                           <span>{{ instruction.get('name')?.value }}</span>
+                           <span>{{ instruction.get('description')?.value }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Documents Summary -->
+                 <div class="summary-section" *ngIf="invoiceArray.length > 0">
+                   <h5 class="section-title">Documents & Invoices</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Invoices:</span>
+                         <span class="stat-value">{{ invoiceArray.length }} items</span>
+                       </div>
+                       <div class="stat-item">
+                         <span class="stat-label">Total Invoice Value:</span>
+                         <span class="stat-value">{{ getTotalInvoiceValue() | currency:'INR' }}</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Invoice Details</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Invoice #</span>
+                           <span>Date</span>
+                           <span>Value</span>
+                           <span>e-Waybill</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ invoice.get('invoiceNumber')?.value }}</span>
+                           <span>{{ invoice.get('invoiceDate')?.value | date:'dd/MM/yyyy' }}</span>
+                           <span>{{ invoice.get('value')?.value | currency:'INR' }}</span>
+                           <span>{{ invoice.get('eWaybill')?.value }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+               </div>
+             </div>
           </div>
         </form>
       </div>
