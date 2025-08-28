@@ -226,15 +226,56 @@
             }
             
             label {
-              display: block;
-              margin-bottom: 0.5rem;
               font-weight: 600;
               color: #2c3e50;
               font-size: 0.9rem;
+              
+              .required {
+                color: #e74c3c;
+                font-weight: bold;
+                margin-left: 0.25rem;
+              }
             }
             
             input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
               width: 100% !important;
+            }
+            
+            // Error message styling
+            .error-message {
+              color: #e74c3c;
+              font-size: 0.8rem;
+              font-weight: 500;
+              margin-top: 0.25rem;
+              padding: 0.5rem;
+              background: #fdf2f2;
+              border: 1px solid #fecaca;
+              border-radius: 4px;
+              animation: fadeIn 0.3s ease-in;
+              
+              span {
+                display: block;
+                
+                &:not(:last-child) {
+                  margin-bottom: 0.25rem;
+                }
+              }
+            }
+            
+            // Invalid field styling
+            &.ng-invalid.ng-touched {
+              input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+                border-color: #e74c3c !important;
+                box-shadow: 0 0 0 1px #e74c3c !important;
+              }
+            }
+            
+            // Valid field styling
+            &.ng-valid.ng-touched {
+              input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+                border-color: #10b981 !important;
+                box-shadow: 0 0 0 1px #10b981 !important;
+              }
             }
             
             // Ensure date picker input has consistent width

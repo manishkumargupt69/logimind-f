@@ -978,6 +978,38 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
   }
 
+  // Helper method to check if a field is required
+  isFieldRequired(fieldName: string): boolean {
+    const control = this.bookingForm.get(fieldName);
+    if (!control) return false;
+    
+    // Check if the control has Validators.required
+    const validators = control.validator;
+    if (validators) {
+      // Check if required validator exists
+      const hasRequired = control.hasValidator(Validators.required);
+      return hasRequired;
+    }
+    
+    return false;
+  }
+
+  // Helper method to check if a temp form field is required
+  isTempFieldRequired(formGroup: FormGroup, fieldName: string): boolean {
+    const control = formGroup.get(fieldName);
+    if (!control) return false;
+    
+    // Check if the control has Validators.required
+    const validators = control?.validator;
+    if (validators) {
+      // Check if required validator exists
+      const hasRequired = control.hasValidator(Validators.required);
+      return hasRequired;
+    }
+    
+    return false;
+  }
+
   private scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
