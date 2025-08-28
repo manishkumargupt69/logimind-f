@@ -1,11 +1,37 @@
 .booking-request-create-container {
-  padding-bottom: 120px; // Add space for fixed footer
+  // Removed padding-bottom since footer is no longer fixed
+  
+  // Global date picker width fix
+  :host ::ng-deep .p-datepicker {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    
+    input {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+    }
+    
+    .p-inputtext {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+    }
+    
+    // Override any internal PrimeNG styling
+    .p-datepicker-trigger {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+  }
   
   .create-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 1rem 0;
-    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+    // position: fixed;
     
     .header-content {
       max-width: 1200px;
@@ -19,7 +45,7 @@
       
       .title-section {
         .main-title {
-          font-size: 1.5rem;
+          font-size: 1.1rem;
           font-weight: 700;
           margin: 0 0 0.5rem 0;
           display: flex;
@@ -33,7 +59,7 @@
         }
         
         .subtitle {
-          font-size: 1.1rem;
+          font-size: 1.0rem;
           margin: 0;
           font-weight: 400;
           opacity: 0.9;
@@ -44,13 +70,13 @@
         text-align: right;
         
         .progress-text {
-          font-size: 1.1rem;
+          font-size: 1.0rem;
           font-weight: 600;
           margin-bottom: 0.5rem;
         }
         
         .progress-percentage {
-          font-size: 1.5rem;
+          font-size: 1.0rem;
           font-weight: 700;
           color: #ffd700;
         }
@@ -59,9 +85,11 @@
   }
   
   .progress-section {
-    max-width: 1200px;
-    margin: 0 auto 2rem auto;
-    padding: 0 2rem;
+    // Removed fixed width constraint to make it truly responsive
+    // max-width: 1200px;
+    margin: 0 auto 1rem auto;
+    padding: 1rem;
+    // Removed position: fixed to let it flow naturally
     
     :host ::ng-deep .custom-progress-bar {
       .p-progressbar {
@@ -97,14 +125,14 @@
     
     :host ::ng-deep .custom-steps {
       .p-steps {
-        margin-bottom: 2rem;
+        // margin-bottom: 2rem;
         
         .p-steps-item {
           .p-steps-number {
             background: #e9ecef;
             color: #6c757d;
             border: 2px solid #e9ecef;
-            font-weight: 600;
+            font-weight: 400;
             transition: all 0.3s ease;
           }
           
@@ -116,13 +144,13 @@
           
           .p-steps-title {
             color: #6c757d;
-            font-weight: 500;
+            font-weight: 300;
             transition: all 0.3s ease;
           }
           
           &.p-highlight .p-steps-title {
             color: #667eea;
-            font-weight: 600;
+            font-weight: 300;
           }
         }
       }
@@ -205,8 +233,28 @@
               font-size: 0.9rem;
             }
             
-            input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber {
-              width: 100%;
+            input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+              width: 100% !important;
+            }
+            
+            // Ensure date picker input has consistent width
+            .p-datepicker {
+              width: 100% !important;
+              min-width: 100% !important;
+              max-width: 100% !important;
+              
+              input, .p-inputtext {
+                width: 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+              }
+            }
+            
+            // Force form fields with date pickers to take full width
+            .form-field:has(.p-datepicker) {
+              width: 100% !important;
+              min-width: 100% !important;
+              max-width: 100% !important;
             }
             
 
@@ -606,29 +654,148 @@
               text-align: center;
             }
             
-            .summary-grid {
-              display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-              gap: 1.5rem;
+            .summary-section {
+              margin-bottom: 2rem;
+              padding: 1.5rem;
+              background: white;
+              border-radius: 8px;
+              border: 1px solid #e9ecef;
               
-              .summary-item {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 1rem;
-                background: white;
-                border-radius: 8px;
-                border: 1px solid #e9ecef;
+              .section-title {
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: #2c3e50;
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 2px solid #667eea;
+              }
+              
+              .summary-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1rem;
+                margin-bottom: 1.5rem;
                 
-                .label {
-                  font-weight: 600;
-                  color: #2c3e50;
+                .summary-item {
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 0.75rem;
+                  background: #f8f9fa;
+                  border-radius: 6px;
+                  border: 1px solid #e9ecef;
+                  
+                  .label {
+                    font-weight: 600;
+                    color: #2c3e50;
+                    font-size: 0.9rem;
+                  }
+                  
+                  .value {
+                    font-weight: 500;
+                    color: #667eea;
+                    text-align: right;
+                  }
+                }
+              }
+              
+              .table-summary {
+                .summary-stats {
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                  gap: 1rem;
+                  margin-bottom: 1.5rem;
+                  
+                  .stat-item {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 0.75rem;
+                    background: #e8f4fd;
+                    border-radius: 6px;
+                    border: 1px solid #bee5eb;
+                    
+                    .stat-label {
+                      font-weight: 600;
+                      color: #0c5460;
+                      font-size: 0.9rem;
+                    }
+                    
+                    .stat-value {
+                      font-weight: 600;
+                      color: #0c5460;
+                      text-align: right;
+                    }
+                    
+                    &.total-amount {
+                      background: #d4edda;
+                      border-color: #c3e6cb;
+                      
+                      .stat-label, .stat-value {
+                        color: #155724;
+                      }
+                    }
+                  }
                 }
                 
-                .value {
-                  font-weight: 500;
-                  color: #667eea;
-                  text-align: right;
+                .table-preview {
+                  h6 {
+                    font-size: 1rem;
+                    font-weight: 600;
+                    color: #2c3e50;
+                    margin-bottom: 1rem;
+                    text-align: center;
+                  }
+                  
+                  .preview-table {
+                    border: 1px solid #e9ecef;
+                    border-radius: 6px;
+                    overflow: hidden;
+                    
+                    .preview-header {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                      background: #495057;
+                      color: white;
+                      font-weight: 600;
+                      font-size: 0.85rem;
+                      
+                      span {
+                        padding: 0.75rem 0.5rem;
+                        text-align: center;
+                        border-right: 1px solid #6c757d;
+                        
+                        &:last-child {
+                          border-right: none;
+                        }
+                      }
+                    }
+                    
+                    .preview-row {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                      border-bottom: 1px solid #e9ecef;
+                      font-size: 0.85rem;
+                      
+                      &:last-child {
+                        border-bottom: none;
+                      }
+                      
+                      &:nth-child(even) {
+                        background: #f8f9fa;
+                      }
+                      
+                      span {
+                        padding: 0.75rem 0.5rem;
+                        text-align: center;
+                        border-right: 1px solid #e9ecef;
+                        
+                        &:last-child {
+                          border-right: none;
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -668,14 +835,15 @@
     border-top: 1px solid #e9ecef;
     padding: 1.5rem 0;
     margin-top: 3rem;
-    position: fixed;
-    bottom: 0;
+    // Removed position: fixed to let it flow naturally
+    // bottom: 0;
     z-index: 100;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
+    // Removed fixed width constraints to make it truly responsive
+    // width: 100%;
+    // max-width: 1200px;
+    // margin-left: auto;
+    // margin-right: auto;
     
     .footer-content {
       max-width: 1200px;
@@ -744,9 +912,9 @@
 .custom-steps {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 2rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid #e0e0e0;
+  // margin-bottom: 2rem;
+  // padding: 1rem 0;
+  // border-bottom: 1px solid #e0e0e0;
   
   .step-item {
     display: flex;
@@ -769,8 +937,8 @@
     }
     
     .step-number {
-      width: 40px;
-      height: 40px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background-color: #f0f0f0;
       color: #666;
@@ -908,7 +1076,7 @@
     }
     
     .progress-section, .form-container {
-      padding: 0 1rem;
+      padding: 1rem;
     }
     
     .form-container .form-card .p-card .p-card-body {
