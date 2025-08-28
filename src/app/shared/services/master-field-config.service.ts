@@ -7702,8 +7702,9 @@ export class MasterFieldConfigService {
                     },
                     errorMessages: {
                       required: 'From geo name is required'
-                    }
+                    },
                   },
+                  syncKey:'fromGeoName',
                   placeholder: 'Enter from location',
                   options: {
                     type: 'dependent',
@@ -7713,7 +7714,7 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload:{},
                       },
                       'City': {
@@ -7760,7 +7761,7 @@ export class MasterFieldConfigService {
                   },
                 },
             {
-              name: 'fromGoogleLoc.latitude',
+              name: 'fromGoogleLocLatitude',
               label: 'From Latitude',
               colClass: 'col-span-3',
               config: {
@@ -7776,7 +7777,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 28.6448'
             },
             {
-              name: 'fromGoogleLoc.longitude',
+              name: 'fromGoogleLocLongitude',
               label: 'From Longitude',
               colClass: 'col-span-3',
               config: {
@@ -7795,7 +7796,6 @@ export class MasterFieldConfigService {
                   name: 'toGeoType',
                   label: 'To Geo Type',
                   colClass: 'col-span-3',
-                  type: 'select',
                   config: {
                     type: 'select',
                     editable: true,
@@ -7840,7 +7840,7 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload:{}
                       },
                       'City': {
@@ -7887,7 +7887,7 @@ export class MasterFieldConfigService {
                   },
                 },
             {
-              name: 'toGoogleLoc.latitude',
+              name: 'toGoogleLocLatitude',
               label: 'To Latitude',
               colClass: 'col-span-3',
               config: {
@@ -7903,7 +7903,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 19.0760'
             },
             {
-              name: 'toGoogleLoc.longitude',
+              name: 'toGoogleLocLongitude',
               label: 'To Longitude',
               colClass: 'col-span-3',
               config: {
@@ -7918,24 +7918,28 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 72.8777'
             },
-            {
-              name: 'transportModeId',
-              label: 'Transport Mode',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Transport Mode is required' }
-              },
-              placeholder: 'Select transport mode',
-              options: {
-                type: 'dynamic',
-                endpoint: 'transportMode/search-transportMode',
-                optionLabel: 'mode',
-                optionValue: 'id'
-              }
-            },
+{
+  name: 'transportModeId',
+  label: 'Transport Mode',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select',
+    editable: true,
+    validations: { required: true },
+    errorMessages: { required: 'Transport Mode is required' }
+  },
+  placeholder: 'Select transport mode',
+
+  // 🛠️ Hardcoded static options
+  options: {
+    type: 'static',
+    data: [
+      { label: 'Road', value: 'Road' },
+      { label: 'Air', value: 'Air' }
+    ]
+  }
+},
+
             {
               name: 'googleKm',
               label: 'Distance (Google, km)',
@@ -7943,7 +7947,11 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
-                validations: { required: true, min: 0 },
+                validations: { required: true, min: 0 ,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$'
+
+                  
+                },
                 errorMessages: {
                   required: 'Distance is required',
                   min: 'Distance must be at least 0'
@@ -7951,21 +7959,26 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 1400.5'
             },
-            {
-              name: 'routeKm',
-              label: 'Distance (Route, km)',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: { required: true, min: 0 },
-                errorMessages: {
-                  required: 'Route distance required',
-                  min: 'Must be at least 0'
-                }
-              },
-              placeholder: 'e.g. 1450.3'
-            },
+           {
+  name: 'routeKm',
+  label: 'Distance (Route, km)',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      required: true,
+      pattern: '^[0-9]+(\\.[0-9]+)?$'
+    },
+    errorMessages: {
+      required: 'Route distance required',
+      pattern: 'Only numbers allowed with at most one dot'
+    }
+  },
+  transformType: 'numbers-only',
+  specialCase: '.',  // Allows typing the dot manually
+  placeholder: 'e.g. 1450.3'
+},
             {
               name: 't_hrs',
               label: 'Time (hours)',
@@ -8040,8 +8053,8 @@ export class MasterFieldConfigService {
                         editable: true,
                         validations: { required: true },
                         errorMessages: { required: 'Required' }
-                      }
-                    },
+                      },
+ syncKey:'fromGeoName'                    },
                     {
                       name: 'to',
                       label: 'To',
