@@ -5731,6 +5731,9 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations:{
+                  required: true
+                },
                 errorMessages: {
                   required: 'Please select a state'
                 }
@@ -5751,6 +5754,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -5773,6 +5777,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations:{required: true},
                 errorMessages: {
                   required: 'Please select a postal code'
                 }
@@ -5800,24 +5805,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'gstNumber',
-              label: 'GST No.',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
-                },
-                errorMessages: {
-                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
-                }
-              },
-              showWhen: { field: 'gstRegistered', value: true },
-              placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercaseWithNumbers'
-            },
-            {
               name: 'panNumber',
               label: 'PAN No.',
               colClass: 'col-span-3',
@@ -5837,6 +5824,27 @@ export class MasterFieldConfigService {
               transformType: 'uppercaseWithNumbers',
               placeholder: 'e.g. ABCDE1234F',
             },
+            {
+              name: 'gstNumber',
+              label: 'GST No.',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                },
+                errorMessages: {
+                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                }
+              },
+              placeholder: 'e.g. 22AAAAA0000A1Z5',
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNumber'],
+                prefixBuilder: 'gstPrefix'             
+              }
+            },                       
             {
               name: 'tinNumber',
               label: 'TIN No',
