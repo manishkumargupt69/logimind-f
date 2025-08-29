@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -7,8 +7,8 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-role',
@@ -26,11 +26,16 @@ export class RoleComponent {
   private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-
+  private roleManagementService = inject(RoleManagementService)
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -43,7 +48,6 @@ export class RoleComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -52,29 +56,49 @@ export class RoleComponent {
     }
   };
 exportFn = (payload: any) => this.orgService.getRole(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    
-    // Subscribe to form submit events - allow retries after failures
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'role') {
-        console.log('Form submit event received:', event);
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    
-    // Subscribe to form cancel events
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'role') {
-        this.handleFormCancel();
-      }
-    });
-  }
+constructor(private route: ActivatedRoute){}
 
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
+ngOnInit(): void {
+  // First try to get from query params
+  this.route.queryParams.subscribe((params: any) => {
+    if (params['moduleName'] && params['componentName']) {
+      this.moduleName = params['moduleName'];
+      this.componentName = params['componentName'];
+      // Store in session storage for persistence
+      sessionStorage.setItem('currentModule', this.moduleName);
+      sessionStorage.setItem('currentComponent', this.componentName);
+    } else {
+      // If no query params, try to get from session storage
+      this.moduleName = sessionStorage.getItem('currentModule') || '';
+      this.componentName = sessionStorage.getItem('currentComponent') || '';
+    }
+  });
+  this.getData(this.lastPayload);
+  this.setToolbarPermissions();
+  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    if (event.master === 'role') {
+      this.handleFormSubmit(event?.value, event?.id);
+    }
+  })
+  this.formEvents.formCancel$.subscribe(event => {
+    if (event.master === 'role') {
+      this.handleFormCancel();
+    }
+  });
+
+}
+
+onTablePayload(payload: any) {
+  this.lastPayload = { ...this.lastPayload, ...payload };
+  this.getData(this.lastPayload);
+}
+setToolbarPermissions() {
+  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+  this.showView = permissions.includes('read');
+  this.showAdd = permissions.includes('write');
+  this.showEdit = permissions.includes('write');
+  this.showDelete = permissions.includes('delete');
+}
 
   getData(payload: any) {
     const apiPayload = {

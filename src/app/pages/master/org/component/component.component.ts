@@ -33,12 +33,7 @@ export class ComponentComponent {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'moduleName', headerName: 'Module Name', filter: true, sortable: true },
-    { field: 'componentName', headerName: 'Component Name', filter: true, sortable: true },
-    { field: 'componentType', headerName: 'Component Type', filter: true, sortable: true },
-    { field: 'description', headerName: 'Description', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -50,7 +45,6 @@ export class ComponentComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -58,14 +52,7 @@ export class ComponentComponent {
       headerCheckbox: true
     }
   };
-      exportFn = (payload: any) => this.orgService.getComponent(payload);
-
-  fields = [
-    { field: 'moduleName', headerName: 'Module Name', filter: true, sortable: true },
-    { field: 'componentName', headerName: 'Component Name', filter: true, sortable: true },
-    { field: 'componentType', headerName: 'Component Type', filter: true, sortable: true },
-    { field: 'description', headerName: 'Description', filter: true, sortable: true }
-  ];
+  exportFn = (payload: any) => this.orgService.getComponent(payload);
 
   showAdd = false;
   showEdit = false;
@@ -132,7 +119,10 @@ export class ComponentComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include:{
+        parent: {select: {componentName: true}}
+      }
     };
     this.orgService.getComponent(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
