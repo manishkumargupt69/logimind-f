@@ -1,7 +1,6 @@
 import { Routes } from "@angular/router";
 import { ItemComponent } from "./item.component";
 import { ArticleComponent } from "./article/article.component";
-import { PackingMaterialComponent } from "./packing-material/packing-material.component";
 import { OemComponent } from "./oem/oem.component";
 import { EquipmentComponent } from "./equipment/equipment.component";
 import { ItemsComponent } from "./item/item.component";
@@ -28,17 +27,6 @@ export const ITEM_ROUTES: Routes = [
     { 
         path: 'article/article-form', 
         data: { breadcrumb: 'Article Form' }, 
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
-    },
-    { 
-        path: 'packing-material', 
-        data: { breadcrumb: 'Packing-Material' }, 
-        component: PackingMaterialComponent
-    },
-    { 
-        path: 'packing-material/packing-material-form', 
-        data: { breadcrumb: 'Packing-Material Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

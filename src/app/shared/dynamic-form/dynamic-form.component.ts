@@ -177,6 +177,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   tabularFormSubscriptions: Map<string, any> = new Map();
   // Tabular field dependencies
   tabularDependencies: Map<string, any> = new Map();
+  formGroup: any;
 
   constructor(
     private fb: FormBuilder,
@@ -192,9 +193,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDependentFields();
     this.setupSyncFields();
     this.setupGeoAutoFill();
+    this.setupDistanceTimeAutoFill();
+this.setupTemplateAutoFill();
+
+    this.setupTabularLinkFieldHandlers(); 
+    // Unified GST update logic
+    const updateGstFromStateAndPan = () => {
+      const stateId = this.form.get('stateId')?.value;
+      const panNo = this.form.get('panNo')?.value;
+      const gstControl = this.form.get('gstNo');
+
+      if (!stateId || !panNo || !gstControl) return;
+
+      const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+      if (!selectedState) return;
+
+      const stateCode = selectedState.stateCode || '';
+      const panUpper = panNo.toUpperCase();
+
+      // Fixed middle character and suffix (can adjust as needed)
+      // Or pull from existing gst value if needed
+
+      const newGst = `${stateCode}${panUpper}`;
+
+      if (gstControl?.value !== newGst) {
+        gstControl?.setValue(newGst, { emitEvent: false });
+      }
+    };
+
+    this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
+    this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
+    this.setupSyncFields();
     this.setupTabularLinkFieldHandlers();
     this.setupSyncFields();
     this.setupFieldSync();
+    this.setupTemplateAutoFill();
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -205,6 +239,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupDependentFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
+      this.setupDistanceTimeAutoFill();
+
       this.setupFieldSync();
     }
   }
@@ -228,7 +264,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const getPrefix = () => {
         if (prefixBuilder === 'gstPrefix') {
           const stateId = this.form.get('stateId')?.value;
-          const panNo = this.form.get('panNumber')?.value;
+          const panNo = this.form.get('panNo')?.value;
   
           if (!stateId || !panNo || panNo.length < 10) return '';
   
@@ -307,10 +343,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (!field.name) {
         continue;
       }
-
       // Set default values based on field type and configuration
       // Priority: initialValue > field.defaultValue > field.config.defaultValue > type-specific defaults
-      group[field.name] = [
+      let value =
         this.initialValue[field?.name] ??
         field?.defaultValue ??
         (field?.config?.type === 'checkbox'
@@ -318,12 +353,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           : field?.config?.type === 'multi-select'
             ? []
             : ''
-        ),
-        this.buildValidators(field)
-      ];
+        );
+      // Autofill date fields (convert string to Date object if needed)
+      if (field?.config?.type === 'date' && value) {
+        if (typeof value === 'string' || typeof value === 'number') {
+          value = new Date(value);
+        }
+      }
+
+      group[field.name] = [value, this.buildValidators(field)];
     }
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
+this.form.patchValue(this.initialValue);
 
     const lengthControl = this.form.get('dimensionLength');
     const widthControl = this.form.get('dimensionWidth');
@@ -1149,7 +1191,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     return [];
   }
-
   private flattenGroupedFields(groupedFields: any[], skipShowWhenCheck: boolean = false): any[] {
 
     // Validate input
@@ -1186,80 +1227,372 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
     return flattened;
   }
+private setupGeoAutoFill() {
+  const geofencingControl = this.form?.get('Geofencing');
+  const locationNameControl = this.form?.get('locationName');
 
-  private setupGeoAutoFill() {
-    const geofencingControl = this.form?.get('Geofencing');
-    const locationNameControl = this.form?.get('locationName');
+  const fromGeoTypeControl = this.form.get('fromGeoType');
+  const fromGeoNameControl = this.form.get('fromGeoName');
+  const toGeoTypeControl = this.form.get('toGeoType');
+  const toGeoNameControl = this.form.get('toGeoName');
 
-    if (!geofencingControl || !locationNameControl) {
+  const safeSet = (key: string, val: any) => {
+    const ctrl = this.form.get(key);
+    if (ctrl) {
+      ctrl.setValue(val ?? '', { emitEvent: true });
+      ctrl.updateValueAndValidity({ emitEvent: true });
+    }
+  };
+
+  const fillFromLocationName = (name: string, latKey: string, lngKey: string, linkKey?: string) => {
+    console.log(`🚀 fillFromLocationName called with:`, { name, latKey, lngKey, linkKey });
+    
+    if (!name?.trim()) {
+      console.log(`⚠️ Empty name provided, clearing fields:`, { latKey, lngKey, linkKey });
+      safeSet(latKey, '');
+      safeSet(lngKey, '');
+      if (linkKey) safeSet(linkKey, '');
       return;
     }
 
-    const fillFromApi = () => {
-      const geofencing = geofencingControl.value;
-      const locationName = locationNameControl.value;
+    console.log(`🌍 Fetching coordinates for: ${name} -> ${latKey}, ${lngKey}`);
 
-      if (geofencing === 'YES' && locationName && String(locationName)?.trim()?.length > 0) {
-        const sub = this.dynamicOptionsService
-          .getGeoFromLocationName(locationName)
-          .subscribe((res: any) => {
-            const data = res || {};
-            const lat = data?.location?.lat;
-            const lng = data?.location?.lng;
-            const formatted = data?.formattedAddress || '';
+    this.dynamicOptionsService.getGeoFromLocationName(name).subscribe((res: any) => {
+      console.log(`📡 API Response for ${name}:`, res);
+      
+      // Handle different possible response structures
+      let lat = '';
+      let lng = '';
+      let formatted = '';
 
-            const latCtrl = this.form.get('latitude');
-            const lngCtrl = this.form.get('longitude');
-            const linkCtrl = this.form.get('googleLocation');
-
-            // Defer to next tick to ensure controls are present and visible
-            setTimeout(() => {
-              if (latCtrl && lat != null) {
-                latCtrl?.setValue(lat, { emitEvent: false });
-                latCtrl?.updateValueAndValidity({ emitEvent: false });
-              }
-              if (lngCtrl && lng != null) {
-                lngCtrl?.setValue(lng, { emitEvent: false });
-                lngCtrl?.updateValueAndValidity({ emitEvent: false });
-              }
-              if (linkCtrl) {
-                let link = '';
-                if (lat != null && lng != null) {
-                  link = `https://www.google.com/maps?q=${lat},${lng}`;
-                } else if (formatted) {
-                  link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
-                }
-                if (link) {
-                  linkCtrl?.setValue(link, { emitEvent: false });
-                  linkCtrl?.updateValueAndValidity({ emitEvent: false });
-                }
-              }
-            });
-          });
-        this.subscriptions.push(sub);
+      if (res?.location?.lat && res?.location?.lng) {
+        // Standard structure: res.data.location.lat/lng
+        lat = res.location.lat;
+        lng = res.location.lng;
+        formatted = res.formattedAddress || '';
+      } else if (res?.lat && res?.lng) {
+        // Alternative structure: res.data.lat/lng
+        lat = res.lat;
+        lng = res.lng;
+        formatted = res.formattedAddress || res.address || '';
+      } else if (res?.data?.location?.lat && res?.data?.location?.lng) {
+        // Nested structure: res.data.data.location.lat/lng
+        lat = res.data.location.lat;
+        lng = res.data.location.lng;
+        formatted = res.data.formattedAddress || res.data.address || '';
+      } else if (res?.data?.lat && res?.data?.lng) {
+        // Another alternative: res.data.data.lat/lng
+        lat = res.data.lat;
+        lng = res.data.lng;
+        formatted = res.data.formattedAddress || res.data.address || '';
       }
-    };
 
+      console.log(`📍 Coordinates extracted for ${name}:`, { lat, lng, formatted });
+
+      safeSet(latKey, lat);
+      safeSet(lngKey, lng);
+
+      console.log(`📍 Coordinates set for ${name}:`, { lat, lng, latKey, lngKey });
+
+      if (linkKey) {
+        let link = '';
+        if (lat && lng) link = `https://www.google.com/maps?q=${lat},${lng}`;
+        else if (formatted) link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
+        safeSet(linkKey, link);
+      }
+
+      // Trigger distance calculation after coordinates are set
+      setTimeout(() => {
+        console.log('🔄 Triggering distance calculation after coordinate update');
+        console.log('📍 Current form state before calculation:');
+        console.log('  - fromGoogleLocLatitude:', this.form.get('fromGoogleLocLatitude')?.value);
+        console.log('  - fromGoogleLocLongitude:', this.form.get('fromGoogleLocLongitude')?.value);
+        console.log('  - toGoogleLocLatitude:', this.form.get('toGoogleLocLatitude')?.value);
+        console.log('  - toGoogleLocLongitude:', this.form.get('toGoogleLocLongitude')?.value);
+        
+        // Only trigger if both from and to coordinates are available
+        const fromLat = this.form.get('fromGoogleLocLatitude')?.value;
+        const fromLng = this.form.get('fromGoogleLocLongitude')?.value;
+        const toLat = this.form.get('toGoogleLocLatitude')?.value;
+        const toLng = this.form.get('toGoogleLocLongitude')?.value;
+        
+        if (fromLat && fromLng && toLat && toLng) {
+          console.log('✅ All coordinates available, triggering distance calculation');
+          this.manualTriggerDistanceCalculation();
+        } else {
+          console.log('⚠️ Not all coordinates available yet, skipping distance calculation');
+        }
+      }, 500);
+    });
+  };
+
+  // 👇 Logic for old Location Master
+  if (geofencingControl && locationNameControl) {
     const sub1 = geofencingControl.valueChanges.subscribe((val: any) => {
       if (val !== 'YES') {
-        const latCtrl = this.form.get('latitude');
-        const lngCtrl = this.form.get('longitude');
-        const linkCtrl = this.form.get('googleLocation');
-        latCtrl?.setValue('', { emitEvent: false });
-        lngCtrl?.setValue('', { emitEvent: false });
-        linkCtrl?.setValue('', { emitEvent: false });
-        latCtrl?.updateValueAndValidity({ emitEvent: false });
-        lngCtrl?.updateValueAndValidity({ emitEvent: false });
-        linkCtrl?.updateValueAndValidity({ emitEvent: false });
+        ['latitude', 'longitude', 'googleLocation'].forEach(f => safeSet(f, ''));
         return;
       }
-      fillFromApi();
+      fillFromLocationName(locationNameControl.value, 'latitude', 'longitude', 'googleLocation');
     });
-    const sub2 = locationNameControl.valueChanges.pipe(debounceTime(1000)).subscribe(() => fillFromApi());
+
+    const sub2 = locationNameControl.valueChanges.pipe(debounceTime(1000)).subscribe(val => {
+      if (geofencingControl.value === 'YES') {
+        fillFromLocationName(val, 'latitude', 'longitude', 'googleLocation');
+      }
+    });
+
     this.subscriptions.push(sub1, sub2);
 
-    fillFromApi();
+    if (geofencingControl.value === 'YES' && locationNameControl.value) {
+      fillFromLocationName(locationNameControl.value, 'latitude', 'longitude', 'googleLocation');
+    }
   }
+
+  // 👇 Logic for Transport Route
+  if (fromGeoTypeControl && fromGeoNameControl && toGeoTypeControl && toGeoNameControl) {
+    const sub3 = fromGeoNameControl.valueChanges.pipe(debounceTime(500)).subscribe(val => {
+      fillFromLocationName(val, 'fromGoogleLocLatitude', 'fromGoogleLocLongitude');
+    });
+
+    const sub4 = fromGeoTypeControl.valueChanges.subscribe(() => {
+      fromGeoNameControl.setValue('');
+      safeSet('fromGoogleLocLatitude', '');
+      safeSet('fromGoogleLocLongitude', '');
+    });
+
+    const sub5 = toGeoNameControl.valueChanges.pipe(debounceTime(500)).subscribe(val => {
+      fillFromLocationName(val, 'toGoogleLocLatitude', 'toGoogleLocLongitude');
+    });
+
+    const sub6 = toGeoTypeControl.valueChanges.subscribe(() => {
+      toGeoNameControl.setValue('');
+      safeSet('toGoogleLocLatitude', '');
+      safeSet('toGoogleLocLongitude', '');
+    });
+
+    this.subscriptions.push(sub3, sub4, sub5, sub6);
+
+    // Initial fill if values exist
+    if (fromGeoNameControl.value) {
+      fillFromLocationName(fromGeoNameControl.value, 'fromGoogleLocLatitude', 'fromGoogleLocLongitude');
+    }
+    if (toGeoNameControl.value) {
+      fillFromLocationName(toGeoNameControl.value, 'toGoogleLocLatitude', 'toGoogleLocLongitude');
+    }
+  }
+}
+private setupDistanceTimeAutoFill() {
+  // Look for common field name patterns for coordinates
+  const fromLatCtrl = this.form.get('fromGoogleLocLatitude') || this.form.get('fromLatitude') || this.form.get('fromLat');
+  const fromLngCtrl = this.form.get('fromGoogleLocLongitude') || this.form.get('fromLongitude') || this.form.get('fromLng');
+  const toLatCtrl = this.form.get('toGoogleLocLatitude') || this.form.get('toLatitude') || this.form.get('toLat');
+  const toLngCtrl = this.form.get('toGoogleLocLongitude') || this.form.get('toLongitude') || this.form.get('toLng');
+  
+  // Look for common field name patterns for transport mode
+  const modeCtrl = this.form.get('transportModeId') || this.form.get('transportMode') || this.form.get('mode');
+
+  // Look for common field name patterns for distance and time fields
+  const distanceField = this.form.get('googleKm') || this.form.get('distance') || this.form.get('km') || this.form.get('kilometers');
+  const hoursField = this.form.get('t_hrs') || this.form.get('hours') || this.form.get('hrs') || this.form.get('durationHours');
+  const daysField = this.form.get('t_days') || this.form.get('days') || this.form.get('durationDays');
+
+  // Check if we have the required controls
+  if (!fromLatCtrl || !fromLngCtrl || !toLatCtrl || !toLngCtrl) {
+    console.log('⚠️ Distance/Time auto-fill: Missing coordinate controls');
+    console.log('  - fromLatCtrl:', !!fromLatCtrl, 'fromLatCtrl?.value:', fromLatCtrl?.value);
+    console.log('  - fromLngCtrl:', !!fromLngCtrl, 'fromLngCtrl?.value:', fromLngCtrl?.value);
+    console.log('  - toLatCtrl:', !!toLatCtrl, 'toLatCtrl?.value:', toLatCtrl?.value);
+    console.log('  - toLngCtrl:', !!toLngCtrl, 'toLngCtrl?.value:', toLngCtrl?.value);
+    return;
+  }
+
+  if (!distanceField || !hoursField || !daysField) {
+    console.log('⚠️ Distance/Time auto-fill: Missing distance/time fields');
+    console.log('  - distanceField:', !!distanceField);
+    console.log('  - hoursField:', !!hoursField);
+    console.log('  - daysField:', !!daysField);
+    return;
+  }
+
+  console.log('✅ Distance/Time auto-fill setup complete with controls:');
+  console.log('  - Coordinate controls found and subscribed');
+  console.log('  - Distance/Time fields found and ready');
+
+  const updateDistance = () => {
+    const fromLat = fromLatCtrl?.value;
+    const fromLng = fromLngCtrl?.value;
+    const toLat = toLatCtrl?.value;
+    const toLng = toLngCtrl?.value;
+    const mode = modeCtrl?.value || 'Road'; // Default to driving if no mode specified
+
+    console.log('🔄 Distance calculation triggered with coordinates:', { fromLat, fromLng, toLat, toLng, mode });
+
+    if (!fromLat || !fromLng || !toLat || !toLng) {
+      console.log('⚠️ Skipping Distance API: missing coordinates');
+      return;
+    }
+
+    const origins = `${fromLat},${fromLng}`;
+    const destinations = `${toLat},${toLng}`;
+
+    console.log('📡 Hitting Distance API with:', { origins, destinations, mode });
+
+    this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
+      next: (res) => {
+        console.log('✅ Distance API success:', res);
+        console.log('🔍 Raw response structure:', {
+          hasData: !!res?.data,
+          hasDistance: !!res?.data?.distance,
+          hasDuration: !!res?.data?.duration,
+          distanceKeys: res?.data?.distance ? Object.keys(res.data.distance) : 'No distance',
+          durationKeys: res?.data?.duration ? Object.keys(res.data.duration) : 'No duration',
+          fullDistance: res?.data?.distance,
+          fullDuration: res?.data?.duration
+        });
+
+        const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
+        const hrs = (res?.duration?.value ?? res?.data?.duration?.value ?? 0) / 3600;
+        const days = Math.floor(hrs / 24);
+
+        console.log('🔍 Parsed values:', {
+          rawKm: res?.distance?.kilometers ?? res?.data?.distance?.kilometers,
+          rawDurationValue: res?.duration?.value ?? res?.data?.duration?.value,
+          calculatedKm: km,
+          calculatedHrs: hrs,
+          calculatedDays: days
+        });
+
+        // Look for common field name patterns for distance and time fields
+        const distanceField = this.form.get('googleKm') || this.form.get('distance') || this.form.get('km') || this.form.get('kilometers');
+        const hoursField = this.form.get('t_hrs') || this.form.get('hours') || this.form.get('hrs') || this.form.get('durationHours');
+        const daysField = this.form.get('t_days') || this.form.get('days') || this.form.get('durationDays');
+
+        console.log('🔍 Found fields:', { 
+          distanceField: !!distanceField, 
+          hoursField: !!hoursField, 
+          daysField: !!daysField,
+          distanceFieldName: distanceField ? 'Found' : 'Not found',
+          hoursFieldName: hoursField ? 'Found' : 'Not found',
+          daysFieldName: daysField ? 'Found' : 'Not found'
+        });
+
+        // Update distance field
+        if (distanceField) {
+          distanceField.setValue(km, { emitEvent: false });
+          console.log(`✅ Updated distance field with value: ${km}`);
+        } else {
+          console.log('❌ Distance field not found');
+        }
+
+        // Update hours field
+        if (hoursField) {
+          hoursField.setValue(Math.round(hrs), { emitEvent: false });
+          console.log(`✅ Updated hours field with value: ${Math.round(hrs)}`);
+        } else {
+          console.log('❌ Hours field not found');
+        }
+
+        // Update days field
+        if (daysField) {
+          daysField.setValue(days, { emitEvent: false });
+          console.log(`✅ Updated days field with value: ${days}`);
+        } else {
+          console.log('❌ Days field not found');
+        }
+
+        console.log('✅ Updated distance/time fields:', { km, hours: Math.round(hrs), days });
+      },
+      error: (err) => {
+        console.error('❌ Distance API error', err);
+      }
+    });
+  };
+
+  // Subscribe to changes in coordinate fields
+  const subscriptions = [
+    fromLatCtrl.valueChanges.subscribe(updateDistance),
+    fromLngCtrl.valueChanges.subscribe(updateDistance),
+    toLatCtrl.valueChanges.subscribe(updateDistance),
+    toLngCtrl.valueChanges.subscribe(updateDistance)
+  ];
+
+  // Also subscribe to transport mode changes if available
+  if (modeCtrl) {
+    subscriptions.push(modeCtrl.valueChanges.subscribe(updateDistance));
+  }
+
+  // Add all subscriptions to the main subscriptions array
+  this.subscriptions.push(...subscriptions);
+
+  // Initial calculation if coordinates are already set
+  if (fromLatCtrl.value && fromLngCtrl.value && toLatCtrl.value && toLngCtrl.value) {
+    console.log('🚀 Initial distance calculation');
+    updateDistance();
+  }
+}
+
+
+
+fillLatLng(locationData: any) {
+  console.log('[fillLatLng] called with:', locationData);
+
+  const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
+
+  console.log(`[fillLatLng] geoType: ${geoType}, geoValue: ${geoValue}, name: ${name}`);
+  console.log(`[fillLatLng] latCtrlPath: ${latCtrlPath}, lngCtrlPath: ${lngCtrlPath}`);
+
+  // Try to get latitude control
+  const latControl = this.getControlByPath(latCtrlPath);
+  console.log('[fillLatLng] Latitude control:', latControl);
+
+  // Try to get longitude control
+  const lngControl = this.getControlByPath(lngCtrlPath);
+  console.log('[fillLatLng] Longitude control:', lngControl);
+
+  if (!latControl || !lngControl) {
+    console.warn(`[fillLatLng] Latitude or Longitude control missing for paths: ${latCtrlPath} ${lngCtrlPath}`);
+    return;
+  }
+
+  // Assuming locationData contains a location object with lat/lng
+  if (locationData.location) {
+    console.log('[fillLatLng] Location data received:', locationData.location);
+
+    const { lat, lng } = locationData.location;
+
+    if (lat && lng) {
+      console.log(`[fillLatLng] Setting latitude to ${lat} and longitude to ${lng}`);
+      latControl.setValue(lat);
+      lngControl.setValue(lng);
+    } else {
+      console.warn('[fillLatLng] Latitude or Longitude missing in location object');
+    }
+  } else {
+    console.warn('[fillLatLng] Location object missing in data');
+  }
+}
+
+// Helper function to get control by path safely
+getControlByPath(path: string) {
+  // This depends on how your form/group is structured
+  // Example assuming a nested FormGroup structure:
+  const parts = path.split('.');
+  let control = this.formGroup; // or whatever your root FormGroup is
+
+  for (const part of parts) {
+    if (control && control.get) {
+      control = control.get(part);
+    } else {
+      console.warn(`[getControlByPath] Control not found at part: ${part}`);
+      return null;
+    }
+  }
+  return control;
+}
+
+
+
 
   private setupSyncFields() {
     // Ensure form is available before processing
@@ -2027,10 +2360,146 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return false;
     }
   }
-  private setupTabularLinkFieldHandlers(): void {
-    this.tabularFields.forEach(tabularField => {
-      const fieldName = tabularField.name;
-      const columns = tabularField.config?.tabular?.columns || [];
+
+  // Debug method to check available form fields
+  debugFormFields(): void {
+    if (!this.form) {
+      console.log('❌ Form not initialized');
+      return;
+    }
+
+    console.log('🔍 Available form fields:');
+    Object.keys(this.form.controls).forEach(key => {
+      const control = this.form.get(key);
+      console.log(`  - ${key}: ${control?.value} (type: ${control?.constructor.name})`);
+    });
+
+    // Check for coordinate-related fields specifically
+    const coordinateFields = [
+      'fromGoogleLocLatitude', 'fromGoogleLocLongitude', 'fromLatitude', 'fromLongitude', 'fromLat', 'fromLng',
+      'toGoogleLocLatitude', 'toGoogleLocLongitude', 'toLatitude', 'toLongitude', 'toLat', 'toLng'
+    ];
+
+    console.log('📍 Coordinate fields status:');
+    coordinateFields.forEach(fieldName => {
+      const control = this.form.get(fieldName);
+      if (control) {
+        console.log(`  ✅ ${fieldName}: ${control.value}`);
+      } else {
+        console.log(`  ❌ ${fieldName}: Not found`);
+      }
+    });
+
+    // Check for distance/time fields
+    const distanceTimeFields = [
+      'googleKm', 'distance', 'km', 'kilometers',
+      't_hrs', 'hours', 'hrs', 'durationHours',
+      't_days', 'days', 'durationDays'
+    ];
+
+    console.log('⏱️ Distance/Time fields status:');
+    distanceTimeFields.forEach(fieldName => {
+      const control = this.form.get(fieldName);
+      if (control) {
+        console.log(`  ✅ ${fieldName}: ${control.value}`);
+      } else {
+        console.log(`  ❌ ${fieldName}: Not found`);
+      }
+    });
+  }
+
+  // Manual trigger for distance calculation (for testing)
+  manualTriggerDistanceCalculation(): void {
+    console.log('🚀 Manually triggering distance calculation...');
+    
+    // Look for common field name patterns for coordinates
+    const fromLatCtrl = this.form.get('fromGoogleLocLatitude') || this.form.get('fromLatitude') || this.form.get('fromLat');
+    const fromLngCtrl = this.form.get('fromGoogleLocLongitude') || this.form.get('fromLongitude') || this.form.get('fromLng');
+    const toLatCtrl = this.form.get('toGoogleLocLatitude') || this.form.get('toLatitude') || this.form.get('toLat');
+    const toLngCtrl = this.form.get('toGoogleLocLongitude') || this.form.get('toLongitude') || this.form.get('toLng');
+    
+    if (!fromLatCtrl || !fromLngCtrl || !toLatCtrl || !toLngCtrl) {
+      console.log('❌ Missing coordinate controls for manual calculation');
+      this.debugFormFields();
+      return;
+    }
+
+    const fromLat = fromLatCtrl.value;
+    const fromLng = fromLngCtrl.value;
+    const toLat = toLatCtrl.value;
+    const toLng = toLngCtrl.value;
+
+    console.log('📍 Current coordinates:', { fromLat, fromLng, toLat, toLng });
+
+    if (!fromLat || !fromLng || !toLat || !toLng) {
+      console.log('❌ Missing coordinate values for manual calculation');
+      return;
+    }
+
+    // Look for common field name patterns for transport mode
+    const modeCtrl = this.form.get('transportModeId') || this.form.get('transportMode') || this.form.get('mode');
+    const mode = modeCtrl?.value || 'Road';
+
+    const origins = `${fromLat},${fromLng}`;
+    const destinations = `${toLat},${toLng}`;
+
+    console.log('📡 Calling Distance API with:', { origins, destinations, mode });
+
+    this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
+      next: (res) => {
+        console.log('✅ Manual Distance API success:', res);
+        console.log('🔍 Manual - Raw response structure:', {
+          hasData: !!res?.data,
+          hasDistance: !!res?.data?.distance,
+          hasDuration: !!res?.data?.duration,
+          distanceKeys: res?.data?.distance ? Object.keys(res.data.distance) : 'No distance',
+          durationKeys: res?.data?.duration ? Object.keys(res.data.duration) : 'No duration',
+          fullDistance: res?.data?.distance,
+          fullDuration: res?.data?.duration
+        });
+        
+        const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
+        const hrs = (res?.duration?.value ?? res?.data?.duration?.value ?? 0) / 3600;
+        const days = Math.floor(hrs / 24);
+
+        console.log('🔍 Manual - Parsed values:', {
+          rawKm: res?.distance?.kilometers ?? res?.data?.distance?.kilometers,
+          rawDurationValue: res?.duration?.value ?? res?.data?.duration?.value,
+          calculatedKm: km,
+          calculatedHrs: hrs,
+          calculatedDays: days
+        });
+
+        // Look for common field name patterns for distance and time fields
+        const distanceField = this.form.get('googleKm') || this.form.get('distance') || this.form.get('km') || this.form.get('kilometers');
+        const hoursField = this.form.get('t_hrs') || this.form.get('hours') || this.form.get('hrs') || this.form.get('durationHours');
+        const daysField = this.form.get('t_days') || this.form.get('days') || this.form.get('durationDays');
+
+        // Update fields if found
+        if (distanceField) {
+          distanceField.setValue(km, { emitEvent: false });
+          console.log(`✅ Updated distance field (${distanceField.value})`);
+        }
+        if (hoursField) {
+          hoursField.setValue(Math.round(hrs), { emitEvent: false });
+          console.log(`✅ Updated hours field (${hoursField.value})`);
+        }
+        if (daysField) {
+          daysField.setValue(days, { emitEvent: false });
+          console.log(`✅ Updated days field (${daysField.value})`);
+        }
+
+        console.log('✅ Manual calculation complete:', { km, hours: Math.round(hrs), days });
+      },
+      error: (err) => {
+        console.error('❌ Manual Distance API error', err);
+      }
+    });
+  }
+private setupTabularLinkFieldHandlers(): void {
+  this.tabularFields.forEach(tabularField => {
+    const fieldName = tabularField.name;
+    const columns = tabularField.config?.tabular?.columns || [];
 
       columns.forEach((column: any) => {
         if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
@@ -2074,6 +2543,52 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
   }
+private fillTemplate(template: string, formValue: any): string {
+  let result = template;
+
+  const matches = template.match(/{{(.*?)}}/g);
+
+  if (matches) {
+    matches.forEach((match) => {
+      const key = match.replace(/{{|}}/g, '').trim();
+
+      if (key === 'via') {
+        // 📦 Special case: get "to" values from via tabular data
+        const viaData = this.tabularFieldData?.['via'] || [];
+
+        const stops = viaData.map((v: any) => v.to).filter(Boolean);
+        const viaStr = stops.length > 0 ? ` via ${stops.join(', ')}` : '';
+
+        result = result.replace(match, viaStr);
+      } else {
+        // 🔁 Default case for regular fields
+        const value = formValue?.[key] ?? '';
+        result = result.replace(match, value);
+      }
+    });
+  }
+
+  return result.replace(/\s+/g, ' ').trim();
+}
+
+private setupTemplateAutoFill() {
+  const fieldsToProcess = this.flattenGroupedFields(this.fields, true);
+  const templateFields = fieldsToProcess.filter(f => f.config?.template);
+
+  if (!templateFields.length) return;
+
+  this.form.valueChanges.subscribe(formValue => {
+    for (const field of templateFields) {
+      const template = field.config.template;
+      const generatedValue = this.fillTemplate(template, formValue);
+      const control = this.form.get(field.name);
+
+      if (control && control.value !== generatedValue) {
+        control.setValue(generatedValue, { emitEvent: false });
+      }
+    }
+  });
+}
 
 
 }

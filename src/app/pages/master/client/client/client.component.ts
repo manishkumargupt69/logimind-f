@@ -10,8 +10,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { take } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-client',
@@ -40,15 +38,9 @@ export class ClientComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
-
   moduleName = '';
   componentName = '';
-  columnDefs = [
-    { field: 'clientId', headerName: 'Client Id', filter: true, sortable: true },
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -60,7 +52,6 @@ export class ClientComponent {
     suppressFilterSync: true
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -70,7 +61,6 @@ export class ClientComponent {
   };
   exportFn = (payload: any) => this.clientService.getClient(payload);
   constructor(private route: ActivatedRoute) {}
-
 
   ngOnInit(): void {
     // First try to get from query params
@@ -91,7 +81,6 @@ export class ClientComponent {
     this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'client') {
-        console.log(event, 'event')
         this.handleFormSubmit(event?.value, event?.id);
       }
     })
@@ -103,18 +92,17 @@ export class ClientComponent {
 
   }
 
-
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-        this.showView = permissions.includes('read');
-        this.showAdd = permissions.includes('write');
-        this.showEdit = permissions.includes('write');
-        this.showDelete = permissions.includes('delete');
-      }
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,
@@ -123,7 +111,10 @@ export class ClientComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { city: true }
+      include: {
+        state: { select: { name: true } },
+        city: { select: { name: true } }
+      }
     };
     this.clientService.getClient(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -157,31 +148,31 @@ export class ClientComponent {
       }
     });
   }
-confirmDelete(ids: string[] | string) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(ids: string[] | string) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} client(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.clientService.deleteClient(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Client(s) deleted successfully.');
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar('Error deleting client(s).');
+          }
+        });
+      },
+    });
   }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} client(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.clientService.deleteClient(idArray).subscribe({
-        next: () => {
-          this.getData(this.lastPayload);
-          this.utilityService.openSnackBar('Client(s) deleted successfully.');
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar('Error deleting client(s).');
-        }
-      });
-    },
-  });
-}
 
 
 

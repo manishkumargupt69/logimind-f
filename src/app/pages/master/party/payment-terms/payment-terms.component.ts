@@ -154,7 +154,7 @@ export class PaymentTermsComponent {
       this.partyService.updatePaymentTerm(id, payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/paymentTerm']);
+          this.router.navigate(['/master/party/paymentTerm']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);
@@ -164,7 +164,7 @@ export class PaymentTermsComponent {
       this.partyService.addPaymentTerm(payload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/paymentTerm']);
+          this.router.navigate(['/master/party/paymentTerm']);
         },
         error: (err) => {
           this.utilityService.openSnackBar(err.error.message);

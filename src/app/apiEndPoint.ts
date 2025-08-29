@@ -385,3 +385,6 @@ export const BOOKING_ENDPOINTS = {
   GET_DETAIL: 'booking/details-booking',
   GET_BY_ID: 'booking/get-booking'
 };
+export const KILOMETER_ENDPOINTS = {
+  GET_KILOMETERS: '/public/getKilometer'
+};
