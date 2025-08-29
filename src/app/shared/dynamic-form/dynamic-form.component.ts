@@ -264,7 +264,7 @@ this.setupTemplateAutoFill();
       const getPrefix = () => {
         if (prefixBuilder === 'gstPrefix') {
           const stateId = this.form.get('stateId')?.value;
-          const panNo = this.form.get('panNumber')?.value;
+          const panNo = this.form.get('panNo')?.value;
   
           if (!stateId || !panNo || panNo.length < 10) return '';
   
@@ -343,10 +343,9 @@ this.setupTemplateAutoFill();
       if (!field.name) {
         continue;
       }
-
       // Set default values based on field type and configuration
       // Priority: initialValue > field.defaultValue > field.config.defaultValue > type-specific defaults
-      group[field.name] = [
+      let value =
         this.initialValue[field?.name] ??
         field?.defaultValue ??
         (field?.config?.type === 'checkbox'
@@ -354,9 +353,15 @@ this.setupTemplateAutoFill();
           : field?.config?.type === 'multi-select'
             ? []
             : ''
-        ),
-        this.buildValidators(field)
-      ];
+        );
+      // Autofill date fields (convert string to Date object if needed)
+      if (field?.config?.type === 'date' && value) {
+        if (typeof value === 'string' || typeof value === 'number') {
+          value = new Date(value);
+        }
+      }
+
+      group[field.name] = [value, this.buildValidators(field)];
     }
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });

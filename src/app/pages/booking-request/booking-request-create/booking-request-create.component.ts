@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { Component, OnInit, OnDestroy, effect } from '@angular/core';
+import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
@@ -69,7 +69,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   bookingForm!: FormGroup;
   currentStep = 1;
   totalSteps = 7;
-  confirmSubmission = false;
   isEditMode = false;
   bookingId: string | null = null;
   
@@ -88,28 +87,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Steps configuration
   steps: StepItem[] = [
     { label: 'Basic Info', command: () => this.goToStep(1) },
-    { label: 'Consignor/Consignee', command: () => this.goToStep(2) },
+    { label: 'Customer & Consignor', command: () => this.goToStep(2) },
     { label: 'Goods Info', command: () => this.goToStep(3) },
     { label: 'Documents', command: () => this.goToStep(4) },
     { label: 'Charges', command: () => this.goToStep(5) },
-    { label: 'Other Info', command: () => this.goToStep(6) },
+    { label: 'Instructions', command: () => this.goToStep(6) },
     { label: 'Review', command: () => this.goToStep(7) }
   ];
   
   // Dropdown options
-  customerOptions: any[] = [];
-  serviceTypeOptions: any[] = [];
-  subServiceTypeOptions: any[] = [];
-  additionalServicesOptions: any[] = [];
-  cityOptions: any[] = [];
-  stateOptions: any[] = [];
-  postalCodeOptions: any[] = [];
-  ghuOptions: any[] = [];
-  instructionOptions: any[] = [];
-  documentTypeOptions: any[] = [];
-  chargeTypeOptions: any[] = [];
+  transportServiceTypeOptions: any[] = [];
   riskCoverOptions: any[] = [];
-  transportModeOptions: any[] = [];
+  serviceNetworkOptions: any[] = [];
+  articleOptions: any[] = [];
+  packingTypeOptions: any[] = [];
+  instructionOptions: any[] = [];
+  chargeTypeOptions: any[] = [];
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -144,7 +137,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
-      this.generateBRNumber();
       this.initializeTempForms();
       
       // Ensure form is properly initialized
@@ -180,8 +172,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       isHazardous: [false],
       isTempControlled: [false],
       goodsValue: [0, [Validators.required, Validators.min(0)]],
-      hsnCode: ['', Validators.required],
-      ghuCode: ['', Validators.required]
+      hsnCode: ['', Validators.required]
     });
 
     this.tempInstructionForm = this.fb.group({
@@ -199,11 +190,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private initializeForm(): void {
     try {
       this.bookingForm = this.fb.group({
-        // Basic Info
-        brNumber: ['', Validators.required],
-        customerRef: [''],
-        brDate: [new Date(), Validators.required],
-        customerCode: ['', Validators.required],
+        // Basic Info - only fields from the specified JSON
+        pickupDateTime: ['', Validators.required],
+        rdd: ['', Validators.required],
+        edd: ['', Validators.required],
+        isHazardous: [false],
+        isContracted: [false],
+        isWalkinCustomer: [false],
+        transportServiceTypeId: ['', Validators.required],
+        riskCoverId: ['', Validators.required],
+        riskCoverAmount: [0, [Validators.required, Validators.min(0)]],
+        
+        // Customer Info
         customerName: ['', Validators.required],
         customerMobile: ['', Validators.required],
         customerEmail: ['', [Validators.required, Validators.email]],
@@ -212,52 +210,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         customerPRRef: [''],
         customerId: ['', Validators.required],
         customerContractId: [''],
-        serviceType: ['', Validators.required],
-        subServiceType: ['', Validators.required],
-        additionalServices: [[]],
-        transportServiceTypeId: ['', Validators.required],
         
-        // Dates
-        pickupDateTime: ['', Validators.required],
-        rdd: ['', Validators.required],
-        edd: [''],
-        
-        // Flags
-        isHazardous: [false],
-        isContracted: [false],
-        isWalkinCustomer: [false],
-        
-        // Risk Cover
-        riskCoverId: ['', Validators.required],
-        riskCoverAmount: [0, [Validators.required, Validators.min(0)]],
-        riskCover: ['', Validators.required],
-        
-        // Transport
-        transportMode: ['', Validators.required],
-        
-        // Instructions
-        shippingInstructions: [''],
-        
-        // Consignor/Consignee
-        consignorConsigneeId: [''],
+        // Consignor Info
         consignorName: ['', Validators.required],
         consignorMobile: ['', Validators.required],
         consignorEmail: ['', [Validators.required, Validators.email]],
         consignorAddress: ['', Validators.required],
-        consignorAddress1: ['', Validators.required],
-        consignorAddress2: [''],
-        consignorCity: ['', Validators.required],
-        consignorState: ['', Validators.required],
-        consignorPostalCode: ['', Validators.required],
-        
-        consigneeName: ['', Validators.required],
-        consigneeAddress1: ['', Validators.required],
-        consigneeAddress2: [''],
-        consigneeCity: ['', Validators.required],
-        consigneeState: ['', Validators.required],
-        consigneePostalCode: ['', Validators.required],
-        
-        // Shipment Details - These are now handled through the shipmentDetails array
         
         // Arrays
         Charge: this.fb.array([]),
@@ -272,89 +230,57 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
         
-        // Invoice and Charge fields are now handled through their respective arrays
-        
         // Other
         isGCGenerated: [false],
-        serviceNetworkId: ['', Validators.required],
-        brStatus: ['Draft']
+        serviceNetworkId: ['', Validators.required]
       });
       
       console.log('Form created successfully with controls:', Object.keys(this.bookingForm.controls));
       
-      // Initialize with at least one shipment detail
-      if (this.shipmentDetailsArray.length === 0) {
-        this.addShipmentDetail();
-      }
+      // Arrays start empty - no automatic initialization
     } catch (error) {
       console.error('Error initializing form:', error);
     }
   }
 
   private initializeOptions(): void {
-    // Customer options
-    this.customerOptions = [
-      { code: 'CUST001', name: 'ABC Logistics Ltd' },
-      { code: 'CUST002', name: 'XYZ Transport Co' },
-      { code: 'CUST003', name: 'Global Shipping Inc' }
-    ];
-
-    // Service type options
-    this.serviceTypeOptions = [
+    // Transport service type options
+    this.transportServiceTypeOptions = [
       { label: 'FTL - Full Truck Load', value: 'FTL' },
       { label: 'PTL - Partial Truck Load', value: 'PTL' },
       { label: 'LTL - Less Than Truck Load', value: 'LTL' },
       { label: 'Express', value: 'Express' }
     ];
 
-    // Sub service type options
-    this.subServiceTypeOptions = [
-      { label: 'Door to Door', value: 'Door to Door' },
-      { label: 'Door to Hub', value: 'Door to Hub' },
-      { label: 'Hub to Door', value: 'Hub to Door' },
-      { label: 'Hub to Hub', value: 'Hub to Hub' }
+    // Risk cover options
+    this.riskCoverOptions = [
+      { label: 'Carrier', value: 'Carrier' },
+      { label: 'Customer', value: 'Customer' }
+    ];
+    
+    // Service network options
+    this.serviceNetworkOptions = [
+      { label: 'Network 1 - Express', value: 'network-1' },
+      { label: 'Network 2 - Standard', value: 'network-2' },
+      { label: 'Network 3 - Economy', value: 'network-3' }
     ];
 
-    // Additional services options
-    this.additionalServicesOptions = [
-      { id: '1', name: 'Packing' },
-      { id: '2', name: 'Loading' },
-      { id: '3', name: 'Storage' },
-      { id: '4', name: 'Unloading' },
-      { id: '5', name: 'Unpacking' }
+    // Article options
+    this.articleOptions = [
+      { label: 'Laptop', value: 'Laptop' },
+      { label: 'Mobile Phone', value: 'Mobile Phone' },
+      { label: 'Monitor', value: 'Monitor' },
+      { label: 'Printer', value: 'Printer' },
+      { label: 'Desk', value: 'Desk' }
     ];
 
-    // Location options
-    this.cityOptions = [
-      { label: 'Mumbai', value: 'Mumbai' },
-      { label: 'Delhi', value: 'Delhi' },
-      { label: 'Bangalore', value: 'Bangalore' },
-      { label: 'Chennai', value: 'Chennai' },
-      { label: 'Kolkata', value: 'Kolkata' }
-    ];
-
-    this.stateOptions = [
-      { label: 'Maharashtra', value: 'Maharashtra' },
-      { label: 'Delhi', value: 'Delhi' },
-      { label: 'Karnataka', value: 'Karnataka' },
-      { label: 'Tamil Nadu', value: 'Tamil Nadu' },
-      { label: 'West Bengal', value: 'West Bengal' }
-    ];
-
-    this.postalCodeOptions = [
-      { label: '400001', value: '400001' },
-      { label: '110001', value: '110001' },
-      { label: '560001', value: '560001' },
-      { label: '600001', value: '600001' },
-      { label: '700001', value: '700001' }
-    ];
-
-    // GHU options
-    this.ghuOptions = [
-      { label: 'GHU001 - Standard Box', value: 'GHU001' },
-      { label: 'GHU002 - Pallet', value: 'GHU002' },
-      { label: 'GHU003 - Container', value: 'GHU003' },
-      { label: 'GHU004 - Loose', value: 'GHU004' }
+    // Packing type options
+    this.packingTypeOptions = [
+      { label: 'Box', value: 'Box' },
+      { label: 'Pallet', value: 'Pallet' },
+      { label: 'Carton', value: 'Carton' },
+      { label: 'Bag', value: 'Bag' },
+      { label: 'Basket', value: 'Basket' }
     ];
 
     // Instruction options
@@ -366,15 +292,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Do Not Stack', value: 'Do Not Stack' }
     ];
 
-    // Document type options
-    this.documentTypeOptions = [
-      { label: 'Invoice', value: 'Invoice' },
-      { label: 'eWayBill', value: 'eWayBill' },
-      { label: 'Packing List', value: 'Packing List' },
-      { label: 'Certificate of Origin', value: 'Certificate of Origin' },
-      { label: 'Insurance Certificate', value: 'Insurance Certificate' }
-    ];
-
     // Charge type options
     this.chargeTypeOptions = [
       { label: 'Freight Charges', value: 'Freight Charges' },
@@ -383,33 +300,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Customs Charges', value: 'Customs Charges' },
       { label: 'Documentation Charges', value: 'Documentation Charges' }
     ];
-
-    // Risk cover options
-    this.riskCoverOptions = [
-      { label: 'Carrier', value: 'Carrier' },
-      { label: 'Customer', value: 'Customer' }
-    ];
-
-    // Transport mode options
-    this.transportModeOptions = [
-      { label: 'Road', value: 'Road' },
-      { label: 'Rail', value: 'Rail' },
-      { label: 'Air', value: 'Air' },
-      { label: 'Sea', value: 'Sea' }
-    ];
-  }
-
-  private generateBRNumber(): void {
-    const date = new Date();
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    const brNumber = `BR-${year}${month}${day}-${random}`;
-    this.bookingForm.patchValue({ 
-      brNumber,
-      brDate: date
-    });
   }
 
   // Document management - removed as it's now handled by invoice array
@@ -469,7 +359,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         array.push(newGroup);
       }
       
-      this.cancelArrayEdit(formGroup, editingIndex, itemName);
+      // Reset the form
+      formGroup.reset();
+      
+      // Reset the appropriate editing index based on itemName
+      if (itemName === 'Instruction') {
+        this.editingInstructionIndex = null;
+      } else if (itemName === 'Shipment') {
+        this.editingShipmentIndex = null;
+      } else if (itemName === 'Charge') {
+        this.editingChargeIndex = null;
+      } else if (itemName === 'Invoice') {
+        this.editingInvoiceIndex = null;
+      }
+      
       this.showSuccessMessage(`${itemName} saved successfully!`);
     } else {
       this.showErrorMessage('Please fill all required fields');
@@ -481,7 +384,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     editingIndex: number | null,
     itemName: string
   ): void {
-    editingIndex = null;
+    // Note: This method only resets the form, the actual editingIndex is set to null in the calling method
     formGroup.reset();
   }
 
@@ -572,25 +475,59 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Instruction management
   addInstruction(): void {
-    const instructionGroup = this.createFormGroup({
+    this.editingInstructionIndex = -1; // -1 indicates adding new
+    this.tempInstructionForm.reset();
+    this.tempInstructionForm.patchValue({
       instructionTypeId: '',
       name: '',
       description: ''
-    }, {
+    });
+  }
+
+  editInstruction(index: number): void {
+    this.editArrayItem(
+      this.instructionsArray,
+      this.tempInstructionForm,
+      index,
+      'Instruction'
+    );
+    this.editingInstructionIndex = index;
+  }
+
+  saveInstruction(): void {
+    const validators = {
       instructionTypeId: [Validators.required],
       name: [Validators.required],
       description: [Validators.required]
-    });
-    this.instructionsArray.push(instructionGroup);
+    };
+    this.saveArrayItem(
+      this.instructionsArray,
+      this.tempInstructionForm,
+      this.editingInstructionIndex,
+      validators,
+      'Instruction'
+    );
+  }
+
+  cancelInstructionEdit(): void {
+    this.cancelArrayEdit(this.tempInstructionForm, this.editingInstructionIndex, 'Instruction');
+    this.editingInstructionIndex = null;
   }
 
   removeInstruction(index: number): void {
     this.removeArrayItem(this.instructionsArray, index, 1);
   }
 
+  // Helper method to safely get form controls from shipment array
+  getShipmentControl(shipment: any, controlName: string): FormControl {
+    return shipment.get(controlName) as FormControl;
+  }
+
   // Shipment detail management
   addShipmentDetail(): void {
-    const shipmentGroup = this.createFormGroup({
+    this.editingShipmentIndex = -1; // -1 indicates adding new
+    this.tempShipmentForm.reset();
+    this.tempShipmentForm.patchValue({
       articleId: '',
       packingTypeId: '',
       quantity: 0,
@@ -600,9 +537,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       isHazardous: false,
       isTempControlled: false,
       goodsValue: 0,
-      hsnCode: '',
-      ghuCode: '' // Added this field
-    }, {
+      hsnCode: ''
+    });
+  }
+
+  editShipmentDetail(index: number): void {
+    this.editArrayItem(
+      this.shipmentDetailsArray,
+      this.tempShipmentForm,
+      index,
+      'Shipment'
+    );
+    this.editingShipmentIndex = index;
+  }
+
+  saveShipmentDetail(): void {
+    const validators = {
       articleId: [Validators.required],
       packingTypeId: [Validators.required],
       quantity: [Validators.required, Validators.min(1)],
@@ -612,10 +562,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       isHazardous: [],
       isTempControlled: [],
       goodsValue: [Validators.required, Validators.min(0)],
-      hsnCode: [Validators.required],
-      ghuCode: [Validators.required] // Added validation
-    });
-    this.shipmentDetailsArray.push(shipmentGroup);
+      hsnCode: [Validators.required]
+    };
+    this.saveArrayItem(
+      this.shipmentDetailsArray,
+      this.tempShipmentForm,
+      this.editingShipmentIndex,
+      validators,
+      'Shipment'
+    );
+  }
+
+  cancelShipmentEdit(): void {
+    this.cancelArrayEdit(this.tempShipmentForm, this.editingShipmentIndex, 'Shipment');
+    this.editingShipmentIndex = null;
   }
 
   removeShipmentDetail(index: number): void {
@@ -669,6 +629,47 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   removeInvoice(index: number): void {
     this.removeArrayItem(this.invoiceArray, index, 1);
+  }
+
+  // Helper methods for displaying labels
+  getArticleLabel(value: string): string {
+    const option = this.articleOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  getPackingTypeLabel(value: string): string {
+    const option = this.packingTypeOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  getInstructionTypeLabel(value: string): string {
+    const option = this.instructionOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  getTransportServiceTypeLabel(value: string): string {
+    const option = this.transportServiceTypeOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  // Auto-calculate amounts
+  calculateTaxAmount(): void {
+    const cgst = this.bookingForm.get('cgstAmount')?.value || 0;
+    const sgst = this.bookingForm.get('sgstAmount')?.value || 0;
+    const igst = this.bookingForm.get('igstAmount')?.value || 0;
+    
+    const totalTax = cgst + sgst + igst;
+    this.bookingForm.patchValue({ taxAmount: totalTax });
+    
+    this.calculateTotalAmount();
+  }
+
+  calculateTotalAmount(): void {
+    const freight = this.bookingForm.get('freightCharge')?.value || 0;
+    const tax = this.bookingForm.get('taxAmount')?.value || 0;
+    
+    const total = freight + tax;
+    this.bookingForm.patchValue({ TotalAmount: total });
   }
 
   getChargeTypeLabel(chargeTypeId: string): string {
@@ -753,13 +754,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerRef', 'brDate', 'customerCode', 'serviceType', 'subServiceType'],
-      2: ['consignorName', 'consignorAddress1', 'consignorCity', 'consignorState', 'consignorPostalCode',
-          'consigneeName', 'consigneeAddress1', 'consigneeCity', 'consigneeState', 'consigneePostalCode'],
-      3: ['ghuCode', 'material', 'quantity', 'weight', 'volume', 'goodsValue'],
-      4: [], // Documents are validated individually
-      5: [], // Charges are validated individually
-      6: ['riskCover', 'rdd', 'transportMode'],
+      1: ['pickupDateTime', 'rdd', 'edd', 'transportServiceTypeId', 'riskCoverId', 'riskCoverAmount', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'serviceNetworkId'],
+      2: ['customerName', 'customerMobile', 'customerEmail', 'customerAddress', 'customerPRNo', 'customerPRRef', 'customerId', 'customerContractId', 'consignorName', 'consignorMobile', 'consignorEmail', 'consignorAddress'],
+      3: ['shipmentDetails'], // Goods info - handled through array
+      4: ['invoice'], // Documents - handled through array
+      5: ['Charge', 'freightCharge'], // Charges - handled through array
+      6: ['instructions'], // Instructions - handled through array
       7: [] // Review step
     };
     return stepFields[step] || [];
@@ -767,33 +767,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Form submission
   onSubmit(): void {
-    if (this.confirmSubmission) {
+    if (this.bookingForm.valid) {
+      // Form is complete and valid, submit directly
+      this.submitBookingRequest();
+    }  else {
+      // Form is incomplete and user hasn't confirmed
       this.confirmationService.confirm({
-        message: 'Are you sure you want to submit this booking request? You can submit even with incomplete fields.',
-        header: 'Confirm Submission',
+        message: 'Form is incomplete. Do you want to submit anyway?',
+        header: 'Submit Incomplete Form',
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
           this.submitBookingRequest();
         }
       });
-    } else {
-      // Allow submission without confirmation if form is incomplete
-      if (!this.bookingForm.valid) {
-        this.confirmationService.confirm({
-          message: 'Form is incomplete. Do you want to submit anyway?',
-          header: 'Submit Incomplete Form',
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest();
-          }
-        });
-      } else {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Confirmation Required',
-          detail: 'Please confirm the submission before proceeding'
-        });
-      }
     }
   }
 
@@ -857,11 +843,50 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return totalVolume;
   }
 
+  getTotalGoodsValue(): number {
+    let totalValue = 0;
+    if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
+      this.shipmentDetailsArray.controls.forEach((control: any) => {
+        totalValue += control.get('goodsValue')?.value || 0;
+      });
+    }
+    return totalValue;
+  }
+
+  getTotalInvoiceValue(): number {
+    let totalValue = 0;
+    if (this.invoiceArray && this.invoiceArray.length > 0) {
+      this.invoiceArray.controls.forEach((control: any) => {
+        totalValue += control.get('value')?.value || 0;
+      });
+    }
+    return totalValue;
+  }
+
   private cleanFormData(formData: any): any {
-    // Remove fields that should not be at root level
     const cleanedData = { ...formData };
     
-    // Remove fields that are now handled through arrays
+    // Remove fields that are not in the specified JSON structure
+    delete cleanedData.brNumber;
+    delete cleanedData.brDate;
+    delete cleanedData.customerCode;
+    delete cleanedData.customerRef;
+    delete cleanedData.serviceType;
+    delete cleanedData.subServiceType;
+    delete cleanedData.additionalServices;
+    delete cleanedData.transportMode;
+    delete cleanedData.shippingInstructions;
+    delete cleanedData.consignorAddress1;
+    delete cleanedData.consignorAddress2;
+    delete cleanedData.consignorCity;
+    delete cleanedData.consignorState;
+    delete cleanedData.consignorPostalCode;
+    delete cleanedData.consigneeName;
+    delete cleanedData.consigneeAddress1;
+    delete cleanedData.consigneeAddress2;
+    delete cleanedData.consigneeCity;
+    delete cleanedData.consigneeState;
+    delete cleanedData.consigneePostalCode;
     delete cleanedData.ghuCode;
     delete cleanedData.material;
     delete cleanedData.quantity;
@@ -870,7 +895,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     delete cleanedData.hsnCode;
     delete cleanedData.goodsValue;
     delete cleanedData.hazardous;
-    delete cleanedData.fragile;
+    delete cleanedData.riskCover;
+    
+    // Remove charge fields that are now handled through Charge array
+    delete cleanedData.chargeTypeId;
+    delete cleanedData.chargeRate;
+    delete cleanedData.chargeValue;
     
     // Remove invoice fields that are now handled through invoice array
     delete cleanedData.invoiceNumber;
@@ -879,63 +909,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     delete cleanedData.eWaybill;
     delete cleanedData.expiryDate;
     
-    // Remove charge fields that are now handled through Charge array
-    delete cleanedData.chargeTypeId;
-    delete cleanedData.chargeRate;
-    delete cleanedData.chargeValue;
-    
-    // Remove other fields that shouldn't be at root level
-    delete cleanedData.riskCover;
-    delete cleanedData.transportMode;
-    delete cleanedData.shippingInstructions;
-    
-    // Ensure arrays are properly structured
-    if (cleanedData.shipmentDetails && cleanedData.shipmentDetails.length > 0) {
-      // Map the shipment details to match the required structure
-      cleanedData.shipmentDetails = cleanedData.shipmentDetails.map((detail: any) => ({
-        articleId: detail.articleId,
-        packingTypeId: detail.packingTypeId,
-        quantity: detail.quantity,
-        weight: detail.weight,
-        volume: detail.volume,
-        material: detail.material,
-        isHazardous: detail.isHazardous,
-        isTempControlled: detail.isTempControlled,
-        goodsValue: detail.goodsValue,
-        hsnCode: detail.hsnCode,
-        ghuCode: detail.ghuCode
-      }));
-    } else {
-      // If no shipment details exist, create one from the root-level fields
-      // This handles the case where the user fills the goods information form
-      if (cleanedData.ghuCode || cleanedData.material || cleanedData.quantity || 
-          cleanedData.weight || cleanedData.volume || cleanedData.hsnCode || 
-          cleanedData.goodsValue || cleanedData.hazardous) {
-        
-        cleanedData.shipmentDetails = [{
-          articleId: '', // This should be selected by user
-          packingTypeId: '', // This should be selected by user
-          quantity: cleanedData.quantity || 0,
-          weight: cleanedData.weight || 0,
-          volume: cleanedData.volume || 0,
-          material: cleanedData.material || '',
-          isHazardous: cleanedData.hazardous || false,
-          isTempControlled: false,
-          goodsValue: cleanedData.goodsValue || 0,
-          hsnCode: cleanedData.hsnCode || '',
-          ghuCode: cleanedData.ghuCode || ''
-        }];
-      }
-    }
-    
     return cleanedData;
   }
 
   saveAsDraft(): void {
     const formData = this.bookingForm.value;
-    
-    // Mark form as draft before saving
-    formData.brStatus = 'Draft';
     
     // Clean up the form data before saving as draft
     const cleanedData = this.cleanFormData(formData);
@@ -969,20 +947,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   // Helper methods for review step
-  getCustomerName(): string {
-    const customerCode = this.bookingForm.get('customerCode')?.value;
-    const customer = this.customerOptions.find(c => c.code === customerCode);
-    return customer ? customer.name : '';
-  }
-  
   getFormCompletionStatus(): { completed: number; total: number; percentage: number } {
     const controls = this.bookingForm.controls;
-    const totalFields = Object.keys(controls).length;
+    const totalFields = Object.keys(controls)?.length;
     let completedFields = 0;
+    console.log(Object.keys(controls) , "controls")
     
     Object.keys(controls).forEach(key => {
       const control = controls[key];
-      if (control.value !== null && control.value !== '' && control.value !== false) {
+      console.log(control.value ,control, "control")
+      if (control instanceof FormArray) {
+        // For array fields, consider them complete if they have items or are optional
+        if (key === 'Charge' || key === 'instructions' || key === 'shipmentDetails' || key === 'invoice') {
+          // These arrays are optional, so consider them complete
+          completedFields++;
+        } else if (control?.length > 0) {
+          // Other arrays are complete if they have items
+          completedFields++;
+        }
+      } else if (control.value !== null && control.value !== '' && control.value !== false) {
+        // For regular fields, check if they have values
         completedFields++;
       }
     });
@@ -994,10 +978,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
   }
 
-  getLocationName(type: 'consignor' | 'consignee'): string {
-    const city = this.bookingForm.get(`${type}City`)?.value;
-    const state = this.bookingForm.get(`${type}State`)?.value;
-    return city && state ? `${city}, ${state}` : '';
+  // Helper method to check if a field is required
+  isFieldRequired(fieldName: string): boolean {
+    const control = this.bookingForm.get(fieldName);
+    if (!control) return false;
+    
+    // Check if the control has Validators.required
+    const validators = control.validator;
+    if (validators) {
+      // Check if required validator exists
+      const hasRequired = control.hasValidator(Validators.required);
+      return hasRequired;
+    }
+    
+    return false;
+  }
+
+  // Helper method to check if a temp form field is required
+  isTempFieldRequired(formGroup: FormGroup, fieldName: string): boolean {
+    const control = formGroup.get(fieldName);
+    if (!control) return false;
+    
+    // Check if the control has Validators.required
+    const validators = control?.validator;
+    if (validators) {
+      // Check if required validator exists
+      const hasRequired = control.hasValidator(Validators.required);
+      return hasRequired;
+    }
+    
+    return false;
   }
 
   private scrollToTop(): void {
