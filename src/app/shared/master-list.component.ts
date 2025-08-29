@@ -34,11 +34,26 @@ ModuleRegistry.registerModules([]);
 
   ],
 template: `
-<div style="display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box;">
-
-  <!-- Top toolbar + search -->
+<div
+  style="
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 96px); /* 48px toolbar + 48px footer */
+    padding: 1px;
+    box-sizing: border-box;
+  "
+>
+  <!-- Toolbar -->
   <div
-    style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px;">
+    style="
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0px;
+    "
+  >
     <app-action-toolbar
       *ngIf="showActionToolbar"
       [showAdd]="showAdd"
@@ -58,8 +73,8 @@ template: `
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
       (delete)="emitSelectedIdsForDelete()"
-      (clearFilters)="onClearFilters()">
-    </app-action-toolbar>
+      (clearFilters)="onClearFilters()"
+    ></app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
   </div>
@@ -70,11 +85,12 @@ template: `
     [columnSettings]="columnSettings"
     [tableName]="tableKey"
     (save)="applyColumnSettings($event)"
-    (close)="onColumnSettingsClose()">
+    (close)="onColumnSettingsClose()"
+  >
   </app-column-settings>
 
-  <!-- Grid container with internal scroll -->
-  <div style="flex-grow: 1; overflow-y: auto; min-height: 0;">
+  <!-- Grid container -->
+  <div style="flex-grow: 1; min-height: 0; overflow-y: auto;">
     <ag-grid-angular
       *ngIf="isSettingsLoaded"
       style="width: 100%; height: 100%;"
@@ -93,35 +109,42 @@ template: `
       (selectionChanged)="onSelectionChanged($event)"
       (sortChanged)="onSortChanged($event)"
       (gridReady)="onGridReady($event)"
-      (filterChanged)="onFilterChanged($event)">
-    </ag-grid-angular>
+      (filterChanged)="onFilterChanged($event)"
+    ></ag-grid-angular>
   </div>
 
-  <!-- Export buttons and pagination at bottom -->
+  <!-- Footer -->
   <div
-    style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px;">
- <app-export-buttons
-  *ngIf="showExportButtons"
-  [exportFn]="exportFn"
-  [sortBy]="sortModel?.colId"
-  [sortOrder]="sortModel?.sort"
-  [filters]="parseFilterModel(lastFilterModel)"
-  [search]="searchString"
-  [totalItems]="totalItems"
-  (limitChange)="onExportLimitChange($event)">
-</app-export-buttons>
-
+    style="
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0px;
+    "
+  >
+    <app-export-buttons
+      *ngIf="showExportButtons"
+      [exportFn]="exportFn"
+      [sortBy]="sortModel?.colId"
+      [sortOrder]="sortModel?.sort"
+      [filters]="parseFilterModel(lastFilterModel)"
+      [search]="searchString"
+      [totalItems]="totalItems"
+      (limitChange)="onExportLimitChange($event)"
+    ></app-export-buttons>
 
     <app-pagination
       *ngIf="showPagination"
       [totalItems]="totalItems"
       [itemsPerPage]="limit"
       [currentPage]="page"
-      (pageChange)="goToPage($event)">
-    </app-pagination>
+      (pageChange)="goToPage($event)"
+    ></app-pagination>
   </div>
-
 </div>
+
 `,
 
   
