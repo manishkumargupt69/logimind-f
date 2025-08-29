@@ -43,12 +43,7 @@ export class ClientComponent {
 
   moduleName = '';
   componentName = '';
-  columnDefs = [
-    { field: 'clientId', headerName: 'Client Id', filter: true, sortable: true },
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email Id', filter: true, sortable: true }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -123,7 +118,10 @@ export class ClientComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { city: true }
+      include: {
+        state: { select: { name: true } },
+        city: { select: { name: true } }
+      }
     };
     this.clientService.getClient(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

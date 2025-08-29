@@ -228,7 +228,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const getPrefix = () => {
         if (prefixBuilder === 'gstPrefix') {
           const stateId = this.form.get('stateId')?.value;
-          const panNo = this.form.get('panNumber')?.value;
+          const panNo = this.form.get('panNo')?.value;
   
           if (!stateId || !panNo || panNo.length < 10) return '';
   
