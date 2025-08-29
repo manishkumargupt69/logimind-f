@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
@@ -8,8 +8,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-postal-code',
@@ -27,23 +27,19 @@ export class PostalCodeComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService)
 
   rowData: any[] = [];
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
-  columnDefs = [
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    {
-      field: 'suburbId',
-      headerName: 'Suburb',
-      valueGetter: (params: any) => params.data?.suburb?.name,
-      filter: true,
-      sortable: true
-    }
-  ];
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -55,7 +51,6 @@ export class PostalCodeComponent {
     suppressFilterSync: true,
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -63,19 +58,31 @@ export class PostalCodeComponent {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.geoService.getPostalCode(payload);
-  fields = [
-    { name: 'code', label: 'Code', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  ]
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'postalCode') {
-        this.handleFormSubmit(event.value, event?.id);
+  exportFn = (payload: any) => this.geoService.getPostalCode(payload);
+  constructor(private route: ActivatedRoute) { }
+
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'postalCode') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'postalCode') {
         this.handleFormCancel();
@@ -86,6 +93,13 @@ exportFn = (payload: any) => this.geoService.getPostalCode(payload);
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -140,32 +154,32 @@ exportFn = (payload: any) => this.geoService.getPostalCode(payload);
     });
   }
 
-confirmDelete(row: any) {
-  const id = row?.id;
+  confirmDelete(row: any) {
+    const id = row?.id;
 
-  if (!id) {
-    this.utilityService.openSnackBar('Please select a row to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete this postal code?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.geoService.deletePostalCode(id).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Postal code deleted successfully.');
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Failed to delete postal code.');
-        }
-      });
+    if (!id) {
+      this.utilityService.openSnackBar('Please select a row to delete.');
+      return;
     }
-  });
-}
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete this postal code?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.geoService.deletePostalCode(id).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Postal code deleted successfully.');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Failed to delete postal code.');
+          }
+        });
+      }
+    });
+  }
 
 
   handleFormSubmit(value: any, id: any) {

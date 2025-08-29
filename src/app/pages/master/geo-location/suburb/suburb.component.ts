@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
@@ -8,8 +8,9 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+
 @Component({
   selector: 'app-suburb',
   standalone: true,
@@ -26,29 +27,19 @@ export class SuburbComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    {
-      field: 'cityId',
-      headerName: 'City',
-      valueGetter: (params: any) => params.data?.city?.name,
-      filter: true,
-      sortable: true
-    },
-    {
-      field: 'subzoneId',
-      headerName: 'Subzone',
-      valueGetter: (params: any) => params.data?.subZone?.name,
-      filter: true,
-      sortable: true
-    }
-  ];
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -59,9 +50,6 @@ export class SuburbComponent {
     suppressSorting: false,
     suppressFilterSync: true
   };
-
-
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -69,16 +57,31 @@ export class SuburbComponent {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.geoService.getSuburb(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'suburb') {
-        this.handleFormSubmit(event.value, event?.id);
+  exportFn = (payload: any) => this.geoService.getSuburb(payload);
+  constructor(private route: ActivatedRoute) { }
+
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'suburb') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'suburb') {
         this.handleFormCancel();
@@ -89,6 +92,13 @@ exportFn = (payload: any) => this.geoService.getSuburb(payload);
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -141,38 +151,38 @@ exportFn = (payload: any) => this.geoService.getSuburb(payload);
     });
   }
 
-confirmDelete(item: string | any | any[]) {
-  const idArray = Array.isArray(item)
-    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-    : typeof item === 'string'
-    ? [item]
-    : item && typeof item === 'object' && item.id
-    ? [item.id]
-    : [];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one suburb to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} suburb(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.geoService.deleteSuburb(idArray).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Suburb(s) deleted successfully.');
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting suburb(s).');
-        }
-      });
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one suburb to delete.');
+      return;
     }
-  });
-}
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} suburb(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.geoService.deleteSuburb(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Suburb(s) deleted successfully.');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting suburb(s).');
+          }
+        });
+      }
+    });
+  }
 
   handleFormSubmit(value: any, id: any) {
     const payload = {

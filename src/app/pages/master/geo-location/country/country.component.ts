@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
@@ -7,8 +7,9 @@ import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { take } from 'rxjs';
+
 @Component({
   selector: 'app-country',
   standalone: true,
@@ -25,19 +26,18 @@ export class CountryComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'currency', headerName: 'Currency', filter: true, sortable: true },
-    { field: 'callingCode', headerName: 'Calling Code', filter: true, sortable: true },
-    { field: 'continent', headerName: 'Continent', filter: true, sortable: true },
-    { field: 'timezone', headerName: 'Timezone', filter: true, sortable: true },
-  ];
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -47,7 +47,6 @@ export class CountryComponent {
     minWidth: 150
   };
 
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,27 +55,31 @@ export class CountryComponent {
     }
   };
 
-  fields = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'code', headerName: 'Code', filter: true, sortable: true },
-    { field: 'currency', headerName: 'Currency', filter: true, sortable: true },
-    { field: 'callingCode', headerName: 'Currency Code', filter: true, sortable: true },
-    { field: 'continent', headerName: 'Currency Symbol', filter: true, sortable: true },
-    { field: 'timezone', headerName: 'Currency Name', filter: true, sortable: true }
-  ]
   exportFn = (payload: any) => this.geoService.getCountry(payload); 
+  constructor(private route: ActivatedRoute){}
 
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    
-    // Subscribe to form submit events - allow retries after failures
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'country') {
-        this.handleFormSubmit(event.value, event?.id);
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    
-    // Subscribe to form cancel events
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'country') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'country') {
         this.handleFormCancel();
@@ -88,7 +91,13 @@ export class CountryComponent {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,
