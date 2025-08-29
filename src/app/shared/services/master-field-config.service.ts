@@ -863,20 +863,19 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
                 },
                 errorMessages: {
-                  pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              showWhen: {
-                anyOf: [
-                  { field: 'stateId', isSet: true },
-                  { field: 'panNo', minLength: 10 }
-                ]
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'             
               }
-            },
+            },                       
             {
               name: 'tanNo',
               label: 'Tan No.',
@@ -1327,7 +1326,7 @@ export class MasterFieldConfigService {
           group: 'Tax & Registration',
           fields: [
             {
-              name: 'pan',
+              name: 'panNo',
               label: 'PAN No.',
               colClass: 'col-span-3',
               config: {
@@ -1344,7 +1343,7 @@ export class MasterFieldConfigService {
               transformType: 'uppercase'
             },
             {
-              name: 'gst',
+              name: 'gstNo',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -1358,10 +1357,14 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercase'
-            },
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'             
+              }
+            },                       
             {
-              name: 'tan',
+              name: 'tanNo',
               label: 'TAN No.',
               colClass: 'col-span-3',
               config: {
@@ -4232,181 +4235,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'packingMaterial') {
-      return [
-        {
-          name: 'articleMasterId',
-          label: 'Article Master ID',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an article'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'article/search-article',
-            optionLabel: 'articleName',
-            optionValue: 'id'
-          },
-          placeholder: 'e.g., Select an article',
-
-        },
-        {
-          name: 'itemName',
-          label: 'Item Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an item'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'item/search-item',
-            optionLabel: 'itemName',
-            optionValue: 'itemName'
-          },
-          placeholder: 'Select an item',
-
-        },
-        {
-          name: 'itemCode',
-          label: 'Item Code',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an item code'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'item/search-item',
-            optionLabel: 'itemCode',
-            optionValue: 'itemCode'
-          },
-          placeholder: 'Select an item code',
-
-        },
-        {
-          name: 'requiredUom',
-          label: 'Required UOM',
-          placeholder: 'e.g., Kilogram',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Required UOM is required'
-            }
-          }
-        },
-        {
-          name: 'requiredQty',
-          label: 'Required Quantity',
-          placeholder: 'e.g., 10.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Required quantity is required',
-              pattern: 'Required quantity must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'stockedUom',
-          label: 'Stocked UOM',
-          placeholder: 'e.g., Gram',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Stocked UOM is required'
-            }
-          }
-        },
-        {
-          name: 'stockedQty',
-          label: 'Stocked Quantity',
-          placeholder: 'e.g., 10500',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Stocked quantity is required',
-              pattern: 'Stocked quantity must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'stockedToRequiredRatio',
-          label: 'Stocked to Required Ratio',
-          placeholder: 'e.g., 1000',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Stocked to required ratio is required',
-              pattern: 'Stocked to required ratio must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'remarks',
-          label: 'Remarks',
-          placeholder: 'e.g., Used in packing',
-          colClass: 'w-full md:w-full px-2 mb-4',
-          config: {
-            type: 'textarea',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Remarks are required'
-            }
-          }
-        }
-      ]
-    }
     if (master === 'userRole') {
       return [
         {
@@ -5805,7 +5633,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'panNumber',
+              name: 'panNo',
               label: 'PAN No.',
               colClass: 'col-span-3',
               config: {
@@ -5825,7 +5653,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. ABCDE1234F',
             },
             {
-              name: 'gstNumber',
+              name: 'gstNo',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -5841,12 +5669,12 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 22AAAAA0000A1Z5',
               transformType: 'uppercaseWithNumbers',
               syncConfig: {
-                sourceFields: ['stateId', 'panNumber'],
+                sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'             
               }
             },                       
             {
-              name: 'tinNumber',
+              name: 'tinNo',
               label: 'TIN No',
               colClass: 'col-span-3',
               config: {
