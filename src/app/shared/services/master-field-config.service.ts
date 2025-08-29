@@ -863,20 +863,19 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
                 },
                 errorMessages: {
-                  pattern: 'GST number must be in format: 22AAAAA0000A1Z5'
+                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              showWhen: {
-                anyOf: [
-                  { field: 'stateId', isSet: true },
-                  { field: 'panNo', minLength: 10 }
-                ]
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'             
               }
-            },
+            },                       
             {
               name: 'tanNo',
               label: 'Tan No.',
@@ -1327,7 +1326,7 @@ export class MasterFieldConfigService {
           group: 'Tax & Registration',
           fields: [
             {
-              name: 'pan',
+              name: 'panNo',
               label: 'PAN No.',
               colClass: 'col-span-3',
               config: {
@@ -1344,7 +1343,7 @@ export class MasterFieldConfigService {
               transformType: 'uppercase'
             },
             {
-              name: 'gst',
+              name: 'gstNo',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -1358,10 +1357,14 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercase'
-            },
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'             
+              }
+            },                       
             {
-              name: 'tan',
+              name: 'tanNo',
               label: 'TAN No.',
               colClass: 'col-span-3',
               config: {
@@ -4232,181 +4235,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'packingMaterial') {
-      return [
-        {
-          name: 'articleMasterId',
-          label: 'Article Master ID',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an article'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'article/search-article',
-            optionLabel: 'articleName',
-            optionValue: 'id'
-          },
-          placeholder: 'e.g., Select an article',
-
-        },
-        {
-          name: 'itemName',
-          label: 'Item Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an item'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'item/search-item',
-            optionLabel: 'itemName',
-            optionValue: 'itemName'
-          },
-          placeholder: 'Select an item',
-
-        },
-        {
-          name: 'itemCode',
-          label: 'Item Code',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select an item code'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'item/search-item',
-            optionLabel: 'itemCode',
-            optionValue: 'itemCode'
-          },
-          placeholder: 'Select an item code',
-
-        },
-        {
-          name: 'requiredUom',
-          label: 'Required UOM',
-          placeholder: 'e.g., Kilogram',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Required UOM is required'
-            }
-          }
-        },
-        {
-          name: 'requiredQty',
-          label: 'Required Quantity',
-          placeholder: 'e.g., 10.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Required quantity is required',
-              pattern: 'Required quantity must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'stockedUom',
-          label: 'Stocked UOM',
-          placeholder: 'e.g., Gram',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Stocked UOM is required'
-            }
-          }
-        },
-        {
-          name: 'stockedQty',
-          label: 'Stocked Quantity',
-          placeholder: 'e.g., 10500',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Stocked quantity is required',
-              pattern: 'Stocked quantity must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'stockedToRequiredRatio',
-          label: 'Stocked to Required Ratio',
-          placeholder: 'e.g., 1000',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^\\d+(\\.\\d+)?$'
-            },
-            errorMessages: {
-              required: 'Stocked to required ratio is required',
-              pattern: 'Stocked to required ratio must be a valid number'
-            }
-          }
-        },
-        {
-          name: 'remarks',
-          label: 'Remarks',
-          placeholder: 'e.g., Used in packing',
-          colClass: 'w-full md:w-full px-2 mb-4',
-          config: {
-            type: 'textarea',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Remarks are required'
-            }
-          }
-        }
-      ]
-    }
     if (master === 'userRole') {
       return [
         {
@@ -5805,7 +5633,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'panNumber',
+              name: 'panNo',
               label: 'PAN No.',
               colClass: 'col-span-3',
               config: {
@@ -5825,7 +5653,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. ABCDE1234F',
             },
             {
-              name: 'gstNumber',
+              name: 'gstNo',
               label: 'GST No.',
               colClass: 'col-span-3',
               config: {
@@ -5841,12 +5669,12 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 22AAAAA0000A1Z5',
               transformType: 'uppercaseWithNumbers',
               syncConfig: {
-                sourceFields: ['stateId', 'panNumber'],
+                sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'             
               }
             },                       
             {
-              name: 'tinNumber',
+              name: 'tinNo',
               label: 'TIN No',
               colClass: 'col-span-3',
               config: {
@@ -7666,9 +7494,11 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: { required: true },
-                errorMessages: { required: 'Route name is required' }
+                errorMessages: { required: 'Route name is required' },
+                    template: '{{fromGeoName}} to {{toGeoName}}{{via}} – {{transportModeId}}'
+
               },
               placeholder: 'Enter route name (e.g., route1)',
               transformType:'capitalize'
@@ -7710,8 +7540,9 @@ export class MasterFieldConfigService {
                     },
                     errorMessages: {
                       required: 'From geo name is required'
-                    }
+                    },
                   },
+                  syncKey:'fromGeoName',
                   placeholder: 'Enter from location',
                   options: {
                     type: 'dependent',
@@ -7721,89 +7552,95 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload:{},
                       },
                       'City': {
                         endpoint: 'city/search-city',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'District': {
                         endpoint: 'district/search-district',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Country': {
                         endpoint: 'country/search-country',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Suburb': {
                         endpoint: 'Suburb/search-Suburb',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Subzone': {
                         endpoint: 'subzone/search-subZone',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Zone': {
                         endpoint: 'zone/search-zone',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Region': {
                         endpoint: 'region/search-region',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       },
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
                         optionLabel: 'code',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{},
                       }
                     }
                   },
                 },
             {
-              name: 'fromGoogleLoc.latitude',
+              name: 'fromGoogleLocLatitude',
               label: 'From Latitude',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
-                editable: true,
-                validations: { required: true, min: -90, max: 90 },
+                type: 'text',
+                editable: false,
                 errorMessages: {
                   required: 'Latitude is required', 
-                  min: 'Minimum -90', 
-                  max: 'Maximum 90'
+                 
                 }
               },
+              specialCase:'.',
               placeholder: 'e.g. 28.6448'
             },
             {
-              name: 'fromGoogleLoc.longitude',
+              name: 'fromGoogleLocLongitude',
               label: 'From Longitude',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
-                editable: true,
-                validations: { required: true, min: -180, max: 180 },
+                type: 'text',
+                editable: false,
                 errorMessages: {
                   required: 'Longitude is required', 
-                  min: 'Minimum -180', 
-                  max: 'Maximum 180'
+                
                 }
               },
-              placeholder: 'e.g. 77.2167'
+              placeholder: 'e.g. 77.2167',
+             specialCase:'.',
+
             },
            {
                   name: 'toGeoType',
                   label: 'To Geo Type',
                   colClass: 'col-span-3',
-                  type: 'select',
                   config: {
                     type: 'select',
                     editable: true,
@@ -7848,102 +7685,112 @@ export class MasterFieldConfigService {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload:{}
                       },
                       'City': {
                         endpoint: 'city/search-city',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'District': {
                         endpoint: 'district/search-district',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Country': {
                         endpoint: 'country/search-country',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Suburb': {
                         endpoint: 'Suburb/search-Suburb',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Subzone': {
                         endpoint: 'subzone/search-subZone',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Zone': {
                         endpoint: 'zone/search-zone',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Region': {
                         endpoint: 'region/search-region',
                         optionLabel: 'name',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       },
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
                         optionLabel: 'code',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        payload:{}
                       }
                     }
                   },
                 },
             {
-              name: 'toGoogleLoc.latitude',
+              name: 'toGoogleLocLatitude',
               label: 'To Latitude',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
-                validations: { required: true, min: -90, max: 90 },
+                editable: false,
                 errorMessages: {
                   required: 'Latitude is required',
-                  min: 'Minimum -90',
-                  max: 'Maximum 90'
+                
                 }
               },
-              placeholder: 'e.g. 19.0760'
+              placeholder: 'e.g. 19.0760',
+              specialCase:'.',
             },
             {
-              name: 'toGoogleLoc.longitude',
+              name: 'toGoogleLocLongitude',
               label: 'To Longitude',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
-                validations: { required: true, min: -180, max: 180 },
+                editable: false,
                 errorMessages: {
                   required: 'Longitude is required',
-                  min: 'Minimum -180',
-                  max: 'Maximum 180'
+                  specialCase:'.',
+                 
                 }
               },
               placeholder: 'e.g. 72.8777'
             },
-            {
-              name: 'transportModeId',
-              label: 'Transport Mode',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Transport Mode is required' }
-              },
-              placeholder: 'Select transport mode',
-              options: {
-                type: 'dynamic',
-                endpoint: 'transportMode/search-transportMode',
-                optionLabel: 'mode',
-                optionValue: 'id'
-              }
-            },
+{
+  name: 'transportModeId',
+  label: 'Transport Mode',
+  colClass: 'col-span-3',
+  config: {
+    type: 'select',
+    editable: true,
+    validations: { required: true },
+    errorMessages: { required: 'Transport Mode is required' }
+  },
+  placeholder: 'Select transport mode',
+
+  // 🛠️ Hardcoded static options
+  options: {
+    type: 'static',
+    data: [
+      { label: 'Road', value: 'Road' },
+      { label: 'Air', value: 'Air' }
+    ]
+  }
+},
+
             {
               name: 'googleKm',
               label: 'Distance (Google, km)',
@@ -7951,7 +7798,11 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
-                validations: { required: true, min: 0 },
+                validations: { required: true, min: 0 ,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$'
+
+                  
+                },
                 errorMessages: {
                   required: 'Distance is required',
                   min: 'Distance must be at least 0'
@@ -7959,28 +7810,33 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 1400.5'
             },
-            {
-              name: 'routeKm',
-              label: 'Distance (Route, km)',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: { required: true, min: 0 },
-                errorMessages: {
-                  required: 'Route distance required',
-                  min: 'Must be at least 0'
-                }
-              },
-              placeholder: 'e.g. 1450.3'
-            },
+           {
+  name: 'routeKm',
+  label: 'Distance (Route, km)',
+  colClass: 'col-span-3',
+  config: {
+    type: 'text',
+    editable: true,
+    validations: {
+      required: true,
+      pattern: '^[0-9]+(\\.[0-9]+)?$'
+    },
+    errorMessages: {
+      required: 'Route distance required',
+      pattern: 'Only numbers allowed with at most one dot'
+    }
+  },
+  transformType: 'numbers-only',
+  specialCase: '.',  // Allows typing the dot manually
+  placeholder: 'e.g. 1450.3'
+},
             {
               name: 't_hrs',
               label: 'Time (hours)',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
+                editable: false,
                 validations: { required: true, min: 0 },
                 errorMessages: {
                   required: 'Transit hours are required',
@@ -7995,7 +7851,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
+                editable: false,
                 validations: { required: true, min: 0 },
                 errorMessages: {
                   required: 'Transit days are required',
@@ -8018,75 +7874,77 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'RouteStatus' } },
+                payload: { filters: { codeType: 'Status' } },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-          ]
+            },
+        
+           {
+  name: 'via',
+  label: 'Via Stops',
+  colClass: 'col-span-12',
+  config: {
+    type: 'tabular',
+    editable: true,
+    validations: { required: false },
+    errorMessages: { required: 'Add at least one via segment' },
+    tabular: {
+      columns: [
+        {
+          name: 'from',
+          label: 'From',
+          colClass: 'col-span-4',
+          type: 'text',
+          placeholder: 'Start location',
+          config: {
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Required' }
+          }
         },
         {
-          group: 'Via Stops',
-          fields: [
-            {
-              name: 'via',
-              label: 'Via Stops',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Add at least one via segment' },
-                tabular: {
-                  columns: [
-                    {
-                      name: 'from',
-                      label: 'From',
-                      type: 'text',
-                      placeholder: 'Start location',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      }
-                    },
-                    {
-                      name: 'to',
-                      label: 'To',
-                      type: 'text',
-                      placeholder: 'Next location',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      }
-                    },
-                    {
-                      name: 'kilometers',
-                      label: 'Distance (km)',
-                      type: 'number',
-                      placeholder: 'Distance in km',
-                      config: {
-                        editable: true,
-                        validations: { required: true, min: 0 },
-                        errorMessages: {
-                          required: 'Distance is required',
-                          min: 'Must be >= 0'
-                        }
-                      }
-                    }
-                  ],
-                  defaultData: [],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true,
-                  maxRows: 10
-                }
-              }
+          name: 'to',
+          label: 'To',
+          colClass: 'col-span-4',
+          type: 'text',
+          placeholder: 'Next location',
+          config: {
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Required' }
+          }
+        },
+        {
+          name: 'kilometers',
+          label: 'Distance (km)',
+          colClass: 'col-span-4',
+          type: 'number',
+          placeholder: 'Distance in km',
+          config: {
+            editable: true,
+            validations: { required: true, min: 0 },
+            errorMessages: {
+              required: 'Distance is required',
+              min: 'Must be >= 0'
             }
+          }
+        }
+      ],
+      defaultData: [],
+      allowAdd: true,
+      allowEdit: true,
+      allowDelete: true,
+      maxRows: 10,
+      minRows: 0,
+      allowView: true
+    }
+  }
+},
+
           ]
         }
-      ];
+      ]
     }
     if (master === 'service-network') {
       return [
@@ -8263,6 +8121,390 @@ export class MasterFieldConfigService {
         }
       ];
     }
+    if (master === 'billing-party') {
+  return [
+    {
+      group: 'Basic Information',
+      fields: [
+        {
+          name: 'name',
+          label: 'Billing Party Name',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^[A-Za-z0-9\\s,\'\\-\\./#()&]+$'
+            },
+            errorMessages: {
+              required: 'Billing party name is required',
+              pattern: 'Only valid characters are allowed'
+            }
+          },
+          placeholder: 'e.g. Ashish Logistics Pvt Ltd',
+          specialCase: "-./#&, ()'"
+        },
+        {
+          name: 'customerCode',
+          label: 'Customer Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Customer code is required' }
+          },
+          placeholder: 'e.g. CUST001'
+        },
+        {
+          name: 'customerCategory',
+          label: 'Customer Category',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Customer category is required' }
+          },
+          placeholder: 'Select category',
+          options: {
+            type: 'static',
+            values: [
+              { label: 'Corporate', value: 'Corporate' },
+              { label: 'Individual', value: 'Individual' },
+              { label: 'SMB', value: 'SMB' }
+            ]
+          }
+        },
+        {
+          name: 'customerId',
+          label: 'Customer ID',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: false
+          },
+          placeholder: 'Auto-generated',
+          disabled: true
+        }
+      ]
+    },
+    {
+      group: 'Contact Information',
+      fields: [
+        {
+          name: 'contactPerson',
+          label: 'Contact Person',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true
+          },
+          placeholder: 'e.g. Rahul Sharma'
+        },
+        {
+          name: 'role',
+          label: 'Role',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true
+          },
+          placeholder: 'e.g. Manager'
+        },
+        {
+          name: 'contactEmail',
+          label: 'Email',
+          colClass: 'col-span-3',
+          config: {
+            type: 'email',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\S+@\\S+\\.\\S+$'
+            },
+            errorMessages: {
+              required: 'Email is required',
+              pattern: 'Enter a valid email address'
+            }
+          },
+          placeholder: 'e.g. rahul.sharma@example.com'
+        },
+        {
+          name: 'contactPhone',
+          label: 'Phone',
+          colClass: 'col-span-3',
+          config: {
+            type: 'text',
+            editable: true,
+            validations: {
+              required: true,
+              pattern: '^\\+?[0-9\\-\\s]+$'
+            },
+            errorMessages: {
+              required: 'Phone number is required',
+              pattern: 'Enter a valid phone number'
+            }
+          },
+          placeholder: 'e.g. +91-9876543210'
+        }
+      ]
+    },
+    {
+      group: 'Address Information',
+      fields: [
+        {
+          name: 'address1',
+          label: 'Address Line 1',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. 123, Industrial Area'
+        },
+        {
+          name: 'address2',
+          label: 'Address Line 2',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. Near Logistic Hub'
+        },
+        {
+          name: 'cityId',
+          label: 'City',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'City is required' }
+          },
+          placeholder: 'Select city',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-city',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'stateId',
+          label: 'State',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'State is required' }
+          },
+          placeholder: 'Select state',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-state',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'postalCodeId',
+          label: 'Postal Code',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Postal code is required' }
+          },
+          placeholder: 'Select postal code',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-postalCode',
+            optionLabel: 'code',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'countryId',
+          label: 'Country',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Country is required' }
+          },
+          placeholder: 'Select country',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-country',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        }
+      ]
+    },
+    {
+      group: 'Tax Information',
+      fields: [
+        {
+          name: 'gstRegistered',
+          label: 'GST Registered',
+          colClass: 'col-span-3',
+          config: {
+            type: 'checkbox',
+            editable: true,
+            defaultValue: false
+          }
+        },
+        {
+          name: 'gstRate',
+          label: 'GST Rate (%)',
+          colClass: 'col-span-3',
+          config: {
+            type: 'number',
+            editable: true,
+            validations: { min: 0 },
+            errorMessages: { min: 'GST rate must be positive' }
+          },
+          placeholder: 'e.g. 18'
+        },
+        {
+          name: 'gstNumber',
+          label: 'GST Number',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. 27AAEPM1234C1Z5'
+        },
+        {
+          name: 'stateCode',
+          label: 'State Code',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. 27'
+        },
+        {
+          name: 'tinNumber',
+          label: 'TIN Number',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. 27234567890'
+        },
+        {
+          name: 'panNumber',
+          label: 'PAN Number',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. AAEPM1234C'
+        },
+        {
+          name: 'cin',
+          label: 'CIN',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. U12345MH2020PTC123456'
+        }
+      ]
+    },
+    {
+      group: 'Billing Configuration',
+      fields: [
+        {
+          name: 'customerAccountLedger',
+          label: 'Customer Ledger',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. Ledger-ASHISH-001'
+        },
+        {
+          name: 'billingBranchId',
+          label: 'Billing Branch',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true
+          },
+          placeholder: 'Select billing branch',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-branch',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'billSeries',
+          label: 'Bill Series',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. BILL-2025'
+        },
+               {
+          name: 'billFormat',
+          label: 'Bill Format',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: { required: true },
+            errorMessages: { required: 'Bill format is required' }
+          },
+          placeholder: 'Select bill format',
+          options: {
+            type: 'static',
+            values: [
+              { label: 'PDF', value: 'PDF' },
+              { label: 'Excel', value: 'Excel' },
+              { label: 'Hardcopy', value: 'Hardcopy' }
+            ]
+          }
+        },
+        {
+          name: 'creditNoteSeries',
+          label: 'Credit Note Series',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. CRN-2025'
+        },
+        {
+          name: 'debitNoteSeries',
+          label: 'Debit Note Series',
+          colClass: 'col-span-3',
+          config: { type: 'text', editable: true },
+          placeholder: 'e.g. DBN-2025'
+        },
+        {
+          name: 'crdrFormat',
+          label: 'CR/DR Format',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true
+          },
+          placeholder: 'Select format',
+          options: {
+            type: 'static',
+            values: [
+              { label: 'Standard', value: 'Standard' },
+              { label: 'Compact', value: 'Compact' },
+              { label: 'Detailed', value: 'Detailed' }
+            ]
+          }
+        },
+        {
+          name: 'billingPartyWithhold',
+          label: 'Billing Party Withhold',
+          colClass: 'col-span-3',
+          config: {
+            type: 'checkbox',
+            editable: true,
+            defaultValue: false
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
     // Add more master configs as needed
     return [];
   }

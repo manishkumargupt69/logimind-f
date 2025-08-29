@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -7,6 +7,8 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-user',
@@ -24,17 +26,20 @@ export class UserComponent {
   private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
+
 
   rowData: any[] = [];
+  moduleName = '';
+  componentName = '';
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'email', headerName: 'Email', filter: true, sortable: true },
-    { field: 'mobile', headerName: 'Mobile', filter: true, sortable: true },
-    { field: 'userId', headerName: 'User Id', filter: true, sortable: true }
-  ];
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -54,16 +59,31 @@ export class UserComponent {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.orgService.getUser(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'user') {
-        this.handleFormSubmit(event.value, event?.id);
+  exportFn = (payload: any) => this.orgService.getUser(payload);
+  constructor(private route: ActivatedRoute) { }
+
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'user') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'user') {
         this.handleFormCancel();
@@ -74,6 +94,13 @@ exportFn = (payload: any) => this.orgService.getUser(payload);
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -135,79 +162,79 @@ exportFn = (payload: any) => this.orgService.getUser(payload);
     });
   }
 
-confirmDelete(item: string | any | any[]) {
-  const idArray = Array.isArray(item)
-    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-    : typeof item === 'string'
-    ? [item]
-    : item && typeof item === 'object' && item.id
-    ? [item.id]
-    : [];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one user to delete.');
-    return;
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one user to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} user(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        console.log('Deleting user IDs:', idArray);
+        this.orgService.deleteUser(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('User(s) deleted successfully');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting user(s).');
+          }
+        });
+      },
+    });
   }
 
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} user(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      console.log('Deleting user IDs:', idArray);
-      this.orgService.deleteUser(idArray).subscribe({
+
+  handleFormSubmit(value: any, id: any) {
+    const payload = { ...value };
+
+    // ✅ Map postalCode → postalCodeId for backend
+    if (payload.postalCode) {
+      payload.postalCodeId = payload.postalCode;
+      delete payload.postalCode;
+    }
+
+    // ✅ Convert mobile to string only for new entries
+    if (!id && payload.mobile) {
+      payload.mobile = String(payload.mobile);
+    }
+
+    if (id) {
+      // Update
+      this.orgService.updateUser(id, payload).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('User(s) deleted successfully');
-          this.getData(this.lastPayload);
+          this.utilityService.openSnackBar('Data Updated Successfully.');
+          this.router.navigate(['/master/org/user']);
         },
         error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting user(s).');
-        }
+          this.utilityService.openSnackBar(err.error.message);
+        },
       });
-    },
-  });
-}
-
-
-handleFormSubmit(value: any, id: any) {
-  const payload = { ...value };
-
-  // ✅ Map postalCode → postalCodeId for backend
-  if (payload.postalCode) {
-    payload.postalCodeId = payload.postalCode;
-    delete payload.postalCode;
+    } else {
+      // Add
+      this.orgService.addUser(payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Create Successfully.');
+          this.router.navigate(['/master/org/user']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        },
+      });
+    }
   }
-
-  // ✅ Convert mobile to string only for new entries
-  if (!id && payload.mobile) {
-    payload.mobile = String(payload.mobile);
-  }
-
-  if (id) {
-    // Update
-    this.orgService.updateUser(id, payload).subscribe({
-      next: () => {
-        this.utilityService.openSnackBar('Data Updated Successfully.');
-        this.router.navigate(['/master/org/user']);
-      },
-      error: (err) => {
-        this.utilityService.openSnackBar(err.error.message);
-      },
-    });
-  } else {
-    // Add
-    this.orgService.addUser(payload).subscribe({
-      next: () => {
-        this.utilityService.openSnackBar('Data Create Successfully.');
-        this.router.navigate(['/master/org/user']);
-      },
-      error: (err) => {
-        this.utilityService.openSnackBar(err.error.message);
-      },
-    });
-  }
-}
 
 
   handleFormCancel() {

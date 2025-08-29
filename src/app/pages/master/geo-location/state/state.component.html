@@ -1,93 +1,4 @@
 <p-confirmDialog></p-confirmDialog>
-<!-- Confirm Dialog
-<!-- <p-confirmDialog closable="true" [style]="{ width: '400px' }"></p-confirmDialog> -->
-
-<!-- Header -->
-<!-- <div class="header-container">
-  <h2 class="heading">STATE</h2>
-  <div class="action-toolbar">
-    <div class="button-wrapper">
-      <button
-        pButton
-        icon="pi pi-plus"
-        label="Add"
-        class="p-button-success"
-        (click)="addData()"
-        pTooltip="Add New State"
-        tooltipPosition="top"
-      ></button>
-      <button
-        pButton
-        icon="pi pi-pencil"
-        label="Edit"
-        class="p-button-warning"
-        (click)="editData()"
-        pTooltip="Edit Selected State"
-        tooltipPosition="top"
-      ></button>
-      <button
-        pButton
-        icon="pi pi-trash"
-        label="Delete"
-        class="p-button-danger"
-        (click)="confirmDelete(selectedRow?.id)"
-        pTooltip="Delete Selected State"
-        tooltipPosition="top"
-      ></button>
-    </div>
-  </div>
-</div> -->
-<!-- Search --><!-- Search Bar -->
-<!-- <app-action-toolbar
-[enableAdd]="true"
-[enableView]="true"
-[enableEdit]="selectedRow"
-[enableDelete]="selectedRow"
-(add)="addData()"
-(view)="getData()"
-(edit)="editData()"
-(delete)="confirmDelete(selectedRow?.id)">
-</app-action-toolbar>
-
-<div style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px; width: 100%; justify-content: flex-end;">
-  <app-global-search [placeholder]="'Search...'" (search)="onSearch($event)"></app-global-search>
-</div> -->
-<!-- 
-AG Grid Table -->
-<!-- <div style="width: 100%; height: 500px;">
-  <ag-grid-angular
-    style="width: 100%; height: 100%;"
-    [rowData]="rowData"
-    [columnDefs]="columnDefs"
-    [defaultColDef]="defaultColDef"
-    [gridOptions]="gridOptions"
-    [rowSelection]="rowSelection"
-    [pagination]="false"  
-    [theme]="theme"
-    (rowClicked)="onRowClicked($event)"
-  >
-  </ag-grid-angular>
-</div>  -->
-
-<!-- Shared Pagination Component -->
-<!-- <div style="margin-top: 16px; display: flex; justify-content: center;">
-  <app-pagination
-    [totalItems]="totalItems"
-    [itemsPerPage]="limit"
-    [currentPage]="page"
-    (pageChange)="goToPage($event)">
-  </app-pagination>
-</div> -->
-
-<!-- <app-master-list
-  [apiEndpoint]="apiEndpoint"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  (add)="addData()"
-  (edit)="editData($event)"
-  (delete)="confirmDelete($event?.id)">
-</app-master-list> -->
-
 <app-master-list
 
   [tableKey]="'STATE'"
@@ -106,7 +17,12 @@ AG Grid Table -->
 [showExportButtons]="true"
 [showPagination]="true"
 [exportFn]="exportFn"
-(payloadChange)="onTablePayload($event)">
+(payloadChange)="onTablePayload($event)"[showAdd]="showAdd"
+[showEdit]="showEdit"
+[showDelete]="showDelete"
+[showView]="showView"
+[moduleName]="moduleName"
+[componentName]="componentName">
 </app-master-list>
 
 

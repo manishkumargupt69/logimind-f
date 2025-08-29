@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { LONGITUDE_LATITUDE_ENDPOINTS } from '@/apiEndPoint';
+import { KILOMETER_ENDPOINTS, LONGITUDE_LATITUDE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -221,7 +221,28 @@ private fetchDynamicEndpointOptions(
           return of(null);
         })
       );
+  }getKilometers(origins: string, destinations: string, mode: string = 'Road'): Observable<any> {
+    if (!origins || !destinations) {
+      return of(null);
+    }
+  
+    const payload = {
+      origins,
+      destinations,
+      mode
+    };
+  
+    // Ensure no double slashes in the URL
+    const url = `${this.baseUrl}/${KILOMETER_ENDPOINTS.GET_KILOMETERS}`.replace(/([^:]\/)\/+/g, '$1');
+  
+    return this.http
+      .post(url, payload)
+      .pipe(
+        map((res: any) => res?.data),
+        catchError(err => {
+          console.error('Error in getKilometers:', err);
+          return of(null);
+        })
+      );
   }
-
-
-} 
+}  

@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-system-level',
@@ -25,11 +26,16 @@ export class SystemLevelComponent {
   private config_Service = inject(ConfigService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-
+  private roleManagementService = inject(RoleManagementService)
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -50,26 +56,48 @@ export class SystemLevelComponent {
     }
   };
   exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
+  constructor(private route: ActivatedRoute) {}
 
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'systemLevel') {
-        console.log(event, 'event')
-        this.handleFormSubmit(event.value, event?.id);
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'systemLevel') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'systemLevel') {
         this.handleFormCancel();
       }
     });
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {

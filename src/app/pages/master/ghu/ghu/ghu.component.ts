@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { GhuService } from '../ghu.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 
 @Component({
@@ -28,11 +29,17 @@ export class GhuComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService)
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -42,7 +49,6 @@ export class GhuComponent {
     flex: 1,
     minWidth: 150
   };
-
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -51,26 +57,48 @@ export class GhuComponent {
     }
   };
 exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'ghu') {
-        console.log(event, 'event')
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'ghu') {
-        this.handleFormCancel();
-      }
-    });
+constructor(private route: ActivatedRoute){}
 
-  }
+ngOnInit(): void {
+  // First try to get from query params
+  this.route.queryParams.subscribe((params: any) => {
+    if (params['moduleName'] && params['componentName']) {
+      this.moduleName = params['moduleName'];
+      this.componentName = params['componentName'];
+      // Store in session storage for persistence
+      sessionStorage.setItem('currentModule', this.moduleName);
+      sessionStorage.setItem('currentComponent', this.componentName);
+    } else {
+      // If no query params, try to get from session storage
+      this.moduleName = sessionStorage.getItem('currentModule') || '';
+      this.componentName = sessionStorage.getItem('currentComponent') || '';
+    }
+  });
+  this.getData(this.lastPayload);
+  this.setToolbarPermissions();
+  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    if (event.master === 'ghu') {
+      this.handleFormSubmit(event?.value, event?.id);
+    }
+  })
+  this.formEvents.formCancel$.subscribe(event => {
+    if (event.master === 'ghu') {
+      this.handleFormCancel();
+    }
+  });
+}
 
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
+onTablePayload(payload: any) {
+  this.lastPayload = { ...this.lastPayload, ...payload };
+  this.getData(this.lastPayload);
+}
+setToolbarPermissions() {
+  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+  this.showView = permissions.includes('read');
+  this.showAdd = permissions.includes('write');
+  this.showEdit = permissions.includes('write');
+  this.showDelete = permissions.includes('delete');
+}
 
   getData(payload: any) {
     const apiPayload = {
@@ -79,7 +107,13 @@ exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include:{
+        uom: {select: {codeValue: true}},
+        internalUom: {select: {codeValue: true}},
+        externalUom: {select: {codeValue: true}},
+        size: {select: {codeValue: true}}
+      }
     };
     this.ghuService.getGHU(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

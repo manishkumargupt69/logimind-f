@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,6 +8,8 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { ConfigService } from '../config.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-stationary',
@@ -26,11 +28,17 @@ export class StationaryComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -50,26 +58,48 @@ export class StationaryComponent {
   };
 
   exportFn = (payload: any) => this.config_Service.getStationaries(payload);
+  constructor(private route: ActivatedRoute) { }
 
-  ngOnInit() {
-    this.getData(this.lastPayload);
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'stationary') {
-        this.handleFormSubmit(event.value, event?.id);
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'stationary') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'stationary') {
         this.handleFormCancel();
       }
     });
+
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -80,11 +110,11 @@ export class StationaryComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-        include: {
-        bookType:  true  ,
-        bookFor: true  ,
-        nature: true,
-        status: true ,
+      include: {
+        bookType: { select: { codeValue: true } },
+        bookFor: { select: { codeValue: true } },
+        nature: { select: { codeValue: true } },
+        status: { select: { codeValue: true } }
 
       }
     };
@@ -154,35 +184,35 @@ export class StationaryComponent {
     });
   }
 
-handleFormSubmit(value: any, id: any) {
-  const payload = {
-    ...value,
-    startDate: value.startDate ? new Date(value.startDate).toISOString() : null,
-    endDate: value.endDate ? new Date(value.endDate).toISOString() : null
-  };
+  handleFormSubmit(value: any, id: any) {
+    const payload = {
+      ...value,
+      startDate: value.startDate ? new Date(value.startDate).toISOString() : null,
+      endDate: value.endDate ? new Date(value.endDate).toISOString() : null
+    };
 
-  if (id) {
-    this.config_Service.updateStationary(id, payload).subscribe({
-      next: () => {
-        this.utilityService.openSnackBar('Data Updated Successfully');
-        this.router.navigate(['/master/config/stationary']);
-      },
-      error: (err) => {
-        this.utilityService.openSnackBar(err.error.message);
-      }
-    });
-  } else {
-    this.config_Service.addStationary(payload).subscribe({
-      next: () => {
-        this.utilityService.openSnackBar('Data Created Successfully');
-        this.router.navigate(['/master/config/stationary']);
-      },
-      error: (err) => {
-        this.utilityService.openSnackBar(err.error.message);
-      }
-    });
+    if (id) {
+      this.config_Service.updateStationary(id, payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.router.navigate(['/master/config/stationary']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
+    } else {
+      this.config_Service.addStationary(payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Created Successfully');
+          this.router.navigate(['/master/config/stationary']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
+    }
   }
-}
 
   handleFormCancel() {
     this.router.navigate(['/master/stationary']);
