@@ -194,6 +194,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupSyncFields();
     this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
+this.setupTemplateAutoFill();
 
     this.setupTabularLinkFieldHandlers(); 
     // Unified GST update logic
@@ -226,6 +227,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupTabularLinkFieldHandlers();
     this.setupSyncFields();
     this.setupFieldSync();
+    this.setupTemplateAutoFill();
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -1183,69 +1186,6 @@ this.form.patchValue(this.initialValue);
     }
     return [];
   }
-// private setupGeoAutoFill() {
-//   const fromGeoTypeControl = this.form.get('fromGeoType');
-//   const fromGeoNameControl = this.form.get('fromGeoName');
-
-//   const toGeoTypeControl = this.form.get('toGeoType');
-//   const toGeoNameControl = this.form.get('toGeoName');
-
-//   if (!fromGeoTypeControl || !fromGeoNameControl || !toGeoTypeControl || !toGeoNameControl) {
-//     console.warn('One or more geo controls missing');
-//     return;
-//   }
-
-//   const fillLatLng = (geoType: string, geoName: string, latCtrlName: string, lngCtrlName: string) => {
-//     if (!geoType || !geoName) {
-//       // Clear lat/lng if no valid selection
-//       this.form.get(latCtrlName)?.setValue('');
-//       this.form.get(lngCtrlName)?.setValue('');
-//       return;
-//     }
-
-//     this.dynamicOptionsService.getGeoFromLocationName(geoName).subscribe((data: any) => {
-//       if (data?.location) {
-//         const { lat, lng } = data.location;
-//         this.form.get(latCtrlName)?.setValue(lat);
-//         this.form.get(lngCtrlName)?.setValue(lng);
-//       } else {
-//         // Clear if no location found
-//         this.form.get(latCtrlName)?.setValue('');
-//         this.form.get(lngCtrlName)?.setValue('');
-//       }
-//     }, err => {
-//       console.error('Error fetching location:', err);
-//       this.form.get(latCtrlName)?.setValue('');
-//       this.form.get(lngCtrlName)?.setValue('');
-//     });
-//   };
-
-//   this.subscriptions.push(
-//     fromGeoNameControl.valueChanges.subscribe((geoName: string) => {
-//       const geoType = fromGeoTypeControl.value;
-//       fillLatLng(geoType, geoName, 'fromGoogleLoc.latitude', 'fromGoogleLoc.longitude');
-//     }),
-//     fromGeoTypeControl.valueChanges.subscribe(() => {
-//       fromGeoNameControl.setValue('');
-//       this.form.get('fromGoogleLoc.latitude')?.setValue('');
-//       this.form.get('fromGoogleLoc.longitude')?.setValue('');
-//     }),
-
-//     toGeoNameControl.valueChanges.subscribe((geoName: string) => {
-//       const geoType = toGeoTypeControl.value;
-//       fillLatLng(geoType, geoName, 'toGoogleLoc.latitude', 'toGoogleLoc.longitude');
-//     }),
-//     toGeoTypeControl.valueChanges.subscribe(() => {
-//       toGeoNameControl.setValue('');
-//       this.form.get('toGoogleLoc.latitude')?.setValue('');
-//       this.form.get('toGoogleLoc.longitude')?.setValue('');
-//     })
-//   );
-
-//   // On init fill lat/lng if values exist
-//   fillLatLng(fromGeoTypeControl.value, fromGeoNameControl.value, 'fromGoogleLoc.latitude', 'fromGoogleLoc.longitude');
-//   fillLatLng(toGeoTypeControl.value, toGeoNameControl.value, 'toGoogleLoc.latitude', 'toGoogleLoc.longitude');
-// }
   private flattenGroupedFields(groupedFields: any[], skipShowWhenCheck: boolean = false): any[] {
 
     // Validate input
@@ -2598,6 +2538,52 @@ private setupTabularLinkFieldHandlers(): void {
       }
     });
   }
+private fillTemplate(template: string, formValue: any): string {
+  let result = template;
+
+  const matches = template.match(/{{(.*?)}}/g);
+
+  if (matches) {
+    matches.forEach((match) => {
+      const key = match.replace(/{{|}}/g, '').trim();
+
+      if (key === 'via') {
+        // 📦 Special case: get "to" values from via tabular data
+        const viaData = this.tabularFieldData?.['via'] || [];
+
+        const stops = viaData.map((v: any) => v.to).filter(Boolean);
+        const viaStr = stops.length > 0 ? ` via ${stops.join(', ')}` : '';
+
+        result = result.replace(match, viaStr);
+      } else {
+        // 🔁 Default case for regular fields
+        const value = formValue?.[key] ?? '';
+        result = result.replace(match, value);
+      }
+    });
+  }
+
+  return result.replace(/\s+/g, ' ').trim();
+}
+
+private setupTemplateAutoFill() {
+  const fieldsToProcess = this.flattenGroupedFields(this.fields, true);
+  const templateFields = fieldsToProcess.filter(f => f.config?.template);
+
+  if (!templateFields.length) return;
+
+  this.form.valueChanges.subscribe(formValue => {
+    for (const field of templateFields) {
+      const template = field.config.template;
+      const generatedValue = this.fillTemplate(template, formValue);
+      const control = this.form.get(field.name);
+
+      if (control && control.value !== generatedValue) {
+        control.setValue(generatedValue, { emitEvent: false });
+      }
+    }
+  });
+}
 
 
 }
