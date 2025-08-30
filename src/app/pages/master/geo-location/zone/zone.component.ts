@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
@@ -8,8 +8,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
+import { take } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-zone',
@@ -27,21 +27,18 @@ export class ZoneComponent {
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService);
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    {
-      field: 'cityId',
-      headerName: 'City',
-      valueGetter: (params: any) => params.data?.city?.name,
-      filter: true,
-      sortable: true
-    }
-  ];
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -62,29 +59,49 @@ export class ZoneComponent {
     }
   };
 
-  fields = [
-    { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
-  ]
   exportFn = (payload: any) => this.geoService.getZone(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
+  constructor(private route: ActivatedRoute) { }
 
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'zone') {
-        this.handleFormSubmit(event.value, event?.id);
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+      if (event.master === 'zone') {
+        this.handleFormSubmit(event?.value, event?.id);
+      }
+    })
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'zone') {
         this.handleFormCancel();
       }
     });
+
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {

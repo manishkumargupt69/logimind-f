@@ -2,7 +2,6 @@
 
 <app-master-list
   [tableKey]="'USER'"
-
 [rowData]="rowData"
 [columnDefs]="columnDefs"
 [defaultColDef]="defaultColDef"
@@ -18,5 +17,11 @@
 [showExportButtons]="true"
 [showPagination]="true"
 [exportFn]="exportFn"
-(payloadChange)="onTablePayload($event)">
+(payloadChange)="onTablePayload($event)"
+[showAdd]="showAdd"
+[showEdit]="showEdit"
+[showDelete]="showDelete"
+[showView]="showView"
+[moduleName]="moduleName"
+[componentName]="componentName">
 </app-master-list>

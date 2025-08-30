@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
 import { MasterService } from '../../master.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-financial-year',
@@ -27,10 +28,17 @@ export class FinancialYearComponent {
   private config_Service = inject(ConfigService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService)
 
   rowData: any[] = [];
   totalItems: number = 0;
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   columnDefs = [
@@ -56,26 +64,49 @@ export class FinancialYearComponent {
     }
   };
 exportFn = (payload: any) => this.config_Service.getFinancialYear(payload);
-  ngOnInit() {
-    this.getData(this.lastPayload);
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'financialYear') {
-        console.log(event, 'event')
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'financialYear') {
-        this.handleFormCancel();
-      }
-    });
+constructor(private route: ActivatedRoute) {}
 
-  }
+ngOnInit(): void {
+  // First try to get from query params
+  this.route.queryParams.subscribe((params: any) => {
+    if (params['moduleName'] && params['componentName']) {
+      this.moduleName = params['moduleName'];
+      this.componentName = params['componentName'];
+      // Store in session storage for persistence
+      sessionStorage.setItem('currentModule', this.moduleName);
+      sessionStorage.setItem('currentComponent', this.componentName);
+    } else {
+      // If no query params, try to get from session storage
+      this.moduleName = sessionStorage.getItem('currentModule') || '';
+      this.componentName = sessionStorage.getItem('currentComponent') || '';
+    }
+  });
+  this.getData(this.lastPayload);
+  this.setToolbarPermissions();
+  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    if (event.master === 'financialYear') {
+      this.handleFormSubmit(event?.value, event?.id);
+    }
+  })
+  this.formEvents.formCancel$.subscribe(event => {
+    if (event.master === 'financialYear') {
+      this.handleFormCancel();
+    }
+  });
 
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
+}
+
+onTablePayload(payload: any) {
+  this.lastPayload = { ...this.lastPayload, ...payload };
+  this.getData(this.lastPayload);
+}
+setToolbarPermissions() {
+  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+  this.showView = permissions.includes('read');
+  this.showAdd = permissions.includes('write');
+  this.showEdit = permissions.includes('write');
+  this.showDelete = permissions.includes('delete');
+}
 
   getData(payload: any) {
     const apiPayload = {
