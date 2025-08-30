@@ -65,16 +65,16 @@ export class ZoneComponent {
   fields = [
     { name: 'name', label: 'Name', type: 'text', colClass: 'w-full md:w-1/2 px-2 mb-4' }
   ]
-exportFn = (payload: any) => this.geoService.getZone(payload);
+  exportFn = (payload: any) => this.geoService.getZone(payload);
   ngOnInit() {
     this.getData(this.lastPayload);
-    
+
     this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'zone') {
         this.handleFormSubmit(event.value, event?.id);
       }
     });
-    
+
     this.formEvents.formCancel$.subscribe(event => {
       if (event.master === 'zone') {
         this.handleFormCancel();
@@ -135,71 +135,72 @@ exportFn = (payload: any) => this.geoService.getZone(payload);
     });
   }
 
-confirmDelete(item: string | any | any[]) {
-  const idArray = Array.isArray(item)
-    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-    : typeof item === 'string'
-    ? [item]
-    : item && typeof item === 'object' && item.id
-    ? [item.id]
-    : [];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one zone to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} zone(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.geoService.deleteZone(idArray).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Zone(s) deleted successfully.');
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting zone(s).');
-        }
-      });
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one zone to delete.');
+      return;
     }
-  });
-}
 
-
-    handleFormSubmit(value: any, id: any) {
-
-      // Add regionName to the payload
-      const payload = {
-        ...value
-      };
-
-      if (id) {
-        // Update
-        this.geoService.updateZone(id, payload).subscribe({
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} zone(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.geoService.deleteZone(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Data Updated Successfully');
-            this.router.navigate(['/master/geo-location/zone']);
+            this.utilityService.openSnackBar('Zone(s) deleted successfully.');
+            this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
-          }
-        });
-      } else {
-        // Add
-        this.geoService.addZone(payload).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Data Create Successfully');
-            this.router.navigate(['/master/geo-location/zone']);
-          },
-          error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting zone(s).');
           }
         });
       }
+    });
+  }
+
+
+  handleFormSubmit(value: any, id: any) {
+
+    // Add regionName to the payload
+    const payload = {
+      ...value
+    };
+
+    if (id) {
+      // Update
+      this.geoService.updateZone(id, payload).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.router.navigate(['/master/geo-location/zone']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
+    } else {
+      // Add
+      this.geoService.addZone(payload).subscribe({
+        next: () => {
+          this.formEvents.formSubmit$.next(null)
+          this.utilityService.openSnackBar('Data Create Successfully');
+          this.router.navigate(['/master/geo-location/zone']);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error.message);
+        }
+      });
     }
+  }
 
   handleFormCancel() {
     this.router.navigate(['/master/geo-location/zone']);
