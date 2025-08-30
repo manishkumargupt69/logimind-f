@@ -1,11 +1,12 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
 import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-service-network',
@@ -22,19 +23,18 @@ export class ServiceNetworkComponent {
   private utilityService = inject(UtilityService);
   private networkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
-
-  columnDefs = [
-    { field: 'name', headerName: 'Name', filter: true, sortable: true },
-    { field: 'from', headerName: 'From', filter: true, sortable: true },
-    { field: 'to', headerName: 'To', filter: true, sortable: true },
-    { field: 'serviceType', headerName: 'Service Type', filter: true, sortable: true },
-    { field: 'subServiceType', headerName: 'Sub Service Type', filter: true, sortable: true }
-  ];
-
+  columnDefs = [];
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -53,9 +53,24 @@ export class ServiceNetworkComponent {
   };
 
   exportFn = (payload: any) => this.networkService.getServiceNetwork(payload);
-
-  ngOnInit() {
+  constructor(private route: ActivatedRoute){}
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
     this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'service-network') {
@@ -73,6 +88,13 @@ export class ServiceNetworkComponent {
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {

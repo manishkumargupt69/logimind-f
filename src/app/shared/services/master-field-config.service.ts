@@ -4096,14 +4096,17 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select status'
+              required: 'Status is required'
             }
           },
-          options: [
-            { label: 'Active', value: 'Active' },
-            { label: 'In Active', value: 'InActive' }
-          ],
-          placeholder: 'Select Status'
+          placeholder: 'Select Status',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Status' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         },
         {
           name: 'GHUCode',
@@ -5325,15 +5328,18 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select status'
+                  required: 'Status is required'
                 }
               },
-              options: [
-                { label: 'Active', value: 'Active' },
-                { label: 'In Active', value: 'InActive' }
-              ],
-              placeholder: 'Select Status'
-            },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },    
             {
               name: 'creditLimit',
               label: 'Credit Limit',
@@ -5412,7 +5418,7 @@ export class MasterFieldConfigService {
                 type: 'tabular',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'At least one contact detail is required'
@@ -5671,7 +5677,8 @@ export class MasterFieldConfigService {
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'             
-              }
+              },
+              showWhen: { field: 'gstRegistered', value: true }
             },                       
             {
               name: 'tinNo',
@@ -5892,15 +5899,19 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select status'
+              required: 'Status is required'
             }
           },
-          options: [
-            { label: 'Active', value: 'Active' },
-            { label: 'In Active', value: 'InActive' }
-          ],
-          placeholder: 'Select Status'
+          placeholder: 'Select Status',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Status' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         },
+
         {
           name: 'customerCode',
           label: 'Customer Code',

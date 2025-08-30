@@ -14,9 +14,16 @@
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
 [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-(payloadChange)="onTablePayload($event)">
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[exportFn]="exportFn"
+[showPagination]="true"
+(payloadChange)="onTablePayload($event)"
+[showAdd]="showAdd"
+[showEdit]="showEdit"
+[showDelete]="showDelete"
+[showView]="showView"
+[moduleName]="moduleName"
+[componentName]="componentName">
+
 </app-master-list>
