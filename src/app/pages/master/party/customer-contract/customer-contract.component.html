@@ -1,18 +1,25 @@
-<p-confirmDialog></p-confirmDialog>
-
-<app-master-list
-  [tableKey]="'CUSTOMER-CONTRACT'"
-
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-[exportFn]="exportFn"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-(payloadChange)="onTablePayload($event)">
-</app-master-list>
+  <app-master-list
+    [tableKey]="'CUSTOMER-CONTRACT'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName">
+  </app-master-list>
