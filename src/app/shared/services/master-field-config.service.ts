@@ -8520,8 +8520,78 @@ export class MasterFieldConfigService {
       ]
     }
   ]
-}
-
+    }
+    if (master === 'user-branch') {
+      return [
+        {
+          name: 'userId',
+          label: 'User',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select user'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'user/search-user',
+            optionLabel: 'userId',
+            optionValue: 'id'
+          },
+          optionValue: 'id'
+        },
+        {
+          name: 'companyId',
+          label: 'Company',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select comapany'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'company/search-company',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'branchIds',
+          label: 'Branch',
+          colClass: 'col-span-3',
+          config: {
+            type: 'multi-select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select at least one branch'
+            }
+          },
+          placeholder: 'Select Branches',
+          options: {
+            type: 'dynamic',
+            endpoint: 'location/search-location',
+            optionLabel: 'branchName',
+            optionValue: 'id'
+          }
+        }
+      ]
+    }
 
     // Add more master configs as needed
     return [];
