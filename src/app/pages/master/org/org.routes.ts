@@ -10,6 +10,7 @@ import { ComponentComponent } from "./component/component.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { DefaultComponentComponent } from "./default-component/default-component/default-component.component";
+import { UserBranchComponent } from "./user-branch/user-branch/user-branch.component";
 
 export const ORG_ROUTES: Routes = [
     { 
@@ -88,5 +89,16 @@ export const ORG_ROUTES: Routes = [
         data: { breadcrumb: 'Component Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    }
+    },
+    { 
+        path: 'user-branch', 
+        data: { breadcrumb: 'User Branch' }, 
+        component: UserBranchComponent
+    },
+    { 
+        path: 'user-branch/user-branch-form', 
+        data: { breadcrumb: 'User Branch Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]

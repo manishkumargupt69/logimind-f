@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS } from '@/apiEndPoint';
+import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -184,5 +184,31 @@ export class OrgService {
     );
   }
 
+  // user branch api 
+  getUserBranch(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${USER_BRANCH_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteUserBranch(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateUserBranch(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addUserBranch(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['ADD']}`, data
+    );
+  }
 
 }
