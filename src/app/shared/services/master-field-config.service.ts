@@ -3856,7 +3856,8 @@ export class MasterFieldConfigService {
               required: 'External length is required',
               pattern: 'External length must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalWidth',
@@ -3874,7 +3875,8 @@ export class MasterFieldConfigService {
               required: 'External width is required',
               pattern: 'External width must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalHeight',
@@ -3892,7 +3894,8 @@ export class MasterFieldConfigService {
               required: 'External height is required',
               pattern: 'External height must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalLength',
@@ -3912,7 +3915,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal length must be a valid number',
               dimensionMismatch: 'Internal length cannot be greater than external length'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalWidth',
@@ -3931,7 +3935,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal width must be a valid number',
               dimensionMismatch: 'Internal width cannot be greater than external width'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalHeight',
@@ -3950,7 +3955,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal height must be a valid number',
               dimensionMismatch: 'Internal height cannot be greater than external height'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalUomId',
