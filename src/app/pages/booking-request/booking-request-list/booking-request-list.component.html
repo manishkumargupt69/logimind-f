@@ -1,131 +1,4 @@
 <div class="booking-request-list-container">
-  <!-- Search Section -->
-  <div class="search-section">
-    <p-card header="Search Booking Requests" styleClass="search-card">
-      <div class="search-form">
-        <div class="search-row">
-          <div class="search-field">
-            <label for="brNumber">BR Number</label>
-            <input 
-              pInputText 
-              id="brNumber" 
-              [(ngModel)]="searchCriteria.brNumber" 
-              placeholder="Enter BR Number"
-              class="w-full"
-            />
-          </div>
-          <div class="search-field">
-            <label for="cnNumber">CN Number</label>
-            <input 
-              pInputText 
-              id="cnNumber" 
-              [(ngModel)]="searchCriteria.cnNumber" 
-              placeholder="Enter CN Number"
-              class="w-full"
-            />
-          </div>
-          <div class="search-field">
-            <label for="customer">Customer</label>
-            <p-dropdown 
-              id="customer" 
-              [options]="customerOptions" 
-              [(ngModel)]="searchCriteria.customerId"
-              placeholder="Select Customer"
-              optionLabel="name"
-              optionValue="id"
-              class="w-full"
-            ></p-dropdown>
-          </div>
-        </div>
-        
-        <div class="search-row">
-          <div class="search-field">
-            <label for="service">Service Type</label>
-            <p-dropdown 
-              id="service" 
-              [options]="serviceOptions" 
-              [(ngModel)]="searchCriteria.serviceType"
-              placeholder="Select Service Type"
-              class="w-full"
-            ></p-dropdown>
-          </div>
-          <div class="search-field">
-            <label for="subService">Sub Service Type</label>
-            <p-dropdown 
-              id="subService" 
-              [options]="subServiceOptions" 
-              [(ngModel)]="searchCriteria.subServiceType"
-              placeholder="Select Sub Service"
-              class="w-full"
-            ></p-dropdown>
-          </div>
-          <div class="search-field">
-            <label for="brStatus">BR Status</label>
-            <p-dropdown 
-              id="brStatus" 
-              [options]="statusOptions" 
-              [(ngModel)]="searchCriteria.brStatus"
-              placeholder="Select Status"
-              class="w-full"
-            ></p-dropdown>
-          </div>
-        </div>
-        
-        <div class="search-row">
-          <div class="search-field">
-            <label for="origin">Origin</label>
-            <input 
-              pInputText 
-              id="origin" 
-              [(ngModel)]="searchCriteria.origin" 
-              placeholder="Enter Origin"
-              class="w-full"
-            />
-          </div>
-          <div class="search-field">
-            <label for="destination">Destination</label>
-            <input 
-              pInputText 
-              id="destination" 
-              [(ngModel)]="searchCriteria.destination" 
-              placeholder="Enter Destination"
-              class="w-full"
-            />
-          </div>
-          <div class="search-field">
-            <label for="transportMode">Transportation Mode</label>
-            <p-dropdown 
-              id="transportMode" 
-              [options]="transportModeOptions" 
-              [(ngModel)]="searchCriteria.transportMode"
-              placeholder="Select Mode"
-              class="w-full"
-            ></p-dropdown>
-          </div>
-        </div>
-        
-        <div class="search-actions">
-          <button 
-            pButton 
-            type="button" 
-            label="Search" 
-            icon="pi pi-search" 
-            class="p-button-primary"
-            (click)="searchBookingRequests()"
-          ></button>
-          <button 
-            pButton 
-            type="button" 
-            label="Clear" 
-            icon="pi pi-refresh" 
-            class="p-button-outlined p-button-secondary"
-            (click)="clearSearch()"
-          ></button>
-        </div>
-      </div>
-    </p-card>
-  </div>
-
   <!-- Results Section -->
   <div class="results-section">
     <p-card header="Booking Request Results" styleClass="results-card">
@@ -134,6 +7,14 @@
           <span class="total-count">Total: {{ totalRecords }} records</span>
         </div>
         <div class="table-buttons">
+          <button 
+            pButton 
+            type="button" 
+            label="Create BR" 
+            icon="pi pi-plus" 
+            class="p-button-primary"
+            (click)="navigateToCreate()"
+          ></button>
           <button 
             pButton 
             type="button" 
@@ -255,7 +136,7 @@
               <div class="empty-state">
                 <i class="pi pi-inbox empty-icon"></i>
                 <h3>No Booking Requests Found</h3>
-                <p>Try adjusting your search criteria or create a new booking request.</p>
+                <p>Create a new booking request to get started.</p>
                 <button 
                   pButton 
                   type="button" 
