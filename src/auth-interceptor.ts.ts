@@ -13,17 +13,22 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
-  
-    const selectedInfo = JSON.parse(localStorage?.getItem('selectedinfo')!!); // Object to send in one header
-  
+    const company = localStorage?.getItem('selectCompany') || '';
+    const year = localStorage?.getItem('selectedYear') || '';
+    const language = localStorage?.getItem('selectedLanguage') || '';
     let headers: { [key: string]: string } = {};
   
     if (token) {
       headers['Authorization'] = `${token}`;
     }
-  
-    if (selectedInfo) {
-      headers['selectedInfo'] = JSON.stringify(selectedInfo); // send object as JSON string
+    if (company) {
+      headers['Company'] = company;
+    }
+    if (year) {
+      headers['Year'] = year;
+    }
+    if (language) {
+      headers['Language'] = language;
     }
   
     const clonedRequest = req.clone({

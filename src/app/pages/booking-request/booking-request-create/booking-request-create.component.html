@@ -17,6 +17,28 @@
           {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete
         </div>
       </div>
+      <div class="header-actions">
+        <div class="booking-location">
+          <label for="bookingLocation">Booking Location:</label>
+          <p-select 
+            id="bookingLocation" 
+            [options]="locationOptions" 
+            formControlName="bookingLocation"
+            placeholder="Select Location"
+            class="location-select"
+          ></p-select>
+        </div>
+        <div class="upload-actions">
+          <button 
+            pButton 
+            type="button" 
+            label="Upload BR via XLS" 
+            icon="pi pi-upload" 
+            class="p-button-outlined p-button-info"
+            (click)="uploadBRViaXLS()"
+          ></button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -52,19 +74,223 @@
           <div *ngIf="currentStep === 1" class="step-panel">
             <h3 class="step-title">Basic Information</h3>
             <div class="form-grid">
+           
+              
+              <div class="form-field">
+                <label for="customerRef">
+                  Customer Ref# <span class="required" *ngIf="isFieldRequired('customerRef')">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="customerRef" 
+                  formControlName="customerRef"
+                  placeholder="Enter Customer Reference"
+                  class="w-full"
+                />
+                <div class="error-message" *ngIf="bookingForm.get('customerRef')?.invalid && bookingForm.get('customerRef')?.touched">
+                  Customer Reference is required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="brDate">
+                  BR Date <span class="required" *ngIf="isFieldRequired('brDate')">*</span>
+                </label>
+                <p-datepicker 
+                  id="brDate" 
+                  formControlName="brDate"
+                  dateFormat="dd/mm/yy"
+                  placeholder="System Date"
+                  class="w-full"
+                  readonly
+                ></p-datepicker>
+                <div class="error-message" *ngIf="bookingForm.get('brDate')?.invalid && bookingForm.get('brDate')?.touched">
+                  BR Date is required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="customerCode">
+                  Customer Code/Name <span class="required" *ngIf="isFieldRequired('customerCode')">*</span>
+                </label>
+                <p-select 
+                  id="customerCode" 
+                  [options]="customerOptions" 
+                  formControlName="customerCode"
+                  placeholder="Select Customer"
+                  class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('customerCode')?.invalid && bookingForm.get('customerCode')?.touched">
+                  Customer Code/Name is required
+                </div>
+              </div>
+              
               <div class="form-field">
                 <label for="transportServiceTypeId">
-                  Transport Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
+                  Transportation Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
                 <p-select 
                   id="transportServiceTypeId" 
                   [options]="transportServiceTypeOptions" 
                   formControlName="transportServiceTypeId"
-                  placeholder="Select Service Type"
+                  placeholder="Select Service Type (FTL, PTL etc.)"
                   class="w-full"
                 ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
-                  Transport Service Type is required
+                  Transportation Service Type is required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="subServiceType">
+                  Transportation Sub Service Type <span class="required" *ngIf="isFieldRequired('subServiceType')">*</span>
+                </label>
+                <p-select 
+                  id="subServiceType" 
+                  [options]="subServiceTypeOptions" 
+                  formControlName="subServiceType"
+                  placeholder="Select Sub Service Type"
+                  class="w-full"
+                ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('subServiceType')?.invalid && bookingForm.get('subServiceType')?.touched">
+                  Transportation Sub Service Type is required
+                </div>
+              </div>
+              
+              <div class="form-field full-width">
+                <label for="additionalServices">
+                  Additional Services <span class="required" *ngIf="isFieldRequired('additionalServices')">*</span>
+                </label>
+                <p-multiselect 
+                  id="additionalServices" 
+                  [options]="additionalServicesOptions" 
+                  formControlName="additionalServices"
+                  placeholder="Select Additional Services"
+                  class="w-full"
+                  optionLabel="name"
+                  optionValue="id"
+                  [showClear]="true"
+                ></p-multiselect>
+                <div class="error-message" *ngIf="bookingForm.get('additionalServices')?.invalid && bookingForm.get('additionalServices')?.touched">
+                  Additional Services are required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="consignorId">
+                  Consignor Name <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
+                </label>
+                <p-select 
+                  id="consignorId" 
+                  [options]="consignorOptions" 
+                  formControlName="consignorId"
+                  placeholder="Select Consignor"
+                  class="w-full"
+                  (onChange)="onConsignorChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('consignorId')?.invalid && bookingForm.get('consignorId')?.touched">
+                  Consignor Name is required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="consignorAddress">
+                  Consignor Address <span class="required" *ngIf="isFieldRequired('consignorAddress')">*</span>
+                </label>
+                <input 
+                  pInputText  
+                  id="consignorAddress" 
+                  formControlName="consignorAddress"
+                  placeholder="Enter Consignor Address"
+                  rows="3"
+                  class="w-full"
+                />
+                <div class="error-message" *ngIf="bookingForm.get('consignorAddress')?.invalid && bookingForm.get('consignorAddress')?.touched">
+                  Consignor Address is required
+                </div>
+              </div>
+              
+                                              <div class="form-field">
+                  <label for="consigneeId">
+                    Consignee Name <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
+                  </label>
+                  <p-select 
+                    id="consigneeId" 
+                    [options]="consigneeOptions" 
+                    formControlName="consigneeId"
+                    placeholder="Select Consignee"
+                    class="w-full"
+                    (onChange)="onConsigneeChange($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                  ></p-select>
+                  <div class="error-message" *ngIf="bookingForm.get('consigneeId')?.invalid && bookingForm.get('consigneeId')?.touched">
+                    Consignee Name is required
+                  </div>
+                </div>
+              
+              <div class="form-field">
+                <label for="consigneeAddress">
+                  Consignee Address <span class="required" *ngIf="isFieldRequired('consigneeAddress')">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="consigneeAddress" 
+                  formControlName="consigneeAddress"
+                  placeholder="Enter Consignee Address"
+                  rows="3"
+                  class="w-full"
+                >
+                <div class="error-message" *ngIf="bookingForm.get('consigneeAddress')?.invalid && bookingForm.get('consigneeAddress')?.touched">
+                  Consignee Address is required
+                </div>
+              </div>
+              
+              <div class="form-field">
+                <label for="customerContractId">
+                  Customer Contract
+                </label>
+                <input 
+                  pInputText 
+                  id="customerContractId" 
+                  formControlName="customerContractId"
+                  placeholder="Display Only"
+                  class="w-full"
+                  readonly
+                />
+              </div>
+              
+              <div class="form-field">
+                <label for="edd">
+                  EDD (Expected Delivery Date)
+                </label>
+                <p-datepicker 
+                  id="edd" 
+                  formControlName="edd"
+                  dateFormat="dd/mm/yy"
+                  placeholder="System Calculated"
+                  class="w-full"
+                  readonly
+                ></p-datepicker>
+              </div>
+              
+              <div class="form-field">
+                <label for="rdd">
+                  RDD (Required Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
+                </label>
+                <p-datepicker 
+                  id="rdd" 
+                  formControlName="rdd"
+                  dateFormat="dd/mm/yy"
+                  placeholder="Select RDD (Cannot be earlier than EDD)"
+                  class="w-full"
+                ></p-datepicker>
+                <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
+                  RDD is required and cannot be earlier than EDD
                 </div>
               </div>
               
@@ -76,7 +302,7 @@
                   id="riskCoverId" 
                   [options]="riskCoverOptions" 
                   formControlName="riskCoverId"
-                  placeholder="Select Risk Cover"
+                  placeholder="Select Risk Cover (Carrier or Customer)"
                   class="w-full"
                 ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
@@ -85,316 +311,27 @@
               </div>
               
               <div class="form-field">
-                <label for="riskCoverAmount">
-                  Risk Cover Amount <span class="required" *ngIf="isFieldRequired('riskCoverAmount')">*</span>
+                <label for="brStatus">
+                  BR Status
                 </label>
-                <p-inputNumber 
-                  id="riskCoverAmount" 
-                  formControlName="riskCoverAmount"
-                  placeholder="Enter Amount"
+                <input 
+                  pInputText 
+                  id="brStatus" 
+                  formControlName="brStatus"
+                  placeholder="Draft"
                   class="w-full"
-                ></p-inputNumber>
-                <div class="error-message" *ngIf="bookingForm.get('riskCoverAmount')?.invalid && bookingForm.get('riskCoverAmount')?.touched">
-                  Risk Cover Amount is required
-                </div>
+                  readonly
+                />
               </div>
               
-              <div class="form-field">
-                <label for="serviceNetworkId">
-                  Service Network <span class="required" *ngIf="isFieldRequired('serviceNetworkId')">*</span>
-                </label>
-                <p-select 
-                  id="serviceNetworkId" 
-                  [options]="serviceNetworkOptions" 
-                  formControlName="serviceNetworkId"
-                  placeholder="Select Service Network"
-                  class="w-full"
-                ></p-select>
-                <div class="error-message" *ngIf="bookingForm.get('serviceNetworkId')?.invalid && bookingForm.get('serviceNetworkId')?.touched">
-                  Service Network is required
-                </div>
-              </div>
-                   
-              <div class="form-field">
-                <label for="edd">
-                  Expected Delivery Date (EDD) <span class="required" *ngIf="isFieldRequired('edd')">*</span>
-                </label>
-                <p-datepicker 
-                  id="edd" 
-                  formControlName="edd"
-                  dateFormat="dd/mm/yy"
-                  placeholder="Select EDD"
-                  class="w-full"
-                ></p-datepicker>
-                <div class="error-message" *ngIf="bookingForm.get('edd')?.invalid && bookingForm.get('edd')?.touched">
-                  Expected Delivery Date is required
-                </div>
-              </div>
-              <div class="form-field">
-                <label for="pickupDateTime">
-                  Pickup Date and Time (PDT) <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
-                </label>
-                <p-datepicker 
-                  id="pickupDateTime" 
-                  formControlName="pickupDateTime"
-                  dateFormat="dd/mm/yy"
-                  placeholder="Select Pickup Date"
-                  class="w-full"
-                ></p-datepicker>
-                <div class="error-message" *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
-                  Pickup Date & Time is required
-                </div>
-              </div>
-              
-              <div class="form-field">
-                <label for="rdd">
-                  Required Delivery Date (RDD) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
-                </label>
-                <p-datepicker 
-                  id="rdd" 
-                  formControlName="rdd"
-                  dateFormat="dd/mm/yy"
-                  placeholder="Select RDD"
-                  class="w-full"
-                ></p-datepicker>
-                <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
-                  Required Delivery Date is required
-                </div>
-              </div>
-         
-              
-              <div class="form-field">
-                <label for="isHazardous">Is Hazardous Goods</label>
-                <p-checkbox 
-                  id="isHazardous" 
-                  formControlName="isHazardous"
-                  binary="true"
-                ></p-checkbox>
-              </div>
-              
-              <div class="form-field">
-                <label for="isContracted">Is Contracted Customer</label>
-                <p-checkbox 
-                  id="isContracted" 
-                  formControlName="isContracted"
-                  binary="true"
-                ></p-checkbox>
-              </div>
-              
-              <div class="form-field">
-                <label for="isWalkinCustomer">Is Walk-in Customer</label>
-                <p-checkbox 
-                  id="isWalkinCustomer" 
-                  formControlName="isWalkinCustomer"
-                  binary="true"
-                ></p-checkbox>
-              </div>
+             
             </div>
           </div>
 
-          <!-- Step 2: Customer & Consignor Information -->
+
+
+          <!-- Step 2: Goods Information -->
           <div *ngIf="currentStep === 2" class="step-panel">
-            <h3 class="step-title">Customer & Consignor Information</h3>
-            
-            <!-- Customer Section -->
-            <div class="section-group">
-              <h4 class="section-title">Customer Details</h4>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="customerName">
-                    Customer Name <span class="required" *ngIf="isFieldRequired('customerName')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerName" 
-                    formControlName="customerName"
-                    placeholder="Enter Customer Name"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('customerName')?.invalid && bookingForm.get('customerName')?.touched">
-                    Customer Name is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerMobile">
-                    Customer Mobile <span class="required" *ngIf="isFieldRequired('customerMobile')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerMobile" 
-                    formControlName="customerMobile"
-                    placeholder="Enter Mobile Number"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('customerMobile')?.invalid && bookingForm.get('customerMobile')?.touched">
-                    Customer Mobile is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerEmail">
-                    Customer Email <span class="required" *ngIf="isFieldRequired('customerEmail')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerEmail" 
-                    formControlName="customerEmail"
-                    placeholder="Enter Email Address"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('customerEmail')?.invalid && bookingForm.get('customerEmail')?.touched">
-                    Customer Email is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerAddress">
-                    Customer Address <span class="required" *ngIf="isFieldRequired('customerAddress')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerAddress" 
-                    formControlName="customerAddress"
-                    placeholder="Enter Complete Address"
-                    rows="3"
-                    class="w-full"
-                  >
-                  <div class="error-message" *ngIf="bookingForm.get('customerAddress')?.invalid && bookingForm.get('customerAddress')?.touched">
-                    Customer Address is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerPRNo">
-                    Purchase Request Number <span class="required" *ngIf="isFieldRequired('customerPRNo')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerPRNo" 
-                    formControlName="customerPRNo"
-                    placeholder="Enter PR Number"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('customerPRNo')?.invalid && bookingForm.get('customerPRNo')?.touched">
-                    Purchase Request Number is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerPRRef">Purchase Request Reference</label>
-                  <input 
-                    pInputText 
-                    id="customerPRRef" 
-                    formControlName="customerPRRef"
-                    placeholder="Enter PR Reference"
-                    class="w-full"
-                  />
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerId">
-                    Customer ID <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="customerId" 
-                    formControlName="customerId"
-                    placeholder="Enter Customer ID"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
-                    Customer ID is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="customerContractId">Customer Contract ID</label>
-                  <input 
-                    pInputText 
-                    id="customerContractId" 
-                    formControlName="customerContractId"
-                    placeholder="Enter Contract ID"
-                    class="w-full"
-                  />
-                </div>
-              </div>
-            </div>
-            
-            <!-- Consignor Section -->
-            <div class="section-group">
-              <h4 class="section-title">Consignor Details</h4>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="consignorName">
-                    Consignor Name <span class="required" *ngIf="isFieldRequired('consignorName')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="consignorName" 
-                    formControlName="consignorName"
-                    placeholder="Enter Consignor Name"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('consignorName')?.invalid && bookingForm.get('consignorName')?.touched">
-                    Consignor Name is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consignorMobile">
-                    Consignor Mobile <span class="required" *ngIf="isFieldRequired('consignorMobile')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="consignorMobile" 
-                    formControlName="consignorMobile"
-                    placeholder="Enter Mobile Number"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('consignorMobile')?.invalid && bookingForm.get('consignorMobile')?.touched">
-                    Consignor Mobile is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consignorEmail">
-                    Consignor Email <span class="required" *ngIf="isFieldRequired('consignorEmail')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="consignorEmail" 
-                    formControlName="consignorEmail"
-                    placeholder="Enter Email Address"
-                    class="w-full"
-                  />
-                  <div class="error-message" *ngIf="bookingForm.get('consignorEmail')?.invalid && bookingForm.get('consignorEmail')?.touched">
-                    Consignor Email is required
-                  </div>
-                </div>
-                
-                <div class="form-field">
-                  <label for="consignorAddress">
-                    Consignor Address <span class="required" *ngIf="isFieldRequired('consignorAddress')">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="consignorAddress" 
-                    formControlName="consignorAddress"
-                    placeholder="Enter Complete Address"
-                    rows="3"
-                    class="w-full"
-                  >
-                  <div class="error-message" *ngIf="bookingForm.get('consignorAddress')?.invalid && bookingForm.get('consignorAddress')?.touched">
-                    Consignor Address is required
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 3: Goods Information -->
-          <div *ngIf="currentStep === 3" class="step-panel">
             <h3 class="step-title">Goods Information</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -414,39 +351,41 @@
                 <h5>{{ editingShipmentIndex >= 0 ? 'Edit Shipment' : 'Add New Shipment' }}</h5>
                 <form [formGroup]="tempShipmentForm">
                   <div class="form-grid">
+                   
+                    
                     <div class="form-field">
                       <label>
-                        Article <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'articleId')">*</span>
+                        GHU <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghu')">*</span>
                       </label>
                       <p-select 
-                        [options]="articleOptions" 
-                        formControlName="articleId"
-                        placeholder="Select Article"
+                        [options]="ghuOptions" 
+                        formControlName="ghu"
+                        placeholder="Select GHU"
                         class="w-full"
                       ></p-select>
-                      <div class="error-message" *ngIf="tempShipmentForm.get('articleId')?.invalid && tempShipmentForm.get('articleId')?.touched">
-                        Article is required
+                      <div class="error-message" *ngIf="tempShipmentForm.get('ghu')?.invalid && tempShipmentForm.get('ghu')?.touched">
+                        GHU is required
                       </div>
                     </div>
                     
                     <div class="form-field">
                       <label>
-                        Packing Type <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'packingTypeId')">*</span>
+                        GHU Description <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuDescription')">*</span>
                       </label>
-                      <p-select 
-                        [options]="packingTypeOptions" 
-                        formControlName="packingTypeId"
-                        placeholder="Select Packing Type"
+                      <input 
+                        pInputText 
+                        formControlName="ghuDescription"
+                        placeholder="Enter GHU Description"
                         class="w-full"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempShipmentForm.get('packingTypeId')?.invalid && tempShipmentForm.get('packingTypeId')?.touched">
-                        Packing Type is required
+                      />
+                      <div class="error-message" *ngIf="tempShipmentForm.get('ghuDescription')?.invalid && tempShipmentForm.get('ghuDescription')?.touched">
+                        GHU Description is required
                       </div>
                     </div>
                     
                     <div class="form-field">
                       <label>
-                        Quantity <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
+                        Qty <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
                       <input 
                         pInputText
@@ -462,7 +401,7 @@
                     
                     <div class="form-field">
                       <label>
-                        Weight (kg) <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
+                        Weight <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
                       </label>
                       <input 
                         pInputText
@@ -478,7 +417,22 @@
                     
                     <div class="form-field">
                       <label>
-                        Volume (cft) <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'volume')">*</span>
+                        LxWxH <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'dimensions')">*</span>
+                      </label>
+                      <input 
+                        pInputText 
+                        formControlName="dimensions"
+                        placeholder="Enter Length x Width x Height"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempShipmentForm.get('dimensions')?.invalid && tempShipmentForm.get('dimensions')?.touched">
+                        Dimensions are required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        Volume <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'volume')">*</span>
                       </label>
                       <input 
                         pInputText
@@ -494,22 +448,37 @@
                     
                     <div class="form-field">
                       <label>
-                        Material <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'material')">*</span>
+                        GHU S.No. <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuSerialNo')">*</span>
                       </label>
                       <input 
                         pInputText 
-                        formControlName="material"
-                        placeholder="Enter Material"
+                        formControlName="ghuSerialNo"
+                        placeholder="Enter GHU Serial Number"
                         class="w-full"
                       />
-                      <div class="error-message" *ngIf="tempShipmentForm.get('material')?.invalid && tempShipmentForm.get('material')?.touched">
-                        Material is required
+                      <div class="error-message" *ngIf="tempShipmentForm.get('ghuSerialNo')?.invalid && tempShipmentForm.get('ghuSerialNo')?.touched">
+                        GHU Serial Number is required
                       </div>
                     </div>
+                    <div class="form-field">
+                      <label>
+                        Contains <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'contains')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="articleOptions" 
+                        formControlName="contains"
+                        placeholder="Enter Contents Description"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempShipmentForm.get('contains')?.invalid && tempShipmentForm.get('contains')?.touched">
+                        contains are required
+                      </div>
+                    </div>
+               
                     
                     <div class="form-field">
                       <label>
-                        Goods Value <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'goodsValue')">*</span>
+                        Good Value <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'goodsValue')">*</span>
                       </label>
                       <input 
                         pInputText
@@ -519,22 +488,34 @@
                         class="w-full"
                       />
                       <div class="error-message" *ngIf="tempShipmentForm.get('goodsValue')?.invalid && tempShipmentForm.get('goodsValue')?.touched">
-                        Goods Value is required
+                        Good Value is required
                       </div>
                     </div>
                     
                     <div class="form-field">
                       <label>
-                        HSN Code <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'hsnCode')">*</span>
+                        HSN Code
                       </label>
                       <input 
                         pInputText 
                         formControlName="hsnCode"
-                        placeholder="Enter HSN Code"
+                        placeholder="Enter HSN Code (Optional)"
                         class="w-full"
                       />
-                      <div class="error-message" *ngIf="tempShipmentForm.get('hsnCode')?.invalid && tempShipmentForm.get('hsnCode')?.touched">
-                        HSN Code is required
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        Hazardous <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'isHazardous')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="hazardousOptions" 
+                        formControlName="isHazardous"
+                        placeholder="Select Y/N"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempShipmentForm.get('isHazardous')?.invalid && tempShipmentForm.get('isHazardous')?.touched">
+                        Hazardous selection is required
                       </div>
                     </div>
                     
@@ -566,26 +547,34 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>Article</th>
-                      <th>Packing Type</th>
-                      <th>Quantity</th>
-                      <th>Weight (kg)</th>
-                      <th>Volume (cft)</th>
-                      <th>Material</th>
+                      <th>GHU</th>
+                      <th>GHU Description</th>
+                      <th>Qty</th>
+                      <th>Weight</th>
+                      <th>LxWxH</th>
+                      <th>Volume</th>
+                      <th>GHU S.No.</th>
+                      <th>Contains</th>
                       <th>Goods Value</th>
                       <th>HSN Code</th>
+                      <th>Hazardous</th>
                       <th>Actions</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
                       <td>{{ getArticleLabel(shipment.get('articleId')?.value) }}</td>
-                      <td>{{ getPackingTypeLabel(shipment.get('packingTypeId')?.value) }}</td>
+                      <td>{{ getGHULabel(shipment.get('ghu')?.value) }}</td>
+                      <td>{{ shipment.get('ghuDescription')?.value }}</td>
                       <td>{{ shipment.get('quantity')?.value }}</td>
                       <td>{{ shipment.get('weight')?.value | number:'1.2-2' }}</td>
+                      <td>{{ shipment.get('dimensions')?.value }}</td>
                       <td>{{ shipment.get('volume')?.value | number:'1.2-2' }}</td>
-                      <td>{{ shipment.get('material')?.value }}</td>
+                      <td>{{ shipment.get('ghuSerialNo')?.value }}</td>
+                      <td>{{ shipment.get('contains')?.value }}</td>
                       <td>{{ shipment.get('goodsValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('hsnCode')?.value }}</td>
+                      <td>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</td>
                       <td>
                         <button 
                           pButton 
@@ -616,8 +605,8 @@
             </div>
           </div>
 
-          <!-- Step 4: Documents -->
-          <div *ngIf="currentStep === 4" class="step-panel">
+          <!-- Step 3: Documents -->
+          <div *ngIf="currentStep === 3" class="step-panel">
             <h3 class="step-title">Documents</h3>
             <div class="documents-section">
               <div class="documents-header">
@@ -785,91 +774,8 @@
             </div>
           </div>
 
-          <!-- Step 5: Charges -->
-          <div *ngIf="currentStep === 5" class="step-panel">
-              <!-- Amount Fields -->
-              <div class="section-group" style="margin-top: 2rem;">
-                <h4 class="section-title">Amount Details</h4>
-                <div class="form-grid">
-                  <div class="form-field">
-                    <label for="freightCharge">Freight Charge</label>
-                    <p-inputNumber 
-                      id="freightCharge" 
-                      formControlName="freightCharge"
-                      placeholder="Enter Freight Charge"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      (onInput)="calculateTotalAmount()"
-                    ></p-inputNumber>
-                  </div>
-                  
-                  <div class="form-field">
-                    <label for="cgstAmount">CGST Amount</label>
-                    <p-inputNumber 
-                      id="cgstAmount" 
-                      formControlName="cgstAmount"
-                      placeholder="Enter CGST Amount"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      (onInput)="calculateTaxAmount()"
-                    ></p-inputNumber>
-                  </div>
-                  
-                  <div class="form-field">
-                    <label for="sgstAmount">SGST Amount</label>
-                    <p-inputNumber 
-                      id="sgstAmount" 
-                      formControlName="sgstAmount"
-                      placeholder="Enter SGST Amount"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      (onInput)="calculateTaxAmount()"
-                    ></p-inputNumber>
-                  </div>
-                  
-                  <div class="form-field">
-                    <label for="igstAmount">IGST Amount</label>
-                    <p-inputNumber 
-                      id="igstAmount" 
-                      formControlName="igstAmount"
-                      placeholder="Enter IGST Amount"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      (onInput)="calculateTaxAmount()"
-                    ></p-inputNumber>
-                  </div>
-                  
-                  <div class="form-field">
-                    <label for="taxAmount">Total Tax Amount</label>
-                    <p-inputNumber 
-                      id="taxAmount" 
-                      formControlName="taxAmount"
-                      placeholder="Enter Tax Amount"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      readonly
-                    ></p-inputNumber>
-                  </div>
-                  
-                  <div class="form-field">
-                    <label for="TotalAmount">Total Amount</label>
-                    <p-inputNumber 
-                      id="TotalAmount" 
-                      formControlName="TotalAmount"
-                      placeholder="Enter Total Amount"
-                      class="w-full"
-                      mode="currency"
-                      currency="INR"
-                      readonly
-                    ></p-inputNumber>
-                  </div>
-                </div>
-              </div>
+          <!-- Step 4: Charges -->
+          <div *ngIf="currentStep === 4" class="step-panel">
             <h3 class="step-title">Charges</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -923,6 +829,37 @@
                     
                     <div class="form-field">
                       <label>
+                        Chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="chargeable"
+                        placeholder="Enter Chargeable Amount"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
+                        Chargeable Amount is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'uom')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="uomOptions" 
+                        formControlName="uom"
+                        placeholder="Select UOM"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempChargeForm.get('uom')?.invalid && tempChargeForm.get('uom')?.touched">
+                        UOM is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
                         Charge Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeValue')">*</span>
                       </label>
                       <input 
@@ -934,6 +871,54 @@
                       />
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeValue')?.invalid && tempChargeForm.get('chargeValue')?.touched">
                         Charge Value is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="taxRate"
+                        placeholder="Enter Tax Rate (%)"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
+                        Tax Rate is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        Tax Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxValue')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="taxValue"
+                        placeholder="Enter Tax Value"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('taxValue')?.invalid && tempChargeForm.get('taxValue')?.touched">
+                        Tax Value is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
+                        Total Amount <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'totalAmount')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="totalAmount"
+                        placeholder="Total Amount"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('totalAmount')?.invalid && tempChargeForm.get('totalAmount')?.touched">
+                        Total Amount is required
                       </div>
                     </div>
                     
@@ -966,7 +951,12 @@
                     <tr>
                       <th>Charge Type</th>
                       <th>Charge Rate</th>
+                      <th>Chargeable</th>
+                      <th>UOM</th>
                       <th>Charge Value</th>
+                      <th>Tax Rate</th>
+                      <th>Tax Value</th>
+                      <th>Total Amount</th>
                       <th>Actions</th>
                     </tr>
                   </ng-template>
@@ -974,7 +964,12 @@
                     <tr>
                       <td>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeable')?.value | number:'1.2-2' }}</td>
+                      <td>{{ getUOMLabel(charge.get('uom')?.value) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
+                      <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('totalAmount')?.value | number:'1.2-2' }}</td>
                       <td>
                         <button 
                           pButton 
@@ -1007,8 +1002,8 @@
             </div>
           </div>
 
-          <!-- Step 6: Instructions -->
-          <div *ngIf="currentStep === 6" class="step-panel">
+          <!-- Step 5: Instructions -->
+          <div *ngIf="currentStep === 5" class="step-panel">
             <h3 class="step-title">Instructions</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -1139,8 +1134,8 @@
        
           </div>
 
-                     <!-- Step 7: Review & Submit -->
-           <div *ngIf="currentStep === 7" class="step-panel">
+                     <!-- Step 6: Review & Submit -->
+           <div *ngIf="currentStep === 6" class="step-panel">
              <h3 class="step-title">Review & Submit</h3>
              
              <!-- Warning about incomplete form -->
@@ -1217,24 +1212,38 @@
                        <div class="preview-table">
                          <div class="preview-header">
                            <span>Article</span>
-                           <span>Packing</span>
+                           <span>GHU</span>
+                           <span>GHU Description</span>
                            <span>Qty</span>
                            <span>Weight</span>
-                           <span>Value</span>
+                           <span>LxWxH</span>
+                           <span>Volume</span>
+                           <span>GHU S.No.</span>
+                           <span>Contains</span>
+                           <span>Goods Value</span>
+                           <span>HSN Code</span>
+                           <span>Hazardous</span>
                          </div>
                          <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index" [class.even]="i % 2 === 0">
                            <span>{{ getArticleLabel(shipment.get('articleId')?.value) }}</span>
-                           <span>{{ getPackingTypeLabel(shipment.get('packingTypeId')?.value) }}</span>
+                           <span>{{ getGHULabel(shipment.get('ghu')?.value) }}</span>
+                           <span>{{ shipment.get('ghuDescription')?.value }}</span>
                            <span>{{ shipment.get('quantity')?.value }}</span>
                            <span>{{ shipment.get('weight')?.value }} kg</span>
+                           <span>{{ shipment.get('dimensions')?.value }}</span>
+                           <span>{{ shipment.get('volume')?.value | number:'1.2-2' }} cft</span>
+                           <span>{{ shipment.get('ghuSerialNo')?.value }}</span>
+                           <span>{{ shipment.get('contains')?.value }}</span>
                            <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
+                           <span>{{ shipment.get('hsnCode')?.value }}</span>
+                           <span>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</span>
                          </div>
                        </div>
                      </div>
                    </div>
                  </div>
 
-                 <!-- Charges Summary -->
+                  <!-- Charges Summary -->
                  <div class="summary-section" *ngIf="ChargeArray.length > 0">
                    <h5 class="section-title">Charges & Amounts</h5>
                    <div class="table-summary">
@@ -1337,8 +1346,8 @@
                  </div>
                </div>
              </div>
-          </div>
-        </form>
+            </div>
+       </form>
       </div>
     </p-card>
   </div>
@@ -1406,3 +1415,4 @@
   <!-- Toast Messages -->
   <p-toast></p-toast>
 </div>
+

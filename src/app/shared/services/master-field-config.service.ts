@@ -267,7 +267,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalizeWithSlash',
-              placeholder: 'e.g. Asia/Kolkata'
+              placeholder: 'e.g. Asia/Kolkata',
+              specialCase: '/'
             }
           ]
         }
@@ -3856,7 +3857,8 @@ export class MasterFieldConfigService {
               required: 'External length is required',
               pattern: 'External length must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalWidth',
@@ -3874,7 +3876,8 @@ export class MasterFieldConfigService {
               required: 'External width is required',
               pattern: 'External width must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalHeight',
@@ -3892,7 +3895,8 @@ export class MasterFieldConfigService {
               required: 'External height is required',
               pattern: 'External height must be a valid number'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalLength',
@@ -3912,7 +3916,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal length must be a valid number',
               dimensionMismatch: 'Internal length cannot be greater than external length'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalWidth',
@@ -3931,7 +3936,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal width must be a valid number',
               dimensionMismatch: 'Internal width cannot be greater than external width'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'internalHeight',
@@ -3950,7 +3956,8 @@ export class MasterFieldConfigService {
               pattern: 'Internal height must be a valid number',
               dimensionMismatch: 'Internal height cannot be greater than external height'
             }
-          }
+          },
+          specialCase: '.'
         },
         {
           name: 'externalUomId',
@@ -4096,14 +4103,17 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select status'
+              required: 'Status is required'
             }
           },
-          options: [
-            { label: 'Active', value: 'Active' },
-            { label: 'In Active', value: 'InActive' }
-          ],
-          placeholder: 'Select Status'
+          placeholder: 'Select Status',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Status' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         },
         {
           name: 'GHUCode',
@@ -5325,15 +5335,18 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select status'
+                  required: 'Status is required'
                 }
               },
-              options: [
-                { label: 'Active', value: 'Active' },
-                { label: 'In Active', value: 'InActive' }
-              ],
-              placeholder: 'Select Status'
-            },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },    
             {
               name: 'creditLimit',
               label: 'Credit Limit',
@@ -5412,7 +5425,7 @@ export class MasterFieldConfigService {
                 type: 'tabular',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'At least one contact detail is required'
@@ -5671,7 +5684,8 @@ export class MasterFieldConfigService {
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'             
-              }
+              },
+              showWhen: { field: 'gstRegistered', value: true }
             },                       
             {
               name: 'tinNo',
@@ -5892,15 +5906,19 @@ export class MasterFieldConfigService {
               required: true
             },
             errorMessages: {
-              required: 'Please select status'
+              required: 'Status is required'
             }
           },
-          options: [
-            { label: 'Active', value: 'Active' },
-            { label: 'In Active', value: 'InActive' }
-          ],
-          placeholder: 'Select Status'
+          placeholder: 'Select Status',
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Status' } },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
         },
+
         {
           name: 'customerCode',
           label: 'Customer Code',
@@ -8502,8 +8520,78 @@ export class MasterFieldConfigService {
       ]
     }
   ]
-}
-
+    }
+    if (master === 'user-branch') {
+      return [
+        {
+          name: 'userId',
+          label: 'User',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select user'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'user/search-user',
+            optionLabel: 'userId',
+            optionValue: 'id'
+          },
+          optionValue: 'id'
+        },
+        {
+          name: 'companyId',
+          label: 'Company',
+          colClass: 'col-span-3',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select comapany'
+            }
+          },
+          placeholder: 'Select User',
+          options: {
+            type: 'dynamic',
+            endpoint: 'company/search-company',
+            optionLabel: 'name',
+            optionValue: 'id'
+          }
+        },
+        {
+          name: 'branchIds',
+          label: 'Branch',
+          colClass: 'col-span-3',
+          config: {
+            type: 'multi-select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Please select at least one branch'
+            }
+          },
+          placeholder: 'Select Branches',
+          options: {
+            type: 'dynamic',
+            endpoint: 'location/search-location',
+            optionLabel: 'branchName',
+            optionValue: 'id'
+          }
+        }
+      ]
+    }
 
     // Add more master configs as needed
     return [];
