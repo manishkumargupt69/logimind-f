@@ -76,7 +76,7 @@ export class SubZoneComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'subzone') {
         this.handleFormSubmit(event?.value, event?.id);
       }
@@ -191,6 +191,7 @@ export class SubZoneComponent {
       // Update
       this.geoService.updateSubZone(id, payload).subscribe({
         next: () => {
+          this.formEvents.formSubmit$.next(null)
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/sub-zone']);
         },
@@ -202,6 +203,7 @@ export class SubZoneComponent {
       // Add
       this.geoService.addSubZone(payload).subscribe({
         next: () => {
+          this.formEvents.formSubmit$.next(null)
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/sub-zone']);
         },

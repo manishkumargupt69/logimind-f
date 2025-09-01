@@ -13,18 +13,6 @@ import { TableModule } from 'primeng/table';
 import { ChipModule } from 'primeng/chip';
 import { TooltipModule } from 'primeng/tooltip';
 
-interface SearchCriteria {
-  brNumber?: string;
-  cnNumber?: string;
-  customerId?: string;
-  serviceType?: string;
-  subServiceType?: string;
-  brStatus?: string;
-  origin?: string;
-  destination?: string;
-  transportMode?: string;
-}
-
 interface BookingRequest {
   id: string;
   brNumber: string;
@@ -63,19 +51,11 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   
   private destroy$ = new Subject<void>();
   
-  // Search and data properties
-  searchCriteria: SearchCriteria = {};
+  // Data properties
   bookingRequests: BookingRequest[] = [];
   loading = false;
   totalRecords = 0;
   pageSize = 25;
-  
-  // Dropdown options
-  customerOptions: any[] = [];
-  serviceOptions: any[] = [];
-  subServiceOptions: any[] = [];
-  statusOptions: any[] = [];
-  transportModeOptions: any[] = [];
   
   // Mock data for demonstration
   private mockData: BookingRequest[] = [
@@ -461,121 +441,12 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   constructor(private router: Router) { }
 
   ngOnInit(): void {
-    this.initializeOptions();
     this.loadBookingRequests();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  private initializeOptions(): void {
-    // Initialize dropdown options
-    this.customerOptions = [
-      { id: '1', name: 'ABC Logistics Ltd', code: 'CUST001' },
-      { id: '2', name: 'XYZ Transport Co', code: 'CUST002' },
-      { id: '3', name: 'Global Shipping Inc', code: 'CUST003' }
-    ];
-
-    this.serviceOptions = [
-      { label: 'FTL - Full Truck Load', value: 'FTL' },
-      { label: 'PTL - Partial Truck Load', value: 'PTL' },
-      { label: 'LTL - Less Than Truck Load', value: 'LTL' },
-      { label: 'Express', value: 'Express' }
-    ];
-
-    this.subServiceOptions = [
-      { label: 'Door to Door', value: 'Door to Door' },
-      { label: 'Door to Hub', value: 'Door to Hub' },
-      { label: 'Hub to Door', value: 'Hub to Door' },
-      { label: 'Hub to Hub', value: 'Hub to Hub' }
-    ];
-
-    this.statusOptions = [
-      { label: 'Draft', value: 'Draft' },
-      { label: 'Confirmed', value: 'Confirmed' },
-      { label: 'Cancelled', value: 'Cancelled' },
-      { label: 'Planned', value: 'Planned' },
-      { label: 'InTransit', value: 'InTransit' },
-      { label: 'Failed Delivery', value: 'Failed Delivery' },
-      { label: 'Return to Consignor', value: 'Return to Consignor' },
-      { label: 'Disposed', value: 'Disposed' },
-      { label: 'Delivered', value: 'Delivered' },
-      { label: 'Billed', value: 'Billed' }
-    ];
-
-    this.transportModeOptions = [
-      { label: 'Road', value: 'Road' },
-      { label: 'Rail', value: 'Rail' },
-      { label: 'Air', value: 'Air' },
-      { label: 'Sea', value: 'Sea' }
-    ];
-  }
-
-  searchBookingRequests(): void {
-    this.loading = true;
-    // Simulate API call
-    setTimeout(() => {
-      this.filterData();
-      this.loading = false;
-    }, 500);
-  }
-
-  private filterData(): void {
-    let filtered = [...this.mockData];
-    
-    if (this.searchCriteria.brNumber) {
-      filtered = filtered.filter(br => 
-        br.brNumber.toLowerCase().includes(this.searchCriteria.brNumber!.toLowerCase())
-      );
-    }
-    
-    if (this.searchCriteria.cnNumber) {
-      filtered = filtered.filter(br => 
-        br.cnNumber?.toLowerCase().includes(this.searchCriteria.cnNumber!.toLowerCase())
-      );
-    }
-    
-    if (this.searchCriteria.customerId) {
-      filtered = filtered.filter(br => br.id === this.searchCriteria.customerId);
-    }
-    
-    if (this.searchCriteria.serviceType) {
-      filtered = filtered.filter(br => br.serviceType === this.searchCriteria.serviceType);
-    }
-    
-    if (this.searchCriteria.subServiceType) {
-      filtered = filtered.filter(br => br.subServiceType === this.searchCriteria.subServiceType);
-    }
-    
-    if (this.searchCriteria.brStatus) {
-      filtered = filtered.filter(br => br.brStatus === this.searchCriteria.brStatus);
-    }
-    
-    if (this.searchCriteria.origin) {
-      filtered = filtered.filter(br => 
-        br.origin.toLowerCase().includes(this.searchCriteria.origin!.toLowerCase())
-      );
-    }
-    
-    if (this.searchCriteria.destination) {
-      filtered = filtered.filter(br => 
-        br.destination.toLowerCase().includes(this.searchCriteria.destination!.toLowerCase())
-      );
-    }
-    
-    if (this.searchCriteria.transportMode) {
-      filtered = filtered.filter(br => br.transportMode === this.searchCriteria.transportMode);
-    }
-    
-    this.bookingRequests = filtered;
-    this.totalRecords = filtered.length;
-  }
-
-  clearSearch(): void {
-    this.searchCriteria = {};
-    this.loadBookingRequests();
   }
 
   loadBookingRequests(): void {
