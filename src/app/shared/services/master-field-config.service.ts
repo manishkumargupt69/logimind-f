@@ -267,7 +267,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalizeWithSlash',
-              placeholder: 'e.g. Asia/Kolkata'
+              placeholder: 'e.g. Asia/Kolkata',
+              specialCase: '/'
             }
           ]
         }
