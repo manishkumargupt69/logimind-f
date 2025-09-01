@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subscription } from 'rxjs';
 import { MasterService } from '../../master.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-location',
@@ -28,13 +29,17 @@ export class LocationComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
-  private formSubmitSub?: Subscription;
-  private formCancelSub?: Subscription;
+  private roleManagementService = inject(RoleManagementService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
-
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -44,8 +49,6 @@ export class LocationComponent {
     flex: 1,
     minWidth: 150
   };
-
-  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -54,9 +57,24 @@ export class LocationComponent {
     }
   };
   exportFn = (payload: any) => this.itemService.getArticle(payload);
-
-  ngOnInit() {
+  constructor(private route: ActivatedRoute){}
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
     this.formEvents.formSubmit$.subscribe((event: any) => {
       if (event.master === 'location') {
@@ -73,6 +91,13 @@ export class LocationComponent {
   onTablePayload(payload: any) {
     this.lastPayload = payload;
     this.getData(payload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {

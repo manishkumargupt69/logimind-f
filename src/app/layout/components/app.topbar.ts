@@ -363,6 +363,7 @@ export class AppTopbar {
     clientName: any[] = [];
     selectedYear: string = '';
     selectedCompany: string = '';
+    selectCompany: string = '';
     userName: string = '';
     loginInfo = this.auth.getLoginInfo();
 
@@ -599,8 +600,7 @@ export class AppTopbar {
             flag: this.mapLanguageToFlag(lang.code)
         }));
         this.selectedLanguage = this.quickCode.find(lang => lang.code === 'en') || this.quickCode[0]?.quickCode?.name;
-        this.selectedinfo['selectedLanguage'] = this.selectedLanguage
-        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
+        localStorage.setItem('selectedLanguage', this.selectedLanguage?.name || '');
     }
 
     mapLanguageToFlag(code: string): string {
@@ -615,9 +615,8 @@ export class AppTopbar {
 
     selectLanguage(lang: any) {
         this.selectedLanguage = lang.name;
-        this.selectedinfo['selectedLanguage'] = this.selectedLanguage
-        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-    }
+        localStorage.setItem('selectedLanguage', this.selectedLanguage?.name || '');
+      }
 
     financialYear() {
         this.year = this.loginInfo?.financialYear;
@@ -629,23 +628,21 @@ export class AppTopbar {
         } else {
             this.selectedYear = this.year[0]?.code || '';
         }
-        this.selectedinfo['selectedYear'] = this.selectedYear
-        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-    }
+        localStorage.setItem('selectedYear', this.selectedYear);
+      }
     selectYear(year: any) {
         this.selectedYear = year.code;
-        this.selectedinfo['selectedYear'] = this.selectedYear;
-        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-    }
+        localStorage.setItem('selectedYear', this.selectedYear);
+      }
 
     FetchCompany() {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.selectedCompany = this.company[0]?.company?.name || '';
+        this.selectCompany = this.company[0]?.companyId || [];
         this.clientName = this.loginInfo?.userData?.clientName || [];
         this.userName = this.loginInfo?.userData?.name
-        this.selectedinfo['selectedCompany'] = this.selectedCompany;
-        localStorage.setItem('selectedinfo', JSON.stringify(this.selectedinfo))
-    }
+        localStorage.setItem('selectCompany', this.selectCompany);
+      }
 
     profileImageUrl: string = '/images/default-image.png';
 
@@ -681,5 +678,4 @@ export class AppTopbar {
         }
         // 3. Fallback to default avatar
     }
-    selectedinfo: any = {}
 }
