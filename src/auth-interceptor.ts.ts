@@ -13,9 +13,9 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
-    const company = localStorage.getItem('selectCompany') || '';
-    const year = localStorage.getItem('selectedYear') || '';
-    const language = localStorage.getItem('selectedLanguage') || '';
+    const company = localStorage?.getItem('selectCompany') || '';
+    const year = localStorage?.getItem('selectedYear') || '';
+    const language = localStorage?.getItem('selectedLanguage') || '';
     let headers: { [key: string]: string } = {};
   
     if (token) {
