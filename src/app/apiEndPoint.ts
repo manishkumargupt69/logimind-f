@@ -388,3 +388,11 @@ export const BOOKING_ENDPOINTS = {
 export const KILOMETER_ENDPOINTS = {
   GET_KILOMETERS: '/public/getKilometer'
 };
+
+export const USER_BRANCH_ENDPOINTS = {
+    ADD: `userBranch/add-userBranch`,
+    GET_ALL: `userBranch/search-userBranch`,
+    UPDATE: `userBranch/update-userBranch`,
+    DELETE: `userBranch/delete-userBranch`,
+    GET_DETAIL:`userBranch/details-userBranch`
+};
