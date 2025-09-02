@@ -191,7 +191,6 @@ export class SubZoneComponent {
       // Update
       this.geoService.updateSubZone(id, payload).subscribe({
         next: () => {
-          this.formEvents.formSubmit$.next(null)
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/sub-zone']);
         },
@@ -203,7 +202,6 @@ export class SubZoneComponent {
       // Add
       this.geoService.addSubZone(payload).subscribe({
         next: () => {
-          this.formEvents.formSubmit$.next(null)
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/sub-zone']);
         },

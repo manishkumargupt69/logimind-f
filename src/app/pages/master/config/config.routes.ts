@@ -15,93 +15,95 @@ import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.com
 import { StationaryComponent } from "./stationary/stationary.component";
 import { ConsignorConsigneeComponent } from "./consignorConsignee/consignor-consignee/consignor-consignee.component";
 import { MaterialComponent } from "./material/material.component";
+import { ServiceMasterComponent } from "./service-master/service-master.component";
+import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-mapping.component";
 
 export const CONFIG_ROUTES: Routes = [
-    { 
-        path: 'language', 
-        data: { breadcrumb: 'Language' }, 
+    {
+        path: 'language',
+        data: { breadcrumb: 'Language' },
         component: LanguageComponent,
     },
-    { 
-        path: 'language/language-form', 
-        data: { breadcrumb: 'Language Form' }, 
+    {
+        path: 'language/language-form',
+        data: { breadcrumb: 'Language Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'financial-year', 
-        data: { breadcrumb: 'Financial-Year' }, 
+    {
+        path: 'financial-year',
+        data: { breadcrumb: 'Financial-Year' },
         component: FinancialYearComponent
     },
-    { 
-        path: 'financial-year/financial-year-form', 
-        data: { breadcrumb: 'Financial-Year Form' }, 
+    {
+        path: 'financial-year/financial-year-form',
+        data: { breadcrumb: 'Financial-Year Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'process-level', 
-        data: { breadcrumb: 'Process-Level' }, 
+    {
+        path: 'process-level',
+        data: { breadcrumb: 'Process-Level' },
         component: ProcessLevelComponent
     },
-    { 
-        path: 'process-level/process-level-form', 
-        data: { breadcrumb: 'Process-Level Form' }, 
+    {
+        path: 'process-level/process-level-form',
+        data: { breadcrumb: 'Process-Level Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'system-level', 
-        data: { breadcrumb: 'System-Level' }, 
+    {
+        path: 'system-level',
+        data: { breadcrumb: 'System-Level' },
         component: SystemLevelComponent
     },
-    { 
-        path: 'system-level/system-level-form', 
-        data: { breadcrumb: 'System-Level Form' }, 
+    {
+        path: 'system-level/system-level-form',
+        data: { breadcrumb: 'System-Level Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'job', 
-        data: { breadcrumb: 'Job' }, 
+    {
+        path: 'job',
+        data: { breadcrumb: 'Job' },
         component: JobComponent
     },
-    { 
-        path: 'job/job-form', 
-        data: { breadcrumb: 'Job Form' }, 
+    {
+        path: 'job/job-form',
+        data: { breadcrumb: 'Job Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'access-management', 
-        data: { breadcrumb: 'Access-Management' }, 
+    {
+        path: 'access-management',
+        data: { breadcrumb: 'Access-Management' },
         component: AccessManagementComponent
     },
-    { 
-        path: 'access-management/access-management-form', 
-        data: { breadcrumb: 'Access-Management Form' }, 
+    {
+        path: 'access-management/access-management-form',
+        data: { breadcrumb: 'Access-Management Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'access-management-table', 
-        data: { breadcrumb: 'Access-Management-Table' }, 
+    {
+        path: 'access-management-table',
+        data: { breadcrumb: 'Access-Management-Table' },
         component: AccessManagementTableComponent
     },
-    { 
-        path: 'access-management-table/access-management-table-form', 
-        data: { breadcrumb: 'Access-Management-Table Form' }, 
+    {
+        path: 'access-management-table/access-management-table-form',
+        data: { breadcrumb: 'Access-Management-Table Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'audit-change-log', 
-        data: { breadcrumb: 'Audit Change Log' }, 
+    {
+        path: 'audit-change-log',
+        data: { breadcrumb: 'Audit Change Log' },
         component: AuditChangeLogComponent
     },
-    { 
-        path: 'notification', 
-        data: { breadcrumb: 'Notification' }, 
+    {
+        path: 'notification',
+        data: { breadcrumb: 'Notification' },
         component: NotificationComponent
     },
     {
@@ -109,35 +111,59 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Stationary' },
         component: StationaryComponent
     },
-      { 
-        path: 'stationary/stationary-form', 
-        data: { breadcrumb: 'stationary Form' }, 
+    {
+        path: 'stationary/stationary-form',
+        data: { breadcrumb: 'stationary Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'consignor-consignee', 
-        data: { breadcrumb: 'Consignor-Consignee' }, 
+    {
+        path: 'consignor-consignee',
+        data: { breadcrumb: 'Consignor-Consignee' },
         component: ConsignorConsigneeComponent
     },
-    { 
-        path: 'consignor-consignee/consignor-consignee-form', 
-        data: { breadcrumb: 'consignor-consignee Form' }, 
+    {
+        path: 'consignor-consignee/consignor-consignee-form',
+        data: { breadcrumb: 'consignor-consignee Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
 
-        { 
-        path: 'material', 
-        data: { breadcrumb: 'Material' }, 
+    {
+        path: 'material',
+        data: { breadcrumb: 'Material' },
         component: MaterialComponent
     },
-    { 
-        path: 'material/material-form', 
-        data: { breadcrumb: 'Material Form' }, 
+    {
+        path: 'material/material-form',
+        data: { breadcrumb: 'Material Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
 
-   
+    {
+        path: 'service',
+        data: { breadcrumb: 'Material' },
+        component: ServiceMasterComponent
+    },
+    {
+        path: 'service/service-form',
+        data: { breadcrumb: 'service Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+
+
+    {
+        path: 'servicejobmap',
+        data: { breadcrumb: 'Service-Job-Map' },
+        component: ServiceJobMappingComponent
+    },
+    {
+        path: 'servicejobmap/servicejobmapservice-form',
+        data: { breadcrumb: 'service Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+
 ]

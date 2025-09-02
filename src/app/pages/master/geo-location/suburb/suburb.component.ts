@@ -77,7 +77,7 @@ export class SuburbComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.subscribe(event => {
+    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
       if (event.master === 'suburb') {
         this.handleFormSubmit(event?.value, event?.id);
       }
@@ -193,7 +193,7 @@ export class SuburbComponent {
       // Update
       this.geoService.updateSuburb(id, payload).subscribe({
         next: () => {
-          this.formEvents.formSubmit$.next(null)
+
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/suburb']);
         },
@@ -205,7 +205,6 @@ export class SuburbComponent {
       // Add
       this.geoService.addSuburb(payload).subscribe({
         next: () => {
-          this.formEvents.formSubmit$.next(null)
           this.utilityService.openSnackBar('Data Create Successfully');
           this.router.navigate(['/master/geo-location/Suburb']);
         },

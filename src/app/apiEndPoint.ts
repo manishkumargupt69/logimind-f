@@ -1,16 +1,16 @@
 export const LOGIN_ENDPOINTS = {
-    LOGIN : `auth/login`,
-    GENERATE_OTP:`public/otpgenerate`,
-    OTP_VERIFY :`public/verify-otp`,
-    NEW_PASSWORD :`public/forgot-password`,
-    UPDATE_USER_PROFILE:'user/update-user',
-    GET_USER_PROFILE_DETAILS:'user/details-user',
-    PROFILE_PIC_GET:'user/signed-url?path=',
+    LOGIN: `auth/login`,
+    GENERATE_OTP: `public/otpgenerate`,
+    OTP_VERIFY: `public/verify-otp`,
+    NEW_PASSWORD: `public/forgot-password`,
+    UPDATE_USER_PROFILE: 'user/update-user',
+    GET_USER_PROFILE_DETAILS: 'user/details-user',
+    PROFILE_PIC_GET: 'user/signed-url?path=',
     SWITCH_ROLE: 'auth/switch-role'
 }
 
 export const LOGOUT_ENDPOINTS = {
-    LOGOUT : `auth/logout`
+    LOGOUT: `auth/logout`
 }
 
 export const REGION_ENDPOINTS = {
@@ -18,7 +18,7 @@ export const REGION_ENDPOINTS = {
     GET_ALL: `region/search-region`,
     UPDATE: `region/update-region`,
     DELETE: `region/delete-region`,
-    GET_DETAIL:`region/details-region`
+    GET_DETAIL: `region/details-region`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -26,7 +26,7 @@ export const COUNTRY_ENDPOINTS = {
     GET_ALL: `country/search-country`,
     UPDATE: `country/update-country`,
     DELETE: `country/delete-country`,
-    GET_DETAIL:`country/details-country`
+    GET_DETAIL: `country/details-country`
 };
 
 export const STATE_ENDPOINTS = {
@@ -34,7 +34,7 @@ export const STATE_ENDPOINTS = {
     GET_ALL: `state/search-state`,
     UPDATE: `state/update-state`,
     DELETE: `state/delete-state`,
-    GET_DETAIL:`state/details-state`
+    GET_DETAIL: `state/details-state`
 };
 
 export const DISTRICT_ENDPOINTS = {
@@ -42,7 +42,7 @@ export const DISTRICT_ENDPOINTS = {
     GET_ALL: `district/search-district`,
     UPDATE: `district/update-district`,
     DELETE: `district/delete-district`,
-    GET_DETAIL:`district/details-district`
+    GET_DETAIL: `district/details-district`
 };
 
 export const CITY_ENDPOINTS = {
@@ -50,7 +50,7 @@ export const CITY_ENDPOINTS = {
     GET_ALL: `city/search-city`,
     UPDATE: `city/update-city`,
     DELETE: `city/delete-city`,
-    GET_DETAIL:`city/details-city`
+    GET_DETAIL: `city/details-city`
 };
 
 export const ZONE_ENDPOINTS = {
@@ -58,7 +58,7 @@ export const ZONE_ENDPOINTS = {
     GET_ALL: `zone/search-zone`,
     UPDATE: `zone/update-zone`,
     DELETE: `zone/delete-zone`,
-    GET_DETAIL:`zone/details-zone`
+    GET_DETAIL: `zone/details-zone`
 };
 
 export const SUB_ZONE_ENDPOINTS = {
@@ -66,7 +66,7 @@ export const SUB_ZONE_ENDPOINTS = {
     GET_ALL: `subzone/search-subzone`,
     UPDATE: `subzone/update-subzone`,
     DELETE: `subzone/delete-subzone`,
-    GET_DETAIL:`subzone/details-subzone`
+    GET_DETAIL: `subzone/details-subzone`
 };
 
 export const SUBURB_ENDPOINTS = {
@@ -74,7 +74,7 @@ export const SUBURB_ENDPOINTS = {
     GET_ALL: `suburb/search-suburb`,
     UPDATE: `suburb/update-suburb`,
     DELETE: `suburb/delete-suburb`,
-    GET_DETAIL:`suburb/details-suburb`
+    GET_DETAIL: `suburb/details-suburb`
 };
 
 export const POSTALCODE_ENDPOINTS = {
@@ -82,7 +82,7 @@ export const POSTALCODE_ENDPOINTS = {
     GET_ALL: `postalCode/search-postalCode`,
     UPDATE: `postalCode/update-postalCode`,
     DELETE: `postalCode/delete-postalCode`,
-    GET_DETAIL:`postalCode/details-postalCode`
+    GET_DETAIL: `postalCode/details-postalCode`
 };
 
 export const ROLE_ENDPOINTS = {
@@ -92,7 +92,7 @@ export const ROLE_ENDPOINTS = {
     GET_ALL: `role/search-role`,
     UPDATE: `role/update-role`,
     DELETE: `role/delete-role`,
-    GET_DETAIL:`role/details-role`
+    GET_DETAIL: `role/details-role`
 };
 
 export const USER_ROLE_ENDPOINTS = {
@@ -100,7 +100,7 @@ export const USER_ROLE_ENDPOINTS = {
     GET_ALL: `userRole/search-userRole`,
     UPDATE: `userRole/update-userRole`,
     DELETE: `userRole/delete-userRole`,
-    GET_DETAIL:`userRole/details-userRole`
+    GET_DETAIL: `userRole/details-userRole`
 };
 
 export const ROLE_COMPONENT_ENDPOINTS = {
@@ -108,7 +108,7 @@ export const ROLE_COMPONENT_ENDPOINTS = {
     GET_ALL: `roleComponent/search-roleComponent`,
     UPDATE: `roleComponent/update-roleComponent`,
     DELETE: `roleComponent/delete-roleComponent`,
-    GET_DETAIL:`roleComponent/details-roleComponent`
+    GET_DETAIL: `roleComponent/details-roleComponent`
 };
 
 export const COMPONENT_ENDPOINTS = {
@@ -116,7 +116,7 @@ export const COMPONENT_ENDPOINTS = {
     GET_ALL: `component/search-component`,
     UPDATE: `component/update-component`,
     DELETE: `component/delete-component`,
-    GET_DETAIL:`component/details-component`
+    GET_DETAIL: `component/details-component`
 };
 
 export const SYSTEM_LEVEL_ENDPOINTS = {
@@ -124,7 +124,7 @@ export const SYSTEM_LEVEL_ENDPOINTS = {
     GET_ALL: `systemLevel/search-systemLevel`,
     UPDATE: `systemLevel/update-systemLevel`,
     DELETE: `systemLevel/delete-systemLevel`,
-    GET_DETAIL:`systemLevel/details-systemLevel`
+    GET_DETAIL: `systemLevel/details-systemLevel`
 };
 
 export const PROCESS_LEVEL_ENDPOINTS = {
@@ -132,7 +132,7 @@ export const PROCESS_LEVEL_ENDPOINTS = {
     GET_ALL: `processLevel/search-processLevel`,
     UPDATE: `processLevel/update-processLevel`,
     DELETE: `processLevel/delete-processLevel`,
-    GET_DETAIL:`processLevel/details-processLevel`
+    GET_DETAIL: `processLevel/details-processLevel`
 };
 
 export const QUICK_CODE_ENDPOINTS = {
@@ -140,7 +140,7 @@ export const QUICK_CODE_ENDPOINTS = {
     GET_ALL: `quick/search-generalCode`,
     UPDATE: `quick/update-generalCode`,
     DELETE: `quick/delete-generalCode`,
-    GET_DETAIL:`quick/details-generalCode`
+    GET_DETAIL: `quick/details-generalCode`
 };
 
 export const CLIENT_ENDPOINTS = {
@@ -148,7 +148,7 @@ export const CLIENT_ENDPOINTS = {
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
-    GET_DETAIL:`client/details-client`
+    GET_DETAIL: `client/details-client`
 };
 
 export const COMPANY_ENDPOINTS = {
@@ -156,7 +156,7 @@ export const COMPANY_ENDPOINTS = {
     GET_ALL: `company/search-company`,
     UPDATE: `company/update-company`,
     DELETE: `company/delete-company`,
-    GET_DETAIL:`company/details-company`
+    GET_DETAIL: `company/details-company`
 };
 
 export const LOCATION_ENDPOINTS = {
@@ -164,7 +164,7 @@ export const LOCATION_ENDPOINTS = {
     GET_ALL: `location/search-location`,
     UPDATE: `location/update-location`,
     DELETE: `location/delete-location`,
-    GET_DETAIL:`location/details-location`
+    GET_DETAIL: `location/details-location`
 };
 
 export const CUSTOMER_ENDPOINTS = {
@@ -172,7 +172,7 @@ export const CUSTOMER_ENDPOINTS = {
     GET_ALL: `customer/search-customer`,
     UPDATE: `customer/update-customer`,
     DELETE: `customer/delete-customer`,
-    GET_DETAIL:`customer/details-customer`
+    GET_DETAIL: `customer/details-customer`
 };
 
 export const EQUIPMENT_ENDPOINTS = {
@@ -180,7 +180,7 @@ export const EQUIPMENT_ENDPOINTS = {
     GET_ALL: `equipment/search-equipment`,
     UPDATE: `equipment/update-equipment`,
     DELETE: `equipment/delete-equipment`,
-    GET_DETAIL:`equipment/details-equipment`
+    GET_DETAIL: `equipment/details-equipment`
 };
 
 export const USER_ENDPOINTS = {
@@ -188,7 +188,7 @@ export const USER_ENDPOINTS = {
     GET_ALL: `user/search-user`,
     UPDATE: `user/update-user`,
     DELETE: `user/delete-user`,
-    GET_DETAIL:`user/details-user`
+    GET_DETAIL: `user/details-user`
 };
 
 export const VENDOR_ENDPOINTS = {
@@ -196,7 +196,7 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     DELETE: `vendor/delete-vendor`,
-    GET_DETAIL:`vendor/details-vendor`
+    GET_DETAIL: `vendor/details-vendor`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -204,7 +204,7 @@ export const TRANSPORT_ROUTE_ENDPOINTS = {
     GET_ALL: `transportRoute/search-transport`,
     UPDATE: `transportRoute/update-transport`,
     DELETE: `transportRoute/delete-transport`,
-    GET_DETAIL:`transportRoute/details-transport`
+    GET_DETAIL: `transportRoute/details-transport`
 };
 
 export const SERVICE_NETWORK_ENDPOINTS = {
@@ -212,7 +212,7 @@ export const SERVICE_NETWORK_ENDPOINTS = {
     GET_ALL: `serviceNetwork/search-serviceNetwork`,
     UPDATE: `serviceNetwork/update-serviceNetwork`,
     DELETE: `serviceNetwork/delete-serviceNetwork`,
-    GET_DETAIL:`serviceNetwork/details-serviceNetwork`
+    GET_DETAIL: `serviceNetwork/details-serviceNetwork`
 };
 
 export const SHIP_POINT_ENDPOINTS = {
@@ -220,7 +220,7 @@ export const SHIP_POINT_ENDPOINTS = {
     GET_ALL: `shipPoint/search-shipPoint`,
     UPDATE: `shipPoint/update-shipPoint`,
     DELETE: `shipPoint/delete-shipPoint`,
-    GET_DETAIL:`shipPoint/details-shipPoint`
+    GET_DETAIL: `shipPoint/details-shipPoint`
 };
 
 export const ARTICLE_ENDPOINTS = {
@@ -228,7 +228,7 @@ export const ARTICLE_ENDPOINTS = {
     GET_ALL: `article/search-article`,
     UPDATE: `article/update-article`,
     DELETE: `article/delete-article`,
-    GET_DETAIL:`article/details-article`
+    GET_DETAIL: `article/details-article`
 };
 
 export const ITEM_ENDPOINTS = {
@@ -236,7 +236,7 @@ export const ITEM_ENDPOINTS = {
     GET_ALL: `item/search-item`,
     UPDATE: `item/update-item`,
     DELETE: `item/delete-item`,
-    GET_DETAIL:`item/details-item`
+    GET_DETAIL: `item/details-item`
 };
 
 export const PACKING_MATERIAL_ENDPOINTS = {
@@ -244,7 +244,7 @@ export const PACKING_MATERIAL_ENDPOINTS = {
     GET_ALL: `packingMaterial/search-packing`,
     UPDATE: `packingMaterial/update-packing`,
     DELETE: `packingMaterial/delete-packing`,
-    GET_DETAIL:`packingMaterial/details-packing`
+    GET_DETAIL: `packingMaterial/details-packing`
 };
 
 export const OEM_ENDPOINTS = {
@@ -252,7 +252,7 @@ export const OEM_ENDPOINTS = {
     GET_ALL: `oem/search-oem`,
     UPDATE: `oem/update-oem`,
     DELETE: `oem/delete-oem`,
-    GET_DETAIL:`oem/details-oem`
+    GET_DETAIL: `oem/details-oem`
 };
 
 export const JOB_ENDPOINTS = {
@@ -260,7 +260,7 @@ export const JOB_ENDPOINTS = {
     GET_ALL: `job/search-job`,
     UPDATE: `job/update-job`,
     DELETE: `job/delete-job`,
-    GET_DETAIL:`job/details-job`
+    GET_DETAIL: `job/details-job`
 };
 
 export const GHU_ENDPOINTS = {
@@ -268,7 +268,7 @@ export const GHU_ENDPOINTS = {
     GET_ALL: `GHU/search-GHU`,
     UPDATE: `GHU/update-GHU`,
     DELETE: `GHU/delete-GHU`,
-    GET_DETAIL:`GHU/details-GHU`
+    GET_DETAIL: `GHU/details-GHU`
 };
 
 export const CUS_GHU_MAP_ENDPOINTS = {
@@ -276,7 +276,7 @@ export const CUS_GHU_MAP_ENDPOINTS = {
     GET_ALL: `cusGHUMap/search-cusGHUMap`,
     UPDATE: `cusGHUMap/update-cusGHUMap`,
     DELETE: `cusGHUMap/delete-cusGHUMap`,
-    GET_DETAIL:`cusGHUMap/details-cusGHUMap`
+    GET_DETAIL: `cusGHUMap/details-cusGHUMap`
 };
 
 export const TRANSLATION_ENDPOINTS = {
@@ -284,7 +284,7 @@ export const TRANSLATION_ENDPOINTS = {
     GET_ALL: `translation/search-translation`,
     UPDATE: `translation/update-translation`,
     DELETE: `translation/delete-translation`,
-    GET_DETAIL:`translation/details-translation`
+    GET_DETAIL: `translation/details-translation`
 };
 
 export const NOTIFICATION_ENDPOINTS = {
@@ -292,7 +292,7 @@ export const NOTIFICATION_ENDPOINTS = {
     GET_ALL: `notification/search-notification`,
     UPDATE: `notification/update-notification`,
     DELETE: `notification/delete-notification`,
-    GET_DETAIL:`notification/details-notification`
+    GET_DETAIL: `notification/details-notification`
 };
 
 export const LANGUAGE_ENDPOINTS = {
@@ -300,18 +300,18 @@ export const LANGUAGE_ENDPOINTS = {
     GET_ALL: `language/search-language`,
     UPDATE: `language/update-language`,
     DELETE: `language/delete-language`,
-    GET_DETAIL:`language/details-language`
- }
+    GET_DETAIL: `language/details-language`
+}
 
-export const FINANCIAL_YEAR ={
+export const FINANCIAL_YEAR = {
     ADD: `financialYear/add-financialYear`,
     GET_ALL: `financialYear/search-financialYear`,
     UPDATE: `financialYear/update-financialYear`,
     DELETE: `financialYear/delete-financialYear`,
-    GET_DETAIL:`financialYear/details-financialYear`
+    GET_DETAIL: `financialYear/details-financialYear`
 }
 
-export const CHANGE_AUDIT_LOG ={
+export const CHANGE_AUDIT_LOG = {
     GET_ALL: `changeAudit/search-changeAudit`
 }
 
@@ -320,7 +320,7 @@ export const DEFAULT_COMPONENT_ENDPOINTS = {
     GET_ALL: `componentDefaultPermission/search-defaultPermission`,
     UPDATE: `componentDefaultPermission/update-defaultPermission`,
     DELETE: `componentDefaultPermission/delete-defaultPermission`,
-    GET_DETAIL:`componentDefaultPermission/details-defaultPermission`
+    GET_DETAIL: `componentDefaultPermission/details-defaultPermission`
 }
 
 export const CUSTOMER_CONTRACT_ENDPOINTS = {
@@ -328,7 +328,7 @@ export const CUSTOMER_CONTRACT_ENDPOINTS = {
     GET_ALL: `contract/search-contract`,
     UPDATE: `contract/update-contract`,
     DELETE: `contract/delete-contract`,
-    GET_DETAIL:`contract/details-contract`
+    GET_DETAIL: `contract/details-contract`
 };
 
 export const CONSIGNOR_CONSIGNEE_ENDPOINTS = {
@@ -336,11 +336,11 @@ export const CONSIGNOR_CONSIGNEE_ENDPOINTS = {
     GET_ALL: `consignorConsignee/search-consignorConsignee`,
     UPDATE: `consignorConsignee/update-consignorConsignee`,
     DELETE: `consignorConsignee/delete-consignorConsignee`,
-    GET_DETAIL:`consignorConsignee/details-consignorConsignee`
+    GET_DETAIL: `consignorConsignee/details-consignorConsignee`
 };
 
 export const LONGITUDE_LATITUDE_ENDPOINTS = {
-    LOCATION : `public/getLocation`
+    LOCATION: `public/getLocation`
 };
 
 export const BILLING_PARTY_ENDPOINTS = {
@@ -352,39 +352,53 @@ export const BILLING_PARTY_ENDPOINTS = {
 };
 
 export const MATERIAL_ENDPOINTS = {
-  ADD: 'material/add-material',
-  GET_ALL: 'material/search-material',
-  UPDATE: 'material/update-material',
-  DELETE: 'material/delete-material',
-  GET_DETAIL: 'material/details-material'
+    ADD: 'material/add-material',
+    GET_ALL: 'material/search-material',
+    UPDATE: 'material/update-material',
+    DELETE: 'material/delete-material',
+    GET_DETAIL: 'material/details-material'
 };
 
 export const STATIONARY_ENDPOINTS = {
-  ADD: 'stationary/add-stationary',
-  GET_ALL: 'stationary/search-stationary',
-  UPDATE: 'stationary/update-stationary',
-  DELETE: 'stationary/delete-stationary',
-  GET_DETAIL: 'stationary/details-stationary'
+    ADD: 'stationary/add-stationary',
+    GET_ALL: 'stationary/search-stationary',
+    UPDATE: 'stationary/update-stationary',
+    DELETE: 'stationary/delete-stationary',
+    GET_DETAIL: 'stationary/details-stationary'
 };
 
 
 
 export const PAYMENT_TERMS_ENDPOINTS = {
-  ADD: 'paymentTerm/add-paymentTerm',
-  GET_ALL: 'paymentTerm/search-paymentTerm',
-  UPDATE: 'paymentTerm/update-paymentTerm',
-  DELETE: 'paymentTerm/delete-paymentTerm',
-  GET_DETAIL: 'paymentTerm/details-paymentTerm'
+    ADD: 'paymentTerm/add-paymentTerm',
+    GET_ALL: 'paymentTerm/search-paymentTerm',
+    UPDATE: 'paymentTerm/update-paymentTerm',
+    DELETE: 'paymentTerm/delete-paymentTerm',
+    GET_DETAIL: 'paymentTerm/details-paymentTerm'
 };
 
 export const BOOKING_ENDPOINTS = {
-  ADD: 'booking/add-booking',
-  GET_ALL: 'booking/search-booking',
-  UPDATE: 'booking/update-booking',
-  DELETE: 'booking/delete-booking',
-  GET_DETAIL: 'booking/details-booking',
-  GET_BY_ID: 'booking/get-booking'
+    ADD: 'booking/add-booking',
+    GET_ALL: 'booking/search-booking',
+    UPDATE: 'booking/update-booking',
+    DELETE: 'booking/delete-booking',
+    GET_DETAIL: 'booking/details-booking',
+    GET_BY_ID: 'booking/get-booking'
 };
+export const SERVICE_ENDPOINTS = {
+    GET_ALL: 'service/search-service',
+    ADD: 'service/add-service',
+    UPDATE: 'service/update-service',
+    DELETE: 'service/delete-delete'
+};
+export const SERVICE_JOB_MAPPING_ENDPOINTS = {
+    GET_ALL: '/service-job-mapping/search',
+    DELETE: '/service-job-mapping/delete',
+    UPDATE: '/service-job-mapping/update',
+    ADD: '/service-job-mapping/add',
+};
+
+
 export const KILOMETER_ENDPOINTS = {
-  GET_KILOMETERS: '/public/getKilometer'
+    GET_KILOMETERS: '/public/getKilometer'
 };

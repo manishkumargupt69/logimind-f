@@ -710,7 +710,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.tabularFields.forEach(tabularField => {
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
-          if (column.type === 'select' && column.options) {
+          if ((column.type === 'select' || column.type === 'multi-select') && column.options) {
             // Skip dependent fields - they will be handled by setupDependentFields
             if (column.options.type === 'dynamic' && column.options.type !== 'dependent') {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
