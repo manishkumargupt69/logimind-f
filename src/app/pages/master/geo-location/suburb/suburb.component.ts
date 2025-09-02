@@ -193,6 +193,7 @@ export class SuburbComponent {
       // Update
       this.geoService.updateSuburb(id, payload).subscribe({
         next: () => {
+
           this.utilityService.openSnackBar('Data Updated Successfully');
           this.router.navigate(['/master/geo-location/suburb']);
         },
