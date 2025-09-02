@@ -35,7 +35,7 @@ export class MasterFormComponent {
     private formEvents: MasterFormEventsService
   ) {
     const nav: any = this.router.getCurrentNavigation();
-    
+
     if (nav?.extras?.info) {
       // Handle navigation with extras (from Add/Edit buttons)
       this.master = nav.extras.info['master'];
@@ -48,16 +48,16 @@ export class MasterFormComponent {
     } else {
       // Handle direct URL access - extract master from URL path
       const urlSegments = this.router.url.split('/');
-      
-      const masterIndex = urlSegments.findIndex(segment => 
+
+      const masterIndex = urlSegments.findIndex(segment =>
         ['state', 'district', 'region', 'country', 'city', 'zone', 'sub-zone', 'postal-code', 'suburb',
-         'item', 'article', 'packing-material', 'oem', 'equipment',
-         'client', 'user', 'company', 'role', 'user-role', 'role-component', 'component',
-         'language', 'financial-year', 'process-level', 'system-level', 'job', 'access-management', 'access-management-table',
-         'transport-route', 'service-network', 'location', 'ship-point',
-         'customer', 'vendor','billing-party', 'ghu', 'cus-ghu-map', 'quick-code'].includes(segment)
+          'item', 'article', 'packing-material', 'oem', 'equipment',
+          'client', 'user', 'company', 'role', 'user-role', 'role-component', 'component',
+          'language', 'financial-year', 'process-level', 'system-level', 'job', 'access-management', 'access-management-table',
+          'transport-route', 'service-network', 'location', 'ship-point',
+          'customer', 'vendor', 'billing-party', 'ghu', 'cus-ghu-map', 'quick-code'].includes(segment)
       );
-      
+
       if (masterIndex !== -1) {
         this.master = urlSegments[masterIndex];
         this.fields = this.configService.getFields(this.master) || [];
@@ -70,25 +70,23 @@ export class MasterFormComponent {
       }
     }
   }
-
   formSubmit(value: any) {
+    console.log('MasterFormComponent.formSubmit called with:', value);
     if (this.isSubmitting) {
       console.log('Form submission already in progress, ignoring duplicate call');
       return;
     }
-
     this.isSubmitting = true;
     const id = this.initialValue?.id;
-    console.log('Emitting formSubmit event:', { master: this.master, value, id });  
+    console.log('Emitting formSubmit event:', { master: this.master, value, id });
     this.formEvents.formSubmit$.next({ master: this.master, value, id });
 
-    // Reset submission state after a delay to allow for API response
-    // This prevents immediate resubmission while allowing retries after failures
     setTimeout(() => {
       this.isSubmitting = false;
     }, 1000);
   }
-  
+
+
   formCancel() {
     this.formEvents.formCancel$.next({ master: this.master, value: true });
   }

@@ -507,8 +507,12 @@
 
                 <!-- Select fields -->
                 <ng-container *ngSwitchCase="'select'">
-                  {{ getTabularSelectDisplayValue(item, column) }}
+                 {{ getTabularSelectDisplayValue(item, column) }}
                 </ng-container>
+<!-- Multi-select fields -->
+<ng-container *ngSwitchCase="'multi-select'">
+  {{ getTabularSelectDisplayValue(item, column) }}
+</ng-container>
 
                 <!-- Date fields -->
                 <ng-container *ngSwitchCase="'date'">
