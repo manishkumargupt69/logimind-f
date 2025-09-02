@@ -1985,13 +1985,9 @@ export class MasterFieldConfigService {
               placeholder: 'Select Service Name',
               options: {
                 type: 'dynamic',
-                endpoint: 'service/search-service',
-                payload: {
-                  include: {
-                    serviceName: true
-                  }
-                },
-                optionLabel: 'serviceName.codeValue',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ServiceName' } },
+                optionLabel: 'codeValue',
                 optionValue: 'id'
               }
             },
