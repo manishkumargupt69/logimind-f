@@ -396,3 +396,10 @@ export const USER_BRANCH_ENDPOINTS = {
     DELETE: `userBranch/delete-userBranch`,
     GET_DETAIL:`userBranch/details-userBranch`
 };
+export const SERVICE_TYPE_ENDPOINTS = {
+    ADD: `service/add-service`,
+    GET_ALL: `service/search-service`,
+    UPDATE: `service/update-service`,
+    DELETE: `service/delete-service`,
+    GET_DETAIL:`service/details-service`
+};
