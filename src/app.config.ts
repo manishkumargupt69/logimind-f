@@ -37,7 +37,8 @@ export const appConfig: ApplicationConfig = {
             }),
             withEnabledBlockingInitialNavigation()
         ),
-           provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withInterceptorsFromDi()),
+
         {
             provide: HTTP_INTERCEPTORS,
             useClass: AuthInterceptor,
