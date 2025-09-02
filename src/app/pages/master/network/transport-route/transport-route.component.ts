@@ -171,12 +171,13 @@ export class TransportRouteComponent {
       }
     });
   }
-
   handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
+    // Transform the payload to match the desired structure
+    const transformedPayload = this.transformPayload(value);
 
     if (id) {
-      this.networkService.updateTransportRoute(id, payload).subscribe({
+      // If an id exists, update the transport route
+      this.networkService.updateTransportRoute(id, transformedPayload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Updated Successfully.');
           this.router.navigate(['/master/network/route']);
@@ -186,7 +187,8 @@ export class TransportRouteComponent {
         }
       });
     } else {
-      this.networkService.addTransportRoute(payload).subscribe({
+      // If no id, add a new transport route
+      this.networkService.addTransportRoute(transformedPayload).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Data Created Successfully.');
           this.router.navigate(['/master/network/route']);
@@ -197,6 +199,35 @@ export class TransportRouteComponent {
       });
     }
   }
+
+  transformPayload(value: any) {
+    return {
+      name: value.name || '',  // Route name
+      from: value.fromGeoName || '',  // Starting point (e.g., Delhi)
+      fromGoogleLoc: {
+        latitude: parseFloat(value.fromGoogleLocLatitude) || 0,  // Ensure latitude is a number
+        longitude: parseFloat(value.fromGoogleLocLongitude) || 0  // Ensure longitude is a number
+      },
+      to: value.toGeoName || '',  // Destination (e.g., Mumbai)
+      toGoogleLoc: {
+        latitude: parseFloat(value.toGoogleLocLatitude) || 0,  // Ensure latitude is a number
+        longitude: parseFloat(value.toGoogleLocLongitude) || 0  // Ensure longitude is a number
+      },
+      transportMode: value.transportModeId || 'Road',  // Mode of transport (e.g., Road)
+      googleKm: parseFloat(value.googleKm) || 0,  // Google distance, ensure it’s a number
+      routeKm: parseFloat(value.routeKm) || 0,  // Ensure routeKm is a float, fix this!
+      t_hrs: parseInt(value.t_hrs) || 0,  // Travel hours, ensure it’s an integer
+      t_days: parseInt(value.t_days) || 0,  // Travel days, ensure it’s an integer
+      status: value.status || 'active',  // Status (e.g., active)
+      via: value.via ? value.via.map((via: any) => ({
+        from: via.from || '',
+        to: via.to || '',
+        kilometers: parseFloat(via.kilometers) || 0  // Ensure kilometers is a number
+      })) : []  // Array of via points (e.g., from Delhi to Vadodara)
+    };
+  }
+
+
 
   handleFormCancel() {
     this.router.navigate(['/master/network/route']);

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -179,7 +179,7 @@ export class ConfigService {
   }
 
   //  material 
-    getMaterials(payload: any): Observable<{ status: string; data: any }> {
+  getMaterials(payload: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${MATERIAL_ENDPOINTS['GET_ALL']}`, payload
     );
@@ -237,7 +237,7 @@ export class ConfigService {
     );
   }
   // STATIONARY
-  
+
   getStationaries(payload: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${STATIONARY_ENDPOINTS['GET_ALL']}`, payload
@@ -261,6 +261,65 @@ export class ConfigService {
       'delete',
       `${environment.baseUrl}${STATIONARY_ENDPOINTS['DELETE']}`,
       { body: { ids } }
+    );
+  }
+
+  // service 
+  // Inside config.service.ts
+
+  getService(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${SERVICE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteService(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${SERVICE_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateService(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_ENDPOINTS['UPDATE']}/${id}`,
+      data
+    );
+  }
+
+  addService(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_ENDPOINTS['ADD']}`,
+      data
+    );
+  }
+  // servicejobmappping 
+  getServiceJobMapping(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${SERVICE_JOB_MAPPING_ENDPOINTS.GET_ALL}`, payload);
+  }
+
+  deleteServiceJobMapping(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${SERVICE_JOB_MAPPING_ENDPOINTS.DELETE}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateServiceJobMapping(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_JOB_MAPPING_ENDPOINTS.UPDATE}/${id}`,
+      data
+    );
+  }
+
+  addServiceJobMapping(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_JOB_MAPPING_ENDPOINTS.ADD}`,
+      data
     );
   }
 
