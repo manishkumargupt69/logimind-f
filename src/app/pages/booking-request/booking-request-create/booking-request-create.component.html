@@ -338,9 +338,38 @@
                   placeholder="Select Additional Services"
                   class="w-full"
                   [showClear]="true"
+                  (onChange)="onAdditionalServicesChange($event)"
                 ></p-multiselect>
                 <div class="error-message" *ngIf="bookingForm.get('additionalServices')?.invalid && bookingForm.get('additionalServices')?.touched">
                   Additional Services are required
+                </div>
+                
+                <!-- Selected Services Reorder Section -->
+                <div *ngIf="selectedAdditionalServices.length > 0" class="selected-services-section">
+                  <label class="reorder-label">Reorder Selected Services:</label>
+                  <div class="selected-services-list">
+                    <div 
+                      *ngFor="let service of selectedAdditionalServices; let i = index" 
+                      class="service-item"
+                      [draggable]="true"
+                      (dragstart)="onDragStart($event, i)"
+                      (dragover)="onDragOver($event)"
+                      (drop)="onDrop($event, i)"
+                      (dragenter)="onDragEnter($event)"
+                      (dragleave)="onDragLeave($event)"
+                    >
+                      <div class="service-number">{{ i + 1 }}</div>
+                      <i class="pi pi-bars drag-handle"></i>
+                      <span class="service-name">{{ service.label }}</span>
+                      <button 
+                        type="button" 
+                        class="remove-service-btn"
+                        (click)="removeService(i)"
+                      >
+                        <i class="pi pi-times"></i>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
               

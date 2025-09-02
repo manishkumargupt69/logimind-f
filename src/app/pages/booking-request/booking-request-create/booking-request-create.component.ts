@@ -113,6 +113,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consigneeOptions: any[] = [];
   customerContractId: any[] = [];
   
+  // Additional Services Reorder
+  selectedAdditionalServices: any[] = [];
+  draggedItemIndex: number | null = null;
+  
   // Form arrays
   get ChargeArray(): FormArray {
     return this.bookingForm?.get('Charge') as FormArray || this.fb.array([]);
@@ -259,6 +263,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
   
+    // Initialize contract options with "Select Customer First" message
+    this.customerContractId = [
+      { label: 'Select Customer First', value: '', disabled: true }
+    ];
+  
 
     // UOM options
     this.uomOptions = [
@@ -274,6 +283,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Yes', value: 'Y' },
       { label: 'No', value: 'N' }
     ];
+
 
     // Location options
     this.locationOptions = [
@@ -1219,6 +1229,77 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Additional Services Reorder Methods
+  onAdditionalServicesChange(event: any): void {
+    if (event.value && event.value.length > 0) {
+      this.selectedAdditionalServices = event.value.map((id: string) => {
+        const option = this.additionalServicesOptions.find(opt => opt.value === id);
+        return option || { value: id, label: id };
+      });
+    } else {
+      this.selectedAdditionalServices = [];
+    }
+  }
+
+  onDragStart(event: DragEvent, index: number): void {
+    this.draggedItemIndex = index;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+  }
+
+  onDragEnter(event: DragEvent): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.add('drag-over');
+  }
+
+  onDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+  }
+
+  onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+    
+    if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
+      // Reorder the array
+      const services = [...this.selectedAdditionalServices];
+      const draggedService = services[this.draggedItemIndex];
+      services.splice(this.draggedItemIndex, 1);
+      services.splice(dropIndex, 0, draggedService);
+      
+      this.selectedAdditionalServices = services;
+      
+      // Update the form control with the new order
+      const newValues = services.map(service => service.value);
+      this.bookingForm.patchValue({
+        additionalServices: newValues
+      });
+    }
+    
+    this.draggedItemIndex = null;
+  }
+
+  removeService(index: number): void {
+    this.selectedAdditionalServices.splice(index, 1);
+    
+    // Update the form control
+    const newValues = this.selectedAdditionalServices.map(service => service.value);
+    this.bookingForm.patchValue({
+      additionalServices: newValues
+    });
+  }
+
   loadContractOptionsByCustomer(customerId: string): void {
     const payload = {
       "page": 1,
@@ -1228,11 +1309,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     }
     this.masterDataService.getContract(payload).subscribe((response:any) => {
+      // Clear the initial "Select Customer First" message and load actual contracts
       this.customerContractId = response?.data?.data?.map((item: any) => ({
         label: `${item.contractName} - ${item?.contractCode}`,
         value: item.id,
         data: item
-      }));
+      })) || [];
+      
+      // If there's only one contract for this customer, prefill it
+      if (this.customerContractId.length === 1) {
+        this.bookingForm.patchValue({
+          customerContractId: this.customerContractId[0].value
+        });
+      }
     });
   }
   loadTransportServiceTypeOptions(): void {
