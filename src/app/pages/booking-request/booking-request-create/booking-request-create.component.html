@@ -19,7 +19,6 @@
       </div>
       <div class="header-actions">
         <div class="booking-location">
-          <label for="bookingLocation">Booking Location:</label>
           <div class="location-display">
             {{ bookingLocationDisplay }}
           </div>
@@ -1205,10 +1204,182 @@
             </div>
             
        
+                    </div>
+
+          <!-- Step 6: Documents -->
+          <div *ngIf="currentStep === 6" class="step-panel">
+            <h3 class="step-title">Documents</h3>
+            <div class="documents-section">
+              <div class="documents-header">
+                <h4>Document Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Document" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addDocument()"
+                ></button>
+              </div>
+              
+              <!-- Document Form for Adding/Editing -->
+              <div *ngIf="editingDocumentIndex !== null" class="document-form">
+                <h5>{{ editingDocumentIndex >= 0 ? 'Edit Document' : 'Add New Document' }}</h5>
+                <form [formGroup]="tempDocumentForm">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>
+                        Document Name <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentName')">*</span>
+                      </label>
+                      <input 
+                        pInputText 
+                        formControlName="documentName"
+                        placeholder="Enter document name"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempDocumentForm.get('documentName')?.invalid && tempDocumentForm.get('documentName')?.touched">
+                        Document name is required
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label>
+                        Document Type <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentType')">*</span>
+                      </label>
+                      <p-select 
+                        formControlName="documentType"
+                        [options]="documentTypeOptions"
+                        placeholder="Select document type"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempDocumentForm.get('documentType')?.invalid && tempDocumentForm.get('documentType')?.touched">
+                        Document type is required
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label>
+                        File Upload <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'fileUpload')">*</span>
+                      </label>
+                      <input 
+                        type="file" 
+                        (change)="onFileUpload($event, 'fileUpload')"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="tempDocumentForm.get('fileUpload')?.invalid && tempDocumentForm.get('fileUpload')?.touched">
+                        File upload is required
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label>Description</label>
+                      <input 
+                        pInputText 
+                        formControlName="description"
+                        rows="3"
+                        placeholder="Enter document description"
+                        class="w-full"
+                      />
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveDocument()"
+                        [disabled]="tempDocumentForm.invalid"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelDocumentEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Documents Table -->
+              <div *ngIf="documentsArray.length > 0" class="documents-table">
+                <p-table [value]="documentsArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Document Name</th>
+                      <th>Document Type</th>
+                      <th>Description</th>
+                      <th>File</th>
+                      <th>Upload Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-document let-i="rowIndex">
+                    <tr>
+                      <td>{{ document.get('documentName')?.value }}</td>
+                      <td>{{ document.get('documentType')?.value }}</td>
+                      <td>{{ document.get('description')?.value || '-' }}</td>
+                      <td>
+                        <span *ngIf="document.get('fileUpload')?.value">
+                          {{ document.get('fileUpload')?.value?.name || 'File uploaded' }}
+                        </span>
+                        <span *ngIf="!document.get('fileUpload')?.value">-</span>
+                      </td>
+                      <td>{{ document.get('uploadDate')?.value | date:'dd/MM/yyyy' }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editDocument(i)"
+                          pTooltip="Edit Document"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeDocument(i)"
+                          pTooltip="Delete Document"
+                        ></button>
+                                                 <button 
+                           pButton 
+                           type="button" 
+                           icon="pi pi-download" 
+                           class="p-button-rounded p-button-success p-button-text"
+                           (click)="downloadDocument(document)"
+                           pTooltip="Download"
+                           *ngIf="document.get('fileUpload')?.value"
+                         ></button>
+                         <button 
+                           pButton 
+                           type="button" 
+                           icon="pi pi-eye" 
+                           class="p-button-rounded p-button-info p-button-text"
+                           (click)="previewDocument(document)"
+                           pTooltip="Preview"
+                           *ngIf="document.get('fileUpload')?.value"
+                         ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              
+              <!-- Empty State -->
+              <div *ngIf="documentsArray.length === 0 && editingDocumentIndex === null" class="empty-state">
+                <p>No documents added yet. Click "Add Document" to get started.</p>
+              </div>
+            </div>
           </div>
 
-                     <!-- Step 6: Review & Submit -->
-           <div *ngIf="currentStep === 6" class="step-panel">
+          <!-- Step 7: Review & Submit -->
+          <div *ngIf="currentStep === 7" class="step-panel">
              <h3 class="step-title">Review & Submit</h3>
              
              <!-- Warning about incomplete form -->
@@ -1417,6 +1588,38 @@
                      </div>
                    </div>
                  </div>
+
+                 <!-- Documents Summary -->
+                 <div class="summary-section" *ngIf="documentsArray.length > 0">
+                   <h5 class="section-title">Documents</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Documents:</span>
+                         <span class="stat-value">{{ documentsArray.length }} items</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Document Details</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Document Name</span>
+                           <span>Document Type</span>
+                           <span>File Name</span>
+                           <span>Description</span>
+                           <span>Upload Date</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ document.get('documentName')?.value }}</span>
+                           <span>{{ document.get('documentType')?.value }}</span>
+                           <span>{{ document.get('fileUpload')?.value?.name || 'N/A' }}</span>
+                           <span>{{ document.get('description')?.value || 'N/A' }}</span>
+                           <span>{{ document.get('uploadDate')?.value | date:'dd/MM/yyyy' }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
                </div>
              </div>
             </div>
@@ -1485,7 +1688,90 @@
     rejectLabel="No"
   ></p-confirmDialog>
 
-  <!-- Toast Messages -->
-  <p-toast></p-toast>
-</div>
+     <!-- Toast Messages -->
+   <p-toast></p-toast>
+   
+   <!-- Document Preview Modal -->
+   <p-dialog 
+     [(visible)]="documentPreviewVisible" 
+     [modal]="true" 
+     [style]="{width: '80vw', height: '80vh'}"
+     [draggable]="false" 
+     [resizable]="false"
+     header="Document Preview"
+     [closable]="true"
+   >
+     <div class="document-preview-container" *ngIf="previewedDocument">
+       <div class="preview-header">
+         <h4>{{ previewedDocument.get('documentName')?.value }}</h4>
+         <p class="document-info">
+           Type: {{ previewedDocument.get('documentType')?.value }} | 
+           Upload Date: {{ previewedDocument.get('uploadDate')?.value | date:'dd/MM/yyyy' }}
+         </p>
+       </div>
+       
+       <div class="preview-content">
+         <!-- PDF Preview -->
+         <div *ngIf="isPDFFile(previewedDocument.get('fileUpload')?.value)" class="pdf-preview">
+           <iframe 
+             [src]="getDocumentPreviewUrl(previewedDocument.get('fileUpload')?.value)" 
+             width="100%" 
+             height="600px"
+             frameborder="0"
+           ></iframe>
+         </div>
+         
+         <!-- Image Preview -->
+         <div *ngIf="isImageFile(previewedDocument.get('fileUpload')?.value)" class="image-preview">
+           <img 
+             [src]="getDocumentPreviewUrl(previewedDocument.get('fileUpload')?.value)" 
+             alt="Document Preview"
+             class="preview-image"
+           />
+         </div>
+         
+         <!-- Text File Preview -->
+         <div *ngIf="isTextFile(previewedDocument.get('fileUpload')?.value)" class="text-preview">
+           <pre class="text-content">{{ textFileContent }}</pre>
+         </div>
+         
+         <!-- Unsupported File Type -->
+         <div *ngIf="!isPreviewableFile(previewedDocument.get('fileUpload')?.value)" class="unsupported-preview">
+           <div class="unsupported-message">
+             <i class="pi pi-file-excel" style="font-size: 3rem; color: #6c757d;"></i>
+             <h5>Preview Not Available</h5>
+             <p>This file type cannot be previewed. Please download the file to view it.</p>
+             <button 
+               pButton 
+               type="button" 
+               label="Download File" 
+               icon="pi pi-download" 
+               class="p-button-outlined"
+               (click)="downloadDocument(previewedDocument)"
+             ></button>
+           </div>
+         </div>
+       </div>
+       
+       <div class="preview-footer">
+         <button 
+           pButton 
+           type="button" 
+           label="Download" 
+           icon="pi pi-download" 
+           class="p-button-outlined"
+           (click)="downloadDocument(previewedDocument)"
+         ></button>
+         <button 
+           pButton 
+           type="button" 
+           label="Close" 
+           icon="pi pi-times" 
+           class="p-button-secondary"
+           (click)="closeDocumentPreview()"
+         ></button>
+       </div>
+     </div>
+   </p-dialog>
+ </div>
 
