@@ -94,7 +94,7 @@
               
               <div class="form-field">
                 <label for="brDate">
-                  BR Date <span class="required" *ngIf="isFieldRequired('brDate')">*</span>
+                  Booking Request Date <span class="required" *ngIf="isFieldRequired('brDate')">*</span>
                 </label>
                 <p-datepicker 
                   id="brDate" 
@@ -103,6 +103,11 @@
                   placeholder="System Date"
                   class="w-full"
                   readonly
+                  [style]="{
+                    'minHeight': '2.5rem',
+                    'maxWidth': '24.5rem',
+                    'width': '100%'
+                  }"
                 ></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('brDate')?.invalid && bookingForm.get('brDate')?.touched">
                   BR Date is required
@@ -119,6 +124,7 @@
                   formControlName="customerCode"
                   placeholder="Select Customer"
                   class="w-full"
+                  (onChange)="onCustomerChange($event)"
                   optionLabel="label"
                   optionValue="value"
                 ></p-select>
@@ -159,24 +165,7 @@
                 </div>
               </div>
               
-              <div class="form-field full-width">
-                <label for="additionalServices">
-                  Additional Services <span class="required" *ngIf="isFieldRequired('additionalServices')">*</span>
-                </label>
-                <p-multiselect 
-                  id="additionalServices" 
-                  [options]="additionalServicesOptions" 
-                  formControlName="additionalServices"
-                  placeholder="Select Additional Services"
-                  class="w-full"
-                  optionLabel="name"
-                  optionValue="id"
-                  [showClear]="true"
-                ></p-multiselect>
-                <div class="error-message" *ngIf="bookingForm.get('additionalServices')?.invalid && bookingForm.get('additionalServices')?.touched">
-                  Additional Services are required
-                </div>
-              </div>
+          
               
               <div class="form-field">
                 <label for="consignorId">
@@ -252,16 +241,21 @@
               
               <div class="form-field">
                 <label for="customerContractId">
-                  Customer Contract
+                  Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
                 </label>
-                <input 
-                  pInputText 
+                <p-select 
                   id="customerContractId" 
+                  [options]="customerContractId" 
                   formControlName="customerContractId"
-                  placeholder="Display Only"
+                  placeholder="Select Customer Contract"
                   class="w-full"
-                  readonly
-                />
+                 
+                  optionLabel="label"
+                  optionValue="value"
+                ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
+                  Customer Contract is required
+                </div>
               </div>
               
               <div class="form-field">
@@ -274,6 +268,11 @@
                   dateFormat="dd/mm/yy"
                   placeholder="System Calculated"
                   class="w-full"
+                  [style]="{
+                    'minHeight': '2.5rem',
+                    'maxWidth': '24.5rem',
+                    'width': '100%'
+                  }"
                   readonly
                 ></p-datepicker>
               </div>
@@ -288,6 +287,11 @@
                   dateFormat="dd/mm/yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)"
                   class="w-full"
+                  [style]="{
+                    'minHeight': '2.5rem',
+                    'maxWidth': '24.5rem',
+                    'width': '100%'
+                  }"
                 ></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                   RDD is required and cannot be earlier than EDD
@@ -322,6 +326,22 @@
                   class="w-full"
                   readonly
                 />
+              </div>
+              <div class="form-field full-width">
+                <label for="additionalServices">
+                  Additional Services <span class="required" *ngIf="isFieldRequired('additionalServices')">*</span>
+                </label>
+                <p-multiselect 
+                  id="additionalServices" 
+                  [options]="additionalServicesOptions" 
+                  formControlName="additionalServices"
+                  placeholder="Select Additional Services"
+                  class="w-full"
+                  [showClear]="true"
+                ></p-multiselect>
+                <div class="error-message" *ngIf="bookingForm.get('additionalServices')?.invalid && bookingForm.get('additionalServices')?.touched">
+                  Additional Services are required
+                </div>
               </div>
               
              
@@ -361,6 +381,7 @@
                         [options]="ghuOptions" 
                         formControlName="ghu"
                         placeholder="Select GHU"
+                        (onChange)="onGHUChange($event)"
                         class="w-full"
                       ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('ghu')?.invalid && tempShipmentForm.get('ghu')?.touched">
@@ -546,7 +567,7 @@
                 <p-table [value]="shipmentDetailsArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>Article</th>
+                     
                       <th>GHU</th>
                       <th>GHU Description</th>
                       <th>Qty</th>
@@ -563,7 +584,6 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
-                      <td>{{ getArticleLabel(shipment.get('articleId')?.value) }}</td>
                       <td>{{ getGHULabel(shipment.get('ghu')?.value) }}</td>
                       <td>{{ shipment.get('ghuDescription')?.value }}</td>
                       <td>{{ shipment.get('quantity')?.value }}</td>
@@ -571,7 +591,7 @@
                       <td>{{ shipment.get('dimensions')?.value }}</td>
                       <td>{{ shipment.get('volume')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('ghuSerialNo')?.value }}</td>
-                      <td>{{ shipment.get('contains')?.value }}</td>
+                      <td>{{  getArticleLabel(shipment.get('contains')?.value)}}</td>
                       <td>{{ shipment.get('goodsValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('hsnCode')?.value }}</td>
                       <td>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</td>
@@ -650,6 +670,11 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Invoice Date"
                         class="w-full"
+                        [style]="{
+                          'minHeight': '2.5rem',
+                          'maxWidth': '24.5rem',
+                          'width': '100%'
+                        }"
                       ></p-datepicker>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('invoiceDate')?.invalid && tempInvoiceForm.get('invoiceDate')?.touched">
                         Invoice Date is required
@@ -696,6 +721,11 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Expiry Date"
                         class="w-full"
+                        [style]="{
+                          'minHeight': '2.5rem',
+                          'maxWidth': '24.5rem',
+                          'width': '100%'
+                        }"
                       ></p-datepicker>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('expiryDate')?.invalid && tempInvoiceForm.get('expiryDate')?.touched">
                         Expiry Date is required

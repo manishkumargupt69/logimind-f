@@ -111,6 +111,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   locationOptions: any[] = [];
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
+  customerContractId: any[] = [];
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -178,7 +179,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
 
     this.tempShipmentForm = this.fb.group({
-      articleId: ['', Validators.required],
+     
       ghu: ['', Validators.required], // GHU (renamed from packingTypeId)
       ghuDescription: ['', Validators.required], // GHU Description
       quantity: [0, [Validators.required, Validators.min(1)]],
@@ -221,7 +222,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
          consigneeId: ['', Validators.required], // Consignee ID (for API)
          consigneeName: ['', Validators.required], // Consignee Name (display)
          consigneeAddress: ['', Validators.required], // Consignee Address
-        customerContractId: [''], // Customer Contract (Display)
+        customerContractId: [[], Validators.required], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
@@ -245,42 +246,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private initializeOptions(): void {
     // Transport service type options
-    this.transportServiceTypeOptions = [
-      { label: 'FTL - Full Truck Load', value: 'FTL' },
-      { label: 'PTL - Partial Truck Load', value: 'PTL' },
-      { label: 'LTL - Less Than Truck Load', value: 'LTL' },
-      { label: 'Express', value: 'Express' }
-    ];
+    
 
     // Sub service type options
-    this.subServiceTypeOptions = [
-      { label: 'Door to Door', value: 'Door to Door' },
-      { label: 'Door to Hub', value: 'Door to Hub' },
-      { label: 'Hub to Door', value: 'Hub to Door' },
-      { label: 'Hub to Hub', value: 'Hub to Hub' }
-    ];
+    
 
     // Customer options will be loaded from API
     this.loadCustomerOptions();
     this.loadArticleOptions();
-
-    // Additional services options
-    this.additionalServicesOptions = [
-      { id: 'packing', name: 'Packing' },
-      { id: 'loading', name: 'Loading' },
-      { id: 'storage', name: 'Storage' },
-      { id: 'unloading', name: 'Unloading' },
-      { id: 'unpacking', name: 'Unpacking' }
-    ];
-
-    // GHU options (renamed from packing type)
-    this.ghuOptions = [
-      { label: 'Box', value: 'Box' },
-      { label: 'Pallet', value: 'Pallet' },
-      { label: 'Carton', value: 'Carton' },
-      { label: 'Bag', value: 'Bag' },
-      { label: 'Basket', value: 'Basket' }
-    ];
+    this.loadTransportServiceTypeOptions();
+    this.loadConsignorConsigneeOptions();
+    this.loadGHUOptions();
+    this.loadServiveTypeOptions();
+  
 
     // UOM options
     this.uomOptions = [
@@ -343,7 +321,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ];
 
     // Load consignor and consignee options
-    this.loadConsignorConsigneeOptions();
+   
   }
 
   // Document management - removed as it's now handled by invoice array
@@ -580,7 +558,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Shipment detail management
   addShipmentDetail(): void {
     const defaultValues = {
-      articleId: '',
+  
       ghu: '',
       ghuDescription: '',
       quantity: 0,
@@ -609,7 +587,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   saveShipmentDetail(): void {
     const validators = {
-      articleId: [Validators.required],
+     
       ghu: [Validators.required],
       ghuDescription: [Validators.required],
       quantity: [Validators.required, Validators.min(1)],
@@ -1187,4 +1165,91 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }));
     });
   }
+  loadGHUOptions(): void {
+    const payload = {
+      "page": 1,
+      "limit": 100,
+    }
+    this.masterDataService.getGHUs(payload).subscribe((response:any) => {
+      this.ghuOptions = response.data.data?.map((item: any) => ({
+        label: `${item.name} - ${item?.code}`,
+        value: item.id
+      }));
+    });
+  }
+  loadServiveTypeOptions(): void {
+    const payload = {
+      "page": 1,
+      "limit": 100,
+      include: {
+        serviceName: true
+      }
+    }
+    this.masterDataService.getServiceType(payload).subscribe((response:any) => {
+      this.additionalServicesOptions = response?.data?.data?.map((item: any) => ({
+        label: `${item.serviceName?.codeValue} - ${item?.serviceCode}`,
+        value: item.id
+      }));
+    });
+  }
+
+  onGHUChange(event: any): void {
+    const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
+    console.log(selectedOption, "selectedOption")
+    if (selectedOption && selectedOption?.label) {
+      console.log(selectedOption?.label, "selectedOption")
+      this.tempShipmentForm.patchValue({
+        ghuDescription: selectedOption?.label
+      });
+    }
+  }
+
+ 
+
+  onCustomerChange(event: any): void {
+    const selectedOption = this.customerOptions.find(opt => opt.value === event.value);
+    if (selectedOption && selectedOption.data) {
+      // Update customerCode with the selected customer ID
+      this.bookingForm.patchValue({
+        customerCode: selectedOption.value
+      });
+      
+      // Filter contract options based on selected customer
+      this.loadContractOptionsByCustomer(selectedOption.value);
+    }
+  }
+
+  loadContractOptionsByCustomer(customerId: string): void {
+    const payload = {
+      "page": 1,
+      "limit": 100,
+      "filters": {
+        "customerId": customerId
+      }
+    }
+    this.masterDataService.getContract(payload).subscribe((response:any) => {
+      this.customerContractId = response?.data?.data?.map((item: any) => ({
+        label: `${item.contractName} - ${item?.contractCode}`,
+        value: item.id,
+        data: item
+      }));
+    });
+  }
+  loadTransportServiceTypeOptions(): void {
+   const payload= { filters: { codeType: 'TransportServiceType' } }
+   const payload2= { filters: { codeType: 'SubServiceType' } }
+    this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
+      this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
+        label: `${item.codeValue}`,
+        value: item.id
+      }));
+    });
+    this.masterDataService.getQuickCode(payload2).subscribe((response:any) => {
+      this.subServiceTypeOptions = response.data.data?.map((item: any) => ({
+        label: `${item.codeValue}`,
+        value: item.id
+      }));
+    });
+  }
 }
+
