@@ -28,6 +28,7 @@ import { BookingService, BookingRequest } from '../services/booking.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
+import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 interface StepItem {
   label: string;
   command: () => void;
@@ -89,9 +90,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   steps: StepItem[] = [
     { label: 'Basic Info', command: () => this.goToStep(1) },
     { label: 'Goods Info', command: () => this.goToStep(2) },
-    { label: 'Documents', command: () => this.goToStep(3) },
-    { label: 'Charges', command: () => this.goToStep(4) },
-    { label: 'Instructions', command: () => this.goToStep(5) },
+    { label: 'Charges', command: () => this.goToStep(3) },
+    { label: 'Instructions', command: () => this.goToStep(4) },
+    { label: 'Invoice', command: () => this.goToStep(5) },
     { label: 'Review', command: () => this.goToStep(6) }
   ];
   
@@ -108,14 +109,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ghuOptions: any[] = [];
   uomOptions: any[] = [];
   hazardousOptions: any[] = [];
-  locationOptions: any[] = [];
+  // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
   customerContractId: any[] = [];
+  taxRateOptions: any[] = [];
   
   // Additional Services Reorder
   selectedAdditionalServices: any[] = [];
   draggedItemIndex: number | null = null;
+  
+  // Booking Location Display
+  bookingLocationDisplay: string = '';
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -142,12 +147,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     private bookingService: BookingService,
     private configService: ConfigService,
     private partyService: PartyService,
-    private masterDataService: MasterDataService
+    private masterDataService: MasterDataService,
+    private branchCommunicationService: BranchCommunicationService
   ) { }
 
   ngOnInit(): void {
     // Initialize form first
     this.initializeForm();
+    
+    // Set booking location from local storage
+    this.setBookingLocationFromStorage();
+    
+    // Subscribe to branch changes from topbar
+    this.branchCommunicationService.branchChange$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(branchCode => {
+        this.updateBookingLocation(branchCode);
+      });
     
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
@@ -160,6 +176,35 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         console.log('Form controls:', Object.keys(this.bookingForm.controls));
       }
     }, 0);
+  }
+
+  private setBookingLocationFromStorage(): void {
+    try {
+      const selectedBranch = localStorage.getItem('selectedBranch');
+      if (selectedBranch) {
+        this.updateBookingLocation(selectedBranch);
+      } else {
+        this.bookingLocationDisplay = 'Location not set';
+        console.warn('selectedBranch not found in localStorage');
+      }
+    } catch (error) {
+      console.error('Error reading booking location from localStorage:', error);
+      this.bookingLocationDisplay = 'Error loading location';
+    }
+  }
+
+  private updateBookingLocation(branchCode: string): void {
+    try {
+      this.bookingLocationDisplay = branchCode;
+      // Update the form control value
+      if (this.bookingForm) {
+        this.bookingForm.patchValue({ bookingLocation: branchCode });
+      }
+      console.log('Booking location updated to:', branchCode);
+    } catch (error) {
+      console.error('Error updating booking location:', error);
+      this.bookingLocationDisplay = 'Error updating location';
+    }
   }
 
   private initializeTempForms(): void {
@@ -227,11 +272,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
          consigneeName: ['', Validators.required], // Consignee Name (display)
          consigneeAddress: ['', Validators.required], // Consignee Address
         customerContractId: [[], Validators.required], // Customer Contract (Display)
+        bookingLocation: [null], // Booking Location (from localStorage)
         edd: [null], // EDD (Display only-System Calculated)
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
         brStatus: ['Draft'], // BR Status (Display only – Draft)
-        bookingLocation: ['', Validators.required], // Booking Location
         
         // Arrays
         Charge: this.fb.array([]),
@@ -285,13 +330,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ];
 
 
-    // Location options
-    this.locationOptions = [
-      { label: 'Mumbai', value: 'MUM' },
-      { label: 'Delhi', value: 'DEL' },
-      { label: 'Bangalore', value: 'BLR' },
-      { label: 'Chennai', value: 'CHE' },
-      { label: 'Kolkata', value: 'KOL' }
+    // Location options - removed as booking location now comes from localStorage
+    // this.locationOptions = [
+    //   { label: 'Mumbai', value: 'MUM' },
+    //   { label: 'Delhi', value: 'DEL' },
+    //   { label: 'Bangalore', value: 'BLR' },
+    //   { label: 'Chennai', value: 'CHE' },
+    //   { label: 'Kolkata', value: 'KOL' }
+    // ];
+
+    // Tax Rate Options (India Tax Slabs)
+    this.taxRateOptions = [
+      { label: '0%', value: 0 },
+      { label: '5%', value: 5 },
+      { label: '12%', value: 12 },
+      { label: '18%', value: 18 },
+      { label: '28%', value: 28 }
     ];
 
     // Risk cover options
@@ -474,6 +528,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     this.addArrayItem(this.tempChargeForm, this.editingChargeIndex, defaultValues, 'Charge');
     this.editingChargeIndex = -1; // -1 indicates adding new
+    
+    // Add value change listeners for calculations
+    this.addChargeCalculationListeners();
   }
 
   editCharge(index: number): void {
@@ -484,6 +541,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       'Charge'
     );
     this.editingChargeIndex = index;
+    
+    // Add value change listeners for calculations
+    this.addChargeCalculationListeners();
   }
 
   saveCharge(): void {
@@ -793,17 +853,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  private getStepFields(step: number): string[] {
+        private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-             1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'bookingLocation', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId'],
-      2: ['shipmentDetails'], // Goods info - handled through array
-      3: ['invoice'], // Documents - handled through array
-      4: ['Charge'], // Charges - handled through array
-      5: ['instructions'], // Instructions - handled through array
-      6: [] // Review step
-    };
-    return stepFields[step] || [];
-  }
+          1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId'],
+          2: ['shipmentDetails'], // Goods info - handled through array
+          3: ['Charge'], // Charges - handled through array
+          4: ['instructions'], // Instructions - handled through array
+          5: ['invoice'], // Invoice - handled through array
+          6: [] // Review step
+        };
+        return stepFields[step] || [];
+      }
 
   // Form submission
   onSubmit(): void {
@@ -826,11 +886,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private submitBookingRequest(): void {
     const formData = this.bookingForm.value;
     
-    // Clean up the form data to match the required payload structure
-    const cleanedData = this.cleanFormData(formData);
-    
-    // Use the booking service to submit
-    this.bookingService.createBooking(cleanedData).subscribe({
+    // Send form data directly without cleaning
+    this.bookingService.createBooking(formData).subscribe({
       next: (response) => {
         if (response.success) {
           this.messageService.add({
@@ -903,58 +960,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return totalValue;
   }
 
-  private cleanFormData(formData: any): any {
-    const cleanedData = { ...formData };
-    
-    // Remove fields that are not in the specified JSON structure
-    delete cleanedData.brNumber;
-    delete cleanedData.brDate;
-    delete cleanedData.serviceType;
-    delete cleanedData.transportMode;
-    delete cleanedData.shippingInstructions;
-    delete cleanedData.consignorAddress1;
-    delete cleanedData.consignorAddress2;
-    delete cleanedData.consignorCity;
-    delete cleanedData.consignorState;
-    delete cleanedData.consignorPostalCode;
-    delete cleanedData.consigneeAddress1;
-    delete cleanedData.consigneeAddress2;
-    delete cleanedData.consigneeCity;
-    delete cleanedData.consigneeState;
-    delete cleanedData.consigneePostalCode;
-    delete cleanedData.ghuCode;
-    delete cleanedData.material;
-    delete cleanedData.quantity;
-    delete cleanedData.weight;
-    delete cleanedData.volume;
-    delete cleanedData.hsnCode;
-    delete cleanedData.goodsValue;
-    delete cleanedData.hazardous;
-    delete cleanedData.riskCover;
-    
-    // Remove charge fields that are now handled through Charge array
-    delete cleanedData.chargeTypeId;
-    delete cleanedData.chargeRate;
-    delete cleanedData.chargeValue;
-    
-    // Remove invoice fields that are now handled through invoice array
-    delete cleanedData.invoiceNumber;
-    delete cleanedData.invoiceDate;
-    delete cleanedData.value;
-    delete cleanedData.eWaybill;
-    delete cleanedData.expiryDate;
-    
-    return cleanedData;
-  }
-
   saveAsDraft(): void {
     const formData = this.bookingForm.value;
     
-    // Clean up the form data before saving as draft
-    const cleanedData = this.cleanFormData(formData);
-    
-    // Use the booking service to save as draft
-    this.bookingService.saveAsDraft(cleanedData).subscribe({
+    // Send form data directly without cleaning
+    this.bookingService.saveAsDraft(formData).subscribe({
       next: (response) => {
         if (response.success) {
           this.messageService.add({
@@ -1324,21 +1334,110 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     });
   }
-  loadTransportServiceTypeOptions(): void {
-   const payload= { filters: { codeType: 'TransportServiceType' } }
-   const payload2= { filters: { codeType: 'SubServiceType' } }
-    this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
-      this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
-        label: `${item.codeValue}`,
-        value: item.id
-      }));
-    });
-    this.masterDataService.getQuickCode(payload2).subscribe((response:any) => {
-      this.subServiceTypeOptions = response.data.data?.map((item: any) => ({
-        label: `${item.codeValue}`,
-        value: item.id
-      }));
-    });
-  }
+    loadTransportServiceTypeOptions(): void {
+    const payload= { filters: { codeType: 'TransportServiceType' } }
+    const payload2= { filters: { codeType: 'SubServiceType' } }
+     this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
+       this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
+         label: `${item.codeValue}`,
+         value: item.id
+       }));
+     });
+     this.masterDataService.getQuickCode(payload2).subscribe((response:any) => {
+       this.subServiceTypeOptions = response.data.data?.map((item: any) => ({
+         label: `${item.codeValue}`,
+         value: item.id
+       }));
+     });
+   }
+
+   // Charge calculation methods
+   private addChargeCalculationListeners(): void {
+     // Listen to chargeable changes
+     this.tempChargeForm.get('chargeable')?.valueChanges.subscribe(value => {
+       this.calculateChargeValue();
+     });
+
+     // Listen to charge rate changes
+     this.tempChargeForm.get('chargeRate')?.valueChanges.subscribe(value => {
+       this.calculateChargeValue();
+     });
+
+     // Listen to charge value changes
+     this.tempChargeForm.get('chargeValue')?.valueChanges.subscribe(value => {
+       this.calculateTaxValue();
+     });
+
+     // Listen to tax rate changes
+     this.tempChargeForm.get('taxRate')?.valueChanges.subscribe(value => {
+       this.calculateTaxValue();
+     });
+
+     // Listen to tax value changes
+     this.tempChargeForm.get('taxValue')?.valueChanges.subscribe(value => {
+       this.calculateTotalAmount();
+     });
+   }
+
+   private calculateChargeValue(): void {
+     const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
+     const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
+     const chargeValue = (chargeable * chargeRate) / 100;
+     
+     this.tempChargeForm.patchValue({
+       chargeValue: chargeValue
+     }, { emitEvent: false });
+   }
+
+   private calculateTaxValue(): void {
+     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+     const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
+     const taxValue = (chargeValue * taxRate) / 100;
+     
+     this.tempChargeForm.patchValue({
+       taxValue: taxValue
+     }, { emitEvent: false });
+   }
+
+   private calculateTotalAmount(): void {
+     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+     const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
+     const totalAmount = chargeValue + taxValue;
+     
+     this.tempChargeForm.patchValue({
+       totalAmount: totalAmount
+     }, { emitEvent: false });
+   }
+
+   // Charge summary calculation methods
+   getTotalChargeValue(): number {
+     let total = 0;
+     if (this.ChargeArray && this.ChargeArray.length > 0) {
+       this.ChargeArray.controls.forEach((control: any) => {
+         total += control.get('chargeValue')?.value || 0;
+       });
+     }
+     return total;
+   }
+
+   getTotalTaxValue(): number {
+     let total = 0;
+     if (this.ChargeArray && this.ChargeArray.length > 0) {
+       this.ChargeArray.controls.forEach((control: any) => {
+         total += control.get('taxValue')?.value || 0;
+       });
+     }
+     return total;
+   }
+
+   getTotalChargeAmount(): number {
+     let total = 0;
+     if (this.ChargeArray && this.ChargeArray.length > 0) {
+       this.ChargeArray.controls.forEach((control: any) => {
+         total += control.get('totalAmount')?.value || 0;
+       });
+     }
+     return total;
+   }
 }
 

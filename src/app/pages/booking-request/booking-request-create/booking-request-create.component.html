@@ -20,13 +20,9 @@
       <div class="header-actions">
         <div class="booking-location">
           <label for="bookingLocation">Booking Location:</label>
-          <p-select 
-            id="bookingLocation" 
-            [options]="locationOptions" 
-            formControlName="bookingLocation"
-            placeholder="Select Location"
-            class="location-select"
-          ></p-select>
+          <div class="location-display">
+            {{ bookingLocationDisplay }}
+          </div>
         </div>
         <div class="upload-actions">
           <button 
@@ -654,11 +650,11 @@
             </div>
           </div>
 
-          <!-- Step 3: Documents -->
-          <div *ngIf="currentStep === 3" class="step-panel">
-            <h3 class="step-title">Documents</h3>
-            <div class="documents-section">
-              <div class="documents-header">
+          <!-- Step 5: Invoice -->
+          <div *ngIf="currentStep === 5" class="step-panel">
+            <h3 class="step-title">Invoice</h3>
+            <div class="invoice-section">
+              <div class="invoice-header">
                 <h4>Invoice Details</h4>
                 <button 
                   pButton 
@@ -833,8 +829,8 @@
             </div>
           </div>
 
-          <!-- Step 4: Charges -->
-          <div *ngIf="currentStep === 4" class="step-panel">
+          <!-- Step 3: Charges -->
+          <div *ngIf="currentStep === 3" class="step-panel">
             <h3 class="step-title">Charges</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -937,13 +933,12 @@
                       <label>
                         Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
                       </label>
-                      <input 
-                        pInputText
-                        type="number" 
+                      <p-select 
+                        [options]="taxRateOptions"
                         formControlName="taxRate"
-                        placeholder="Enter Tax Rate (%)"
+                        placeholder="Select Tax Rate"
                         class="w-full"
-                      />
+                      ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
                         Tax Rate is required
                       </div>
@@ -1052,17 +1047,36 @@
                 </p-table>
               </div>
               
-              <!-- Empty State -->
-              <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
-                <p>No charges added yet. Click "Add Charge" to get started.</p>
-              </div>
+                             <!-- Empty State -->
+               <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
+                 <p>No charges added yet. Click "Add Charge" to get started.</p>
+               </div>
+               
+               <!-- Charge Summary Section -->
+               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
+                 <h5 class="summary-title">Charge Summary</h5>
+                 <div class="summary-grid">
+                   <div class="summary-item">
+                     <span class="summary-label">Total Charge Value:</span>
+                     <span class="summary-value">{{ getTotalChargeValue() | number:'1.2-2' }}</span>
+                   </div>
+                   <div class="summary-item">
+                     <span class="summary-label">Total Tax Value:</span>
+                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
+                   </div>
+                   <div class="summary-item total-item">
+                     <span class="summary-label">Total Amount:</span>
+                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.2-2' }}</span>
+                   </div>
+                 </div>
+               </div>
               
             
             </div>
           </div>
 
-          <!-- Step 5: Instructions -->
-          <div *ngIf="currentStep === 5" class="step-panel">
+          <!-- Step 4: Instructions -->
+          <div *ngIf="currentStep === 4" class="step-panel">
             <h3 class="step-title">Instructions</h3>
             <div class="charges-section">
               <div class="charges-header">
@@ -1370,9 +1384,9 @@
                    </div>
                  </div>
 
-                 <!-- Documents Summary -->
+                 <!-- Invoice Summary -->
                  <div class="summary-section" *ngIf="invoiceArray.length > 0">
-                   <h5 class="section-title">Documents & Invoices</h5>
+                   <h5 class="section-title">Invoices</h5>
                    <div class="table-summary">
                      <div class="summary-stats">
                        <div class="stat-item">
