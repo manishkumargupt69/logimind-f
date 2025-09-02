@@ -9,7 +9,6 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { take } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Select } from 'primeng/select';
 
 @Component({
   selector: 'app-service-master',
@@ -112,7 +111,7 @@ export class ServiceMasterComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        serviceName: { Select: { codeValue: true } }
+        serviceName: true
       }
     };
 

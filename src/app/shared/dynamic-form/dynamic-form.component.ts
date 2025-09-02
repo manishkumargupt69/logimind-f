@@ -1953,20 +1953,28 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * @param fieldName - The name of the tabular field
    * @returns Object with default values for each column
    */
-  private getTabularFormDefaultValues(fieldName: string): any {
-    const tabularField = this.tabularFields.find(f => f.name === fieldName);
-    if (!tabularField?.config?.tabular?.columns) {
-      return {};
+  getTabularFormDefaultValues(fieldName: string): any {
+    const field = this.tabularFields.find(f => f.name === fieldName);
+    const defaults: any = {};
+
+    if (!field || !field.config?.tabular?.columns) return {};
+
+    for (const column of field.config.tabular.columns) {
+      switch (column.type) {
+        case 'multi-select':
+          defaults[column.name] = [];
+          break;
+        case 'checkbox':
+          defaults[column.name] = false;
+          break;
+        default:
+          defaults[column.name] = '';
+      }
     }
 
-    const defaultValues: any = {};
-    tabularField.config.tabular.columns.forEach((column: any) => {
-      defaultValues[column.name] = column.type === 'checkbox'
-        ? (column.config?.defaultValue ?? false)
-        : '';
-    });
-    return defaultValues;
+    return defaults;
   }
+
 
   // Build tabular form for a specific field
   private buildTabularForm(fieldName: string): FormGroup {
@@ -1985,6 +1993,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     const form = this.fb.group(formGroup);
+    console.log(`Tabular form group for ${fieldName}:`, formGroup['value']);
+
     return form;
   }
 
@@ -1998,6 +2008,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Reset to default values with emitEvent: false to prevent unnecessary API calls
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
+
   }
 
   // Handle editing existing row
@@ -2013,27 +2024,34 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // Handle saving tabular data
   onTabularSave(fieldName: string) {
 
+    if (!this.tabularFieldData[fieldName]) {
+      this.tabularFieldData[fieldName] = [];
+
+    }
+
+
     if (this.tabularForms[fieldName].valid) {
       const formValue = this.tabularForms[fieldName]?.value;
 
-      // Convert display values back to actual values for select fields
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
 
       if (this.editingIndex >= 0) {
-        // Update existing item
-        this.tabularFieldData[fieldName][this.editingIndex] = { ...convertedValue };
+        const updated = [...this.tabularFieldData[fieldName]];
+        updated[this.editingIndex] = { ...convertedValue };
+        this.tabularFieldData[fieldName] = updated;
       } else {
-        // Add new item
-        this.tabularFieldData[fieldName].push({ ...convertedValue });
+        this.tabularFieldData[fieldName] = [
+          ...this.tabularFieldData[fieldName],
+          { ...convertedValue }
+        ];
       }
 
-      // Reset form to default values and editing state with emitEvent: false to prevent unnecessary API calls
+      // Reset form
       const defaultValues = this.getTabularFormDefaultValues(fieldName);
-      this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
+      this.resetTabularForm(fieldName);
       this.editingIndex = -1;
       this.editingFieldName = '';
     } else {
-      // Mark all fields as touched to show validation errors
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
         const control = this.tabularForms[fieldName].get(key);
         if (control) {
@@ -2043,6 +2061,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
+  // reset tabular form fields properly
+  private resetTabularForm(fieldName: string): void {
+    const form = this.tabularForms[fieldName];
+    if (!form) return;
+
+    const defaultValues = this.getTabularFormDefaultValues(fieldName);
+    form.patchValue(defaultValues || {}, { emitEvent: false });
+
+    // Explicitly reset multi-select controls
+    this.getTabularColumns({ name: fieldName }).forEach(col => {
+      if (col.type === 'multi-select') {
+        const control = form.get(col.name);
+        control?.setValue([], { emitEvent: false });
+      }
+    });
+
+    form.markAsPristine();
+    form.markAsUntouched();
+  }
 
 
 
@@ -2118,41 +2155,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getTabularSelectDisplayValue(item: any, column: any): string {
     if (!item || !column) return '';
 
-    const value = item[column.name];
-    if (!value) return '';
+    const rawValue = item[column.name];
+    if (!rawValue) return '';
 
-    if (column.options && column.options.type === 'dynamic') {
-      // For dynamic options, try to get the display value from cached options
-      // First, we need to find which tabular field this column belongs to
-      const tabularFieldName = this.findTabularFieldNameForColumn(column);
-      if (tabularFieldName) {
-        const optionsKey = `tabular_${tabularFieldName}_${column.name}`;
-        const cachedOptions = this.fieldOptions[optionsKey];
+    const isMulti = Array.isArray(rawValue);
 
-        if (cachedOptions && cachedOptions.length > 0) {
-          // Find the matching option based on optionValue
-          const optionValue = column.options?.optionValue || 'value';
-          const optionLabel = column.options?.optionLabel || 'label';
+    const getLabel = (value: any): string => {
+      if (column.options?.type === 'dynamic') {
+        const fieldName = this.findTabularFieldNameForColumn(column);
+        const optionsKey = `tabular_${fieldName}_${column.name}`;
+        const cachedOptions = this.fieldOptions[optionsKey] || [];
 
-          const matchingOption = cachedOptions?.find((opt: any) =>
-            opt?.[optionValue] === value || opt?.id === value || opt?.value === value
-          );
+        const optionValue = column.options?.optionValue || 'value';
+        const optionLabel = column.options?.optionLabel || 'label';
 
-          if (matchingOption) {
-            return matchingOption?.[optionLabel] || matchingOption?.label || matchingOption?.name || value;
-          }
-        }
+        const match = cachedOptions.find(opt =>
+          opt[optionValue] === value || opt.id === value || opt.value === value
+        );
+        return match ? match[optionLabel] || match.label || match.name || value : value;
+      } else if (column.options?.data) {
+        const match = column.options.data.find((opt: { value: any; }) => opt.value === value);
+        return match ? match.label : value;
       }
+
       return value;
+    };
+
+    if (isMulti) {
+      return rawValue.map(val => getLabel(val)).join(', ');
     }
 
-    if (column.options && column.options.data) {
-      const option = column.options?.data?.find((opt: any) => opt?.value === value);
-      return option ? option?.label : value;
-    }
-
-    return value;
+    return getLabel(rawValue);
   }
+
+
+
+
 
   // Check if a field is a tabular field
   isTabularField(field: any): boolean {
@@ -2180,27 +2218,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return [];
     }
 
-    // Ensure each column has required properties
     const validColumns = field.config.tabular.columns.filter((column: any) => {
       if (!column || !column.name || !column.label || !column.type) {
         return false;
       }
 
-      // Ensure colClass is set
       if (!column.colClass) {
-        column.colClass = 'col-span-3'; // Default fallback
+        column.colClass = 'col-span-3';
       }
 
       return true;
     });
 
+
+
     return validColumns;
   }
 
+
   // Get tabular data for a specific field
   getTabularData(fieldName: string): any[] {
-    return this.tabularFieldData[fieldName] || [];
+    const data = this.tabularFieldData[fieldName] || [];
+    return data;
   }
+
 
   // Get tabular field settings
   getTabularSettings(field: any): any {
@@ -2295,10 +2336,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const convertedValue = { ...formValue };
 
     tabularField.config.tabular.columns.forEach((column: any) => {
-      if (column.type === 'select' && column.options) {
-        const displayValue = formValue[column.name];
-        if (displayValue) {
-          // For dynamic options, find the actual value from cached options
+      if (column.type === 'select' || column.type === 'multi-select') {
+        const formFieldValue = formValue[column.name];
+        if (formFieldValue) {
           if (column.options.type === 'dynamic') {
             const optionsKey = `tabular_${fieldName}_${column.name}`;
             const cachedOptions = this.fieldOptions[optionsKey];
@@ -2307,20 +2347,36 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const optionValue = column.options?.optionValue || 'value';
               const optionLabel = column.options?.optionLabel || 'label';
 
-              // Find the option that matches the display value
-              const matchingOption = cachedOptions.find((opt: any) =>
-                opt[optionLabel] === displayValue || opt.label === displayValue || opt.name === displayValue
-              );
-
-              if (matchingOption) {
-                convertedValue[column.name] = matchingOption[optionValue] || matchingOption.id || matchingOption.value;
+              if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
+                // Map each selected display value to its actual value
+                convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
+                  const matchingOption = cachedOptions.find((opt: any) =>
+                    opt[optionLabel] === displayVal || opt.label === displayVal || opt.name === displayVal
+                  );
+                  return matchingOption ? matchingOption[optionValue] || matchingOption.id || matchingOption.value : displayVal;
+                });
+              } else {
+                // Single select
+                const matchingOption = cachedOptions.find((opt: any) =>
+                  opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue
+                );
+                if (matchingOption) {
+                  convertedValue[column.name] = matchingOption[optionValue] || matchingOption.id || matchingOption.value;
+                }
               }
             }
           } else if (column.options.data) {
-            // For static options, find the actual value
-            const matchingOption = column.options.data.find((opt: any) => opt.label === displayValue);
-            if (matchingOption) {
-              convertedValue[column.name] = matchingOption.value;
+            if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
+              convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
+                const matchingOption = column.options.data.find((opt: any) => opt.label === displayVal);
+                return matchingOption ? matchingOption.value : displayVal;
+              });
+            } else {
+              // Single select static options
+              const matchingOption = column.options.data.find((opt: any) => opt.label === formFieldValue);
+              if (matchingOption) {
+                convertedValue[column.name] = matchingOption.value;
+              }
             }
           }
         }
@@ -2329,6 +2385,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     return convertedValue;
   }
+
+
 
   // Ensure tabular form is ready for a specific field
   ensureTabularFormReady(fieldName: string): boolean {
