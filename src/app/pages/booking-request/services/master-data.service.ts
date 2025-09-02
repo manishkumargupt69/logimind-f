@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environment/environment';
 import { 
   CUSTOMER_ENDPOINTS, 
   CUSTOMER_CONTRACT_ENDPOINTS,
@@ -8,7 +9,9 @@ import {
   GHU_ENDPOINTS,
   ARTICLE_ENDPOINTS,
   PACKING_MATERIAL_ENDPOINTS,
-  SERVICE_NETWORK_ENDPOINTS
+  SERVICE_NETWORK_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
+  SERVICE_TYPE_ENDPOINTS
 } from '../../../apiEndPoint';
 
 export interface Customer {
@@ -30,10 +33,29 @@ export interface CustomerContract {
 
 export interface ConsignorConsignee {
   id: string;
-  name: string;
-  mobile: string;
-  email: string;
+  type: 'CONSIGNOR' | 'CONSIGNEE';
+  consignorCode?: string;
+  consigneeCode?: string;
+  customerId: string;
+  locationName: string;
   address: string;
+  cityId: string;
+  stateId: string;
+  postalCodeId: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  latitude: number;
+  longitude: number;
+  Geofencing: string;
+  googleLocation: string;
+  clientId: number;
+  createdByRole: string;
+  createdById: string;
+  createdBy: string;
+  createdAt: string;
+  updateBy: string;
+  updateAt: string;
 }
 
 export interface GHU {
@@ -68,47 +90,56 @@ export interface ServiceNetwork {
   providedIn: 'root'
 })
 export class MasterDataService {
-  private baseUrl = 'https://your-api-domain.com/api/v1'; // Replace with actual base URL
 
   constructor(private http: HttpClient) { }
 
   // Customer related APIs
   getCustomers(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${CUSTOMER_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}/${CUSTOMER_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   getCustomerById(id: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/${CUSTOMER_ENDPOINTS.GET_DETAIL}/${id}`);
+    return this.http.get(`${environment.baseUrl}/${CUSTOMER_ENDPOINTS.GET_DETAIL}/${id}`);
   }
 
   // Customer Contract APIs
   getCustomerContracts(customerId: string): Observable<any> {
     const searchParams = { customerId };
-    return this.http.post(`${this.baseUrl}/${CUSTOMER_CONTRACT_ENDPOINTS.GET_ALL}`, searchParams);
+    return this.http.post(`${environment.baseUrl}/${CUSTOMER_CONTRACT_ENDPOINTS.GET_ALL}`, searchParams);
   }
 
   // Consignor/Consignee APIs
   getConsignorConsignees(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
+
+
 
   // GHU APIs
   getGHUs(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
-  // Article APIs
-  getArticles(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${ARTICLE_ENDPOINTS.GET_ALL}`, searchParams || {});
+  // article api 
+  getArticle(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
   }
-
   // Packing Material APIs
   getPackingMaterials(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${PACKING_MATERIAL_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}/${PACKING_MATERIAL_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   // Service Network APIs
   getServiceNetworks(searchParams?: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${SERVICE_NETWORK_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}/${SERVICE_NETWORK_ENDPOINTS.GET_ALL}`, searchParams || {});
+  }
+  getQuickCode(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${QUICK_CODE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  getServiceType(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${SERVICE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  getContract(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
   }
 }
