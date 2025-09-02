@@ -22,6 +22,7 @@ import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
 
 // Services
 import { BookingService, BookingRequest } from '../services/booking.service';
@@ -56,7 +57,8 @@ interface StepItem {
     ToastModule,
     TooltipModule,
     ProgressBarModule,
-    TableModule
+    TableModule,
+    DialogModule
   ],
   providers: [
     ConfirmationService,
@@ -70,7 +72,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Form and step properties
   bookingForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 6;
+  totalSteps = 7;
   isEditMode = false;
   bookingId: string | null = null;
   
@@ -79,12 +81,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   editingChargeIndex: number | null = null;
   editingShipmentIndex: number | null = null;
   editingInstructionIndex: number | null = null;
+  editingDocumentIndex: number | null = null;
   
   // Temporary form groups for editing
   tempInvoiceForm!: FormGroup;
   tempChargeForm!: FormGroup;
   tempShipmentForm!: FormGroup;
   tempInstructionForm!: FormGroup;
+  tempDocumentForm!: FormGroup;
   
   // Steps configuration
   steps: StepItem[] = [
@@ -93,7 +97,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     { label: 'Charges', command: () => this.goToStep(3) },
     { label: 'Instructions', command: () => this.goToStep(4) },
     { label: 'Invoice', command: () => this.goToStep(5) },
-    { label: 'Review', command: () => this.goToStep(6) }
+    { label: 'Documents', command: () => this.goToStep(6) },
+    { label: 'Review', command: () => this.goToStep(7) }
   ];
   
   // Dropdown options
@@ -114,6 +119,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consigneeOptions: any[] = [];
   customerContractId: any[] = [];
   taxRateOptions: any[] = [];
+  documentTypeOptions: any[] = [];
   
   // Additional Services Reorder
   selectedAdditionalServices: any[] = [];
@@ -121,6 +127,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   
   // Booking Location Display
   bookingLocationDisplay: string = '';
+  
+  // Document preview properties
+  documentPreviewVisible: boolean = false;
+  previewedDocument: FormGroup | null = null;
+  textFileContent: string = '';
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -139,6 +150,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return this.bookingForm?.get('invoice') as FormArray || this.fb.array([]);
   }
 
+  get documentsArray(): FormArray {
+    return this.bookingForm?.get('documents') as FormArray || this.fb.array([]);
+  }
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
@@ -155,6 +170,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Initialize form first
     this.initializeForm();
     
+    // Initialize temp forms immediately
+    this.initializeTempForms();
+    
     // Set booking location from local storage
     this.setBookingLocationFromStorage();
     
@@ -168,7 +186,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
-      this.initializeTempForms();
       
       // Ensure form is properly initialized
       if (this.bookingForm) {
@@ -247,6 +264,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       name: ['', Validators.required],
       description: ['', Validators.required]
     });
+
+    this.tempDocumentForm = this.fb.group({
+      documentName: ['', Validators.required],
+      documentType: ['', Validators.required],
+      fileUpload: [null, Validators.required],
+      description: [''],
+      uploadDate: [new Date()]
+    });
   }
 
   ngOnDestroy(): void {
@@ -283,6 +308,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         instructions: this.fb.array([]),
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
+        documents: this.fb.array([]),
              
       });
       
@@ -346,6 +372,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: '12%', value: 12 },
       { label: '18%', value: 18 },
       { label: '28%', value: 28 }
+    ];
+
+    // Document Type Options
+    this.documentTypeOptions = [
+      { label: 'Invoice', value: 'Invoice' },
+      { label: 'Packing List', value: 'Packing List' },
+      { label: 'Bill of Lading', value: 'Bill of Lading' },
+      { label: 'Certificate of Origin', value: 'Certificate of Origin' },
+      { label: 'Insurance Certificate', value: 'Insurance Certificate' },
+      { label: 'Commercial Invoice', value: 'Commercial Invoice' },
+      { label: 'Customs Declaration', value: 'Customs Declaration' },
+      { label: 'Other', value: 'Other' }
     ];
 
     // Risk cover options
@@ -737,6 +775,175 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.removeArrayItem(this.invoiceArray, index, 1);
   }
 
+  // Document management
+  addDocument(): void {
+    this.editingDocumentIndex = -1;
+    this.tempDocumentForm.reset();
+    this.tempDocumentForm.patchValue({
+      uploadDate: new Date()
+    });
+  }
+
+  editDocument(index: number): void {
+    this.editingDocumentIndex = index;
+    const document = this.documentsArray.at(index);
+    this.tempDocumentForm.patchValue({
+      documentName: document.get('documentName')?.value,
+      documentType: document.get('documentType')?.value,
+      description: document.get('description')?.value,
+      uploadDate: document.get('uploadDate')?.value
+    });
+  }
+
+  saveDocument(): void {
+    if (this.tempDocumentForm.valid) {
+      const formData = this.tempDocumentForm.value;
+      
+      if (this.editingDocumentIndex === -1) {
+        // Add new document
+        this.documentsArray.push(this.fb.group({
+          documentName: [formData.documentName, Validators.required],
+          documentType: [formData.documentType, Validators.required],
+          fileUpload: [formData.fileUpload],
+          description: [formData.description],
+          uploadDate: [formData.uploadDate || new Date()]
+        }));
+      } else if (this.editingDocumentIndex !== null) {
+        // Edit existing document
+        const documentControl = this.documentsArray.at(this.editingDocumentIndex);
+        documentControl.patchValue({
+          documentName: formData.documentName,
+          documentType: formData.documentType,
+          description: formData.description
+        });
+      }
+      
+      this.cancelDocumentEdit();
+    }
+  }
+
+  cancelDocumentEdit(): void {
+    this.editingDocumentIndex = null;
+    this.tempDocumentForm.reset();
+  }
+
+  removeDocument(index: number): void {
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this document?',
+      accept: () => {
+        this.documentsArray.removeAt(index);
+      }
+    });
+  }
+
+  onFileUpload(event: any, controlName: string): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.tempDocumentForm.patchValue({
+        [controlName]: file
+      });
+    }
+  }
+
+  // Drag and drop methods for additional services
+  onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+    
+    if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
+      // Reorder the array
+      const services = [...this.selectedAdditionalServices];
+      const draggedService = services[this.draggedItemIndex];
+      services.splice(this.draggedItemIndex, 1);
+      services.splice(dropIndex, 0, draggedService);
+      
+      this.selectedAdditionalServices = services;
+      
+      // Update the form control with the new order
+      const newValues = services.map(service => service.value);
+      this.bookingForm.patchValue({
+        additionalServices: newValues
+      });
+    }
+    
+    this.draggedItemIndex = null;
+  }
+
+  // File utility methods
+  getFileSize(file: File): string {
+    if (!file) return '';
+    
+    const bytes = file.size;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    if (bytes === 0) return '0 Bytes';
+    
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  downloadDocument(document: any): void {
+    // Implementation for document download
+    console.log('Downloading document:', document);
+    // You can implement actual download logic here
+  }
+
+  // Document preview methods
+  previewDocument(document: FormGroup): void {
+    this.previewedDocument = document;
+    this.documentPreviewVisible = true;
+    
+    // Load text file content if it's a text file
+    const file = document.get('fileUpload')?.value;
+    if (file && this.isTextFile(file)) {
+      this.loadTextFileContent(file);
+    }
+  }
+
+  closeDocumentPreview(): void {
+    this.documentPreviewVisible = false;
+    this.previewedDocument = null;
+    this.textFileContent = '';
+  }
+
+  isPDFFile(file: File): boolean {
+    return file && file.type === 'application/pdf';
+  }
+
+  isImageFile(file: File): boolean {
+    return file && file.type.startsWith('image/');
+  }
+
+  isTextFile(file: File): boolean {
+    return file && (
+      file.type === 'text/plain' || 
+      file.type === 'text/html' || 
+      file.type === 'text/css' || 
+      file.type === 'text/javascript' ||
+      file.name.endsWith('.txt') ||
+      file.name.endsWith('.html') ||
+      file.name.endsWith('.css') ||
+      file.name.endsWith('.js')
+    );
+  }
+
+  isPreviewableFile(file: File): boolean {
+    return this.isPDFFile(file) || this.isImageFile(file) || this.isTextFile(file);
+  }
+
+  getDocumentPreviewUrl(file: File): string {
+    if (!file) return '';
+    return URL.createObjectURL(file);
+  }
+
+  loadTextFileContent(file: File): void {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.textFileContent = e.target?.result as string || '';
+    };
+    reader.readAsText(file);
+  }
+
   // Helper methods for displaying labels
   getArticleLabel(value: string): string {
     const option = this.articleOptions.find(opt => opt.value === value);
@@ -860,7 +1067,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
           5: ['invoice'], // Invoice - handled through array
-          6: [] // Review step
+          6: ['documents'], // Documents - handled through array
+          7: [] // Review step
         };
         return stepFields[step] || [];
       }
@@ -993,14 +1201,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Helper methods for review step
   getFormCompletionStatus(): { completed: number; total: number; percentage: number } {
-    const controls = this.bookingForm.controls;
+    const controls = this.bookingForm?.controls;
     const totalFields = Object.keys(controls)?.length;
     let completedFields = 0;
     console.log(Object.keys(controls) , "controls")
     
     Object.keys(controls).forEach(key => {
       const control = controls[key];
-      console.log(control.value ,control, "control")
       if (control instanceof FormArray) {
         // For array fields, consider them complete if they have items or are optional
         if (key === 'Charge' || key === 'instructions' || key === 'shipmentDetails' || key === 'invoice') {
@@ -1274,30 +1481,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   onDragLeave(event: DragEvent): void {
     const target = event.currentTarget as HTMLElement;
     target.classList.remove('drag-over');
-  }
-
-  onDrop(event: DragEvent, dropIndex: number): void {
-    event.preventDefault();
-    const target = event.currentTarget as HTMLElement;
-    target.classList.remove('drag-over');
-    
-    if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
-      // Reorder the array
-      const services = [...this.selectedAdditionalServices];
-      const draggedService = services[this.draggedItemIndex];
-      services.splice(this.draggedItemIndex, 1);
-      services.splice(dropIndex, 0, draggedService);
-      
-      this.selectedAdditionalServices = services;
-      
-      // Update the form control with the new order
-      const newValues = services.map(service => service.value);
-      this.bookingForm.patchValue({
-        additionalServices: newValues
-      });
-    }
-    
-    this.draggedItemIndex = null;
   }
 
   removeService(index: number): void {
