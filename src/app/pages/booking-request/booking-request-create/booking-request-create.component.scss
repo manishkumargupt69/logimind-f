@@ -522,6 +522,108 @@
           }
         }
         
+        // Documents section
+        .documents-section {
+          .documents-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            
+            h4 {
+              font-size: 1.25rem;
+              font-weight: 600;
+              color: #2c3e50;
+              margin: 0;
+            }
+          }
+          
+          // Document form styling
+          .document-form {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            
+            h5 {
+              font-size: 1.1rem;
+              font-weight: 600;
+              color: #2c3e50;
+              margin-bottom: 1.5rem;
+              padding-bottom: 0.75rem;
+              border-bottom: 1px solid #dee2e6;
+            }
+            
+            .form-grid {
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 1rem;
+              
+              .form-field:last-child {
+                display: flex;
+                align-items: end;
+                justify-content: center;
+                gap: 0.75rem;
+                
+                .p-button {
+                  min-width: 100px;
+                }
+              }
+            }
+          }
+          
+          // Documents table styling
+          .documents-table {
+            margin-top: 2rem;
+            
+            :host ::ng-deep .p-datatable {
+              border-radius: 8px;
+              overflow: hidden;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+              
+              .p-datatable-thead > tr > th {
+                background: #e9ecef;
+                border: 1px solid #dee2e6;
+                color: #2c3e50;
+                font-weight: 600;
+                padding: 1rem;
+                text-align: left;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              }
+              
+              .p-datatable-tbody > tr {
+                transition: background-color 0.2s ease;
+                
+                &:hover {
+                  background-color: #f8f9fa;
+                }
+                
+                &:nth-child(even) {
+                  background-color: #fafbfc;
+                }
+                
+                > td {
+                  border: 1px solid #dee2e6;
+                  padding: 1rem;
+                  vertical-align: middle;
+                  
+                  .action-buttons {
+                    display: flex;
+                    gap: 0.5rem;
+                    
+                    .p-button {
+                      min-width: auto;
+                      padding: 0.5rem;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        
         // Charges section
         .charges-section {
           .charges-header {
@@ -1370,4 +1472,185 @@
 .total-item .summary-value {
   color: #3498db;
   font-size: 1.2rem;
+}
+
+// Documents Section - Traditional UI
+.documents-section {
+  .documents-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    
+    h4 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 0;
+    }
+  }
+  
+  // Document form styling
+  .document-form {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    
+    .form-grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+  }
+  
+  // Documents table styling
+  .documents-table {
+    margin-top: 2rem;
+    
+    :host ::ng-deep .p-datatable {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      
+      .p-datatable-thead > tr > th {
+        background: #e9ecef;
+        border: 1px solid #dee2e6;
+        color: #2c3e50;
+        font-weight: 600;
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      
+      .p-datatable-tbody > tr {
+        transition: background-color 0.2s ease;
+        
+        &:hover {
+          background-color: #f8f9fa;
+        }
+        
+        &:nth-child(even) {
+          background-color: #fafbfc;
+        }
+        
+        > td {
+          border: 1px solid #dee2e6;
+          padding: 1rem;
+          vertical-align: middle;
+          
+          .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            
+            .p-button {
+              min-width: auto;
+              padding: 0.5rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Document preview styles
+.document-preview-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  
+  .preview-header {
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    
+    h4 {
+      margin: 0 0 0.5rem 0;
+      color: #495057;
+      font-weight: 600;
+    }
+    
+    .document-info {
+      margin: 0;
+      color: #6c757d;
+      font-size: 0.875rem;
+    }
+  }
+  
+  .preview-content {
+    flex: 1;
+    padding: 1rem;
+    overflow: auto;
+    
+    .pdf-preview {
+      height: 100%;
+      
+      iframe {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+      }
+    }
+    
+    .image-preview {
+      text-align: center;
+      
+      .preview-image {
+        max-width: 100%;
+        max-height: 500px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+    }
+    
+    .text-preview {
+      .text-content {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 1rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        max-height: 500px;
+        overflow-y: auto;
+      }
+    }
+    
+    .unsupported-preview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 400px;
+      
+      .unsupported-message {
+        text-align: center;
+        color: #6c757d;
+        
+        h5 {
+          margin: 1rem 0 0.5rem 0;
+          color: #495057;
+        }
+        
+        p {
+          margin: 0 0 1rem 0;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+  
+  .preview-footer {
+    padding: 1rem;
+    border-top: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
 }
