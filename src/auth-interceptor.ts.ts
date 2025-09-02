@@ -13,9 +13,10 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
-    const company = localStorage?.getItem('selectCompany') || '';
+    const company = localStorage?.getItem('selectCompanyId') || '';
     const year = localStorage?.getItem('selectedYear') || '';
     const language = localStorage?.getItem('selectedLanguage') || '';
+    const branch = localStorage?.getItem('selectBranchId') || '';
     let headers: { [key: string]: string } = {};
   
     if (token) {
@@ -30,7 +31,9 @@ export class AuthInterceptor implements HttpInterceptor {
     if (language) {
       headers['Language'] = language;
     }
-  
+    if (branch) {
+      headers['Branch'] = branch;
+    }
     const clonedRequest = req.clone({
       setHeaders: headers
     });
