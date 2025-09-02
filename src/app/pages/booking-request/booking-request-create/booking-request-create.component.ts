@@ -1201,14 +1201,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Helper methods for review step
   getFormCompletionStatus(): { completed: number; total: number; percentage: number } {
-    const controls = this.bookingForm.controls;
+    const controls = this.bookingForm?.controls;
     const totalFields = Object.keys(controls)?.length;
     let completedFields = 0;
     console.log(Object.keys(controls) , "controls")
     
     Object.keys(controls).forEach(key => {
       const control = controls[key];
-      console.log(control.value ,control, "control")
       if (control instanceof FormArray) {
         // For array fields, consider them complete if they have items or are optional
         if (key === 'Charge' || key === 'instructions' || key === 'shipmentDetails' || key === 'invoice') {
