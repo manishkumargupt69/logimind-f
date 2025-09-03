@@ -2040,7 +2040,7 @@ export class MasterFieldConfigService {
             type: 'tabular',
             editable: true,
             validations: {
-              required: true
+              required: false
             },
             errorMessages: {
               required: 'At least one mapping is required'

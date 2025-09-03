@@ -76,14 +76,14 @@ export class ServiceJobMappingComponent {
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
 
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'serviceJobMap') {
         this.handleFormSubmit(event?.value, event?.id);
       }
     });
 
     this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'serviceJobMap') {
+      if (event.master === 'service-job-map') {
         this.handleFormCancel();
       }
     });
@@ -111,7 +111,7 @@ export class ServiceJobMappingComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        serviceName: true
+        service: true
       }
     };
 
@@ -172,26 +172,49 @@ export class ServiceJobMappingComponent {
   }
 
   handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
+    console.log('Form Submit Value:', value);
+    console.log('Form Submit ID:', id);
+
+    // Check if we have the required serviceJobMap data
+    if (!value.serviceJobMap || !Array.isArray(value.serviceJobMap)) {
+      console.error('Invalid serviceJobMap data:', value.serviceJobMap);
+      this.utilityService.openSnackBar('Invalid form data structure');
+      return;
+    }
+
+    const payload = {
+      serviceJobMappings: value.serviceJobMap.map((item: any) => ({
+        serviceNameId: item.serviceNameId,
+        jobIds: Array.isArray(item.jobIds) ? item.jobIds : [item.jobIds]
+      }))
+    };
+
+    console.log('Processed Payload:', payload);
 
     if (id) {
+      console.log('Updating existing mapping with ID:', id);
       this.configService.updateServiceJobMapping(id, payload).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('Update Response:', response);
           this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/config/service-job-mapping']);
+          this.router.navigate(['/master/config/service-job-map']);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
+          console.error('Update Error:', err);
+          this.utilityService.openSnackBar(err?.error?.message || 'Error updating service job mapping');
         }
       });
     } else {
+      console.log('Creating new mapping');
       this.configService.addServiceJobMapping(payload).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('Create Response:', response);
           this.utilityService.openSnackBar('Data Created Successfully');
           this.router.navigate(['/master/config/service-job-map']);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
+          console.error('Create Error:', err);
+          this.utilityService.openSnackBar(err?.error?.message || 'Error creating service job mapping');
         }
       });
     }
