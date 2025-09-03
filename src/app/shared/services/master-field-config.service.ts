@@ -768,7 +768,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: "e.g. 123 Main St, Apt 4B"
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -784,7 +785,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -1243,6 +1245,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -1258,7 +1261,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -4472,6 +4476,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'branchAddress2',
@@ -4487,7 +4492,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -4904,6 +4910,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -4919,7 +4926,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -6648,7 +6656,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: "e.g. 123 Main St, Apt 4B"
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -6664,7 +6673,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -6877,7 +6887,9 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 12 Main St, Apt 4C',
-              specialCase: `./-',;:`
+              specialCase: "-./#&, ()'"
+
+
             },
             {
               name: 'stateId',
@@ -8284,7 +8296,8 @@ export class MasterFieldConfigService {
           label: 'Address Line 2',
           colClass: 'col-span-3',
           config: { type: 'text', editable: true },
-          placeholder: 'e.g. Near Logistic Hub'
+          placeholder: 'e.g. Near Logistic Hub',
+          specialCase: "-./#&, ()'"
         },
         {
           name: 'cityId',
