@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
@@ -7,6 +7,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-transport-route',
@@ -17,13 +18,14 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './transport-route.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class TransportRouteComponent {
+export class TransportRouteComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private networkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -71,18 +73,6 @@ export class TransportRouteComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'transport-route') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'transport-route') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -171,34 +161,7 @@ export class TransportRouteComponent {
       }
     });
   }
-  handleFormSubmit(value: any, id: any) {
-    // Transform the payload to match the desired structure
-    const transformedPayload = this.transformPayload(value);
 
-    if (id) {
-      // If an id exists, update the transport route
-      this.networkService.updateTransportRoute(id, transformedPayload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/network/route']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Update failed.');
-        }
-      });
-    } else {
-      // If no id, add a new transport route
-      this.networkService.addTransportRoute(transformedPayload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully.');
-          this.router.navigate(['/master/network/route']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Creation failed.');
-        }
-      });
-    }
-  }
 
   transformPayload(value: any) {
     return {
@@ -229,7 +192,10 @@ export class TransportRouteComponent {
 
 
 
-  handleFormCancel() {
-    this.router.navigate(['/master/network/route']);
+
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

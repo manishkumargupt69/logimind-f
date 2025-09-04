@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -6,7 +6,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { GhuService } from '../ghu.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -20,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './cus-ghumap.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CusGHUMapComponent {
+export class CusGHUMapComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -29,6 +29,7 @@ export class CusGHUMapComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -75,16 +76,6 @@ export class CusGHUMapComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'cusGhuMap') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'cusGhuMap') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -175,32 +166,10 @@ export class CusGHUMapComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.ghuService.updateCusGHUMap(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/ghu/cus-ghu-map']);
-        }
-      });
-    } else {
-      // Add
-      this.ghuService.addCusGHUMap(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/ghu/cus-ghu-map']);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/ghu/cus-ghu-map']);
-  }
-
 }  

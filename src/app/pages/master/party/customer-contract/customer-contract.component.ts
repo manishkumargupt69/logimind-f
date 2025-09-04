@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-customer-contract',
@@ -19,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './customer-contract.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CustomerContractComponent {
+export class CustomerContractComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -28,6 +29,7 @@ export class CustomerContractComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -73,18 +75,7 @@ constructor(private route: ActivatedRoute){}
       }
     });
     this.getData(this.lastPayload);
-    this.setToolbarPermissions();    
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'customerContract') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'customerContract') {
-        this.handleFormCancel();
-      }
-    });
+    this.setToolbarPermissions();
   }
 
   onTablePayload(payload: any) {
@@ -171,36 +162,10 @@ constructor(private route: ActivatedRoute){}
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      this.partyService.updateContract(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/customer-contract']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.partyService.addContract(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/party/customer-contract']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/party/customer-contract']);
-  }
-
 }

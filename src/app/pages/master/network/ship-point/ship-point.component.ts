@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
@@ -7,6 +7,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-ship-point',
@@ -17,7 +18,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './ship-point.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ShipPointComponent {
+export class ShipPointComponent implements OnDestroy {
 
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -26,6 +27,7 @@ export class ShipPointComponent {
   private NetworkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '' };
@@ -70,18 +72,6 @@ export class ShipPointComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    
-    this.formEvents.formSubmit$.subscribe((event: any) => {
-      if (event.master === 'ship-point') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'ship-point') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -170,41 +160,11 @@ export class ShipPointComponent {
       }
     });
   }
-  handleFormSubmit(value: any, id: any) {
-    // Remove keys with null or undefined values
-    const payload = Object.fromEntries(
-      Object.entries(value).filter(([_, v]) => v !== null && v !== undefined)
-    );
 
-    console.log(payload, 'payload');
 
-    if (id) {
-      // Update
-      this.NetworkService.updateShipPoint(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['master/network/ship-point']);
-        }, error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.NetworkService.addShipPoint(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['master/network/ship-point']);
-        }, error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-
-  handleFormCancel() {
-    this.router.navigate(['master/network/ship-point']);
-  }
-
 
 }
