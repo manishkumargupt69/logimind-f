@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -9,7 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { ConfigService } from '../config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-stationary',
@@ -20,7 +20,7 @@ import { take } from 'rxjs';
   styleUrl: './stationary.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class StationaryComponent {
+export class StationaryComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -29,6 +29,7 @@ export class StationaryComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -77,16 +78,6 @@ export class StationaryComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'stationary') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'stationary') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -184,37 +175,10 @@ export class StationaryComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value,
-      startDate: value.startDate ? new Date(value.startDate).toISOString() : null,
-      endDate: value.endDate ? new Date(value.endDate).toISOString() : null
-    };
 
-    if (id) {
-      this.config_Service.updateStationary(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/config/stationary']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.config_Service.addStationary(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/config/stationary']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/stationary']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

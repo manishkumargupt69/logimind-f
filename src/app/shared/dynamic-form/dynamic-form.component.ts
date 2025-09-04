@@ -422,8 +422,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const isFormValid = this.form.valid;
     const hasValidTabularData = this.hasValidTabularData();
 
-
-
     if (!isFormValid && !hasValidTabularData) {
       this.form.markAllAsTouched();
       return;
@@ -485,7 +483,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
     }
-
 
     // Emit combined payload to parent / API caller
     this.formSubmit.emit(transformedMainFormValue);

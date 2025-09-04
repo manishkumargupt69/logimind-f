@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-payment-terms',
@@ -19,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './payment-terms.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class PaymentTermsComponent {
+export class PaymentTermsComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -28,6 +29,7 @@ export class PaymentTermsComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -75,18 +77,6 @@ export class PaymentTermsComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'payment-terms') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'payment-terms') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -177,33 +167,10 @@ export class PaymentTermsComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
 
-    if (id) {
-      this.partyService.updatePaymentTerm(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/paymentTerm']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.partyService.addPaymentTerm(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/party/paymentTerm']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/payment-terms']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

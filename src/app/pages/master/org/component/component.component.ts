@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -7,7 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -20,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   encapsulation: ViewEncapsulation.None
 })
 
-export class ComponentComponent {
+export class ComponentComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -28,6 +28,7 @@ export class ComponentComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -81,21 +82,6 @@ export class ComponentComponent {
     console.log(this.moduleName, this.componentName, 'moduleName, componentName');
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    
-    // Subscribe to form submit events - allow retries after failures
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'component') {
-        console.log('Form submit event received:', event);
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    
-    // Subscribe to form cancel events
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'component') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   setToolbarPermissions() {
@@ -191,42 +177,10 @@ confirmDelete(item: string | any | any[]) {
 }
 
 
-  handleFormSubmit(value: any, id?: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.orgService.updateComponent(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/org/component']);
-        },
-        error: (err) => {
-          console.error('Update API error:', err);
-          this.utilityService.openSnackBar('Error updating component(s).');
-          // Don't navigate on error - allow user to retry
-        }
-      });
-    } else {
-      // Add
-      this.orgService.addComponent(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/org/component']);
-        },
-        error: (err) => {
-          console.error('Add API error:', err);
-          this.utilityService.openSnackBar('Error creating component(s).');
-          // Don't navigate on error - allow user to retry
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/org/component']);
-  }
-
 }

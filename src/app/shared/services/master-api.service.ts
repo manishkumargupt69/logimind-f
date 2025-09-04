@@ -1,0 +1,147 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environment/environment';
+import {
+  ZONE_ENDPOINTS,
+  SUB_ZONE_ENDPOINTS,
+  CITY_ENDPOINTS,
+  STATE_ENDPOINTS,
+  COUNTRY_ENDPOINTS,
+  REGION_ENDPOINTS,
+  DISTRICT_ENDPOINTS,
+  SUBURB_ENDPOINTS,
+  POSTALCODE_ENDPOINTS,
+  ROLE_ENDPOINTS,
+  USER_ROLE_ENDPOINTS,
+  ROLE_COMPONENT_ENDPOINTS,
+  COMPONENT_ENDPOINTS,
+  DEFAULT_COMPONENT_ENDPOINTS,
+  USER_BRANCH_ENDPOINTS,
+  SYSTEM_LEVEL_ENDPOINTS,
+  PROCESS_LEVEL_ENDPOINTS,
+  LANGUAGE_ENDPOINTS,
+  FINANCIAL_YEAR,
+  JOB_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
+  CLIENT_ENDPOINTS,
+  COMPANY_ENDPOINTS,
+  USER_ENDPOINTS,
+  TRANSPORT_ROUTE_ENDPOINTS,
+  SERVICE_NETWORK_ENDPOINTS,
+  LOCATION_ENDPOINTS,
+  SHIP_POINT_ENDPOINTS,
+  CUSTOMER_ENDPOINTS,
+  VENDOR_ENDPOINTS,
+  BILLING_PARTY_ENDPOINTS,
+  CUSTOMER_CONTRACT_ENDPOINTS,
+  PAYMENT_TERMS_ENDPOINTS,
+  GHU_ENDPOINTS,
+  CUS_GHU_MAP_ENDPOINTS,
+  ITEM_ENDPOINTS,
+  ARTICLE_ENDPOINTS,
+  PACKING_MATERIAL_ENDPOINTS,
+  OEM_ENDPOINTS,
+  EQUIPMENT_ENDPOINTS,
+  SERVICE_JOB_MAPPING_ENDPOINTS,
+  CONSIGNOR_CONSIGNEE_ENDPOINTS,
+  MATERIAL_ENDPOINTS,
+  STATIONARY_ENDPOINTS,
+  SERVICE_ENDPOINTS
+} from '../../apiEndPoint';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MasterApiService {
+  constructor(private http: HttpClient) { }
+
+  // Generic method to get endpoints for any master
+  private getEndpoints(master: string): any {
+    const endpointMap: { [key: string]: any } = {
+      'zone': ZONE_ENDPOINTS,
+      'sub-zone': SUB_ZONE_ENDPOINTS,
+      'city': CITY_ENDPOINTS,
+      'state': STATE_ENDPOINTS,
+      'country': COUNTRY_ENDPOINTS,
+      'region': REGION_ENDPOINTS,
+      'district': DISTRICT_ENDPOINTS,
+      'suburb': SUBURB_ENDPOINTS,
+      'postal-code': POSTALCODE_ENDPOINTS,
+      'role': ROLE_ENDPOINTS,
+      'user-role': USER_ROLE_ENDPOINTS,
+      'role-component': ROLE_COMPONENT_ENDPOINTS,
+      'component': COMPONENT_ENDPOINTS,
+      'default-component': DEFAULT_COMPONENT_ENDPOINTS,
+      'user-branch': USER_BRANCH_ENDPOINTS,
+      'system-level': SYSTEM_LEVEL_ENDPOINTS,
+      'process-level': PROCESS_LEVEL_ENDPOINTS,
+      'language': LANGUAGE_ENDPOINTS,
+      'financial-year': FINANCIAL_YEAR,
+      'job': JOB_ENDPOINTS,
+      'access-management': {
+        ADD: 'accessManagement/add-accessManagement',
+        UPDATE: 'accessManagement/update-accessManagement',
+        DELETE: 'accessManagement/delete-accessManagement'
+      },
+      'access-management-table': {
+        ADD: 'accessManagementTable/add-accessManagementTable',
+        UPDATE: 'accessManagementTable/update-accessManagementTable',
+        DELETE: 'accessManagementTable/delete-accessManagementTable'
+      },
+      'stationary': STATIONARY_ENDPOINTS,
+      'consignor-consignee': CONSIGNOR_CONSIGNEE_ENDPOINTS,
+      'material': MATERIAL_ENDPOINTS,
+      'service': SERVICE_ENDPOINTS,
+      'quick-code': QUICK_CODE_ENDPOINTS,
+      'client': CLIENT_ENDPOINTS,
+      'company': COMPANY_ENDPOINTS,
+      'user': USER_ENDPOINTS,
+      'transport-route': TRANSPORT_ROUTE_ENDPOINTS,
+      'service-network': SERVICE_NETWORK_ENDPOINTS,
+      'location': LOCATION_ENDPOINTS,
+      'ship-point': SHIP_POINT_ENDPOINTS,
+      'customer': CUSTOMER_ENDPOINTS,
+      'vendor': VENDOR_ENDPOINTS,
+      'billing-party': BILLING_PARTY_ENDPOINTS,
+      'customer-contract': CUSTOMER_CONTRACT_ENDPOINTS,
+      'payment-terms': PAYMENT_TERMS_ENDPOINTS,
+      'ghu': GHU_ENDPOINTS,
+      'cus-ghu-map': CUS_GHU_MAP_ENDPOINTS,
+      'item': ITEM_ENDPOINTS,
+      'article': ARTICLE_ENDPOINTS,
+      'packing-material': PACKING_MATERIAL_ENDPOINTS,
+      'oem': OEM_ENDPOINTS,
+      'equipment': EQUIPMENT_ENDPOINTS,
+      'service-job-map': SERVICE_JOB_MAPPING_ENDPOINTS
+    };
+
+    return endpointMap[master] || null;
+  }
+
+  addMaster(master: string, data: any): Observable<any> {
+    const endpoints = this.getEndpoints(master);
+    if (!endpoints) {
+      throw new Error(`No endpoints found for master: ${master}`);
+    }
+    return this.http.post(`${environment.baseUrl}${endpoints.ADD}`, data);
+  }
+
+  updateMaster(master: string, id: string, data: any): Observable<any> {
+    const endpoints = this.getEndpoints(master);
+    if (!endpoints) {
+      throw new Error(`No endpoints found for master: ${master}`);
+    }
+    return this.http.put(`${environment.baseUrl}${endpoints.UPDATE}/${id}`, data);
+  }
+
+  deleteMaster(master: string, ids: string[]): Observable<any> {
+    const endpoints = this.getEndpoints(master);
+    if (!endpoints) {
+      throw new Error(`No endpoints found for master: ${master}`);
+    }
+    return this.http.request('delete', `${environment.baseUrl}${endpoints.DELETE}`, {
+      body: { ids }
+    });
+  }
+}
