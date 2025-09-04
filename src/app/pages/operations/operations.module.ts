@@ -8,10 +8,13 @@ const routes: Routes = [
     redirectTo: 'booking-request',
     pathMatch: 'full'
   },
-
   {
     path: 'booking-request',
     loadChildren: () => import('../booking-request/booking-request.module').then(m => m.BookingRequestModule)
+  },
+  {
+    path: 'service-jobs',
+    loadComponent: () => import('../service-jobs/service-jobs.component').then(m => m.ServiceJobsComponent)
   }
   // Future operations can be added here:
   // { path: 'shipment', loadChildren: () => import('../shipment/shipment.module').then(m => m.ShipmentModule) },
