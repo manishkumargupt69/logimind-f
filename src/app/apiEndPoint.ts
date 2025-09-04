@@ -389,13 +389,13 @@ export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
     ADD: 'service/add-service',
     UPDATE: 'service/update-service',
-    DELETE: 'service/delete-delete'
+    DELETE: 'service/delete-service'
 };
 export const SERVICE_JOB_MAPPING_ENDPOINTS = {
-    GET_ALL: '/service-job-mapping/search',
-    DELETE: '/service-job-mapping/delete',
-    UPDATE: '/service-job-mapping/update',
-    ADD: '/service-job-mapping/add',
+    GET_ALL: 'serviceJobMap/search-serviceJobMap',
+    DELETE: 'serviceJobMap/delete-serviceJobMap',
+    UPDATE: 'serviceJoBMap/update-serviceJobMap',
+    ADD: 'serviceJobMap/add-serviceJobMap',
 };
 
 
@@ -408,12 +408,12 @@ export const USER_BRANCH_ENDPOINTS = {
     GET_ALL: `userBranch/search-userBranch`,
     UPDATE: `userBranch/update-userBranch`,
     DELETE: `userBranch/delete-userBranch`,
-    GET_DETAIL:`userBranch/details-userBranch`
+    GET_DETAIL: `userBranch/details-userBranch`
 };
 export const SERVICE_TYPE_ENDPOINTS = {
     ADD: `service/add-service`,
     GET_ALL: `service/search-service`,
     UPDATE: `service/update-service`,
     DELETE: `service/delete-service`,
-    GET_DETAIL:`service/details-service`
+    GET_DETAIL: `service/details-service`
 };

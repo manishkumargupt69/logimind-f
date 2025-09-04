@@ -20,6 +20,17 @@ import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-ma
 
 export const CONFIG_ROUTES: Routes = [
     {
+        path: 'service-job-map',
+        data: { breadcrumb: 'Service Job Mapping' },
+        component: ServiceJobMappingComponent
+    },
+    {
+        path: 'service-job-map/form',
+        data: { breadcrumb: 'Service Job Mapping Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
         path: 'language',
         data: { breadcrumb: 'Language' },
         component: LanguageComponent,
@@ -143,7 +154,7 @@ export const CONFIG_ROUTES: Routes = [
 
     {
         path: 'service',
-        data: { breadcrumb: 'Material' },
+        data: { breadcrumb: 'Service' },
         component: ServiceMasterComponent
     },
     {

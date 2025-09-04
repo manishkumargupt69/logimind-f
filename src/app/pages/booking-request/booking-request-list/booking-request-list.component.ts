@@ -484,6 +484,10 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.router.navigate(['operations/booking-request/create']);
   }
 
+  navigateToServiceJobs(): void {
+    this.router.navigate(['operations/service-jobs']);
+  }
+
   canEdit(status: string): boolean {
     const editableStatuses = ['Draft', 'Confirmed'];
     return editableStatuses.includes(status);
