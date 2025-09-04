@@ -285,7 +285,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const prefix = getPrefix();
         if (!prefix) return;  
         // Take everything after prefix (not just last 3 chars)
-        const suffix = (rawVal ?? '').slice(prefix.length).toUpperCase();
+        const suffix = (rawVal ?? '').slice(prefix.length).toUpperCase().slice(-3);
         const corrected = `${prefix}${suffix}`;
         if (targetControl.value !== corrected) {
           targetControl.setValue(corrected, { emitEvent: false });
