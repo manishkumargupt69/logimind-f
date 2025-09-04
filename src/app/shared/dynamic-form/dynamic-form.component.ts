@@ -332,7 +332,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     for (const field of fieldsToProcess) {
-      console.log("🔍 Checking field:", field.name, "type:", field?.config?.type);
       // Validate field structure
       if (!field || typeof field !== 'object') {
         continue;
