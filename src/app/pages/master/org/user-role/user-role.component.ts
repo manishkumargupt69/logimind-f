@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,7 +8,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -20,15 +20,16 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './user-role.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class UserRoleComponent {
+export class UserRoleComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService)
-  private roleManagementService = inject(RoleManagementService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -76,16 +77,6 @@ export class UserRoleComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'userRole') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'userRole') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -171,35 +162,10 @@ export class UserRoleComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      this.orgService.updateUserRole(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/org/user-role']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.orgService.addUserRole(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/org/user-role']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/org/user-role']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

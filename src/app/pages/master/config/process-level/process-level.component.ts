@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -7,7 +7,7 @@ import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -19,7 +19,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './process-level.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ProcessLevelComponent {
+export class ProcessLevelComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -27,6 +27,7 @@ export class ProcessLevelComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
   
   rowData: any[] = [];
   totalItems: number = 0;
@@ -76,16 +77,6 @@ export class ProcessLevelComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'processLevel') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'processLevel') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -168,38 +159,11 @@ export class ProcessLevelComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.config_Service.updateProcessLevel(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/config/process-level']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
-        }
-      });
-    } else {
-      // Add
-      this.config_Service.addProcessLevel(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/config/process-level']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
-        },
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/config/process-level']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
 

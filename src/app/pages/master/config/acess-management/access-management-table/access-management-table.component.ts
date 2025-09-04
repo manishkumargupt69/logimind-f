@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -6,7 +6,7 @@ import { ConfirmationService } from 'primeng/api';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 interface TableEntry {
@@ -25,13 +25,14 @@ interface TableEntry {
   styleUrls: ['./access-management-table.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class AccessManagementTableComponent {
+export class AccessManagementTableComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
   private formEvents = inject(MasterFormEventsService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: TableEntry[] = [];
   totalItems = 0;
@@ -87,16 +88,6 @@ ngOnInit(): void {
   });
   this.getData(this.lastPayload);
   this.setToolbarPermissions();
-  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-    if (event.master === 'accessManagement') {
-      this.handleFormSubmit(event?.value, event?.id);
-    }
-  })
-  this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'accessManagement') {
-      this.handleFormCancel();
-    }
-  });
 
 }
 
@@ -163,21 +154,10 @@ getData(payload: any) {
   }
 
 
-  handleFormSubmit(value: any, id: any) {
-    if (id) {
-      this.geoService.updateState(id, value).subscribe(() => {
-        this.utilityService.openSnackBar('Data updated successfully');
-        this.router.navigate(['/master/access-management']);
-      });
-    } else {
-      this.geoService.addState(value).subscribe(() => {
-        this.utilityService.openSnackBar('Data created successfully');
-        this.router.navigate(['/master/access-management']);
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/access-management']);
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

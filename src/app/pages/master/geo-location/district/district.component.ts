@@ -1,34 +1,33 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-district',
   standalone: true,
   providers: [ConfirmationService,],
-  imports: [MasterListComponent, ConfirmDialogModule,],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './district.component.html',
   styleUrl: './district.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class DistrictComponent {
+export class DistrictComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -79,16 +78,16 @@ export class DistrictComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'district') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'district') {
-        this.handleFormCancel();
-      }
-    });
+    // Removed formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    //   if (event.master === 'district') {
+    //     this.handleFormSubmit(event?.value, event?.id);
+    //   }
+    // })
+    // Removed formEvents.formCancel$.subscribe(event => {
+    //   if (event.master === 'district') {
+    //     this.handleFormCancel();
+    //   }
+    // });
   }
 
   onTablePayload(payload: any) {
@@ -215,5 +214,10 @@ export class DistrictComponent {
 
   handleFormCancel() {
     this.router.navigate(['/master/geo-location/district']);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

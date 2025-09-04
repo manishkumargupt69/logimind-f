@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { OrgService } from '../../org.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-user-branch',
@@ -19,7 +20,7 @@ import { UtilityService } from '@/layout/service/utility.service';
   encapsulation: ViewEncapsulation.None
 })
 
-export class UserBranchComponent {
+export class UserBranchComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -27,6 +28,7 @@ export class UserBranchComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
 
   rowData: any[] = [];
@@ -78,16 +80,6 @@ export class UserBranchComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'user-branch') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'user-branch') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -184,35 +176,10 @@ export class UserBranchComponent {
   }
 
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
-    if (id) {
-      // Update
-      this.orgService.updateUserBranch(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/user-branch']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addUserBranch(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/user-branch']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
-  }
 
 
-  handleFormCancel() {
-    this.router.navigate(['/master/org/user-branch']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

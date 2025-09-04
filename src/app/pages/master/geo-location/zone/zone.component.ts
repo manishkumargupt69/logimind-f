@@ -1,14 +1,13 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -20,15 +19,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './zone.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ZoneComponent {
+export class ZoneComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -80,17 +79,6 @@ export class ZoneComponent {
 
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'zone') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'zone') {
-        this.handleFormCancel();
-      }
-    });
-
   }
 
   onTablePayload(payload: any) {
@@ -186,42 +174,9 @@ export class ZoneComponent {
     });
   }
 
-
-  handleFormSubmit(value: any, id: any) {
-
-    // Add regionName to the payload
-    const payload = {
-      ...value
-    };
-
-    if (id) {
-      // Update
-      this.geoService.updateZone(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/geo-location/zone']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      // Add
-      this.geoService.addZone(payload).subscribe({
-        next: () => {
-          this.formEvents.formSubmit$.next
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/geo-location/zone']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/geo-location/zone']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
 }

@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,7 +8,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-user',
@@ -19,7 +19,7 @@ import { take } from 'rxjs';
   styleUrl: './user.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class UserComponent {
+export class UserComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -27,6 +27,7 @@ export class UserComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
 
   rowData: any[] = [];
@@ -79,16 +80,6 @@ export class UserComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'user') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'user') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -197,49 +188,11 @@ export class UserComponent {
   }
 
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
 
-    // ✅ Map postalCode → postalCodeId for backend
-    if (payload.postalCode) {
-      payload.postalCodeId = payload.postalCode;
-      delete payload.postalCode;
-    }
 
-    // ✅ Convert mobile to string only for new entries
-    if (!id && payload.mobile) {
-      payload.mobile = String(payload.mobile);
-    }
-
-    if (id) {
-      // Update
-      this.orgService.updateUser(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addUser(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/user']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-
-  handleFormCancel() {
-    this.router.navigate(['/master/org/user']);
-  }
-
 
 }

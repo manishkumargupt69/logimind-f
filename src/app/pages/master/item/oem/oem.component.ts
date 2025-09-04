@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -7,7 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -19,7 +19,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './oem.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class OemComponent {
+export class OemComponent implements OnDestroy {
 
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -28,6 +28,7 @@ export class OemComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -71,18 +72,8 @@ ngOnInit(): void {
       this.componentName = sessionStorage.getItem('currentComponent') || '';
     }
   });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
-  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-    if (event.master === 'oem') {
-      this.handleFormSubmit(event?.value, event?.id);
-    }
-  })
-  this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'oem') {
-      this.handleFormCancel();
-    }
-  });
+      this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 }
 
 onTablePayload(payload: any) {
@@ -171,36 +162,10 @@ confirmDelete(ids: string | string[]) {
 
 
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.itemService.updateOem(id, payload).subscribe({
-        next: () => {
-          this.router.navigate(['/master/item/oem']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s).');
-        }
-      });
-    } else {
-      // Add
-      this.itemService.addOem(payload).subscribe({
-        next: () => {
-          this.router.navigate(['/master/item/oem']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s).');
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/item/oem']);
-  }
-
 }
