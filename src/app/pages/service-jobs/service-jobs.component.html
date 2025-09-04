@@ -1,0 +1,214 @@
+<div class="service-jobs-container">
+  <!-- Floating Icons -->
+  <i class="pi pi-truck floating-icon icon-1"></i>
+  <i class="pi pi-box floating-icon icon-2"></i>
+  <i class="pi pi-globe floating-icon icon-3"></i>
+  <i class="pi pi-send floating-icon icon-4"></i>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="header-title">
+        <h2>BR Execution Plan</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="card-icon">
+        <i class="pi pi-briefcase"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-value">{{ services.length }}</span>
+        <span class="card-label">Total Services</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="card-icon">
+        <i class="pi pi-list"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-value">{{ getTotalJobs() }}</span>
+        <span class="card-label">Total Jobs</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="card-icon">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-value">{{ getCompletedJobs() }}</span>
+        <span class="card-label">Completed Jobs</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="card-icon">
+        <i class="pi pi-percentage"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-value">{{ getOverallProgress() }}%</span>
+        <span class="card-label">Overall Progress</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services List -->
+  <div class="services-list">
+    <div *ngFor="let service of services; trackBy: trackByServiceCode" class="service-card">
+      <div class="service-header" (click)="toggleServiceExpansion(service)">
+        <div class="service-info">
+          <div class="service-title">
+            <h4>{{ service.serviceName.codeValue }}</h4>
+            <span class="service-code">{{ service.serviceCode }}</span>
+          </div>
+          <div class="service-status">
+            <span class="status-badge" [class]="getServiceStatusColor(service)">
+              {{ getServiceStatusText(service) }}
+            </span>
+          </div>
+        </div>
+        <div class="service-progress">
+          <div class="progress-info">
+            <span class="progress-text">{{ service.progress || 0 }}%</span>
+            <span class="jobs-count">{{ service.serviceJobMap.length }} jobs</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="service.progress || 0"></div>
+          </div>
+        </div>
+        <div class="service-actions">
+          <button 
+            pButton 
+            type="button" 
+            [icon]="service.isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+            class="p-button-text p-button-sm"
+            pTooltip="Toggle Details"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Service Jobs -->
+      <div class="service-jobs" *ngIf="service.isExpanded">
+        <div class="jobs-header">
+          <h5>Jobs</h5>
+          <span class="jobs-subtitle">Manage individual tasks for this service</span>
+        </div>
+        <div class="jobs-list">
+          <div *ngFor="let jobMap of service.serviceJobMap; trackBy: trackByJobCode" class="job-item">
+            <div class="job-content">
+              <div class="job-info">
+                <div class="job-title">
+                  <span class="job-name">{{ jobMap.job.jobName.codeValue }}</span>
+                  <span class="job-code">{{ jobMap.job.jobCode }}</span>
+                </div>
+                <div class="job-description">
+                  {{ jobMap.job.description || 'No description available' }}
+                </div>
+              </div>
+              <div class="job-actions">
+                <div class="job-status">
+                  <span class="status-indicator" [class]="jobMap.job.isCompleted ? 'completed' : 'pending'">
+                    <i class="pi" [class]="jobMap.job.isCompleted ? 'pi-check-circle' : 'pi-clock'"></i>
+                    {{ jobMap.job.isCompleted ? 'Completed' : 'Pending' }}
+                  </span>
+                </div>
+                <div class="action-buttons">
+                  <button 
+                    pButton 
+                    type="button" 
+                    icon="pi pi-pencil" 
+                    class="p-button-text p-button-sm p-button-info"
+                    data-tooltip="Edit Job"
+                    (click)="editJob(jobMap.job)"
+                  ></button>
+                  <button 
+                    pButton 
+                    type="button" 
+                    [icon]="jobMap.job.isCompleted ? 'pi pi-times' : 'pi pi-check'"
+                    [class]="jobMap.job.isCompleted ? 'p-button-text p-button-sm p-button-warning' : 'p-button-text p-button-sm p-button-success'"
+                    [attr.data-tooltip]="jobMap.job.isCompleted ? 'Mark as Pending' : 'Mark as Completed'"
+                    (click)="toggleJobStatus(jobMap.job)"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Job Dialog -->
+  <p-dialog 
+    [(visible)]="editDialogVisible" 
+    header="Edit Job" 
+    [modal]="true" 
+    [style]="{width: '500px'}"
+    [draggable]="false"
+    [resizable]="false"
+    [appendTo]="'body'"
+    [closable]="true"
+    [closeOnEscape]="true"
+  >
+    <div class="edit-form" *ngIf="editingJob">
+      <div class="form-group">
+        <label for="jobName">Job Name</label>
+        <input 
+          pInputText 
+          id="jobName" 
+          [(ngModel)]="editingJob.jobName.codeValue" 
+          class="w-full"
+        />
+      </div>
+      <div class="form-group">
+        <label for="jobDescription">Description</label>
+        <textarea 
+          pInputTextarea 
+          id="jobDescription" 
+          [(ngModel)]="editingJob.description" 
+          [rows]="3"
+          class="w-full"
+        ></textarea>
+      </div>
+      <div class="form-group">
+        <label for="jobStatus">Status</label>
+        <p-dropdown 
+          id="jobStatus"
+          [(ngModel)]="editingJob.isCompleted" 
+          [options]="statusOptions" 
+          optionLabel="label" 
+          optionValue="value"
+          placeholder="Select Status"
+          class="w-full"
+          [appendTo]="'body'"
+          [autoZIndex]="true"
+          [baseZIndex]="1000"
+        ></p-dropdown>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-text"
+        (click)="cancelEdit()"
+      ></button>
+      <button 
+        pButton 
+        type="button" 
+        label="Save" 
+        class="p-button-primary"
+        (click)="saveJob()"
+      ></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Toast for notifications -->
+  <p-toast></p-toast>
+  
+  <!-- Confirm Dialog -->
+  <p-confirmDialog></p-confirmDialog>
+</div>
