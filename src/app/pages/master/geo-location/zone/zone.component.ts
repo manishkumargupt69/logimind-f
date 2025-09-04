@@ -77,7 +77,7 @@ export class ZoneComponent {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    debugger
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
     this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
@@ -207,7 +207,6 @@ export class ZoneComponent {
       });
     } else {
       // Add
-      debugger
       this.geoService.addZone(payload).subscribe({
         next: () => {
           this.formEvents.formSubmit$.next
