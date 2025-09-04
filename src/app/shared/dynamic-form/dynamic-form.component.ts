@@ -339,6 +339,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (!field.name) {
         continue;
       }
+      // Handle tabular fields - create FormArray with proper validators
+      if (field.config?.type === 'tabular') {
+        const minRows = field.config?.tabular?.minRows || 1;
+
+        // Create FormArray with proper validators
+        const formArray = this.fb.array([], [Validators.minLength(minRows)]);
+        // group[field.name] = formArray;
+        continue;
+      }
 
       // Set default values based on field type and configuration
       let value =
@@ -404,7 +413,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
   }
-
   onSubmit() {
     if (this.isSubmitting) {
       return;
@@ -414,83 +422,84 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (this.form.valid) {
-      this.isSubmitting = true;
+    const isFormValid = this.form.valid;
+    const hasValidTabularData = this.hasValidTabularData();
 
-      // Disable the form to prevent multiple submissions
 
-      const rawValue = this.form.getRawValue();
-      this.form.disable();
 
-      const transformedValue = Object.entries(rawValue)?.reduce((acc, [key, value]) => {
-        // Handle both grouped and flat field structures
-        let fieldsToProcess: any[] = [];
-        if (this.fields && this.fields?.length > 0 && this.fields[0].group) {
-          // Grouped structure - flatten for processing
-          fieldsToProcess = this.flattenGroupedFields(this.fields);
+    if (!isFormValid && !hasValidTabularData) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.form.disable();
+
+    const rawMainFormValue = this.form.getRawValue();
+
+    // Flatten fields for processing (assumes flattenGroupedFields returns flat array of fields)
+    const fieldsToProcess: any[] = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields)
+      : this.fields;
+
+    // Transform main form values based on field config dynamically
+    const transformedMainFormValue = Object.entries(rawMainFormValue).reduce((acc, [key, value]) => {
+      const field = fieldsToProcess?.find(f => f.name === key);
+      const fieldType = field?.config?.type;
+
+      const isEmpty = value === null || value === undefined || value === '';
+      const isNumericTextWithCommas =
+        field?.transformType === 'number-with-commas' ||
+        field?.config?.validations?.pattern === '^[0-9,]*$';
+
+      if (fieldType === 'checkbox') {
+        acc[key] = value === true;
+      } else if (isEmpty) {
+        if (fieldType === 'number') {
+          acc[key] = 0;
+        } else if (isNumericTextWithCommas) {
+          acc[key] = null;
         } else {
-          // Flat structure
-          fieldsToProcess = this.fields;
+          acc[key] = null;
         }
-
-        const field = fieldsToProcess?.find(f => f.name === key);
-        const fieldType = field?.config?.type;
-
-        // Special handling for checkbox fields - they should always send boolean values
-        if (fieldType === 'checkbox') {
-          acc[key] = value === true; // Ensure boolean value (true/false, not null/undefined)
+      } else {
+        if (fieldType === 'number') {
+          acc[key] = Number(value);
+        } else if (isNumericTextWithCommas) {
+          const numeric = Number(String(value).replace(/,/g, ''));
+          acc[key] = isNaN(numeric) ? null : numeric;
         } else {
-          const isEmpty = value === null || value === undefined || value === '';
-          const isNumericTextWithCommas =
-            field?.transformType === 'number-with-commas' ||
-            field?.config?.validations?.pattern === '^[0-9,]*$';
-
-          if (isEmpty) {
-            if (fieldType === 'number') {
-              acc[key] = 0;
-            } else if (isNumericTextWithCommas) {
-              acc[key] = null; // empty numeric text becomes null
-            } else {
-              acc[key] = null;
-            }
-          } else {
-            if (fieldType === 'number') {
-              acc[key] = Number(value); // convert string to number
-            } else if (isNumericTextWithCommas) {
-              const numeric = Number(String(value).replace(/,/g, ''));
-              acc[key] = isNaN(numeric) ? null : numeric;
-            } else {
-              acc[key] = value;
-            }
-          }
+          acc[key] = value;
         }
+      }
 
-        return acc;
-      }, {} as any);
+      return acc;
+    }, {} as any);
 
-      // Add tabular data from integrated fields if available
-      this.tabularFields?.forEach(tabularField => {
+    // Now combine tabular data dynamically
+    if (this.tabularFields?.length) {
+      this.tabularFields.forEach(tabularField => {
         const fieldName = tabularField?.name;
+        const tabularValue = this.tabularFieldData?.[fieldName];
 
-
-        if (this.tabularFieldData[fieldName] && this.tabularFieldData[fieldName]?.length > 0) {
-          transformedValue[fieldName] = this.tabularFieldData[fieldName];
+        // Inject tabular data into payload if valid array
+        if (Array.isArray(tabularValue) && tabularValue.length > 0) {
+          transformedMainFormValue[fieldName] = tabularValue;
         }
       });
-
-
-      // Emit the form submission event
-      this.formSubmit.emit(transformedValue);
-      // Reset submission state after a delay to allow for API response
-      // This prevents immediate resubmission while allowing retries after failures
-      setTimeout(() => {
-        this.isSubmitting = false;
-        this.form.enable(); // Re-enable form after submission
-      }, 1000);
-    } else {
-      this.form.markAllAsTouched();
     }
+
+
+    // Emit combined payload to parent / API caller
+    this.formSubmit.emit(transformedMainFormValue);
+
+    // Re-enable form after short delay
+    setTimeout(() => {
+      this.isSubmitting = false;
+      this.form.enable();
+    }, 1000);
   }
+
 
   getVisibleFields(fields: any[]) {
     if (!this.form) return fields;
@@ -2049,11 +2058,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         ];
       }
 
+      // Synchronize FormArray with tabular data
+      this.syncFormArrayWithTabularData(fieldName);
+
       // Reset form
       const defaultValues = this.getTabularFormDefaultValues(fieldName);
       this.resetTabularForm(fieldName);
       this.editingIndex = -1;
       this.editingFieldName = '';
+
+      // Trigger change detection for submit button validation
+      this.triggerValidationUpdate();
     } else {
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
         const control = this.tabularForms[fieldName].get(key);
@@ -2118,8 +2133,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       message: 'Are you sure you want to delete this item?',
       accept: () => {
         this.tabularFieldData[fieldName].splice(index, 1);
+
+        // Synchronize FormArray with tabular data
+        this.syncFormArrayWithTabularData(fieldName);
+
+        // Trigger change detection for submit button validation
+        this.triggerValidationUpdate();
       }
     });
+  }
+
+  // Trigger change detection for validation updates
+  private triggerValidationUpdate(): void {
+    // Force change detection by triggering a value change on the form
+    // This ensures the submit button validation is updated
+    setTimeout(() => {
+      if (this.form) {
+        this.form.updateValueAndValidity({ emitEvent: false });
+      }
+    }, 0);
   }
 
   // Handle viewing a row from a specific tabular field
@@ -2194,6 +2226,132 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
 
+
+  // Synchronize FormArray with tabular data to ensure proper validation
+  private syncFormArrayWithTabularData(fieldName: string): void {
+    const formArray = this.form.get(fieldName) as FormArray;
+    if (!formArray) {
+      return;
+    }
+
+    const data = this.tabularFieldData[fieldName] || [];
+
+    // Clear existing controls
+    while (formArray.length > 0) {
+      formArray.removeAt(0);
+    }
+
+    // Add controls to match the data length
+    for (let i = 0; i < data.length; i++) {
+      formArray.push(this.fb.control(data[i]));
+    }
+
+    // Update validity and trigger validation
+    formArray.updateValueAndValidity({ emitEvent: true });
+
+  }
+
+  // Check if we have valid tabular data when main form has no controls
+  hasValidTabularData(): boolean {
+
+    if (!this.tabularFields || this.tabularFields.length === 0) {
+      return false;
+    }
+
+    // Check if any tabular field has data and meets minimum requirements
+    return this.tabularFields.some(tabularField => {
+      const fieldName = tabularField.name;
+      const data = this.tabularFieldData[fieldName] || [];
+
+
+      // Check if we have data
+      if (data.length === 0) {
+        return false;
+      }
+
+      // Check minimum rows requirement
+      const minRows = tabularField.config?.tabular?.minRows || 1;
+      if (data.length < minRows) {
+        return false;
+      }
+
+      // Check if all required fields in the data are filled
+      const isValid = data.every((item: any) => {
+        const columns = this.getTabularColumns(tabularField);
+
+        return columns.every((column: any) => {
+          if (this.isRequired(column)) {
+            const value = item[column.name];
+
+            let isValid = value !== null && value !== undefined;
+
+            if (isValid) {
+              if (Array.isArray(value)) {
+                isValid = value.length > 0; // For arrays (multi-select), it must not be empty
+                console.log(`Array validation for ${column.name}:`, isValid, `Length:`, value.length);
+              } else if (typeof value === 'string') {
+                isValid = value.trim() !== ''; // For strings, it must not be empty or just whitespace
+              }
+            }
+
+            return isValid;
+          }
+          return true;
+        });
+      });
+
+      console.log(`Tabular field ${fieldName} overall validation:`, isValid);
+      return isValid;
+    });
+  }
+
+  // Check if form is valid considering both regular form controls and tabular data
+  isFormValidForSubmission(): boolean {
+    console.log('isFormValidForSubmission called');
+    console.log('Form controls:', Object.keys(this.form.controls));
+    console.log('Form valid:', this.form.valid);
+    console.log('hasValidTabularData:', this.hasValidTabularData());
+
+    const isFormValid = this.form.valid;
+    const hasValidTabularData = this.hasValidTabularData();
+
+    // If form has controls, it must be valid
+    // If form has no controls but has tabular fields, check tabular data
+    const hasFormControls = Object.keys(this.form.controls).length > 0;
+
+    console.log('hasFormControls:', hasFormControls);
+
+    // Check individual control validity for debugging
+    Object.keys(this.form.controls).forEach(controlName => {
+      const control = this.form.get(controlName);
+      console.log(`Control ${controlName}:`, {
+        valid: control?.valid,
+        errors: control?.errors,
+        value: control?.value
+      });
+    });
+
+    // For forms with only tabular fields, check if we have valid tabular data
+    // For forms with regular controls, the form must be valid
+    if (hasFormControls) {
+      // Check if this is a form with only tabular fields
+      const hasOnlyTabularFields = this.tabularFields && this.tabularFields.length > 0 &&
+        Object.keys(this.form.controls).every(controlName =>
+          this.tabularFields.some(tf => tf.name === controlName)
+        );
+
+      if (hasOnlyTabularFields) {
+        console.log('Form has only tabular fields, checking tabular data validity');
+        return hasValidTabularData;
+      } else {
+        console.log('Form has regular controls, checking form validity');
+        return isFormValid;
+      }
+    } else {
+      console.log('Form has no controls, checking tabular data validity');
+      return hasValidTabularData;
+    }
+  }
 
   // Check if a field is a tabular field
   isTabularField(field: any): boolean {
