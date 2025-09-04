@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { Select } from 'primeng/select';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-billing-party',
@@ -20,7 +21,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './billing-party.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class BillingPartyComponent {
+export class BillingPartyComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -29,6 +30,7 @@ export class BillingPartyComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -77,18 +79,6 @@ export class BillingPartyComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'billing-party') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'billing-party') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -186,35 +176,10 @@ billingBranch:true,
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      this.partyService.updateBillingParty(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/billing-party']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.partyService.addBillingParty(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/party/billing-party']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/party/billing-party']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

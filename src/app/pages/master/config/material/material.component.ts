@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -9,7 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { ConfigService } from '../config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-material',
@@ -20,7 +20,7 @@ import { take } from 'rxjs';
   styleUrl: './material.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class MaterialComponent {
+export class MaterialComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -28,7 +28,8 @@ export class MaterialComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -77,16 +78,6 @@ export class MaterialComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'material') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'material') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -176,35 +167,10 @@ export class MaterialComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      this.config_Service.updateMaterial(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/config/material']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.config_Service.addMaterial(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/config/material']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/material']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

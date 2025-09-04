@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,7 +8,7 @@ import { OrgService } from '../../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-default-component',
   standalone: true,
@@ -18,7 +18,7 @@ import { take } from 'rxjs';
   styleUrl: './default-component.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class DefaultComponentComponent {
+export class DefaultComponentComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -26,6 +26,7 @@ export class DefaultComponentComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -72,16 +73,6 @@ export class DefaultComponentComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'defaultComponent') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'defaultComponent') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -177,37 +168,10 @@ export class DefaultComponentComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.orgService.updateDefaultComponent(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/org/default-component']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.orgService.addDefaultComponent(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/org/default-component']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/org/default-component']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

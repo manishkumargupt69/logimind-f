@@ -1,32 +1,33 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
-import { MasterListComponent } from '@/shared/master-list.component';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from 'src/app/shared/master-list.component';
+import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'app-region-list',
+  selector: 'app-region',
   standalone: true,
+  providers: [ConfirmationService,],
   imports: [MasterListComponent, ConfirmDialogModule],
-  providers: [ConfirmationService],
   templateUrl: './region.component.html',
-  styleUrls: ['./region.component.scss'],
+  styleUrl: './region.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class RegionListComponent {
+export class RegionListComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -72,18 +73,8 @@ ngOnInit(): void {
       this.componentName = sessionStorage.getItem('currentComponent') || '';
     }
   });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
-  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-    if (event.master === 'region') {
-      this.handleFormSubmit(event?.value, event?.id);
-    }
-  })
-  this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'region') {
-      this.handleFormCancel();
-    }
-  });
+      this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 }
 
 onTablePayload(payload: any) {
@@ -167,39 +158,10 @@ confirmDelete(ids: string[] | string) {
   });
 }
 
-  handleFormSubmit(value: any, id: any) {
 
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.geoService.updateRegion(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/geo-location/region']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      // Add
-      this.geoService.addRegion(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/geo-location/region']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/geo-location/region']);
-  }
-
 }

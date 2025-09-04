@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
@@ -7,6 +7,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-service-network',
@@ -17,13 +18,14 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './service-network.component.scss',
   encapsulation: ViewEncapsulation.None,
 })
-export class ServiceNetworkComponent {
+export class ServiceNetworkComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private networkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -71,18 +73,6 @@ export class ServiceNetworkComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'service-network') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'service-network') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -172,33 +162,10 @@ export class ServiceNetworkComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = { ...value };
 
-    if (id) {
-      this.networkService.updateServiceNetwork(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/network/service-network']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Update failed.');
-        }
-      });
-    } else {
-      this.networkService.addServiceNetwork(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully.');
-          this.router.navigate(['/master/network/service-network']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Creation failed.');
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/network/service-network']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

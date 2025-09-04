@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -7,7 +7,7 @@ import { ConfigService } from '../../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -19,14 +19,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './consignor-consignee.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ConsignorConsigneeComponent {
+export class ConsignorConsigneeComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -76,16 +77,6 @@ export class ConsignorConsigneeComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'consignor-consignee') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'consignor-consignee') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -176,38 +167,10 @@ export class ConsignorConsigneeComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.config_Service.updateConsignorConsignee(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/config/consignor-consignee']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
-        }
-      });
-    } else {
-      // Add
-      this.config_Service.addConsignorConsignee(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/config/consignor-consignee']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/config/consignor-consignee']);
-  }
-
 }

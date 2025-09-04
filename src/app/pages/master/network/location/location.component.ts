@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,7 +8,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ItemService } from '../../item/item.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { Subscription } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
@@ -20,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   templateUrl: './location.component.html',
   styleUrl: './location.component.scss'
 })
-export class LocationComponent {
+export class LocationComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -30,6 +30,7 @@ export class LocationComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -75,18 +76,6 @@ export class LocationComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe((event: any) => {
-      if (event.master === 'location') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'location') {
-        this.handleFormCancel();
-      }
-    });
   }
   onTablePayload(payload: any) {
     this.lastPayload = payload;
@@ -178,41 +167,11 @@ export class LocationComponent {
     });
 
   }
-  handleFormSubmit(value: any, id: any) {
-    // Remove keys with null or undefined values
-    const payload = Object.fromEntries(
-      Object.entries(value).filter(([_, v]) => v !== null && v !== undefined)
-    );
 
-    console.log(payload, 'payload');
 
-    if (id) {
-      // Update
-      this.NetworkService.updateLocation(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['master/network/location']);
-        }, error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    } else {
-      // Add
-      this.NetworkService.addLocation(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['master/network/location']);
-        }, error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        },
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-
-  handleFormCancel() {
-    this.router.navigate(['master/network/location']);
-  }
-
 
 }
