@@ -768,7 +768,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: "e.g. 123 Main St, Apt 4B"
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -784,7 +785,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -875,7 +877,7 @@ export class MasterFieldConfigService {
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'
-              }
+              },
             },
             {
               name: 'tanNo',
@@ -967,7 +969,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'userId',
-              label: 'User Id',
+              label: 'User',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1243,6 +1245,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -1258,7 +1261,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -1334,14 +1338,16 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
+                  minlength: 10,
+                  maxlength: 10,
                   pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
                 },
                 errorMessages: {
                   pattern: 'PAN number must be in format: ABCDE1234F'
                 }
               },
+              transformType: 'uppercaseWithNumbers',
               placeholder: 'e.g. ABCDE1234F',
-              transformType: 'uppercase'
             },
             {
               name: 'gstNo',
@@ -1362,7 +1368,7 @@ export class MasterFieldConfigService {
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'
-              }
+              },
             },
             {
               name: 'tanNo',
@@ -2040,7 +2046,7 @@ export class MasterFieldConfigService {
             type: 'tabular',
             editable: true,
             validations: {
-              required: true
+              required: false
             },
             errorMessages: {
               required: 'At least one mapping is required'
@@ -4402,7 +4408,7 @@ export class MasterFieldConfigService {
       return [
         {
           name: 'roleId',
-          label: 'Role Id',
+          label: 'Role',
           colClass: 'col-span-3',
           config: {
             type: 'select',
@@ -4426,7 +4432,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'userId',
-          label: 'User Id',
+          label: 'User',
           colClass: 'col-span-3',
           config: {
             type: 'select',
@@ -4625,6 +4631,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'branchAddress2',
@@ -4640,7 +4647,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -5013,7 +5021,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'typeId',
-              label: 'Type Id',
+              label: 'Type',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -5057,6 +5065,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -5072,7 +5081,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -6098,7 +6108,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'customerId',
-          label: 'Customer Id',
+          label: 'Customer Name',
           colClass: 'col-span-3',
           config: {
             type: 'select',
@@ -6801,7 +6811,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: "e.g. 123 Main St, Apt 4B"
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'address2',
@@ -6817,7 +6828,8 @@ export class MasterFieldConfigService {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
-              placeholder: 'e.g. 12 Main St, Apt 4C'
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'stateId',
@@ -8438,7 +8450,8 @@ export class MasterFieldConfigService {
               label: 'Address Line 2',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'e.g. Near Logistic Hub'
+              placeholder: 'e.g. Near Logistic Hub',
+              specialCase: "-./#&, ()'"
             },
             {
               name: 'cityId',
@@ -8751,5 +8764,3 @@ export class MasterFieldConfigService {
   }
 
 }
-
-
