@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,7 +8,7 @@ import { ClientService } from '../client.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -20,7 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './client.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ClientComponent {
+export class ClientComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -28,6 +28,7 @@ export class ClientComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
 
   rowData: any[] = [];
@@ -79,16 +80,6 @@ export class ClientComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'client') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'client') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -178,40 +169,11 @@ export class ClientComponent {
 
 
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.clientService.updateClient(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/client/client']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      // Add
-      console.log(payload, 'payload')
-      this.clientService.addClient(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/client/client']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/client/client']);
-  }
-
 
 }

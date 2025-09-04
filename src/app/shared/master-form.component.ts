@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
-import { MasterFormEventsService } from './services/master-form-events.service';
+import { MasterApiService } from './services/master-api.service';
+import { UtilityService } from '../layout/service/utility.service';
 
 @Component({
   selector: 'app-master-form',
@@ -32,7 +33,8 @@ export class MasterFormComponent {
     private router: Router,
     private route: ActivatedRoute,
     private configService: MasterFieldConfigService,
-    private formEvents: MasterFormEventsService
+    private masterApiService: MasterApiService,
+    private utilityService: UtilityService
   ) {
     const nav: any = this.router.getCurrentNavigation();
 
@@ -70,24 +72,97 @@ export class MasterFormComponent {
       }
     }
   }
+
   formSubmit(value: any) {
-    console.log('MasterFormComponent.formSubmit called with:', value);
     if (this.isSubmitting) {
-      console.log('Form submission already in progress, ignoring duplicate call');
       return;
     }
+
     this.isSubmitting = true;
     const id = this.initialValue?.id;
-    console.log('Emitting formSubmit event:', { master: this.master, value, id });
-    this.formEvents.formSubmit$.next({ master: this.master, value, id });
 
-    setTimeout(() => {
-      this.isSubmitting = false;
-    }, 1000);
+    if (id) {
+      // Update existing record
+      this.masterApiService.updateMaster(this.master, id, value).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.router.navigate([this.getMasterListRoute()]);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error updating data');
+          this.isSubmitting = false;
+        }
+      });
+    } else {
+      // Add new record
+      this.masterApiService.addMaster(this.master, value).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Created Successfully');
+          this.router.navigate([this.getMasterListRoute()]);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.isSubmitting = false;
+        }
+      });
+    }
   }
 
-
   formCancel() {
-    this.formEvents.formCancel$.next({ master: this.master, value: true });
+    this.router.navigate([this.getMasterListRoute()]);
+  }
+
+  private getMasterListRoute(): string {
+    const masterRouteMap: { [key: string]: string } = {
+      'zone': '/master/geo-location/zone',
+      'sub-zone': '/master/geo-location/sub-zone',
+      'city': '/master/geo-location/city',
+      'state': '/master/geo-location/state',
+      'country': '/master/geo-location/country',
+      'region': '/master/geo-location/region',
+      'district': '/master/geo-location/district',
+      'suburb': '/master/geo-location/suburb',
+      'postal-code': '/master/geo-location/postal-code',
+      'role': '/master/org/role',
+      'user-role': '/master/org/user-role',
+      'role-component': '/master/org/role-component',
+      'component': '/master/org/component',
+      'default-component': '/master/org/default-component',
+      'user-branch': '/master/org/user-branch',
+      'system-level': '/master/config/system-level',
+      'process-level': '/master/config/process-level',
+      'language': '/master/config/language',
+      'financial-year': '/master/config/financial-year',
+      'job': '/master/config/job',
+      'access-management': '/master/config/access-management',
+      'access-management-table': '/master/config/access-management-table',
+      'stationary': '/master/config/stationary',
+      'consignor-consignee': '/master/config/consignor-consignee',
+      'material': '/master/config/material',
+      'service': '/master/config/service',
+      'quick-code': '/master/config/quickCode/quick-code',
+      'client': '/master/client/client',
+      'company': '/master/org/company',
+      'user': '/master/org/user',
+      'transport-route': '/master/network/transport-route',
+      'service-network': '/master/network/service-network',
+      'location': '/master/network/location',
+      'ship-point': '/master/network/ship-point',
+      'customer': '/master/party/customer',
+      'vendor': '/master/party/vendor',
+      'billing-party': '/master/party/billing-party',
+      'customer-contract': '/master/party/customer-contract',
+      'payment-terms': '/master/party/paymentTerm',
+      'ghu': '/master/ghu/ghu',
+      'cus-ghu-map': '/master/ghu/cus-ghumap',
+      'item': '/master/item/item',
+      'article': '/master/item/article',
+      'packing-material': '/master/item/packing-material',
+      'oem': '/master/item/oem',
+      'equipment': '/master/item/equipment',
+      'service-job-map': '/master/config/service-job-map'
+    };
+
+    return masterRouteMap[this.master] || this.returnUrl;
   }
 } 

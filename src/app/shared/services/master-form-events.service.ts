@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ReplaySubject } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFormEventsService {
-  formSubmit$ = new ReplaySubject<{ master: string; value: any; id?: string }>(1);
-  formCancel$ = new ReplaySubject<{ master: string; value: any }>(1);
-  formReset$ = new ReplaySubject<{ master: string }>(1);
+  formSubmit$ = new Subject<{ master: string; value: any; id?: string }>();
+  formCancel$ = new Subject<{ master: string; value: any }>();
+  formReset$ = new Subject<{ master: string }>();
 }

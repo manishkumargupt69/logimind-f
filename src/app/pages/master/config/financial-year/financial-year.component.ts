@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -7,7 +7,7 @@ import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
@@ -21,7 +21,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   encapsulation: ViewEncapsulation.None
 })
 
-export class FinancialYearComponent {
+export class FinancialYearComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -29,7 +29,8 @@ export class FinancialYearComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -83,16 +84,6 @@ ngOnInit(): void {
   });
   this.getData(this.lastPayload);
   this.setToolbarPermissions();
-  this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-    if (event.master === 'financialYear') {
-      this.handleFormSubmit(event?.value, event?.id);
-    }
-  })
-  this.formEvents.formCancel$.subscribe(event => {
-    if (event.master === 'financialYear') {
-      this.handleFormCancel();
-    }
-  });
 
 }
 
@@ -183,32 +174,10 @@ confirmDelete(item: string | any | any[]) {
   });
 }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.config_Service.updateFinancialYear(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully')
-          this.router.navigate(['/master/config/financial-year']);
-        }
-      });
-    } else {
-      // Add
-      this.config_Service.addFinancialYear(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/config/financial-year']);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/config/financial-year']);
-  }
-
 }

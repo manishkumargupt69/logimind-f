@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,6 +8,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { QuickCodeService } from '../quick-code.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-quick-code',
@@ -18,7 +19,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './quick-code.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class QuickCodeComponent {
+export class QuickCodeComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -26,6 +27,7 @@ export class QuickCodeComponent {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -74,16 +76,6 @@ export class QuickCodeComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'quickCode') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'quickCode') {
-        this.handleFormCancel();
-      }
-    });
 
   }
 
@@ -171,35 +163,10 @@ export class QuickCodeComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      this.quickService.updateQuickCode(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully')
-          this.router.navigate(['/master/quick-code/quick-code']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.quickService.addQuickCode(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully')
-          this.router.navigate(['/master/quick-code/quick-code']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
 
-  handleFormCancel() {
-    this.router.navigate(['/master/quick-code/quick-code']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
