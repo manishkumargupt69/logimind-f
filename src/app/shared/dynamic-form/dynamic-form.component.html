@@ -578,10 +578,10 @@
         ></p-button>
       </div>
 
-      <p-button
+     <p-button
         type="submit"
         [label]="submitLabel"
-        [disabled]="form.invalid"
+        [disabled]="!isFormValidForSubmission()"
         icon="pi pi-check"
         class="p-button-primary"
       ></p-button>
