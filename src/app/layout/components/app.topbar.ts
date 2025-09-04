@@ -17,6 +17,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 
 @Component({
   selector: '[app-topbar]',
@@ -606,7 +607,8 @@ export class AppTopbar {
     public router: Router,
     private http: HttpClient,
     private commonService: CommonFunctionService,
-    public roleManagementService: RoleManagementService
+    public roleManagementService: RoleManagementService,
+    private branchCommunicationService: BranchCommunicationService
   ) {
     this.commonService.profileImage$.subscribe(url => {
       this.profileImageUrl = url;
@@ -790,6 +792,9 @@ export class AppTopbar {
       this.selectBranchId = match?.branchId || '';
     }
     this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
+    
+    // Emit branch change to other components
+    this.branchCommunicationService.emitBranchChange(branchCode);
   }
 
   profileImageUrl: string = '/images/default-image.png';

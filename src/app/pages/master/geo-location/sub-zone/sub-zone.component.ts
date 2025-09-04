@@ -76,7 +76,7 @@ export class SubZoneComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
+    this.formEvents.formSubmit$.subscribe(event => {
       if (event.master === 'subzone') {
         this.handleFormSubmit(event?.value, event?.id);
       }

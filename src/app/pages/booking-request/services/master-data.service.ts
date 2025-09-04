@@ -9,7 +9,9 @@ import {
   GHU_ENDPOINTS,
   ARTICLE_ENDPOINTS,
   PACKING_MATERIAL_ENDPOINTS,
-  SERVICE_NETWORK_ENDPOINTS
+  SERVICE_NETWORK_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
+  SERVICE_TYPE_ENDPOINTS
 } from '../../../apiEndPoint';
 
 export interface Customer {
@@ -115,7 +117,7 @@ export class MasterDataService {
 
   // GHU APIs
   getGHUs(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}/${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrl}${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   // article api 
@@ -130,5 +132,14 @@ export class MasterDataService {
   // Service Network APIs
   getServiceNetworks(searchParams?: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}/${SERVICE_NETWORK_ENDPOINTS.GET_ALL}`, searchParams || {});
+  }
+  getQuickCode(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${QUICK_CODE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  getServiceType(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${SERVICE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  getContract(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
   }
 }
