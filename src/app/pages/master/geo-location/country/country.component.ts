@@ -1,14 +1,14 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
 import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-country',
@@ -19,14 +19,15 @@ import { take } from 'rxjs';
   styleUrl: './country.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CountryComponent {
+export class CountryComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private geoService = inject(GeoServiceService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -75,16 +76,6 @@ export class CountryComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'country') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'country') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -167,43 +158,12 @@ confirmDelete(ids: string[] | string) {
   });
 }
 
-  handleFormSubmit(value: any, id: any) {
 
-    const payload = {
-      ...value
-    };
 
-    if (id) {
-      // Update
-      this.geoService.updateCountry(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/geo-location/country']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-          // Don't navigate on error - allow user to retry
-        }
-      });
-    } else {
-      // Add
-      this.geoService.addCountry(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/geo-location/country']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-          // Don't navigate on error - allow user to retry
-        }
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/geo-location/country']);
-  }
-
 
 
 }

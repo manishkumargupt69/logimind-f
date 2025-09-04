@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -9,7 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { take } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-item',
@@ -20,7 +20,7 @@ import { take } from 'rxjs';
   styleUrl: './item.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ItemsComponent {
+export class ItemsComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -29,6 +29,7 @@ export class ItemsComponent {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -75,16 +76,6 @@ export class ItemsComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-      if (event.master === 'item') {
-        this.handleFormSubmit(event?.value, event?.id);
-      }
-    })
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'item') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -177,40 +168,10 @@ export class ItemsComponent {
   }
 
 
-  handleFormSubmit(value: any, id: any) {
-    // Remove null, undefined, and empty string values
-    const cleanedPayload = Object.fromEntries(
-      Object.entries(value).filter(
-        ([_, v]) => v !== null && v !== undefined && v !== ''
-      )
-    );
 
-    if (id) {
-      this.itemService.updateItem(id, cleanedPayload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/item/item']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.itemService.addItem(cleanedPayload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
-          this.router.navigate(['/master/item/item']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-
-  handleFormCancel() {
-    this.router.navigate(['/master/item/item']);
-  }
-
 }

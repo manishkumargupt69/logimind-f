@@ -1,14 +1,14 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-customer',
@@ -19,15 +19,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './customer.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CustomerComponent {
+export class CustomerComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private partyService = inject(PartyService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
+  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -75,18 +75,6 @@ constructor(private route: ActivatedRoute){}
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'customer') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-    
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'customer') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -179,37 +167,9 @@ constructor(private route: ActivatedRoute){}
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
-
-    if (id) {
-      this.partyService.updateCustomer(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/customer']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.partyService.addCustomer(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/party/customer']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/party/customer']);
-  }
-
 
 }

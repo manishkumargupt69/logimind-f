@@ -1,14 +1,14 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-vendor',
@@ -19,15 +19,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './vendor.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class VendorComponent {
+export class VendorComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private partyService = inject(PartyService);
-  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
+  private destroy$ = new Subject<void>();
 
   cities: any[] = [];
   states: any[] = [];
@@ -76,17 +76,6 @@ export class VendorComponent {
       }
     });
     this.setToolbarPermissions();
-    this.formEvents.formSubmit$.subscribe(event => {
-      if (event.master === 'vendor') {
-        this.handleFormSubmit(event.value, event?.id);
-      }
-    });
-
-    this.formEvents.formCancel$.subscribe(event => {
-      if (event.master === 'vendor') {
-        this.handleFormCancel();
-      }
-    });
   }
 
   onTablePayload(payload: any) {
@@ -178,35 +167,8 @@ export class VendorComponent {
     });
   }
 
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
-
-    if (id) {
-      this.partyService.updateVendor(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
-          this.router.navigate(['/master/party/vendor']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      this.partyService.addVendor(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully');
-          this.router.navigate(['/master/party/vendor']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/party/vendor']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
