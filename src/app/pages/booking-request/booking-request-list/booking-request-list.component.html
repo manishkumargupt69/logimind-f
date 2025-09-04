@@ -18,9 +18,17 @@
           <button 
             pButton 
             type="button" 
+            label="BR Execution" 
+            icon="pi pi-briefcase" 
+            class="p-button-outlined p-button-success"
+            (click)="navigateToServiceJobs()"
+          ></button>
+          <button 
+            pButton 
+            type="button" 
             label="Export" 
             icon="pi pi-download" 
-            class="p-button-outlined p-button-success"
+            class="p-button-outlined p-button-secondary"
             (click)="exportData()"
           ></button>
           <button 
