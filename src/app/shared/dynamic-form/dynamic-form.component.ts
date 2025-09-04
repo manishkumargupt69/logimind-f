@@ -283,16 +283,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Enforce prefix + suffix
       const enforcePrefix = (rawVal: string | null) => {
         const prefix = getPrefix();
-        if (!prefix) return;
-
-        const suffix = (rawVal ?? '').slice(prefix.length).toUpperCase().slice(-3);
+        if (!prefix) return;  
+        // Take everything after prefix (not just last 3 chars)
+        const suffix = (rawVal ?? '').slice(prefix.length).toUpperCase();
         const corrected = `${prefix}${suffix}`;
-
         if (targetControl.value !== corrected) {
           targetControl.setValue(corrected, { emitEvent: false });
         }
       };
-
+      
       // Subscribe to source fields changes
       sourceFields.forEach((f: string) => {
         this.form.get(f)?.valueChanges.subscribe(() =>
@@ -326,7 +325,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     let fieldsToProcess: any[] = [];
     if (this.fields && this.fields.length > 0 && this.fields[0]?.group) {
       // Grouped structure - flatten for form building
-      // Skip showWhen checks during initial form building since form is not yet available
       fieldsToProcess = this.flattenGroupedFields(this.fields, true);
     } else {
       // Flat structure
@@ -334,39 +332,47 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     for (const field of fieldsToProcess) {
-
+      console.log("🔍 Checking field:", field.name, "type:", field?.config?.type);
       // Validate field structure
       if (!field || typeof field !== 'object') {
         continue;
       }
-
       if (!field.name) {
         continue;
       }
+
       // Set default values based on field type and configuration
-      // Priority: initialValue > field.defaultValue > field.config.defaultValue > type-specific defaults
       let value =
         this.initialValue[field?.name] ??
         field?.defaultValue ??
         (field?.config?.type === 'checkbox'
-          ? (field?.config?.defaultValue ?? false)  // Checkbox defaults to false if no defaultValue specified
+          ? (field?.config?.defaultValue ?? false) // Checkbox defaults to false
           : field?.config?.type === 'multi-select'
             ? []
             : ''
         );
-      // Autofill date fields (convert string to Date object if needed)
-      if (field?.config?.type === 'date' && value) {
-        if (typeof value === 'string' || typeof value === 'number') {
-          value = new Date(value);
-        }
-      }
 
       group[field.name] = [value, this.buildValidators(field)];
     }
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
+    // Patch initial values (raw from API/backend)
     this.form.patchValue(this.initialValue);
 
+    // 🔹 Normalize date fields AFTER patchValue
+    for (const field of fieldsToProcess) {
+      const ctrl = this.form.get(field.name);
+      const val = ctrl?.value;
+      if (field?.config?.type === 'date') {
+        if (val && (typeof val === 'string' || typeof val === 'number')) {
+          const parsedDate = new Date(val);
+          if (!isNaN(parsedDate.getTime())) {
+            ctrl?.setValue(parsedDate, { emitEvent: false });
+          }
+        }
+      }
+    }
+    // Volume calculation logic (existing functionality)
     const lengthControl = this.form.get('dimensionLength');
     const widthControl = this.form.get('dimensionWidth');
     const heightControl = this.form.get('dimensionHeight');
@@ -388,7 +394,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
 
-      // ✅ Initial volume prefill on form build
+      // ✅ Initial volume prefill
       const length = parseFloat(lengthControl?.value) || 0;
       const width = parseFloat(widthControl?.value) || 0;
       const height = parseFloat(heightControl?.value) || 0;
@@ -497,8 +503,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return this.evaluateShowWhen(field.showWhen, formValue);
     });
   }
-
-
 
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
