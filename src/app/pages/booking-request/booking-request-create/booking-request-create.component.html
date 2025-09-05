@@ -2,12 +2,21 @@
   <!-- Header Section -->
   <div class="create-header">
     <div class="header-content">
+      <div class="header-left">
+        <app-back-button 
+          [label]="''"
+          [icon]="'pi pi-arrow-left'"
+          [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
+          [backPath]="'/operations/booking-request/list'"
+          [tooltip]="'Back to Booking Request List'">
+        </app-back-button>
+      </div>
       <div class="title-section">
         <h3 class="main-title">
-          <i class="pi pi-plus-circle"></i>
-          Create New Booking Request
+          <i class="pi" [class.pi-plus-circle]="!isEditMode" [class.pi-pencil]="isEditMode"></i>
+          {{ isEditMode ? 'Edit Booking Request' : 'Create New Booking Request' }}
         </h3>
-        <p class="subtitle">Complete all steps to create your logistics booking request</p>
+        <p class="subtitle">{{ isEditMode ? 'Update your logistics booking request' : 'Complete all steps to create your logistics booking request' }}</p>
       </div>
       <div class="progress-info">
         <div class="progress-text">
@@ -1646,7 +1655,7 @@
                  <button 
          pButton 
          type="button" 
-         [label]="'Submit'"
+         [label]="isEditMode ? 'Update' : 'Submit'"
          icon="pi pi-check" 
          [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
          (click)="onSubmit()"
