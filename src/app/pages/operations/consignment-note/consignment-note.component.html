@@ -1,1 +1,20 @@
-<p>consignment-note works!</p>
+<app-master-list
+[tableKey]="'CONSIGNMENT-NOTE'"
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+[showActionToolbar]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
+[exportFn]="exportFn"
+(payloadChange)="onTablePayload($event)"
+
+[showView]="showView"
+[moduleName]="moduleName"
+[componentName]="componentName">
+</app-master-list>
