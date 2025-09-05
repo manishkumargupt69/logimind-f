@@ -1,3 +1,4 @@
+import { group } from '@angular/animations';
 import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
@@ -8759,8 +8760,575 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'prefix') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'prefix',
+              label: 'Prefix Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Zone name is required',
+                  pattern: 'Zone name cannot contain numbers',
+                },
+              },
+              placeholder: 'Name',
+              transformType: 'capitalize',
+            },
+            {
+              name: 'branchCode',
+              label: 'Branch Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Please select a branch code',
+                },
+              },
+              placeholder: 'Select a branch code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'branchCode',
+              },
+            },
+            {
+              name: 'length',
+              label: 'Length',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]+$',
+                  min: 0,
+                  max: 10000,
+                },
+                errorMessages: {
+                  pattern: 'Length must be a positive number',
+                  min: 'Length must be at least 0',
+                  max: 'Length cannot exceed 10,000',
+                },
+              },
+              placeholder: 'e.g. 4',
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description cannot contain numbers',
+                },
+              },
+              placeholder: 'Enter Description',
+            },
+          ],
+        },
+      ];
+    }
+
+    if (master === 'vehicle-type') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'vehicleType',
+              label: 'Vahicle Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Vehicle type is required',
+                  pattern: 'Vehicle type cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Vehicle Type'
+            },
+            {
+              name: 'vehicleTypeDesc',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'Description cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Description'
+            },
+            {
+              name: 'capacity',
+              label: 'Capacity',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]+$',
+                  min: 0,
+                  max: 10000
+                },
+                errorMessages: {
+                  pattern: 'Capacity must be a positive number',
+                  min: 'Capacity must be at least 0',
+                  max: 'Capacity cannot exceed 10,000'
+                }
+              },
+              placeholder: 'e.g. 4'
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Status is required'
+                }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            }
+          ]
+        }
+      ]
+    }
+    if (master === 'driver') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: "^[A-Za-z\\s]{3,100}$"
+                },
+                errorMessages: {
+                  required: 'Name is required',
+                  pattern: 'Name must contain only letters (e.g. Ravi Kumar)'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Name'
+            },
+            {
+              name: 'dateOfBirth',
+              label: 'Date of Birth',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: {
+                  required: 'Date of birth is required'
+                }
+              },
+              placeholder: 'Select Date of Birth'
+            },
+            {
+              name: 'mobile',
+              label: 'Mobile Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: "^[6-9][0-9]{9}$"
+                },
+                errorMessages: {
+                  required: 'Mobile number is required',
+                  pattern: 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210)'
+                }
+              },
+              placeholder: 'Enter Mobile Number'
+            },
+            {
+              name: 'alternateContact1',
+              label: 'Alternate Contact 1',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[6-9][0-9]{9}$"
+                },
+                errorMessages: {
+                  pattern: 'Enter a valid contact number (e.g. 9876543210)'
+                }
+              },
+              placeholder: 'Enter Alternate Contact Number'
+            },
+            {
+              name: 'alternateContact2',
+              label: 'Alternate Contact 2',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[6-9][0-9]{9}$"
+                },
+                errorMessages: {
+                  pattern: 'Enter a valid contact number (e.g. 9876543210)'
+                }
+              },
+              placeholder: 'Enter Alternate Contact Number'
+            }
+          ]
+        },
+        {
+          group: 'License Details',
+          fields: [
+            {
+              name: 'licenseNumber',
+              label: 'License Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: "^[A-Z]{2}[0-9]{13}$"
+                },
+                errorMessages: {
+                  required: 'License number is required',
+                  pattern: 'Enter a valid license number (e.g. DL0409198765432)'
+                }
+              },
+              placeholder: 'Enter License Number'
+            },
+            {
+              name: 'licenseType',
+              label: 'License Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: "^(LMV|HMV|MCWG|TRANS)$"
+                },
+                errorMessages: {
+                  required: 'License type is required',
+                  pattern: 'Allowed values: LMV, HMV, MCWG, TRANS'
+                }
+              },
+              placeholder: 'Enter License Type'
+            },
+            {
+              name: 'licenseIssueDate',
+              label: 'License Issue Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Issue date is required' }
+              },
+              placeholder: 'Select Issue Date'
+            },
+            {
+              name: 'licenseValidTill',
+              label: 'License Valid Till',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Expiry date is required' }
+              },
+              placeholder: 'Select Expiry Date'
+            },
+            {
+              name: 'licenseAuthority',
+              label: 'License Authority',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: "^[A-Z]{2,10}$"
+                },
+                errorMessages: {
+                  required: 'License authority is required',
+                  pattern: 'Authority must be 2–10 capital letters (e.g. DL, HR)'
+                }
+              },
+              placeholder: 'Enter License Authority'
+            },
+            {
+              name: 'licenseVerified',
+              label: 'License Verified',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            }
+          ]
+        },
+        {
+          group: 'Address Details',
+          fields: [
+            {
+              name: 'tempAddressLine1',
+              label: 'Temporary Address Line 1',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter Temp Address Line 1'
+            },
+            {
+              name: 'tempCity',
+              label: 'Temporary City',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]{2,50}$"
+                },
+                errorMessages: {
+                  pattern: 'City must contain only letters (e.g. Delhi)'
+                }
+              },
+              placeholder: 'Enter Temp City'
+            },
+            {
+              name: 'permAddressLine1',
+              label: 'Permanent Address Line 1',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter Permanent Address Line 1'
+            },
+            {
+              name: 'permCity',
+              label: 'Permanent City',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]{2,50}$"
+                },
+                errorMessages: {
+                  pattern: 'City must contain only letters (e.g. Delhi)'
+                }
+              },
+              placeholder: 'Enter Permanent City'
+            },
+            {
+              name: 'permPincode',
+              label: 'Permanent Pincode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[0-9]{6}$"
+                },
+                errorMessages: {
+                  pattern: 'Enter a valid 6-digit pincode (e.g. 110001)'
+                }
+              },
+              placeholder: 'Enter Pincode'
+            }
+          ]
+        },
+        {
+          group: 'References',
+          fields: [
+            {
+              name: 'reference1Name',
+              label: 'Reference 1 Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]{3,100}$"
+                },
+                errorMessages: {
+                  pattern: 'Reference name must contain only letters (e.g. Ramesh Sharma)'
+                }
+              },
+              placeholder: 'Enter Reference Name'
+            },
+            {
+              name: 'reference1Contact',
+              label: 'Reference 1 Contact',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[6-9][0-9]{9}$"
+                },
+                errorMessages: {
+                  pattern: 'Enter a valid 10-digit number (e.g. 9876543210)'
+                }
+              },
+              placeholder: 'Enter Reference Contact'
+            },
+            {
+              name: 'reference2Name',
+              label: 'Reference 2 Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]{3,100}$"
+                },
+                errorMessages: {
+                  pattern: 'Reference name must contain only letters (e.g. Suresh Kumar)'
+                }
+              },
+              placeholder: 'Enter Reference Name'
+            }
+          ]
+        },
+        {
+          group: 'Employment Details',
+          fields: [
+            {
+              name: 'prevCompanyName',
+              label: 'Previous Company Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter Previous Company'
+            },
+            {
+              name: 'employmentType',
+              label: 'Employment Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: "^(Permanent|Contract|Temporary)$"
+                },
+                errorMessages: {
+                  pattern: 'Employment type must be Permanent, Contract or Temporary'
+                }
+              },
+              placeholder: 'Enter Employment Type'
+            }
+          ]
+        },
+        {
+          group: 'Assignment',
+          fields: [
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Status is required' }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'assignedVehicleId',
+              label: 'Assigned Vehicle',
+              colClass: 'col-span-3',
+              config: { type: 'select', editable: true },
+              placeholder: 'Select Vehicle',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: {},
+                optionLabel: 'vehicleNumber',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'photoUrl',
+              label: 'Photo',
+              colClass: 'col-span-3',
+              config: {
+                type: 'file',
+                editable: true,
+                validations: { required: false },
+              },
+              placeholder: 'Upload Driver Photo'
+            }
+          ]
+        }
+      ]
+    }
+
     // Add more master configs as needed
     return [];
-  }
 
+  }
 }
