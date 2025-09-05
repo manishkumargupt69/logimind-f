@@ -14,11 +14,13 @@ const routes: Routes = [
   },
   {
     path: 'service-jobs',
-    loadComponent: () => import('../service-jobs/service-jobs.component').then(m => m.ServiceJobsComponent)
-  }
+    loadComponent: () => import('./service-jobs/service-jobs.component').then(m => m.ServiceJobsComponent)
+  },
   // Future operations can be added here:
-  // { path: 'shipment', loadChildren: () => import('../shipment/shipment.module').then(m => m.ShipmentModule) },
-  // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
+  {
+    path: 'consignment',
+    loadComponent: () => import('./consignment-note/consignment-note.component').then(m => m.ConsignmentNoteComponent)
+  }  // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
 ];
 

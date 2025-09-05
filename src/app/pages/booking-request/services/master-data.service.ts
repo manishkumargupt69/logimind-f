@@ -142,4 +142,7 @@ export class MasterDataService {
   getContract(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
   }
+  getAllConsignmentNotes(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+  }
 }

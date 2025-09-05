@@ -7,6 +7,7 @@ import { LocationComponent } from "./location/location.component";
 import { ShipPointComponent } from "./ship-point/ship-point.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { PrefixComponent } from "./prefix/prefix.component";
 
 export const NETWORK_ROUTES: Routes = [
     { 
@@ -52,5 +53,16 @@ export const NETWORK_ROUTES: Routes = [
         data: { breadcrumb: 'Ship-Point Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    }
+    },
+    { 
+        path: 'prefix', 
+        data: { breadcrumb: 'Prefix' }, 
+        component: PrefixComponent
+    },
+    { 
+        path: 'prefix/prefix-form', 
+        data: { breadcrumb: 'Location Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]
