@@ -7,6 +7,8 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { CustomerContractComponent } from "./customer-contract/customer-contract.component";
 import { BillingPartyComponent } from "./billing-party/billing-party.component";
 import { PaymentTermsComponent } from "./payment-terms/payment-terms.component";
+import { VehicleTypeComponent } from "./vehicle-type/vehicle-type.component";
+import { DriverComponent } from "./driver/driver.component";
 
 export const PARTY_ROUTES: Routes = [
     { 
@@ -64,4 +66,27 @@ export const PARTY_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+    { 
+        path: 'vehicle-type', 
+        data: { breadcrumb: 'Vehicle Type' }, 
+        component: VehicleTypeComponent
+    },
+    { 
+        path: 'vehicle-type/vehicle-type-form', 
+        data: { breadcrumb: 'Vehicle Type Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'driver', 
+        data: { breadcrumb: 'Driver' }, 
+        component: DriverComponent
+    },
+    { 
+        path: 'driver/driver-form', 
+        data: { breadcrumb: 'Driver Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+
 ]

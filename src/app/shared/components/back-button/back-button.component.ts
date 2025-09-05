@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
+import { Tooltip } from "primeng/tooltip";
 
 @Component({
   selector: 'app-back-button',
   standalone: true,
-  imports: [CommonModule, ButtonModule, RippleModule],
+  imports: [CommonModule, ButtonModule, RippleModule, Tooltip],
   template: `
     <button 
       pButton 
@@ -17,7 +18,7 @@ import { RippleModule } from 'primeng/ripple';
       [label]="label"
       [class]="buttonClass"
       (click)="goBack()"
-      [title]="tooltip">
+      [pTooltip]="tooltip">
     </button>
   `,
   styles: [`

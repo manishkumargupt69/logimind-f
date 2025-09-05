@@ -60,6 +60,10 @@ template: `
       [showEdit]="showEdit"
       [showDelete]="showDelete"
       [showView]="showView"
+      [showAddLabel]="showAddLabel"
+      [showEditLabel]="showEditLabel"
+      [showDeleteLabel]="showDeleteLabel"
+      [showViewLabel]="showViewLabel"
       [enableAdd]="true"
       [enableView]="true"
       [enableDelete]="selectedRow"
@@ -173,6 +177,10 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showEdit = true;
   @Input() showDelete = true;
   @Input() showView = true;
+  @Input() showAddLabel = 'Add';
+  @Input() showEditLabel = 'Edit';
+  @Input() showDeleteLabel = 'Delete';
+  @Input() showViewLabel = 'View';
   @Input() moduleName!: string;
   @Input() componentName!: string;
 

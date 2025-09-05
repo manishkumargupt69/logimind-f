@@ -24,8 +24,7 @@ export class JobComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
+
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
