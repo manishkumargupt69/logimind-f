@@ -145,8 +145,13 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         master: 'BR',
         initialValue: selected,
         returnUrl: this.router.url
-      }
+      },
+      queryParams: { 
+        mode: 'edit', 
+        id: selected.id 
+      } 
     });
+   
   }
   navigateToServiceJobs(): void {
         this.router.navigate(['operations/service-jobs']);
