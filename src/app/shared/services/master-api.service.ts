@@ -95,7 +95,7 @@ export class MasterApiService {
       'consignor-consignee': CONSIGNOR_CONSIGNEE_ENDPOINTS,
       'material': MATERIAL_ENDPOINTS,
       'service': SERVICE_ENDPOINTS,
-      'quick-code': QUICK_CODE_ENDPOINTS,
+      'quickCode': QUICK_CODE_ENDPOINTS,
       'client': CLIENT_ENDPOINTS,
       'company': COMPANY_ENDPOINTS,
       'user': USER_ENDPOINTS,
