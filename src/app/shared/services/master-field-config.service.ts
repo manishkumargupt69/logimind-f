@@ -2036,90 +2036,154 @@ export class MasterFieldConfigService {
         }
       ];
     }
+    // if (master === 'service-job-map') {
+    //   return [
+    //     {
+    //       name: 'serviceJobMap',
+    //       label: 'Service Job Mapping',
+    //       colClass: 'col-span-12',
+    //       config: {
+    //         type: 'tabular',
+    //         editable: false,
+    //         hideEditButton: true,
+    //         validations: {
+    //           required: false
+    //         },
+    //         errorMessages: {
+    //           required: 'At least one mapping is required'
+    //         },
+    //         tabular: {
+    //           columns: [
+    //             {
+    //               name: 'serviceNameId',
+    //               label: 'Service Name',
+    //               colClass: 'col-span-3',
+    //               type: 'select',
+    //               config: {
+    //                 type: 'select',
+    //                 editable: true,
+    //                 validations: {
+    //                   required: true
+    //                 },
+    //                 errorMessages: {
+    //                   required: 'Please select a Service Name'
+    //                 }
+    //               },
+    //               placeholder: 'Select Service Name',
+    //               options: {
+    //                 type: 'dynamic',
+    //                 endpoint: 'service/search-service',
+    //                 payload: {
+    //                   include: {
+    //                     serviceName: true
+    //                   }
+    //                 },
+    //                 optionLabel: 'serviceName.codeValue',
+    //                 optionValue: 'id'
+    //               }
+    //             },
+    //             {
+    //               name: 'jobIds',
+    //               label: 'Job Name',
+    //               colClass: 'col-span-3',
+    //               type: 'multi-select',
+    //               config: {
+    //                 type: 'multi-select',
+    //                 editable: true,
+    //                 validations: {
+    //                   required: true
+    //                 },
+    //                 errorMessages: {
+    //                   required: 'Please select a Job Name'
+    //                 }
+    //               },
+    //               placeholder: 'Select a Job Name',
+    //               options: {
+    //                 type: 'dynamic',
+    //                 endpoint: 'quick/search-generalCode',
+    //                 payload: { filters: { codeType: 'JobMaster' } },
+    //                 optionLabel: 'codeValue',
+    //                 optionValue: 'id'
+    //               }
+    //             }
+
+    //           ],
+    //           defaultData: [],
+    //           allowAdd: true,
+    //           allowEdit: true,
+    //           allowDelete: true,
+    //           allowView: true,
+    //           maxRows: 50,
+    //           minRows: 1
+    //         }
+    //       }
+    //     }
+    //   ];
+    // }
+
     if (master === 'service-job-map') {
       return [
         {
-          name: 'serviceJobMap',
-          label: 'Service Job Mapping',
-          colClass: 'col-span-12',
-          config: {
-            type: 'tabular',
-            editable: true,
-            validations: {
-              required: false
-            },
-            errorMessages: {
-              required: 'At least one mapping is required'
-            },
-            tabular: {
-              columns: [
-                {
-                  name: 'serviceNameId',
-                  label: 'Service Name',
-                  colClass: 'col-span-3',
-                  type: 'select',
-                  config: {
-                    type: 'select',
-                    editable: true,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Please select a Service Name'
-                    }
-                  },
-                  placeholder: 'Select Service Name',
-                  options: {
-                    type: 'dynamic',
-                    endpoint: 'service/search-service',
-                    payload: {
-                      include: {
-                        serviceName: true
-                      }
-                    },
-                    optionLabel: 'serviceName.codeValue',
-                    optionValue: 'id'
+          group: 'Service Job Mapping',
+          fields: [
+            {
+              name: 'serviceId',
+              label: 'Service Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Service Name'
+                }
+              },
+              placeholder: 'Select Service Name',
+              options: {
+                type: 'dynamic',
+                endpoint: 'service/search-service',
+                payload: {
+                  include: {
+                    serviceName: true
                   }
                 },
-                {
-                  name: 'jobIds',
-                  label: 'Job Name',
-                  colClass: 'col-span-3',
-                  type: 'multi-select',
-                  config: {
-                    type: 'multi-select',
-                    editable: true,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Please select a Job Name'
-                    }
-                  },
-                  placeholder: 'Select a Job Name',
-                  options: {
-                    type: 'dynamic',
-                    endpoint: 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'JobMaster' } },
-                    optionLabel: 'codeValue',
-                    optionValue: 'id'
-                  }
+                optionLabel: 'serviceName.codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'jobIds',
+              label: 'Job Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Job Name'
                 }
-
-              ],
-              defaultData: [],
-              allowAdd: true,
-              allowEdit: true,
-              allowDelete: true,
-              allowView: true,
-              maxRows: 50,
-              minRows: 1
+              },
+              placeholder: 'Select a Job Name',
+              options: {
+                type: 'dynamic',
+                endpoint: 'job/search-job',
+                payload: {
+                  include: {
+                    jobName: true
+                  }
+                },
+                optionLabel: (item: any) => `${item.jobName.codeValue}  (${item.jobCode})(${item.jobSequence})`,
+                optionValue: 'id'
+              }
             }
-          }
+          ]
         }
       ];
     }
-
 
 
     if (master === 'component') {

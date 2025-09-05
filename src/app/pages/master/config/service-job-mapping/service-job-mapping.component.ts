@@ -100,8 +100,21 @@ export class ServiceJobMappingComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        service: true
+        "service": {
+          "include":
+          {
+            "serviceName": true
+          }
+        },
+        "job": {
+          "include":
+          {
+            "jobName": true
+          }
+
+        }
       }
+
     };
 
     this.configService.getServiceJobMapping(apiPayload).subscribe(response => {
