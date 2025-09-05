@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -22,7 +22,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '../services/master-field-config.service';
 import { ButtonGroupModule } from 'primeng/buttongroup';
-
+import { UtilityService } from '@/layout/service/utility.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -155,6 +155,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Output() tabularView = new EventEmitter<any>(); // Added tabularView output
 
   @ViewChild('formElement') formElement!: ElementRef;
+  private utilityService = inject(UtilityService);
 
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
@@ -283,7 +284,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Enforce prefix + suffix
       const enforcePrefix = (rawVal: string | null) => {
         const prefix = getPrefix();
-        if (!prefix) return;  
+        if (!prefix) return;
         // Take everything after prefix (not just last 3 chars)
         const suffix = (rawVal ?? '').slice(prefix.length).toUpperCase().slice(-3);
         const corrected = `${prefix}${suffix}`;
@@ -291,7 +292,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           targetControl.setValue(corrected, { emitEvent: false });
         }
       };
-      
+
       // Subscribe to source fields changes
       sourceFields.forEach((f: string) => {
         this.form.get(f)?.valueChanges.subscribe(() =>
@@ -431,9 +432,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     this.isSubmitting = true;
-    this.form.disable();
 
     const rawMainFormValue = this.form.getRawValue();
+    this.form.disable();
 
     // Flatten fields for processing (assumes flattenGroupedFields returns flat array of fields)
     const fieldsToProcess: any[] = this.fields?.[0]?.group
@@ -1879,6 +1880,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     controls.forEach((control, index) => {
       if (control) {
         control.valueChanges.subscribe(value => {
+
           if (value) {
             // Sync this value to all other controls in the group
             controls.forEach((otherControl, otherIndex) => {
@@ -2031,18 +2033,75 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   // Handle saving tabular data
-  onTabularSave(fieldName: string) {
+  // onTabularSave(fieldName: string) {
 
+  //   if (!this.tabularFieldData[fieldName]) {
+  //     this.tabularFieldData[fieldName] = [];
+
+  //   }
+
+
+  //   if (this.tabularForms[fieldName].valid) {
+  //     const formValue = this.tabularForms[fieldName]?.value;
+
+  //     const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
+
+  //     if (this.editingIndex >= 0) {
+  //       const updated = [...this.tabularFieldData[fieldName]];
+  //       updated[this.editingIndex] = { ...convertedValue };
+  //       this.tabularFieldData[fieldName] = updated;
+  //     } else {
+  //       this.tabularFieldData[fieldName] = [
+  //         ...this.tabularFieldData[fieldName],
+  //         { ...convertedValue }
+  //       ];
+  //     }
+
+  //     // Synchronize FormArray with tabular data
+  //     this.syncFormArrayWithTabularData(fieldName);
+
+  //     // Reset form
+  //     const defaultValues = this.getTabularFormDefaultValues(fieldName);
+  //     this.resetTabularForm(fieldName);
+  //     this.editingIndex = -1;
+  //     this.editingFieldName = '';
+
+  //     // Trigger change detection for submit button validation
+  //     this.triggerValidationUpdate();
+  //   } else {
+  //     Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
+  //       const control = this.tabularForms[fieldName].get(key);
+  //       if (control) {
+  //         control.markAsTouched();
+  //       }
+  //     });
+  //   }
+  // }
+  onTabularSave(fieldName: string) {
     if (!this.tabularFieldData[fieldName]) {
       this.tabularFieldData[fieldName] = [];
-
     }
-
 
     if (this.tabularForms[fieldName].valid) {
       const formValue = this.tabularForms[fieldName]?.value;
-
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
+
+      // Duplicate check for serviceNameId
+      const tabularField = this.tabularFields.find(f => f.name === fieldName);
+      const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string; }) => col.name === 'serviceNameId');
+
+      if (hasServiceNameColumn) {
+        const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
+          if (this.editingIndex >= 0 && index === this.editingIndex) return false;
+          return row.serviceNameId === convertedValue.serviceNameId;
+        });
+
+        if (isDuplicate) {
+          this.utilityService.openSnackBar('this service is already added.');
+          return;
+        }
+      }
+
 
       if (this.editingIndex >= 0) {
         const updated = [...this.tabularFieldData[fieldName]];
@@ -2059,13 +2118,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.syncFormArrayWithTabularData(fieldName);
 
       // Reset form
-      const defaultValues = this.getTabularFormDefaultValues(fieldName);
       this.resetTabularForm(fieldName);
       this.editingIndex = -1;
       this.editingFieldName = '';
 
       // Trigger change detection for submit button validation
       this.triggerValidationUpdate();
+
     } else {
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
         const control = this.tabularForms[fieldName].get(key);
@@ -2075,6 +2134,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
   }
+
 
   // reset tabular form fields properly
   private resetTabularForm(fieldName: string): void {
@@ -2184,6 +2244,45 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   // Get display value for select fields in table
+  // getTabularSelectDisplayValue(item: any, column: any): string {
+  //   if (!item || !column) return '';
+
+  //   const rawValue = item[column.name];
+  //   if (!rawValue) return '';
+
+  //   const isMulti = Array.isArray(rawValue);
+
+  //   const getLabel = (value: any): string => {
+  //     if (column.options?.type === 'dynamic') {
+  //       const fieldName = this.findTabularFieldNameForColumn(column);
+  //       const optionsKey = `tabular_${fieldName}_${column.name}`;
+  //       const cachedOptions = this.fieldOptions[optionsKey] || [];
+
+  //       const optionValue = column.options?.optionValue || 'value';
+  //       const optionLabel = column.options?.optionLabel || 'label';
+  //       // Log to debug
+  //       console.log(`[DisplayValue] Column: ${column.name}, Value: ${rawValue}`);
+  //       console.log(`[DisplayValue] Options:`, Option);
+  //       console.log(`[DisplayValue] optionLabel: ${optionLabel}, optionValue: ${optionValue}`);
+  //       const match = cachedOptions.find(opt =>
+  //         opt[optionValue] === value || opt.id === value || opt.value === value
+  //       );
+  //       return match ? match[optionLabel] || match.label || match.name || value : value;
+  //     } else if (column.options?.data) {
+  //       const match = column.options.data.find((opt: { value: any; }) => opt.value === value);
+  //       return match ? match.label : value;
+  //     }
+
+  //     return value;
+  //   };
+
+  //   if (isMulti) {
+  //     return rawValue.map(val => getLabel(val)).join(', ');
+  //   }
+
+  //   return getLabel(rawValue);
+  // }
+
   getTabularSelectDisplayValue(item: any, column: any): string {
     if (!item || !column) return '';
 
@@ -2192,29 +2291,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const isMulti = Array.isArray(rawValue);
 
+    const getNestedValue = (obj: any, path: string): any => {
+      return path.split('.').reduce((acc, key) => acc && acc[key], obj);
+    };
+
     const getLabel = (value: any): string => {
+      let options: any[] = [];
+
       if (column.options?.type === 'dynamic') {
-        const fieldName = this.findTabularFieldNameForColumn(column);
+        const fieldName = this.findTabularFieldNameForColumn(column); // This must return correct tabular field name
         const optionsKey = `tabular_${fieldName}_${column.name}`;
-        const cachedOptions = this.fieldOptions[optionsKey] || [];
-
-        const optionValue = column.options?.optionValue || 'value';
-        const optionLabel = column.options?.optionLabel || 'label';
-
-        const match = cachedOptions.find(opt =>
-          opt[optionValue] === value || opt.id === value || opt.value === value
-        );
-        return match ? match[optionLabel] || match.label || match.name || value : value;
-      } else if (column.options?.data) {
-        const match = column.options.data.find((opt: { value: any; }) => opt.value === value);
-        return match ? match.label : value;
+        options = this.fieldOptions[optionsKey] || [];
+      } else if (Array.isArray(column.options?.data)) {
+        options = column.options.data;
       }
 
-      return value;
+      const optionValue = column.options?.optionValue || 'value';
+      const optionLabel = column.options?.optionLabel || 'label';
+
+      const match = options.find(opt => getNestedValue(opt, optionValue) === value);
+      return match ? getNestedValue(match, optionLabel) : value;
     };
 
     if (isMulti) {
-      return rawValue.map(val => getLabel(val)).join(', ');
+      return rawValue.map((val: any) => getLabel(val)).join(', ');
     }
 
     return getLabel(rawValue);
