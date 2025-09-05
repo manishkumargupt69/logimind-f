@@ -140,7 +140,7 @@ export class MasterFormComponent {
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',
       'service': '/master/config/service',
-      'quick-code': '/master/config/quickCode/quick-code',
+      'quickCode': '/master/quick-code/quick-code',
       'client': '/master/client/client',
       'company': '/master/org/company',
       'user': '/master/org/user',
