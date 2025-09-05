@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -35,91 +35,91 @@ export class PartyService {
     );
   }
 
-    // vendor api 
-    getVendor(payload: any): Observable<any> {
-      return this.http.post(`${environment.baseUrl}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
-    }
-  
-    deleteVendor(ids: string[]): Observable<{ status: string; data: any }> {
-      return this.http.request<{ status: string; data: any }>(
-        'delete',
-        `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE']}`,
-        { body: { ids } }
-      );
-    }
-  
-    updateVendor(id: string, data: any): Observable<{ status: string; data: any }> {
-      return this.http.put<{ status: string; data: any }>(
-        `${environment.baseUrl}${VENDOR_ENDPOINTS['UPDATE']}/${id}`, data
-      );
-    }
-  
-    addVendor(data: any): Observable<{ status: string; data: any }> {
-      return this.http.post<{ status: string; data: any }>(
-        `${environment.baseUrl}${VENDOR_ENDPOINTS['ADD']}`, data
-      );
-    }
+  // vendor api 
+  getVendor(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
+  }
 
-    //  contract customer 
+  deleteVendor(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
-    getContract(payload: any): Observable<any> {
-      return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
-    }
-  
-    deleteContract(ids: string[]): Observable<{ status: string; data: any }> {
-      return this.http.request<{ status: string; data: any }>(
-        'delete',
-        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['DELETE']}`,
-        { body: { ids } }
-      );
-    }
-  
-    updateContract(id: string, data: any): Observable<{ status: string; data: any }> {
-      return this.http.put<{ status: string; data: any }>(
-        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['UPDATE']}/${id}`, data
-      );
-    }
-  
-    addContract(data: any): Observable<{ status: string; data: any }> {
-      return this.http.post<{ status: string; data: any }>(
-        `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['ADD']}`, data
-      );
-    }
-   
-    // billing party 
-    getBillingParty(payload: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_ALL']}`, payload
-  );
-}
+  updateVendor(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
 
-deleteBillingParty(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['DELETE']}`,
-    { body: { ids } }
-  );
-}
+  addVendor(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_ENDPOINTS['ADD']}`, data
+    );
+  }
 
-updateBillingParty(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['UPDATE']}/${id}`, data
-  );
-}
+  //  contract customer 
 
-addBillingParty(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['ADD']}`, data
-  );
-}
+  getContract(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+  }
 
-getBillingPartyDetail(id: string): Observable<{ status: string; data: any }> {
-  return this.http.get<{ status: string; data: any }>(
-    `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_DETAIL']}/${id}`
-  );
-}
+  deleteContract(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
-// 
+  updateContract(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addContract(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // billing party 
+  getBillingParty(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_ALL']}`, payload
+    );
+  }
+
+  deleteBillingParty(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateBillingParty(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addBillingParty(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  getBillingPartyDetail(id: string): Observable<{ status: string; data: any }> {
+    return this.http.get<{ status: string; data: any }>(
+      `${environment.baseUrl}${BILLING_PARTY_ENDPOINTS['GET_DETAIL']}/${id}`
+    );
+  }
+
+  // 
   getPaymentTerms(payload: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['GET_ALL']}`, payload
@@ -144,5 +144,56 @@ getBillingPartyDetail(id: string): Observable<{ status: string; data: any }> {
       `${environment.baseUrl}${PAYMENT_TERMS_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
-  }  
+  }
+
+  // vendor type api 
+  getVehicleType(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VEHICLE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteVehicleType(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${VEHICLE_TYPE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateVehicleType(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${VEHICLE_TYPE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addVehicleType(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VEHICLE_TYPE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // DRIVER  api 
+  getDriver(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DRIVER_MASTER_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteDriver(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${DRIVER_MASTER_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateDriver(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${DRIVER_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addDriver(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${DRIVER_MASTER_ENDPOINTS['ADD']}`, data
+    );
+  }
+
 }
