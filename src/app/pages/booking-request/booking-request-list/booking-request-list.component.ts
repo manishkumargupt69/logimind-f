@@ -13,6 +13,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { BookingService } from '../services/booking.service';
 
 
 @Component({
@@ -34,6 +35,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
+  private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -112,11 +114,9 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        jobName: { select: { codeValue: true } }
-      }
+    
     };
-    this.config_Service.getJob(apiPayload).subscribe(response => {
+    this.bookingService.getAllBookings(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
