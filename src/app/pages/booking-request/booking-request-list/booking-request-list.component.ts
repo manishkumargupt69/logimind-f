@@ -1,17 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-// PrimeNG Modules
-import { CardModule } from 'primeng/card';
+import { MasterListComponent } from '@/shared/master-list.component';
 import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
-import { TableModule } from 'primeng/table';
-import { ChipModule } from 'primeng/chip';
 import { TooltipModule } from 'primeng/tooltip';
+import type { ColDef } from 'ag-grid-community';
 
 interface BookingRequest {
   id: string;
@@ -37,13 +31,8 @@ interface BookingRequest {
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    CardModule,
+    MasterListComponent,
     ButtonModule,
-    InputTextModule,
-    DropdownModule,
-    TableModule,
-    ChipModule,
     TooltipModule
   ]
 })
@@ -56,6 +45,28 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   loading = false;
   totalRecords = 0;
   pageSize = 25;
+  page = 1;
+  limit = 10;
+  showAddLabel = "Create BR";
+  showEditLabel = "Edit BR";
+  showDeleteLabel = "Delete BR";
+  showViewLabel = "View BR";
+  // MasterListComponent properties
+  rowData: any[] = [];
+  columnDefs: ColDef[] = [];
+  defaultColDef: ColDef = {};
+  gridOptions: any = {};
+  showActionToolbar = true;
+  showGlobalSearch = true;
+  showExportButtons = true;
+  showPagination = true;
+  showAdd = true;
+  showEdit = true;
+  showDelete = false;
+  showView = true;
+  tableKey = 'booking-request-list';
+  moduleName = 'booking-request';
+  componentName = 'booking-request-list';
   
   // Mock data for demonstration
   private mockData: BookingRequest[] = [
@@ -441,6 +452,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   constructor(private router: Router) { }
 
   ngOnInit(): void {
+    this.initializeGrid();
     this.loadBookingRequests();
   }
 
@@ -449,15 +461,162 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  initializeGrid(): void {
+    this.columnDefs = [
+      {
+        field: 'brNumber',
+        headerName: 'BR Number',
+        sortable: true,
+        filter: true,
+        width: 150
+      },
+      {
+        field: 'cnNumber',
+        headerName: 'CN Number',
+        sortable: true,
+        filter: true,
+        width: 150,
+        valueGetter: (params: any) => params.data.cnNumber || '-'
+      },
+      {
+        field: 'customerName',
+        headerName: 'Customer',
+        sortable: true,
+        filter: true,
+        width: 200,
+        cellRenderer: (params: any) => {
+          return `
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 500;">${params.data.customerName}</span>
+              <small style="color: #666;">${params.data.customerCode}</small>
+            </div>
+          `;
+        }
+      },
+      {
+        field: 'serviceType',
+        headerName: 'Service',
+        sortable: true,
+        filter: true,
+        width: 150,
+        cellRenderer: (params: any) => {
+          return `
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 500;">${params.data.serviceType}</span>
+              <small style="color: #666;">${params.data.subServiceType}</small>
+            </div>
+          `;
+        }
+      },
+      {
+        field: 'origin',
+        headerName: 'Origin',
+        sortable: true,
+        filter: true,
+        width: 120
+      },
+      {
+        field: 'destination',
+        headerName: 'Destination',
+        sortable: true,
+        filter: true,
+        width: 120
+      },
+      {
+        field: 'brStatus',
+        headerName: 'BR Status',
+        sortable: true,
+        filter: true,
+        width: 130,
+        cellRenderer: (params: any) => {
+          const status = params.data.brStatus;
+          const statusClass = this.getStatusStyleClass(status);
+          return `<span class="status-chip ${statusClass}">${status}</span>`;
+        }
+      },
+      {
+        field: 'transportMode',
+        headerName: 'Transport Mode',
+        sortable: true,
+        filter: true,
+        width: 140
+      },
+      {
+        field: 'brDate',
+        headerName: 'BR Date',
+        sortable: true,
+        filter: true,
+        width: 120,
+        valueFormatter: (params: any) => {
+          return params.value ? new Date(params.value).toLocaleDateString() : '';
+        }
+      }
+    ];
+
+    this.defaultColDef = {
+      resizable: true,
+      sortable: true,
+      filter: true,
+      flex: 1,
+      minWidth: 100
+    };
+
+    this.gridOptions = {
+      rowSelection: 'single',
+      suppressRowClickSelection: false,
+      onRowClicked: (event: any) => {
+        this.onRowClicked(event);
+      }
+    };
+  }
+
   loadBookingRequests(): void {
     this.loading = true;
     // Simulate API call
     setTimeout(() => {
       this.bookingRequests = [...this.mockData];
+      this.rowData = this.bookingRequests;
       this.totalRecords = this.mockData.length;
       this.loading = false;
     }, 500);
   }
+
+  onRowClicked(event: any): void {
+    console.log('Row clicked:', event.data);
+  }
+
+  onPayloadChange(payload: any): void {
+    console.log('Payload changed:', payload);
+    // Here you would typically call your API with the payload
+    // For now, we'll just reload the data
+    this.loadBookingRequests();
+  }
+
+  onAdd(): void {
+    this.navigateToCreate();
+  }
+
+  onEdit(selectedRow: any): void {
+    if (selectedRow && selectedRow) {
+      this.editBookingRequest(selectedRow?.id);
+    }
+  }
+
+  onView(): void {
+    // Handle view action
+    console.log('View action triggered');
+  }
+
+  onDelete(selectedIds: string[]): void {
+    // Handle delete action
+    console.log('Delete action triggered for IDs:', selectedIds);
+  }
+
+  exportFn = (payload: any): Observable<any> => {
+    // Implement export functionality
+    console.log('Exporting data with payload:', payload);
+    return new Observable();
+  };
 
   refreshData(): void {
     this.loadBookingRequests();
@@ -473,7 +632,12 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   }
 
   editBookingRequest(id: string): void {
-    this.router.navigate(['edit', id]);
+    this.router.navigate(['operations/booking-request/create'], { 
+      queryParams: { 
+        mode: 'edit', 
+        id: id 
+      } 
+    });
   }
 
   viewStatus(id: string): void {

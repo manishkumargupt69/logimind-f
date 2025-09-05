@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -63,12 +64,13 @@ interface StatusOption {
     DropdownModule,
     ToastModule,
     ConfirmDialogModule,
-    TooltipModule
+    TooltipModule,
+    BackButtonComponent
   ],
   providers: [MessageService, ConfirmationService]
 })
 export class ServiceJobsComponent implements OnInit {
-  
+ 
   services: Service[] = [];
   editDialogVisible = false;
   editingJob: Job | null = null;

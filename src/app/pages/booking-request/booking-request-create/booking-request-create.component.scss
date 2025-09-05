@@ -43,13 +43,21 @@
       flex-wrap: wrap;
       gap: 2rem;
       
+      .header-left {
+        // Back button styles are handled by the common BackButtonComponent
+      }
+      
       .title-section {
+        flex: 1;
+        text-align: center;
+        
         .main-title {
           font-size: 1.1rem;
           font-weight: 700;
           margin: 0 0 0.5rem 0;
           display: flex;
           align-items: center;
+          justify-content: center;
           gap: 1rem;
           
           i {
@@ -1201,6 +1209,12 @@
 // Responsive Design
 @media (max-width: 1024px) {
   .booking-request-create-container {
+    .create-header .header-content {
+      .header-left {
+        // Back button styles are handled by the common BackButtonComponent
+      }
+    }
+    
     .form-container .step-content .step-panel .form-grid {
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 1rem;
@@ -1213,11 +1227,32 @@
     .create-header .header-content {
       flex-direction: column;
       text-align: center;
+      gap: 1rem;
       
-      .title-section .main-title {
-        font-size: 2rem;
-        justify-content: center;
+      .header-left {
+        order: 1;
+        align-self: flex-start;
+        
+        // Back button styles are handled by the common BackButtonComponent
       }
+      
+      .title-section {
+        order: 2;
+        
+        .main-title {
+          font-size: 2rem;
+          justify-content: center;
+        }
+      }
+      
+      .progress-info {
+        order: 3;
+      }
+      
+      .header-actions {
+        order: 4;
+      }
+    }
       
       .progress-info {
         text-align: center;
@@ -1253,12 +1288,16 @@
       }
     }
   }
-}
+
 
 @media (max-width: 480px) {
   .booking-request-create-container {
     .create-header .header-content {
       padding: 0 1rem;
+      
+      .header-left {
+        // Back button styles are handled by the common BackButtonComponent
+      }
       
       .title-section .main-title {
         font-size: 1.8rem;
