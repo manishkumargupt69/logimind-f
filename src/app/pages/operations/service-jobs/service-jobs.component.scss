@@ -68,9 +68,19 @@
     z-index: 2;
     
     .header-content {
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1rem;
+      
+      .header-left {
+        // Back button styles are handled by the common BackButtonComponent
+      }
       
       .header-title {
+        flex: 1;
+        text-align: center;
+        
         h2 {
           font-size: 2rem;
           font-weight: 700;
@@ -724,6 +734,12 @@
 
     .header-section {
       .header-content {
+        padding: 0 0.5rem;
+        
+        .header-left {
+          // Back button styles are handled by the common BackButtonComponent
+        }
+        
         .header-title {
           h2 {
             font-size: 1.5rem;
@@ -787,6 +803,22 @@
 
 @media (max-width: 480px) {
   .service-jobs-container {
+    .header-section {
+      .header-content {
+        padding: 0 0.25rem;
+        
+        .header-left {
+          // Back button styles are handled by the common BackButtonComponent
+        }
+        
+        .header-title {
+          h2 {
+            font-size: 1.25rem;
+          }
+        }
+      }
+    }
+    
     .summary-cards {
       grid-template-columns: 1fr;
     }

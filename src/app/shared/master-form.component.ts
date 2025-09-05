@@ -57,7 +57,7 @@ export class MasterFormComponent {
           'client', 'user', 'company', 'role', 'user-role', 'role-component', 'component',
           'language', 'financial-year', 'process-level', 'system-level', 'job', 'access-management', 'access-management-table',
           'transport-route', 'service-network', 'location', 'ship-point',
-          'customer', 'vendor', 'billing-party', 'ghu', 'cus-ghu-map', 'quick-code'].includes(segment)
+          'customer', 'vendor', 'billing-party', 'ghu', 'cus-ghu-map', 'quick-code','prefix','vehicle-type'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -140,7 +140,7 @@ export class MasterFormComponent {
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',
       'service': '/master/config/service',
-      'quick-code': '/master/config/quickCode/quick-code',
+      'quickCode': '/master/quick-code/quick-code',
       'client': '/master/client/client',
       'company': '/master/org/company',
       'user': '/master/org/user',
@@ -160,7 +160,9 @@ export class MasterFormComponent {
       'packing-material': '/master/item/packing-material',
       'oem': '/master/item/oem',
       'equipment': '/master/item/equipment',
-      'service-job-map': '/master/config/service-job-map'
+      'service-job-map': '/master/config/service-job-map',
+      'prefix': '/master/network/prefix',
+      'vehicle-type': '/master/party/vehicle-type',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

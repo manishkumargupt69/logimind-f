@@ -36,6 +36,10 @@ export class CustomerComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAddLabel = "Add";
+  showEditLabel = "Edit";
+  showDeleteLabel = "Delete";
+  showViewLabel = "View";
   moduleName = '';
   componentName = '';
   columnDefs = [];

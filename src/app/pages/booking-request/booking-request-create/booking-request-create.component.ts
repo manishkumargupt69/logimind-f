@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy, effect } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -58,7 +59,8 @@ interface StepItem {
     TooltipModule,
     ProgressBarModule,
     TableModule,
-    DialogModule
+    DialogModule,
+    BackButtonComponent
   ],
   providers: [
     ConfirmationService,
@@ -157,6 +159,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private bookingService: BookingService,
@@ -167,6 +170,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    // Check for edit mode from query parameters
+    this.route.queryParams.subscribe(params => {
+      if (params['mode'] === 'edit' && params['id']) {
+        this.isEditMode = true;
+        this.bookingId = params['id'];
+        console.log('Edit mode activated for booking ID:', this.bookingId);
+      }
+    });
+
     // Initialize form first
     this.initializeForm();
     
@@ -186,6 +198,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
+      
+      // Load booking data if in edit mode
+      if (this.isEditMode && this.bookingId) {
+        this.loadBookingForEdit();
+      }
       
       // Ensure form is properly initialized
       if (this.bookingForm) {
@@ -222,6 +239,46 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       console.error('Error updating booking location:', error);
       this.bookingLocationDisplay = 'Error updating location';
     }
+  }
+
+  private loadBookingForEdit(): void {
+    if (!this.bookingId) return;
+    
+    // For now, we'll use mock data. In a real implementation, you would call your API
+    const mockBookingData = {
+      brNumber: 'BR-2024-001',
+      customerRef: 'CUST-REF-001',
+      brDate: new Date('2024-01-15'),
+      customerCode: 'CUST001',
+      transportServiceTypeId: 'service-1',
+      subServiceType: 'sub-service-1',
+      additionalServices: ['service-1', 'service-2'],
+      consignorId: 'consignor-1',
+      consignorName: 'ABC Logistics Ltd',
+      consignorAddress: '123 Main St, Mumbai',
+      consignorContact: '+91-9876543210',
+      consignorEmail: 'abc@logistics.com',
+      consigneeId: 'consignee-1',
+      consigneeName: 'XYZ Transport Co',
+      consigneeAddress: '456 Business Ave, Delhi',
+      consigneeContact: '+91-9876543211',
+      consigneeEmail: 'xyz@transport.com',
+      origin: 'Mumbai',
+      destination: 'Delhi',
+      transportMode: 'Road',
+      bookingLocation: 'MUMBAI',
+      // Add other fields as needed
+    };
+
+    // Patch the form with the booking data
+    this.bookingForm.patchValue(mockBookingData);
+    
+    console.log('Booking data loaded for edit:', mockBookingData);
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Edit Mode',
+      detail: 'Booking data loaded for editing'
+    });
   }
 
   private initializeTempForms(): void {
@@ -1094,37 +1151,71 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private submitBookingRequest(): void {
     const formData = this.bookingForm.value;
     
-    // Send form data directly without cleaning
-    this.bookingService.createBooking(formData).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Booking request submitted successfully!'
-          });
-          
-          // Navigate to list or view the created BR
-          setTimeout(() => {
-            this.router.navigate(['/operations/booking-request/list']);
-          }, 2000);
-        } else {
+    if (this.isEditMode && this.bookingId) {
+      // Update existing booking
+      this.bookingService.updateBooking(this.bookingId, formData).subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Booking request updated successfully!'
+            });
+            
+            // Navigate to list
+            setTimeout(() => {
+              this.router.navigate(['/operations/booking-request/list']);
+            }, 2000);
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response.message || 'Failed to update booking request'
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error updating booking:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: response.message || 'Failed to submit booking request'
+            detail: 'Failed to update booking request. Please try again.'
           });
         }
-      },
-      error: (error) => {
-        console.error('Error submitting booking:', error);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to submit booking request. Please try again.'
-        });
-      }
-    });
+      });
+    } else {
+      // Create new booking
+      this.bookingService.createBooking(formData).subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Booking request submitted successfully!'
+            });
+            
+            // Navigate to list or view the created BR
+            setTimeout(() => {
+              this.router.navigate(['/operations/booking-request/list']);
+            }, 2000);
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response.message || 'Failed to submit booking request'
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error submitting booking:', error);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to submit booking request. Please try again.'
+          });
+        }
+      });
+    }
   }
 
   // Helper methods for summary display
@@ -1613,14 +1704,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
      return total;
    }
 
-   getTotalChargeAmount(): number {
-     let total = 0;
-     if (this.ChargeArray && this.ChargeArray.length > 0) {
-       this.ChargeArray.controls.forEach((control: any) => {
-         total += control.get('totalAmount')?.value || 0;
-       });
-     }
-     return total;
-   }
+     getTotalChargeAmount(): number {
+    let total = 0;
+    if (this.ChargeArray && this.ChargeArray.length > 0) {
+      this.ChargeArray.controls.forEach((control: any) => {
+        total += control.get('totalAmount')?.value || 0;
+      });
+    }
+    return total;
+  }
 }
 

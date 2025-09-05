@@ -417,3 +417,24 @@ export const SERVICE_TYPE_ENDPOINTS = {
     DELETE: `service/delete-service`,
     GET_DETAIL: `service/details-service`
 };
+export const PREFIX_ENDPOINTS = {
+    ADD: `prefix/add-prefix`,
+    GET_ALL: `prefix/search-prefix`,
+    UPDATE: `prefix/update-prefix`,
+    DELETE: `prefix/delete-prefix`,
+    GET_DETAIL: `prefix/details-prefix`
+};
+export const VEHICLE_TYPE_ENDPOINTS = {
+    ADD: `vehicleType/add-vehicleType`,
+    GET_ALL: `vehicleType/search-vehicleType`,
+    UPDATE: `vehicleType/update-vehicleType`,
+    DELETE: `vehicleType/delete-vehicleType`,
+    GET_DETAIL: `vehicleType/details-vehicleType`
+};
+export const DRIVER_MASTER_ENDPOINTS = {
+    ADD: `driverMaster/add-driverMaster`,
+    GET_ALL: `driverMaster/search-driverMaster`,
+    UPDATE: `driverMaster/update-driverMaster`,
+    DELETE: `driverMaster/delete-driverMaster`,
+    GET_DETAIL: `driverMaster/details-driverMaster`
+};

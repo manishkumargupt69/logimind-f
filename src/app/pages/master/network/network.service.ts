@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { LOCATION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { LOCATION_ENDPOINTS, PREFIX_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -17,52 +17,52 @@ export class NetworkService {
     return this.http.post(`${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-addTransportRoute(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['ADD']}`,
-    data
-  );
-}
+  addTransportRoute(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['ADD']}`,
+      data
+    );
+  }
 
-updateTransportRoute(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['UPDATE']}/${id}`,
-    data
-  );
-}
-deleteTransportRoute(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['DELETE']}`,
-    { body: { ids } }
-  );
-}
+  updateTransportRoute(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['UPDATE']}/${id}`,
+      data
+    );
+  }
+  deleteTransportRoute(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
   // service network api 
   getServiceNetwork(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['GET_ALL']}`, payload);
   }
-addServiceNetwork(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['ADD']}`,
-    data
-  );
-}
+  addServiceNetwork(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['ADD']}`,
+      data
+    );
+  }
 
-updateServiceNetwork(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['UPDATE']}/${id}`,
-    data
-  );
-}
+  updateServiceNetwork(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['UPDATE']}/${id}`,
+      data
+    );
+  }
 
 
-deleteServiceNetwork(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', 
-    `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['DELETE']}`, 
-    { body: { ids } }
-  );
-}
+  deleteServiceNetwork(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
   // location api 
   getLocation(payload: any): Observable<any> {
@@ -80,12 +80,12 @@ deleteServiceNetwork(ids: string[]): Observable<{ status: string; data: any }> {
       `${environment.baseUrl}${LOCATION_ENDPOINTS['ADD']}`, data
     );
   }
-deleteLocation(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', 
-    `${environment.baseUrl}${LOCATION_ENDPOINTS['DELETE']}`, 
-    { body: { ids } }
-  );
-}
+  deleteLocation(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${LOCATION_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
 
   // ship point api 
@@ -93,22 +93,45 @@ deleteLocation(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.post(`${environment.baseUrl}${SHIP_POINT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-deleteShipPoint(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>('delete', 
-    `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['DELETE']}`, 
-    { body: { ids } }
-  );
-}
-updateShipPoint(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['UPDATE']}/${id}`, data
-  );
-}
+  deleteShipPoint(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+  updateShipPoint(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
 
-addShipPoint(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['ADD']}`, data
-  );
-}
+  addShipPoint(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SHIP_POINT_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // prefix api 
+  getPrefix(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${PREFIX_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  updatePrefix(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${PREFIX_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addPrefix(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${PREFIX_ENDPOINTS['ADD']}`, data
+    );
+  }
+  deletePrefix(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete',
+      `${environment.baseUrl}${PREFIX_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
 }

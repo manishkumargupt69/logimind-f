@@ -47,7 +47,9 @@ import {
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   MATERIAL_ENDPOINTS,
   STATIONARY_ENDPOINTS,
-  SERVICE_ENDPOINTS
+  SERVICE_ENDPOINTS,
+  PREFIX_ENDPOINTS,
+  VEHICLE_TYPE_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -93,7 +95,7 @@ export class MasterApiService {
       'consignor-consignee': CONSIGNOR_CONSIGNEE_ENDPOINTS,
       'material': MATERIAL_ENDPOINTS,
       'service': SERVICE_ENDPOINTS,
-      'quick-code': QUICK_CODE_ENDPOINTS,
+      'quickCode': QUICK_CODE_ENDPOINTS,
       'client': CLIENT_ENDPOINTS,
       'company': COMPANY_ENDPOINTS,
       'user': USER_ENDPOINTS,
@@ -113,7 +115,9 @@ export class MasterApiService {
       'packing-material': PACKING_MATERIAL_ENDPOINTS,
       'oem': OEM_ENDPOINTS,
       'equipment': EQUIPMENT_ENDPOINTS,
-      'service-job-map': SERVICE_JOB_MAPPING_ENDPOINTS
+      'service-job-map': SERVICE_JOB_MAPPING_ENDPOINTS,
+      'prefix': PREFIX_ENDPOINTS,
+      'vehicle-type': VEHICLE_TYPE_ENDPOINTS
     };
 
     return endpointMap[master] || null;
