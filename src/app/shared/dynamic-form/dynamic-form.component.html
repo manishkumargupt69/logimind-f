@@ -529,8 +529,10 @@
 
             <td>
               <div class="action-buttons">
-                <button
+               <button 
+                 type="button"
                   pButton
+                  *ngIf="!field?.config?.hideEditButton"
                   icon="pi pi-pencil"
                   class="p-button-sm p-button-outlined p-button-info"
                   (click)="onTabularEdit(item, i, field?.name)"
@@ -538,6 +540,7 @@
                   tooltipPosition="top"
                 ></button>
                 <button
+                type="button"
                   pButton
                   icon="pi pi-trash"
                   class="p-button-sm p-button-outlined p-button-danger"
