@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS, PACKING_MATERIAL_ENDPOINTS } from '@/apiEndPoint';
+import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
