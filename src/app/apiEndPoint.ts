@@ -239,14 +239,6 @@ export const ITEM_ENDPOINTS = {
     GET_DETAIL: `item/details-item`
 };
 
-export const PACKING_MATERIAL_ENDPOINTS = {
-    ADD: `packingMaterial/add-packing`,
-    GET_ALL: `packingMaterial/search-packing`,
-    UPDATE: `packingMaterial/update-packing`,
-    DELETE: `packingMaterial/delete-packing`,
-    GET_DETAIL: `packingMaterial/details-packing`
-};
-
 export const OEM_ENDPOINTS = {
     ADD: `oem/add-oem`,
     GET_ALL: `oem/search-oem`,
@@ -437,4 +429,11 @@ export const DRIVER_MASTER_ENDPOINTS = {
     UPDATE: `driverMaster/update-driverMaster`,
     DELETE: `driverMaster/delete-driverMaster`,
     GET_DETAIL: `driverMaster/details-driverMaster`
+};
+export const VEHICLE_ENDPOINTS = {
+    ADD: `vehicle/add-vehicle`,
+    GET_ALL: `vehicle/search-vehicle`,
+    UPDATE: `vehicle/update-vehicle`,
+    DELETE: `vehicle/delete-vehicle`,
+    GET_DETAIL: `vehicle/details-vehicle`
 };
