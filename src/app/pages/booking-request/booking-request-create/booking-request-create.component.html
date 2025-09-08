@@ -1257,6 +1257,20 @@
                   <div class="form-grid">
                     <div class="form-field">
                       <label>
+                        Document Type <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentType')">*</span>
+                      </label>
+                      <p-select 
+                        formControlName="documentType"
+                        [options]="documentTypeOptions"
+                        placeholder="Select document type"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempDocumentForm.get('documentType')?.invalid && tempDocumentForm.get('documentType')?.touched">
+                        Document type is required
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label>
                         Document Name <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentName')">*</span>
                       </label>
                       <input 
@@ -1270,20 +1284,7 @@
                       </div>
                     </div>
 
-                    <div class="form-field">
-                      <label>
-                        Document Type <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentType')">*</span>
-                      </label>
-                      <p-select 
-                        formControlName="documentType"
-                        [options]="documentTypeOptions"
-                        placeholder="Select document type"
-                        class="w-full"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempDocumentForm.get('documentType')?.invalid && tempDocumentForm.get('documentType')?.touched">
-                        Document type is required
-                      </div>
-                    </div>
+                   
 
                     <div class="form-field">
                       <label>
