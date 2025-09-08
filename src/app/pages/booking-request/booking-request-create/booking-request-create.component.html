@@ -283,7 +283,7 @@
               
               <div class="form-field">
                 <label for="rdd">
-                  RDD (Required Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
+                  RDD (Request Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
                 <p-datepicker 
                   id="rdd" 
@@ -361,6 +361,7 @@
                       (drop)="onDrop($event, i)"
                       (dragenter)="onDragEnter($event)"
                       (dragleave)="onDragLeave($event)"
+                      (dragend)="onDragEnd($event)"
                     >
                       <div class="service-number">{{ i + 1 }}</div>
                       <i class="pi pi-bars drag-handle"></i>
@@ -892,7 +893,7 @@
                     
                     <div class="form-field">
                       <label>
-                        Chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
+                        Chargeable qty <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
                       <input 
                         pInputText

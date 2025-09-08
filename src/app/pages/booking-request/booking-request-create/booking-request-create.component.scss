@@ -1387,18 +1387,6 @@
   gap: 0.5rem;
 }
 
-  .service-item {
-    display: flex;
-    align-items: center;
-    padding: 0.75rem;
-    background: white;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    cursor: move;
-    transition: all 0.2s ease;
-    gap: 0.75rem;
-  }
-
   .service-number {
     display: flex;
     align-items: center;
@@ -1412,6 +1400,18 @@
     font-weight: 600;
     min-width: 24px;
   }
+
+.service-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  cursor: move;
+  transition: all 0.2s ease;
+  gap: 0.75rem;
+}
 
 .service-item:hover {
   background: #f8f9fa;

@@ -905,15 +905,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Drag and drop methods for additional services
   onDrop(event: DragEvent, dropIndex: number): void {
     event.preventDefault();
-    const target = event.currentTarget as HTMLElement;
-    target.classList.remove('drag-over');
+    event.stopPropagation();
+    
+    // Remove drag-over class from all items
+    const allItems = document.querySelectorAll('.service-item');
+    allItems.forEach(item => item.classList.remove('drag-over'));
     
     if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
       // Reorder the array
       const services = [...this.selectedAdditionalServices];
       const draggedService = services[this.draggedItemIndex];
+      
+      // Remove the dragged item
       services.splice(this.draggedItemIndex, 1);
-      services.splice(dropIndex, 0, draggedService);
+      
+      // Adjust drop index if dragging down (since we removed an item above)
+      const adjustedDropIndex = this.draggedItemIndex < dropIndex ? dropIndex - 1 : dropIndex;
+      
+      // Insert at new position
+      services.splice(adjustedDropIndex, 0, draggedService);
       
       this.selectedAdditionalServices = services;
       
@@ -1551,13 +1561,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
+    
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', index.toString());
     }
   }
 
   onDragOver(event: DragEvent): void {
     event.preventDefault();
+    event.stopPropagation();
+    
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
     }
@@ -1565,13 +1579,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onDragEnter(event: DragEvent): void {
     event.preventDefault();
+    event.stopPropagation();
+    
     const target = event.currentTarget as HTMLElement;
-    target.classList.add('drag-over');
+    const targetIndex = Array.from(target.parentElement?.children || []).indexOf(target);
+    
+    // Only add drag-over class if it's not the same item being dragged
+    if (this.draggedItemIndex !== null && this.draggedItemIndex !== targetIndex) {
+      target.classList.add('drag-over');
+    }
   }
 
   onDragLeave(event: DragEvent): void {
+    event.stopPropagation();
     const target = event.currentTarget as HTMLElement;
     target.classList.remove('drag-over');
+  }
+
+  onDragEnd(event: DragEvent): void {
+    // Clean up visual feedback
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+    
+    // Remove drag-over class from all items
+    const allItems = document.querySelectorAll('.service-item');
+    allItems.forEach(item => item.classList.remove('drag-over'));
+    
+    this.draggedItemIndex = null;
   }
 
   removeService(index: number): void {
