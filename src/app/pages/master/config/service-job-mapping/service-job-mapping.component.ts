@@ -99,20 +99,32 @@ export class ServiceJobMappingComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
+
+
+      "select": {
         "service": {
-          "include":
-          {
-            "serviceName": true
+          "select": {
+            "serviceCode": true,
+            "serviceName": {
+              "select": {
+                "codeValue": true
+              }
+            }
           }
         },
         "job": {
-          "include":
-          {
-            "jobName": true
+          "select": {
+            "jobCode": true,
+            "description": true,
+            "instructions": true,
+            "jobName": {
+              "select": {
+                "codeValue": true
+              }
+            }
           }
-
         }
+
       }
 
     };
