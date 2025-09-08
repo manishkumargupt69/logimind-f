@@ -1,4 +1,4 @@
- import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
@@ -33,7 +33,7 @@ ModuleRegistry.registerModules([]);
     NgIf,
 
   ],
-template: `
+  template: `
 <div
   style="
     display: flex;
@@ -151,22 +151,22 @@ template: `
 
 `,
 
-  
+
 })
 export class MasterListComponent implements OnInit, OnChanges {
   theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
     className: string;
     style: { [key: string]: string };
   };
-@Input() exportFn!: (payload: any) => Observable<any>;
-  
+  @Input() exportFn!: (payload: any) => Observable<any>;
+
   @Input() tableKey!: string;
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
   @Input() columnDefs: ColDef[] = [];
   @Input() defaultColDef: ColDef = {};
   @Input() gridOptions: any;
-@Input() rowSelection: 'single' | 'multiple' | undefined = 'multiple';
+  @Input() rowSelection: 'single' | 'multiple' | undefined = 'multiple';
   @Input() page: number = 1;
   @Input() limit: number = 10;
   @Input() showActionToolbar: boolean = true;
@@ -199,161 +199,161 @@ export class MasterListComponent implements OnInit, OnChanges {
   isSettingsLoaded: boolean = false;
   private settingId: string | null = null;
   private hasAppliedSavedSettings = false;
-private isColumnSettingsOpen: boolean = false;
-private isApplyingSettings = false;
-private currentUserId: string | null = null;
-public isReadOnlySettings: boolean = false;
-isOwner: boolean = false;
-settingOwnerId: string = '';
+  private isColumnSettingsOpen: boolean = false;
+  private isApplyingSettings = false;
+  private currentUserId: string | null = null;
+  public isReadOnlySettings: boolean = false;
+  isOwner: boolean = false;
+  settingOwnerId: string = '';
 
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
     private geoService: GeoServiceService
-  ) {}
+  ) { }
 
 
 
 
-private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
-  const columnState = this.gridApi?.getColumnState?.() || [];
+  private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
+    const columnState = this.gridApi?.getColumnState?.() || [];
 
-const dto = columnState.map((state, index) => {
-  const match = settings.find(s => s.field === state.colId);
-  return {
-    field: state.colId,
-    headerName: match?.headerName || state.colId,
-    hide: state.hide ?? false,
-    filter: true,
-    sortable: true,
-    directValue: null,
-    order: match?.order ?? index,
-    width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null
-  };
-});
+    const dto = columnState.map((state, index) => {
+      const match = settings.find(s => s.field === state.colId);
+      return {
+        field: state.colId,
+        headerName: match?.headerName || state.colId,
+        hide: state.hide ?? false,
+        filter: true,
+        sortable: true,
+        directValue: null,
+        order: match?.order ?? index,
+        width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null
+      };
+    });
 
 
- console.log('📤 Saving DTO to API:', dto); 
+    console.log('📤 Saving DTO to API:', dto);
 
-  return dto;
-}
-
-// private finishInit() {
-//   this.isSettingsLoaded = true;
-//   this.cdr.detectChanges();
-
-//   if (this.gridApi && !this.hasAppliedSavedSettings) {
-//     this.applySettingsToGrid(this.columnSettings);
-//     this.hasAppliedSavedSettings = true;
-//   }
-// }
-
-private finishInit() {
-  // ✅ Apply readonly-safe defaultColDef
-  this.defaultColDef = {
-    ...this.defaultColDef,
-    resizable: !this.isReadOnlySettings,
-    sortable: true,
-    filter: true
-  };
-
-  this.gridOptions = {
-    ...this.gridOptions,
-    suppressMovableColumns: this.isReadOnlySettings,
-    suppressColumnMoveAnimation: this.isReadOnlySettings,
-    suppressDragLeaveHidesColumns: this.isReadOnlySettings,
-    suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
-  };
-
-  // ✅ Patch suppressMenu into each individual column
-  this.columnDefs = this.columnDefs.map(def => ({
-    ...def,
-    suppressMenu: this.isReadOnlySettings
-  }));
-
-  this.isSettingsLoaded = true;
-  this.cdr.detectChanges();
-
-  if (this.gridApi && !this.hasAppliedSavedSettings) {
-    this.applySettingsToGrid(this.columnSettings);
-    this.hasAppliedSavedSettings = true;
+    return dto;
   }
-}
 
-ngOnInit() {
+  // private finishInit() {
+  //   this.isSettingsLoaded = true;
+  //   this.cdr.detectChanges();
 
-  // ✅ Extract current user ID from localStorage
-  const loginInfoRaw = localStorage.getItem('loginInfo');
-  
-  if (loginInfoRaw) {
-    try {
-      const loginInfo = JSON.parse(loginInfoRaw);
-      const userId = loginInfo?.userData?.id;
+  //   if (this.gridApi && !this.hasAppliedSavedSettings) {
+  //     this.applySettingsToGrid(this.columnSettings);
+  //     this.hasAppliedSavedSettings = true;
+  //   }
+  // }
 
-      if (userId) {
-        this.currentUserId = userId.toString();
-      }
-      this.isOwner = this.currentUserId === this.settingOwnerId;
+  private finishInit() {
+    // ✅ Apply readonly-safe defaultColDef
+    this.defaultColDef = {
+      ...this.defaultColDef,
+      resizable: !this.isReadOnlySettings,
+      sortable: true,
+      filter: true
+    };
 
-      console.log('✅ Loaded current user ID from loginInfo:', this.currentUserId);
-    } catch (err) {
-      console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
+    this.gridOptions = {
+      ...this.gridOptions,
+      suppressMovableColumns: this.isReadOnlySettings,
+      suppressColumnMoveAnimation: this.isReadOnlySettings,
+      suppressDragLeaveHidesColumns: this.isReadOnlySettings,
+      suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
+    };
+
+    // ✅ Patch suppressMenu into each individual column
+    this.columnDefs = this.columnDefs.map(def => ({
+      ...def,
+      suppressMenu: this.isReadOnlySettings
+    }));
+
+    this.isSettingsLoaded = true;
+    this.cdr.detectChanges();
+
+    if (this.gridApi && !this.hasAppliedSavedSettings) {
+      this.applySettingsToGrid(this.columnSettings);
+      this.hasAppliedSavedSettings = true;
     }
   }
 
-  this.gridOptions = {
-    ...this.gridOptions,
-    components: {
-      ...(this.gridOptions?.components || {}),
-      sortAlwaysHeader: SortAlwaysHeaderComponent,
-    },
-  };
+  ngOnInit() {
 
-  this.loadTableSettings();
-}
+    // ✅ Extract current user ID from localStorage
+    const loginInfoRaw = localStorage.getItem('loginInfo');
 
+    if (loginInfoRaw) {
+      try {
+        const loginInfo = JSON.parse(loginInfoRaw);
+        const userId = loginInfo?.userData?.id;
 
+        if (userId) {
+          this.currentUserId = userId.toString();
+        }
+        this.isOwner = this.currentUserId === this.settingOwnerId;
 
+        console.log('✅ Loaded current user ID from loginInfo:', this.currentUserId);
+      } catch (err) {
+        console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
+      }
+    }
 
-ngOnChanges(changes: SimpleChanges) {
-  if (changes['tableKey'] && !changes['tableKey'].firstChange) {
-        console.log('tableKey changed, reloading settings for:', this.tableKey);
+    this.gridOptions = {
+      ...this.gridOptions,
+      components: {
+        ...(this.gridOptions?.components || {}),
+        sortAlwaysHeader: SortAlwaysHeaderComponent,
+      },
+    };
 
-    this.settingId = null;
-    this.hasAppliedSavedSettings = false;
-    this.isSettingsLoaded = false;
     this.loadTableSettings();
   }
 
-  if (changes['page']) {
-    this.page = changes['page'].currentValue;
+
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['tableKey'] && !changes['tableKey'].firstChange) {
+      console.log('tableKey changed, reloading settings for:', this.tableKey);
+
+      this.settingId = null;
+      this.hasAppliedSavedSettings = false;
+      this.isSettingsLoaded = false;
+      this.loadTableSettings();
+    }
+
+    if (changes['page']) {
+      this.page = changes['page'].currentValue;
+    }
+    if (changes['limit']) {
+      this.limit = changes['limit'].currentValue;
+    }
+
+    if (
+      changes['columnDefs'] &&
+      this.columnDefs?.length &&
+      this.isSettingsLoaded &&
+      !this.hasAppliedSavedSettings
+    ) {
+      this.applySettingsToGrid(this.columnSettings);
+      this.hasAppliedSavedSettings = true;
+    }
   }
-  if (changes['limit']) {
-    this.limit = changes['limit'].currentValue;
+
+
+  onGridReady(params: any) {
+    this.gridApi = params.api;
+
+    console.log('📥 Full rowData passed to ag-grid:', this.rowData);
+
+    if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
+      this.applySettingsToGrid(this.columnSettings);
+      this.hasAppliedSavedSettings = true;
+    }
   }
-
-  if (
-    changes['columnDefs'] &&
-    this.columnDefs?.length &&
-    this.isSettingsLoaded &&
-    !this.hasAppliedSavedSettings
-  ) {
-    this.applySettingsToGrid(this.columnSettings);
-    this.hasAppliedSavedSettings = true;
-  }
-}
-
-
-onGridReady(params: any) {
-  this.gridApi = params.api;
-
-  console.log('📥 Full rowData passed to ag-grid:', this.rowData);
-
-  if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
-    this.applySettingsToGrid(this.columnSettings);
-    this.hasAppliedSavedSettings = true;
-  }
-}
 
 
   emitPayload(filterModel: any = this.lastFilterModel) {
@@ -375,29 +375,29 @@ onGridReady(params: any) {
     this.payloadChange.emit(payload);
   }
   onColumnMoved(event: any) {
-  console.log('📦 Column moved event fired');
+    console.log('📦 Column moved event fired');
 
-  if (this.isColumnSettingsOpen || this.isApplyingSettings) {
-    console.log('⏸️ Skipping save: settings dialog is open or settings are being applied');
-    return;
-  }
+    if (this.isColumnSettingsOpen || this.isApplyingSettings) {
+      console.log('⏸️ Skipping save: settings dialog is open or settings are being applied');
+      return;
+    }
 
-  this.saveColumnSettingsRemote();
-}
-
-onColumnResized(event: any) {
-  if (event.finished && !this.isColumnSettingsOpen && !this.isApplyingSettings) {
-    console.log('📏 Column resized');
     this.saveColumnSettingsRemote();
   }
-}
 
-onColumnVisible(event: any) {
-  if (this.isColumnSettingsOpen || this.isApplyingSettings) {
-    return;
+  onColumnResized(event: any) {
+    if (event.finished && !this.isColumnSettingsOpen && !this.isApplyingSettings) {
+      console.log('📏 Column resized');
+      this.saveColumnSettingsRemote();
+    }
   }
- this.saveColumnSettingsRemote();  
-}
+
+  onColumnVisible(event: any) {
+    if (this.isColumnSettingsOpen || this.isApplyingSettings) {
+      return;
+    }
+    this.saveColumnSettingsRemote();
+  }
 
   parseFilterModel(model: any): any {
     const parsed: any = {};
@@ -423,21 +423,21 @@ onColumnVisible(event: any) {
     this.searchString = search;
     this.page = 1;
     this.emitPayload();
-    
+
   }
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
-  console.log('🖱️ Row clicked event:', event);
-  console.log('📌 Data from clicked row (event.data):', event.data);
-  console.log('📥 Original rowData array:', this.rowData);
+    console.log('🖱️ Row clicked event:', event);
+    console.log('📌 Data from clicked row (event.data):', event.data);
+    console.log('📥 Original rowData array:', this.rowData);
   }
 
-onSelectionChanged(event: any) {
-  const api = event.api || event;
-  const selectedRows = api.getSelectedRows();
-  this.selectedRow = selectedRows;  
-}
+  onSelectionChanged(event: any) {
+    const api = event.api || event;
+    const selectedRows = api.getSelectedRows();
+    this.selectedRow = selectedRows;
+  }
 
 
   goToPage(newPage: number) {
@@ -469,7 +469,7 @@ onSelectionChanged(event: any) {
 
   openColumnSettings() {
     if (!this.gridApi) return;
-  this.isColumnSettingsOpen = true; 
+    this.isColumnSettingsOpen = true;
     const columnState = this.gridApi.getColumnState();
 
     this.columnSettings = this.columnDefs.map(col => {
@@ -483,336 +483,340 @@ onSelectionChanged(event: any) {
 
     this.showColumnSettings = true;
   }
-onColumnSettingsClose() {
-  this.showColumnSettings = false;
-  this.isColumnSettingsOpen = false; 
-}
-
-applyColumnSettings(updatedSettings: ColumnSetting[]) {
-  this.showColumnSettings = false;
-  this.isColumnSettingsOpen = false;
-
-  updatedSettings.forEach(setting => {
-    this.gridApi.setColumnsVisible([setting.field], setting.visible);
-  });
-
-  //Apply widths after visibility changes
-  const widthUpdates = updatedSettings
-    .filter(s => s.visible && s.width != null)
-    .map(s => ({ key: s.field, newWidth: s.width! }));
-
-  if (widthUpdates.length) {
-    this.gridApi.setColumnWidths(widthUpdates);
+  onColumnSettingsClose() {
+    this.showColumnSettings = false;
+    this.isColumnSettingsOpen = false;
   }
 
-  const updatedDefs = this.columnDefs.map(col => {
-    const match = updatedSettings.find(s => s.field === col.field);
-    return {
-      ...col,
-      headerName: match?.headerName || col.headerName,
-      hide: match ? !match.visible : col.hide
-    };
-  });
+  applyColumnSettings(updatedSettings: ColumnSetting[]) {
+    this.showColumnSettings = false;
+    this.isColumnSettingsOpen = false;
 
-  this.columnDefs = [...updatedDefs];
-  this.columnSettings = updatedSettings;
-  this.cdr.detectChanges();
+    updatedSettings.forEach(setting => {
+      this.gridApi.setColumnsVisible([setting.field], setting.visible);
+    });
 
-  this.gridApi.refreshHeader();
-  this.gridApi.refreshCells({ force: true });
-
-  this.saveSettingsToRemote(updatedSettings);
-}
-
-
-private saveColumnSettingsRemote() {
-  if (this.isColumnSettingsOpen) {
-    console.log('Skipping save because settings are being applied');
-  return;
-}
-  if (!this.gridApi || !this.tableKey) return;
-
-  const columnState = this.gridApi.getColumnState();
-
-  const newSettings: ColumnSetting[] = columnState.map((state, index) => {
-    const colDef = this.columnDefs.find(c => c.field === state.colId);
-    return {
-      field: state.colId,
-      headerName: colDef?.headerName || state.colId,
-      visible: !state.hide,
-      order: index,
-      width: state.width ?? null
-    };
-    
-  });
-console.log('📝 Saving column settings including width:', newSettings);
-
-  // 🔍 Compare with previous settings
-const hasAnyDiff = newSettings.some((newSetting, index) => {
-  const old = this.columnSettings[index];
-  return (
-    old.field !== newSetting.field ||
-    old.visible !== newSetting.visible ||
-    old.order !== newSetting.order ||
-    old.width !== newSetting.width
-  );
-});
-
-if (!hasAnyDiff) {
-  console.log('🛑 No changes in column settings');
-  return;
-}
-
-  
-  // ✅ Changes detected — update
-  this.columnSettings = newSettings;
-  this.cdr.detectChanges();
-  this.saveSettingsToRemote(newSettings);
-}
-
-private saveSettingsToRemote(settings: ColumnSetting[]) {
-  const dtoSettings = this.mapToDto(settings);
-
-  const payload: { tableName: string; settings: any[]; targetUserId?: string } = {
-    tableName: this.tableKey,
-    settings: dtoSettings
-  };
-
-  // Only include targetUserId if needed
-
-  this.geoService.saveTableSetting(payload).subscribe({
-    next: (res: any) => {
-      console.log('✅ Settings saved remotely');
-      if (res?.data?.id) {
-        this.settingId = res.data.id;
-      }
-    },
-    error: (err: any) => {
-      console.error('❌ Failed to save settings remotely', err);
-    }
-  });
-}
-
-resetSettings() {
-  this.settingId = null;  // Clear the ID so next save will create new
-  this.columnSettings = this.columnDefs.map(col => ({
-    field: col.field || '',
-    headerName: col.headerName || col.field || '',
-    visible: true
-  }));
-  this.applySettingsToGrid(this.columnSettings);
-}
-
-applySettingsToGrid(settings: ColumnSetting[]) {
-  console.log('🔧 Applying settings:', settings);
-    this.isApplyingSettings = true;
-  const sortedSettings = [...settings].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-  const columnState = sortedSettings.map(setting => ({
-    colId: setting.field,
-    hide: !setting.visible,
-    width: setting.width ?? undefined, 
-    order: setting.order ?? 0           
-  }));
-const orderedDefs = [...this.columnDefs].sort((a, b) => {
-  const aOrder = settings.find(s => s.field === a.field)?.order ?? 0;
-  const bOrder = settings.find(s => s.field === b.field)?.order ?? 0;
-  return aOrder - bOrder;
-});
-
-this.columnDefs = [...orderedDefs];  // ✅ Important
-
-  this.gridApi.applyColumnState({
-    state: columnState,
-    applyOrder: true
-  });
-
-  setTimeout(() => {
-    const widthUpdates = settings
-      .filter(s => s.width != null)
+    //Apply widths after visibility changes
+    const widthUpdates = updatedSettings
+      .filter(s => s.visible && s.width != null)
       .map(s => ({ key: s.field, newWidth: s.width! }));
 
-    console.log('📐 Applying delayed widths:', widthUpdates);
-    this.gridApi.setColumnWidths(widthUpdates);
-        this.isApplyingSettings = false;
+    if (widthUpdates.length) {
+      this.gridApi.setColumnWidths(widthUpdates);
+    }
 
-  }, 100); 
-  const updatedDefs = this.columnDefs.map(col => {
-    const match = settings.find(s => s.field === col.field);
-    return {
-      ...col,
-      headerName: match?.headerName || col.headerName
+    const updatedDefs = this.columnDefs.map(col => {
+      const match = updatedSettings.find(s => s.field === col.field);
+      return {
+        ...col,
+        headerName: match?.headerName || col.headerName,
+        hide: match ? !match.visible : col.hide
+      };
+    });
+
+    this.columnDefs = [...updatedDefs];
+    this.columnSettings = updatedSettings;
+    this.cdr.detectChanges();
+
+    this.gridApi.refreshHeader();
+    this.gridApi.refreshCells({ force: true });
+
+    this.saveSettingsToRemote(updatedSettings);
+  }
+
+
+  private saveColumnSettingsRemote() {
+    if (!this.isOwner) {
+      return;
+    }
+
+    if (this.isColumnSettingsOpen) {
+      console.log('Skipping save because settings are being applied');
+      return;
+    }
+    if (!this.gridApi || !this.tableKey) return;
+
+    const columnState = this.gridApi.getColumnState();
+
+    const newSettings: ColumnSetting[] = columnState.map((state, index) => {
+      const colDef = this.columnDefs.find(c => c.field === state.colId);
+      return {
+        field: state.colId,
+        headerName: colDef?.headerName || state.colId,
+        visible: !state.hide,
+        order: index,
+        width: state.width ?? null
+      };
+
+    });
+    console.log('📝 Saving column settings including width:', newSettings);
+
+    // 🔍 Compare with previous settings
+    const hasAnyDiff = newSettings.some((newSetting, index) => {
+      const old = this.columnSettings[index];
+      return (
+        old.field !== newSetting.field ||
+        old.visible !== newSetting.visible ||
+        old.order !== newSetting.order ||
+        old.width !== newSetting.width
+      );
+    });
+
+    if (!hasAnyDiff) {
+      console.log('🛑 No changes in column settings');
+      return;
+    }
+
+
+    // ✅ Changes detected — update
+    this.columnSettings = newSettings;
+    this.cdr.detectChanges();
+    this.saveSettingsToRemote(newSettings);
+  }
+
+  private saveSettingsToRemote(settings: ColumnSetting[]) {
+    const dtoSettings = this.mapToDto(settings);
+
+    const payload: { tableName: string; settings: any[]; targetUserId?: string } = {
+      tableName: this.tableKey,
+      settings: dtoSettings
     };
-  });
 
-  this.columnDefs = [...updatedDefs];
-  this.columnSettings = settings;
-  this.cdr.detectChanges();
+    // Only include targetUserId if needed
 
-  this.gridApi.refreshHeader();
-  this.gridApi.refreshCells({ force: true });
-}
+    this.geoService.saveTableSetting(payload).subscribe({
+      next: (res: any) => {
+        console.log('✅ Settings saved remotely');
+        if (res?.data?.id) {
+          this.settingId = res.data.id;
+        }
+      },
+      error: (err: any) => {
+        console.error('❌ Failed to save settings remotely', err);
+      }
+    });
+  }
+
+  resetSettings() {
+    this.settingId = null;  // Clear the ID so next save will create new
+    this.columnSettings = this.columnDefs.map(col => ({
+      field: col.field || '',
+      headerName: col.headerName || col.field || '',
+      visible: true
+    }));
+    this.applySettingsToGrid(this.columnSettings);
+  }
+
+  applySettingsToGrid(settings: ColumnSetting[]) {
+    console.log('🔧 Applying settings:', settings);
+    this.isApplyingSettings = true;
+    const sortedSettings = [...settings].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+    const columnState = sortedSettings.map(setting => ({
+      colId: setting.field,
+      hide: !setting.visible,
+      width: setting.width ?? undefined,
+      order: setting.order ?? 0
+    }));
+    const orderedDefs = [...this.columnDefs].sort((a, b) => {
+      const aOrder = settings.find(s => s.field === a.field)?.order ?? 0;
+      const bOrder = settings.find(s => s.field === b.field)?.order ?? 0;
+      return aOrder - bOrder;
+    });
+
+    this.columnDefs = [...orderedDefs];  // ✅ Important
+
+    this.gridApi.applyColumnState({
+      state: columnState,
+      applyOrder: true
+    });
+
+    setTimeout(() => {
+      const widthUpdates = settings
+        .filter(s => s.width != null)
+        .map(s => ({ key: s.field, newWidth: s.width! }));
+
+      console.log('📐 Applying delayed widths:', widthUpdates);
+      this.gridApi.setColumnWidths(widthUpdates);
+      this.isApplyingSettings = false;
+
+    }, 100);
+    const updatedDefs = this.columnDefs.map(col => {
+      const match = settings.find(s => s.field === col.field);
+      return {
+        ...col,
+        headerName: match?.headerName || col.headerName
+      };
+    });
+
+    this.columnDefs = [...updatedDefs];
+    this.columnSettings = settings;
+    this.cdr.detectChanges();
+
+    this.gridApi.refreshHeader();
+    this.gridApi.refreshCells({ force: true });
+  }
 
 
-// loadTableSettings() {
-//   if (!this.tableKey) return;
+  // loadTableSettings() {
+  //   if (!this.tableKey) return;
 
-//   this.settingId = null;
-//   this.hasAppliedSavedSettings = false;
-//   this.isSettingsLoaded = false;
+  //   this.settingId = null;
+  //   this.hasAppliedSavedSettings = false;
+  //   this.isSettingsLoaded = false;
 
-//   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-//     next: (res) => {
-//       const settingForCurrentTable = res?.data || null;
+  //   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+  //     next: (res) => {
+  //       const settingForCurrentTable = res?.data || null;
 
-//       if (settingForCurrentTable) {
-//         this.settingId = settingForCurrentTable.id;
+  //       if (settingForCurrentTable) {
+  //         this.settingId = settingForCurrentTable.id;
 
-//         const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
-//         const currentId = this.currentUserId?.toString?.() ?? '';
+  //         const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
+  //         const currentId = this.currentUserId?.toString?.() ?? '';
 
-//         console.log('👤 Logged-in User ID:', currentId);
-//         console.log('📋 Owner of Table Settings ID:', ownerId);
+  //         console.log('👤 Logged-in User ID:', currentId);
+  //         console.log('📋 Owner of Table Settings ID:', ownerId);
 
-//         this.settingOwnerId = ownerId;
-//         this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
-//         this.isReadOnlySettings = currentId !== ownerId;
+  //         this.settingOwnerId = ownerId;
+  //         this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
+  //         this.isReadOnlySettings = currentId !== ownerId;
 
-//         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-//           field: s.field,
-//           headerName: s.headerName || s.field,
-//           visible: s.hide === false,
-//           order: s.order ?? null,
-//           width: s.width ?? null,
-//           sortable: s.sortable ?? true,
-//           filter: s.filter ?? true
-//         }));
+  //         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+  //           field: s.field,
+  //           headerName: s.headerName || s.field,
+  //           visible: s.hide === false,
+  //           order: s.order ?? null,
+  //           width: s.width ?? null,
+  //           sortable: s.sortable ?? true,
+  //           filter: s.filter ?? true
+  //         }));
 
-//         this.columnDefs = this.columnSettings.map(setting => ({
-//           field: setting.field,
-//           headerName: setting.headerName,
-//           hide: !setting.visible,
-//           sortable: setting.sortable,
-//           filter: setting.filter,
-//           width: setting.width ?? undefined,
-//           headerComponent: 'sortAlwaysHeader'
-//         }));
+  //         this.columnDefs = this.columnSettings.map(setting => ({
+  //           field: setting.field,
+  //           headerName: setting.headerName,
+  //           hide: !setting.visible,
+  //           sortable: setting.sortable,
+  //           filter: setting.filter,
+  //           width: setting.width ?? undefined,
+  //           headerComponent: 'sortAlwaysHeader'
+  //         }));
 
-//         this.finishInit();
-//       } else {
-//         this.isReadOnlySettings = false;
-//         this.isOwner = true;  // Assume owner if no saved settings
-//         this.finishInit();
-//       }
-//     },
-//     error: (err) => {
-//       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
-//       this.isReadOnlySettings = false;
-//       this.isOwner = true;
-//       this.finishInit();
-//     }
-//   });
-// }
-loadTableSettings() {
-  if (!this.tableKey) return;
+  //         this.finishInit();
+  //       } else {
+  //         this.isReadOnlySettings = false;
+  //         this.isOwner = true;  // Assume owner if no saved settings
+  //         this.finishInit();
+  //       }
+  //     },
+  //     error: (err) => {
+  //       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
+  //       this.isReadOnlySettings = false;
+  //       this.isOwner = true;
+  //       this.finishInit();
+  //     }
+  //   });
+  // }
+  loadTableSettings() {
+    if (!this.tableKey) return;
 
-  this.settingId = null;
-  this.hasAppliedSavedSettings = false;
-  this.isSettingsLoaded = false;
+    this.settingId = null;
+    this.hasAppliedSavedSettings = false;
+    this.isSettingsLoaded = false;
 
-  this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-    next: (res) => {
-      const settingForCurrentTable = res?.data || null;
+    this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+      next: (res) => {
+        const settingForCurrentTable = res?.data || null;
 
-      if (settingForCurrentTable) {
-        this.settingId = settingForCurrentTable.id;
+        if (settingForCurrentTable) {
+          this.settingId = settingForCurrentTable.id;
 
-        const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
-        const currentId = this.currentUserId?.toString?.() ?? '';
+          const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
+          const currentId = this.currentUserId?.toString?.() ?? '';
 
-        this.settingOwnerId = ownerId;
-        this.isOwner = currentId === ownerId;
-        this.isReadOnlySettings = currentId !== ownerId;
+          this.settingOwnerId = ownerId;
+          this.isOwner = currentId === ownerId;
+          this.isReadOnlySettings = currentId !== ownerId;
 
-        this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-          field: s.field,
-          headerName: s.headerName || s.field,
-          visible: s.hide === false,
-          order: s.order ?? null,
-          width: s.width ?? null,
-          sortable: s.sortable ?? true,
-          filter: s.filter ?? true
-        }));
+          this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+            field: s.field,
+            headerName: s.headerName || s.field,
+            visible: s.hide === false,
+            order: s.order ?? null,
+            width: s.width ?? null,
+            sortable: s.sortable ?? true,
+            filter: s.filter ?? true
+          }));
 
-this.columnDefs = this.columnSettings.map((setting, index) => {
-  const isFirstColumn = index === 0; 
+          this.columnDefs = this.columnSettings.map((setting, index) => {
+            const isFirstColumn = index === 0;
             const headerTextLength = (setting.headerName || setting.field || '').length;
-          const approxCharWidth = 8; 
-          const iconSpace = 48; 
-          const padding = 20; 
-          
-          const minWidth = Math.max(
-            headerTextLength * approxCharWidth + iconSpace + padding,
-            120 
-          );
+            const approxCharWidth = 8;
+            const iconSpace = 48;
+            const padding = 20;
+
+            const minWidth = Math.max(
+              headerTextLength * approxCharWidth + iconSpace + padding,
+              120
+            );
             const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
 
-          return {
-            field: setting.field,
-            headerName: setting.headerName,
-            hide: !setting.visible,
-            sortable: setting.sortable,
-            filter: setting.filter,
-             editable: false,
-            width: setting.width ?? undefined,
-            minWidth,
-            headerComponent: 'sortAlwaysHeader',
-              ...(showCheckboxes  && {
-    checkboxSelection: true,
-    headerCheckboxSelection: true,
-  })
+            return {
+              field: setting.field,
+              headerName: setting.headerName,
+              hide: !setting.visible,
+              sortable: setting.sortable,
+              filter: setting.filter,
+              editable: false,
+              width: setting.width ?? undefined,
+              minWidth,
+              headerComponent: 'sortAlwaysHeader',
+              ...(showCheckboxes && {
+                checkboxSelection: true,
+                headerCheckboxSelection: true,
+              })
 
-          };
-        });
+            };
+          });
 
-        this.finishInit();
-      } else {
+          this.finishInit();
+        } else {
+          this.isReadOnlySettings = false;
+          this.isOwner = true;  // Assume owner if no saved settings
+          this.finishInit();
+        }
+      },
+      error: (err) => {
+        console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
         this.isReadOnlySettings = false;
-        this.isOwner = true;  // Assume owner if no saved settings
+        this.isOwner = true;
         this.finishInit();
       }
-    },
-    error: (err) => {
-      console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
-      this.isReadOnlySettings = false;
-      this.isOwner = true;
-      this.finishInit();
+    });
+  }
+  onClearFilters() {
+    if (this.gridApi) {
+      this.gridApi.setFilterModel(null);
+      this.gridApi.onFilterChanged();
+      this.lastFilterModel = {};
+      this.page = 1;
+      this.emitPayload();
+      console.log('🧹 All filters cleared');
     }
-  });
-}
-onClearFilters() {
-  if (this.gridApi) {
-    this.gridApi.setFilterModel(null);
-    this.gridApi.onFilterChanged();   
-    this.lastFilterModel = {};
-    this.page = 1;
-    this.emitPayload();                
-    console.log('🧹 All filters cleared');
+  } emitSelectedIdsForDelete() {
+    if (!Array.isArray(this.selectedRow) || this.selectedRow.length === 0) {
+      return;
+    }
+    const idsOnly = this.selectedRow.map((row: any) => row.id);
+    this.delete.emit(idsOnly);
   }
-}emitSelectedIdsForDelete() {
-  if (!Array.isArray(this.selectedRow) || this.selectedRow.length === 0) {
-    return;
-  }
-  const idsOnly = this.selectedRow.map((row: any) => row.id);
-  this.delete.emit(idsOnly);
-}
 
-get enableEdit() {
-  if (Array.isArray(this.selectedRow)) {
-    return this.selectedRow.length === 1;
-  } 
-  return !!this.selectedRow; 
-}
+  get enableEdit() {
+    if (Array.isArray(this.selectedRow)) {
+      return this.selectedRow.length === 1;
+    }
+    return !!this.selectedRow;
+  }
 
 
 
