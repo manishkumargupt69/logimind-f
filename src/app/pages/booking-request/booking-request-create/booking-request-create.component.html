@@ -425,6 +425,22 @@
                     
                     <div class="form-field">
                       <label>
+                        Booking Type For <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'bookingTypeFor')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="bookingTypeForOptions" 
+                        formControlName="bookingTypeFor"
+                        placeholder="Select Booking Type"
+                        (onChange)="onBookingTypeForChange($event)"
+                        class="w-full"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempShipmentForm.get('bookingTypeFor')?.invalid && tempShipmentForm.get('bookingTypeFor')?.touched">
+                        Booking Type For is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <label>
                         GHU Description <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuDescription')">*</span>
                       </label>
                       <input 
@@ -520,9 +536,9 @@
                         Contains <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'contains')">*</span>
                       </label>
                       <p-select 
-                        [options]="articleOptions" 
+                        [options]="getContainsOptions()" 
                         formControlName="contains"
-                        placeholder="Enter Contents Description"
+                        placeholder="Select Contains"
                         class="w-full"
                       ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('contains')?.invalid && tempShipmentForm.get('contains')?.touched">
@@ -603,6 +619,7 @@
                     <tr>
                      
                       <th>GHU</th>
+                      <th>Booking Type For</th>
                       <th>GHU Description</th>
                       <th>Qty</th>
                       <th>Weight</th>
@@ -619,13 +636,14 @@
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
                       <td>{{ getGHULabel(shipment.get('ghu')?.value) }}</td>
+                      <td>{{ getBookingTypeForLabel(shipment.get('bookingTypeFor')?.value) }}</td>
                       <td>{{ shipment.get('ghuDescription')?.value }}</td>
                       <td>{{ shipment.get('quantity')?.value }}</td>
                       <td>{{ shipment.get('weight')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('dimensions')?.value }}</td>
                       <td>{{ shipment.get('volume')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('ghuSerialNo')?.value }}</td>
-                      <td>{{  getArticleLabel(shipment.get('contains')?.value)}}</td>
+                      <td>{{ getContainsLabel(shipment.get('contains')?.value) }}</td>
                       <td>{{ shipment.get('goodsValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ shipment.get('hsnCode')?.value }}</td>
                       <td>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</td>

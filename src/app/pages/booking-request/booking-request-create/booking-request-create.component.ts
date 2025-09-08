@@ -107,6 +107,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   transportServiceTypeOptions: any[] = [];
   riskCoverOptions: any[] = [];
   articleOptions: any[] = [];
+  materialMasterOptions: any[] = [];
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
@@ -116,6 +117,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ghuOptions: any[] = [];
   uomOptions: any[] = [];
   hazardousOptions: any[] = [];
+  bookingTypeForOptions: any[] = [];
   // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
@@ -304,6 +306,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempShipmentForm = this.fb.group({
      
       ghu: ['', Validators.required], // GHU (renamed from packingTypeId)
+      bookingTypeFor: ['', Validators.required], // Booking Type For
       ghuDescription: ['', Validators.required], // GHU Description
       quantity: [0, [Validators.required, Validators.min(1)]],
       weight: [0, [Validators.required, Validators.min(0.1)]],
@@ -385,7 +388,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Customer options will be loaded from API
     this.loadCustomerOptions();
-    this.loadArticleOptions();
+    // this.loadArticleOptions();
     this.loadTransportServiceTypeOptions();
     this.loadConsignorConsigneeOptions();
     this.loadGHUOptions();
@@ -410,6 +413,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.hazardousOptions = [
       { label: 'Yes', value: 'Y' },
       { label: 'No', value: 'N' }
+    ];
+
+    // Booking Type For options
+    this.bookingTypeForOptions = [
+      { label: 'HHG', value: 'HHG' },
+      { label: 'Commercial', value: 'Commercial' }
     ];
 
 
@@ -725,6 +734,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const defaultValues = {
   
       ghu: '',
+      bookingTypeFor: '',
       ghuDescription: '',
       quantity: 0,
       weight: 0,
@@ -1017,6 +1027,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return option ? option.label : value;
   }
 
+  getMaterialMasterLabel(value: string): string {
+    const option = this.materialMasterOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  getBookingTypeForLabel(value: string): string {
+    const option = this.bookingTypeForOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  }
+
+  getContainsLabel(value: string): string {
+    // This method will determine which label to use based on the booking type
+    // For now, we'll check both article and material master options
+    const articleOption = this.articleOptions.find(opt => opt.value === value);
+    if (articleOption) return articleOption.label;
+    
+    const materialOption = this.materialMasterOptions.find(opt => opt.value === value);
+    if (materialOption) return materialOption.label;
+    
+    return value;
+  }
+
   getGHULabel(value: string): string {
     const option = this.ghuOptions.find(opt => opt.value === value);
     return option ? option.label : value;
@@ -1127,7 +1159,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return true;
   }
 
-        private getStepFields(step: number): string[] {
+  private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
           1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId'],
           2: ['shipmentDetails'], // Goods info - handled through array
@@ -1135,26 +1167,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           4: ['instructions'], // Instructions - handled through array
           5: ['invoice'], // Invoice - handled through array
           6: ['documents'], // Documents - handled through array
-          7: [] // Review step
-        };
-        return stepFields[step] || [];
-      }
+      7: [] // Review step
+    };
+    return stepFields[step] || [];
+  }
 
   // Form submission
   onSubmit(): void {
     if (this.bookingForm.valid) {
       // Form is complete and valid, submit directly
-      this.submitBookingRequest();
+          this.submitBookingRequest();
     }  else {
       // Form is incomplete and user hasn't confirmed
-      this.confirmationService.confirm({
-        message: 'Form is incomplete. Do you want to submit anyway?',
-        header: 'Submit Incomplete Form',
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.submitBookingRequest();
-        }
-      });
+        this.confirmationService.confirm({
+          message: 'Form is incomplete. Do you want to submit anyway?',
+          header: 'Submit Incomplete Form',
+          icon: 'pi pi-exclamation-triangle',
+          accept: () => {
+            this.submitBookingRequest();
+          }
+        });
     }
   }
 
@@ -1196,35 +1228,35 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else {
       // Create new booking
       this.bookingService.createBooking(formData).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Booking request submitted successfully!'
-            });
-            
-            // Navigate to list or view the created BR
-            setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
-            }, 2000);
-          } else {
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: response.message || 'Failed to submit booking request'
-            });
-          }
-        },
-        error: (error) => {
-          console.error('Error submitting booking:', error);
+      next: (response) => {
+        if (response.success) {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Booking request submitted successfully!'
+          });
+          
+          // Navigate to list or view the created BR
+          setTimeout(() => {
+            this.router.navigate(['/operations/booking-request/list']);
+          }, 2000);
+        } else {
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to submit booking request. Please try again.'
+            detail: response.message || 'Failed to submit booking request'
           });
         }
-      });
+      },
+      error: (error) => {
+        console.error('Error submitting booking:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to submit booking request. Please try again.'
+        });
+      }
+    });
     }
   }
 
@@ -1493,6 +1525,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }));
     });
   }
+
+  loadMaterialMasterOptions(): void {
+    const payload = {
+      "page": 1,
+      "limit": 100,
+    }
+    this.configService.getMaterials(payload).subscribe((response:any) => {
+      this.materialMasterOptions = response.data.data?.map((item: any) => ({
+        label: `${item.materialName} - ${item.hsnCode}`,
+        value: item.id
+      }));
+    });
+  }
   loadGHUOptions(): void {
     const payload = {
       "page": 1,
@@ -1530,6 +1575,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuDescription: selectedOption?.label
       });
     }
+  }
+
+  onBookingTypeForChange(event: any): void {
+    // Clear the contains field when booking type changes
+    this.tempShipmentForm.patchValue({
+      contains: ''
+    });
+    
+    // Load appropriate options based on booking type
+    if (event.value === 'HHG') {
+      this.loadArticleOptions();
+    } else if (event.value === 'Commercial') {
+      this.loadMaterialMasterOptions();
+    }
+  }
+
+  getContainsOptions(): any[] {
+    const bookingType = this.tempShipmentForm.get('bookingTypeFor')?.value;
+    if (bookingType === 'HHG') {
+      return this.articleOptions;
+    } else if (bookingType === 'Commercial') {
+      return this.materialMasterOptions;
+    }
+    return [];
   }
 
  
