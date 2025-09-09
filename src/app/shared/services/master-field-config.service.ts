@@ -2038,90 +2038,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    // if (master === 'service-job-map') {
-    //   return [
-    //     {
-    //       name: 'serviceJobMap',
-    //       label: 'Service Job Mapping',
-    //       colClass: 'col-span-12',
-    //       config: {
-    //         type: 'tabular',
-    //         editable: false,
-    //         hideEditButton: true,
-    //         validations: {
-    //           required: false
-    //         },
-    //         errorMessages: {
-    //           required: 'At least one mapping is required'
-    //         },
-    //         tabular: {
-    //           columns: [
-    //             {
-    //               name: 'serviceNameId',
-    //               label: 'Service Name',
-    //               colClass: 'col-span-3',
-    //               type: 'select',
-    //               config: {
-    //                 type: 'select',
-    //                 editable: true,
-    //                 validations: {
-    //                   required: true
-    //                 },
-    //                 errorMessages: {
-    //                   required: 'Please select a Service Name'
-    //                 }
-    //               },
-    //               placeholder: 'Select Service Name',
-    //               options: {
-    //                 type: 'dynamic',
-    //                 endpoint: 'service/search-service',
-    //                 payload: {
-    //                   include: {
-    //                     serviceName: true
-    //                   }
-    //                 },
-    //                 optionLabel: 'serviceName.codeValue',
-    //                 optionValue: 'id'
-    //               }
-    //             },
-    //             {
-    //               name: 'jobIds',
-    //               label: 'Job Name',
-    //               colClass: 'col-span-3',
-    //               type: 'multi-select',
-    //               config: {
-    //                 type: 'multi-select',
-    //                 editable: true,
-    //                 validations: {
-    //                   required: true
-    //                 },
-    //                 errorMessages: {
-    //                   required: 'Please select a Job Name'
-    //                 }
-    //               },
-    //               placeholder: 'Select a Job Name',
-    //               options: {
-    //                 type: 'dynamic',
-    //                 endpoint: 'quick/search-generalCode',
-    //                 payload: { filters: { codeType: 'JobMaster' } },
-    //                 optionLabel: 'codeValue',
-    //                 optionValue: 'id'
-    //               }
-    //             }
-
-    //           ],
-    //           defaultData: [],
-    //           allowAdd: true,
-    //           allowEdit: true,
-    //           allowDelete: true,
-    //           allowView: true,
-    //           maxRows: 50,
-    //           minRows: 1
-    //         }
-    //       }
-    //     }
-    //   ];
-    // }
 
     if (master === 'service-job-map') {
       return [
@@ -8377,11 +8293,12 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'from',
+                      name: 'fromGeoName',
                       label: 'From',
                       colClass: 'col-span-4',
                       type: 'text',
                       placeholder: 'Start location',
+                      syncKey: 'fromGeoName',
                       config: {
                         editable: true,
                         validations: { required: true },
@@ -8416,6 +8333,7 @@ export class MasterFieldConfigService {
                       }
                     }
                   ],
+
                   defaultData: [],
                   allowAdd: true,
                   allowEdit: true,
@@ -8606,6 +8524,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
+
     if (master === 'billing-party') {
       return [
         {
@@ -8628,17 +8547,25 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. Ashish Logistics Pvt Ltd',
-              specialCase: "-./#&, ()'"
+              specialCase: "-./#&, ()'",
+              transformType: 'capitalize',
             },
             {
               name: 'customerCode',
               label: 'Customer Code',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Customer code is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: { page: 1, limit: 50 },
+                optionLabel: (item: any) => `${item.code}  (${item.name})`,
+                optionValue: 'id',
               },
               placeholder: 'e.g. CUST001'
             },
@@ -8654,25 +8581,32 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select category',
               options: {
-                type: 'static',
-                values: [
-                  { label: 'Corporate', value: 'Corporate' },
-                  { label: 'Individual', value: 'Individual' },
-                  { label: 'SMB', value: 'SMB' }
-                ]
-              }
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'category' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
             {
               name: 'customerId',
               label: 'Customer ID',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: false
               },
-              placeholder: 'Auto-generated',
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: { page: 1, limit: 50 },
+                optionLabel: 'id',
+                optionValue: 'id',
+              },
+              placeholder: 'customer id ',
               disabled: true
             }
+
           ]
         },
         {
@@ -8684,7 +8618,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true,
+                },
               },
               placeholder: 'e.g. Rahul Sharma'
             },
@@ -8694,7 +8631,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true,
+                },
               },
               placeholder: 'e.g. Manager'
             },
@@ -8732,7 +8672,7 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid phone number'
                 }
               },
-              placeholder: 'e.g. +91-9876543210'
+              placeholder: 'e.g. 9876543210'
             }
           ]
         },
@@ -8767,7 +8707,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select city',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-city',
+                endpoint: 'city/search-city',
                 optionLabel: 'name',
                 optionValue: 'id'
               }
@@ -8785,7 +8725,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select state',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-state',
+                endpoint: 'state/search-state',
                 optionLabel: 'name',
                 optionValue: 'id'
               }
@@ -8803,7 +8743,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal code',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-postalCode',
+                endpoint: 'postalCode/search-postalCode',
                 optionLabel: 'code',
                 optionValue: 'id'
               }
@@ -8821,7 +8761,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select country',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-country',
+                endpoint: 'country/search-country',
                 optionLabel: 'name',
                 optionValue: 'id'
               }
@@ -8854,40 +8794,69 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 18'
             },
             {
-              name: 'gstNumber',
-              label: 'GST Number',
+              name: 'gstNo',
+              label: 'GST No.',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. 27AAEPM1234C1Z5'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                },
+                errorMessages: {
+                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                }
+              },
+              placeholder: 'e.g. 22AAAAA0000A1Z5',
+              transformType: 'uppercaseWithNumbers',
+              syncConfig: {
+                sourceFields: ['stateId', 'panNo'],
+                prefixBuilder: 'gstPrefix'
+              },
+              showWhen: { field: 'gstRegistered', value: true }
             },
             {
-              name: 'stateCode',
-              label: 'State Code',
+              name: 'tinNo',
+              label: 'TIN No',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. 27'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]{11}$',
+                  minlength: 11,
+                  maxlength: 11
+                },
+                errorMessages: {
+                  minlength: 'TIN number must be exactly 11 digits',
+                  maxlength: 'TIN number must be exactly 11 digits'
+                }
+              },
+              showWhen: { field: 'gstRegistered', value: true },
+              placeholder: 'e.g. 98765432190',
+              transformType: 'numbers-only'
             },
             {
-              name: 'tinNumber',
-              label: 'TIN Number',
+              name: 'panNo',
+              label: 'PAN No.',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. 27234567890'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  minlength: 10,
+                  maxlength: 10,
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                },
+                errorMessages: {
+                  pattern: 'PAN number must be in format: ABCDE1234F'
+                }
+              },
+              showWhen: { field: 'gstRegistered', value: true },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. ABCDE1234F',
             },
-            {
-              name: 'panNumber',
-              label: 'PAN Number',
-              colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. AAEPM1234C'
-            },
-            {
-              name: 'cin',
-              label: 'CIN',
-              colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. U12345MH2020PTC123456'
-            }
+
           ]
         },
         {
@@ -8911,8 +8880,8 @@ export class MasterFieldConfigService {
               placeholder: 'Select billing branch',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-branch',
-                optionLabel: 'name',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchName',
                 optionValue: 'id'
               }
             },
@@ -8928,20 +8897,13 @@ export class MasterFieldConfigService {
               label: 'Bill Format',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Bill format is required' }
               },
               placeholder: 'Select bill format',
-              options: {
-                type: 'static',
-                values: [
-                  { label: 'PDF', value: 'PDF' },
-                  { label: 'Excel', value: 'Excel' },
-                  { label: 'Hardcopy', value: 'Hardcopy' }
-                ]
-              }
+
             },
             {
               name: 'creditNoteSeries',
@@ -8962,18 +8924,11 @@ export class MasterFieldConfigService {
               label: 'CR/DR Format',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true
               },
-              placeholder: 'Select format',
-              options: {
-                type: 'static',
-                values: [
-                  { label: 'Standard', value: 'Standard' },
-                  { label: 'Compact', value: 'Compact' },
-                  { label: 'Detailed', value: 'Detailed' }
-                ]
-              }
+              placeholder: ' format',
+              specialCase: './-_'
             },
             {
               name: 'billingPartyWithhold',

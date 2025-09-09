@@ -10,17 +10,17 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NgClass, NgIf } from '@angular/common';
 
 @Component({
-    selector: 'app-login',
-    imports: [ FormsModule, RouterModule, ReactiveFormsModule ,NgIf,NgClass],
-    templateUrl: './login.component.html',
-    styleUrls: ['./login.component.scss'],
+  selector: 'app-login',
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
 })
 export class Login {
   authService = inject(AuthService);
   router = inject(Router);
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
-  constructor(private http: HttpClient ) { 
+  constructor(private http: HttpClient) {
     this.initializeLoginForm();
   }
 
@@ -50,21 +50,21 @@ export class Login {
   onLogin() {
     if (this.loginForm.invalid) {
       this.submitted = true;
-      console.log(this.loginForm , this.submitted)
+      console.log(this.loginForm, this.submitted)
       return
     }
     // Encryption logic
     const random = Math.random();
     const password = this.loginForm.value.password;
     const ciphertext = this.commonService.getSecretKey(environment?.secretKey, password);
-    
+
 
     const loginData = {
       userId: this.loginForm.value.emailId,
       password: ciphertext.password,
-      iv : ciphertext.ivBase64
+      iv: ciphertext.ivBase64
     };
-  
+
     this.http.post<{ status: string; data: any; message: String }>(`${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, loginData).subscribe({
       next: (res) => {
         console.log('Response', res);
@@ -72,8 +72,8 @@ export class Login {
           this.authService.removeToken();
           console.log('Error', res.message);
         } else {
-            this.authService.saveLoginInfo(res?.data);
-            this.router.navigate(['/dashboards']);
+          this.authService.saveLoginInfo(res?.data);
+          this.router.navigate(['/dashboards']);
         }
       },
       error: (err) => {
