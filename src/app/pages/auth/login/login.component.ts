@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -15,35 +15,14 @@ import { NgClass, NgIf } from '@angular/common';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class Login implements OnInit {
+export class Login {
   authService = inject(AuthService);
   router = inject(Router);
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
   constructor(private http: HttpClient) {
     this.initializeLoginForm();
-
-    const rememberedEmail = localStorage.getItem('rememberedEmail');
-    if (rememberedEmail) {
-      this.loginForm.patchValue({
-        emailId: rememberedEmail,
-        rememberMe: true
-      });
-    }
   }
-  ngOnInit(): void {
-    const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
-    const isExpired = loginInfo.expiresAt && Date.now() > loginInfo.expiresAt;
-
-    if (loginInfo.token && !isExpired) {
-      // Token exists and is valid — redirect away from login page
-      this.router.navigate(['/dashboards']);
-    } else if (isExpired) {
-      // Token expired — clean it up
-      localStorage.removeItem('loginInfo');
-    }
-  }
-
 
   loginForm!: FormGroup;
   show = false;
@@ -52,8 +31,7 @@ export class Login implements OnInit {
   initializeLoginForm() {
     this.loginForm = this.fb.group({
       emailId: ['', [Validators.required, Validators.pattern(this.commonService?.regexForEmail)]],
-      password: ['', Validators.required],
-      rememberMe: [false]
+      password: ['', Validators.required]
     });
   }
 
@@ -95,26 +73,6 @@ export class Login implements OnInit {
           console.log('Error', res.message);
         } else {
           this.authService.saveLoginInfo(res?.data);
-          // Store session token only if "Remember Me" is checked
-          const rememberMe = this.loginForm.value.rememberMe;
-          const token = res?.data?.token;
-
-          if (token) {
-            if (rememberMe) {
-              // ✅ Add expiry timestamp (e.g., 7 days from now)
-              const expiresAt = Date.now() + 1 * 24 * 60 * 60 * 1000; // 7 days
-              const loginDataWithExpiry = {
-                ...res.data,
-                expiresAt
-              };
-              localStorage.setItem('loginInfo', JSON.stringify(loginDataWithExpiry));
-            } else {
-              localStorage.removeItem('loginInfo'); // make sure session-only
-            }
-          }
-
-
-
           this.router.navigate(['/dashboards']);
         }
       },
