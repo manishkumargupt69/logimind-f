@@ -108,6 +108,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   riskCoverOptions: any[] = [];
   articleOptions: any[] = [];
   materialMasterOptions: any[] = [];
+  eWaybillOptions: any[] = [];
+  servingBranchOptions: any[] = [];
+  selectedBranch: string = '';
+ 
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
@@ -122,6 +126,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
   customerContractId: any[] = [];
+    deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   
@@ -181,14 +186,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Initialize form first
+    // Set booking location from local storage first
+    this.setBookingLocationFromStorage();
+    
+    // Initialize form after setting location
     this.initializeForm();
     
     // Initialize temp forms immediately
     this.initializeTempForms();
-    
-    // Set booking location from local storage
-    this.setBookingLocationFromStorage();
     
     // Subscribe to branch changes from topbar
     this.branchCommunicationService.branchChange$
@@ -234,7 +239,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingLocationDisplay = branchCode;
       // Update the form control value
       if (this.bookingForm) {
-        this.bookingForm.patchValue({ bookingLocation: branchCode });
+        this.bookingForm.patchValue({ 
+          bookingLocation: branchCode,
+          bookingBranchId: branchCode  // Set the booking branch ID with the branch code
+        });
       }
       console.log('Booking location updated to:', branchCode);
     } catch (error) {
@@ -288,7 +296,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       invoiceNumber: ['', Validators.required],
       invoiceDate: [null, Validators.required],
       value: [null, [Validators.required, Validators.min(0)]],
-      eWaybill: ['', Validators.required],
+      eWaybill: [null, Validators.required],
       expiryDate: [null]
     });
 
@@ -357,8 +365,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
          consigneeName: ['', Validators.required], // Consignee Name (display)
          consigneeAddress: ['', Validators.required], // Consignee Address
         customerContractId: [[], Validators.required], // Customer Contract (Display)
-        bookingLocation: [null], // Booking Location (from localStorage)
         edd: [null], // EDD (Display only-System Calculated)
+        servingBranchId: [[]], 
+        deliveryBranchId: [[]], //
+        bookingBranchId: [this.bookingLocationDisplay || ''], // Will be updated by updateBookingLocation 
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
         brStatus: ['Draft'], // BR Status (Display only – Draft)
@@ -393,21 +403,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadConsignorConsigneeOptions();
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
+    this.loadEwaybillOptions();
   
     // Initialize contract options with "Select Customer First" message
     this.customerContractId = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
+    this.deliveryBranchOptions = [
+      { label: 'Select Consignor First', value: '', disabled: true }
+    ];
+    this.servingBranchOptions = [
+      { label: 'Select Consignee First', value: '', disabled: true }
+    ];
   
 
-    // UOM options
-    this.uomOptions = [
-      { label: 'Per KG', value: 'Per KG' },
-      { label: 'Per Piece', value: 'Per Piece' },
-      { label: 'Per CFT', value: 'Per CFT' },
-      { label: 'Per Ton', value: 'Per Ton' },
-      { label: 'Per Trip', value: 'Per Trip' }
-    ];
 
     // Hazardous options
     this.hazardousOptions = [
@@ -764,16 +773,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const validators = {
      
       ghu: [Validators.required],
-      ghuDescription: [Validators.required],
-      quantity: [Validators.required, Validators.min(1)],
-      weight: [Validators.required, Validators.min(0.1)],
-      dimensions: [Validators.required],
-      volume: [Validators.required, Validators.min(0.1)],
-      ghuSerialNo: [Validators.required],
-      contains: [Validators.required],
-      goodsValue: [Validators.required, Validators.min(0)],
+      ghuDescription: [],
+      quantity: [ Validators.min(1)],
+      weight: [Validators.min(0.1)],
+      dimensions: [],
+      volume: [Validators.min(0.1)],
+      ghuSerialNo: [],
+      contains: [],
+      goodsValue: [Validators.min(0)],
       hsnCode: [],
-      isHazardous: [Validators.required]
+      isHazardous: []
     };
     this.saveArrayItem(
       this.shipmentDetailsArray,
@@ -799,7 +808,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       invoiceNumber: '',
       invoiceDate: null,
       value: null,
-      eWaybill: '',
+      eWaybill: null,
       expiryDate: null
     };
     this.addArrayItem(this.tempInvoiceForm, this.editingInvoiceIndex, defaultValues, 'Invoice');
@@ -1161,7 +1170,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-          1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId'],
+           1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
           2: ['shipmentDetails'], // Goods info - handled through array
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
@@ -1498,6 +1507,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorName: selectedOption.data.locationName,
         consignorAddress: selectedOption.data.address
       });
+      
+      // Reload booking branch options when consignor changes
+      this.loadDeliveryBranchOptions();
     }
   }
 
@@ -1510,6 +1522,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeName: selectedOption.data.locationName,
         consigneeAddress: selectedOption.data.address
       });
+      
+      // Reload serving branch options when consignee changes
+      this.loadServingBranchOptions();
     }
   }
 
@@ -1538,6 +1553,106 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }));
     });
   }
+
+  loadEwaybillOptions(): void {
+    const payload = {
+      "DOCKNO": "RJ32GC0655",
+      "VehicleNo": "MH14LB0684"
+    };
+    this.masterDataService.getEwayBillDetails(payload).subscribe((response: any) => {
+      // Map the response data to dropdown options
+      // Adjust the mapping based on the actual API response structure
+      this.eWaybillOptions = response.data?.map((item: any) => ({
+        label: item.ewaybillNumber || item.eWaybill || item.ewaybill || item.name || item.value,
+        value: item.ewaybillNumber || item.eWaybill || item.ewaybill || item.id || item.value
+      })) || [];
+    });
+  }
+
+  loadServingBranchOptions(): void {
+    // Get postalCodeId from selected consignee
+    const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
+    
+    if (!selectedConsigneeId) {
+      this.servingBranchOptions = [
+        { label: 'Select Consignee First', value: '', disabled: true }
+      ];
+      return;
+    }
+
+    // Find the selected consignee to get postalCodeId
+    const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
+    
+    if (!selectedConsignee || !selectedConsignee.data?.postalCodeId) {
+      this.servingBranchOptions = [
+        { label: 'Select Consignee First', value: '', disabled: true }
+      ];
+      return;
+    }
+
+    const payload = {
+        filters: {
+          postalCodeId: selectedConsignee.data.postalCodeId
+        } 
+    };
+
+    this.masterDataService.getLocationBranch(payload).subscribe((response: any) => {
+      // Map the response data to dropdown options
+      // Adjust the mapping based on the actual API response structure
+      this.servingBranchOptions = response.data?.data?.map((item: any) => ({
+        label: `${item?.branchName} - ${item?.branchCode}` ,
+        value: item?.id
+      })) || [];
+       // If there's only one delivery branch, prefill it
+       if (this.servingBranchOptions.length > 0) {
+        this.bookingForm.patchValue({
+          servingBranchId: this.servingBranchOptions[0].value
+        });
+      }
+    });
+  }
+
+  loadDeliveryBranchOptions(): void {
+    // Get postalCodeId from selected consignor
+    const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
+    
+    if (!selectedConsignorId) {
+      this.deliveryBranchOptions = [
+        { label: 'Select Consignor First', value: '', disabled: true }
+      ];
+      return;
+    }
+
+    // Find the selected consignor to get postalCodeId
+    const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
+    
+    if (!selectedConsignor || !selectedConsignor.data?.postalCodeId) {
+      this.deliveryBranchOptions = [
+        { label: 'Select Consignor First', value: '', disabled: true }
+      ];
+      return;
+    }
+    const payload = {
+      filters: {
+        postalCodeId: selectedConsignor?.data?.postalCodeId
+      } 
+  };
+    this.masterDataService.getLocationBranch(payload).subscribe((response: any) => {
+      // Map the response data to dropdown options
+      // Adjust the mapping based on the actual API response structure
+      this.deliveryBranchOptions = response?.data?.data?.map((item: any) => ({
+        label: `${item?.branchName} - ${item?.branchCode}`,
+        value: item?.id
+      })) || [];
+      // If there's only one delivery branch, prefill it
+      if (this.deliveryBranchOptions.length >0) {
+        this.bookingForm.patchValue({
+          deliveryBranchId: this.deliveryBranchOptions[0].value
+        });
+      }
+    });
+  }
+
   loadGHUOptions(): void {
     const payload = {
       "page": 1,
@@ -1714,6 +1829,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     loadTransportServiceTypeOptions(): void {
     const payload= { filters: { codeType: 'TransportServiceType' } }
     const payload2= { filters: { codeType: 'SubServiceType' } }
+    const payload3= { filters: { codeType: 'UOM' } }
      this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
        this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
          label: `${item.codeValue}`,
@@ -1722,6 +1838,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
      });
      this.masterDataService.getQuickCode(payload2).subscribe((response:any) => {
        this.subServiceTypeOptions = response.data.data?.map((item: any) => ({
+         label: `${item.codeValue}`,
+         value: item.id
+       }));
+     });
+     this.masterDataService.getQuickCode(payload3).subscribe((response:any) => {
+       this.uomOptions = response.data.data?.map((item: any) => ({
          label: `${item.codeValue}`,
          value: item.id
        }));

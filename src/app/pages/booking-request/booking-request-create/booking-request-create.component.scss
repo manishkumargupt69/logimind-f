@@ -1693,3 +1693,20 @@
     gap: 0.5rem;
   }
 }
+
+// Readonly field styling
+.readonly-field {
+  background-color: #f8fafc !important;
+  color: #374151 !important;
+  border: 1px solid #d1d5db !important;
+  cursor: not-allowed !important;
+  
+  &:focus {
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+  
+  &::placeholder {
+    color: #9ca3af !important;
+  }
+}
