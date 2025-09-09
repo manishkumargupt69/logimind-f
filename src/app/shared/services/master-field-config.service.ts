@@ -8666,14 +8666,7 @@ export class MasterFieldConfigService {
                 errorMessages: { required: 'Bill format is required' }
               },
               placeholder: 'Select bill format',
-              options: {
-                type: 'static',
-                values: [
-                  { label: 'PDF', value: 'PDF' },
-                  { label: 'Excel', value: 'Excel' },
-                  { label: 'Hardcopy', value: 'Hardcopy' }
-                ]
-              }
+
             },
             {
               name: 'creditNoteSeries',
@@ -9672,7 +9665,7 @@ export class MasterFieldConfigService {
                   "allowDelete": true
                 }
               }
-            },  
+            },
             {
               name: 'insurances',
               label: 'Insurance',
