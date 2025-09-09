@@ -12,10 +12,6 @@ const routes: Routes = [
     path: 'booking-request',
     loadChildren: () => import('../booking-request/booking-request.module').then(m => m.BookingRequestModule)
   },
-  {
-    path: 'service-jobs',
-    loadComponent: () => import('./service-jobs/service-jobs.component').then(m => m.ServiceJobsComponent)
-  },
   // Future operations can be added here:
   {
     path: 'consignment',

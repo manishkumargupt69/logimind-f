@@ -40,4 +40,10 @@
   [moduleName]="moduleName"
   [componentName]="componentName">
   </app-master-list>
+
+  <!-- Service Jobs Dialog -->
+  <app-service-jobs-dialog 
+    [visible]="serviceJobsDialogVisible"
+    (visibleChange)="closeServiceJobsDialog()">
+  </app-service-jobs-dialog>
 </div>
