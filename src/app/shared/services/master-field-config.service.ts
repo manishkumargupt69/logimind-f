@@ -8288,6 +8288,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
+
     if (master === 'billing-party') {
       return [
         {

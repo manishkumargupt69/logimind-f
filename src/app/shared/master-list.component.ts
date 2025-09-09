@@ -526,6 +526,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
 
   private saveColumnSettingsRemote() {
+
     if (!this.isOwner) {
       return;
     }
