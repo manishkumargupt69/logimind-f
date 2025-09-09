@@ -778,7 +778,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
-    console.log('Setting up dependent field:', field.name, 'parentField:', field.options?.parentField);
     const parentField = field.options.parentField;
     const parentControl = this.form.get(parentField);
 
@@ -966,7 +965,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
-    console.log('loadDependentOptions called for field:', field.name, 'parentValue:', parentValue, 'hasDynamicEndpoints:', !!field.options?.dynamicEndpoints);
 
     let filterValue = '';
     let payloadKey = 'codeType';
@@ -1255,20 +1253,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     };
 
     const fillFromLocationName = (name: string, latKey: string, lngKey: string, linkKey?: string) => {
-      console.log(`🚀 fillFromLocationName called with:`, { name, latKey, lngKey, linkKey });
 
       if (!name?.trim()) {
-        console.log(`⚠️ Empty name provided, clearing fields:`, { latKey, lngKey, linkKey });
         safeSet(latKey, '');
         safeSet(lngKey, '');
         if (linkKey) safeSet(linkKey, '');
         return;
       }
 
-      console.log(`🌍 Fetching coordinates for: ${name} -> ${latKey}, ${lngKey}`);
-
       this.dynamicOptionsService.getGeoFromLocationName(name).subscribe((res: any) => {
-        console.log(`📡 API Response for ${name}:`, res);
 
         // Handle different possible response structures
         let lat = '';
@@ -1297,12 +1290,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           formatted = res.data.formattedAddress || res.data.address || '';
         }
 
-        console.log(`📍 Coordinates extracted for ${name}:`, { lat, lng, formatted });
-
         safeSet(latKey, lat);
         safeSet(lngKey, lng);
-
-        console.log(`📍 Coordinates set for ${name}:`, { lat, lng, latKey, lngKey });
 
         if (linkKey) {
           let link = '';
@@ -1313,13 +1302,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Trigger distance calculation after coordinates are set
         setTimeout(() => {
-          console.log('🔄 Triggering distance calculation after coordinate update');
-          console.log('📍 Current form state before calculation:');
-          console.log('  - fromGoogleLocLatitude:', this.form.get('fromGoogleLocLatitude')?.value);
-          console.log('  - fromGoogleLocLongitude:', this.form.get('fromGoogleLocLongitude')?.value);
-          console.log('  - toGoogleLocLatitude:', this.form.get('toGoogleLocLatitude')?.value);
-          console.log('  - toGoogleLocLongitude:', this.form.get('toGoogleLocLongitude')?.value);
-
           // Only trigger if both from and to coordinates are available
           const fromLat = this.form.get('fromGoogleLocLatitude')?.value;
           const fromLng = this.form.get('fromGoogleLocLongitude')?.value;
@@ -1327,10 +1309,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           const toLng = this.form.get('toGoogleLocLongitude')?.value;
 
           if (fromLat && fromLng && toLat && toLng) {
-            console.log('✅ All coordinates available, triggering distance calculation');
             this.manualTriggerDistanceCalculation();
           } else {
-            console.log('⚠️ Not all coordinates available yet, skipping distance calculation');
           }
         }, 500);
       });
@@ -1409,25 +1389,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Check if we have the required controls
     if (!fromLatCtrl || !fromLngCtrl || !toLatCtrl || !toLngCtrl) {
-      console.log('⚠️ Distance/Time auto-fill: Missing coordinate controls');
-      console.log('  - fromLatCtrl:', !!fromLatCtrl, 'fromLatCtrl?.value:', fromLatCtrl?.value);
-      console.log('  - fromLngCtrl:', !!fromLngCtrl, 'fromLngCtrl?.value:', fromLngCtrl?.value);
-      console.log('  - toLatCtrl:', !!toLatCtrl, 'toLatCtrl?.value:', toLatCtrl?.value);
-      console.log('  - toLngCtrl:', !!toLngCtrl, 'toLngCtrl?.value:', toLngCtrl?.value);
       return;
     }
 
     if (!distanceField || !hoursField || !daysField) {
-      console.log('⚠️ Distance/Time auto-fill: Missing distance/time fields');
-      console.log('  - distanceField:', !!distanceField);
-      console.log('  - hoursField:', !!hoursField);
-      console.log('  - daysField:', !!daysField);
       return;
     }
-
-    console.log('✅ Distance/Time auto-fill setup complete with controls:');
-    console.log('  - Coordinate controls found and subscribed');
-    console.log('  - Distance/Time fields found and ready');
 
     const updateDistance = () => {
       const fromLat = fromLatCtrl?.value;
@@ -1436,85 +1403,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const toLng = toLngCtrl?.value;
       const mode = modeCtrl?.value || 'Road'; // Default to driving if no mode specified
 
-      console.log('🔄 Distance calculation triggered with coordinates:', { fromLat, fromLng, toLat, toLng, mode });
-
       if (!fromLat || !fromLng || !toLat || !toLng) {
-        console.log('⚠️ Skipping Distance API: missing coordinates');
         return;
       }
 
       const origins = `${fromLat},${fromLng}`;
       const destinations = `${toLat},${toLng}`;
-
-      console.log('📡 Hitting Distance API with:', { origins, destinations, mode });
-
+    
       this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
         next: (res) => {
-          console.log('✅ Distance API success:', res);
-          console.log('🔍 Raw response structure:', {
-            hasData: !!res?.data,
-            hasDistance: !!res?.data?.distance,
-            hasDuration: !!res?.data?.duration,
-            distanceKeys: res?.data?.distance ? Object.keys(res.data.distance) : 'No distance',
-            durationKeys: res?.data?.duration ? Object.keys(res.data.duration) : 'No duration',
-            fullDistance: res?.data?.distance,
-            fullDuration: res?.data?.duration
-          });
-
           const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
           const hrs = (res?.duration?.value ?? res?.data?.duration?.value ?? 0) / 3600;
           const days = Math.floor(hrs / 24);
-
-          console.log('🔍 Parsed values:', {
-            rawKm: res?.distance?.kilometers ?? res?.data?.distance?.kilometers,
-            rawDurationValue: res?.duration?.value ?? res?.data?.duration?.value,
-            calculatedKm: km,
-            calculatedHrs: hrs,
-            calculatedDays: days
-          });
 
           // Look for common field name patterns for distance and time fields
           const distanceField = this.form.get('googleKm') || this.form.get('distance') || this.form.get('km') || this.form.get('kilometers');
           const hoursField = this.form.get('t_hrs') || this.form.get('hours') || this.form.get('hrs') || this.form.get('durationHours');
           const daysField = this.form.get('t_days') || this.form.get('days') || this.form.get('durationDays');
 
-          console.log('🔍 Found fields:', {
-            distanceField: !!distanceField,
-            hoursField: !!hoursField,
-            daysField: !!daysField,
-            distanceFieldName: distanceField ? 'Found' : 'Not found',
-            hoursFieldName: hoursField ? 'Found' : 'Not found',
-            daysFieldName: daysField ? 'Found' : 'Not found'
-          });
-
           // Update distance field
           if (distanceField) {
             distanceField.setValue(km, { emitEvent: false });
-            console.log(`✅ Updated distance field with value: ${km}`);
           } else {
-            console.log('❌ Distance field not found');
           }
 
           // Update hours field
           if (hoursField) {
             hoursField.setValue(Math.round(hrs), { emitEvent: false });
-            console.log(`✅ Updated hours field with value: ${Math.round(hrs)}`);
           } else {
-            console.log('❌ Hours field not found');
           }
 
           // Update days field
           if (daysField) {
             daysField.setValue(days, { emitEvent: false });
-            console.log(`✅ Updated days field with value: ${days}`);
           } else {
-            console.log('❌ Days field not found');
           }
-
-          console.log('✅ Updated distance/time fields:', { km, hours: Math.round(hrs), days });
         },
         error: (err) => {
-          console.error('❌ Distance API error', err);
         }
       });
     };
@@ -1537,7 +1462,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Initial calculation if coordinates are already set
     if (fromLatCtrl.value && fromLngCtrl.value && toLatCtrl.value && toLngCtrl.value) {
-      console.log('🚀 Initial distance calculation');
       updateDistance();
     }
   }
@@ -1545,41 +1469,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   fillLatLng(locationData: any) {
-    console.log('[fillLatLng] called with:', locationData);
-
     const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
-
-    console.log(`[fillLatLng] geoType: ${geoType}, geoValue: ${geoValue}, name: ${name}`);
-    console.log(`[fillLatLng] latCtrlPath: ${latCtrlPath}, lngCtrlPath: ${lngCtrlPath}`);
-
     // Try to get latitude control
     const latControl = this.getControlByPath(latCtrlPath);
-    console.log('[fillLatLng] Latitude control:', latControl);
-
     // Try to get longitude control
     const lngControl = this.getControlByPath(lngCtrlPath);
-    console.log('[fillLatLng] Longitude control:', lngControl);
-
     if (!latControl || !lngControl) {
-      console.warn(`[fillLatLng] Latitude or Longitude control missing for paths: ${latCtrlPath} ${lngCtrlPath}`);
       return;
     }
 
     // Assuming locationData contains a location object with lat/lng
     if (locationData.location) {
-      console.log('[fillLatLng] Location data received:', locationData.location);
-
       const { lat, lng } = locationData.location;
 
       if (lat && lng) {
-        console.log(`[fillLatLng] Setting latitude to ${lat} and longitude to ${lng}`);
         latControl.setValue(lat);
         lngControl.setValue(lng);
       } else {
-        console.warn('[fillLatLng] Latitude or Longitude missing in location object');
       }
     } else {
-      console.warn('[fillLatLng] Location object missing in data');
     }
   }
 
@@ -1594,7 +1502,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (control && control.get) {
         control = control.get(part);
       } else {
-        console.warn(`[getControlByPath] Control not found at part: ${part}`);
         return null;
       }
     }
@@ -1658,7 +1565,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             // Also sync with tabular forms that have matching syncKey
             this.syncTabularFields(sourceName, value);
           } catch (error) {
-            console.error('Error in sync fields:', error);
           }
         });
 
@@ -2004,8 +1910,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     const form = this.fb.group(formGroup);
-    console.log(`Tabular form group for ${fieldName}:`, formGroup['value']);
-
     return form;
   }
 
@@ -2243,46 +2147,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return value || '';
   }
 
-  // Get display value for select fields in table
-  // getTabularSelectDisplayValue(item: any, column: any): string {
-  //   if (!item || !column) return '';
-
-  //   const rawValue = item[column.name];
-  //   if (!rawValue) return '';
-
-  //   const isMulti = Array.isArray(rawValue);
-
-  //   const getLabel = (value: any): string => {
-  //     if (column.options?.type === 'dynamic') {
-  //       const fieldName = this.findTabularFieldNameForColumn(column);
-  //       const optionsKey = `tabular_${fieldName}_${column.name}`;
-  //       const cachedOptions = this.fieldOptions[optionsKey] || [];
-
-  //       const optionValue = column.options?.optionValue || 'value';
-  //       const optionLabel = column.options?.optionLabel || 'label';
-  //       // Log to debug
-  //       console.log(`[DisplayValue] Column: ${column.name}, Value: ${rawValue}`);
-  //       console.log(`[DisplayValue] Options:`, Option);
-  //       console.log(`[DisplayValue] optionLabel: ${optionLabel}, optionValue: ${optionValue}`);
-  //       const match = cachedOptions.find(opt =>
-  //         opt[optionValue] === value || opt.id === value || opt.value === value
-  //       );
-  //       return match ? match[optionLabel] || match.label || match.name || value : value;
-  //     } else if (column.options?.data) {
-  //       const match = column.options.data.find((opt: { value: any; }) => opt.value === value);
-  //       return match ? match.label : value;
-  //     }
-
-  //     return value;
-  //   };
-
-  //   if (isMulti) {
-  //     return rawValue.map(val => getLabel(val)).join(', ');
-  //   }
-
-  //   return getLabel(rawValue);
-  // }
-
   getTabularSelectDisplayValue(item: any, column: any): string {
     if (!item || !column) return '';
 
@@ -2385,7 +2249,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             if (isValid) {
               if (Array.isArray(value)) {
                 isValid = value.length > 0; // For arrays (multi-select), it must not be empty
-                console.log(`Array validation for ${column.name}:`, isValid, `Length:`, value.length);
               } else if (typeof value === 'string') {
                 isValid = value.trim() !== ''; // For strings, it must not be empty or just whitespace
               }
@@ -2397,17 +2260,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         });
       });
 
-      console.log(`Tabular field ${fieldName} overall validation:`, isValid);
       return isValid;
     });
   }
 
   // Check if form is valid considering both regular form controls and tabular data
   isFormValidForSubmission(): boolean {
-    console.log('isFormValidForSubmission called');
-    console.log('Form controls:', Object.keys(this.form.controls));
-    console.log('Form valid:', this.form.valid);
-    console.log('hasValidTabularData:', this.hasValidTabularData());
 
     const isFormValid = this.form.valid;
     const hasValidTabularData = this.hasValidTabularData();
@@ -2415,17 +2273,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // If form has controls, it must be valid
     // If form has no controls but has tabular fields, check tabular data
     const hasFormControls = Object.keys(this.form.controls).length > 0;
-
-    console.log('hasFormControls:', hasFormControls);
-
     // Check individual control validity for debugging
     Object.keys(this.form.controls).forEach(controlName => {
       const control = this.form.get(controlName);
-      console.log(`Control ${controlName}:`, {
-        valid: control?.valid,
-        errors: control?.errors,
-        value: control?.value
-      });
     });
 
     // For forms with only tabular fields, check if we have valid tabular data
@@ -2438,14 +2288,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         );
 
       if (hasOnlyTabularFields) {
-        console.log('Form has only tabular fields, checking tabular data validity');
         return hasValidTabularData;
       } else {
-        console.log('Form has regular controls, checking form validity');
         return isFormValid;
       }
     } else {
-      console.log('Form has no controls, checking tabular data validity');
       return hasValidTabularData;
     }
   }
@@ -2680,14 +2527,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // Debug method to check available form fields
   debugFormFields(): void {
     if (!this.form) {
-      console.log('❌ Form not initialized');
       return;
     }
-
-    console.log('🔍 Available form fields:');
     Object.keys(this.form.controls).forEach(key => {
       const control = this.form.get(key);
-      console.log(`  - ${key}: ${control?.value} (type: ${control?.constructor.name})`);
     });
 
     // Check for coordinate-related fields specifically
@@ -2696,13 +2539,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       'toGoogleLocLatitude', 'toGoogleLocLongitude', 'toLatitude', 'toLongitude', 'toLat', 'toLng'
     ];
 
-    console.log('📍 Coordinate fields status:');
     coordinateFields.forEach(fieldName => {
       const control = this.form.get(fieldName);
       if (control) {
-        console.log(`  ✅ ${fieldName}: ${control.value}`);
       } else {
-        console.log(`  ❌ ${fieldName}: Not found`);
       }
     });
 
@@ -2713,21 +2553,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       't_days', 'days', 'durationDays'
     ];
 
-    console.log('⏱️ Distance/Time fields status:');
     distanceTimeFields.forEach(fieldName => {
       const control = this.form.get(fieldName);
       if (control) {
-        console.log(`  ✅ ${fieldName}: ${control.value}`);
       } else {
-        console.log(`  ❌ ${fieldName}: Not found`);
       }
     });
   }
 
   // Manual trigger for distance calculation (for testing)
   manualTriggerDistanceCalculation(): void {
-    console.log('🚀 Manually triggering distance calculation...');
-
     // Look for common field name patterns for coordinates
     const fromLatCtrl = this.form.get('fromGoogleLocLatitude') || this.form.get('fromLatitude') || this.form.get('fromLat');
     const fromLngCtrl = this.form.get('fromGoogleLocLongitude') || this.form.get('fromLongitude') || this.form.get('fromLng');
@@ -2735,7 +2570,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const toLngCtrl = this.form.get('toGoogleLocLongitude') || this.form.get('toLongitude') || this.form.get('toLng');
 
     if (!fromLatCtrl || !fromLngCtrl || !toLatCtrl || !toLngCtrl) {
-      console.log('❌ Missing coordinate controls for manual calculation');
       this.debugFormFields();
       return;
     }
@@ -2745,10 +2579,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const toLat = toLatCtrl.value;
     const toLng = toLngCtrl.value;
 
-    console.log('📍 Current coordinates:', { fromLat, fromLng, toLat, toLng });
-
     if (!fromLat || !fromLng || !toLat || !toLng) {
-      console.log('❌ Missing coordinate values for manual calculation');
       return;
     }
 
@@ -2759,32 +2590,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const origins = `${fromLat},${fromLng}`;
     const destinations = `${toLat},${toLng}`;
 
-    console.log('📡 Calling Distance API with:', { origins, destinations, mode });
-
     this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
       next: (res) => {
-        console.log('✅ Manual Distance API success:', res);
-        console.log('🔍 Manual - Raw response structure:', {
-          hasData: !!res?.data,
-          hasDistance: !!res?.data?.distance,
-          hasDuration: !!res?.data?.duration,
-          distanceKeys: res?.data?.distance ? Object.keys(res.data.distance) : 'No distance',
-          durationKeys: res?.data?.duration ? Object.keys(res.data.duration) : 'No duration',
-          fullDistance: res?.data?.distance,
-          fullDuration: res?.data?.duration
-        });
-
         const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
         const hrs = (res?.duration?.value ?? res?.data?.duration?.value ?? 0) / 3600;
         const days = Math.floor(hrs / 24);
-
-        console.log('🔍 Manual - Parsed values:', {
-          rawKm: res?.distance?.kilometers ?? res?.data?.distance?.kilometers,
-          rawDurationValue: res?.duration?.value ?? res?.data?.duration?.value,
-          calculatedKm: km,
-          calculatedHrs: hrs,
-          calculatedDays: days
-        });
 
         // Look for common field name patterns for distance and time fields
         const distanceField = this.form.get('googleKm') || this.form.get('distance') || this.form.get('km') || this.form.get('kilometers');
@@ -2794,21 +2604,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Update fields if found
         if (distanceField) {
           distanceField.setValue(km, { emitEvent: false });
-          console.log(`✅ Updated distance field (${distanceField.value})`);
         }
         if (hoursField) {
           hoursField.setValue(Math.round(hrs), { emitEvent: false });
-          console.log(`✅ Updated hours field (${hoursField.value})`);
         }
         if (daysField) {
           daysField.setValue(days, { emitEvent: false });
-          console.log(`✅ Updated days field (${daysField.value})`);
         }
-
-        console.log('✅ Manual calculation complete:', { km, hours: Math.round(hrs), days });
       },
       error: (err) => {
-        console.error('❌ Manual Distance API error', err);
       }
     });
   }

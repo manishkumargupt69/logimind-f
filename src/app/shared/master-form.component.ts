@@ -52,12 +52,12 @@ export class MasterFormComponent {
       const urlSegments = this.router.url.split('/');
 
       const masterIndex = urlSegments.findIndex(segment =>
-        ['state', 'district', 'region', 'country', 'city', 'zone', 'sub-zone', 'postal-code', 'suburb',
-          'item', 'article', 'packing-material', 'oem', 'equipment',
-          'client', 'user', 'company', 'role', 'user-role', 'role-component', 'component',
-          'language', 'financial-year', 'process-level', 'system-level', 'job', 'access-management', 'access-management-table',
-          'transport-route', 'service-network', 'location', 'ship-point',
-          'customer', 'vendor', 'billing-party', 'ghu', 'cus-ghu-map', 'quick-code','prefix','vehicle-type'].includes(segment)
+        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb','user-branch',
+          'item', 'article', 'packing-material', 'oem', 'equipment','customerContract','cusGhuMap',
+          'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
+          'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
+          'transport-route', 'service-network', 'location', 'ship-point','driver',
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code','prefix','vehicle-type','vehicle','defaultComponent'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -115,27 +115,27 @@ export class MasterFormComponent {
   private getMasterListRoute(): string {
     const masterRouteMap: { [key: string]: string } = {
       'zone': '/master/geo-location/zone',
-      'sub-zone': '/master/geo-location/sub-zone',
+      'subzone': '/master/geo-location/sub-zone',
       'city': '/master/geo-location/city',
       'state': '/master/geo-location/state',
       'country': '/master/geo-location/country',
       'region': '/master/geo-location/region',
       'district': '/master/geo-location/district',
-      'suburb': '/master/geo-location/suburb',
-      'postal-code': '/master/geo-location/postal-code',
+      'suburb': '/master/geo-location/Suburb',
+      'postalCode': '/master/geo-location/postal-code',
       'role': '/master/org/role',
-      'user-role': '/master/org/user-role',
-      'role-component': '/master/org/role-component',
+      'userRole': '/master/org/user-role',
+      'roleComponent': '/master/org/role-component',
       'component': '/master/org/component',
-      'default-component': '/master/org/default-component',
+      'defaultComponent': '/master/org/default-component',
       'user-branch': '/master/org/user-branch',
-      'system-level': '/master/config/system-level',
-      'process-level': '/master/config/process-level',
+      'systemLevel': '/master/config/system-level',
+      'processLevel': '/master/config/process-level',
       'language': '/master/config/language',
-      'financial-year': '/master/config/financial-year',
+      'financialYear': '/master/config/financial-year',
       'job': '/master/config/job',
       'access-management': '/master/config/access-management',
-      'access-management-table': '/master/config/access-management-table',
+      'accessManagement': '/master/config/access-management-table',
       'stationary': '/master/config/stationary',
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',
@@ -151,18 +151,19 @@ export class MasterFormComponent {
       'customer': '/master/party/customer',
       'vendor': '/master/party/vendor',
       'billing-party': '/master/party/billing-party',
-      'customer-contract': '/master/party/customer-contract',
+      'customerContract': '/master/party/customer-contract',
       'payment-terms': '/master/party/paymentTerm',
       'ghu': '/master/ghu/ghu',
-      'cus-ghu-map': '/master/ghu/cus-ghumap',
+      'cusGhuMap': '/master/ghu/cus-ghumap',
       'item': '/master/item/item',
       'article': '/master/item/article',
-      'packing-material': '/master/item/packing-material',
       'oem': '/master/item/oem',
       'equipment': '/master/item/equipment',
       'service-job-map': '/master/config/service-job-map',
       'prefix': '/master/network/prefix',
       'vehicle-type': '/master/party/vehicle-type',
+      'vehicle': '/master/party/vehicle',
+      'driver': '/master/party/driver'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

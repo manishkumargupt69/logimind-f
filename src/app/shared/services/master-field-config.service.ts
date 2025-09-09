@@ -9390,7 +9390,390 @@ export class MasterFieldConfigService {
         }
       ]
     }
-
+    if (master === 'vehicle') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'vehicleNumber',
+              label: 'Vehicle Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9-]+$'
+                },
+                errorMessages: {
+                  required: 'Vehicle number is required',
+                  pattern: 'e.g. DL01AB1234'
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. DL01AB1234',
+              specialCase: '-'
+            },
+            {
+              name: 'vehicleStatusId',
+              label: 'Vehicle Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Vehicle status is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vehicle Status'
+            },
+            {
+              name: 'registrationDate',
+              label: 'Registration Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Registration date required'
+                }
+              },
+              placeholder: 'Registration Date'
+            },
+            {
+              name: 'ownershipType',
+              label: 'Ownership Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Ownership Type is required' }
+              },
+              placeholder: 'Select Ownership Type',
+              transformType: 'capitalize'
+            },
+            {
+              name: 'ownerName',
+              label: 'Owner Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Owner name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'e.g. John Doe'
+            },
+            {
+              name: 'vehicleTypeId',
+              label: 'Vehicle Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Vehicle type is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicleType/search-vehicleType',
+                optionLabel: 'vehicleType',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vehicle Type'
+            },
+            {
+              name: 'segment',
+              label: 'Segment',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Segment is required' }
+              },
+              placeholder: 'e.g. Segment A'
+            },
+            {
+              name: 'fleetTrafficId',
+              label: 'Fleet Traffic',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'fleetTraffic/search-fleetTraffic',
+                optionLabel: 'fleetTrafficName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Fleet Traffic Name'
+            },
+            {
+              name: 'fleetCoordinator',
+              label: 'Fleet Coordinator',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'e.g. John Doe'
+            },
+            {
+              name: 'capacityRcTon',
+              label: 'Capacity (Ton)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Capacity is required' }
+              },
+              placeholder: 'e.g. 10'
+            },
+            {
+              name: 'tareWeightTon',
+              label: 'Tare Weight (Ton)',
+              colClass: 'col-span-3',
+              config: { type: 'number', editable: true }
+            },
+            {
+              name: 'goodsWeightAllowedTon',
+              label: 'Goods Weight Allowed (Ton)',
+              colClass: 'col-span-3',
+              config: { type: 'number', editable: true }
+            },
+            {
+              name: 'grossWeightAllowedTon',
+              label: 'Gross Weight Allowed (Ton)',
+              colClass: 'col-span-3',
+              config: { type: 'number', editable: true }
+            },
+            {
+              name: 'dimensions',
+              label: 'Dimensions',
+              colClass: 'col-span-3',
+              config: { type: 'number', editable: true }
+            },
+            {
+              name: 'totalTyres',
+              label: 'Total Tyres',
+              colClass: 'col-span-3',
+              config: { type: 'number', editable: true }
+            },
+            {
+              name: 'ledgerAccountNumber',
+              label: 'Ledger Account Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]+$'
+                },
+                errorMessages: { pattern: 'Ledger account must be numeric' }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 123456789'
+            },
+            {
+              name: 'make',
+              label: 'Make',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true },
+              placeholder: 'e.g. Toyota'
+            },
+            {
+              name: 'modelNumber',
+              label: 'Model Number',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true },
+              placeholder: 'e.g. Camry'
+            },
+            {
+              name: 'yearOfManufacturing',
+              label: 'Year of Manufacturing',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^(19|20)\\d{2}$'
+                },
+                errorMessages: {
+                  pattern: 'Year must be valid (e.g. 2022)'
+                }
+              },
+              placeholder: 'e.g. 2022'
+            },
+            {
+              name: 'chassisNumber',
+              label: 'Chassis Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Chassis number is required' }
+              },
+              placeholder: 'Enter Chassis Number'
+            },
+            {
+              name: 'engineNumber',
+              label: 'Engine Number',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true }
+            },
+            {
+              name: 'emissionStandard',
+              label: 'Emission Standard',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true },
+              placeholder: 'e.g. Euro 6'
+            },
+            {
+              name: 'dealerName',
+              label: 'Dealer Name',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true }
+            },
+            {
+              name: 'dealerType',
+              label: 'Dealer Type',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true }
+            },
+            {
+              name: 'purchaseDate',
+              label: 'Purchase Date',
+              colClass: 'col-span-3',
+              config: { type: 'date', editable: true }
+            },
+            {
+              name: 'amcUpto',
+              label: 'AMC Upto',
+              colClass: 'col-span-3',
+              config: { type: 'date', editable: true }
+            },
+            {
+              name: 'hypothecated',
+              label: 'Hypothecated',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
+              name: 'isAC',
+              label: 'AC Available',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              "name": "gpsDevices",
+              "label": "GPS Devices",
+              "colClass": "col-span-12",
+              "config": {
+                "type": "tabular",
+                "editable": true,
+                "tabular": {
+                  "columns": [
+                    { "name": "deviceType", "label": "Device Type", "type": "text" },
+                    { "name": "gpsVendorCode", "label": "Vendor Code", "type": "text" },
+                    { "name": "gpsVendorName", "label": "Vendor Name", "type": "text" }
+                  ],
+                  "allowAdd": true,
+                  "allowEdit": true,
+                  "allowDelete": true
+                }
+              }
+            },  
+            {
+              name: 'insurances',
+              label: 'Insurance',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    { name: 'insuranceVendor', label: 'Vendor', type: 'text' },
+                    { name: 'insuranceCompany', label: 'Company', type: 'text' },
+                    { name: 'policyNumber', label: 'Policy No.', type: 'text' },
+                    { name: 'validFrom', label: 'Valid From', type: 'date' },
+                    { name: 'validUpto', label: 'Valid Upto', type: 'date' }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            },
+            {
+              name: 'ownershipHistories',
+              label: 'Ownership Histories',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    { name: 'ownerName', label: 'Owner', type: 'text' },
+                    { name: 'ownershipStartDate', label: 'Start Date', type: 'date' },
+                    { name: 'ownershipEndDate', label: 'End Date', type: 'date' }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            },
+            {
+              name: 'preferredCustomers',
+              label: 'Preferred Customers',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    { name: 'customerCode', label: 'Customer Code', type: 'text' },
+                    { name: 'customerName', label: 'Customer Name', type: 'text' }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            }
+          ]
+        },
+      ];
+    }
     // Add more master configs as needed
     return [];
 
