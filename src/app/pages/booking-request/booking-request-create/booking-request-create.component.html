@@ -27,11 +27,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <div class="booking-location">
-          <div class="location-display">
-            {{ bookingLocationDisplay }}
-    </div>
-  </div>
+       
         <div class="upload-actions">
           <button 
             pButton 
@@ -1522,7 +1518,7 @@
                   </div>
                   <div class="summary-item">
                        <span class="label">Pickup Date:</span>
-                       <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd/MM/yyyy' }}</span>
+                       <span class="value">{{ bookingForm.get('pickupDate')?.value | date:'dd/MM/yyyy' }}</span>
                   </div>
                   <div class="summary-item">
                        <span class="label">RDD:</span>
