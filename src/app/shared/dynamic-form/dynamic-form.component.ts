@@ -450,7 +450,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const isNumericTextWithCommas =
         field?.transformType === 'number-with-commas' ||
         field?.config?.validations?.pattern === '^[0-9,]*$';
-
+      if (Array.isArray(value) && value.length === 0) {
+        return acc;
+      }
       if (fieldType === 'checkbox') {
         acc[key] = value === true;
       } else if (isEmpty) {
@@ -1409,7 +1411,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       const origins = `${fromLat},${fromLng}`;
       const destinations = `${toLat},${toLng}`;
-    
+
       this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
         next: (res) => {
           const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
@@ -1914,6 +1916,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
 
+  editingIndexMap: { [fieldName: string]: number } = {};
 
   // Handle adding new row to a specific tabular field
   onTabularAdd(fieldName: string) {
@@ -1926,13 +1929,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   }
 
-  // Handle editing existing row
-  onTabularEdit(item: any, index: number, fieldName: string) {
-    this.editingIndex = index;
-    this.editingFieldName = fieldName;
-
-    // Use patchValue with emitEvent: false to prevent triggering valueChanges subscriptions
-    // that might cause unnecessary API calls
+  onTabularEdit(item: any, index: number, fieldName: string): void {
+    this.editingIndexMap[fieldName] = index;
     this.tabularForms[fieldName]?.patchValue(item, { emitEvent: false });
   }
 
@@ -1992,26 +1990,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       // Duplicate check for serviceNameId
       const tabularField = this.tabularFields.find(f => f.name === fieldName);
-      const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string; }) => col.name === 'serviceNameId');
+      const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string }) => col.name === 'serviceNameId');
+
+      // Use per-form editing index here!
+      const editingIndex = this.editingIndexMap[fieldName];
 
       if (hasServiceNameColumn) {
         const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
-          if (this.editingIndex >= 0 && index === this.editingIndex) return false;
+          if (editingIndex !== undefined && editingIndex >= 0 && index === editingIndex) return false;
           return row.serviceNameId === convertedValue.serviceNameId;
         });
 
         if (isDuplicate) {
-          this.utilityService.openSnackBar('this service is already added.');
+          this.utilityService.openSnackBar('This service is already added.');
           return;
         }
       }
 
-
-      if (this.editingIndex >= 0) {
+      if (editingIndex !== undefined && editingIndex >= 0) {
+        // Update the existing entry at the correct index for this form
         const updated = [...this.tabularFieldData[fieldName]];
-        updated[this.editingIndex] = { ...convertedValue };
+        updated[editingIndex] = { ...convertedValue };
         this.tabularFieldData[fieldName] = updated;
       } else {
+        // Add new entry
         this.tabularFieldData[fieldName] = [
           ...this.tabularFieldData[fieldName],
           { ...convertedValue }
@@ -2021,15 +2023,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
-      // Reset form
+      // Reset form and editing index for this specific tabular form
       this.resetTabularForm(fieldName);
-      this.editingIndex = -1;
-      this.editingFieldName = '';
+      this.editingIndexMap[fieldName] = -1;
 
-      // Trigger change detection for submit button validation
+      // Optionally reset editingFieldName if you are tracking it
+      if (this.editingFieldName === fieldName) {
+        this.editingFieldName = '';
+      }
+
+      // Trigger change detection or validation update
       this.triggerValidationUpdate();
 
     } else {
+      // Mark controls as touched if form invalid
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
         const control = this.tabularForms[fieldName].get(key);
         if (control) {
@@ -2038,6 +2045,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
   }
+
 
 
   // reset tabular form fields properly
@@ -2078,15 +2086,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   // Handle canceling add/edit
-  onTabularCancel() {
-    if (this.editingFieldName) {
-      // Reset to default values with emitEvent: false to prevent unnecessary API calls
-      const defaultValues = this.getTabularFormDefaultValues(this.editingFieldName);
-      this.tabularForms[this.editingFieldName].reset(defaultValues, { emitEvent: false });
-    }
-    this.editingIndex = -1;
-    this.editingFieldName = '';
+  onTabularCancel(fieldName: string): void {
+    const defaultValues = this.getTabularFormDefaultValues(fieldName);
+    this.tabularForms[fieldName]?.reset(defaultValues, { emitEvent: false });
+    this.editingIndexMap[fieldName] = -1;
   }
+
 
   // Handle deleting row
   onTabularDelete(item: any, index: number, fieldName: string) {
