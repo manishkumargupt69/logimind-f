@@ -1206,6 +1206,16 @@
   margin: 0;
 }
 
+// Service Jobs Section
+.service-jobs-section {
+  .step-description {
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
 // Responsive Design
 @media (max-width: 1024px) {
   .booking-request-create-container {
@@ -1387,18 +1397,6 @@
   gap: 0.5rem;
 }
 
-  .service-item {
-    display: flex;
-    align-items: center;
-    padding: 0.75rem;
-    background: white;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    cursor: move;
-    transition: all 0.2s ease;
-    gap: 0.75rem;
-  }
-
   .service-number {
     display: flex;
     align-items: center;
@@ -1412,6 +1410,18 @@
     font-weight: 600;
     min-width: 24px;
   }
+
+.service-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  cursor: move;
+  transition: all 0.2s ease;
+  gap: 0.75rem;
+}
 
 .service-item:hover {
   background: #f8f9fa;
@@ -1691,5 +1701,22 @@
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
+  }
+}
+
+// Readonly field styling
+.readonly-field {
+  background-color: #f8fafc !important;
+  color: #374151 !important;
+  border: 1px solid #d1d5db !important;
+  cursor: not-allowed !important;
+  
+  &:focus {
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+  
+  &::placeholder {
+    color: #9ca3af !important;
   }
 }

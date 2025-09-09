@@ -10,7 +10,9 @@ import {
   ARTICLE_ENDPOINTS,
   SERVICE_NETWORK_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
-  SERVICE_TYPE_ENDPOINTS
+  SERVICE_TYPE_ENDPOINTS,
+  POSTALCODE_ENDPOINTS,
+  LOCATION_ENDPOINTS
 } from '../../../apiEndPoint';
 
 export interface Customer {
@@ -137,7 +139,15 @@ export class MasterDataService {
   getContract(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
   }
+  getLocationBranch(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${LOCATION_ENDPOINTS['GET_ALL']}`, payload);
+  }
   getAllConsignmentNotes(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  // e-Waybill API
+  getEwayBillDetails(payload: any): Observable<any> {
+    return this.http.post(`https://api2.apml.in/api/CargoExchange/GetEwayBillDetails`, payload);
   }
 }
