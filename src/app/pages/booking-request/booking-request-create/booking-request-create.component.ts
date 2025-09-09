@@ -1976,10 +1976,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return total;
   }
   getSelectedServicesData(): any[] {
-    const selectedServiceIds = this.bookingForm.get('additionalServices')?.value || [];
-    return this.serviceJobsData.filter(service => 
-      selectedServiceIds.includes(service.id)
-    );
+    // Use the reordered services from drag and drop
+    return this.selectedAdditionalServices.map(selectedService => {
+      // Find the full service data from serviceJobsData
+      return this.serviceJobsData.find(service => service.id === selectedService.value) || selectedService.data;
+    }).filter(service => service); // Remove any undefined entries
   }
   }
 
