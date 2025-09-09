@@ -7,6 +7,7 @@ import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
+import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -60,7 +61,8 @@ interface StepItem {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    BackButtonComponent
+    BackButtonComponent,
+    ServiceJobsEmbeddedComponent
   ],
   providers: [
     ConfirmationService,
@@ -74,7 +76,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Form and step properties
   bookingForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 7;
+  totalSteps = 8;
   isEditMode = false;
   bookingId: string | null = null;
   
@@ -100,7 +102,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     { label: 'Instructions', command: () => this.goToStep(4) },
     { label: 'Invoice', command: () => this.goToStep(5) },
     { label: 'Documents', command: () => this.goToStep(6) },
-    { label: 'Review', command: () => this.goToStep(7) }
+    { label: 'Service Jobs', command: () => this.goToStep(7) },
+    { label: 'Review', command: () => this.goToStep(8) }
   ];
   
   // Dropdown options
@@ -137,10 +140,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Booking Location Display
   bookingLocationDisplay: string = '';
   
+  // Service Jobs properties
+  serviceJobsData: any[] = [];
+
   // Document preview properties
   documentPreviewVisible: boolean = false;
   previewedDocument: FormGroup | null = null;
   textFileContent: string = '';
+
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -1177,7 +1184,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           4: ['instructions'], // Instructions - handled through array
           5: ['invoice'], // Invoice - handled through array
           6: ['documents'], // Documents - handled through array
-      7: [] // Review step
+          7: [], // Service Jobs - no form validation needed
+      8: [] // Review step
     };
     return stepFields[step] || [];
   }
@@ -1668,16 +1676,44 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
   loadServiveTypeOptions(): void {
     const payload = {
-      "page": 1,
-      "limit": 100,
-      include: {
-        serviceName: true
+        "page": 1,
+        "limit": 50,
+        "select": {
+          "serviceCode": true,
+          "id": true,
+          "serviceName": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "serviceJobMap": {
+            "select": {
+              "job": {
+                "select": {
+                  "jobCode": true,
+                  "description": true,
+                  "instructions": true,
+                  "jobName": {
+                    "select": {
+                      "codeValue": true
+                    }
+                  }
+                }
+              }
+      }
+      
+      }
       }
     }
     this.masterDataService.getServiceType(payload).subscribe((response:any) => {
+      // Store full service data for service jobs component
+      this.serviceJobsData = response?.data?.data || [];
+      
+      // Map for additional services dropdown
       this.additionalServicesOptions = response?.data?.data?.map((item: any) => ({
-        label: `${item.serviceName?.codeValue} - ${item?.serviceCode}`,
-        value: item.id
+        label: `${item?.serviceName?.codeValue} - ${item?.serviceCode}`,
+        value: item.id,
+        data: item // Store full item data
       }));
     });
   }
@@ -1735,7 +1771,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Additional Services Reorder Methods
   onAdditionalServicesChange(event: any): void {
     if (event.value && event.value.length > 0) {
-      this.selectedAdditionalServices = event.value.map((id: string) => {
+      this.selectedAdditionalServices = event?.value.map((id: string) => {
         const option = this.additionalServicesOptions.find(opt => opt.value === id);
         return option || { value: id, label: id };
       });
@@ -1939,5 +1975,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     return total;
   }
-}
+  getSelectedServicesData(): any[] {
+    const selectedServiceIds = this.bookingForm.get('additionalServices')?.value || [];
+    return this.serviceJobsData.filter(service => 
+      selectedServiceIds.includes(service.id)
+    );
+  }
+  }
+
 

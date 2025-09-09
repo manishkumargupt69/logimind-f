@@ -1206,6 +1206,16 @@
   margin: 0;
 }
 
+// Service Jobs Section
+.service-jobs-section {
+  .step-description {
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
 // Responsive Design
 @media (max-width: 1024px) {
   .booking-request-create-container {

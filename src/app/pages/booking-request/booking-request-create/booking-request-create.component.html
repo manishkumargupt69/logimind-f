@@ -241,12 +241,12 @@
               
                 
                 <div class="form-field">
-                <label for="pickUpDate">
-                  PickUp Date <span class="required" *ngIf="isFieldRequired('pickUpDate')">*</span>
+                <label for="pickupDate">
+                  PickUp Date <span class="required" *ngIf="isFieldRequired('pickupDate')">*</span>
                 </label>
                 <p-datepicker 
-                  id="pickUpDate" 
-                  formControlName="pickUpDate"
+                  id="pickupDate" 
+                  formControlName="pickupDate"
                   dateFormat="dd/mm/yy"
                   placeholder="PickUp Date"
                     class="w-full"
@@ -257,7 +257,7 @@
                     'width': '100%'
                   }"
                 ></p-datepicker>
-                <div class="error-message" *ngIf="bookingForm.get('pickUpDate')?.invalid && bookingForm.get('pickUpDate')?.touched">
+                <div class="error-message" *ngIf="bookingForm.get('pickupDate')?.invalid && bookingForm.get('pickupDate')?.touched">
                   pickUp Date is required
                 </div>
               </div>
@@ -1476,8 +1476,17 @@
             </div>
           </div>
 
-                     <!-- Step 7: Review & Submit -->
-           <div *ngIf="currentStep === 7" class="step-panel">
+          <!-- Step 7: Service Jobs -->
+          <div *ngIf="currentStep === 7" class="step-panel">
+            <h3 class="step-title">Service Jobs</h3>
+            <div class="service-jobs-section">
+              <p class="step-description">Review the service execution plan for this booking request.</p>
+              <app-service-jobs-embedded [additionalServices]="getSelectedServicesData()"></app-service-jobs-embedded>
+            </div>
+          </div>
+
+                     <!-- Step 8: Review & Submit -->
+           <div *ngIf="currentStep === 8" class="step-panel">
              <h3 class="step-title">Review & Submit</h3>
              
              <!-- Warning about incomplete form -->
