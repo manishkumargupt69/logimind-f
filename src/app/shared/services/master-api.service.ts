@@ -40,7 +40,6 @@ import {
   CUS_GHU_MAP_ENDPOINTS,
   ITEM_ENDPOINTS,
   ARTICLE_ENDPOINTS,
-  PACKING_MATERIAL_ENDPOINTS,
   OEM_ENDPOINTS,
   EQUIPMENT_ENDPOINTS,
   SERVICE_JOB_MAPPING_ENDPOINTS,
@@ -49,7 +48,9 @@ import {
   STATIONARY_ENDPOINTS,
   SERVICE_ENDPOINTS,
   PREFIX_ENDPOINTS,
-  VEHICLE_TYPE_ENDPOINTS
+  VEHICLE_TYPE_ENDPOINTS,
+  VEHICLE_ENDPOINTS,
+  DRIVER_MASTER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -62,31 +63,31 @@ export class MasterApiService {
   private getEndpoints(master: string): any {
     const endpointMap: { [key: string]: any } = {
       'zone': ZONE_ENDPOINTS,
-      'sub-zone': SUB_ZONE_ENDPOINTS,
+      'subzone': SUB_ZONE_ENDPOINTS,
       'city': CITY_ENDPOINTS,
       'state': STATE_ENDPOINTS,
       'country': COUNTRY_ENDPOINTS,
       'region': REGION_ENDPOINTS,
       'district': DISTRICT_ENDPOINTS,
       'suburb': SUBURB_ENDPOINTS,
-      'postal-code': POSTALCODE_ENDPOINTS,
+      'postalCode': POSTALCODE_ENDPOINTS,
       'role': ROLE_ENDPOINTS,
-      'user-role': USER_ROLE_ENDPOINTS,
-      'role-component': ROLE_COMPONENT_ENDPOINTS,
+      'userRole': USER_ROLE_ENDPOINTS,
+      'roleComponent': ROLE_COMPONENT_ENDPOINTS,
       'component': COMPONENT_ENDPOINTS,
-      'default-component': DEFAULT_COMPONENT_ENDPOINTS,
-      'user-branch': USER_BRANCH_ENDPOINTS,
-      'system-level': SYSTEM_LEVEL_ENDPOINTS,
-      'process-level': PROCESS_LEVEL_ENDPOINTS,
+      'defaultComponent': DEFAULT_COMPONENT_ENDPOINTS,
+      'userBranch': USER_BRANCH_ENDPOINTS,
+      'systemLevel': SYSTEM_LEVEL_ENDPOINTS,
+      'processLevel': PROCESS_LEVEL_ENDPOINTS,
       'language': LANGUAGE_ENDPOINTS,
-      'financial-year': FINANCIAL_YEAR,
+      'financialYear': FINANCIAL_YEAR,
       'job': JOB_ENDPOINTS,
       'access-management': {
         ADD: 'accessManagement/add-accessManagement',
         UPDATE: 'accessManagement/update-accessManagement',
         DELETE: 'accessManagement/delete-accessManagement'
       },
-      'access-management-table': {
+      'accessManagement': {
         ADD: 'accessManagementTable/add-accessManagementTable',
         UPDATE: 'accessManagementTable/update-accessManagementTable',
         DELETE: 'accessManagementTable/delete-accessManagementTable'
@@ -106,18 +107,19 @@ export class MasterApiService {
       'customer': CUSTOMER_ENDPOINTS,
       'vendor': VENDOR_ENDPOINTS,
       'billing-party': BILLING_PARTY_ENDPOINTS,
-      'customer-contract': CUSTOMER_CONTRACT_ENDPOINTS,
+      'customerContract': CUSTOMER_CONTRACT_ENDPOINTS,
       'payment-terms': PAYMENT_TERMS_ENDPOINTS,
       'ghu': GHU_ENDPOINTS,
-      'cus-ghu-map': CUS_GHU_MAP_ENDPOINTS,
+      'cusGhuMap': CUS_GHU_MAP_ENDPOINTS,
       'item': ITEM_ENDPOINTS,
       'article': ARTICLE_ENDPOINTS,
-      'packing-material': PACKING_MATERIAL_ENDPOINTS,
       'oem': OEM_ENDPOINTS,
       'equipment': EQUIPMENT_ENDPOINTS,
       'service-job-map': SERVICE_JOB_MAPPING_ENDPOINTS,
       'prefix': PREFIX_ENDPOINTS,
-      'vehicle-type': VEHICLE_TYPE_ENDPOINTS
+      'vehicle-type': VEHICLE_TYPE_ENDPOINTS,
+      'vehicle': VEHICLE_ENDPOINTS,
+      'driver': DRIVER_MASTER_ENDPOINTS
     };
 
     return endpointMap[master] || null;
