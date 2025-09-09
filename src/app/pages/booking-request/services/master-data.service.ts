@@ -8,7 +8,6 @@ import {
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   GHU_ENDPOINTS,
   ARTICLE_ENDPOINTS,
-  PACKING_MATERIAL_ENDPOINTS,
   SERVICE_NETWORK_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   SERVICE_TYPE_ENDPOINTS
@@ -123,10 +122,6 @@ export class MasterDataService {
   // article api 
   getArticle(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
-  }
-  // Packing Material APIs
-  getPackingMaterials(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}/${PACKING_MATERIAL_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   // Service Network APIs
