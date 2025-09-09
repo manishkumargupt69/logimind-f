@@ -239,14 +239,6 @@ export const ITEM_ENDPOINTS = {
     GET_DETAIL: `item/details-item`
 };
 
-export const PACKING_MATERIAL_ENDPOINTS = {
-    ADD: `packingMaterial/add-packing`,
-    GET_ALL: `packingMaterial/search-packing`,
-    UPDATE: `packingMaterial/update-packing`,
-    DELETE: `packingMaterial/delete-packing`,
-    GET_DETAIL: `packingMaterial/details-packing`
-};
-
 export const OEM_ENDPOINTS = {
     ADD: `oem/add-oem`,
     GET_ALL: `oem/search-oem`,
@@ -416,4 +408,32 @@ export const SERVICE_TYPE_ENDPOINTS = {
     UPDATE: `service/update-service`,
     DELETE: `service/delete-service`,
     GET_DETAIL: `service/details-service`
+};
+export const PREFIX_ENDPOINTS = {
+    ADD: `prefix/add-prefix`,
+    GET_ALL: `prefix/search-prefix`,
+    UPDATE: `prefix/update-prefix`,
+    DELETE: `prefix/delete-prefix`,
+    GET_DETAIL: `prefix/details-prefix`
+};
+export const VEHICLE_TYPE_ENDPOINTS = {
+    ADD: `vehicleType/add-vehicleType`,
+    GET_ALL: `vehicleType/search-vehicleType`,
+    UPDATE: `vehicleType/update-vehicleType`,
+    DELETE: `vehicleType/delete-vehicleType`,
+    GET_DETAIL: `vehicleType/details-vehicleType`
+};
+export const DRIVER_MASTER_ENDPOINTS = {
+    ADD: `driverMaster/add-driverMaster`,
+    GET_ALL: `driverMaster/search-driverMaster`,
+    UPDATE: `driverMaster/update-driverMaster`,
+    DELETE: `driverMaster/delete-driverMaster`,
+    GET_DETAIL: `driverMaster/details-driverMaster`
+};
+export const VEHICLE_ENDPOINTS = {
+    ADD: `vehicle/add-vehicle`,
+    GET_ALL: `vehicle/search-vehicle`,
+    UPDATE: `vehicle/update-vehicle`,
+    DELETE: `vehicle/delete-vehicle`,
+    GET_DETAIL: `vehicle/details-vehicle`
 };
