@@ -1481,7 +1481,10 @@
             <h3 class="step-title">Service Jobs</h3>
             <div class="service-jobs-section">
               <p class="step-description">Review the service execution plan for this booking request.</p>
-              <app-service-jobs-embedded [additionalServices]="getSelectedServicesData()"></app-service-jobs-embedded>
+              <app-service-jobs-embedded 
+                [additionalServices]="getSelectedServicesData()" 
+                (navigateToStep)="goToStep($event)">
+              </app-service-jobs-embedded>
             </div>
           </div>
 
