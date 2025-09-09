@@ -77,6 +77,7 @@ export class NewPassword {
         this.authService.resetPassword(payload).subscribe({
             next: () => {
                 this.authService.removeToken();
+                this.router.navigate(['auth/login']);
             },
             error: (err) => {
                 // Optionally show a different error here

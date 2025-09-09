@@ -14,6 +14,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { BookingService } from '../services/booking.service';
+import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 
 
 @Component({
@@ -26,7 +27,8 @@ import { BookingService } from '../services/booking.service';
     MasterListComponent,
     ButtonModule,
     TooltipModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    ServiceJobsDialogComponent
   ],
   providers: [ConfirmationService],
 })
@@ -50,6 +52,9 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showEditLabel = "Edit BR";
   showDeleteLabel = "Delete BR";
   showViewLabel = "View BR";
+  
+  // Service Jobs Dialog
+  serviceJobsDialogVisible = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -154,8 +159,12 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
    
   }
   navigateToServiceJobs(): void {
-        this.router.navigate(['operations/service-jobs']);
-      }
+    this.serviceJobsDialogVisible = true;
+  }
+
+  closeServiceJobsDialog(): void {
+    this.serviceJobsDialogVisible = false;
+  }
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
