@@ -2271,32 +2271,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Check if form is valid considering both regular form controls and tabular data
   isFormValidForSubmission(): boolean {
+    if (!this.form) return false;
 
     const isFormValid = this.form.valid;
     const hasValidTabularData = this.hasValidTabularData();
-
-    // If form has controls, it must be valid
-    // If form has no controls but has tabular fields, check tabular data
     const hasFormControls = Object.keys(this.form.controls).length > 0;
-    // Check individual control validity for debugging
-    Object.keys(this.form.controls).forEach(controlName => {
+
+    // 🔍 Prevent enabling button while dependent fields are still loading options
+    const hasPendingControls = Object.keys(this.form.controls).some(controlName => {
       const control = this.form.get(controlName);
+      return control?.pending;
     });
 
-    // For forms with only tabular fields, check if we have valid tabular data
-    // For forms with regular controls, the form must be valid
-    if (hasFormControls) {
-      // Check if this is a form with only tabular fields
-      const hasOnlyTabularFields = this.tabularFields && this.tabularFields.length > 0 &&
-        Object.keys(this.form.controls).every(controlName =>
-          this.tabularFields.some(tf => tf.name === controlName)
-        );
+    if (hasPendingControls) {
+      return false; // Don't allow submission until all async validations/options are done
+    }
 
-      if (hasOnlyTabularFields) {
-        return hasValidTabularData;
-      } else {
-        return isFormValid;
-      }
+    const hasOnlyTabularFields =
+      this.tabularFields &&
+      this.tabularFields.length > 0 &&
+      Object.keys(this.form.controls).every(controlName =>
+        this.tabularFields.some(tf => tf.name === controlName)
+      );
+
+    if (hasFormControls) {
+      return hasOnlyTabularFields ? hasValidTabularData : isFormValid;
     } else {
       return hasValidTabularData;
     }
