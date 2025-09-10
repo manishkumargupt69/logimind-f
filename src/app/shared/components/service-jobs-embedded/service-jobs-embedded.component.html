@@ -5,8 +5,24 @@
   <i class="pi pi-globe floating-icon icon-3"></i>
   <i class="pi pi-send floating-icon icon-4"></i>
 
-  <!-- Summary Cards -->
-  <div class="summary-cards">
+  <!-- No Services Selected Message -->
+  <div *ngIf="services.length === 0" class="no-services-message">
+    <div class="no-services-content">
+      <div class="no-services-icon">
+        <i class="pi pi-info-circle"></i>
+      </div>
+      <h3>No Services Selected</h3>
+      <p>Please go back to <strong>Step 1: Basic Info</strong> and select additional services to view the service execution plan.</p>
+      <div class="no-services-actions">
+        <button pButton type="button" label="Go to Step 1" icon="pi pi-arrow-left" class="p-button-outlined" (click)="goToBasicInfo()"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Content (only show when services are selected) -->
+  <div *ngIf="services.length > 0">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
     <div class="summary-card">
       <div class="card-icon">
         <i class="pi pi-briefcase"></i>
@@ -110,4 +126,5 @@
       </div>
     </div>
   </div>
+  </div> <!-- Close services content div -->
 </div>

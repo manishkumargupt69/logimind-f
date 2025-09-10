@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -41,13 +41,20 @@ interface Service {
     TooltipModule
   ]
 })
-export class ServiceJobsEmbeddedComponent implements OnInit {
+export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   @Input() additionalServices: any[] = [];
+  @Output() navigateToStep = new EventEmitter<number>();
   
   services: Service[] = [];
 
   ngOnInit(): void {
     this.loadServices();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['additionalServices'] && !changes['additionalServices']?.firstChange) {
+      this.loadServices();
+    }
   }
 
   loadServices(): void {
@@ -93,5 +100,9 @@ export class ServiceJobsEmbeddedComponent implements OnInit {
 
   trackByTaskCode(index: number, task: Task): string {
     return task.taskCode;
+  }
+
+  goToBasicInfo(): void {
+    this.navigateToStep.emit(1);
   }
 }

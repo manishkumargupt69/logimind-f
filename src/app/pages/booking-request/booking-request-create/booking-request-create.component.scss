@@ -1216,6 +1216,64 @@
   }
 }
 
+// Dimensions Input Styling
+.dimensions-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  .dimension-field {
+    flex: 1;
+    text-align: center;
+    font-weight: 500;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+
+    &:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: #a0aec0;
+      font-weight: 400;
+    }
+  }
+
+  .dimension-separator {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #4a5568;
+    user-select: none;
+  }
+}
+
+.volume-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+
+  .volume-label {
+    opacity: 0.9;
+  }
+
+  .volume-value {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+}
+
 // Responsive Design
 @media (max-width: 1024px) {
   .booking-request-create-container {
