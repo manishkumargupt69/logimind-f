@@ -229,7 +229,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupSyncFields();
     this.setupFieldSync();
     this.setupTemplateAutoFill();
-
+    this.updateDynamicValidators();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -243,6 +243,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupDistanceTimeAutoFill();
 
       this.setupFieldSync();
+      this.updateDynamicValidators();
     }
   }
 
@@ -315,81 +316,72 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   buildForm() {
-    const group: any = {};
+    const group: { [key: string]: FormControl } = {};
 
-    // Validate fields structure
-    if (!this.fields || !Array.isArray(this.fields)) {
-      return;
-    }
+    if (!this.fields || !Array.isArray(this.fields)) return;
 
-    // Handle both grouped and flat field structures
-    let fieldsToProcess: any[] = [];
-    if (this.fields && this.fields.length > 0 && this.fields[0]?.group) {
-      // Grouped structure - flatten for form building
-      fieldsToProcess = this.flattenGroupedFields(this.fields, true);
-    } else {
-      // Flat structure
-      fieldsToProcess = this.fields;
-    }
+    // 🔄 Flatten fields (if grouped)
+    const fieldsToProcess = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
 
     for (const field of fieldsToProcess) {
-      // Validate field structure
-      if (!field || typeof field !== 'object') {
-        continue;
-      }
-      if (!field.name) {
-        continue;
-      }
-      // Handle tabular fields - create FormArray with proper validators
+      if (!field?.name || typeof field !== 'object') continue;
+
+      // Handle tabular fields separately
       if (field.config?.type === 'tabular') {
         const minRows = field.config?.tabular?.minRows || 1;
-
-        // Create FormArray with proper validators
         const formArray = this.fb.array([], [Validators.minLength(minRows)]);
-        // group[field.name] = formArray;
+        // You can store tabular separately if needed
         continue;
       }
 
-      // Set default values based on field type and configuration
-      let value =
-        this.initialValue[field?.name] ??
-        field?.defaultValue ??
-        (field?.config?.type === 'checkbox'
-          ? (field?.config?.defaultValue ?? false) // Checkbox defaults to false
-          : field?.config?.type === 'multi-select'
-            ? []
-            : ''
-        );
+      // Set initial value
+      const value =
+        this.initialValue?.[field.name] ??
+        field.defaultValue ??
+        (field.config?.type === 'checkbox' ? false :
+          field.config?.type === 'multi-select' ? [] : '');
 
-      group[field.name] = [value, this.buildValidators(field)];
+      // 🔄 Use full FormControl so we can enable/disable later
+      const control = new FormControl({ value, disabled: false }, this.buildValidators(field));
+      group[field.name] = control;
     }
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
-    // Patch initial values (raw from API/backend)
-    this.form.patchValue(this.initialValue);
 
-    // 🔹 Normalize date fields AFTER patchValue
+    // ✅ Patch initial values again to be sure all controls get correct value
+    this.form.patchValue(this.initialValue || {}, { emitEvent: false });
+
+    // 🔍 Force patch into disabled controls if needed
+    Object.entries(this.initialValue || {}).forEach(([key, val]) => {
+      const ctrl = this.form.get(key);
+      if (ctrl && ctrl.disabled && ctrl.value !== val) {
+        ctrl.setValue(val, { emitEvent: false });
+      }
+    });
+
+    // 🔹 Normalize dates
     for (const field of fieldsToProcess) {
       const ctrl = this.form.get(field.name);
       const val = ctrl?.value;
-      if (field?.config?.type === 'date') {
+      if (field.config?.type === 'date') {
         if (val && (typeof val === 'string' || typeof val === 'number')) {
-          const parsedDate = new Date(val);
-          if (!isNaN(parsedDate.getTime())) {
-            ctrl?.setValue(parsedDate, { emitEvent: false });
+          const parsed = new Date(val);
+          if (!isNaN(parsed.getTime())) {
+            ctrl?.setValue(parsed, { emitEvent: false });
           }
         }
       }
     }
-    // Volume calculation logic (existing functionality)
+
+    // Volume logic (unchanged)
     const lengthControl = this.form.get('dimensionLength');
     const widthControl = this.form.get('dimensionWidth');
     const heightControl = this.form.get('dimensionHeight');
     const volumeCalculatedControl = this.form.get('volumeCalculated');
 
-    if (volumeCalculatedControl) {
-      volumeCalculatedControl.disable();
-    }
+    if (volumeCalculatedControl) volumeCalculatedControl.disable();
 
     if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
       this.form?.valueChanges?.subscribe(() => {
@@ -403,17 +395,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
 
-      // ✅ Initial volume prefill
       const length = parseFloat(lengthControl?.value) || 0;
       const width = parseFloat(widthControl?.value) || 0;
       const height = parseFloat(heightControl?.value) || 0;
       const volume = length * width * height;
-
-      if (volumeCalculatedControl?.value !== volume) {
-        volumeCalculatedControl?.setValue(volume, { emitEvent: false });
-      }
+      volumeCalculatedControl?.setValue(volume, { emitEvent: false });
     }
   }
+
   onSubmit() {
     if (this.isSubmitting) {
       return;
@@ -519,6 +508,51 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return fields.filter(field => {
       if (!field.showWhen) return true;
       return this.evaluateShowWhen(field.showWhen, formValue);
+    });
+  }
+  updateDynamicValidators() {
+    if (!this.form) return;
+
+    const formValue = this.form.getRawValue();
+
+    // Get all fields (flatten if needed)
+    const fieldsToProcess: any[] = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    fieldsToProcess.forEach((field: any) => {
+      const control = this.form.get(field.name);
+      if (!control) return;
+
+      // Determine if field should be visible using evaluateShowWhen()
+      const isVisible = field.showWhen
+        ? this.evaluateShowWhen(field.showWhen, formValue)
+        : true;
+
+      // 🔍 Log visibility decision
+      console.log(`🔄 Field: "${field.name}" | Visible: ${isVisible}`);
+
+      if (isVisible) {
+        const validators = this.buildValidators(field);
+        control.setValidators(validators);
+        control.enable({ emitEvent: false });
+      } else {
+        control.clearValidators();
+        control.setValue(null, { emitEvent: false });
+        control.disable({ emitEvent: false });
+      }
+
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+
+    // Final form state
+    console.log('🧪 Form validity after updateDynamicValidators():', this.form.valid);
+    console.log('📦 Raw form value:', this.form.getRawValue());
+
+    // Extra: log all controls
+    Object.keys(this.form.controls).forEach(name => {
+      const ctrl = this.form.get(name);
+      console.log(`🧩 Control: "${name}" | Enabled: ${!ctrl?.disabled} | Valid: ${ctrl?.valid} | Value: ${ctrl?.value} | Errors:`, ctrl?.errors);
     });
   }
 
