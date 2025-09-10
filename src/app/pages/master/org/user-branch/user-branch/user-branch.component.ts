@@ -117,7 +117,7 @@ export class UserBranchComponent implements OnDestroy {
   async addData() {
     this.router.navigate(['/master/org/user-branch/user-branch-form'], {
       info: {
-        master: 'user-branch',
+        master: 'userBranch',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -134,7 +134,7 @@ export class UserBranchComponent implements OnDestroy {
     console.log(selected, 'row');
     this.router.navigate(['/master/org/user-branch/user-branch-form'], {
       info: {
-        master: 'user-branch',
+        master: 'userBranch',
         initialValue: selected,
         returnUrl: this.router.url
       }
