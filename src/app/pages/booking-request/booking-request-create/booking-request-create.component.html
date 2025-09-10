@@ -250,7 +250,7 @@
                   dateFormat="dd/mm/yy"
                   placeholder="PickUp Date"
                     class="w-full"
-                  readonly
+                  [minDate]="today"
                   [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -269,6 +269,7 @@
                   id="edd" 
                   formControlName="edd"
                   dateFormat="dd/mm/yy"
+                  [minDate]="today"
                   placeholder="System Calculated"
                   class="w-full"
                   [style]="{
@@ -290,6 +291,7 @@
                   dateFormat="dd/mm/yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)"
                     class="w-full"
+                  [minDate]="today"
                   [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -548,21 +550,47 @@
                   formControlName="weight"
                   placeholder="Enter Weight"
                   class="w-full"
+                  step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                 />
                       <div class="error-message" *ngIf="tempShipmentForm.get('weight')?.invalid && tempShipmentForm.get('weight')?.touched">
                         Weight is required
                       </div>
               </div>
               
-              <div class="form-field">
+                    <div class="form-field">
                       <label>
-                        LxWxH <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'dimensions')">*</span>
+                        LxWxH (cm3) <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'dimensions')">*</span>
                       </label>
+                      <div class="dimensions-input">
+                        <input 
+                          pInputText 
+                          #lengthInput
+                          placeholder="L"
+                          class="dimension-field"
+                          (input)="limitDecimalPlaces($event, 3); onDimensionChange('length', $event, lengthInput, widthInput, heightInput)"
+                        />
+                        <span class="dimension-separator">×</span>
+                        <input 
+                          pInputText 
+                          #widthInput
+                          placeholder="W"
+                          class="dimension-field"
+                          (input)="limitDecimalPlaces($event, 3); onDimensionChange('width', $event, lengthInput, widthInput, heightInput)"
+                        />
+                        <span class="dimension-separator">×</span>
+                        <input 
+                          pInputText 
+                          #heightInput
+                          placeholder="H"
+                          class="dimension-field"
+                          (input)="limitDecimalPlaces($event, 3); onDimensionChange('height', $event, lengthInput, widthInput, heightInput)"
+                        />
+                      </div>
                       <input 
-                        pInputText 
+                        type="hidden"
                         formControlName="dimensions"
-                        placeholder="Enter Length x Width x Height"
-                        class="w-full"
+                        [value]="getDimensionsString()"
                       />
                       <div class="error-message" *ngIf="tempShipmentForm.get('dimensions')?.invalid && tempShipmentForm.get('dimensions')?.touched">
                         Dimensions are required
@@ -579,6 +607,8 @@
                   formControlName="volume"
                   placeholder="Enter Volume"
                   class="w-full"
+                  [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : ''"
+                  readonly
                 />
                       <div class="error-message" *ngIf="tempShipmentForm.get('volume')?.invalid && tempShipmentForm.get('volume')?.touched">
                         Volume is required
@@ -623,8 +653,10 @@
                   pInputText
                     type="number" 
                   formControlName="goodsValue"
-                        placeholder="Enter Value"
+                    placeholder="Enter Value"
                   class="w-full"
+                  step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                 />
                       <div class="error-message" *ngIf="tempShipmentForm.get('goodsValue')?.invalid && tempShipmentForm.get('goodsValue')?.touched">
                         Good Value is required
@@ -790,6 +822,7 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Invoice Date"
                         class="w-full"
+                        [minDate]="today"
                         [style]="{
                           'minHeight': '2.5rem',
                           'maxWidth': '24.5rem',
@@ -842,6 +875,7 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Expiry Date"
                         class="w-full"
+                        [minDate]="today"
                         [style]="{
                           'minHeight': '2.5rem',
                           'maxWidth': '24.5rem',
@@ -1034,6 +1068,7 @@
                         formControlName="taxRate"
                         placeholder="Select Tax Rate"
                         class="w-full"
+                        (onChange)="onTaxRateChange($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
                         Tax Rate is required
@@ -1066,6 +1101,8 @@
                         formControlName="totalAmount"
                         placeholder="Total Amount"
                         class="w-full"
+                        readonly
+                        step="0.001"
                       />
                       <div class="error-message" *ngIf="tempChargeForm.get('totalAmount')?.invalid && tempChargeForm.get('totalAmount')?.touched">
                         Total Amount is required
@@ -1119,7 +1156,7 @@
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
                       <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('totalAmount')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('totalAmount')?.value | number:'1.3-3' }}</td>
                       <td>
                         <button 
                           pButton 
@@ -1162,7 +1199,7 @@
                    </div>
                    <div class="summary-item total-item">
                      <span class="summary-label">Total Amount:</span>
-                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.2-2' }}</span>
+                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
                    </div>
             </div>
           </div>
