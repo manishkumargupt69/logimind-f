@@ -529,8 +529,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         ? this.evaluateShowWhen(field.showWhen, formValue)
         : true;
 
-      // 🔍 Log visibility decision
-      console.log(`🔄 Field: "${field.name}" | Visible: ${isVisible}`);
 
       if (isVisible) {
         const validators = this.buildValidators(field);
@@ -545,14 +543,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       control.updateValueAndValidity({ emitEvent: false });
     });
 
-    // Final form state
-    console.log('🧪 Form validity after updateDynamicValidators():', this.form.valid);
-    console.log('📦 Raw form value:', this.form.getRawValue());
+
 
     // Extra: log all controls
     Object.keys(this.form.controls).forEach(name => {
       const ctrl = this.form.get(name);
-      console.log(`🧩 Control: "${name}" | Enabled: ${!ctrl?.disabled} | Valid: ${ctrl?.valid} | Value: ${ctrl?.value} | Errors:`, ctrl?.errors);
     });
   }
 
