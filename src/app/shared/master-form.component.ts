@@ -52,12 +52,12 @@ export class MasterFormComponent {
       const urlSegments = this.router.url.split('/');
 
       const masterIndex = urlSegments.findIndex(segment =>
-        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb','user-branch',
-          'item', 'article', 'packing-material', 'oem', 'equipment','customerContract','cusGhuMap',
+        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch',
+          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'location', 'ship-point','driver',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code','prefix','vehicle-type','vehicle','defaultComponent'].includes(segment)
+          'transport-route', 'service-network', 'location', 'ship-point', 'driver',
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'defaultComponent'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -128,7 +128,7 @@ export class MasterFormComponent {
       'roleComponent': '/master/org/role-component',
       'component': '/master/org/component',
       'defaultComponent': '/master/org/default-component',
-      'user-branch': '/master/org/user-branch',
+      'userBranch': '/master/org/user-branch',
       'systemLevel': '/master/config/system-level',
       'processLevel': '/master/config/process-level',
       'language': '/master/config/language',
