@@ -29,8 +29,6 @@ export class VendorComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
 
-  cities: any[] = [];
-  states: any[] = [];
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -38,6 +36,10 @@ export class VendorComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAddLabel = "Add";
+  showEditLabel = "Edit";
+  showDeleteLabel = "Delete";
+  showViewLabel = "View";
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -58,9 +60,9 @@ export class VendorComponent implements OnDestroy {
     }
   };
   exportFn = (payload: any) => this.partyService.getVendor(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
+
   ngOnInit(): void {
-    this.getData(this.lastPayload);
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -75,6 +77,7 @@ export class VendorComponent implements OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
 
@@ -82,6 +85,7 @@ export class VendorComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -101,8 +105,20 @@ export class VendorComponent implements OnDestroy {
       include: {
         postalCode: { select: { code: true } },
         state: { select: { name: true } },
-        city: { select: { name: true } }
+        city: { select: { name: true } },
+        country: { select: { name: true } },
+        companycode: { select: { name: true } },
+        vendorType: { select: { codeValue: true } },
+        vendorStatus: { select: { codeValue: true } },
+        vendorRating: { select: { codeValue: true } },
+        vendorBranches: true,
+        bankDetails: {
+          include: {
+            bankCode: { select: { codeValue: true } }
+          }
+        }
       }
+
     };
     this.partyService.getVendor(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -171,4 +187,5 @@ export class VendorComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }
