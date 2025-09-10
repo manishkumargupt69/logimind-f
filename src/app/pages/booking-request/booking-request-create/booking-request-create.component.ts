@@ -72,6 +72,7 @@ interface StepItem {
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   
   private destroy$ = new Subject<void>();
+  private chargeCalculationDestroy$ = new Subject<void>();
   
   // Form and step properties
   bookingForm!: FormGroup;
@@ -132,6 +133,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
+  containsOptions: any[] = [];
   
   // Additional Services Reorder
   selectedAdditionalServices: any[] = [];
@@ -142,6 +144,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   
   // Service Jobs properties
   serviceJobsData: any[] = [];
+  
+  // Display arrays for tables (to prevent real-time updates during editing)
+  displayShipmentDetailsArray: any[] = [];
+  displayChargeArray: any[] = [];
+  displayInstructionsArray: any[] = [];
+  displayInvoiceArray: any[] = [];
 
   // Document preview properties
   documentPreviewVisible: boolean = false;
@@ -334,9 +342,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       bookingTypeFor: ['', Validators.required], // Booking Type For
       ghuDescription: ['' ], // GHU Description
       quantity: [0, [Validators.min(1)]],
-      weight: [0, [Validators.min(0.1)]],
+      weight: [0, [Validators.min(0)]],
       dimensions: [''], // LxWxH
-      volume: [0, [Validators.min(0.1)]],
+      volume: [0, [Validators.min(0)]],
       ghuSerialNo: [''], // GHU S.No.
       contains: [''], // Contains (renamed from material)
       goodsValue: [0, [Validators.min(0)]],
@@ -362,6 +370,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.chargeCalculationDestroy$.next();
+    this.chargeCalculationDestroy$.complete();
   }
 
   private initializeForm(): void {
@@ -527,75 +537,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   //   }
   // }
 
-  // Common array management functions
-  private addArrayItem(
-    formGroup: FormGroup, 
-    editingIndex: number | null,
-    defaultValues: any,
-    itemName: string
-  ): void {
-    editingIndex = -1; // -1 indicates adding new
-    formGroup.patchValue(defaultValues);
-  }
-
-  private editArrayItem(
-    array: FormArray,
-    formGroup: FormGroup,
-    editingIndex: number,
-    itemName: string
-  ): void {
-    const control = array.at(editingIndex);
-    const currentValues = this.getFormGroupValues(control);
-    formGroup.patchValue(currentValues);
-  }
-
-  private saveArrayItem(
-    array: FormArray,
-    formGroup: FormGroup,
-    editingIndex: number | null,
-    validators: { [key: string]: any[] },
-    itemName: string
-  ): void {
-    if (formGroup.valid) {
-      if (editingIndex !== null && editingIndex >= 0) {
-        // Update existing item
-        const control = array.at(editingIndex);
-        control.patchValue(formGroup.value);
-      } else {
-        // Add new item
-        const newGroup = this.createFormGroup(formGroup.value, validators);
-        array.push(newGroup);
-      }
-      
-      // Reset the form
-      formGroup.reset();
-      
-      // Reset the appropriate editing index based on itemName
-      if (itemName === 'Instruction') {
-        this.editingInstructionIndex = null;
-      } else if (itemName === 'Shipment') {
-        this.editingShipmentIndex = null;
-      } else if (itemName === 'Charge') {
-        this.editingChargeIndex = null;
-      } else if (itemName === 'Invoice') {
-        this.editingInvoiceIndex = null;
-      }
-      
-      this.showSuccessMessage(`${itemName} saved successfully!`);
-    } else {
-      this.showErrorMessage('Please fill all required fields');
-    }
-  }
-
-  private cancelArrayEdit(
-    formGroup: FormGroup,
-    editingIndex: number | null,
-    itemName: string
-  ): void {
-    // Note: This method only resets the form, the actual editingIndex is set to null in the calling method
-    formGroup.reset();
-  }
-
+  // Common array management functions - These are now replaced by generic versions above
+  // Keeping removeArrayItem as it's still used
   private removeArrayItem(array: FormArray, index: number, minItems: number = 1): void {
     if (array.length > minItems) {
       array.removeAt(index);
@@ -636,106 +579,62 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Charge management
+  // Charge management - Refactored to use common functions
   addCharge(): void {
     const defaultValues = {
-      chargeTypeId: '',
-      chargeRate: 0,
-      chargeable: 0,
-      uom: '',
-      chargeValue: 0,
-      taxRate: 0,
-      taxValue: 0,
-      totalAmount: 0
+      chargeTypeId: '', chargeRate: 0, chargeable: 0, uom: '',
+      chargeValue: 0, taxRate: 0, taxValue: 0, totalAmount: 0
     };
-    this.addArrayItem(this.tempChargeForm, this.editingChargeIndex, defaultValues, 'Charge');
-    this.editingChargeIndex = -1; // -1 indicates adding new
-    
-    // Add value change listeners for calculations
+    this.addArrayItemGeneric(this.tempChargeForm, this.editingChargeIndex, defaultValues, 'Charge');
+    this.editingChargeIndex = -1;
     this.addChargeCalculationListeners();
   }
 
   editCharge(index: number): void {
-    this.editArrayItem(
-      this.ChargeArray,
-      this.tempChargeForm,
-      index,
-      'Charge'
-    );
+    this.editArrayItemGeneric(this.ChargeArray, this.tempChargeForm, index, 'Charge');
     this.editingChargeIndex = index;
-    
-    // Add value change listeners for calculations
     this.addChargeCalculationListeners();
   }
 
   saveCharge(): void {
     const validators = {
-      chargeTypeId: [Validators.required],
-      chargeRate: [Validators.required, Validators.min(0)],
-      chargeable: [Validators.required, Validators.min(0)],
-      uom: [Validators.required],
-      chargeValue: [Validators.required, Validators.min(0)],
-      taxRate: [Validators.required, Validators.min(0)],
-      taxValue: [Validators.required, Validators.min(0)],
-      totalAmount: [Validators.required, Validators.min(0)]
+      chargeTypeId: [Validators.required], chargeRate: [Validators.required, Validators.min(0)],
+      chargeable: [Validators.required, Validators.min(0)], uom: [Validators.required],
+      chargeValue: [Validators.required, Validators.min(0)], taxRate: [Validators.required, Validators.min(0)],
+      taxValue: [Validators.required, Validators.min(0)], totalAmount: [Validators.required, Validators.min(0)]
     };
-    this.saveArrayItem(
-      this.ChargeArray,
-      this.tempChargeForm,
-      this.editingChargeIndex,
-      validators,
-      'Charge'
-    );
+    this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
   }
 
   cancelChargeEdit(): void {
-    this.cancelArrayEdit(this.tempChargeForm, this.editingChargeIndex, 'Charge');
-    this.editingChargeIndex = null;
+    this.cancelArrayEditGeneric(this.tempChargeForm, 'editingChargeIndex', 'Charge');
   }
 
   removeCharge(index: number): void {
     this.removeArrayItem(this.ChargeArray, index, 1);
   }
 
-  // Instruction management
+  // Instruction management - Refactored to use common functions
   addInstruction(): void {
-    const defaultValues = {
-      instructionTypeId: '',
-      name: '',
-      description: ''
-    };
-    this.addArrayItem(this.tempInstructionForm, this.editingInstructionIndex, defaultValues, 'Instruction');
-    this.editingInstructionIndex = -1; // -1 indicates adding new
+    const defaultValues = { instructionTypeId: '', name: '', description: '' };
+    this.addArrayItemGeneric(this.tempInstructionForm, this.editingInstructionIndex, defaultValues, 'Instruction');
+    this.editingInstructionIndex = -1;
   }
 
   editInstruction(index: number): void {
-    this.editArrayItem(
-      this.instructionsArray,
-      this.tempInstructionForm,
-      index,
-      'Instruction'
-    );
+    this.editArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, index, 'Instruction');
     this.editingInstructionIndex = index;
   }
 
   saveInstruction(): void {
     const validators = {
-      instructionTypeId: [Validators.required],
-      name: [Validators.required],
-      description: [Validators.required]
+      instructionTypeId: [Validators.required], name: [Validators.required], description: [Validators.required]
     };
-    this.saveArrayItem(
-      this.instructionsArray,
-      this.tempInstructionForm,
-      this.editingInstructionIndex,
-      validators,
-      'Instruction'
-    );
+    this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
   }
 
   cancelInstructionEdit(): void {
-    this.cancelArrayEdit(this.tempInstructionForm, this.editingInstructionIndex, 'Instruction');
-    this.editingInstructionIndex = null;
+    this.cancelArrayEditGeneric(this.tempInstructionForm, 'editingInstructionIndex', 'Instruction');
   }
 
   removeInstruction(index: number): void {
@@ -747,113 +646,67 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return shipment.get(controlName) as FormControl;
   }
 
-  // Shipment detail management
+  // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
     const defaultValues = {
-  
-      ghu: '',
-      bookingTypeFor: '',
-      ghuDescription: '',
-      quantity: 0,
-      weight: 0,
-      dimensions: '',
-      volume: 0,
-      ghuSerialNo: '',
-      contains: '',
-      goodsValue: 0,
-      hsnCode: '',
-      isHazardous: ''
+      ghu: '', bookingTypeFor: '', ghuDescription: '', quantity: 0, weight: 0,
+      dimensions: '', volume: 0, ghuSerialNo: '', contains: '', goodsValue: 0,
+      hsnCode: '', isHazardous: ''
     };
-    this.addArrayItem(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
-    this.editingShipmentIndex = -1; // -1 indicates adding new
+    this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
+    this.editingShipmentIndex = -1;
   }
 
   editShipmentDetail(index: number): void {
-    this.editArrayItem(
-      this.shipmentDetailsArray,
-      this.tempShipmentForm,
-      index,
-      'Shipment'
-    );
+    this.editArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, index, 'Shipment');
     this.editingShipmentIndex = index;
+    
+    // Parse dimensions string and populate individual dimension fields
+    const dimensionsString = this.tempShipmentForm.get('dimensions')?.value;
+    if (dimensionsString) {
+      this.parseDimensionsString(dimensionsString);
+    }
   }
 
   saveShipmentDetail(): void {
     const validators = {
-     
-      ghu: [Validators.required],
-      ghuDescription: [],
-      quantity: [ Validators.min(1)],
-      weight: [Validators.min(0.1)],
-      dimensions: [],
-      volume: [Validators.min(0.1)],
-      ghuSerialNo: [],
-      contains: [],
-      goodsValue: [Validators.min(0)],
-      hsnCode: [],
-      isHazardous: []
+      ghu: [Validators.required], ghuDescription: [], quantity: [Validators.min(1)],
+      weight: [Validators.min(0)], dimensions: [], volume: [Validators.min(0)],
+      ghuSerialNo: [], contains: [], goodsValue: [Validators.min(0)], hsnCode: [], isHazardous: []
     };
-    this.saveArrayItem(
-      this.shipmentDetailsArray,
-      this.tempShipmentForm,
-      this.editingShipmentIndex,
-      validators,
-      'Shipment'
-    );
+    this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
   }
 
   cancelShipmentEdit(): void {
-    this.cancelArrayEdit(this.tempShipmentForm, this.editingShipmentIndex, 'Shipment');
-    this.editingShipmentIndex = null;
+    this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
   }
 
   removeShipmentDetail(index: number): void {
     this.removeArrayItem(this.shipmentDetailsArray, index, 1);
   }
 
-  // Invoice management
+  // Invoice management - Refactored to use common functions
   addInvoice(): void {
-    const defaultValues = {
-      invoiceNumber: '',
-      invoiceDate: null,
-      value: null,
-      eWaybill: null,
-      expiryDate: null
-    };
-    this.addArrayItem(this.tempInvoiceForm, this.editingInvoiceIndex, defaultValues, 'Invoice');
-    this.editingInvoiceIndex = -1; // -1 indicates adding new
+    const defaultValues = { invoiceNumber: '', invoiceDate: null, value: null, eWaybill: null, expiryDate: null };
+    this.addArrayItemGeneric(this.tempInvoiceForm, this.editingInvoiceIndex, defaultValues, 'Invoice');
+    this.editingInvoiceIndex = -1;
   }
 
   editInvoice(index: number): void {
-    this.editArrayItem(
-      this.invoiceArray,
-      this.tempInvoiceForm,
-      index,
-      'Invoice'
-    );
+    this.editArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, index, 'Invoice');
     this.editingInvoiceIndex = index;
   }
 
   saveInvoice(): void {
     const validators = {
-      invoiceNumber: [Validators.required],
-      invoiceDate: [Validators.required],
-      value: [Validators.required, Validators.min(0)],
-      eWaybill: [Validators.required],
-      expiryDate: []
+      invoiceNumber: [Validators.required], invoiceDate: [Validators.required],
+      value: [Validators.required, Validators.min(0)], eWaybill: [Validators.required], expiryDate: []
     };
-    this.saveArrayItem(
-      this.invoiceArray,
-      this.tempInvoiceForm,
-      this.editingInvoiceIndex,
-      validators,
-      'Invoice'
-    );
+    this.saveArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, this.editingInvoiceIndex, validators, 'Invoice', 'editingInvoiceIndex');
   }
 
   cancelInvoiceEdit(): void {
-    this.cancelArrayEdit(this.tempInvoiceForm, this.editingInvoiceIndex, 'Invoice');
-    this.editingInvoiceIndex = null;
+    this.cancelArrayEditGeneric(this.tempInvoiceForm, 'editingInvoiceIndex', 'Invoice');
   }
 
   removeInvoice(index: number): void {
@@ -1039,25 +892,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     reader.readAsText(file);
   }
 
-  // Helper methods for displaying labels
+  // Helper methods for displaying labels - Refactored to use common function
   getArticleLabel(value: string): string {
-    const option = this.articleOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.articleOptions);
   }
 
   getMaterialMasterLabel(value: string): string {
-    const option = this.materialMasterOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.materialMasterOptions);
   }
 
   getBookingTypeForLabel(value: string): string {
-    const option = this.bookingTypeForOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.bookingTypeForOptions);
   }
 
   getContainsLabel(value: string): string {
-    // This method will determine which label to use based on the booking type
-    // For now, we'll check both article and material master options
     const articleOption = this.articleOptions.find(opt => opt.value === value);
     if (articleOption) return articleOption.label;
     
@@ -1068,38 +916,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   getGHULabel(value: string): string {
-    const option = this.ghuOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.ghuOptions);
   }
 
   getPackingTypeLabel(value: string): string {
-    const option = this.packingTypeOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.packingTypeOptions);
   }
 
   getUOMLabel(value: string): string {
-    const option = this.uomOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.uomOptions);
   }
 
   getHazardousLabel(value: string): string {
-    const option = this.hazardousOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.hazardousOptions);
   }
 
   getInstructionTypeLabel(value: string): string {
-    const option = this.instructionOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.instructionOptions);
   }
 
   getTransportServiceTypeLabel(value: string): string {
-    const option = this.transportServiceTypeOptions.find(opt => opt.value === value);
-    return option ? option.label : value;
+    return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
   }
 
   getChargeTypeLabel(chargeTypeId: string): string {
-    const chargeType = this.chargeTypeOptions.find(option => option.value === chargeTypeId);
-    return chargeType ? chargeType.label : chargeTypeId;
+    return this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions);
   }
 
   // Step navigation
@@ -1382,36 +1223,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
   }
 
-  // Helper method to check if a field is required
+  // Helper method to check if a field is required - Refactored to use common function
   isFieldRequired(fieldName: string): boolean {
-    const control = this.bookingForm.get(fieldName);
-    if (!control) return false;
-    
-    // Check if the control has Validators.required
-    const validators = control.validator;
-    if (validators) {
-      // Check if required validator exists
-      const hasRequired = control.hasValidator(Validators.required);
-      return hasRequired;
-    }
-    
-    return false;
+    return this.isFieldRequiredGeneric(this.bookingForm, fieldName);
   }
 
-  // Helper method to check if a temp form field is required
+  // Helper method to check if a temp form field is required - Refactored to use common function
   isTempFieldRequired(formGroup: FormGroup, fieldName: string): boolean {
-    const control = formGroup.get(fieldName);
-    if (!control) return false;
-    
-    // Check if the control has Validators.required
-    const validators = control?.validator;
-    if (validators) {
-      // Check if required validator exists
-      const hasRequired = control.hasValidator(Validators.required);
-      return hasRequired;
-    }
-    
-    return false;
+    return this.isFieldRequiredGeneric(formGroup, fieldName);
   }
 
   private scrollToTop(): void {
@@ -1435,29 +1254,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       "limit": 50,
       "sortBy": "createdAt",
       "sortOrder": "desc",
-    
-      "include": {
-        "country": true
-      },
-      "select": {
-        "id": true,
-        "name": true
-      }
-    }
+      "include": { "country": true },
+      "select": { "id": true, "name": true, "code": true }
+    };
     
     this.partyService.getCustomer(payload).subscribe({
-      next: (response) => {
-        if (response && response.data) {
-          this.customerOptions = response.data.data.map((item: any) => ({
-            label: `${item.code} - ${item.name}`,
-            value: item.id,
-            data: item
-          }));
-        }
+      next: (response: any) => {
+        console.log('Customer API response:', response);
+        this.customerOptions = response?.data?.data?.map((item: any) => ({
+          label: `${item.code || ''} - ${item.name || ''}`,
+          value: item.id,
+          data: item
+        })) || [];
+        console.log('Customer options mapped:', this.customerOptions);
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error loading customers:', error);
-        // Fallback to empty array if API fails
         this.customerOptions = [];
       }
     });
@@ -1465,52 +1277,59 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Load consignor and consignee options from API
   private loadConsignorConsigneeOptions(): void {
-    // Load consignors
-    const payload = {
-      filters: {
-        type: "CONSIGNOR"
-      }
-    }
-    this.configService.getConsignorConsignee(payload).subscribe({
-      next: (response) => {
-        if (response && response.data) {
-          this.consignorOptions = response.data.data?.map((item: any) => ({
-            label: `${item.contactPerson}`,
-            value: item.id,
-            data: item
-          }));
-        }
+    console.log('Loading consignor/consignee options...');
+    
+    // Load consignors - using original structure
+    const consignorPayload = { filters: { type: "CONSIGNOR" } };
+    this.configService.getConsignorConsignee(consignorPayload).subscribe({
+      next: (response: any) => {
+        console.log('Consignor API response:', response);
+        this.consignorOptions = response?.data?.data?.map((item: any) => ({
+          label: item.contactPerson || item.name || 'Unknown',
+          value: item.id,
+          data: item
+        })) || [];
+        console.log('Consignor options mapped:', this.consignorOptions);
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error loading consignors:', error);
+        this.consignorOptions = [];
       }
     });
 
-    // Load consignees
-    const payload2 = {
-      filters: {
-        type: "CONSIGNEE"
-      }
-    }
-    this.configService.getConsignorConsignee(payload2).subscribe({
-      next: (response) => {
-        if (response && response.data) {
-          this.consigneeOptions = response.data?.data?.map((item: any) => ({
-            label: `${item.contactPerson}`,
-            value: item.id,
-            data: item
-          }));
-        }
+    // Load consignees - using original structure
+    const consigneePayload = { filters: { type: "CONSIGNEE" } };
+    this.configService.getConsignorConsignee(consigneePayload).subscribe({
+      next: (response: any) => {
+        console.log('Consignee API response:', response);
+        this.consigneeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.contactPerson || item.name || 'Unknown',
+          value: item.id,
+          data: item
+        })) || [];
+        console.log('Consignee options mapped:', this.consigneeOptions);
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error loading consignees:', error);
+        this.consigneeOptions = [];
       }
     });
+    
+    // Add debugging after a short delay to see the loaded options
+    setTimeout(() => {
+      console.log('Consignor options loaded:', this.consignorOptions);
+      console.log('Consignee options loaded:', this.consigneeOptions);
+      console.log('Form consignorId value:', this.bookingForm.get('consignorId')?.value);
+      console.log('Form consigneeId value:', this.bookingForm.get('consigneeId')?.value);
+    }, 1000);
   }
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
+    console.log('Consignor changed:', event);
     const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
+    console.log('Selected consignor option:', selectedOption);
+    
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
         consignorId: selectedOption.value,
@@ -1518,14 +1337,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorAddress: selectedOption.data.address
       });
       
-      // Reload booking branch options when consignor changes
+      console.log('Consignor postalCodeId:', selectedOption.data.postalCodeId);
+      console.log('Form consignorId value after patch:', this.bookingForm.get('consignorId')?.value);
+      
+      // Test if the dropdown can see the value
+      setTimeout(() => {
+        console.log('Form consignorId value after 100ms:', this.bookingForm.get('consignorId')?.value);
+        console.log('Consignor options:', this.consignorOptions);
+      }, 100);
+      
+      // Reload delivery branch options when consignor changes
       this.loadDeliveryBranchOptions();
     }
   }
 
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
+    console.log('Consignee changed:', event);
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
+    console.log('Selected consignee option:', selectedOption);
+    
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
         consigneeId: selectedOption.value,
@@ -1533,35 +1364,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeAddress: selectedOption.data.address
       });
       
+      console.log('Consignee postalCodeId:', selectedOption.data.postalCodeId);
+      console.log('Form consigneeId value after patch:', this.bookingForm.get('consigneeId')?.value);
+      
       // Reload serving branch options when consignee changes
       this.loadServingBranchOptions();
     }
   }
 
   loadArticleOptions(): void {
-    const payload = {
-      "page": 1,
-      "limit": 100,
-    }
-    this.masterDataService.getArticle(payload).subscribe((response:any) => {
-      this.articleOptions = response.data.data?.map((item: any) => ({
-        label: `${item.articleName} - ${item.articleCode}`,
-        value: item.id
-      }));
-    });
+    console.log('loadArticleOptions called');
+    const payload = { "page": 1, "limit": 100 };
+    this.loadPaginatedOptions(
+      () => this.masterDataService.getArticle(payload),
+      this.articleOptions,
+      ['articleName', 'articleCode'], // Using articleName and articleCode fields
+      'id',
+      'Error loading articles'
+    );
   }
 
   loadMaterialMasterOptions(): void {
-    const payload = {
-      "page": 1,
-      "limit": 100,
-    }
-    this.configService.getMaterials(payload).subscribe((response:any) => {
-      this.materialMasterOptions = response.data.data?.map((item: any) => ({
-        label: `${item.materialName} - ${item.hsnCode}`,
-        value: item.id
-      }));
-    });
+    console.log('loadMaterialMasterOptions called');
+    const payload = { "page": 1, "limit": 100 };
+    this.loadPaginatedOptions(
+      () => this.configService.getMaterials(payload),
+      this.materialMasterOptions,
+      ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
+      'id',
+      'Error loading materials'
+    );
   }
 
   loadEwaybillOptions(): void {
@@ -1580,100 +1412,66 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadServingBranchOptions(): void {
-    // Get postalCodeId from selected consignee
+    console.log('Loading serving branch options...');
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
+    console.log('Selected consignee ID:', selectedConsigneeId);
     
-    if (!selectedConsigneeId) {
-      this.servingBranchOptions = [
-        { label: 'Select Consignee First', value: '', disabled: true }
-      ];
-      return;
-    }
-
-    // Find the selected consignee to get postalCodeId
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
+    console.log('Found consignee:', selectedConsignee);
     
-    if (!selectedConsignee || !selectedConsignee.data?.postalCodeId) {
-      this.servingBranchOptions = [
-        { label: 'Select Consignee First', value: '', disabled: true }
-      ];
-      return;
-    }
-
-    const payload = {
-        filters: {
-          postalCodeId: selectedConsignee.data.postalCodeId
-        } 
-    };
-
-    this.masterDataService.getLocationBranch(payload).subscribe((response: any) => {
-      // Map the response data to dropdown options
-      // Adjust the mapping based on the actual API response structure
-      this.servingBranchOptions = response.data?.data?.map((item: any) => ({
-        label: `${item?.branchName} - ${item?.branchCode}` ,
-        value: item?.id
-      })) || [];
-       // If there's only one delivery branch, prefill it
-       if (this.servingBranchOptions.length > 0) {
-        this.bookingForm.patchValue({
-          servingBranchId: this.servingBranchOptions[0].value
-        });
+    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
+    console.log('Postal code ID for serving branch:', postalCodeId);
+    
+    this.loadBranchOptions(
+      postalCodeId, 
+      this.servingBranchOptions, 
+      'Select Consignee First',
+      () => {
+        console.log('Serving branch options loaded:', this.servingBranchOptions);
+        // Always prefill the first value if available
+        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
+          console.log('Prefilling serving branch:', this.servingBranchOptions[0].value);
+          this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+        }
       }
-    });
+    );
   }
 
   loadDeliveryBranchOptions(): void {
-    // Get postalCodeId from selected consignor
+    console.log('Loading delivery branch options...');
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
+    console.log('Selected consignor ID:', selectedConsignorId);
     
-    if (!selectedConsignorId) {
-      this.deliveryBranchOptions = [
-        { label: 'Select Consignor First', value: '', disabled: true }
-      ];
-      return;
-    }
-
-    // Find the selected consignor to get postalCodeId
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
+    console.log('Found consignor:', selectedConsignor);
     
-    if (!selectedConsignor || !selectedConsignor.data?.postalCodeId) {
-      this.deliveryBranchOptions = [
-        { label: 'Select Consignor First', value: '', disabled: true }
-      ];
-      return;
-    }
-    const payload = {
-      filters: {
-        postalCodeId: selectedConsignor?.data?.postalCodeId
-      } 
-  };
-    this.masterDataService.getLocationBranch(payload).subscribe((response: any) => {
-      // Map the response data to dropdown options
-      // Adjust the mapping based on the actual API response structure
-      this.deliveryBranchOptions = response?.data?.data?.map((item: any) => ({
-        label: `${item?.branchName} - ${item?.branchCode}`,
-        value: item?.id
-      })) || [];
-      // If there's only one delivery branch, prefill it
-      if (this.deliveryBranchOptions.length >0) {
-        this.bookingForm.patchValue({
-          deliveryBranchId: this.deliveryBranchOptions[0].value
-        });
+    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
+    console.log('Postal code ID for delivery branch:', postalCodeId);
+    
+    this.loadBranchOptions(
+      postalCodeId, 
+      this.deliveryBranchOptions, 
+      'Select Consignor First',
+      () => {
+        console.log('Delivery branch options loaded:', this.deliveryBranchOptions);
+        // Always prefill the first value if available
+        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
+          console.log('Prefilling delivery branch:', this.deliveryBranchOptions[0].value);
+          this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+        }
       }
-    });
+    );
   }
 
   loadGHUOptions(): void {
-    const payload = {
-      "page": 1,
-      "limit": 100,
-    }
-    this.masterDataService.getGHUs(payload).subscribe((response:any) => {
-      this.ghuOptions = response.data.data?.map((item: any) => ({
-        label: `${item.name} - ${item?.code}`,
-        value: item.id
-      }));
-    });
+    const payload = { "page": 1, "limit": 100 };
+    this.loadPaginatedOptions(
+      () => this.masterDataService.getGHUs(payload),
+      this.ghuOptions,
+      ['name', 'code'], // Using name and code fields
+      'id',
+      'Error loading GHUs'
+    );
   }
   loadServiveTypeOptions(): void {
     const payload = {
@@ -1710,10 +1508,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
       
-      // Map for additional services dropdown
+      // Map for additional services dropdown - using the correct field structure
       this.additionalServicesOptions = response?.data?.data?.map((item: any) => ({
-        label: `${item?.serviceName?.codeValue} - ${item?.serviceCode}`,
-        value: item.id,
+        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+        value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
       }));
     });
@@ -1731,28 +1529,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onBookingTypeForChange(event: any): void {
+    console.log('Booking Type For changed:', event.value);
+    
     // Clear the contains field when booking type changes
     this.tempShipmentForm.patchValue({
       contains: ''
     });
     
+    // Clear contains options initially
+    this.containsOptions = [];
+    
     // Load appropriate options based on booking type
     if (event.value === 'HHG') {
+      console.log('Loading article options for HHG...');
       this.loadArticleOptions();
     } else if (event.value === 'Commercial') {
+      console.log('Loading material master options for Commercial...');
       this.loadMaterialMasterOptions();
     }
   }
 
-  getContainsOptions(): any[] {
-    const bookingType = this.tempShipmentForm.get('bookingTypeFor')?.value;
-    if (bookingType === 'HHG') {
-      return this.articleOptions;
-    } else if (bookingType === 'Commercial') {
-      return this.materialMasterOptions;
-    }
-    return [];
-  }
 
  
 
@@ -1844,111 +1640,180 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload = {
       "page": 1,
       "limit": 100,
-      "filters": {
-        "customerId": customerId
+      "filters": { "customerId": customerId }
+    };
+    
+    this.loadDropdownOptions(
+      () => this.masterDataService.getContract(payload),
+      (response) => {
+        const options = response?.data?.data?.map((item: any) => ({
+          label: `${this.getFieldValue(item, 'contractName')} - ${this.getFieldValue(item, 'contractCode')}`,
+          value: this.getFieldValue(item, 'id'),
+          data: item
+        })) || [];
+        
+        // Always prefill the first value if available
+        if (options.length > 0) {
+          this.bookingForm.patchValue({ customerContractId: options[0].value });
+        }
+        
+        return options;
+      },
+      this.customerContractId,
+      'Error loading contracts'
+    );
+  }
+  loadTransportServiceTypeOptions(): void {
+    console.log('Loading transport service type options...');
+    
+    // Load TransportServiceType
+    const transportPayload = { filters: { codeType: 'TransportServiceType' } };
+    this.masterDataService.getQuickCode(transportPayload).subscribe({
+      next: (response: any) => {
+        console.log('TransportServiceType API response:', response);
+        this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        })) || [];
+        console.log('TransportServiceType options mapped:', this.transportServiceTypeOptions);
+      },
+      error: (error: any) => {
+        console.error('Error loading TransportServiceType:', error);
+        this.transportServiceTypeOptions = [];
       }
-    }
-    this.masterDataService.getContract(payload).subscribe((response:any) => {
-      // Clear the initial "Select Customer First" message and load actual contracts
-      this.customerContractId = response?.data?.data?.map((item: any) => ({
-        label: `${item.contractName} - ${item?.contractCode}`,
-        value: item.id,
-        data: item
-      })) || [];
-      
-      // If there's only one contract for this customer, prefill it
-      if (this.customerContractId.length === 1) {
-        this.bookingForm.patchValue({
-          customerContractId: this.customerContractId[0].value
-        });
+    });
+
+    // Load SubServiceType
+    const subServicePayload = { filters: { codeType: 'SubServiceType' } };
+    this.masterDataService.getQuickCode(subServicePayload).subscribe({
+      next: (response: any) => {
+        console.log('SubServiceType API response:', response);
+        this.subServiceTypeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        })) || [];
+        console.log('SubServiceType options mapped:', this.subServiceTypeOptions);
+      },
+      error: (error: any) => {
+        console.error('Error loading SubServiceType:', error);
+        this.subServiceTypeOptions = [];
+      }
+    });
+
+    // Load UOM
+    const uomPayload = { filters: { codeType: 'UOM' } };
+    this.masterDataService.getQuickCode(uomPayload).subscribe({
+      next: (response: any) => {
+        console.log('UOM API response:', response);
+        this.uomOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        })) || [];
+        console.log('UOM options mapped:', this.uomOptions);
+      },
+      error: (error: any) => {
+        console.error('Error loading UOM:', error);
+        this.uomOptions = [];
+      }
+    });
+
+    // Load ChargeType
+    const chargeTypePayload = { filters: { codeType: 'ChargeType' } };
+    this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
+      next: (response: any) => {
+        console.log('ChargeType API response:', response);
+        this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        })) || [];
+        console.log('ChargeType options mapped:', this.chargeTypeOptions);
+      },
+      error: (error: any) => {
+        console.error('Error loading ChargeType:', error);
+        this.chargeTypeOptions = [];
+      }
+    });
+
+    // Load TaxRate
+    const taxRatePayload = { filters: { codeType: 'TaxRate' } };
+    this.masterDataService.getQuickCode(taxRatePayload).subscribe({
+      next: (response: any) => {
+        console.log('TaxRate API response:', response);
+        this.taxRateOptions = response?.data?.data?.map((item: any) => ({
+          label: `${item.codeValue  || 'Unknown'}%`,
+          value: parseFloat(item.codeValue || '0')
+        })) || [];
+        console.log('TaxRate options mapped:', this.taxRateOptions);
+        console.log('Sample tax rate option:', this.taxRateOptions[0]);
+      },
+      error: (error: any) => {
+        console.error('Error loading TaxRate:', error);
+        this.taxRateOptions = [];
       }
     });
   }
-    loadTransportServiceTypeOptions(): void {
-    const payload= { filters: { codeType: 'TransportServiceType' } }
-    const payload2= { filters: { codeType: 'SubServiceType' } }
-    const payload3= { filters: { codeType: 'UOM' } }
-    const payload4= { filters: { codeType: 'ChargeType' } }
-    const payload5= { filters: { codeType: 'TaxRate' } }
-     this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
-       this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
-         label: `${item.codeValue}`,
-         value: item.id
-       }));
-     });
-     this.masterDataService.getQuickCode(payload2).subscribe((response:any) => {
-       this.subServiceTypeOptions = response.data.data?.map((item: any) => ({
-         label: `${item.codeValue}`,
-         value: item.id
-       }));
-     });
-     this.masterDataService.getQuickCode(payload3).subscribe((response:any) => {
-       this.uomOptions = response.data.data?.map((item: any) => ({
-         label: `${item.codeValue}`,
-         value: item.id
-       }));
-     });
-     this.masterDataService.getQuickCode(payload4).subscribe((response:any) => {
-       this.chargeTypeOptions = response.data.data?.map((item: any) => ({
-         label: `${item.codeValue}`,
-         value: item.id
-       }));
-     });
-     this.masterDataService.getQuickCode(payload5).subscribe((response:any) => {
-       this.taxRateOptions = response.data.data?.map((item: any) => ({
-         label: `${item.codeValue}%`,
-         value: item.id
-       }));
-     });
-   }
 
-   // Charge calculation methods
-   private addChargeCalculationListeners(): void {
-     // Listen to chargeable changes
-     this.tempChargeForm.get('chargeable')?.valueChanges.subscribe(value => {
-       this.calculateChargeValue();
-     });
+    // Charge calculation methods
+    private addChargeCalculationListeners(): void {
+      console.log('Adding charge calculation listeners...');
+      
+      // Clear existing charge calculation subscriptions first to avoid duplicates
+      this.chargeCalculationDestroy$.next();
+      this.chargeCalculationDestroy$.complete();
+      this.chargeCalculationDestroy$ = new Subject<void>();
+      
+      // Add new listeners
+      this.tempChargeForm.get('chargeable')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+        console.log('Chargeable changed:', value);
+        this.calculateChargeValue();
+      });
 
-     // Listen to charge rate changes
-     this.tempChargeForm.get('chargeRate')?.valueChanges.subscribe(value => {
-       this.calculateChargeValue();
-     });
+      this.tempChargeForm.get('chargeRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+        console.log('Charge rate changed:', value);
+        this.calculateChargeValue();
+      });
 
-     // Listen to charge value changes
-     this.tempChargeForm.get('chargeValue')?.valueChanges.subscribe(value => {
-       this.calculateTaxValue();
-     });
+      this.tempChargeForm.get('chargeValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+        console.log('Charge value changed:', value);
+        this.calculateTaxValue();
+      });
 
-     // Listen to tax rate changes
-     this.tempChargeForm.get('taxRate')?.valueChanges.subscribe(value => {
-       this.calculateTaxValue();
-     });
+      this.tempChargeForm.get('taxRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+        console.log('Tax rate changed:', value);
+        this.calculateTaxValue();
+      });
 
-     // Listen to tax value changes
-     this.tempChargeForm.get('taxValue')?.valueChanges.subscribe(value => {
-       this.calculateTotalAmount();
-     });
-   }
+      this.tempChargeForm.get('taxValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+        console.log('Tax value changed:', value);
+        this.calculateTotalAmount();
+      });
+    }
 
    private calculateChargeValue(): void {
+     console.log('calculateChargeValue called');
      const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
      const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
      const chargeValue = (chargeable * chargeRate) / 100;
      
+     console.log('Chargeable:', chargeable, 'ChargeRate:', chargeRate, 'Calculated ChargeValue:', chargeValue);
+     
      this.tempChargeForm.patchValue({
        chargeValue: chargeValue
      }, { emitEvent: false });
-  }
+   }
 
   onTaxRateChange(event: any): void {
     // Explicitly trigger tax calculation when tax rate changes
     this.calculateTaxValue();
   }
 
-  private calculateTaxValue(): void {
+   private calculateTaxValue(): void {
+     console.log('calculateTaxValue called');
      const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
      const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
+     console.log('Raw values - ChargeValue:', chargeValue, 'TaxRate:', taxRate, 'Type of TaxRate:', typeof taxRate);
      const taxValue = this.roundToDecimals((chargeValue * taxRate) / 100, 3);
+     
      
      this.tempChargeForm.patchValue({
        taxValue: taxValue
@@ -1958,9 +1823,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
    }
 
   private calculateTotalAmount(): void {
+    console.log('calculateTotalAmount called');
     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
     const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
     const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
+    
+    console.log('ChargeValue:', chargeValue, 'TaxValue:', taxValue, 'Calculated TotalAmount:', totalAmount);
     
     this.tempChargeForm.patchValue({
       totalAmount: totalAmount
@@ -2025,10 +1893,373 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  // ==================== COMMON API LOADING FUNCTIONS ====================
+  
+  /**
+   * Generic function to load dropdown options from API
+   * @param apiCall - The API call function
+   * @param mappingFunction - Function to map response data to dropdown format
+   * @param targetArray - The array to store the options
+   * @param errorMessage - Error message for console logging
+   */
+  private loadDropdownOptions(
+    apiCall: () => any,
+    mappingFunction: (data: any) => any[],
+    targetArray: any[],
+    errorMessage: string
+  ): void {
+    apiCall().subscribe({
+      next: (response: any) => {
+        targetArray.length = 0; // Clear existing options
+        const mappedOptions = mappingFunction(response);
+        targetArray.push(...mappedOptions);
+        console.log('Options loaded successfully:', targetArray);
+        
+        // Update contains options if this is for article or material master
+        if (targetArray === this.articleOptions || targetArray === this.materialMasterOptions) {
+          this.containsOptions = [...targetArray];
+          console.log('Contains options updated:', this.containsOptions);
+        }
+      },
+      error: (error:any) => {
+        console.error(errorMessage, error);
+        targetArray.length = 0; // Clear on error
+      }
+    });
+  }
+
+  /**
+   * Load quick code options (TransportServiceType, SubServiceType, etc.)
+   * @param codeType - The code type to load
+   * @param targetArray - The array to store the options
+   * @param labelFormat - Format for the label (default: 'codeValue')
+   * @param valueFormat - Format for the value (default: 'id')
+   */
+  private loadQuickCodeOptions(
+    codeType: string, 
+    targetArray: any[], 
+    labelFormat: string = 'codeValue',
+    valueFormat: string = 'id',
+    labelSuffix: string = ''
+  ): void {
+    const payload = { filters: { codeType } };
+    
+    this.loadDropdownOptions(
+      () => this.masterDataService.getQuickCode(payload),
+      (response) => response.data.data?.map((item: any) => ({
+        label: `${this.getFieldValue(item, labelFormat)}${labelSuffix}`,
+        value: this.getFieldValue(item, valueFormat)
+      })) || [],
+      targetArray,
+      `Error loading ${codeType} options`
+    );
+  }
+
+  /**
+   * Load paginated options (Article, Material Master, GHU, etc.)
+   * @param apiCall - The API call function
+   * @param targetArray - The array to store the options
+   * @param labelFields - Array of fields to use for label
+   * @param valueField - Field to use for value
+   * @param errorMessage - Error message for console logging
+   */
+  private loadPaginatedOptions(
+    apiCall: () => any,
+    targetArray: any[],
+    labelFields: string[],
+    valueField: string = 'id',
+    errorMessage: string
+  ): void {
+    console.log('loadPaginatedOptions called with labelFields:', labelFields, 'valueField:', valueField);
+    this.loadDropdownOptions(
+      apiCall,
+      (response) => {
+        console.log('API response received:', response);
+        const mappedOptions = response.data.data?.map((item: any) => ({
+          label: labelFields.map(field => this.getFieldValue(item, field)).join(' - '),
+          value: this.getFieldValue(item, valueField),
+          data: item // Store full data for later use
+        })) || [];
+        console.log('Mapped options:', mappedOptions);
+        return mappedOptions;
+      },
+      targetArray,
+      errorMessage
+    );
+  }
+
+  /**
+   * Helper function to safely get field values from API responses
+   * Handles nested objects and different field name patterns
+   * @param item - The API response item
+   * @param fieldPath - The field path (e.g., 'name', 'serviceName.codeValue', 'data.value')
+   * @returns The field value or empty string if not found
+   */
+  private getFieldValue(item: any, fieldPath: string): string {
+    if (!item || !fieldPath) return '';
+    
+    // Handle nested field paths (e.g., 'serviceName.codeValue')
+    const fields = fieldPath.split('.');
+    let value = item;
+    
+    for (const field of fields) {
+      if (value && typeof value === 'object' && field in value) {
+        value = value[field];
+      } else {
+        return '';
+      }
+    }
+    
+    return value ? String(value) : '';
+  }
+
+  /**
+   * Load branch options based on postal code
+   * @param postalCodeId - The postal code ID
+   * @param targetArray - The array to store the options
+   * @param placeholderMessage - Message to show when no postal code selected
+   * @param autoSelectCallback - Callback function to auto-select the first value
+   */
+  private loadBranchOptions(
+    postalCodeId: string | null,
+    targetArray: any[],
+    placeholderMessage: string,
+    autoSelectCallback?: () => void
+  ): void {
+    console.log('loadBranchOptions called with postalCodeId:', postalCodeId);
+    
+    if (!postalCodeId) {
+      console.log('No postalCodeId, setting placeholder message');
+      targetArray.length = 0;
+      targetArray.push({ label: placeholderMessage, value: '', disabled: true });
+      return;
+    }
+
+    const payload = { filters: { postalCodeId } };
+    console.log('Making API call with payload:', payload);
+    
+    // Make the API call directly to handle the callback properly
+    this.masterDataService.getLocationBranch(payload).subscribe({
+      next: (response: any) => {
+        console.log('Branch API response:', response);
+        const options = response.data?.data?.map((item: any) => ({
+          label: `${this.getFieldValue(item, 'branchName')} - ${this.getFieldValue(item, 'branchCode')}`,
+          value: this.getFieldValue(item, 'id')
+        })) || [];
+        
+        console.log('Mapped branch options:', options);
+        
+        // Clear and update the target array
+        targetArray.length = 0;
+        targetArray.push(...options);
+        
+        console.log('Updated target array:', targetArray);
+        
+        // Call callback after options are loaded
+        if (options.length > 0 && autoSelectCallback) {
+          console.log('Calling autoSelectCallback');
+          autoSelectCallback();
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading branch options:', error);
+        targetArray.length = 0;
+      }
+    });
+  }
+
+  // ==================== COMMON FORM ARRAY MANAGEMENT ====================
+  
+  /**
+   * Generic method to add items to form arrays
+   * @param formGroup - The temporary form group
+   * @param editingIndex - Current editing index
+   * @param defaultValues - Default values for the form
+   * @param itemName - Name of the item for logging
+   */
+  private addArrayItemGeneric(
+    formGroup: FormGroup,
+    editingIndex: number | null,
+    defaultValues: any,
+    itemName: string
+  ): void {
+    editingIndex = -1; // -1 indicates adding new
+    formGroup.patchValue(defaultValues);
+  }
+
+  /**
+   * Generic method to edit items in form arrays
+   * @param array - The form array
+   * @param formGroup - The temporary form group
+   * @param editingIndex - Index of item being edited
+   * @param itemName - Name of the item for logging
+   */
+  private editArrayItemGeneric(
+    array: FormArray,
+    formGroup: FormGroup,
+    editingIndex: number,
+    itemName: string
+  ): void {
+    const control = array.at(editingIndex);
+    const currentValues = this.getFormGroupValues(control);
+    
+    // Create a deep copy of the values to avoid direct binding
+    const copiedValues = JSON.parse(JSON.stringify(currentValues));
+    
+    formGroup.patchValue(copiedValues);
+  }
+
+  /**
+   * Update display array when form array changes
+   */
+  private updateDisplayArray(array: FormArray, index: number, values: any): void {
+    if (array === this.shipmentDetailsArray) {
+      if (index < this.displayShipmentDetailsArray.length) {
+        this.displayShipmentDetailsArray[index] = { ...values };
+      } else {
+        this.displayShipmentDetailsArray.push({ ...values });
+      }
+    } else if (array === this.ChargeArray) {
+      if (index < this.displayChargeArray.length) {
+        this.displayChargeArray[index] = { ...values };
+      } else {
+        this.displayChargeArray.push({ ...values });
+      }
+    } else if (array === this.instructionsArray) {
+      if (index < this.displayInstructionsArray.length) {
+        this.displayInstructionsArray[index] = { ...values };
+      } else {
+        this.displayInstructionsArray.push({ ...values });
+      }
+    } else if (array === this.invoiceArray) {
+      if (index < this.displayInvoiceArray.length) {
+        this.displayInvoiceArray[index] = { ...values };
+      } else {
+        this.displayInvoiceArray.push({ ...values });
+      }
+    }
+  }
+
+  /**
+   * Generic method to save items to form arrays
+   * @param array - The form array
+   * @param formGroup - The temporary form group
+   * @param editingIndex - Current editing index
+   * @param validators - Validators for the form group
+   * @param itemName - Name of the item for logging
+   * @param editingIndexProperty - Property name to reset editing index
+   */
+  private saveArrayItemGeneric(
+    array: FormArray,
+    formGroup: FormGroup,
+    editingIndex: number | null,
+    validators: { [key: string]: any[] },
+    itemName: string,
+    editingIndexProperty: string
+  ): void {
+    if (formGroup.valid) {
+      if (editingIndex !== null && editingIndex >= 0) {
+        // Update existing item
+        const control = array.at(editingIndex);
+        control.patchValue(formGroup.value);
+        
+        // Update display array
+        this.updateDisplayArray(array, editingIndex, formGroup.value);
+      } else {
+        // Add new item
+        const newGroup = this.createFormGroup(formGroup.value, validators);
+        array.push(newGroup);
+        
+        // Update display array
+        this.updateDisplayArray(array, array.length - 1, formGroup.value);
+      }
+      
+      // Reset the form
+      formGroup.reset();
+      
+      // Reset the appropriate editing index
+      (this as any)[editingIndexProperty] = null;
+      
+      this.showSuccessMessage(`${itemName} saved successfully!`);
+    } else {
+      this.showErrorMessage('Please fill all required fields');
+    }
+  }
+
+  /**
+   * Generic method to cancel editing
+   * @param formGroup - The temporary form group
+   * @param editingIndexProperty - Property name to reset editing index
+   * @param itemName - Name of the item for logging
+   */
+  private cancelArrayEditGeneric(
+    formGroup: FormGroup,
+    editingIndexProperty: string,
+    itemName: string
+  ): void {
+    formGroup.reset();
+    (this as any)[editingIndexProperty] = null;
+  }
+
+  // ==================== COMMON VALIDATION FUNCTIONS ====================
+  
+  /**
+   * Generic method to check if a field is required
+   * @param formGroup - The form group to check
+   * @param fieldName - The field name to check
+   * @returns boolean indicating if field is required
+   */
+  private isFieldRequiredGeneric(formGroup: FormGroup, fieldName: string): boolean {
+    const control = formGroup.get(fieldName);
+    if (!control) return false;
+    
+    const validators = control.validator;
+    if (validators) {
+      return control.hasValidator(Validators.required);
+    }
+    
+    return false;
+  }
+
+  /**
+   * Generic method to get label from options array
+   * @param value - The value to find
+   * @param optionsArray - The options array to search
+   * @param labelField - The field to use for label (default: 'label')
+   * @returns The label or the original value if not found
+   */
+  private getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
+    const option = optionsArray.find(opt => opt.value === value);
+    return option ? option[labelField] : value;
+  }
+
+  parseDimensionsString(dimensionsString: string): void {
+    // Parse dimensions string like "10 × 20 × 30" into individual values
+    if (dimensionsString && dimensionsString.includes('×')) {
+      const parts = dimensionsString.split('×').map(part => part.trim());
+      if (parts.length === 3) {
+        this.dimensions.length = parseFloat(parts[0]) || 0;
+        this.dimensions.width = parseFloat(parts[1]) || 0;
+        this.dimensions.height = parseFloat(parts[2]) || 0;
+        console.log('Parsed dimensions:', this.dimensions);
+      }
+    }
+  }
+
   // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
+    
+    // Calculate volume
+    const volume = this.getCalculatedVolume();
+    const dimensionsString = this.getDimensionsString();
+    
+    // Update the temp form controls
+    this.tempShipmentForm.patchValue({
+      dimensions: dimensionsString,
+      volume: volume
+    });
     
     // Update the hidden form control
     this.updateDimensionsFormControl();
@@ -2055,7 +2286,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const volume = this.getCalculatedVolume();
         currentShipment.patchValue({
           dimensions: this.getDimensionsString(),
-          volume: volume > 0 ? volume : null
+          volume: volume > 0 ? volume : 0
         });
       }
     }
