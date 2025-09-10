@@ -148,6 +148,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   previewedDocument: FormGroup | null = null;
   textFileContent: string = '';
 
+  // Date restrictions
+  today: Date = new Date();
+
+  // Dimension properties
+  dimensions = {
+    length: 0,
+    width: 0,
+    height: 0
+  };
+
   
   // Form arrays
   get ChargeArray(): FormArray {
@@ -302,42 +312,42 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempInvoiceForm = this.fb.group({
       invoiceNumber: ['', Validators.required],
       invoiceDate: [null, Validators.required],
-      value: [null, [Validators.required, Validators.min(0)]],
-      eWaybill: [null, Validators.required],
+      value: [null, [Validators.min(0)]],
+      eWaybill: [null],
       expiryDate: [null]
     });
 
     this.tempChargeForm = this.fb.group({
       chargeTypeId: ['', Validators.required],
-      chargeRate: [0, [Validators.required, Validators.min(0)]],
-      chargeable: [0, [Validators.required, Validators.min(0)]], // Chargeable
+      chargeRate: [0, [Validators.min(0)]],
+      chargeable: [0, [Validators.min(0)]], // Chargeable
       uom: ['', Validators.required], // UOM
-      chargeValue: [0, [Validators.required, Validators.min(0)]], // Readonly, calculated
-      taxRate: [0, [Validators.required, Validators.min(0)]], // Tax Rate
-      taxValue: [0, [Validators.required, Validators.min(0)]], // Tax Value - Readonly, calculated
-      totalAmount: [0, [Validators.required, Validators.min(0)]] // Total Amount - Readonly, calculated
+      chargeValue: [0, [Validators.min(0)]], // Readonly, calculated
+      taxRate: [0, [Validators.min(0)]], // Tax Rate
+      taxValue: [0, [Validators.min(0)]], // Tax Value - Readonly, calculated
+      totalAmount: [0, [Validators.min(0)]] // Total Amount - Readonly, calculated
     });
 
     this.tempShipmentForm = this.fb.group({
      
       ghu: ['', Validators.required], // GHU (renamed from packingTypeId)
       bookingTypeFor: ['', Validators.required], // Booking Type For
-      ghuDescription: ['', Validators.required], // GHU Description
-      quantity: [0, [Validators.required, Validators.min(1)]],
-      weight: [0, [Validators.required, Validators.min(0.1)]],
-      dimensions: ['', Validators.required], // LxWxH
-      volume: [0, [Validators.required, Validators.min(0.1)]],
-      ghuSerialNo: ['', Validators.required], // GHU S.No.
-      contains: ['', Validators.required], // Contains (renamed from material)
-      goodsValue: [0, [Validators.required, Validators.min(0)]],
+      ghuDescription: ['' ], // GHU Description
+      quantity: [0, [Validators.min(1)]],
+      weight: [0, [Validators.min(0.1)]],
+      dimensions: [''], // LxWxH
+      volume: [0, [Validators.min(0.1)]],
+      ghuSerialNo: [''], // GHU S.No.
+      contains: [''], // Contains (renamed from material)
+      goodsValue: [0, [Validators.min(0)]],
       hsnCode: [''], // HSN Code - Optional
-      isHazardous: ['', Validators.required] // Hazardous (Y/N)
+      isHazardous: [''] // Hazardous (Y/N)
     });
 
     this.tempInstructionForm = this.fb.group({
       instructionTypeId: ['', Validators.required],
       name: ['', Validators.required],
-      description: ['', Validators.required]
+      description: ['']
     });
 
     this.tempDocumentForm = this.fb.group({
@@ -448,14 +458,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     //   { label: 'Kolkata', value: 'KOL' }
     // ];
 
-    // Tax Rate Options (India Tax Slabs)
-    this.taxRateOptions = [
-      { label: '0%', value: 0 },
-      { label: '5%', value: 5 },
-      { label: '12%', value: 12 },
-      { label: '18%', value: 18 },
-      { label: '28%', value: 28 }
-    ];
+    // // Tax Rate Options (India Tax Slabs)
+    // this.taxRateOptions = [
+    //   { label: '0%', value: 0 },
+    //   { label: '5%', value: 5 },
+    //   { label: '12%', value: 12 },
+    //   { label: '18%', value: 18 },
+    //   { label: '28%', value: 28 }
+    // ];
 
     // Document Type Options
     this.documentTypeOptions = [
@@ -494,15 +504,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'This Side Up', value: 'This Side Up' },
       { label: 'Fragile', value: 'Fragile' },
       { label: 'Do Not Stack', value: 'Do Not Stack' }
-    ];
-
-    // Charge type options
-    this.chargeTypeOptions = [
-      { label: 'Freight Charges', value: 'Freight Charges' },
-      { label: 'Handling Charges', value: 'Handling Charges' },
-      { label: 'Insurance Charges', value: 'Insurance Charges' },
-      { label: 'Customs Charges', value: 'Customs Charges' },
-      { label: 'Documentation Charges', value: 'Documentation Charges' }
     ];
 
     // Load consignor and consignee options
@@ -1867,6 +1868,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload= { filters: { codeType: 'TransportServiceType' } }
     const payload2= { filters: { codeType: 'SubServiceType' } }
     const payload3= { filters: { codeType: 'UOM' } }
+    const payload4= { filters: { codeType: 'ChargeType' } }
+    const payload5= { filters: { codeType: 'TaxRate' } }
      this.masterDataService.getQuickCode(payload).subscribe((response:any) => {
        this.transportServiceTypeOptions = response.data.data?.map((item: any) => ({
          label: `${item.codeValue}`,
@@ -1882,6 +1885,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
      this.masterDataService.getQuickCode(payload3).subscribe((response:any) => {
        this.uomOptions = response.data.data?.map((item: any) => ({
          label: `${item.codeValue}`,
+         value: item.id
+       }));
+     });
+     this.masterDataService.getQuickCode(payload4).subscribe((response:any) => {
+       this.chargeTypeOptions = response.data.data?.map((item: any) => ({
+         label: `${item.codeValue}`,
+         value: item.id
+       }));
+     });
+     this.masterDataService.getQuickCode(payload5).subscribe((response:any) => {
+       this.taxRateOptions = response.data.data?.map((item: any) => ({
+         label: `${item.codeValue}%`,
          value: item.id
        }));
      });
@@ -1923,27 +1938,34 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
      this.tempChargeForm.patchValue({
        chargeValue: chargeValue
      }, { emitEvent: false });
-   }
+  }
 
-   private calculateTaxValue(): void {
+  onTaxRateChange(event: any): void {
+    // Explicitly trigger tax calculation when tax rate changes
+    this.calculateTaxValue();
+  }
+
+  private calculateTaxValue(): void {
      const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
      const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
-     const taxValue = (chargeValue * taxRate) / 100;
+     const taxValue = this.roundToDecimals((chargeValue * taxRate) / 100, 3);
      
      this.tempChargeForm.patchValue({
        taxValue: taxValue
      }, { emitEvent: false });
+     
+     this.calculateTotalAmount();
    }
 
-   private calculateTotalAmount(): void {
-     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
-     const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
-     const totalAmount = chargeValue + taxValue;
-     
-     this.tempChargeForm.patchValue({
-       totalAmount: totalAmount
-     }, { emitEvent: false });
-   }
+  private calculateTotalAmount(): void {
+    const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+    const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
+    const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
+    
+    this.tempChargeForm.patchValue({
+      totalAmount: totalAmount
+    }, { emitEvent: false });
+  }
 
    // Charge summary calculation methods
    getTotalChargeValue(): number {
@@ -1973,7 +1995,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         total += control.get('totalAmount')?.value || 0;
       });
     }
-    return total;
+    return this.roundToDecimals(total, 3);
   }
   getSelectedServicesData(): any[] {
     // Use the reordered services from drag and drop
@@ -1982,6 +2004,62 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return this.serviceJobsData.find(service => service.id === selectedService.value) || selectedService.data;
     }).filter(service => service); // Remove any undefined entries
   }
+
+  // Common utility function for rounding to specified decimal places
+  roundToDecimals(value: number, decimalPlaces: number = 3): number {
+    const multiplier = Math.pow(10, decimalPlaces);
+    return Math.round(value * multiplier) / multiplier;
   }
+
+  // Common function to limit decimal places in input
+  limitDecimalPlaces(event: any, decimalPlaces: number = 3): void {
+    const value = event.target.value;
+    const regex = new RegExp(`^\\d*\\.?\\d{0,${decimalPlaces}}$`);
+    
+    if (!regex.test(value)) {
+      // If input doesn't match pattern, revert to previous valid value
+      event.target.value = event.target.getAttribute('data-prev-value') || '';
+    } else {
+      // Store current valid value
+      event.target.setAttribute('data-prev-value', value);
+    }
+  }
+
+  // Dimension calculation methods
+  onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
+    const value = parseFloat(event.target.value) || 0;
+    this.dimensions[dimension] = value;
+    
+    // Update the hidden form control
+    this.updateDimensionsFormControl();
+  }
+
+  getCalculatedVolume(): number {
+    return this.dimensions.length * this.dimensions.width * this.dimensions.height;
+  }
+
+  getDimensionsString(): string {
+    if (this.dimensions.length > 0 || this.dimensions.width > 0 || this.dimensions.height > 0) {
+      return `${this.dimensions.length} × ${this.dimensions.width} × ${this.dimensions.height}`;
+    }
+    return '';
+  }
+
+  private updateDimensionsFormControl(): void {
+    // Find the current shipment form and update its dimensions and volume controls
+    const shipmentArray = this.bookingForm.get('shipmentDetails') as FormArray;
+    if (shipmentArray && shipmentArray.length > 0) {
+      const currentIndex = shipmentArray.length - 1;
+      const currentShipment = shipmentArray.at(currentIndex) as FormGroup;
+      if (currentShipment) {
+        const volume = this.getCalculatedVolume();
+        currentShipment.patchValue({
+          dimensions: this.getDimensionsString(),
+          volume: volume > 0 ? volume : null
+        });
+      }
+    }
+  }
+}
 
 
