@@ -450,9 +450,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const isNumericTextWithCommas =
         field?.transformType === 'number-with-commas' ||
         field?.config?.validations?.pattern === '^[0-9,]*$';
-      if (Array.isArray(value) && value.length === 0) {
-        return acc;
+
+      // ✅ Skip values that are null, undefined, 0, empty string, or empty array
+      const shouldSkip =
+        value === null ||
+        value === undefined ||
+        value === 0 ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0);
+
+      if (shouldSkip) {
+        return acc; // skip this field in the final payload
       }
+
       if (fieldType === 'checkbox') {
         acc[key] = value === true;
       } else if (isEmpty) {
