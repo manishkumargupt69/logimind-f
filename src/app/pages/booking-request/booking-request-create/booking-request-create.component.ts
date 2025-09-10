@@ -207,7 +207,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bookingId = params['id'];
-        console.log('Edit mode activated for booking ID:', this.bookingId);
       }
     });
 
@@ -238,8 +237,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       
       // Ensure form is properly initialized
       if (this.bookingForm) {
-        console.log('Form initialized successfully', this.bookingForm.value);
-        console.log('Form controls:', Object.keys(this.bookingForm.controls));
+        // Form initialized successfully
       }
     }, 0);
   }
@@ -269,7 +267,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           bookingBranchId: branchCode  // Set the booking branch ID with the branch code
         });
       }
-      console.log('Booking location updated to:', branchCode);
     } catch (error) {
       console.error('Error updating booking location:', error);
       this.bookingLocationDisplay = 'Error updating location';
@@ -308,7 +305,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Patch the form with the booking data
     this.bookingForm.patchValue(mockBookingData);
     
-    console.log('Booking data loaded for edit:', mockBookingData);
     this.messageService.add({
       severity: 'info',
       summary: 'Edit Mode',
@@ -494,7 +490,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Carrier', value: 'Carrier' },
       { label: 'Customer', value: 'Customer' }
     ];
-    
+
   
    
 
@@ -832,7 +828,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   downloadDocument(document: any): void {
     // Implementation for document download
-    console.log('Downloading document:', document);
     // You can implement actual download logic here
   }
 
@@ -1197,7 +1192,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const controls = this.bookingForm?.controls;
     const totalFields = Object.keys(controls)?.length;
     let completedFields = 0;
-    console.log(Object.keys(controls) , "controls")
     
     Object.keys(controls).forEach(key => {
       const control = controls[key];
@@ -1260,13 +1254,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     
     this.partyService.getCustomer(payload).subscribe({
       next: (response: any) => {
-        console.log('Customer API response:', response);
         this.customerOptions = response?.data?.data?.map((item: any) => ({
           label: `${item.code || ''} - ${item.name || ''}`,
           value: item.id,
           data: item
         })) || [];
-        console.log('Customer options mapped:', this.customerOptions);
       },
       error: (error: any) => {
         console.error('Error loading customers:', error);
@@ -1277,19 +1269,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Load consignor and consignee options from API
   private loadConsignorConsigneeOptions(): void {
-    console.log('Loading consignor/consignee options...');
     
     // Load consignors - using original structure
     const consignorPayload = { filters: { type: "CONSIGNOR" } };
     this.configService.getConsignorConsignee(consignorPayload).subscribe({
       next: (response: any) => {
-        console.log('Consignor API response:', response);
         this.consignorOptions = response?.data?.data?.map((item: any) => ({
           label: item.contactPerson || item.name || 'Unknown',
           value: item.id,
           data: item
         })) || [];
-        console.log('Consignor options mapped:', this.consignorOptions);
       },
       error: (error: any) => {
         console.error('Error loading consignors:', error);
@@ -1301,34 +1290,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const consigneePayload = { filters: { type: "CONSIGNEE" } };
     this.configService.getConsignorConsignee(consigneePayload).subscribe({
       next: (response: any) => {
-        console.log('Consignee API response:', response);
         this.consigneeOptions = response?.data?.data?.map((item: any) => ({
           label: item.contactPerson || item.name || 'Unknown',
           value: item.id,
           data: item
         })) || [];
-        console.log('Consignee options mapped:', this.consigneeOptions);
       },
       error: (error: any) => {
         console.error('Error loading consignees:', error);
         this.consigneeOptions = [];
       }
     });
-    
-    // Add debugging after a short delay to see the loaded options
-    setTimeout(() => {
-      console.log('Consignor options loaded:', this.consignorOptions);
-      console.log('Consignee options loaded:', this.consigneeOptions);
-      console.log('Form consignorId value:', this.bookingForm.get('consignorId')?.value);
-      console.log('Form consigneeId value:', this.bookingForm.get('consigneeId')?.value);
-    }, 1000);
   }
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
-    console.log('Consignor changed:', event);
     const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
-    console.log('Selected consignor option:', selectedOption);
     
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
@@ -1337,15 +1314,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorAddress: selectedOption.data.address
       });
       
-      console.log('Consignor postalCodeId:', selectedOption.data.postalCodeId);
-      console.log('Form consignorId value after patch:', this.bookingForm.get('consignorId')?.value);
-      
-      // Test if the dropdown can see the value
-      setTimeout(() => {
-        console.log('Form consignorId value after 100ms:', this.bookingForm.get('consignorId')?.value);
-        console.log('Consignor options:', this.consignorOptions);
-      }, 100);
-      
       // Reload delivery branch options when consignor changes
       this.loadDeliveryBranchOptions();
     }
@@ -1353,9 +1321,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
-    console.log('Consignee changed:', event);
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
-    console.log('Selected consignee option:', selectedOption);
     
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
@@ -1364,16 +1330,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeAddress: selectedOption.data.address
       });
       
-      console.log('Consignee postalCodeId:', selectedOption.data.postalCodeId);
-      console.log('Form consigneeId value after patch:', this.bookingForm.get('consigneeId')?.value);
-      
       // Reload serving branch options when consignee changes
       this.loadServingBranchOptions();
     }
   }
 
   loadArticleOptions(): void {
-    console.log('loadArticleOptions called');
     const payload = { "page": 1, "limit": 100 };
     this.loadPaginatedOptions(
       () => this.masterDataService.getArticle(payload),
@@ -1385,7 +1347,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadMaterialMasterOptions(): void {
-    console.log('loadMaterialMasterOptions called');
     const payload = { "page": 1, "limit": 100 };
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
@@ -1412,25 +1373,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadServingBranchOptions(): void {
-    console.log('Loading serving branch options...');
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
-    console.log('Selected consignee ID:', selectedConsigneeId);
     
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-    console.log('Found consignee:', selectedConsignee);
     
     const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
-    console.log('Postal code ID for serving branch:', postalCodeId);
     
     this.loadBranchOptions(
-      postalCodeId, 
-      this.servingBranchOptions, 
+      postalCodeId,
+      this.servingBranchOptions,
       'Select Consignee First',
       () => {
-        console.log('Serving branch options loaded:', this.servingBranchOptions);
         // Always prefill the first value if available
         if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
-          console.log('Prefilling serving branch:', this.servingBranchOptions[0].value);
           this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
         }
       }
@@ -1438,25 +1393,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadDeliveryBranchOptions(): void {
-    console.log('Loading delivery branch options...');
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
-    console.log('Selected consignor ID:', selectedConsignorId);
     
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-    console.log('Found consignor:', selectedConsignor);
     
     const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
-    console.log('Postal code ID for delivery branch:', postalCodeId);
     
     this.loadBranchOptions(
-      postalCodeId, 
-      this.deliveryBranchOptions, 
+      postalCodeId,
+      this.deliveryBranchOptions,
       'Select Consignor First',
       () => {
-        console.log('Delivery branch options loaded:', this.deliveryBranchOptions);
         // Always prefill the first value if available
         if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
-          console.log('Prefilling delivery branch:', this.deliveryBranchOptions[0].value);
           this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
         }
       }
@@ -1519,9 +1468,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onGHUChange(event: any): void {
     const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
-    console.log(selectedOption, "selectedOption")
     if (selectedOption && selectedOption?.label) {
-      console.log(selectedOption?.label, "selectedOption")
       this.tempShipmentForm.patchValue({
         ghuDescription: selectedOption?.label
       });
@@ -1529,7 +1476,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onBookingTypeForChange(event: any): void {
-    console.log('Booking Type For changed:', event.value);
     
     // Clear the contains field when booking type changes
     this.tempShipmentForm.patchValue({
@@ -1541,10 +1487,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     
     // Load appropriate options based on booking type
     if (event.value === 'HHG') {
-      console.log('Loading article options for HHG...');
       this.loadArticleOptions();
     } else if (event.value === 'Commercial') {
-      console.log('Loading material master options for Commercial...');
       this.loadMaterialMasterOptions();
     }
   }
@@ -1664,21 +1608,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
   loadTransportServiceTypeOptions(): void {
-    console.log('Loading transport service type options...');
     
     // Load TransportServiceType
     const transportPayload = { filters: { codeType: 'TransportServiceType' } };
     this.masterDataService.getQuickCode(transportPayload).subscribe({
       next: (response: any) => {
-        console.log('TransportServiceType API response:', response);
         this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
-        console.log('TransportServiceType options mapped:', this.transportServiceTypeOptions);
       },
       error: (error: any) => {
-        console.error('Error loading TransportServiceType:', error);
         this.transportServiceTypeOptions = [];
       }
     });
@@ -1687,15 +1627,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const subServicePayload = { filters: { codeType: 'SubServiceType' } };
     this.masterDataService.getQuickCode(subServicePayload).subscribe({
       next: (response: any) => {
-        console.log('SubServiceType API response:', response);
         this.subServiceTypeOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
-        console.log('SubServiceType options mapped:', this.subServiceTypeOptions);
       },
       error: (error: any) => {
-        console.error('Error loading SubServiceType:', error);
         this.subServiceTypeOptions = [];
       }
     });
@@ -1704,12 +1641,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const uomPayload = { filters: { codeType: 'UOM' } };
     this.masterDataService.getQuickCode(uomPayload).subscribe({
       next: (response: any) => {
-        console.log('UOM API response:', response);
         this.uomOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
-        console.log('UOM options mapped:', this.uomOptions);
       },
       error: (error: any) => {
         console.error('Error loading UOM:', error);
@@ -1721,12 +1656,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const chargeTypePayload = { filters: { codeType: 'ChargeType' } };
     this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
       next: (response: any) => {
-        console.log('ChargeType API response:', response);
         this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
-        console.log('ChargeType options mapped:', this.chargeTypeOptions);
       },
       error: (error: any) => {
         console.error('Error loading ChargeType:', error);
@@ -1738,16 +1671,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const taxRatePayload = { filters: { codeType: 'TaxRate' } };
     this.masterDataService.getQuickCode(taxRatePayload).subscribe({
       next: (response: any) => {
-        console.log('TaxRate API response:', response);
         this.taxRateOptions = response?.data?.data?.map((item: any) => ({
           label: `${item.codeValue  || 'Unknown'}%`,
           value: parseFloat(item.codeValue || '0')
         })) || [];
-        console.log('TaxRate options mapped:', this.taxRateOptions);
-        console.log('Sample tax rate option:', this.taxRateOptions[0]);
       },
       error: (error: any) => {
-        console.error('Error loading TaxRate:', error);
         this.taxRateOptions = [];
       }
     });
@@ -1755,7 +1684,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Charge calculation methods
     private addChargeCalculationListeners(): void {
-      console.log('Adding charge calculation listeners...');
       
       // Clear existing charge calculation subscriptions first to avoid duplicates
       this.chargeCalculationDestroy$.next();
@@ -1764,38 +1692,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       
       // Add new listeners
       this.tempChargeForm.get('chargeable')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        console.log('Chargeable changed:', value);
         this.calculateChargeValue();
       });
 
       this.tempChargeForm.get('chargeRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        console.log('Charge rate changed:', value);
         this.calculateChargeValue();
       });
 
       this.tempChargeForm.get('chargeValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        console.log('Charge value changed:', value);
         this.calculateTaxValue();
       });
 
       this.tempChargeForm.get('taxRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        console.log('Tax rate changed:', value);
         this.calculateTaxValue();
       });
 
       this.tempChargeForm.get('taxValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        console.log('Tax value changed:', value);
         this.calculateTotalAmount();
       });
     }
 
    private calculateChargeValue(): void {
-     console.log('calculateChargeValue called');
      const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
      const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
      const chargeValue = (chargeable * chargeRate) / 100;
-     
-     console.log('Chargeable:', chargeable, 'ChargeRate:', chargeRate, 'Calculated ChargeValue:', chargeValue);
      
      this.tempChargeForm.patchValue({
        chargeValue: chargeValue
@@ -1808,10 +1728,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
    private calculateTaxValue(): void {
-     console.log('calculateTaxValue called');
      const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
      const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
-     console.log('Raw values - ChargeValue:', chargeValue, 'TaxRate:', taxRate, 'Type of TaxRate:', typeof taxRate);
      const taxValue = this.roundToDecimals((chargeValue * taxRate) / 100, 3);
      
      
@@ -1822,18 +1740,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
      this.calculateTotalAmount();
    }
 
-  private calculateTotalAmount(): void {
-    console.log('calculateTotalAmount called');
-    const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
-    const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
-    const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
-    
-    console.log('ChargeValue:', chargeValue, 'TaxValue:', taxValue, 'Calculated TotalAmount:', totalAmount);
-    
-    this.tempChargeForm.patchValue({
-      totalAmount: totalAmount
-    }, { emitEvent: false });
-  }
+   private calculateTotalAmount(): void {
+     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+     const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
+     const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
+     
+     this.tempChargeForm.patchValue({
+       totalAmount: totalAmount
+     }, { emitEvent: false });
+   }
 
    // Charge summary calculation methods
    getTotalChargeValue(): number {
@@ -1913,12 +1828,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         targetArray.length = 0; // Clear existing options
         const mappedOptions = mappingFunction(response);
         targetArray.push(...mappedOptions);
-        console.log('Options loaded successfully:', targetArray);
         
         // Update contains options if this is for article or material master
         if (targetArray === this.articleOptions || targetArray === this.materialMasterOptions) {
           this.containsOptions = [...targetArray];
-          console.log('Contains options updated:', this.containsOptions);
         }
       },
       error: (error:any) => {
@@ -1970,17 +1883,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     valueField: string = 'id',
     errorMessage: string
   ): void {
-    console.log('loadPaginatedOptions called with labelFields:', labelFields, 'valueField:', valueField);
     this.loadDropdownOptions(
       apiCall,
       (response) => {
-        console.log('API response received:', response);
         const mappedOptions = response.data.data?.map((item: any) => ({
           label: labelFields.map(field => this.getFieldValue(item, field)).join(' - '),
           value: this.getFieldValue(item, valueField),
           data: item // Store full data for later use
         })) || [];
-        console.log('Mapped options:', mappedOptions);
         return mappedOptions;
       },
       targetArray,
@@ -2026,38 +1936,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     placeholderMessage: string,
     autoSelectCallback?: () => void
   ): void {
-    console.log('loadBranchOptions called with postalCodeId:', postalCodeId);
     
     if (!postalCodeId) {
-      console.log('No postalCodeId, setting placeholder message');
       targetArray.length = 0;
       targetArray.push({ label: placeholderMessage, value: '', disabled: true });
       return;
     }
 
     const payload = { filters: { postalCodeId } };
-    console.log('Making API call with payload:', payload);
     
     // Make the API call directly to handle the callback properly
     this.masterDataService.getLocationBranch(payload).subscribe({
       next: (response: any) => {
-        console.log('Branch API response:', response);
         const options = response.data?.data?.map((item: any) => ({
           label: `${this.getFieldValue(item, 'branchName')} - ${this.getFieldValue(item, 'branchCode')}`,
           value: this.getFieldValue(item, 'id')
         })) || [];
         
-        console.log('Mapped branch options:', options);
-        
         // Clear and update the target array
         targetArray.length = 0;
         targetArray.push(...options);
         
-        console.log('Updated target array:', targetArray);
-        
         // Call callback after options are loaded
         if (options.length > 0 && autoSelectCallback) {
-          console.log('Calling autoSelectCallback');
           autoSelectCallback();
         }
       },
@@ -2241,7 +2142,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.dimensions.length = parseFloat(parts[0]) || 0;
         this.dimensions.width = parseFloat(parts[1]) || 0;
         this.dimensions.height = parseFloat(parts[2]) || 0;
-        console.log('Parsed dimensions:', this.dimensions);
       }
     }
   }
