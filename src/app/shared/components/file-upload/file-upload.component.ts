@@ -148,6 +148,9 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     
     this.emitFilesChange();
     event.target.value = ''; // Reset input
+    
+    // Auto-reset form after upload to allow new document type selection
+    this.resetFormAfterUpload();
   }
 
   validateFile(file: File): boolean {
@@ -204,26 +207,11 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     this.emitFilesChange();
   }
 
-  // Document details management
-  saveDocumentDetails() {
-    if (this.documentForm.valid) {
-      this.currentDocumentDetails = { ...this.documentForm.value };
-      
-      // Update any files that don't have document details yet
-      this.selectedFiles.forEach(file => {
-        if (!file.documentType || !file.documentNumber) {
-          file.documentType = this.currentDocumentDetails.documentType;
-          file.documentNumber = this.currentDocumentDetails.documentNumber;
-          file.description = this.currentDocumentDetails.description;
-        }
-      });
-      
-      // Reset form after saving to allow new document type selection
-      this.documentForm.reset();
-      this.currentDocumentDetails = null;
-      
-      console.log('Document details saved successfully');
-    }
+  // Auto-reset form after file upload to allow new document type selection
+  private resetFormAfterUpload() {
+    // Reset form after file upload to allow new document type selection
+    this.documentForm.reset();
+    this.currentDocumentDetails = null;
   }
 
   clearDocumentForm() {
