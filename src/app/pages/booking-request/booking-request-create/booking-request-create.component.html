@@ -501,23 +501,7 @@
                       </div>
               </div>
               
-              <div class="form-field">
-                      <label>
-                        Booking Type For <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'bookingTypeFor')">*</span>
-                      </label>
-                      <p-select 
-                        [options]="bookingTypeForOptions" 
-                        formControlName="bookingTypeFor"
-                        placeholder="Select Booking Type"
-                        (onChange)="onBookingTypeForChange($event)"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempShipmentForm.get('bookingTypeFor')?.invalid && tempShipmentForm.get('bookingTypeFor')?.touched">
-                        Booking Type For is required
-                      </div>
-                    </div>
+             
                     
                     <div class="form-field">
                       <label>
@@ -753,7 +737,6 @@
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
                       <td>{{ getGHULabel(shipment.ghu) }}</td>
-                      <td>{{ getBookingTypeForLabel(shipment.bookingTypeFor) }}</td>
                       <td>{{ shipment.ghuDescription }}</td>
                       <td>{{ shipment.quantity }}</td>
                       <td>{{ shipment.weight | number:'1.2-2' }}</td>

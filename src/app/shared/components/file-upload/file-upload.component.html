@@ -35,11 +35,14 @@
 
         <div class="form-field">
           <label>Description</label>
-          <input 
-            pInputText 
-            formControlName="description"
-            placeholder="Enter description (optional)"
-            class="w-full" />
+          <div class="description-input-group">
+            <input 
+              pInputText 
+              formControlName="description"
+              placeholder="Enter description (optional)"
+              class="w-full" />
+         
+          </div>
         </div>
         
         <div class="form-actions">
@@ -72,38 +75,16 @@
             </div>
           </div>
         </div>
+        <button 
+        pButton 
+        type="button" 
+        icon="pi pi-times" 
+        class="p-button-rounded p-button-text p-button-sm clear-form-btn"
+        (click)="clearDocumentForm()"
+        pTooltip="Clear form">
+      </button>
       </div>
     </form>
-  </div>
-  <div *ngIf="selectedFiles.length > 0" class="save-actions-section mb-4">
-    <div class="save-actions">
-      <button 
-        pButton 
-        type="button" 
-        label="Save Document Details" 
-        icon="pi pi-check" 
-        class="p-button-success p-button-sm"
-        (click)="saveDocumentDetails()"
-        [disabled]="!documentForm.get('documentType')?.value || !documentForm.get('documentNumber')?.value || isDocumentDetailsSaved()">
-      </button>
-      <button 
-        pButton 
-        type="button" 
-        label="Clear Form" 
-        icon="pi pi-times" 
-        class="p-button-outlined p-button-secondary p-button-sm"
-        (click)="clearDocumentForm()">
-      </button>
-      <button 
-        *ngIf="isDocumentDetailsSaved()"
-        pButton 
-        type="button" 
-        label="Add New Document Type" 
-        icon="pi pi-plus" 
-        class="p-button-outlined p-button-info p-button-sm"
-        (click)="addNewDocumentType()">
-      </button>
-    </div>
   </div>
   <!-- View Mode Toggle -->
   <div *ngIf="config.viewMode === 'both'" class="view-mode-toggle mb-4">
