@@ -11,93 +11,129 @@ import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { DefaultComponentComponent } from "./default-component/default-component/default-component.component";
 import { UserBranchComponent } from "./user-branch/user-branch/user-branch.component";
+import { InstructionComponent } from "./instruction/instruction.component";
+import { ItemGroupComponent } from "./item-group/item-group.component";
+import { ItemSubGroupComponent } from "./item-sub-group/item-sub-group.component";
 
 export const ORG_ROUTES: Routes = [
-    { 
-        path: 'user', 
-        data: { breadcrumb: 'User' }, 
+    {
+        path: 'user',
+        data: { breadcrumb: 'User' },
         component: UserComponent
     },
-    { 
-        path: 'user/user-form', 
-        data: { breadcrumb: 'User Form' }, 
+    {
+        path: 'user/user-form',
+        data: { breadcrumb: 'User Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'company', 
-        data: { breadcrumb: 'Company' }, 
+    {
+        path: 'company',
+        data: { breadcrumb: 'Company' },
         component: CompanyComponent
     },
-    { 
-        path: 'company/company-form', 
-        data: { breadcrumb: 'Company Form' }, 
+    {
+        path: 'company/company-form',
+        data: { breadcrumb: 'Company Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'role', 
-        data: { breadcrumb: 'Role' }, 
+    {
+        path: 'role',
+        data: { breadcrumb: 'Role' },
         component: RoleComponent
     },
-    { 
-        path: 'role/role-form', 
-        data: { breadcrumb: 'Role Form' }, 
+    {
+        path: 'role/role-form',
+        data: { breadcrumb: 'Role Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'user-role', 
-        data: { breadcrumb: 'User-Role' }, 
+    {
+        path: 'user-role',
+        data: { breadcrumb: 'User-Role' },
         component: UserRoleComponent
     },
-    { 
-        path: 'user-role/user-role-form', 
-        data: { breadcrumb: 'User-Role Form' }, 
+    {
+        path: 'user-role/user-role-form',
+        data: { breadcrumb: 'User-Role Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'role-component', 
-        data: { breadcrumb: 'Role-Component' }, 
+    {
+        path: 'role-component',
+        data: { breadcrumb: 'Role-Component' },
         component: RoleComponentComponent
     },
-    { 
-        path: 'role-component/role-component-form', 
-        data: { breadcrumb: 'Role-Component Form' }, 
+    {
+        path: 'role-component/role-component-form',
+        data: { breadcrumb: 'Role-Component Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'component', 
-        data: { breadcrumb: 'Component' }, 
+    {
+        path: 'component',
+        data: { breadcrumb: 'Component' },
         component: ComponentComponent
     },
-    { 
-        path: 'component/component-form', 
-        data: { breadcrumb: 'Component Form' }, 
+    {
+        path: 'component/component-form',
+        data: { breadcrumb: 'Component Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'default-component', 
-        data: { breadcrumb: 'Default Component' }, 
+    {
+        path: 'default-component',
+        data: { breadcrumb: 'Default Component' },
         component: DefaultComponentComponent
     },
-    { 
-        path: 'default-component/default-component-form', 
-        data: { breadcrumb: 'Component Form' }, 
+    {
+        path: 'default-component/default-component-form',
+        data: { breadcrumb: 'Component Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'user-branch', 
-        data: { breadcrumb: 'User Branch' }, 
+    {
+        path: 'user-branch',
+        data: { breadcrumb: 'User Branch' },
         component: UserBranchComponent
     },
-    { 
-        path: 'user-branch/user-branch-form', 
-        data: { breadcrumb: 'User Branch Form' }, 
+    {
+        path: 'user-branch/user-branch-form',
+        data: { breadcrumb: 'User Branch Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'instruction',
+        data: { breadcrumb: 'Instruction' },
+        component: InstructionComponent
+    },
+    {
+        path: 'instruction/instruction-form',
+        data: { breadcrumb: 'Instruction Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'item-group',
+        data: { breadcrumb: 'Item Group' },
+        component: ItemGroupComponent
+    },
+    {
+        path: 'item-group/item-group-form',
+        data: { breadcrumb: 'Item Group Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'item-sub-group',
+        data: { breadcrumb: 'Item Sub Group' },
+        component: ItemSubGroupComponent
+    },
+    {
+        path: 'item-sub-group/item-sub-group-form',
+        data: { breadcrumb: 'Item Sub Group Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
