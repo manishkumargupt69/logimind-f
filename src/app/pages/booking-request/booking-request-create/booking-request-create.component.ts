@@ -130,7 +130,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ghuOptions: any[] = [];
   uomOptions: any[] = [];
   hazardousOptions: any[] = [];
-  bookingTypeForOptions: any[] = [];
   // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
@@ -362,7 +361,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempShipmentForm = this.fb.group({
      
       ghu: ['', Validators.required], // GHU (renamed from packingTypeId)
-      bookingTypeFor: ['', Validators.required], // Booking Type For
       ghuDescription: ['' ], // GHU Description
       quantity: [0, [Validators.min(1)]],
       weight: [0, [Validators.min(0)]],
@@ -590,7 +588,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
     this.loadEwaybillOptions();
-  
+    this.loadMaterialMasterOptions();
     // Initialize contract options with "Select Customer First" message
     this.customerContractId = [
       { label: 'Select Customer First', value: '', disabled: true }
@@ -610,11 +608,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'No', value: 'N' }
     ];
 
-    // Booking Type For options
-    this.bookingTypeForOptions = [
-      { label: 'HHG', value: 'HHG' },
-      { label: 'Commercial', value: 'Commercial' }
-    ];
+  
 
 
     // Location options - removed as booking location now comes from localStorage
@@ -807,7 +801,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
     const defaultValues = {
-      ghu: '', bookingTypeFor: '', ghuDescription: '', quantity: 0, weight: 0,
+      ghu: '',  ghuDescription: '', quantity: 0, weight: 0,
       dimensions: '', volume: 0, ghuSerialNo: '', contains: '', goodsValue: 0,
       hsnCode: '', isHazardous: ''
     };
@@ -1051,9 +1045,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return this.getLabelFromOptions(value, this.materialMasterOptions);
   }
 
-  getBookingTypeForLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.bookingTypeForOptions);
-  }
 
   getContainsLabel(value: string): string {
     const articleOption = this.articleOptions.find(opt => opt.value === value);
@@ -1502,7 +1493,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadMaterialMasterOptions(): void {
-    const payload = { "page": 1, "limit": 100 };
+    const payload = {
+      "page": 1,
+      "limit": 50,
+      "include":{"Instruction":{"include":{"instruction":true}}}
+    }
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
       this.materialMasterOptions,
@@ -1627,24 +1622,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.patchValue({
         ghuDescription: selectedOption?.label
       });
-    }
-  }
-
-  onBookingTypeForChange(event: any): void {
-    
-    // Clear the contains field when booking type changes
-    this.tempShipmentForm.patchValue({
-      contains: ''
-    });
-    
-    // Clear contains options initially
-    this.containsOptions = [];
-    
-    // Load appropriate options based on booking type
-    if (event.value === 'HHG') {
-      this.loadArticleOptions();
-    } else if (event.value === 'Commercial') {
-      this.loadMaterialMasterOptions();
     }
   }
 
