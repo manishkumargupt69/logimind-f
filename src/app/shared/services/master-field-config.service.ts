@@ -9838,7 +9838,7 @@ export class MasterFieldConfigService {
               "transformType": "capitalize"
             }
           ]
-        },        
+        },
         {
           group: 'Employment Details',
           fields: [
@@ -10472,7 +10472,7 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'Select insurance type'
                     }
-                  ],                  
+                  ],
                   allowAdd: true,
                   allowEdit: true,
                   allowDelete: true
@@ -10520,6 +10520,261 @@ export class MasterFieldConfigService {
         },
       ];
     }
+
+    if (master === 'instruction') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^.{2,100}$'  // 2 to 100 chars, adjust as needed
+                },
+                errorMessages: {
+                  required: 'Instruction name is required',
+                  pattern: 'Instruction name must be between 2 and 100 characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Instruction Name'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-6',
+              config: {
+                type: 'textarea',
+                editable: true,
+                validations: {
+                  required: true,
+                  maxLength: 500
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  maxLength: 'Description cannot exceed 500 characters'
+                }
+              },
+              placeholder: 'Description of the instruction'
+            }
+          ]
+        },
+        {
+          group: 'Additional Information',
+          fields: [
+            {
+              name: 'instructionTypeId',
+              label: 'Instruction Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Instruction Type is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'instructionType' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Instruction Type'
+            }
+          ]
+        }
+      ];
+    }
+
+    if (master === 'itemGroup') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'itemGroupName',
+              label: 'Item Group Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^.{2,100}$'  // Adjust length as needed
+                },
+                errorMessages: {
+                  required: 'Item Group name is required',
+                  pattern: 'Item Group name must be between 2 and 100 characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Item Group Name'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-6',
+              config: {
+                type: 'textarea',
+                editable: true,
+                validations: {
+                  maxLength: 500
+                },
+                errorMessages: {
+                  maxLength: 'Description cannot exceed 500 characters'
+                }
+              },
+              placeholder: 'Description of the Item Group'
+            }
+          ]
+        },
+        {
+          group: 'Additional Information',
+          fields: [
+            {
+              name: 'department',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Department is required'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Department'
+            }
+          ]
+        }
+      ];
+    }
+
+    if (master === 'itemSubGroup') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'itemSubGroupCode',
+              label: 'Item Sub Group Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^.{2,50}$' // Adjust length as needed
+                },
+                errorMessages: {
+                  required: 'Item Sub Group code is required',
+                  pattern: 'Code must be between 2 and 50 characters'
+                }
+              },
+              placeholder: 'Item Sub Group Code',
+              transformType: 'uppercase'
+            },
+            {
+              name: 'itemSubGroupName',
+              label: 'Item Sub Group Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^.{2,100}$'
+                },
+                errorMessages: {
+                  required: 'Item Sub Group name is required',
+                  pattern: 'Item Sub Group name must be between 2 and 100 characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Item Sub Group Name'
+            },
+            {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Item Group selection is required'
+                }
+              },
+              linkKey: 'itemGroup',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                payload: {},
+                optionLabel: 'itemGroupName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Item Group'
+            },
+            {
+              name: 'department',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^.{2,50}$'
+                },
+                errorMessages: {
+                  required: 'Department is required',
+                  pattern: 'Department must be between 2 and 50 characters'
+                }
+              },
+              transformType: 'capitalize',
+              linkedTo: 'itemGroup',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'department', // The key from the selected object to use
+
+            },
+            {
+              name: 'ledgerAccount',
+              label: 'Ledger Account',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^.{2,50}$'
+                },
+                errorMessages: {
+                  required: 'Ledger Account is required',
+                  pattern: 'Ledger Account must be between 2 and 50 characters'
+                }
+              },
+              placeholder: 'Ledger Account'
+            }
+          ]
+        }
+      ];
+    }
+
+
     // Add more master configs as needed
     return [];
 
