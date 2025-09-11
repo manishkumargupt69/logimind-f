@@ -49,7 +49,7 @@ interface Service {
       [modal]="true" 
       [style]="{width: '90vw', height: '90vh'}"
       [maximizable]="true"
-      [draggable]="false"
+      [draggable]="true"
       [resizable]="true"
       [appendTo]="'body'"
       [closable]="true"
