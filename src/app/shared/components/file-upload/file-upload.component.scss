@@ -1,0 +1,694 @@
+/* Document Form Section */
+.document-form-section {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.form-row .form-field {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-row .form-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.25rem;
+}
+
+.form-row .form-field .required {
+  color: #dc2626;
+}
+
+.form-row .form-field:last-child {
+  flex: 0 0 auto;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.form-actions button {
+  min-width: 80px;
+}
+
+/* Compact File Input in Form Actions */
+.form-actions .file-input-area {
+  border: 2px dashed #d1d5db;
+  border-radius: 6px;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f9fafb;
+  min-width: 200px;
+  flex: 1;
+  height: fit-content;
+  align-self: flex-end;
+}
+
+.form-actions .file-input-area:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+}
+
+.form-actions .file-input-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.form-actions .file-input-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.form-actions .file-input-area:hover .file-input-icon {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.form-actions .file-input-text {
+  text-align: left;
+  flex: 1;
+}
+
+.form-actions .file-input-text h6 {
+  color: #1f2937;
+  margin-bottom: 0.125rem;
+}
+
+.form-actions .file-input-text p {
+  margin-bottom: 0;
+}
+
+/* Save Actions Section */
+.save-actions-section {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.save-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.save-actions button {
+  min-width: 120px;
+}
+
+/* Compact File Input Area */
+.file-input-area {
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f9fafb;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.file-input-area:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+}
+
+.file-input-area.requires-document-details {
+  border-color: #f59e0b;
+  background: #fef3c7;
+}
+
+.file-input-area.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.file-input-area.ready-for-new-document {
+  border-color: #3b82f6;
+  background: #eff6ff;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.file-input-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.file-input-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.file-input-area:hover .file-input-icon {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.file-input-text {
+  text-align: left;
+  flex: 1;
+}
+
+.file-input-text h6 {
+  color: #1f2937;
+  margin-bottom: 0.25rem;
+}
+
+.file-input-text p {
+  margin-bottom: 0.25rem;
+}
+
+/* Current Document Info */
+.current-document-info {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark Mode Support */
+.dark .file-input-area {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .file-input-area:hover {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+}
+
+.dark .file-input-area.disabled {
+  background: #111827;
+  border-color: #374151;
+}
+
+.dark .file-input-text h6 {
+  color: #f9fafb;
+}
+
+.dark .file-input-text p {
+  color: #d1d5db;
+}
+
+/* Carousel Styles */
+.files-carousel {
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel-container {
+  position: relative;
+  width: 100%;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.3s ease-in-out;
+  gap: 20px;
+}
+
+/* File Cards - Grid View */
+.file-preview-card {
+  flex: 0 0 180px; // Fixed width for carousel
+  position: relative;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  height: 200px; // Fixed height for consistency
+}
+
+.file-preview-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.file-preview {
+  position: relative;
+  width: 100%;
+  height: 100px; // Fixed height for preview
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  flex-shrink: 0;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-preview:hover {
+  transform: scale(1.05);
+}
+
+.pdf-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.pdf-preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pdf-preview:hover .pdf-preview-overlay {
+  opacity: 1;
+}
+
+.other-file-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.file-preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.other-file-preview:hover .file-preview-overlay {
+  opacity: 1;
+}
+
+.delete-file-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.9);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.file-preview-card:hover .delete-file-btn {
+  opacity: 1;
+}
+
+.file-info {
+  padding: 0.75rem;
+  background: white;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 80px;
+}
+
+.file-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.file-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #111827;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+}
+
+.file-size {
+  font-size: 0.625rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.file-document-number {
+  font-size: 0.625rem;
+  color: #374151;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.file-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.file-actions button {
+  flex: 1;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-actions .p-button-sm {
+  font-size: 0.625rem;
+}
+
+/* Document Type Headers */
+.document-type-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.document-type-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.document-type-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.file-count {
+  font-size: 0.875rem;
+  color: #6b7280;
+  background: #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+.document-type-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Carousel Navigation */
+.carousel-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem;
+}
+
+.carousel-btn {
+  min-width: 2rem;
+  height: 2rem;
+}
+
+.carousel-indicator {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  min-width: 3rem;
+  text-align: center;
+}
+
+.carousel-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem;
+}
+
+.carousel-btn {
+  min-width: 2rem;
+  height: 2rem;
+}
+
+.carousel-indicator {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  min-width: 3rem;
+  text-align: center;
+}
+
+/* Current Document Info */
+.current-document-info {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark Mode Support for Carousel */
+.dark .file-preview-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .carousel-indicator {
+  color: #9ca3af;
+}
+
+.dark .current-document-info {
+  background: #064e3b;
+  border-color: #065f46;
+  color: #10b981;
+}
+
+/* List View Thumbnails */
+.file-preview-thumbnail {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+.file-preview-thumbnail:hover {
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnail-pdf,
+.thumbnail-other {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #6b7280;
+}
+
+.thumbnail-pdf {
+  color: #dc2626;
+}
+
+/* Table Styling */
+.files-list-view {
+  .p-datatable {
+    .p-datatable-thead > tr > th {
+      background: #f8fafc;
+      border-color: #e5e7eb;
+      font-weight: 600;
+      color: #374151;
+      padding: 0.75rem;
+      font-size: 0.875rem;
+    }
+    
+    .p-datatable-tbody > tr > td {
+      padding: 0.75rem;
+      border-color: #e5e7eb;
+      vertical-align: middle;
+    }
+    
+    .p-datatable-tbody > tr:hover {
+      background: #f8fafc;
+    }
+  }
+}
+
+.file-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.file-actions button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Clear All Button */
+.files-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.files-actions button {
+  min-width: 120px;
+}
+
+/* Dark Mode for Thumbnails */
+.dark .file-preview-thumbnail {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+.dark .thumbnail-pdf,
+.dark .thumbnail-other {
+  color: #9ca3af;
+}
+
+.dark .thumbnail-pdf {
+  color: #f87171;
+}
