@@ -7582,6 +7582,28 @@ export class MasterFieldConfigService {
 
             },
             {
+              name: 'Instruction',
+              label: ' Instruction',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'instruction is required'
+                }
+              },
+              placeholder: 'Select Instruction',
+              options: {
+                type: 'dynamic',
+                endpoint: 'instruction/search-instruction',
+                payload: {},
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'hsnCode',
               label: 'HSN Code',
               colClass: 'col-span-3',
@@ -10720,7 +10742,7 @@ export class MasterFieldConfigService {
                   required: 'Item Group selection is required'
                 }
               },
-              linkKey: 'itemGroup',
+              linkKey: 'itemGroup',  // Link key name to reference selected object
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
@@ -10747,9 +10769,9 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalize',
-              linkedTo: 'itemGroup',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'department', // The key from the selected object to use
-
+              linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
+              linkedField: 'department', // The field from selected object to fill this field
+              placeholder: 'Department'
             },
             {
               name: 'ledgerAccount',
