@@ -1370,170 +1370,28 @@
             <h3 class="step-title">Documents</h3>
             <div class="documents-section">
               <div class="documents-header">
-                <h4>Document Details</h4>
-                <button 
-                  pButton 
-                  type="button" 
-                  label="Add Document" 
-                  icon="pi pi-plus" 
-                  class="p-button-outlined p-button-success"
-                  (click)="addDocument()"
-                ></button>
+                <h4>Upload Supporting Documents</h4>
+                <p class="text-sm text-surface-600 dark:text-surface-400 mb-4">
+                  Upload contracts, invoices, and other supporting documents for this booking request.
+                </p>
               </div>
               
-              <!-- Document Form for Adding/Editing -->
-              <div *ngIf="editingDocumentIndex !== null" class="document-form">
-                <h5>{{ editingDocumentIndex >= 0 ? 'Edit Document' : 'Add New Document' }}</h5>
-                <form [formGroup]="tempDocumentForm">
-                  <div class="form-grid">
-              <div class="form-field">
-                      <label>
-                        Document Type <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentType')">*</span>
-                      </label>
-                <p-select 
-                        formControlName="documentType"
-                        [options]="documentTypeOptions"
-                        placeholder="Select document type"
-                  class="w-full"
-                ></p-select>
-                      <div class="error-message" *ngIf="tempDocumentForm.get('documentType')?.invalid && tempDocumentForm.get('documentType')?.touched">
-                        Document type is required
-                      </div>
-                    </div>
-                    <div class="form-field">
-                      <label>
-                        Document Name <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'documentName')">*</span>
-                      </label>
-                      <input 
-                        pInputText 
-                        formControlName="documentName"
-                        placeholder="Enter document name"
-                        class="w-full"
-                      />
-                      <div class="error-message" *ngIf="tempDocumentForm.get('documentName')?.invalid && tempDocumentForm.get('documentName')?.touched">
-                        Document name is required
-                      </div>
-              </div>
+              <!-- Reusable File Upload Component -->
+              <app-file-upload
+                [config]="fileUploadConfig"
+                [documentTypeOptions]="documentTypeOptions"
+                [existingFiles]="uploadedFiles"
+                (filesChange)="onFilesChange($event)"
+                (filePreview)="onFilePreview($event)"
+                (fileDownload)="onFileDownload($event)"
+                (fileDelete)="onFileDelete($event)">
+              </app-file-upload>
+
               
-                   
-
-                    <div class="form-field">
-                      <label>
-                        File Upload <span class="required" *ngIf="isTempFieldRequired(tempDocumentForm, 'fileUpload')">*</span>
-                      </label>
-                      <input 
-                        type="file" 
-                        (change)="onFileUpload($event, 'fileUpload')"
-                        class="w-full"
-                      />
-                      <div class="error-message" *ngIf="tempDocumentForm.get('fileUpload')?.invalid && tempDocumentForm.get('fileUpload')?.touched">
-                        File upload is required
-                      </div>
-                    </div>
-
-                    <div class="form-field">
-                      <label>Description</label>
-                      <input 
-                        pInputText 
-                        formControlName="description"
-                  rows="3"
-                        placeholder="Enter document description"
-                  class="w-full"
-                      />
-              </div>
-                    
-                    <div class="form-field">
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Save" 
-                        icon="pi pi-check" 
-                        class="p-button-success"
-                        (click)="saveDocument()"
-                        [disabled]="tempDocumentForm.invalid"
-                      ></button>
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Cancel" 
-                        icon="pi pi-times" 
-                        class="p-button-outlined p-button-secondary"
-                        (click)="cancelDocumentEdit()"
-                      ></button>
-            </div>
-                  </div>
-                </form>
-          </div>
-
-              <!-- Documents Table -->
-              <div *ngIf="documentsArray.length > 0" class="documents-table">
-                <p-table [value]="documentsArray.controls" [scrollable]="true" scrollHeight="400px">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th>Document Name</th>
-                      <th>Document Type</th>
-                      <th>Description</th>
-                      <th>File</th>
-                      <th>Upload Date</th>
-                      <th>Actions</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-document let-i="rowIndex">
-                    <tr>
-                      <td>{{ document.get('documentName')?.value }}</td>
-                      <td>{{ document.get('documentType')?.value }}</td>
-                      <td>{{ document.get('description')?.value || '-' }}</td>
-                      <td>
-                        <span *ngIf="document.get('fileUpload')?.value">
-                          {{ document.get('fileUpload')?.value?.name || 'File uploaded' }}
-                        </span>
-                        <span *ngIf="!document.get('fileUpload')?.value">-</span>
-                      </td>
-                      <td>{{ document.get('uploadDate')?.value | date:'dd/MM/yyyy' }}</td>
-                      <td>
-                        <button 
-                          pButton 
-                          type="button" 
-                          icon="pi pi-pencil" 
-                          class="p-button-rounded p-button-info p-button-text"
-                          (click)="editDocument(i)"
-                          pTooltip="Edit Document"
-                        ></button>
-                        <button 
-                          pButton 
-                          type="button" 
-                          icon="pi pi-trash" 
-                          class="p-button-rounded p-button-danger p-button-text"
-                          (click)="removeDocument(i)"
-                          pTooltip="Delete Document"
-                        ></button>
-                                                 <button 
-                           pButton 
-                           type="button" 
-                           icon="pi pi-download" 
-                           class="p-button-rounded p-button-success p-button-text"
-                           (click)="downloadDocument(document)"
-                           pTooltip="Download"
-                           *ngIf="document.get('fileUpload')?.value"
-                         ></button>
-                         <button 
-                           pButton 
-                           type="button" 
-                           icon="pi pi-eye" 
-                           class="p-button-rounded p-button-info p-button-text"
-                           (click)="previewDocument(document)"
-                           pTooltip="Preview"
-                           *ngIf="document.get('fileUpload')?.value"
-                         ></button>
-                      </td>
-                    </tr>
-                  </ng-template>
-                </p-table>
-              </div>
               
               <!-- Empty State -->
               <div *ngIf="documentsArray.length === 0 && editingDocumentIndex === null" class="empty-state">
-                <p>No documents added yet. Click "Add Document" to get started.</p>
+                <p>No documents added yet. Use the file upload component above to add documents.</p>
               </div>
             </div>
           </div>
@@ -1775,14 +1633,14 @@
                        <h6>Document Details</h6>
                        <div class="preview-table">
                          <div class="preview-header">
-                           <span>Document Name</span>
+                           <span>Document Number</span>
                            <span>Document Type</span>
                            <span>File Name</span>
                            <span>Description</span>
                            <span>Upload Date</span>
                          </div>
                          <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index" [class.even]="i % 2 === 0">
-                           <span>{{ document.get('documentName')?.value }}</span>
+                           <span>{{ document.get('documentNumber')?.value }}</span>
                            <span>{{ document.get('documentType')?.value }}</span>
                            <span>{{ document.get('fileUpload')?.value?.name || 'N/A' }}</span>
                            <span>{{ document.get('description')?.value || 'N/A' }}</span>
@@ -1863,87 +1721,364 @@
   <!-- Toast Messages -->
   <p-toast></p-toast>
    
-   <!-- Document Preview Modal -->
-   <p-dialog 
-     [(visible)]="documentPreviewVisible" 
-     [modal]="true" 
-     [style]="{width: '80vw', height: '80vh'}"
-     [draggable]="false" 
-     [resizable]="false"
-     header="Document Preview"
-     [closable]="true"
-   >
-     <div class="document-preview-container" *ngIf="previewedDocument">
-       <div class="preview-header">
-         <h4>{{ previewedDocument.get('documentName')?.value }}</h4>
-         <p class="document-info">
-           Type: {{ previewedDocument.get('documentType')?.value }} | 
-           Upload Date: {{ previewedDocument.get('uploadDate')?.value | date:'dd/MM/yyyy' }}
-         </p>
-</div>
-       
-       <div class="preview-content">
-         <!-- PDF Preview -->
-         <div *ngIf="isPDFFile(previewedDocument.get('fileUpload')?.value)" class="pdf-preview">
-           <iframe 
-             [src]="getDocumentPreviewUrl(previewedDocument.get('fileUpload')?.value)" 
-             width="100%" 
-             height="600px"
-             frameborder="0"
-           ></iframe>
-         </div>
-         
-         <!-- Image Preview -->
-         <div *ngIf="isImageFile(previewedDocument.get('fileUpload')?.value)" class="image-preview">
-           <img 
-             [src]="getDocumentPreviewUrl(previewedDocument.get('fileUpload')?.value)" 
-             alt="Document Preview"
-             class="preview-image"
-           />
-         </div>
-         
-         <!-- Text File Preview -->
-         <div *ngIf="isTextFile(previewedDocument.get('fileUpload')?.value)" class="text-preview">
-           <pre class="text-content">{{ textFileContent }}</pre>
-         </div>
-         
-         <!-- Unsupported File Type -->
-         <div *ngIf="!isPreviewableFile(previewedDocument.get('fileUpload')?.value)" class="unsupported-preview">
-           <div class="unsupported-message">
-             <i class="pi pi-file-excel" style="font-size: 3rem; color: #6c757d;"></i>
-             <h5>Preview Not Available</h5>
-             <p>This file type cannot be previewed. Please download the file to view it.</p>
-             <button 
-               pButton 
-               type="button" 
-               label="Download File" 
-               icon="pi pi-download" 
-               class="p-button-outlined"
-               (click)="downloadDocument(previewedDocument)"
-             ></button>
-           </div>
-         </div>
-       </div>
-       
-       <div class="preview-footer">
-         <button 
-           pButton 
-           type="button" 
-           label="Download" 
-           icon="pi pi-download" 
-           class="p-button-outlined"
-           (click)="downloadDocument(previewedDocument)"
-         ></button>
-         <button 
-           pButton 
-           type="button" 
-           label="Close" 
-           icon="pi pi-times" 
-           class="p-button-secondary"
-           (click)="closeDocumentPreview()"
-         ></button>
-       </div>
-     </div>
-   </p-dialog>
+
  </div>
+
+<style>
+/* File Upload Options Styles */
+.file-upload-options {
+  margin-top: 1rem;
+}
+
+.upload-option {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #fafafa;
+}
+
+.upload-option h6 {
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+/* WhatsApp-like File Selection Styles */
+.file-input-area {
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #fafafa;
+  margin-bottom: 1rem;
+}
+
+.file-input-area:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+.file-input-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.selected-files-preview {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 1rem;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.file-preview-card {
+  position: relative;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.file-preview-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.file-preview-card.selected {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.file-preview {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pdf-preview:hover {
+  transform: scale(1.05);
+}
+
+.pdf-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.pdf-preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pdf-preview:hover .pdf-preview-overlay {
+  opacity: 1;
+}
+
+.pdf-preview-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-preview-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.pdf-preview-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Universal File Preview Styles */
+.file-preview-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.file-preview-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-preview-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.preview-image-full {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.pdf-preview-full {
+  width: 100%;
+  height: 100%;
+}
+
+.other-file-preview-full {
+  text-align: center;
+  padding: 2rem;
+}
+
+.file-icon-large {
+  margin-bottom: 1rem;
+}
+
+.file-info-large h5 {
+  margin-bottom: 0.5rem;
+  color: #111827;
+}
+
+.file-info-large p {
+  margin-bottom: 0.25rem;
+  color: #6b7280;
+}
+
+.file-preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.other-file-preview:hover .file-preview-overlay {
+  opacity: 1;
+}
+
+.other-file-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-file-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.9);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.file-preview-card:hover .delete-file-btn {
+  opacity: 1;
+}
+
+.file-info {
+  padding: 0.5rem;
+  background: white;
+}
+
+.file-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #111827;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.25rem;
+}
+
+.file-size {
+  font-size: 0.625rem;
+  color: #6b7280;
+}
+
+.preview-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.preview-counter {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.submit-section {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark mode support */
+.dark .upload-option {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .file-input-area {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .file-input-area:hover {
+  background: #111827;
+  border-color: #3b82f6;
+}
+
+.dark .selected-files-preview {
+  background: #1f2937;
+}
+
+.dark .preview-header {
+  border-color: #374151;
+}
+
+.dark .file-preview-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark .file-preview {
+  background: #111827;
+}
+
+.dark .file-info {
+  background: #1f2937;
+}
+
+.dark .preview-navigation {
+  background: #111827;
+}
+
+.dark .preview-counter {
+  color: #d1d5db;
+}
+</style>
 

@@ -1,0 +1,418 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Subject, takeUntil } from 'rxjs';
+import { CommonModule } from '@angular/common';
+
+// PrimeNG Modules
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { TooltipModule } from 'primeng/tooltip';
+
+export interface FileUploadConfig {
+  maxFileSize?: number; // in MB
+  allowedFileTypes?: string[];
+  multipleFiles?: boolean;
+  showPreview?: boolean;
+  showDownload?: boolean;
+  showDelete?: boolean;
+  viewMode?: 'grid' | 'list' | 'both';
+  groupByDocumentType?: boolean;
+}
+
+export interface UploadedFile {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  lastModified: number;
+  objectURL: string;
+  originalFile: File;
+  documentType?: string;
+  documentNumber?: string;
+  description?: string;
+}
+
+@Component({
+  selector: 'app-file-upload',
+  templateUrl: './file-upload.component.html',
+  styleUrls: ['./file-upload.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    SelectModule,
+    TableModule,
+    DialogModule,
+    TooltipModule
+  ]
+})
+export class FileUploadComponent implements OnInit, OnDestroy {
+  @Input() config: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: false
+  };
+
+  @Input() documentTypeOptions: any[] = [];
+  @Input() existingFiles: UploadedFile[] = [];
+  @Input() disabled: boolean = false;
+
+  @Output() filesChange = new EventEmitter<UploadedFile[]>();
+  @Output() filePreview = new EventEmitter<UploadedFile>();
+  @Output() fileDownload = new EventEmitter<UploadedFile>();
+  @Output() fileDelete = new EventEmitter<string>();
+
+  // Component state
+  selectedFiles: UploadedFile[] = [];
+  currentViewMode: 'grid' | 'list' = 'grid';
+  
+  // Preview modals
+  filePreviewVisible: boolean = false;
+  currentPreviewFile: UploadedFile | null = null;
+
+  // Document form
+  documentForm: FormGroup;
+  currentDocumentDetails: any = null;
+
+  // Carousel state
+  carouselIndices: { [key: string]: number } = {};
+
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    private fb: FormBuilder,
+    private sanitizer: DomSanitizer
+  ) {
+    this.documentForm = this.fb.group({
+      documentType: ['', Validators.required],
+      documentNumber: ['', Validators.required],
+      description: ['']
+    });
+  }
+
+  ngOnInit() {
+    this.selectedFiles = [...this.existingFiles];
+    this.emitFilesChange();
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.cleanupObjectURLs();
+  }
+
+  // File selection and validation
+  onFileSelect(event: any) {
+    if (this.disabled) return;
+    
+    const files = Array.from(event.target.files) as File[];
+    const currentFormValues = this.documentForm.value;
+    
+    // If no document type is selected, don't upload
+    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+      console.warn('Please select document type and enter document number before uploading files');
+      return;
+    }
+    
+    files.forEach(file => {
+      if (this.validateFile(file)) {
+        const fileWithPreview: UploadedFile = {
+          id: this.generateId(),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified,
+          objectURL: URL.createObjectURL(file),
+          originalFile: file,
+          documentType: currentFormValues.documentType,
+          documentNumber: currentFormValues.documentNumber,
+          description: currentFormValues.description
+        };
+        this.selectedFiles.push(fileWithPreview);
+      }
+    });
+    
+    this.emitFilesChange();
+    event.target.value = ''; // Reset input
+  }
+
+  validateFile(file: File): boolean {
+    // Check file size
+    if (this.config.maxFileSize && file.size > this.config.maxFileSize * 1024 * 1024) {
+      console.warn(`File ${file.name} exceeds maximum size of ${this.config.maxFileSize}MB`);
+      return false;
+    }
+
+    // Check file type
+    if (this.config.allowedFileTypes && this.config.allowedFileTypes.length > 0) {
+      const fileExtension = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
+      if (!this.config.allowedFileTypes.includes(fileExtension)) {
+        console.warn(`File ${file.name} is not in allowed types: ${this.config.allowedFileTypes.join(', ')}`);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+
+  // File management
+  removeFile(fileId: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    const fileIndex = this.selectedFiles.findIndex(f => f.id === fileId);
+    if (fileIndex > -1) {
+      const file = this.selectedFiles[fileIndex];
+      URL.revokeObjectURL(file.objectURL);
+      this.selectedFiles.splice(fileIndex, 1);
+      this.emitFilesChange();
+      this.fileDelete.emit(fileId);
+    }
+  }
+
+  clearAllFiles() {
+    this.cleanupObjectURLs();
+    this.selectedFiles = [];
+    this.emitFilesChange();
+  }
+
+  // Remove all files of a specific document type
+  removeDocumentType(documentType: string) {
+    this.selectedFiles = this.selectedFiles.filter(file => {
+      if (file.documentType === documentType) {
+        URL.revokeObjectURL(file.objectURL);
+        return false;
+      }
+      return true;
+    });
+    this.emitFilesChange();
+  }
+
+  // Document details management
+  saveDocumentDetails() {
+    if (this.documentForm.valid) {
+      this.currentDocumentDetails = { ...this.documentForm.value };
+      
+      // Update any files that don't have document details yet
+      this.selectedFiles.forEach(file => {
+        if (!file.documentType || !file.documentNumber) {
+          file.documentType = this.currentDocumentDetails.documentType;
+          file.documentNumber = this.currentDocumentDetails.documentNumber;
+          file.description = this.currentDocumentDetails.description;
+        }
+      });
+      
+      // Reset form after saving to allow new document type selection
+      this.documentForm.reset();
+      this.currentDocumentDetails = null;
+      
+      console.log('Document details saved successfully');
+    }
+  }
+
+  clearDocumentForm() {
+    this.documentForm.reset();
+    this.currentDocumentDetails = null;
+  }
+
+  // Document management methods
+  isDocumentDetailsSaved(): boolean {
+    return !!this.currentDocumentDetails;
+  }
+
+  addNewDocumentType() {
+    // Clear the form and reset document details for new document type
+    this.documentForm.reset();
+    this.currentDocumentDetails = null;
+  }
+
+  // Carousel methods
+  getCarouselTransform(documentType: string): number {
+    const index = this.carouselIndices[documentType] || 0;
+    return -index * 200; // 200px per card (180px card + 20px gap)
+  }
+
+  getCarouselIndex(documentType: string): number {
+    return this.carouselIndices[documentType] || 0;
+  }
+
+  getTotalSlides(fileCount: number): number {
+    return Math.max(1, Math.ceil(fileCount / 3)); // 3 cards per slide
+  }
+
+  previousSlide(documentType: string) {
+    const currentIndex = this.carouselIndices[documentType] || 0;
+    if (currentIndex > 0) {
+      this.carouselIndices[documentType] = currentIndex - 1;
+    }
+  }
+
+  nextSlide(documentType: string) {
+    const currentIndex = this.carouselIndices[documentType] || 0;
+    const maxIndex = this.getTotalSlides(this.getGroupedFiles()[documentType]?.length || 0) - 1;
+    if (currentIndex < maxIndex) {
+      this.carouselIndices[documentType] = currentIndex + 1;
+    }
+  }
+
+  // Drag and Drop methods
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    if (this.disabled) return;
+    
+    const files = Array.from(event.dataTransfer?.files || []);
+    const currentFormValues = this.documentForm.value;
+    
+    // If no document type is selected, don't upload
+    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+      console.warn('Please select document type and enter document number before uploading files');
+      return;
+    }
+    
+    files.forEach(file => {
+      if (this.validateFile(file)) {
+        const fileWithPreview: UploadedFile = {
+          id: this.generateId(),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified,
+          objectURL: URL.createObjectURL(file),
+          originalFile: file,
+          documentType: currentFormValues.documentType,
+          documentNumber: currentFormValues.documentNumber,
+          description: currentFormValues.description
+        };
+        this.selectedFiles.push(fileWithPreview);
+      }
+    });
+    this.emitFilesChange();
+  }
+
+  // View mode switching
+  setViewMode(mode: 'grid' | 'list') {
+    this.currentViewMode = mode;
+  }
+
+  // Preview functionality
+  previewFile(file: UploadedFile) {
+    this.currentPreviewFile = file;
+    this.filePreviewVisible = true;
+    this.filePreview.emit(file);
+  }
+
+  closeFilePreview() {
+    this.filePreviewVisible = false;
+    this.currentPreviewFile = null;
+  }
+
+  downloadFile(file: UploadedFile) {
+    if (file.objectURL) {
+      const link = document.createElement('a');
+      link.href = file.objectURL;
+      link.download = file.name;
+      link.click();
+    }
+    this.fileDownload.emit(file);
+  }
+
+
+  // Utility methods
+  isImageFile(file: UploadedFile): any {
+    return file && file.type && file.type.startsWith('image/');
+  }
+
+  isPdfFile(file: UploadedFile): any {
+    return file && file.type && file.type === 'application/pdf';
+  }
+
+  getFileIcon(fileType: string): string {
+    if (!fileType) return 'pi pi-file';
+    if (fileType.startsWith('image/')) return 'pi pi-image';
+    if (fileType === 'application/pdf') return 'pi pi-file-pdf';
+    if (fileType.includes('word') || fileType.includes('document')) return 'pi pi-file-word';
+    if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'pi pi-file-excel';
+    if (fileType.includes('powerpoint') || fileType.includes('presentation')) return 'pi pi-file-powerpoint';
+    if (fileType.includes('text')) return 'pi pi-file-text';
+    return 'pi pi-file';
+  }
+
+  formatFileSize(bytes: number): string {
+    if (!bytes || bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  getSafeUrl(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  getDocumentTypeLabel(documentType: string): string {
+    const option = this.documentTypeOptions.find(opt => opt.value === documentType);
+    return option ? option.label : documentType;
+  }
+
+  // Grouping methods
+  getGroupedFiles(): { [key: string]: UploadedFile[] } {
+    if (!this.config.groupByDocumentType) {
+      return { 'All Files': this.selectedFiles };
+    }
+
+    const grouped: { [key: string]: UploadedFile[] } = {};
+    this.selectedFiles.forEach(file => {
+      const key = file.documentType || 'Uncategorized';
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+      grouped[key].push(file);
+    });
+    return grouped;
+  }
+
+  // Private methods
+  private generateId(): string {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+  }
+
+  private emitFilesChange() {
+    this.filesChange.emit([...this.selectedFiles]);
+  }
+
+  private cleanupObjectURLs() {
+    this.selectedFiles.forEach(file => {
+      if (file.objectURL) {
+        URL.revokeObjectURL(file.objectURL);
+      }
+    });
+  }
+}
