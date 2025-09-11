@@ -17,6 +17,7 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
 import { Observable } from 'rxjs';
+import { DialogModule } from 'primeng/dialog';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -31,7 +32,7 @@ ModuleRegistry.registerModules([]);
     CommonModule,
     ExportButtonsComponent,
     NgIf,
-
+    DialogModule
   ],
   template: `
 <div
@@ -115,6 +116,16 @@ ModuleRegistry.registerModules([]);
       (gridReady)="onGridReady($event)"
       (filterChanged)="onFilterChanged($event)"
     ></ag-grid-angular>
+
+    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '500px'}" [maximizable]= "true" [resizable]="true">
+    <ag-grid-angular
+    style="width: 100%; height: 300px;"
+    [rowData]="nestedRowData"
+    [columnDefs]="nestedColumnDefs"
+    [defaultColDef]="{ resizable: false, sortable: false, filter: false, headerClass: 'ag-center-header',}"
+    class="ag-theme-quartz"
+    ></ag-grid-angular>
+    </p-dialog>
   </div>
 
   <!-- Footer -->
@@ -150,7 +161,13 @@ ModuleRegistry.registerModules([]);
 </div>
 
 `,
-
+  styles: [`
+  ::ng-deep .ag-center-header .ag-header-cell-label {
+    justify-content: center;
+    text-align: center;
+    margin-top: 18px;
+  }
+  `]
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
@@ -205,6 +222,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
+  showNestedDialog = false;
+  nestedRowData: any[] = [];
+  nestedColumnDefs: ColDef[] = [];
 
   constructor(
     private http: HttpClient,
@@ -658,66 +678,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.gridApi.refreshCells({ force: true });
   }
 
-
-  // loadTableSettings() {
-  //   if (!this.tableKey) return;
-
-  //   this.settingId = null;
-  //   this.hasAppliedSavedSettings = false;
-  //   this.isSettingsLoaded = false;
-
-  //   this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-  //     next: (res) => {
-  //       const settingForCurrentTable = res?.data || null;
-
-  //       if (settingForCurrentTable) {
-  //         this.settingId = settingForCurrentTable.id;
-
-  //         const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
-  //         const currentId = this.currentUserId?.toString?.() ?? '';
-
-  //         console.log('👤 Logged-in User ID:', currentId);
-  //         console.log('📋 Owner of Table Settings ID:', ownerId);
-
-  //         this.settingOwnerId = ownerId;
-  //         this.isOwner = currentId === ownerId;  // ✅ <-- This line was missing
-  //         this.isReadOnlySettings = currentId !== ownerId;
-
-  //         this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-  //           field: s.field,
-  //           headerName: s.headerName || s.field,
-  //           visible: s.hide === false,
-  //           order: s.order ?? null,
-  //           width: s.width ?? null,
-  //           sortable: s.sortable ?? true,
-  //           filter: s.filter ?? true
-  //         }));
-
-  //         this.columnDefs = this.columnSettings.map(setting => ({
-  //           field: setting.field,
-  //           headerName: setting.headerName,
-  //           hide: !setting.visible,
-  //           sortable: setting.sortable,
-  //           filter: setting.filter,
-  //           width: setting.width ?? undefined,
-  //           headerComponent: 'sortAlwaysHeader'
-  //         }));
-
-  //         this.finishInit();
-  //       } else {
-  //         this.isReadOnlySettings = false;
-  //         this.isOwner = true;  // Assume owner if no saved settings
-  //         this.finishInit();
-  //       }
-  //     },
-  //     error: (err) => {
-  //       console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
-  //       this.isReadOnlySettings = false;
-  //       this.isOwner = true;
-  //       this.finishInit();
-  //     }
-  //   });
-  // }
   loadTableSettings() {
     if (!this.tableKey) return;
 
@@ -746,7 +706,9 @@ export class MasterListComponent implements OnInit, OnChanges {
             order: s.order ?? null,
             width: s.width ?? null,
             sortable: s.sortable ?? true,
-            filter: s.filter ?? true
+            filter: s.filter ?? true,
+            isNested: s.isNested ?? false,   
+            nestedHeaders: s.nestedHeaders ?? [] 
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
@@ -775,15 +737,23 @@ export class MasterListComponent implements OnInit, OnChanges {
               ...(showCheckboxes && {
                 checkboxSelection: true,
                 headerCheckboxSelection: true,
-              })
-
+              }),
+              ...(setting.isNested && {
+                cellRenderer: () => {
+                  return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc;
+                           border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"> View </button>`;
+                },
+                onCellClicked: (params: any) => {
+                  this.openNestedDialog(params.value, setting);
+                }
+              })            
             };
           });
 
           this.finishInit();
         } else {
           this.isReadOnlySettings = false;
-          this.isOwner = true;  // Assume owner if no saved settings
+          this.isOwner = true;
           this.finishInit();
         }
       },
@@ -795,6 +765,35 @@ export class MasterListComponent implements OnInit, OnChanges {
       }
     });
   }
+
+  openNestedDialog(nestedData: any[], parentColDef?: any) {
+    if (!Array.isArray(nestedData)) {
+      // console.warn("⚠️ Expected array but got:", nestedData);
+      return;
+    }
+    this.nestedRowData = nestedData;
+  
+    // ✅ If parent columnDef has nestedHeaders defined, use those
+    if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
+      this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => ({
+        field: nh.field,
+        headerName: nh.headerName || nh.field,
+        width: 140,
+      }));
+    } 
+    // ❌ Else fallback to auto-generate from firslt object keys
+    else if (nestedData.length > 0) {
+      this.nestedColumnDefs = Object.keys(nestedData[0]).map(key => ({
+        field: key,
+        headerName: key.charAt(0).toUpperCase() + key.slice(1),
+      }));
+    } else {
+      this.nestedColumnDefs = [];
+    }
+  
+    this.showNestedDialog = true;
+  }
+  
   onClearFilters() {
     if (this.gridApi) {
       this.gridApi.setFilterModel(null);
