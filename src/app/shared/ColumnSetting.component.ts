@@ -14,7 +14,8 @@ export interface ColumnSetting {
   sortable?: boolean;
   filter?: boolean;
   width?: number | null;
-
+  isNested?: boolean;
+  nestedHeaders?: { field: string; headerName: string }[];
 }
 
 @Component({
