@@ -51,7 +51,7 @@
 .form-actions .file-input-area {
   border: 2px dashed #d1d5db;
   border-radius: 6px;
-  padding: 0.75rem;
+  padding: 0.5rem;
   cursor: pointer;
   transition: all 0.3s ease;
   background: #f9fafb;
@@ -59,6 +59,7 @@
   flex: 1;
   height: fit-content;
   align-self: flex-end;
+  margin: 0;
 }
 
 .form-actions .file-input-area:hover {
@@ -691,4 +692,27 @@
 
 .dark .thumbnail-pdf {
   color: #f87171;
+}
+
+/* Clear Form Button - Always Visible */
+.clear-form-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: all 0.2s ease;
+  margin: 0 auto;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+}
+
+.clear-form-btn:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: white;
+  transform: scale(1.05);
 }
