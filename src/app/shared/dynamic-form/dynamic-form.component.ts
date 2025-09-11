@@ -196,8 +196,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
+    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
 
-    this.setupTabularLinkFieldHandlers();
+    // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -225,7 +226,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.setupSyncFields();
-    this.setupTabularLinkFieldHandlers();
+    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
+    // this.setupTabularLinkFieldHandlers();
     this.setupSyncFields();
     this.setupFieldSync();
     this.setupTemplateAutoFill();
@@ -2659,7 +2661,55 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
   }
-  private setupTabularLinkFieldHandlers(): void {
+  // private setupTabularLinkFieldHandlers(): void {
+  //   this.tabularFields.forEach(tabularField => {
+  //     const fieldName = tabularField.name;
+  //     const columns = tabularField.config?.tabular?.columns || [];
+
+  //     columns.forEach((column: any) => {
+  //       if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
+  //         const formGroup = this.tabularForms[fieldName];
+  //         if (!formGroup) return;
+
+  //         const control = formGroup.get(column.name);
+  //         if (!control) return;
+
+  //         const sub = control.valueChanges.subscribe(selectedId => {
+  //           const key = `tabular_${fieldName}_${column.name}`;
+  //           const options = this.fieldOptions[key] || [];
+  //           const selectedObject = options.find((opt: any) =>
+  //             opt[column.options.optionValue] === selectedId
+  //           );
+
+  //           if (selectedObject) {
+  //             this.populateTabularLinkedFields(fieldName, column.linkKey, selectedObject);
+  //           }
+  //         });
+
+  //         this.subscriptions.push(sub);
+  //       }
+  //     });
+  //   });
+  // }
+
+  // private populateTabularLinkedFields(
+  //   fieldName: string,
+  //   linkKey: string,
+  //   selectedObject: any
+  // ): void {
+  //   const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+
+  //   columns.forEach((col: any) => {
+  //     if (col.linkedTo === linkKey && col.linkedField) {
+  //       const control = this.tabularForms[fieldName]?.get(col.name);
+  //       if (control && selectedObject[col.linkedField] !== undefined) {
+  //         control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+  //       }
+  //     }
+  //   });
+  // }
+  private setupLinkedFieldHandlers(): void {
+    // Handle Tabular fields
     this.tabularFields.forEach(tabularField => {
       const fieldName = tabularField.name;
       const columns = tabularField.config?.tabular?.columns || [];
@@ -2667,20 +2717,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       columns.forEach((column: any) => {
         if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
           const formGroup = this.tabularForms[fieldName];
-          if (!formGroup) return;
+          if (!formGroup) {
+            return;
+          }
 
           const control = formGroup.get(column.name);
-          if (!control) return;
+          if (!control) {
+            return;
+          }
 
           const sub = control.valueChanges.subscribe(selectedId => {
+
             const key = `tabular_${fieldName}_${column.name}`;
             const options = this.fieldOptions[key] || [];
-            const selectedObject = options.find((opt: any) =>
-              opt[column.options.optionValue] === selectedId
-            );
+
+            const optionValue = column.options.optionValue;
+            const selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
+
 
             if (selectedObject) {
-              this.populateTabularLinkedFields(fieldName, column.linkKey, selectedObject);
+              this.populateLinkedFields('tabular', {
+                fieldName,
+                linkKey: column.linkKey,
+                selectedObject
+              });
             }
           });
 
@@ -2688,24 +2748,92 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
     });
-  }
 
-  private populateTabularLinkedFields(
-    fieldName: string,
-    linkKey: string,
-    selectedObject: any
-  ): void {
-    const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+    // Handle Main form fields
+    const flatFields = this.fields.reduce((acc: any[], group: any) => {
+      if (group.fields && Array.isArray(group.fields)) {
+        return acc.concat(group.fields);
+      }
+      return acc.concat(group);
+    }, []);
 
-    columns.forEach((col: any) => {
-      if (col.linkedTo === linkKey && col.linkedField) {
-        const control = this.tabularForms[fieldName]?.get(col.name);
-        if (control && selectedObject[col.linkedField] !== undefined) {
-          control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+
+    flatFields.forEach((field: any) => {
+
+      if (field && field.linkKey && field.config?.type === 'select' && field.options?.type === 'dynamic') {
+
+        const control = this.form.get(field.name);
+        if (!control) {
+          return;
         }
+
+        const sub = control.valueChanges.subscribe(selectedId => {
+
+          const key = field.name;  // Use field.name as key for fieldOptions
+          const options = this.fieldOptions[key] || [];
+
+          const optionValue = field.options.optionValue;
+
+          const selectedObject = options.find((opt: any) => {
+            return opt[optionValue] === selectedId;
+          });
+
+
+          if (selectedObject) {
+            this.populateLinkedFields('main', {
+              fieldName: field.name,
+              linkKey: field.linkKey,
+              selectedObject
+            });
+          }
+        });
+
+        this.subscriptions.push(sub);
       }
     });
   }
+
+  private populateLinkedFields(
+    type: 'tabular' | 'main',
+    params: { fieldName: string; linkKey: string; selectedObject: any }
+  ): void {
+    const { fieldName, linkKey, selectedObject } = params;
+
+
+    if (type === 'tabular') {
+      const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+
+      columns.forEach((col: any) => {
+        if (col.linkedTo === linkKey && col.linkedField) {
+          const control = this.tabularForms[fieldName]?.get(col.name);
+          if (control && selectedObject[col.linkedField] !== undefined) {
+            control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+          }
+        }
+      });
+    }
+    if (type === 'main') {
+      const flatFields = this.fields.reduce((acc: any[], group: any) => {
+        if (group.fields && Array.isArray(group.fields)) {
+          return acc.concat(group.fields);
+        }
+        return acc.concat(group);
+      }, []);
+
+      flatFields.forEach((field: any) => {
+        if (field.linkedTo === linkKey && field.linkedField) {
+          const control = this.form.get(field.name);
+          if (control && selectedObject[field.linkedField] !== undefined) {
+            control.setValue(selectedObject[field.linkedField], { emitEvent: false });
+          }
+        }
+      });
+    }
+
+
+  }
+
+
   private fillTemplate(template: string, formValue: any): string {
     let result = template;
 
