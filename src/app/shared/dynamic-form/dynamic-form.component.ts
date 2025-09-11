@@ -196,8 +196,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
+    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
 
-    this.setupTabularLinkFieldHandlers();
+    // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -225,11 +226,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.setupSyncFields();
-    this.setupTabularLinkFieldHandlers();
+    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
+    // this.setupTabularLinkFieldHandlers();
     this.setupSyncFields();
     this.setupFieldSync();
     this.setupTemplateAutoFill();
-
+    this.updateDynamicValidators();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -243,6 +245,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupDistanceTimeAutoFill();
 
       this.setupFieldSync();
+      this.updateDynamicValidators();
     }
   }
 
@@ -315,81 +318,72 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   buildForm() {
-    const group: any = {};
+    const group: { [key: string]: FormControl } = {};
 
-    // Validate fields structure
-    if (!this.fields || !Array.isArray(this.fields)) {
-      return;
-    }
+    if (!this.fields || !Array.isArray(this.fields)) return;
 
-    // Handle both grouped and flat field structures
-    let fieldsToProcess: any[] = [];
-    if (this.fields && this.fields.length > 0 && this.fields[0]?.group) {
-      // Grouped structure - flatten for form building
-      fieldsToProcess = this.flattenGroupedFields(this.fields, true);
-    } else {
-      // Flat structure
-      fieldsToProcess = this.fields;
-    }
+    // 🔄 Flatten fields (if grouped)
+    const fieldsToProcess = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
 
     for (const field of fieldsToProcess) {
-      // Validate field structure
-      if (!field || typeof field !== 'object') {
-        continue;
-      }
-      if (!field.name) {
-        continue;
-      }
-      // Handle tabular fields - create FormArray with proper validators
+      if (!field?.name || typeof field !== 'object') continue;
+
+      // Handle tabular fields separately
       if (field.config?.type === 'tabular') {
         const minRows = field.config?.tabular?.minRows || 1;
-
-        // Create FormArray with proper validators
         const formArray = this.fb.array([], [Validators.minLength(minRows)]);
-        // group[field.name] = formArray;
+        // You can store tabular separately if needed
         continue;
       }
 
-      // Set default values based on field type and configuration
-      let value =
-        this.initialValue[field?.name] ??
-        field?.defaultValue ??
-        (field?.config?.type === 'checkbox'
-          ? (field?.config?.defaultValue ?? false) // Checkbox defaults to false
-          : field?.config?.type === 'multi-select'
-            ? []
-            : ''
-        );
+      // Set initial value
+      const value =
+        this.initialValue?.[field.name] ??
+        field.defaultValue ??
+        (field.config?.type === 'checkbox' ? false :
+          field.config?.type === 'multi-select' ? [] : '');
 
-      group[field.name] = [value, this.buildValidators(field)];
+      // 🔄 Use full FormControl so we can enable/disable later
+      const control = new FormControl({ value, disabled: false }, this.buildValidators(field));
+      group[field.name] = control;
     }
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
-    // Patch initial values (raw from API/backend)
-    this.form.patchValue(this.initialValue);
 
-    // 🔹 Normalize date fields AFTER patchValue
+    // ✅ Patch initial values again to be sure all controls get correct value
+    this.form.patchValue(this.initialValue || {}, { emitEvent: false });
+
+    // 🔍 Force patch into disabled controls if needed
+    Object.entries(this.initialValue || {}).forEach(([key, val]) => {
+      const ctrl = this.form.get(key);
+      if (ctrl && ctrl.disabled && ctrl.value !== val) {
+        ctrl.setValue(val, { emitEvent: false });
+      }
+    });
+
+    // 🔹 Normalize dates
     for (const field of fieldsToProcess) {
       const ctrl = this.form.get(field.name);
       const val = ctrl?.value;
-      if (field?.config?.type === 'date') {
+      if (field.config?.type === 'date') {
         if (val && (typeof val === 'string' || typeof val === 'number')) {
-          const parsedDate = new Date(val);
-          if (!isNaN(parsedDate.getTime())) {
-            ctrl?.setValue(parsedDate, { emitEvent: false });
+          const parsed = new Date(val);
+          if (!isNaN(parsed.getTime())) {
+            ctrl?.setValue(parsed, { emitEvent: false });
           }
         }
       }
     }
-    // Volume calculation logic (existing functionality)
+
+    // Volume logic (unchanged)
     const lengthControl = this.form.get('dimensionLength');
     const widthControl = this.form.get('dimensionWidth');
     const heightControl = this.form.get('dimensionHeight');
     const volumeCalculatedControl = this.form.get('volumeCalculated');
 
-    if (volumeCalculatedControl) {
-      volumeCalculatedControl.disable();
-    }
+    if (volumeCalculatedControl) volumeCalculatedControl.disable();
 
     if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
       this.form?.valueChanges?.subscribe(() => {
@@ -403,17 +397,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
 
-      // ✅ Initial volume prefill
       const length = parseFloat(lengthControl?.value) || 0;
       const width = parseFloat(widthControl?.value) || 0;
       const height = parseFloat(heightControl?.value) || 0;
       const volume = length * width * height;
-
-      if (volumeCalculatedControl?.value !== volume) {
-        volumeCalculatedControl?.setValue(volume, { emitEvent: false });
-      }
+      volumeCalculatedControl?.setValue(volume, { emitEvent: false });
     }
   }
+
   onSubmit() {
     if (this.isSubmitting) {
       return;
@@ -450,6 +441,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const isNumericTextWithCommas =
         field?.transformType === 'number-with-commas' ||
         field?.config?.validations?.pattern === '^[0-9,]*$';
+
+      // ✅ Skip values that are null, undefined, 0, empty string, or empty array
+      const shouldSkip =
+        value === null ||
+        value === undefined ||
+        value === 0 ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0);
+
+      if (shouldSkip) {
+        return acc; // skip this field in the final payload
+      }
 
       if (fieldType === 'checkbox') {
         acc[key] = value === true;
@@ -507,6 +510,46 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return fields.filter(field => {
       if (!field.showWhen) return true;
       return this.evaluateShowWhen(field.showWhen, formValue);
+    });
+  }
+  updateDynamicValidators() {
+    if (!this.form) return;
+
+    const formValue = this.form.getRawValue();
+
+    // Get all fields (flatten if needed)
+    const fieldsToProcess: any[] = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    fieldsToProcess.forEach((field: any) => {
+      const control = this.form.get(field.name);
+      if (!control) return;
+
+      // Determine if field should be visible using evaluateShowWhen()
+      const isVisible = field.showWhen
+        ? this.evaluateShowWhen(field.showWhen, formValue)
+        : true;
+
+
+      if (isVisible) {
+        const validators = this.buildValidators(field);
+        control.setValidators(validators);
+        control.enable({ emitEvent: false });
+      } else {
+        control.clearValidators();
+        control.setValue(null, { emitEvent: false });
+        control.disable({ emitEvent: false });
+      }
+
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+
+
+
+    // Extra: log all controls
+    Object.keys(this.form.controls).forEach(name => {
+      const ctrl = this.form.get(name);
     });
   }
 
@@ -1409,7 +1452,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       const origins = `${fromLat},${fromLng}`;
       const destinations = `${toLat},${toLng}`;
-    
+
       this.dynamicOptionsService.getKilometers(origins, destinations, mode).subscribe({
         next: (res) => {
           const km = res?.distance?.kilometers ?? res?.data?.distance?.kilometers ?? 0;
@@ -1914,6 +1957,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
 
+  editingIndexMap: { [fieldName: string]: number } = {};
 
   // Handle adding new row to a specific tabular field
   onTabularAdd(fieldName: string) {
@@ -1926,13 +1970,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   }
 
-  // Handle editing existing row
-  onTabularEdit(item: any, index: number, fieldName: string) {
-    this.editingIndex = index;
-    this.editingFieldName = fieldName;
-
-    // Use patchValue with emitEvent: false to prevent triggering valueChanges subscriptions
-    // that might cause unnecessary API calls
+  onTabularEdit(item: any, index: number, fieldName: string): void {
+    this.editingIndexMap[fieldName] = index;
     this.tabularForms[fieldName]?.patchValue(item, { emitEvent: false });
   }
 
@@ -1992,26 +2031,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       // Duplicate check for serviceNameId
       const tabularField = this.tabularFields.find(f => f.name === fieldName);
-      const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string; }) => col.name === 'serviceNameId');
+      const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string }) => col.name === 'serviceNameId');
+
+      // Use per-form editing index here!
+      const editingIndex = this.editingIndexMap[fieldName];
 
       if (hasServiceNameColumn) {
         const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
-          if (this.editingIndex >= 0 && index === this.editingIndex) return false;
+          if (editingIndex !== undefined && editingIndex >= 0 && index === editingIndex) return false;
           return row.serviceNameId === convertedValue.serviceNameId;
         });
 
         if (isDuplicate) {
-          this.utilityService.openSnackBar('this service is already added.');
+          this.utilityService.openSnackBar('This service is already added.');
           return;
         }
       }
 
-
-      if (this.editingIndex >= 0) {
+      if (editingIndex !== undefined && editingIndex >= 0) {
+        // Update the existing entry at the correct index for this form
         const updated = [...this.tabularFieldData[fieldName]];
-        updated[this.editingIndex] = { ...convertedValue };
+        updated[editingIndex] = { ...convertedValue };
         this.tabularFieldData[fieldName] = updated;
       } else {
+        // Add new entry
         this.tabularFieldData[fieldName] = [
           ...this.tabularFieldData[fieldName],
           { ...convertedValue }
@@ -2021,15 +2064,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
-      // Reset form
+      // Reset form and editing index for this specific tabular form
       this.resetTabularForm(fieldName);
-      this.editingIndex = -1;
-      this.editingFieldName = '';
+      this.editingIndexMap[fieldName] = -1;
 
-      // Trigger change detection for submit button validation
+      // Optionally reset editingFieldName if you are tracking it
+      if (this.editingFieldName === fieldName) {
+        this.editingFieldName = '';
+      }
+
+      // Trigger change detection or validation update
       this.triggerValidationUpdate();
 
     } else {
+      // Mark controls as touched if form invalid
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
         const control = this.tabularForms[fieldName].get(key);
         if (control) {
@@ -2038,6 +2086,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
   }
+
 
 
   // reset tabular form fields properly
@@ -2078,15 +2127,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   // Handle canceling add/edit
-  onTabularCancel() {
-    if (this.editingFieldName) {
-      // Reset to default values with emitEvent: false to prevent unnecessary API calls
-      const defaultValues = this.getTabularFormDefaultValues(this.editingFieldName);
-      this.tabularForms[this.editingFieldName].reset(defaultValues, { emitEvent: false });
-    }
-    this.editingIndex = -1;
-    this.editingFieldName = '';
+  onTabularCancel(fieldName: string): void {
+    const defaultValues = this.getTabularFormDefaultValues(fieldName);
+    this.tabularForms[fieldName]?.reset(defaultValues, { emitEvent: false });
+    this.editingIndexMap[fieldName] = -1;
   }
+
 
   // Handle deleting row
   onTabularDelete(item: any, index: number, fieldName: string) {
@@ -2266,32 +2312,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Check if form is valid considering both regular form controls and tabular data
   isFormValidForSubmission(): boolean {
+    if (!this.form) return false;
 
     const isFormValid = this.form.valid;
     const hasValidTabularData = this.hasValidTabularData();
-
-    // If form has controls, it must be valid
-    // If form has no controls but has tabular fields, check tabular data
     const hasFormControls = Object.keys(this.form.controls).length > 0;
-    // Check individual control validity for debugging
-    Object.keys(this.form.controls).forEach(controlName => {
+
+    // 🔍 Prevent enabling button while dependent fields are still loading options
+    const hasPendingControls = Object.keys(this.form.controls).some(controlName => {
       const control = this.form.get(controlName);
+      return control?.pending;
     });
 
-    // For forms with only tabular fields, check if we have valid tabular data
-    // For forms with regular controls, the form must be valid
-    if (hasFormControls) {
-      // Check if this is a form with only tabular fields
-      const hasOnlyTabularFields = this.tabularFields && this.tabularFields.length > 0 &&
-        Object.keys(this.form.controls).every(controlName =>
-          this.tabularFields.some(tf => tf.name === controlName)
-        );
+    if (hasPendingControls) {
+      return false; // Don't allow submission until all async validations/options are done
+    }
 
-      if (hasOnlyTabularFields) {
-        return hasValidTabularData;
-      } else {
-        return isFormValid;
-      }
+    const hasOnlyTabularFields =
+      this.tabularFields &&
+      this.tabularFields.length > 0 &&
+      Object.keys(this.form.controls).every(controlName =>
+        this.tabularFields.some(tf => tf.name === controlName)
+      );
+
+    if (hasFormControls) {
+      return hasOnlyTabularFields ? hasValidTabularData : isFormValid;
     } else {
       return hasValidTabularData;
     }
@@ -2616,7 +2661,55 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
   }
-  private setupTabularLinkFieldHandlers(): void {
+  // private setupTabularLinkFieldHandlers(): void {
+  //   this.tabularFields.forEach(tabularField => {
+  //     const fieldName = tabularField.name;
+  //     const columns = tabularField.config?.tabular?.columns || [];
+
+  //     columns.forEach((column: any) => {
+  //       if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
+  //         const formGroup = this.tabularForms[fieldName];
+  //         if (!formGroup) return;
+
+  //         const control = formGroup.get(column.name);
+  //         if (!control) return;
+
+  //         const sub = control.valueChanges.subscribe(selectedId => {
+  //           const key = `tabular_${fieldName}_${column.name}`;
+  //           const options = this.fieldOptions[key] || [];
+  //           const selectedObject = options.find((opt: any) =>
+  //             opt[column.options.optionValue] === selectedId
+  //           );
+
+  //           if (selectedObject) {
+  //             this.populateTabularLinkedFields(fieldName, column.linkKey, selectedObject);
+  //           }
+  //         });
+
+  //         this.subscriptions.push(sub);
+  //       }
+  //     });
+  //   });
+  // }
+
+  // private populateTabularLinkedFields(
+  //   fieldName: string,
+  //   linkKey: string,
+  //   selectedObject: any
+  // ): void {
+  //   const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+
+  //   columns.forEach((col: any) => {
+  //     if (col.linkedTo === linkKey && col.linkedField) {
+  //       const control = this.tabularForms[fieldName]?.get(col.name);
+  //       if (control && selectedObject[col.linkedField] !== undefined) {
+  //         control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+  //       }
+  //     }
+  //   });
+  // }
+  private setupLinkedFieldHandlers(): void {
+    // Handle Tabular fields
     this.tabularFields.forEach(tabularField => {
       const fieldName = tabularField.name;
       const columns = tabularField.config?.tabular?.columns || [];
@@ -2624,20 +2717,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       columns.forEach((column: any) => {
         if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
           const formGroup = this.tabularForms[fieldName];
-          if (!formGroup) return;
+          if (!formGroup) {
+            return;
+          }
 
           const control = formGroup.get(column.name);
-          if (!control) return;
+          if (!control) {
+            return;
+          }
 
           const sub = control.valueChanges.subscribe(selectedId => {
+
             const key = `tabular_${fieldName}_${column.name}`;
             const options = this.fieldOptions[key] || [];
-            const selectedObject = options.find((opt: any) =>
-              opt[column.options.optionValue] === selectedId
-            );
+
+            const optionValue = column.options.optionValue;
+            const selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
+
 
             if (selectedObject) {
-              this.populateTabularLinkedFields(fieldName, column.linkKey, selectedObject);
+              this.populateLinkedFields('tabular', {
+                fieldName,
+                linkKey: column.linkKey,
+                selectedObject
+              });
             }
           });
 
@@ -2645,24 +2748,92 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
     });
-  }
 
-  private populateTabularLinkedFields(
-    fieldName: string,
-    linkKey: string,
-    selectedObject: any
-  ): void {
-    const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+    // Handle Main form fields
+    const flatFields = this.fields.reduce((acc: any[], group: any) => {
+      if (group.fields && Array.isArray(group.fields)) {
+        return acc.concat(group.fields);
+      }
+      return acc.concat(group);
+    }, []);
 
-    columns.forEach((col: any) => {
-      if (col.linkedTo === linkKey && col.linkedField) {
-        const control = this.tabularForms[fieldName]?.get(col.name);
-        if (control && selectedObject[col.linkedField] !== undefined) {
-          control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+
+    flatFields.forEach((field: any) => {
+
+      if (field && field.linkKey && field.config?.type === 'select' && field.options?.type === 'dynamic') {
+
+        const control = this.form.get(field.name);
+        if (!control) {
+          return;
         }
+
+        const sub = control.valueChanges.subscribe(selectedId => {
+
+          const key = field.name;  // Use field.name as key for fieldOptions
+          const options = this.fieldOptions[key] || [];
+
+          const optionValue = field.options.optionValue;
+
+          const selectedObject = options.find((opt: any) => {
+            return opt[optionValue] === selectedId;
+          });
+
+
+          if (selectedObject) {
+            this.populateLinkedFields('main', {
+              fieldName: field.name,
+              linkKey: field.linkKey,
+              selectedObject
+            });
+          }
+        });
+
+        this.subscriptions.push(sub);
       }
     });
   }
+
+  private populateLinkedFields(
+    type: 'tabular' | 'main',
+    params: { fieldName: string; linkKey: string; selectedObject: any }
+  ): void {
+    const { fieldName, linkKey, selectedObject } = params;
+
+
+    if (type === 'tabular') {
+      const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
+
+      columns.forEach((col: any) => {
+        if (col.linkedTo === linkKey && col.linkedField) {
+          const control = this.tabularForms[fieldName]?.get(col.name);
+          if (control && selectedObject[col.linkedField] !== undefined) {
+            control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+          }
+        }
+      });
+    }
+    if (type === 'main') {
+      const flatFields = this.fields.reduce((acc: any[], group: any) => {
+        if (group.fields && Array.isArray(group.fields)) {
+          return acc.concat(group.fields);
+        }
+        return acc.concat(group);
+      }, []);
+
+      flatFields.forEach((field: any) => {
+        if (field.linkedTo === linkKey && field.linkedField) {
+          const control = this.form.get(field.name);
+          if (control && selectedObject[field.linkedField] !== undefined) {
+            control.setValue(selectedObject[field.linkedField], { emitEvent: false });
+          }
+        }
+      });
+    }
+
+
+  }
+
+
   private fillTemplate(template: string, formValue: any): string {
     let result = template;
 

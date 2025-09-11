@@ -437,3 +437,26 @@ export const VEHICLE_ENDPOINTS = {
     DELETE: `vehicle/delete-vehicle`,
     GET_DETAIL: `vehicle/details-vehicle`
 };
+export const INSTRUCTION_ENDPOINTS = {
+    ADD: `instruction/add-instruction`,
+    GET_ALL: `instruction/search-instruction`,
+    UPDATE: `instruction/update-instruction`,
+    DELETE: `instruction/delete-instruction`,
+    GET_DETAIL: `instruction/details-instruction`
+};
+export const ITEM_GROUP_ENDPOINTS = {
+    ADD: 'itemGroup/add-itemGroup',
+    GET_ALL: 'itemGroup/search-itemGroup',
+    DELETE: 'itemGroup/delete-itemGroup',
+    CREATE: 'itemGroup/create-itemGroup',
+    UPDATE: 'itemGroup/update-itemGroup',
+};
+export const ITEM_SUB_GROUP_ENDPOINTS = {
+    ADD: 'itemSubGroup/add-itemSubGroup',
+    GET_ALL: 'itemSubGroup/search-itemSubGroup',
+    UPDATE: 'itemSubGroup/update-itemSubGroup',
+    DELETE: 'itemSubGroup/delete-itemSubGroup',
+    GET_DETAIL: 'itemSubGroup/details-itemSubGroup'
+};
+
+

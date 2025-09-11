@@ -440,22 +440,23 @@
         </div>
 
         <div class="form-actions">
-          <button
-            type="submit"
-            pButton
-            [label]="editingIndex >= 0 ? 'Update' : 'ADD'"
-            class="p-button-success"
-            [disabled]="(editingIndex < 0 && tabularForms[field.name] && tabularForms[field.name].invalid)"
-          ></button>
+         <button
+  type="submit"
+  pButton
+  [label]="editingIndexMap[field.name] >= 0 ? 'Update' : 'ADD'"
+  class="p-button-success"
+  [disabled]="tabularForms[field.name].invalid"
+></button>
 
-          <button
-            *ngIf="editingIndex >= 0"
-            type="button"
-            pButton
-            label="X"
-            class="p-button-secondary"
-            (click)="onTabularCancel()"
-          ></button>
+<button
+  *ngIf="editingIndexMap[field.name] >= 0"
+  type="button"
+  pButton
+  label="X"
+  class="p-button-secondary"
+  (click)="onTabularCancel(field.name)"
+></button>
+
         </div>
       </form>
     </div>
