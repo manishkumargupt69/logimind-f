@@ -6,8 +6,10 @@ import { Subject, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
+import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -46,6 +48,9 @@ interface StepItem {
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
+    BackButtonComponent,
+    ServiceJobsEmbeddedComponent,
+    FileUploadComponent,
     CardModule,
     ButtonModule,
     InputTextModule,
@@ -150,6 +155,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   displayChargeArray: any[] = [];
   displayInstructionsArray: any[] = [];
   displayInvoiceArray: any[] = [];
+  displayDocumentArray: any[] = [];
+
+  // Document upload properties (removed - using custom WhatsApp-like file selection)
+
+  // Current document details being worked on
+  currentDocumentDetails: any = null;
+
+  // File Upload Configuration
+  fileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+
+  // File Upload Data
+  uploadedFiles: UploadedFile[] = [];
 
   // Document preview properties
   documentPreviewVisible: boolean = false;
@@ -194,6 +220,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
+    private sanitizer: DomSanitizer,
     private bookingService: BookingService,
     private configService: ConfigService,
     private partyService: PartyService,
@@ -368,6 +395,141 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.chargeCalculationDestroy$.next();
     this.chargeCalculationDestroy$.complete();
+  }
+
+  // Document upload methods (removed - using custom WhatsApp-like file selection)
+
+  // Document utility methods for file upload component
+
+  // File upload document actions (different from existing document methods)
+  previewFileDocument(doc: any) {
+    if (doc.signedUrl) {
+      window.open(doc.signedUrl, '_blank');
+    } else if (doc.objectURL) {
+      window.open(doc.objectURL, '_blank');
+    }
+  }
+
+  downloadFileDocument(doc: any) {
+    if (doc.signedUrl) {
+      window.open(doc.signedUrl, '_blank');
+    } else if (doc.objectURL) {
+      const link = document.createElement('a');
+      link.href = doc.objectURL;
+      link.download = doc.fileName;
+      link.click();
+    }
+  }
+
+  removeFileDocument(index: number) {
+    this.displayDocumentArray.splice(index, 1);
+    this.bookingForm.patchValue({
+      documents: [...this.displayDocumentArray]
+    });
+  }
+
+  // Save document with files
+
+  // Save document details first
+  saveDocumentDetails() {
+    if (this.tempDocumentForm.valid) {
+      this.currentDocumentDetails = { ...this.tempDocumentForm.value };
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Document details saved. Now upload files.'
+      });
+    }
+  }
+
+  // Edit document details
+  editDocumentDetails() {
+    if (this.currentDocumentDetails) {
+      this.tempDocumentForm.patchValue(this.currentDocumentDetails);
+      this.currentDocumentDetails = null;
+    }
+  }
+
+  // Save complete document (details + files)
+  saveCompleteDocument() {
+    if (this.currentDocumentDetails && this.displayDocumentArray.length > 0) {
+      const documentData = {
+        ...this.currentDocumentDetails,
+        files: this.displayDocumentArray,
+        uploadDate: new Date()
+      };
+
+      // Add to documents array
+      this.documentsArray.push(this.fb.group({
+        documentType: [documentData.documentType],
+        documentName: [documentData.documentName],
+        description: [documentData.description],
+        files: [documentData.files],
+        uploadDate: [documentData.uploadDate]
+      }));
+
+      // Clear everything
+      this.clearDocumentForm();
+      this.currentDocumentDetails = null;
+      
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Complete document saved successfully'
+      });
+    }
+  }
+
+  // Clear document form and files
+  clearDocumentForm() {
+    this.tempDocumentForm.reset();
+    this.displayDocumentArray = [];
+    this.bookingForm.patchValue({ documents: [] });
+  }
+
+  // Get document type label
+  getDocumentTypeLabel(documentType: string): string {
+    const option = this.documentTypeOptions.find(opt => opt.value === documentType);
+    return option ? option.label : documentType;
+  }
+
+
+  // File Upload Event Handlers
+  onFilesChange(files: UploadedFile[]) {
+    this.uploadedFiles = files;
+    this.updateDocumentsArray();
+  }
+
+  onFilePreview(file: UploadedFile) {
+    // Handle file preview if needed
+    console.log('Preview file:', file.name);
+  }
+
+  onFileDownload(file: UploadedFile) {
+    // Handle file download if needed
+    console.log('Download file:', file.name);
+  }
+
+  onFileDelete(fileId: string) {
+    // Handle file deletion if needed
+    console.log('Delete file:', fileId);
+  }
+
+  private updateDocumentsArray() {
+    // Convert uploaded files to document form array format
+    const documentsArray = this.bookingForm.get('documents') as FormArray;
+    documentsArray.clear();
+
+    this.uploadedFiles.forEach(file => {
+      const documentGroup = this.fb.group({
+        documentNumber: [file.documentNumber || file.name],
+        documentType: [file.documentType || ''],
+        description: [file.description || ''],
+        fileUpload: [file],
+        uploadDate: [new Date()]
+      });
+      documentsArray.push(documentGroup);
+    });
   }
 
   private initializeForm(): void {
@@ -853,10 +1015,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return file && file.type === 'application/pdf';
   }
 
-  isImageFile(file: File): boolean {
-    return file && file.type.startsWith('image/');
-  }
-
   isTextFile(file: File): boolean {
     return file && (
       file.type === 'text/plain' || 
@@ -870,9 +1028,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  isPreviewableFile(file: File): boolean {
-    return this.isPDFFile(file) || this.isImageFile(file) || this.isTextFile(file);
-  }
 
   getDocumentPreviewUrl(file: File): string {
     if (!file) return '';
