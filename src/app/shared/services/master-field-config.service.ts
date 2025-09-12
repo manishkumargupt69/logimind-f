@@ -2038,7 +2038,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'service-job-map') {
       return [
         {
@@ -6849,8 +6848,8 @@ export class MasterFieldConfigService {
                   pattern: 'Please enter a valid email address format'
                 }
               },
-              placeholder: 'e.g. user@example.com',
-            },
+              placeholder: 'e.g. user@example.com'
+            }
           ]
         },
         {
@@ -6858,16 +6857,37 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'address1',
-              label: 'Address',
+              label: 'Address 1',
               colClass: 'col-span-6',
               config: {
-                type: 'textarea',
+                type: 'text',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Address is required' }
+                validations: {
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                },
+                errorMessages: {
+                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                }
               },
-              placeholder: 'e.g. 456, Business Park',
-              specialCase: `./-',;:`
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "./-',;:"
+            },
+            {
+              name: 'address2',
+              label: 'Address 2',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                },
+                errorMessages: {
+                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              placeholder: 'e.g. 12 Main St, Apt 4C',
+              specialCase: "./-',;:"
             },
             {
               name: 'stateId',
@@ -6894,12 +6914,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true,
-                validations: {
-                },
-                errorMessages: {
-                  required: 'Please select a city'
-                }
+                editable: true
               },
               placeholder: 'Select a city',
               options: {
@@ -6908,7 +6923,7 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'stateId',
+                parentField: 'stateId'
               }
             },
             {
@@ -6917,10 +6932,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true,
-                errorMessages: {
-                  required: 'Please select a postal code'
-                }
+                editable: true
               },
               placeholder: 'Select a Postal Code',
               options: {
@@ -6936,9 +6948,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Country is required' }
+                editable: true
               },
               options: {
                 type: 'dynamic',
@@ -6954,6 +6964,26 @@ export class MasterFieldConfigService {
           group: 'Compliance',
           fields: [
             {
+              name: 'panVerified',
+              label: 'PAN Verified',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'panHolderName',
+              label: 'PAN Holder Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'e.g. Ravi Kumar',
+              showWhen: { field: 'panVerified', value: true }
+            },
+            {
               name: 'panNo',
               label: 'PAN Number',
               colClass: 'col-span-3',
@@ -6961,16 +6991,24 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
                 },
                 errorMessages: {
-                  required: 'PAN number is required',
                   pattern: 'Invalid PAN (e.g. ABCDE1234F)'
                 }
               },
               placeholder: 'e.g. ABCDE1234F',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'uppercaseWithNumbers',
+              showWhen: { field: 'panVerified', value: true }
+            },
+            {
+              name: 'gstVerified',
+              label: 'GST Verified',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
             },
             {
               name: 'gstNo',
@@ -6988,11 +7026,115 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
               transformType: 'uppercaseWithNumbers',
+              showWhen: { field: 'gstVerified', value: true },
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'
               }
             },
+            {
+              name: 'tanNo',
+              label: 'TAN Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$'
+                },
+                errorMessages: {
+                  pattern: 'Invalid TAN (e.g. ABCD12345E)'
+                }
+              },
+              placeholder: 'e.g. DELH12345F',
+              transformType: 'uppercaseWithNumbers'
+            },
+            {
+              name: 'aadharPanLinked',
+              label: 'Aadhar-PAN Linked',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'numberOfVehicles',
+              label: 'Number of Vehicles',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]+$'
+                },
+                errorMessages: {
+                  pattern: 'Enter a valid number'
+                }
+              },
+              placeholder: 'e.g. 5'
+            }
+          ]
+        },
+        {
+          group: 'Tds Details',
+          fields: [
+            {
+              name: 'tdsStatus',
+              label: 'TDS Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'tdsExempted',
+              label: 'TDS Exempted',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              },
+              showWhen: {
+                field: 'tdsStatus',
+                value: true
+              }
+            },
+            {
+              name: 'tdsCategory',
+              label: 'TDS Category',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'e.g. Contractor/Professional',
+              showWhen: {
+                field: 'tdsExempted',
+                value: false
+              }
+            },
+            {
+              name: 'tdsRate',
+              label: 'TDS Rate (%)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^(\\d{1,2})(\\.\\d{1,2})?$'
+                },
+                errorMessages: {
+                  pattern: 'Invalid TDS Rate (e.g. 10 or 10.5)'
+                }
+              },
+              placeholder: 'e.g. 10',
+              showWhen: {
+                field: 'tdsExempted',
+                value: false
+              }
+            }
           ]
         },
         {
@@ -7004,9 +7146,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Company code is required' }
+                editable: true
               },
               options: {
                 type: 'dynamic',
@@ -7034,39 +7174,23 @@ export class MasterFieldConfigService {
               placeholder: 'Select Vendor Rating'
             },
             {
-              name: 'vendorBranches',
-              label: 'Vendor Branches',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                tabular: {
-                  columns: [
-                    { name: 'branchName', label: 'Branch Name', type: 'text' },
-                    { name: 'contactPerson', label: 'Contact Person', type: 'text' },
-                    { name: 'email', label: 'Email', type: 'text' },
-                    { name: 'mobile', label: 'Mobile', type: 'text' },
-                    { name: 'gstNo', label: 'GSTIN', type: 'text' },
-                    { name: 'gstVerified', label: 'GST Verified', type: 'checkbox' }
-                  ],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true
-                }
-              }
-            },
-            {
               name: 'bankDetails',
               label: 'Bank Details',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
                 editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Bank details are mandatory to fill'
+                },
                 tabular: {
                   columns: [
                     {
                       name: 'bankName',
-                      label: 'Required Bank Name',
+                      label: 'Bank Name',
                       type: 'text',
                       validations: { required: true },
                       errorMessages: { required: 'Bank name is required' },
@@ -7075,7 +7199,6 @@ export class MasterFieldConfigService {
                     {
                       name: 'bankCodeId',
                       label: 'Bank Code',
-                      colClass: 'col-span-3',
                       type: 'select',
                       config: {
                         editable: true,
@@ -7086,20 +7209,20 @@ export class MasterFieldConfigService {
                           required: 'Bank Code is required'
                         }
                       },
-                      placeholder: 'Select required bank code',
+                      placeholder: 'Select bank code',
                       options: {
                         type: 'dynamic',
                         payload: {
                           filters: { codeType: 'BankCode' }
                         },
                         endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',  // label shown in dropdown
-                        optionValue: 'id'          // value submitted
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
                       }
                     },
                     {
                       name: 'ifscCode',
-                      label: 'Required IFSC Code',
+                      label: 'IFSC Code',
                       type: 'text',
                       validations: {
                         required: true,
@@ -7113,7 +7236,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'accountNumber',
-                      label: 'Required Account Number',
+                      label: 'Account Number',
                       type: 'text',
                       validations: {
                         required: true,
@@ -7127,13 +7250,13 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'branchName',
-                      label: 'Required Branch Name',
+                      label: 'Branch Name',
                       type: 'text',
                       validations: {
-                        required: true,
+                        required: true
                       },
                       errorMessages: {
-                        required: 'Branch name is required',
+                        required: 'Branch name is required'
                       },
                       placeholder: 'Enter branch name'
                     }
@@ -7143,9 +7266,93 @@ export class MasterFieldConfigService {
                   allowDelete: true
                 }
               }
+            },
+            {
+              name: 'vendorBranches',
+              label: 'Vendor Branches',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'branchName',
+                      label: 'Branch Name',
+                      type: 'text',
+                      validations: { required: true },
+                      errorMessages: { required: 'Branch Name is required' },
+                      placeholder: 'e.g. Bengaluru Branch'
+                    },
+                    {
+                      name: 'contactPerson',
+                      label: 'Contact Person',
+                      type: 'text',
+                      placeholder: 'e.g. Ravi Kumar'
+                    },
+                    {
+                      name: 'email',
+                      label: 'Email',
+                      type: 'email',
+                      validations: {
+                        required: true,
+                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                      },
+                      errorMessages: {
+                        required: 'Email is required',
+                        pattern: 'Invalid email format'
+                      },
+                      placeholder: 'e.g. ravikumar123@gmail.com'
+                    },
+                    {
+                      name: 'mobile',
+                      label: 'Mobile Number',
+                      type: 'text',
+                      validations: {
+                        required: true,
+                        pattern: '^[6-9][0-9]{9}$'
+                      },
+                      errorMessages: {
+                        required: 'Mobile number is required',
+                        pattern: 'Invalid mobile number (10 digits)'
+                      },
+                      placeholder: 'e.g. 9988776655'
+                    },
+                    {
+                      name: 'gstState',
+                      label: 'GST State',
+                      type: 'text',
+                      placeholder: 'e.g. Karnataka'
+                    },
+                    {
+                      name: 'gstVerified',
+                      label: 'GST Verified',
+                      type: 'checkbox',
+                      editable: true
+                    },
+                    {
+                      name: 'gstNo',
+                      label: 'GST Number',
+                      type: 'text',
+                      validations: {
+                        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                      },
+                      errorMessages: {
+                        pattern: 'Invalid GST Number (e.g. 29ABCDE1234F1Z7)'
+                      },
+                      placeholder: 'e.g. 29ABCDE1234F1Z7',
+                      transformType: 'uppercaseWithNumbers',
+                      showWhen: { field: 'gstVerified', value: true }
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
             }
           ]
-        },
+        }
       ];
     }
     if (master === 'equipment') {
@@ -8545,7 +8752,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'billing-party') {
       return [
         {
@@ -9380,7 +9586,8 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid license authority (e.g. DL02, HR01)'
                 }
               },
-              placeholder: 'Enter License Authority'
+              placeholder: 'Enter License Authority',
+              specialCase: ','
             },
             {
               name: 'licenseAddress',
@@ -9502,13 +9709,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a city'
-                }
+                editable: true
               },
               placeholder: 'Select a permanent city',
               options: {
@@ -9517,11 +9718,11 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'stateId',
+                parentField: 'permStateId',
               }
             },
             {
-              name: 'permPostalCodeId',
+              name: 'permPincodeId',
               label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
@@ -9638,11 +9839,11 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'stateId',
+                parentField: 'tempStateId',
               }
             },
             {
-              name: 'tempPostalCodeId',
+              name: 'tempPincodeId',
               label: 'Temporary Postal Code',
               colClass: 'col-span-3',
               config: {
@@ -9660,188 +9861,188 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          "group": "Reference Details",
-          "fields": [
+          group: "Reference Details",
+          fields: [
             {
-              "name": "reference1Name",
-              "label": "Reference 1 Name",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z\\s]+$"
+              name: "reference1Name",
+              label: "Reference 1 Name",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Name cannot contain numbers or special characters"
+                errorMessages: {
+                  pattern: "Name cannot contain numbers or special characters"
                 }
               },
-              "transformType": "capitalize",
-              "placeholder": "Enter Reference 1 Name"
+              transformType: "capitalize",
+              placeholder: "Enter Reference 1 Name"
             },
             {
-              "name": "reference1Contact",
-              "label": "Reference 1 Contact",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[6-9]\\d{9}$",
-                  "minlength": 10,
-                  "maxlength": 10
+              name: "reference1Contact",
+              label: "Reference 1 Contact",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[6-9]\\d{9}$",
+                  minlength: 10,
+                  maxlength: 10
                 },
-                "errorMessages": {
-                  "pattern": "Mobile number must start with 6, 7, 8, or 9",
-                  "minlength": "Mobile number must be exactly 10 digits",
-                  "maxlength": "Mobile number must be exactly 10 digits"
+                errorMessages: {
+                  pattern: "Mobile number must start with 6, 7, 8, or 9",
+                  minlength: "Mobile number must be exactly 10 digits",
+                  maxlength: "Mobile number must be exactly 10 digits"
                 }
               },
-              "placeholder": "e.g. 9876543210",
-              "transformType": "numbers-only"
+              placeholder: "e.g. 9876543210",
+              transformType: "numbers-only"
             },
             {
-              "name": "reference1Address",
-              "label": "Reference 1 Address",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[a-zA-Z0-9\\s,'\\-\\./#()&]+$"
+              name: "reference1Address",
+              label: "Reference 1 Address",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[a-zA-Z0-9\\s,'\\-\\./#()&]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Address can only contain letters, numbers, spaces, and common punctuation"
+                errorMessages: {
+                  pattern: "Address can only contain letters, numbers, spaces, and common punctuation"
                 }
               },
-              "placeholder": "e.g. 123 Main St, Apt 4B",
-              "specialCase": "-./#&, ()'"
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
             },
             {
-              "name": "reference1EmpCode",
-              "label": "Reference 1 Employee Code",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z0-9\\-]+$"
+              name: "reference1EmpCode",
+              label: "Reference 1 Employee Code",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z0-9\\-]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Employee Code can only contain letters, numbers, and hyphens"
+                errorMessages: {
+                  pattern: "Employee Code can only contain letters, numbers, and hyphens"
                 }
               },
-              "placeholder": "e.g. EMP-12345",
-              "transformType": "uppercase"
+              placeholder: "e.g. EMP-12345",
+              transformType: "uppercase"
             },
             {
-              "name": "reference1Relation",
-              "label": "Reference 1 Relation",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z\\s]+$"
+              name: "reference1Relation",
+              label: "Reference 1 Relation",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Relation cannot contain numbers or special characters"
+                errorMessages: {
+                  pattern: "Relation cannot contain numbers or special characters"
                 }
               },
-              "placeholder": "e.g. Colleague, Friend, Relative",
-              "transformType": "capitalize"
+              placeholder: "e.g. Colleague, Friend, Relative",
+              transformType: "capitalize"
             },
             {
-              "name": "reference2Name",
-              "label": "Reference 2 Name",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z\\s]+$"
+              name: "reference2Name",
+              label: "Reference 2 Name",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Name cannot contain numbers or special characters"
+                errorMessages: {
+                  pattern: "Name cannot contain numbers or special characters"
                 }
               },
-              "transformType": "capitalize",
-              "placeholder": "Enter Reference 2 Name"
+              transformType: "capitalize",
+              placeholder: "Enter Reference 2 Name"
             },
             {
-              "name": "reference2Contact",
-              "label": "Reference 2 Contact",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[6-9]\\d{9}$",
-                  "minlength": 10,
-                  "maxlength": 10
+              name: "reference2Contact",
+              label: "Reference 2 Contact",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[6-9]\\d{9}$",
+                  minlength: 10,
+                  maxlength: 10
                 },
-                "errorMessages": {
-                  "pattern": "Mobile number must start with 6, 7, 8, or 9",
-                  "minlength": "Mobile number must be exactly 10 digits",
-                  "maxlength": "Mobile number must be exactly 10 digits"
+                errorMessages: {
+                  pattern: "Mobile number must start with 6, 7, 8, or 9",
+                  minlength: "Mobile number must be exactly 10 digits",
+                  maxlength: "Mobile number must be exactly 10 digits"
                 }
               },
-              "placeholder": "e.g. 9876543210",
-              "transformType": "numbers-only"
+              placeholder: "e.g. 9876543210",
+              transformType: "numbers-only"
             },
             {
-              "name": "reference2Address",
-              "label": "Reference 2 Address",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[a-zA-Z0-9\\s,'\\-\\./#()&]+$"
+              name: "reference2Address",
+              label: "Reference 2 Address",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[a-zA-Z0-9\\s,'\\-\\./#()&]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Address can only contain letters, numbers, spaces, and common punctuation"
+                errorMessages: {
+                  pattern: "Address can only contain letters, numbers, spaces, and common punctuation"
                 }
               },
-              "placeholder": "e.g. 456 Market Road, Suite 12",
-              "specialCase": "-./#&, ()'"
+              placeholder: "e.g. 456 Market Road, Suite 12",
+              specialCase: "-./#&, ()'"
             },
             {
-              "name": "reference2EmpCode",
-              "label": "Reference 2 Employee Code",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z0-9\\-]+$"
+              name: "reference2EmpCode",
+              label: "Reference 2 Employee Code",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z0-9\\-]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Employee Code can only contain letters, numbers, and hyphens"
+                errorMessages: {
+                  pattern: "Employee Code can only contain letters, numbers, and hyphens"
                 }
               },
-              "placeholder": "e.g. EMP-67890",
-              "transformType": "uppercase"
+              placeholder: "e.g. EMP-67890",
+              transformType: "uppercase"
             },
             {
-              "name": "reference2Relation",
-              "label": "Reference 2 Relation",
-              "colClass": "col-span-3",
-              "config": {
-                "type": "text",
-                "editable": true,
-                "validations": {
-                  "pattern": "^[A-Za-z\\s]+$"
+              name: "reference2Relation",
+              label: "Reference 2 Relation",
+              colClass: "col-span-3",
+              config: {
+                type: "text",
+                editable: true,
+                validations: {
+                  pattern: "^[A-Za-z\\s]+$"
                 },
-                "errorMessages": {
-                  "pattern": "Relation cannot contain numbers or special characters"
+                errorMessages: {
+                  pattern: "Relation cannot contain numbers or special characters"
                 }
               },
-              "placeholder": "e.g. Colleague, Friend, Relative",
-              "transformType": "capitalize"
+              placeholder: "e.g. Colleague, Friend, Relative",
+              transformType: "capitalize"
             }
           ]
-        },
+        },               
         {
           group: 'Employment Details',
           fields: [
@@ -10025,8 +10226,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'select', editable: true },
               placeholder: 'Select Vehicle',
-              validations: { required: true },
-              errorMessages: { required: 'Assigned Vehicle is required' },
+              // validations: { required: true },
+              // errorMessages: { required: 'Assigned Vehicle is required' },
               options: {
                 type: 'dynamic',
                 endpoint: 'vehicle/search-vehicle',
@@ -10523,7 +10724,6 @@ export class MasterFieldConfigService {
         },
       ];
     }
-
     if (master === 'instruction') {
       return [
         {
@@ -10598,7 +10798,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'itemGroup') {
       return [
         {
@@ -10665,7 +10864,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'itemSubGroup') {
       return [
         {
