@@ -7541,26 +7541,7 @@ export class MasterFieldConfigService {
         {
           group: 'Material Details',
           fields: [
-            {
-              name: 'materialCode',
-              label: 'Material Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\-]+$'
-                },
-                errorMessages: {
-                  required: 'Material code is required',
-                  pattern: 'Only alphanumeric characters and hyphens allowed'
-                }
-              },
-              placeholder: 'e.g. MAT002',
-              transformType: 'capitalize'
 
-            },
             {
               name: 'materialName',
               label: 'Material Name',
@@ -7599,7 +7580,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'instruction/search-instruction',
                 payload: {},
-                optionLabel: 'name',
+                optionLabel: (item: any) => `${item.name}  `,
                 optionValue: 'id'
               }
             },
@@ -10690,25 +10671,7 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-            {
-              name: 'itemSubGroupCode',
-              label: 'Item Sub Group Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^.{2,50}$' // Adjust length as needed
-                },
-                errorMessages: {
-                  required: 'Item Sub Group code is required',
-                  pattern: 'Code must be between 2 and 50 characters'
-                }
-              },
-              placeholder: 'Item Sub Group Code',
-              transformType: 'uppercase'
-            },
+
             {
               name: 'itemSubGroupName',
               label: 'Item Sub Group Name',
@@ -10753,7 +10716,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Group'
             },
             {
-              name: 'department',
+              name: 'itemGroupDepartment',
               label: 'Department',
               colClass: 'col-span-3',
               config: {
@@ -10790,6 +10753,51 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Ledger Account'
+            }
+          ]
+        }
+      ];
+    }
+    if (master === 'department') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Department Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Department name is required',
+                  pattern: 'Department name must contain only letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Department Name'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-6',
+              config: {
+                type: 'textarea',
+                editable: true,
+                validations: {
+                  required: false,
+                  maxLength: 250
+                },
+                errorMessages: {
+                  maxLength: 'Description cannot exceed 250 characters'
+                }
+              },
+              placeholder: 'Enter Department Description'
             }
           ]
         }
