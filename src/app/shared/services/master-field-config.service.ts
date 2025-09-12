@@ -2038,7 +2038,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'service-job-map') {
       return [
         {
@@ -7356,7 +7355,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    
     if (master === 'equipment') {
       return [
         {
@@ -8773,7 +8771,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'billing-party') {
       return [
         {
@@ -10746,7 +10743,6 @@ export class MasterFieldConfigService {
         },
       ];
     }
-
     if (master === 'instruction') {
       return [
         {
@@ -10821,7 +10817,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'itemGroup') {
       return [
         {
@@ -10888,7 +10883,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     if (master === 'itemSubGroup') {
       return [
         {
