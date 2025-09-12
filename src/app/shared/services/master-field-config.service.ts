@@ -10310,12 +10310,8 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Registration date required'
-                }
+                validations: { required: true },
+                errorMessages: { required: 'Registration date required' }
               },
               placeholder: 'Registration Date'
             },
@@ -10370,14 +10366,21 @@ export class MasterFieldConfigService {
               placeholder: 'Select Vehicle Type'
             },
             {
-              name: 'segment',
+              name: 'segmentId',
               label: 'Segment',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Segment is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Segment' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
               },
               placeholder: 'e.g. Segment A'
             },
@@ -10385,10 +10388,7 @@ export class MasterFieldConfigService {
               name: 'fleetTrafficId',
               label: 'Fleet Traffic',
               colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
+              config: { type: 'select', editable: true },
               options: {
                 type: 'dynamic',
                 endpoint: 'fleetTraffic/search-fleetTraffic',
@@ -10403,7 +10403,9 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true
+                editable: true,
+                validations: { pattern: '^[A-Za-z\\s]+$' },
+                errorMessages: { pattern: 'Name can only contain letters and spaces' }
               },
               placeholder: 'e.g. John Doe'
             },
@@ -10456,9 +10458,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: {
-                  pattern: '^[0-9]+$'
-                },
+                validations: { pattern: '^[0-9]+$' },
                 errorMessages: { pattern: 'Ledger account must be numeric' }
               },
               transformType: 'numbers-only',
@@ -10485,12 +10485,8 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
-                validations: {
-                  pattern: '^(19|20)\\d{2}$'
-                },
-                errorMessages: {
-                  pattern: 'Year must be valid (e.g. 2022)'
-                }
+                validations: { pattern: '^(19|20)\\d{2}$' },
+                errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
               },
               placeholder: 'e.g. 2022'
             },
@@ -10510,7 +10506,8 @@ export class MasterFieldConfigService {
               name: 'engineNumber',
               label: 'Engine Number',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true }
+              config: { type: 'text', editable: true },
+              placeholder: 'Enter Engine Number'
             },
             {
               name: 'emissionStandard',
@@ -10523,25 +10520,29 @@ export class MasterFieldConfigService {
               name: 'dealerName',
               label: 'Dealer Name',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true }
+              config: { type: 'text', editable: true },
+              placeholder: 'Enter Dealer Name'
             },
             {
               name: 'dealerType',
               label: 'Dealer Type',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true }
+              config: { type: 'text', editable: true },
+              placeholder: 'Enter Dealer Type'
             },
             {
               name: 'purchaseDate',
               label: 'Purchase Date',
               colClass: 'col-span-3',
-              config: { type: 'date', editable: true }
+              config: { type: 'date', editable: true },
+              placeholder: 'Select Date'
             },
             {
               name: 'amcUpto',
               label: 'AMC Upto',
               colClass: 'col-span-3',
-              config: { type: 'date', editable: true }
+              config: { type: 'date', editable: true },
+              placeholder: 'Select Date'
             },
             {
               name: 'hypothecated',
@@ -10557,27 +10558,47 @@ export class MasterFieldConfigService {
               name: 'isAC',
               label: 'AC Available',
               colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
+              config: { type: 'checkbox', editable: true }
             },
             {
-              "name": "gpsDevices",
-              "label": "GPS Devices",
-              "colClass": "col-span-12",
-              "config": {
-                "type": "tabular",
-                "editable": true,
-                "tabular": {
-                  "columns": [
-                    { "name": "deviceType", "label": "Device Type", "type": "text" },
-                    { "name": "gpsVendorCode", "label": "Vendor Code", "type": "text" },
-                    { "name": "gpsVendorName", "label": "Vendor Name", "type": "text" }
+              name: 'gpsDevices',
+              label: 'GPS Devices',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'deviceType',
+                      label: 'Device Type',
+                      type: 'text',
+                      required: true,
+                      pattern: '^[A-Za-z0-9\\s-]{2,30}$',
+                      errorMessage: 'Device Type should be 2-30 characters, letters/numbers only.',
+                      specialCase: '-'
+                    },
+                    {
+                      name: 'gpsVendorCode',
+                      label: 'Vendor Code',
+                      type: 'text',
+                      required: true,
+                      pattern: '^[A-Z0-9]{3,10}$',
+                      errorMessage: 'Vendor Code should be 3-10 uppercase letters/numbers.'
+                    },
+                    {
+                      name: 'gpsVendorName',
+                      label: 'Vendor Name',
+                      type: 'text',
+                      required: true,
+                      pattern: '^[A-Za-z0-9\\s.&-]{2,50}$',
+                      errorMessage: 'Vendor Name should be 2-50 characters, letters/numbers allowed.',
+                      specialCase: '-'
+                    }
                   ],
-                  "allowAdd": true,
-                  "allowEdit": true,
-                  "allowDelete": true
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
                 }
               }
             },
@@ -10663,15 +10684,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'claimStatus',
                       label: 'Claim Status',
-                      type: 'select',
-                      options: {
-                        type: 'static',
-                        values: [
-                          { label: 'Pending', value: 'PENDING' },
-                          { label: 'Approved', value: 'APPROVED' },
-                          { label: 'Rejected', value: 'REJECTED' }
-                        ]
-                      },
+                      type: 'text',
                       placeholder: 'Select claim status'
                     },
                     {
@@ -10679,20 +10692,12 @@ export class MasterFieldConfigService {
                       label: 'Last Claim Date',
                       type: 'date',
                       validations: {},
-                      placeholder: 'Select last claim date (if any)'
+                      placeholder: 'Select date'
                     },
                     {
                       name: 'insuranceType',
                       label: 'Insurance Type',
-                      type: 'select',
-                      options: {
-                        type: 'static',
-                        values: [
-                          { label: 'Comprehensive', value: 'COMPREHENSIVE' },
-                          { label: 'Third Party', value: 'THIRD_PARTY' },
-                          { label: 'Zero Depreciation', value: 'ZERO_DEP' }
-                        ]
-                      },
+                      type: 'text',
                       placeholder: 'Select insurance type'
                     }
                   ],
@@ -10730,7 +10735,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 tabular: {
                   columns: [
-                    { name: 'customerCode', label: 'Customer Code', type: 'text' },
+                    { name: 'customerCode', label: 'Customer Code', type: 'text'},
                     { name: 'customerName', label: 'Customer Name', type: 'text' }
                   ],
                   allowAdd: true,
@@ -10740,9 +10745,10 @@ export class MasterFieldConfigService {
               }
             }
           ]
-        },
+        }
       ];
     }
+    
     if (master === 'instruction') {
       return [
         {
