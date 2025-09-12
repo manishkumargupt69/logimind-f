@@ -98,10 +98,7 @@ export class VehicleComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        vehicleStatus: true
-      }
+      ...(payload.filters ? { filters: payload.filters } : {})
     };
     this.partyService.getVehicle(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
