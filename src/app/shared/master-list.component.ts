@@ -117,12 +117,12 @@ ModuleRegistry.registerModules([]);
       (filterChanged)="onFilterChanged($event)"
     ></ag-grid-angular>
 
-    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '500px'}" [maximizable]= "true" [resizable]="true">
+    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '800px'}" [maximizable]= "true" [resizable]="true">
     <ag-grid-angular
-    style="width: 100%; height: 300px;"
+    style="width: 100%; height: 400px;"
     [rowData]="nestedRowData"
     [columnDefs]="nestedColumnDefs"
-    [defaultColDef]="{ resizable: false, sortable: false, filter: false, headerClass: 'ag-center-header',}"
+    [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
     class="ag-theme-quartz"
     ></ag-grid-angular>
     </p-dialog>
@@ -778,7 +778,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => ({
         field: nh.field,
         headerName: nh.headerName || nh.field,
-        width: 140,
+        width: 150,
       }));
     } 
     // ❌ Else fallback to auto-generate from firslt object keys
