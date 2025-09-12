@@ -53,7 +53,8 @@ import {
   DRIVER_MASTER_ENDPOINTS,
   INSTRUCTION_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
-  ITEM_SUB_GROUP_ENDPOINTS
+  ITEM_SUB_GROUP_ENDPOINTS,
+  DEPARTMENT_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -125,7 +126,8 @@ export class MasterApiService {
       'driver': DRIVER_MASTER_ENDPOINTS,
       'instruction': INSTRUCTION_ENDPOINTS,
       'itemGroup': ITEM_GROUP_ENDPOINTS,
-      'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS
+      'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
+      'department': DEPARTMENT_ENDPOINTS
     };
 
     return endpointMap[master] || null;
