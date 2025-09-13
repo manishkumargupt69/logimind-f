@@ -197,7 +197,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
-
+    this.form.valueChanges.subscribe(() => {
+      this.updateDynamicValidators();
+    });
     // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
