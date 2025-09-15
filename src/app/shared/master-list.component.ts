@@ -117,12 +117,12 @@ ModuleRegistry.registerModules([]);
       (filterChanged)="onFilterChanged($event)"
     ></ag-grid-angular>
 
-    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '500px'}" [maximizable]= "true" [resizable]="true">
+    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '800px'}" [maximizable]= "true" [resizable]="true">
     <ag-grid-angular
-    style="width: 100%; height: 300px;"
+    style="width: 100%; height: 400px;"
     [rowData]="nestedRowData"
     [columnDefs]="nestedColumnDefs"
-    [defaultColDef]="{ resizable: false, sortable: false, filter: false, headerClass: 'ag-center-header',}"
+    [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
     class="ag-theme-quartz"
     ></ag-grid-angular>
     </p-dialog>
@@ -176,7 +176,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     style: { [key: string]: string };
   };
   @Input() exportFn!: (payload: any) => Observable<any>;
-
   @Input() tableKey!: string;
   @Input() rowData: any[] = [];
   @Input() totalItems: any;
@@ -232,14 +231,13 @@ export class MasterListComponent implements OnInit, OnChanges {
     private geoService: GeoServiceService
   ) { }
 
-
-
-
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
     const columnState = this.gridApi?.getColumnState?.() || [];
-
-    const dto = columnState.map((state, index) => {
+  
+    return columnState.map((state, index) => {
       const match = settings.find(s => s.field === state.colId);
+      const colDef = this.columnDefs.find(c => c.field === state.colId);
+  
       return {
         field: state.colId,
         headerName: match?.headerName || state.colId,
@@ -248,15 +246,13 @@ export class MasterListComponent implements OnInit, OnChanges {
         sortable: true,
         directValue: null,
         order: match?.order ?? index,
-        width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null
+        width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
+        isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
+        nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? []
       };
     });
-
-
-    console.log('📤 Saving DTO to API:', dto);
-
-    return dto;
   }
+  
 
   // private finishInit() {
   //   this.isSettingsLoaded = true;
@@ -530,7 +526,9 @@ export class MasterListComponent implements OnInit, OnChanges {
       return {
         ...col,
         headerName: match?.headerName || col.headerName,
-        hide: match ? !match.visible : col.hide
+        hide: match ? !match.visible : col.hide,
+        isNested: match?.isNested ?? (col as any)['isNested'],
+        nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
       };
     });
 
@@ -566,7 +564,9 @@ export class MasterListComponent implements OnInit, OnChanges {
         headerName: colDef?.headerName || state.colId,
         visible: !state.hide,
         order: index,
-        width: state.width ?? null
+        width: state.width ?? null,
+        isNested: (colDef as any)?.['isNested'] ?? false,
+        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [] 
       };
 
     });
@@ -579,7 +579,9 @@ export class MasterListComponent implements OnInit, OnChanges {
         old.field !== newSetting.field ||
         old.visible !== newSetting.visible ||
         old.order !== newSetting.order ||
-        old.width !== newSetting.width
+        old.width !== newSetting.width ||
+        old.isNested !== newSetting.isNested ||
+        JSON.stringify(old.nestedHeaders) !== JSON.stringify(newSetting.nestedHeaders)
       );
     });
 
@@ -666,7 +668,9 @@ export class MasterListComponent implements OnInit, OnChanges {
       const match = settings.find(s => s.field === col.field);
       return {
         ...col,
-        headerName: match?.headerName || col.headerName
+        headerName: match?.headerName || col.headerName,
+        isNested: match?.isNested ?? (col as any)['isNested'],
+        nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
       };
     });
 
@@ -778,7 +782,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => ({
         field: nh.field,
         headerName: nh.headerName || nh.field,
-        width: 140,
+        width: 150,
       }));
     } 
     // ❌ Else fallback to auto-generate from firslt object keys
