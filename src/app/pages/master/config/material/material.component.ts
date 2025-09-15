@@ -59,7 +59,7 @@ export class MaterialComponent implements OnDestroy {
   };
 
   exportFn = (payload: any) => this.config_Service.getMaterials(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -99,7 +99,11 @@ export class MaterialComponent implements OnDestroy {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+
+      include: { Instruction: { include: { instruction: true } } }
+
+
     };
 
     this.config_Service.getMaterials(apiPayload).subscribe(response => {
