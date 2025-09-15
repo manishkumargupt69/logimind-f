@@ -1653,16 +1653,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   onContainsChange(event: any): void {
     const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
     
-    if (selectedOption && selectedOption.data) {
+    if (selectedOption && selectedOption?.data) {
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
       
-      if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
+      if (selectedOption.data.Instruction && selectedOption?.data?.Instruction.length > 0) {
         // Add instructions from the selected material
         selectedOption.data.Instruction.forEach((instructionData: any) => {
           if (instructionData.instruction) {
             const instructionGroup = this.fb.group({
-              instructionTypeId: [instructionData.instruction.instructionTypeId || ''],
+              instructionTypeId: [instructionData?.instruction?.instructionTypeId || ''],
               name: [instructionData.instruction.name || ''],
               description: [instructionData.instruction.description || ''],
               isAutoPopulated: [true] // Mark as auto-populated
@@ -1674,21 +1674,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
         // Update display array
         this.updateInstructionsDisplayArray();
-        
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Instructions Updated',
-          detail: `Auto-populated ${selectedOption.data.Instruction.length} instructions from selected material`
-        });
       } else {
         // Update display array even if no instructions
         this.updateInstructionsDisplayArray();
-        
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Material Selected',
-          detail: 'Selected material has no predefined instructions. You can add manual instructions if needed.'
-        });
       }
     }
   }
