@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS } from '@/apiEndPoint';
+import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, DEPARTMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -243,6 +243,20 @@ export class OrgService {
     return this.http.request<{ status: string; data: any }>(
       'delete',
       `${environment.baseUrl}${ITEM_SUB_GROUP_ENDPOINTS.DELETE}`,
+      { body: { ids } }
+    );
+  }
+
+  // department
+  getDepartment(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DEPARTMENT_ENDPOINTS.GET_ALL}`, payload);
+  }
+
+  // Delete departments by array of ids
+  deleteDepartment(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${DEPARTMENT_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
