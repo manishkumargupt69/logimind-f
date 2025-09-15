@@ -17,6 +17,7 @@ import { ConsignorConsigneeComponent } from "./consignorConsignee/consignor-cons
 import { MaterialComponent } from "./material/material.component";
 import { ServiceMasterComponent } from "./service-master/service-master.component";
 import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-mapping.component";
+import { PurchaserequisitionComponent } from "./purchaserequisition/purchaserequisition.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -173,6 +174,17 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'servicejobmap/servicejobmapservice-form',
         data: { breadcrumb: 'service Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'purchaserequisition',
+        data: { breadcrumb: 'Purchase Requisition' },
+        component: PurchaserequisitionComponent
+    },
+    {
+        path: 'purchaserequisition/purchaserequisition-form',
+        data: { breadcrumb: 'Purchase Requisition Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

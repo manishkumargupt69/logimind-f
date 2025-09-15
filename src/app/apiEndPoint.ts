@@ -459,4 +459,10 @@ export const ITEM_SUB_GROUP_ENDPOINTS = {
     GET_DETAIL: 'itemSubGroup/details-itemSubGroup'
 };
 
-
+export const PURCHASE_REQUISITION_ENDPOINTS = {
+    ADD: 'purchaserequisition/add-purchaserequisition',
+    GET_ALL: 'purchaserequisition/search-purchaserequisition',
+    UPDATE: 'purchaserequisition/update-purchaserequisition',
+    DELETE: 'purchaserequisition/delete-purchaserequisition',
+    GET_DETAIL: 'purchaserequisition/details-purchaserequisition'
+};
