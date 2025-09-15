@@ -166,7 +166,8 @@ export class MasterFormComponent {
       'driver': '/master/party/driver',
       'instruction': '/master/org/instruction',
       'itemGroup': '/master/org/item-group',
-      'itemSubGroup': '/master/org/item-sub-group'
+      'itemSubGroup': '/master/org/item-sub-group',
+      'department': '/master/org/department'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
