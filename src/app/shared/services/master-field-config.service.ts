@@ -758,7 +758,7 @@ export class MasterFieldConfigService {
             {
               name: 'address1',
               label: 'Address 1',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: {
                 type: 'text',
                 editable: true,
@@ -776,7 +776,7 @@ export class MasterFieldConfigService {
             {
               name: 'address2',
               label: 'Address 2',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: {
                 type: 'text',
                 editable: true,
@@ -989,6 +989,24 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. user123',
             },
             {
+              name: 'dob',
+              label: 'DOB',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date('1900-01-01'),
+                maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18)),
+                validations: {
+                  maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+                },
+                errorMessages: {
+                  maxDate: 'You must be at least 18 years old'
+                }
+              },
+              placeholder: 'DOB'
+            },
+            {
               name: 'pwdHash',
               label: 'Pwd Hash',
               colClass: 'col-span-3',
@@ -1113,29 +1131,7 @@ export class MasterFieldConfigService {
             }
           ]
         },
-        {
-          group: 'Additional Information',
-          fields: [
-            {
-              name: 'dob',
-              label: 'DOB',
-              colClass: 'col-span-3',
-              config: {
-                type: 'date',
-                editable: true,
-                minDate: new Date('1900-01-01'),
-                maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18)),
-                validations: {
-                  maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
-                },
-                errorMessages: {
-                  maxDate: 'You must be at least 18 years old'
-                }
-              },
-              placeholder: 'DOB'
-            }
-          ]
-        }
+
       ]
     }
     if (master === 'company') {
@@ -1451,13 +1447,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Code Value',
               specialCase: '_-'
-            }
-          ]
-        },
-        {
-          group: 'Module Information',
-          fields: [
-            {
+            }, {
               name: 'moduleName',
               label: 'Module Name',
               colClass: 'col-span-3',
@@ -1494,7 +1484,8 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Description'
             }
           ]
-        }
+        },
+
       ]
     }
     if (master === 'financialYear') {
@@ -1539,12 +1530,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. FY 2029-30',
               specialCase: '-'
-            }
-          ]
-        },
-        {
-          group: 'Date Range',
-          fields: [
+            },
             {
               name: 'startDate',
               label: 'Start Date',
@@ -1596,7 +1582,8 @@ export class MasterFieldConfigService {
               readOnly: true
             }
           ]
-        }
+        },
+
       ]
     }
     if (master === 'language') {
@@ -1701,12 +1688,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Sub Process'
-            }
-          ]
-        },
-        {
-          group: 'Parameter Details',
-          fields: [
+            },
             {
               name: 'parameterName',
               label: 'Parameter Name',
@@ -1742,12 +1724,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Parameter Value'
-            }
-          ]
-        },
-        {
-          group: 'Additional Information',
-          fields: [
+            },
             {
               name: 'impact',
               label: 'Impact',
@@ -1787,7 +1764,8 @@ export class MasterFieldConfigService {
               placeholder: 'Remark'
             }
           ]
-        }
+        },
+
       ]
     }
     if (master === 'systemLevel') {
@@ -1830,12 +1808,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Parameter Name',
-            }
-          ]
-        },
-        {
-          group: 'Parameter Details',
-          fields: [
+            },
             {
               name: 'parameterValue',
               label: 'Parameter Value',
@@ -1872,12 +1845,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Impact',
-            }
-          ]
-        },
-        {
-          group: 'Additional Information',
-          fields: [
+            },
             {
               name: 'remark',
               label: 'Remark',
@@ -1897,7 +1865,8 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remark'
             }
           ]
-        }
+        },
+
       ]
     }
     if (master === 'job') {
@@ -4587,6 +4556,29 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Branch Close Date'
+            },
+            {
+              name: 'branchManager',
+              label: 'Branch Manager',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch manager'
+                }
+              },
+              placeholder: 'Select Branch Manager',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                payload: {},
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
             }
           ]
         },
@@ -4845,29 +4837,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Contact Email'
             },
-            {
-              name: 'branchManager',
-              label: 'Branch Manager',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a branch manager'
-                }
-              },
-              placeholder: 'Select Branch Manager',
-              options: {
-                type: 'dynamic',
-                endpoint: 'user/search-user',
-                payload: {},
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            }
+
           ]
         },
         {
@@ -8832,8 +8802,41 @@ export class MasterFieldConfigService {
               },
               placeholder: 'customer id ',
               disabled: true
-            }
+            },
+            {
+              name: 'customerAccountLedger',
+              label: 'Customer Ledger',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true },
+              placeholder: 'e.g. Ledger-ASHISH-001'
+            },
 
+            {
+              name: 'billingBranchId',
+              label: 'Billing Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              placeholder: 'Select billing branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'billingPartyWithhold',
+              label: 'Billing Party Withhold',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            }
           ]
         },
         {
@@ -8909,14 +8912,14 @@ export class MasterFieldConfigService {
             {
               name: 'address1',
               label: 'Address Line 1',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. 123, Industrial Area'
             },
             {
               name: 'address2',
               label: 'Address Line 2',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. Near Logistic Hub',
               specialCase: "-./#&, ()'"
@@ -9089,29 +9092,7 @@ export class MasterFieldConfigService {
         {
           group: 'Billing Configuration',
           fields: [
-            {
-              name: 'customerAccountLedger',
-              label: 'Customer Ledger',
-              colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. Ledger-ASHISH-001'
-            },
-            {
-              name: 'billingBranchId',
-              label: 'Billing Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              placeholder: 'Select billing branch',
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'branchName',
-                optionValue: 'id'
-              }
-            },
+
             {
               name: 'billSeries',
               label: 'Bill Series',
@@ -9157,16 +9138,7 @@ export class MasterFieldConfigService {
               placeholder: ' format',
               specialCase: './-_'
             },
-            {
-              name: 'billingPartyWithhold',
-              label: 'Billing Party Withhold',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false
-              }
-            }
+
           ]
         }
       ]
@@ -10042,7 +10014,7 @@ export class MasterFieldConfigService {
               transformType: "capitalize"
             }
           ]
-        },               
+        },
         {
           group: 'Employment Details',
           fields: [
@@ -10716,7 +10688,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 tabular: {
                   columns: [
-                    { name: 'customerCode', label: 'Customer Code', type: 'text'},
+                    { name: 'customerCode', label: 'Customer Code', type: 'text' },
                     { name: 'customerName', label: 'Customer Name', type: 'text' }
                   ],
                   allowAdd: true,
@@ -10729,7 +10701,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    
+
     if (master === 'instruction') {
       return [
         {
