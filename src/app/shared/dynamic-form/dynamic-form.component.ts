@@ -374,10 +374,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
           }).filter(id => id); // Remove any undefined values
 
-          console.log(`🔄 Processing ${field.name} multiselect field:`, {
-            original: currentValue,
-            processed: preparedValue[field.name]
-          });
+
         }
       });
     }
@@ -955,7 +952,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                   return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
                 }).filter(id => id); // Filter out any undefined values
 
-                console.log(`🔄 Restoring ${field.name} with values:`, selectedIds);
 
                 setTimeout(() => {
                   const control = this.form.get(field.name);
