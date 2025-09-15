@@ -376,7 +376,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempInstructionForm = this.fb.group({
       instructionTypeId: ['', Validators.required],
       name: ['', Validators.required],
-      description: ['']
+      description: [''],
+      isAutoPopulated: [false] // Flag to distinguish auto-populated vs manual instructions
     });
 
     this.tempDocumentForm = this.fb.group({
@@ -768,19 +769,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Instruction management - Refactored to use common functions
   addInstruction(): void {
-    const defaultValues = { instructionTypeId: '', name: '', description: '' };
+    const defaultValues = { instructionTypeId: '', name: '', description: '', isAutoPopulated: false };
     this.addArrayItemGeneric(this.tempInstructionForm, this.editingInstructionIndex, defaultValues, 'Instruction');
     this.editingInstructionIndex = -1;
   }
 
   editInstruction(index: number): void {
+    // Check if this is an auto-populated instruction
+    const instruction = this.instructionsArray.at(index);
+    if (instruction.get('isAutoPopulated')?.value === true) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Cannot Edit',
+        detail: 'Auto-populated instructions cannot be edited. You can add additional manual instructions.'
+      });
+      return;
+    }
+    
     this.editArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, index, 'Instruction');
     this.editingInstructionIndex = index;
   }
 
   saveInstruction(): void {
     const validators = {
-      instructionTypeId: [Validators.required], name: [Validators.required], description: [Validators.required]
+      instructionTypeId: [Validators.required], name: [Validators.required], description: [Validators.required],
+      isAutoPopulated: [] // No validation needed for this flag
     };
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
   }
@@ -790,6 +803,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   removeInstruction(index: number): void {
+    // Check if this is an auto-populated instruction
+    const instruction = this.instructionsArray.at(index);
+    if (instruction.get('isAutoPopulated')?.value === true) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Cannot Delete',
+        detail: 'Auto-populated instructions cannot be deleted. They will be removed when you change the material selection.'
+      });
+      return;
+    }
+    
     this.removeArrayItem(this.instructionsArray, index, 1);
   }
 
@@ -1625,6 +1649,74 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Handle contains selection and auto-populate instructions
+  onContainsChange(event: any): void {
+    const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
+    
+    if (selectedOption && selectedOption.data) {
+      // Clear existing auto-populated instructions first
+      this.clearAutoPopulatedInstructions();
+      
+      if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
+        // Add instructions from the selected material
+        selectedOption.data.Instruction.forEach((instructionData: any) => {
+          if (instructionData.instruction) {
+            const instructionGroup = this.fb.group({
+              instructionTypeId: [instructionData.instruction.instructionTypeId || ''],
+              name: [instructionData.instruction.name || ''],
+              description: [instructionData.instruction.description || ''],
+              isAutoPopulated: [true] // Mark as auto-populated
+            });
+            
+            this.instructionsArray.push(instructionGroup);
+          }
+        });
+        
+        // Update display array
+        this.updateInstructionsDisplayArray();
+        
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Instructions Updated',
+          detail: `Auto-populated ${selectedOption.data.Instruction.length} instructions from selected material`
+        });
+      } else {
+        // Update display array even if no instructions
+        this.updateInstructionsDisplayArray();
+        
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Material Selected',
+          detail: 'Selected material has no predefined instructions. You can add manual instructions if needed.'
+        });
+      }
+    }
+  }
+
+  // Clear auto-populated instructions
+  private clearAutoPopulatedInstructions(): void {
+    const instructionsToRemove: number[] = [];
+    
+    this.instructionsArray.controls.forEach((control, index) => {
+      if (control.get('isAutoPopulated')?.value === true) {
+        instructionsToRemove.push(index);
+      }
+    });
+    
+    // Remove in reverse order to maintain correct indices
+    instructionsToRemove.reverse().forEach(index => {
+      this.instructionsArray.removeAt(index);
+    });
+  }
+
+  // Update instructions display array
+  private updateInstructionsDisplayArray(): void {
+    this.displayInstructionsArray = [];
+    this.instructionsArray.controls.forEach((control: any) => {
+      this.displayInstructionsArray.push({ ...control.value });
+    });
+  }
+
 
  
 
@@ -2205,6 +2297,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
         // Update display array
         this.updateDisplayArray(array, array.length - 1, formGroup.value);
+        
+        // Update instructions display array if this is an instruction
+        if (array === this.instructionsArray) {
+          this.updateInstructionsDisplayArray();
+        }
       }
       
       // Reset the form
