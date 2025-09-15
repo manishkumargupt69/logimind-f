@@ -137,4 +137,15 @@ export const ORG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'department',
+        data: { breadcrumb: 'department' },
+        component: InstructionComponent
+    },
+    {
+        path: 'department/department-form',
+        data: { breadcrumb: 'department Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]

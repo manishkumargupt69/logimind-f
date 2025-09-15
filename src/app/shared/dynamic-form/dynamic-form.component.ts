@@ -197,7 +197,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
-
+    this.form.valueChanges.subscribe(() => {
+      this.updateDynamicValidators();
+    });
     // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
@@ -353,7 +355,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
 
     // ✅ Patch initial values again to be sure all controls get correct value
-    this.form.patchValue(this.initialValue || {}, { emitEvent: false });
+    const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
+    this.form.patchValue(preparedValue, { emitEvent: false });
 
     // 🔍 Force patch into disabled controls if needed
     Object.entries(this.initialValue || {}).forEach(([key, val]) => {
@@ -731,6 +734,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
+  prepareInitialValueForPatch(data: any) {
+    const patchedData = { ...data };
+
+    // Transform Instruction field to array of IDs
+    if (patchedData.Instruction && Array.isArray(patchedData.Instruction)) {
+      patchedData.Instruction = patchedData.Instruction.map(
+        (item: any) => item.instructionId // <-- use the key matching your optionValue
+      );
+    }
+
+    return patchedData;
+  }
 
   loadDynamicOptions() {
     // Handle both grouped and flat field structures

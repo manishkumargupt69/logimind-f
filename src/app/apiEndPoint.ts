@@ -458,5 +458,13 @@ export const ITEM_SUB_GROUP_ENDPOINTS = {
     DELETE: 'itemSubGroup/delete-itemSubGroup',
     GET_DETAIL: 'itemSubGroup/details-itemSubGroup'
 };
+export const DEPARTMENT_ENDPOINTS = {
+    ADD: 'department/add-department',
+    GET_ALL: 'department/search-department',
+    UPDATE: 'department/update-department',
+    DELETE: 'department/delete-department',
+    GET_DETAIL: 'department/details-department'
+};
+
 
 
