@@ -258,12 +258,26 @@
   <!-- Check if this field is a tabular field -->
   <div *ngIf="isTabularField(field)" class="tabular-field-container mb-8">
     <!-- Header -->
-    <div class="tabular-field-header mb-4">
-      <h3>{{ field?.label }}</h3>
-    </div>
+   <div class="tabular-field-header mb-4 flex items-center justify-between">
+  <!-- Left: Section title -->
+  <h3 class="text-lg font-semibold">{{ field?.label }}</h3>
+
+  <!-- Right: Show/Hide Button -->
+  <button
+    type="button"
+    pButton
+    class="p-button-primary p-button-sm"
+    icon="{{ tabularVisibility[field.name] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
+    label="{{ tabularVisibility[field.name] ? 'Hide' : 'Show' }}"
+    iconPos="left"
+    (click)="toggleTabularVisibility(field.name)"
+  ></button>
+</div>
+
 
     <!-- Input Form Section -->
-    <div class="tabular-input-form">
+  <div *ngIf="tabularVisibility[field.name]">
+      <div class="tabular-input-form">
       <form
         *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
         [formGroup]="tabularForms[field.name]"
@@ -555,6 +569,7 @@
         </ng-template>
       </p-table>
     </div>
+  </div>
   </div>
 </div>
 
