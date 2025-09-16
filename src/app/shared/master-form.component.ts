@@ -57,7 +57,7 @@ export class MasterFormComponent {
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'location', 'ship-point', 'driver',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'itemGroup', 'itemSubGroup', 'department', 'defaultComponent'].includes(segment)
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'itemGroup', 'itemSubGroup', 'department', 'defaultComponent','purchaserequisition'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -167,7 +167,8 @@ export class MasterFormComponent {
       'instruction': '/master/org/instruction',
       'itemGroup': '/master/org/item-group',
       'itemSubGroup': '/master/org/item-sub-group',
-      'department': '/master/org/department'
+      'department': '/master/org/department',
+      'purchaserequisition': '/procurement/purchasingprocess/purchaserequisition'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

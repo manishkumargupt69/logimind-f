@@ -98,7 +98,13 @@ export class VehicleComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        vehicleStatus: {select: {codeValue: true}},
+        vehicleType: {select: {vehicleType: true}},
+        segment: {select: {codeValue: true}},
+        fleetTraffic: {select: {fleetTrafficName: true}}
+      }
     };
     this.partyService.getVehicle(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
