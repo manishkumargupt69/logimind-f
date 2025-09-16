@@ -1014,7 +1014,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Process main form dependent fields
     fieldsToProcess.forEach(field => {
-      if (field.options?.type === 'dependent' && field.options?.parentField) {
+      // Support both object and string for parentField
+      const parentFieldObj = field.options?.parentField;
+      const hasParentField = (typeof parentFieldObj === 'object' && parentFieldObj.field) || typeof parentFieldObj === 'string';
+      if (field.options?.type === 'dependent' && hasParentField) {
         this.setupDependentField(field);
       }
     });
@@ -1023,7 +1026,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.tabularFields?.forEach(tabularField => {
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
-          if (column.options?.type === 'dependent' && column.options?.parentField) {
+          if (column.options?.type === 'dependent' && column.options?.parentField?.field) {
             // For tabular fields, we need to handle dependencies differently
             this.setupTabularDependentField(column, tabularField.name);
           }
@@ -1041,13 +1044,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
-    const parentField = field.options.parentField;
-    const parentControl = this.form.get(parentField);
+    const parentFieldObj = field.options.parentField;
+    const parentFieldName = typeof parentFieldObj === 'object' ? parentFieldObj.field : parentFieldObj;
+    const parentControl = this.form.get(parentFieldName);
 
     if (parentControl) {
       parentControl.valueChanges.subscribe(parentValue => {
         if (parentValue) {
-          // Always reload dependent options when parent value changes
           this.loadDependentOptions(field, parentValue);
         } else {
           this.fieldOptions[field.name] = [];
@@ -1058,14 +1061,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const initialParentValue = parentControl.value;
       const currentChildValue = this.form.get(field.name)?.value;
       if (initialParentValue) {
-        // Only load dependent options if we don't already have them
-        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.loadDependentOptions(field, initialParentValue, currentChildValue);
-        }
-      }
-
-      if (initialParentValue && currentChildValue) {
-        // Only load dependent options if we don't already have them
         if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
           this.loadDependentOptions(field, initialParentValue, currentChildValue);
         }
@@ -1077,22 +1072,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for tabular form columns
    */
   private setupTabularDependentField(column: any, tabularFieldName: string) {
-    const parentField = column.options.parentField;
-
-    // For tabular fields, the parent field might be in the main form or in the same tabular form
-    let parentControl = this.form.get(parentField);
+    const parentFieldObj = column.options.parentField;
+    const parentFieldName = typeof parentFieldObj === 'object' ? parentFieldObj.field : parentFieldObj;
+    let parentControl = this.form.get(parentFieldName);
 
     if (parentControl) {
-      // Parent field is in main form
       parentControl.valueChanges.subscribe(parentValue => {
         if (parentValue) {
           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
-          // Always reload dependent options when parent value changes
           this.loadDependentOptions(column, parentValue, null, fieldName);
         }
       });
 
-      // Handle initial value
       const initialParentValue = parentControl.value;
       if (initialParentValue) {
         const fieldName = `tabular_${tabularFieldName}_${column.name}`;
@@ -1101,8 +1092,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     } else {
-      // Parent field is in the same tabular form - set up tabular form dependency
-      this.setupTabularFormDependency(column, tabularFieldName, parentField);
+      this.setupTabularFormDependency(column, tabularFieldName, parentFieldName);
     }
   }
 
@@ -1219,6 +1209,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               if (otherIndex !== index && otherControl && otherControl?.value !== value) {
                 otherControl?.setValue(value);
               }
+          
             });
           }
         });
@@ -1228,42 +1219,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
-
     let filterValue = '';
     let payloadKey = 'codeType';
 
-    // Special handling for componentType dependent fields (keep existing logic)
-    if (field.options?.parentField === 'componentType') {
-      if (field.name === 'moduleName') {
-        if (parentValue === 'Sub-Module') {
-          filterValue = 'Module';
-        } else if (parentValue === 'Component') {
-          filterValue = 'Sub-Module';
-        } else if (parentValue === 'Sub-Component') {
-          filterValue = 'Component';
-        } else if (parentValue === 'Module') {
-          filterValue = 'Module';
-        }
-      } else if (field.name === 'componentName') {
-        filterValue = parentValue;
-      } else if (field.name === 'parentId') {
-        payloadKey = 'componentType';
-        if (parentValue === 'Sub-Module') {
-          filterValue = 'Module';
-        } else if (parentValue === 'Component') {
-          filterValue = 'Sub-Module';
-        } else if (parentValue === 'Sub-Component') {
-          filterValue = 'Component';
-        } else if (parentValue === 'Module') {
-          filterValue = 'Module';
-        }
-      }
+    // Support both object and string for parentField
+    if (typeof field.options?.parentField === 'object') {
+      payloadKey = field.options.parentField.mapTo || field.options.parentField.field;
     } else {
-      // Dynamic handling for all other dependent fields
-      // Use the parent field name as the payload key and parent value as filter
       payloadKey = field.options?.parentField || 'codeType';
-      filterValue = parentValue;
     }
+    filterValue = parentValue;
 
 
 

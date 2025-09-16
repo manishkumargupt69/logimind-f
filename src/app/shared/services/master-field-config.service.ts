@@ -9693,7 +9693,7 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'permStateId',
+                parentField: { field: 'permStateId', mapTo: 'stateId' }
               }
             },
             {
@@ -9814,7 +9814,7 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'tempStateId',
+                parentField: { field: 'permStateId', mapTo: 'stateId' }
               }
             },
             {
