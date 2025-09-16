@@ -372,7 +372,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // Extract IDs with consistent logic
           preparedValue[field.name] = valueArray.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id); // Remove any undefined values
 
 
@@ -619,7 +619,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (Array.isArray(value)) {
           finalPayload[field.name] = value.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id);
         }
       }
@@ -890,7 +890,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           patchedData[field.name] = patchedData[field.name].map((item: any) => {
             if (typeof item === 'string') return item;
             // Handle both instruction mapping and direct instruction objects
-            return item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
+
           });
         }
         // If single value, convert to array
@@ -951,7 +952,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 // Extract IDs from the initial values
                 const selectedIds = values.map((item: any) => {
                   if (typeof item === 'string') return item;
-                  return item.id || item[field.options?.optionValue || 'id'] || item;
+                  return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
                 }).filter(id => id); // Filter out any undefined values
 
 
