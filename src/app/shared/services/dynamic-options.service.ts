@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { KILOMETER_ENDPOINTS, LONGITUDE_LATITUDE_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, KILOMETER_ENDPOINTS, LONGITUDE_LATITUDE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -221,7 +221,18 @@ private fetchDynamicEndpointOptions(
           return of(null);
         })
       );
-  }getKilometers(origins: string, destinations: string, mode: string = 'Road'): Observable<any> {
+  }
+  getCities(stateId?: string): Observable<any[]> {
+    return this.http.post<any>(`${this.baseUrl}${CITY_ENDPOINTS['GET_ALL']}`,
+      stateId ? { filters: { stateId } } : {}
+    ).pipe(
+      map((res: any) => res?.data?.data || res?.data || res || []),
+      catchError(err => {
+        return of([]);
+      })
+    );
+  }
+  getKilometers(origins: string, destinations: string, mode: string = 'Road'): Observable<any> {
     if (!origins || !destinations) {
       return of(null);
     }

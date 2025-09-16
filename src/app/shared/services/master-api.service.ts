@@ -54,7 +54,8 @@ import {
   INSTRUCTION_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
-  DEPARTMENT_ENDPOINTS
+  DEPARTMENT_ENDPOINTS,
+  PURCHASE_REQUISITION_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -127,7 +128,8 @@ export class MasterApiService {
       'instruction': INSTRUCTION_ENDPOINTS,
       'itemGroup': ITEM_GROUP_ENDPOINTS,
       'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
-      'department': DEPARTMENT_ENDPOINTS
+      'department': DEPARTMENT_ENDPOINTS,
+      'purchaserequisition': PURCHASE_REQUISITION_ENDPOINTS
     };
 
     return endpointMap[master] || null;

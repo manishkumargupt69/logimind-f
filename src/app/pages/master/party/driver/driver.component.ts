@@ -97,6 +97,22 @@ export class DriverComponent implements OnDestroy{
         ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
         ...(payload.filters ? { filters: payload.filters } : {}),
+        include: {
+          tempCity: {select: {name: true}},
+          tempCountry: {select: {name: true}},
+          tempState: {select: {name: true}},
+          tempDistrict: {select: {name: true}},
+          tempPincode: {select: {code: true}},
+          permCity: {select: {name: true}},
+          permCountry: {select: {name: true}},
+          permDistrict: {select: {name: true}},
+          permState: {select: {name: true}},
+          permPincode: {select: {code: true}},
+          status: {select: {codeValue: true}},
+          vehicleMaster: {select: {vehicleNumber: true}},
+          licenseType: {select: {codeValue: true}},
+          employmentType: {select: {codeValue: true}}
+        }
       };
         this.partyService.getDriver(apiPayload).subscribe(response => {
           this.rowData = response?.data?.data || [];

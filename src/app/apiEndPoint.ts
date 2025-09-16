@@ -467,4 +467,10 @@ export const DEPARTMENT_ENDPOINTS = {
 };
 
 
-
+export const PURCHASE_REQUISITION_ENDPOINTS = {
+    ADD: 'purchaserequisition/add-purchaserequisition',
+    GET_ALL: 'purchaserequisition/search-purchaserequisition',
+    UPDATE: 'purchaserequisition/update-purchaserequisition',
+    DELETE: 'purchaserequisition/delete-purchaserequisition',
+    GET_DETAIL: 'purchaserequisition/details-purchaserequisition'
+};
