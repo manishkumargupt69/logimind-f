@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
+import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -104,4 +104,22 @@ export class ItemService {
       `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['ADD']}`, data
     );
   }
+  // stock transfer
+
+  getStockTransfers(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL']}`,
+      payload
+    );
+  }
+
+  deleteStockTransfers(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 }
+
+
