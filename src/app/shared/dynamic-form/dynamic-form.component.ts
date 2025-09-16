@@ -161,6 +161,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   fieldOptions: { [key: string]: any[] } = {};
   private isSubmitting = false;
   private subscriptions: any[] = [];
+  tabularVisibility: { [key: string]: boolean } = {};
 
   // Tabular data properties
   tabularForm!: FormGroup;
@@ -1986,7 +1987,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private initializeTabularFields() {
     this.tabularFields = [];
     this.tabularFieldData = {};
-
+    this.tabularVisibility = {};
     if (this.fields && this.fields.length > 0) {
       this.findTabularFields(this.fields);
 
@@ -2001,6 +2002,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         } else {
           this.tabularFieldData[fieldName] = [];
         }
+        this.tabularVisibility[fieldName] = true;
+
       });
 
       // Sync current main form values to tabular forms after initialization
@@ -2009,6 +2012,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Setup internal synchronization between fields within tabular forms
       this.setupTabularFormInternalSync();
     }
+  }
+  toggleTabularVisibility(fieldName: string): void {
+    this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
   }
 
   // Sync current main form values to all tabular forms

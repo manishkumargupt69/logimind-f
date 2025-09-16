@@ -7755,7 +7755,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'instruction/search-instruction',
                 payload: {},
-                optionLabel: (item: any) => `${item.name}  `,
+                optionLabel: 'name',
                 optionValue: 'id'
               }
             },
