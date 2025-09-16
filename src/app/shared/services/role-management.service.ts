@@ -197,10 +197,6 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     }
   }
 
-  if (!environment.production) {
-    console.log('Final access control matrix:', accessControl);
-  }
-
   return accessControl;
 }
 
@@ -212,18 +208,11 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     const ac = this.accessControlSubject.value;
     const hasAccess = ac?.some(x => x?.moduleName?.toLowerCase() === moduleName.toLowerCase()) || false;
 
-    if (!environment.production) {
-      console.log(`Module access check for ${moduleName}:`, hasAccess);
-    }
     return hasAccess;
   }
 
   hasComponentAccess(moduleName: string, componentName: string): boolean {
     if (!moduleName || !componentName) return false;
-
-    if (!environment.production) {
-      console.log(`=== Access Check Request === ${moduleName}/${componentName}`);
-    }
 
     const ac = this.accessControlSubject.value;
     const found = ac?.some(x =>
