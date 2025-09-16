@@ -3,11 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { ConfigService } from '../config.service';
+import { PurchasingprocessService } from '../purchasingprocess.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -23,9 +22,8 @@ export class PurchaserequisitionComponent {
     private router = inject(Router);
     private confirmationService = inject(ConfirmationService);
     private utilityService = inject(UtilityService);
-    private config_Service = inject(ConfigService);
+    private process_Service = inject(PurchasingprocessService);
     private formEvents = inject(MasterFormEventsService);
-    private configService = inject(MasterFieldConfigService);  
     private roleManagementService = inject(RoleManagementService);
     private destroy$ = new Subject<void>();
   
@@ -57,7 +55,7 @@ export class PurchaserequisitionComponent {
         headerCheckbox: true
       }
     };
-    exportFn = (payload: any) => this.config_Service.getPurchaseRequisition(payload);
+    exportFn = (payload: any) => this.process_Service.getPurchaseRequisition(payload);
     constructor(private route: ActivatedRoute) { }
   
     ngOnInit(): void {
@@ -101,14 +99,14 @@ export class PurchaserequisitionComponent {
         ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
         ...(payload.filters ? { filters: payload.filters } : {})
       };
-      this.config_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
+      this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
     }
   
     async addData() {
-      this.router.navigate(['/master/config/purchaserequisition/purchaserequisition-form'], {
+      this.router.navigate(['/procurement/purchasingprocess/purchaserequisition/purchaserequisition-form'], {
         info: {
           master: 'purchaserequisition',
           initialValue: {},
@@ -125,7 +123,7 @@ export class PurchaserequisitionComponent {
       // Before navigating, resolve your options:
       const selected = Array.isArray(row) ? row[0] : row;
       console.log(selected, 'row');
-      this.router.navigate(['/master/config/purchaserequisition/purchaserequisition-form'], {
+      this.router.navigate(['/procurement/purchasingprocess/purchaserequisition/purchaserequisition-form'], {
         info: {
           master: 'purchaserequisition',
           initialValue: selected,
@@ -147,7 +145,7 @@ export class PurchaserequisitionComponent {
         header: 'Delete Confirmation',
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
-          this.config_Service.deletePurchaseRequisition(idArray).subscribe({
+          this.process_Service.deletePurchaseRequisition(idArray).subscribe({
             next: () => {
               this.getData(this.lastPayload);
               this.utilityService.openSnackBar('Purchase requisition(s) deleted successfully.');
