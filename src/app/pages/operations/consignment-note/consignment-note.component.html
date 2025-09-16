@@ -1,20 +1,27 @@
-<app-master-list
-[tableKey]="'CONSIGNMENT-NOTE'"
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-[showActionToolbar]="true"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[showPagination]="true"
-[exportFn]="exportFn"
-(payloadChange)="onTablePayload($event)"
-
-[showView]="showView"
-[moduleName]="moduleName"
-[componentName]="componentName">
-</app-master-list>
+<div class="consignment-note-list-container">
+  <app-master-list
+    [tableKey]="'CONSIGNMENT-NOTE'"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [totalItems]="totalItems"
+    [page]="lastPayload.page"
+    [limit]="lastPayload.limit"
+    [showActionToolbar]="true"
+    [showGlobalSearch]="true"
+    [showExportButtons]="true"
+    [showPagination]="true"
+    [exportFn]="exportFn"
+    (payloadChange)="onTablePayload($event)"
+    [showView]="showView"
+    [showAdd]="showAdd"
+    [showEdit]="showEdit"
+    [showDelete]="showDelete"
+    [moduleName]="moduleName"
+    [componentName]="componentName"
+    (add)="addData()"
+    (edit)="editData($event)"
+    (delete)="confirmDelete($event)">
+  </app-master-list>
+</div>

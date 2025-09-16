@@ -1517,11 +1517,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadMaterialMasterOptions(): void {
-    const payload = {
+  const  payload ={
       "page": 1,
       "limit": 50,
-      "include":{"Instruction":{"include":{"instruction":true}}}
-    }
+      "select": {
+        "materialCode": true,
+        "materialName": true,
+        "hsnCode": true,
+        "remarks": true,
+        "Instruction": {
+          "select": {
+            "instruction": {
+              "select": {
+                "name": true,
+                "code": true,
+                "description": true,
+                "instructionType": {
+                  "select": {
+                    "codeValue": true
+                  }
+                }
+              }
+            }
+       }
+      }
+   }
+  }
+    
+    
+    console.log('Loading material master options with payload:', payload);
+    
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
       this.materialMasterOptions,
@@ -1651,33 +1676,55 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Handle contains selection and auto-populate instructions
   onContainsChange(event: any): void {
-    const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
+    console.log('onContainsChange called with:', event);
+    console.log('containsOptions length:', this.containsOptions.length);
+    console.log('containsOptions:', this.containsOptions);
     
-    if (selectedOption && selectedOption?.data) {
+    // Check if containsOptions is loaded
+    if (!this.containsOptions || this.containsOptions.length === 0) {
+      console.log('containsOptions not loaded yet, skipping...');
+      return;
+    }
+    
+    const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
+    console.log('selectedOption:', selectedOption);
+    
+    if (selectedOption && selectedOption.data) {
+      console.log('selectedOption.data:', selectedOption.data);
+      
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
       
-      if (selectedOption.data.Instruction && selectedOption?.data?.Instruction.length > 0) {
+      if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
+        console.log('Found instructions:', selectedOption.data.Instruction);
+        
         // Add instructions from the selected material
         selectedOption.data.Instruction.forEach((instructionData: any) => {
+          console.log('Processing instruction:', instructionData);
+          
           if (instructionData.instruction) {
             const instructionGroup = this.fb.group({
-              instructionTypeId: [instructionData?.instruction?.instructionTypeId || ''],
+              instructionTypeId: [instructionData.instruction.instructionTypeId || ''],
               name: [instructionData.instruction.name || ''],
               description: [instructionData.instruction.description || ''],
               isAutoPopulated: [true] // Mark as auto-populated
             });
             
+            console.log('Adding instruction group:', instructionGroup.value);
             this.instructionsArray.push(instructionGroup);
           }
         });
         
         // Update display array
         this.updateInstructionsDisplayArray();
+        console.log('Final instructions array:', this.instructionsArray.value);
       } else {
+        console.log('No instructions found for this material');
         // Update display array even if no instructions
         this.updateInstructionsDisplayArray();
       }
+    } else {
+      console.log('No valid option found or no data');
     }
   }
 
@@ -2044,6 +2091,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Update contains options if this is for article or material master
         if (targetArray === this.articleOptions || targetArray === this.materialMasterOptions) {
           this.containsOptions = [...targetArray];
+          console.log('Updated containsOptions:', this.containsOptions);
         }
       },
       error: (error:any) => {
