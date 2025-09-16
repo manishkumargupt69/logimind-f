@@ -194,15 +194,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
-    this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
     this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
       this.cityOptions = res;
-      this.setupCityAutoFill(); // Autofill tab chalega jab cities mil jayengi
+      this.setupCityAutoFill();
     });
-    
+
+    this.form.valueChanges.subscribe(() => {
+      this.updateDynamicValidators();
+    });
     // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
@@ -357,7 +359,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
 
     // ✅ Patch initial values again to be sure all controls get correct value
-    this.form.patchValue(this.initialValue || {}, { emitEvent: false });
+    const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
+
+    // Special handling for multiselect fields before patch
+    const multiSelectFields = fieldsToProcess.filter(f => f?.config?.type === 'multi-select');
+    if (multiSelectFields.length > 0) {
+      multiSelectFields.forEach(field => {
+        if (preparedValue[field.name]) {
+          // Get the current value
+          const currentValue = preparedValue[field.name];
+
+          // Ensure value is array
+          const valueArray = Array.isArray(currentValue) ? currentValue : [currentValue];
+
+          // Extract IDs with consistent logic
+          preparedValue[field.name] = valueArray.map((item: any) => {
+            if (typeof item === 'string') return item;
+            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+          }).filter(id => id); // Remove any undefined values
+
+
+        }
+      });
+    }
+
+    this.form.patchValue(preparedValue, { emitEvent: false });
 
     // 🔍 Force patch into disabled controls if needed
     Object.entries(this.initialValue || {}).forEach(([key, val]) => {
@@ -474,6 +500,22 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         } else if (isNumericTextWithCommas) {
           const numeric = Number(String(value).replace(/,/g, ''));
           acc[key] = isNaN(numeric) ? null : numeric;
+        } else if (fieldType === 'date' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value))) {
+          // Ensure dates are in ISO format
+          try {
+            if (value instanceof Date) {
+              acc[key] = value.toISOString();
+            } else {
+              const date = new Date(String(value));
+              if (!isNaN(date.getTime())) {
+                acc[key] = date.toISOString();
+              } else {
+                acc[key] = value;
+              }
+            }
+          } catch (e) {
+            acc[key] = value;
+          }
         } else {
           acc[key] = value;
         }
@@ -481,6 +523,81 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       return acc;
     }, {} as any);
+
+    // Preserve original data for updates
+    const originalData = this.initialValue || {};
+
+    // Get all form fields and include them in the payload
+    const formFields = this.flattenGroupedFields(this.fields)
+      .map(field => field.name);
+
+    // Process original data - handle dates and strip nested objects
+    const convertedOriginalData = Object.entries(originalData).reduce((acc, [key, value]) => {
+      // Skip null or undefined values
+      if (value === null || value === undefined) {
+        return acc;
+      }
+
+      // Handle dates
+      if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) {
+        try {
+          const date = new Date(value.replace(' ', 'T'));
+          if (!isNaN(date.getTime())) {
+            acc[key] = date.toISOString();
+            return acc;
+          }
+        } catch (e) {
+          // If date conversion fails, continue with normal processing
+        }
+      }
+
+      // Handle nested objects - if there's an ID field, use only that
+      if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
+        // If the key ends with 'Id', keep the original value
+        if (key.endsWith('Id')) {
+          acc[key] = value;
+        } else {
+          // For nested objects (like articleCategory), only keep their ID
+          const idField = key + 'Id';
+          const objValue = value as { id?: string };
+          if (objValue.id && !acc[idField]) {
+            acc[idField] = objValue.id;
+          }
+        }
+      } else {
+        // For non-objects (including arrays), keep as is
+        acc[key] = value;
+      }
+      return acc;
+    }, {} as any);
+
+    // Combine the data first
+    let finalPayload = {
+      ...convertedOriginalData,  // Keep processed original data
+      ...transformedMainFormValue,  // Add form changes
+    };
+
+    // Ensure ID is never overwritten
+    if (originalData.id) {
+      finalPayload.id = originalData.id;
+    }
+
+    // Clean the payload by removing null, undefined, empty strings, and empty arrays
+    finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
+      // Skip empty values
+      if (value === null ||
+        value === undefined ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0)) {
+        return acc;
+      }
+
+      // Keep non-empty values
+      acc[key] = value;
+      return acc;
+    }, {} as any);
+
+
 
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {
@@ -490,13 +607,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Inject tabular data into payload if valid array
         if (Array.isArray(tabularValue) && tabularValue.length > 0) {
-          transformedMainFormValue[fieldName] = tabularValue;
+          finalPayload[fieldName] = tabularValue;
         }
       });
     }
 
+
+    // Process multiselect fields in the final payload
+    const allFields = this.flattenGroupedFields(this.fields);
+    allFields?.forEach(field => {
+      if (field?.config?.type === 'multi-select' && finalPayload[field.name]) {
+        // Ensure multiselect values are proper IDs
+        const value = finalPayload[field.name];
+        if (Array.isArray(value)) {
+          finalPayload[field.name] = value.map((item: any) => {
+            if (typeof item === 'string') return item;
+            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+          }).filter(id => id);
+        }
+      }
+    });
+
+
     // Emit combined payload to parent / API caller
-    this.formSubmit.emit(transformedMainFormValue);
+    this.formSubmit.emit(finalPayload);
 
     // Re-enable form after short delay
     setTimeout(() => {
@@ -735,6 +869,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
+  prepareInitialValueForPatch(data: any) {
+
+    const patchedData = { ...data };
+
+    // Get all fields (flatten if grouped)
+    const fieldsToProcess = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields)
+      : this.fields;
+
+    // Log any multiselect fields we find
+
+    fieldsToProcess?.forEach(field => {
+      if (field?.config?.type === 'multi-select' && patchedData[field.name]) {
+        // If the value is already an array of IDs, keep it as is
+        if (Array.isArray(patchedData[field.name]) &&
+          (patchedData[field.name].length === 0 || typeof patchedData[field.name][0] !== 'object')) {
+          return;
+        }
+
+        // Transform array of objects to array of IDs
+        if (Array.isArray(patchedData[field.name])) {
+          patchedData[field.name] = patchedData[field.name].map((item: any) => {
+            if (typeof item === 'string') return item;
+            // Handle both instruction mapping and direct instruction objects
+            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+          });
+        }
+        // If single value, convert to array
+        else if (patchedData[field.name]) {
+          const value = patchedData[field.name];
+          patchedData[field.name] = [typeof value === 'string' ? value : (value.instructionId || value.id)];
+        }
+      }
+    });
+
+    return patchedData;
+  }
 
   loadDynamicOptions() {
     // Handle both grouped and flat field structures
@@ -747,17 +918,61 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       fieldsToProcess = this.fields;
     }
 
-    fieldsToProcess.forEach(field => {
+
+
+    // Store initial values for multiselect fields to restore after options load
+    const multiSelectInitialValues: { [key: string]: any[] } = {};
+    fieldsToProcess?.forEach(field => {
+      if (field?.config?.type === 'multi-select' && this.initialValue[field.name]) {
+        const value = this.initialValue[field.name];
+        if (Array.isArray(value)) {
+          multiSelectInitialValues[field.name] = value;
+        } else if (value) {
+          multiSelectInitialValues[field.name] = [value];
+        }
+      }
+    }); fieldsToProcess.forEach(field => {
       if (
         (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
         field.options
       ) {
+
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
             this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
               this.fieldOptions[field.name] = options;
+
+              // For multiselect fields, restore the initial value after options are loaded
+              if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
+                const initialValue = this.initialValue[field.name];
+
+                // Handle both array and single value cases
+                const values = Array.isArray(initialValue) ? initialValue : [initialValue];
+
+                // Extract IDs from the initial values
+                const selectedIds = values.map((item: any) => {
+                  if (typeof item === 'string') return item;
+                  return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+                }).filter(id => id); // Filter out any undefined values
+
+
+                setTimeout(() => {
+                  const control = this.form.get(field.name);
+                  if (control) {
+                    control.setValue(selectedIds, { emitEvent: false });
+                  }
+                });
+              }
             });
+          } else {
+            // Also restore value for existing options
+            if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
+              const control = this.form.get(field.name);
+              if (control) {
+                control.setValue(this.initialValue[field.name], { emitEvent: false });
+              }
+            }
           }
         }
       }
@@ -1538,11 +1753,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const cityControl = this.form.get('cityId');
     const latControl = this.form.get('latitude');
     const lngControl = this.form.get('longitude');
-  
+
     if (!cityControl || !latControl || !lngControl) {
       return;
     }
-  
+
     // helper function to safely set values
     const safeSet = (key: string, val: any) => {
       const ctrl = this.form.get(key);
@@ -1550,27 +1765,27 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         ctrl.setValue(val ?? '', { emitEvent: false });
       }
     };
-  
+
     // subscribe to city changes
-    const sub = cityControl.valueChanges.subscribe((cityId: string) => {  
+    const sub = cityControl.valueChanges.subscribe((cityId: string) => {
       if (!cityId) {
         safeSet('latitude', '');
         safeSet('longitude', '');
         return;
       }
-  
+
       // find the full city object from cityOptions (similar to your first function)
       const cityObj = this.cityOptions?.find((c: any) => c.id === cityId);
       if (!cityObj) {
         return;
-      }  
+      }
       // autofill latitude and longitude from cityObj if present
       if (cityObj.latitude && cityObj.longitude) {
         safeSet('latitude', cityObj.latitude);
         safeSet('longitude', cityObj.longitude);
       } else {
         // fallback: call API if cityObj doesn't have lat/lng
-        this.dynamicOptionsService.getGeoFromLocationName(cityObj.name).subscribe((res: any) => {  
+        this.dynamicOptionsService.getGeoFromLocationName(cityObj.name).subscribe((res: any) => {
           const lat =
             res?.location?.lat ??
             res?.lat ??
@@ -1583,15 +1798,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             res?.data?.location?.lng ??
             res?.data?.lng ??
             '';
-  
+
           safeSet('latitude', lat);
           safeSet('longitude', lng);
-          });
+        });
       }
     });
-  
+
     this.subscriptions.push(sub);
-  
+
     // trigger initial autofill if value already exists
     if (cityControl.value) {
       cityControl.setValue(cityControl.value, { emitEvent: true });

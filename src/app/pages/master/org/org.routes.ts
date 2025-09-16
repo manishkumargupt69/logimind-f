@@ -14,6 +14,7 @@ import { UserBranchComponent } from "./user-branch/user-branch/user-branch.compo
 import { InstructionComponent } from "./instruction/instruction.component";
 import { ItemGroupComponent } from "./item-group/item-group.component";
 import { ItemSubGroupComponent } from "./item-sub-group/item-sub-group.component";
+import { DepartmentComponent } from "./department/department.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -134,6 +135,17 @@ export const ORG_ROUTES: Routes = [
     {
         path: 'item-sub-group/item-sub-group-form',
         data: { breadcrumb: 'Item Sub Group Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'department',
+        data: { breadcrumb: 'department' },
+        component: DepartmentComponent
+    },
+    {
+        path: 'department/department-form',
+        data: { breadcrumb: 'department Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
