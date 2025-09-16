@@ -125,7 +125,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
   customerOptions: any[] = [];
-  subServiceTypeOptions: any[] = [];
+  transportSubServiceIdOptions: any[] = [];
   additionalServicesOptions: any[] = [];
   ghuOptions: any[] = [];
   uomOptions: any[] = [];
@@ -305,11 +305,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // For now, we'll use mock data. In a real implementation, you would call your API
     const mockBookingData = {
       brNumber: 'BR-2024-001',
-      customerRef: 'CUST-REF-001',
-      brDate: new Date('2024-01-15'),
+      customerPRRef: 'CUST-REF-001',
+      brDateTime: new Date('2024-01-15'),
       customerCode: 'CUST001',
+      customerName: 'APML',
       transportServiceTypeId: 'service-1',
-      subServiceType: 'sub-service-1',
+      transportSubServiceId: 'sub-service-1',
       additionalServices: ['service-1', 'service-2'],
       consignorId: 'consignor-1',
       consignorName: 'ABC Logistics Ltd',
@@ -536,12 +537,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm = this.fb.group({
         // Basic Information - in exact sequence as specified
         brNumber: ['BR-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(Math.random() * 1000)], // System Generated
-        customerRef: ['', Validators.required], // Should be Unique for same customer
-        brDate: [new Date(), Validators.required], // Default System Date
+        customerPRRef: ['', Validators.required], // Should be Unique for same customer
+        brDateTime: [new Date(), Validators.required], // Default System Date
         pickupDate: [new Date(), Validators.required], // Default System Date
         customerCode: ['', Validators.required], // Customer Code/Name
+        customerName: ['', Validators.required], // Customer Code/Name
         transportServiceTypeId: ['', Validators.required], // Transportation Service Type
-        subServiceType: ['', Validators.required], // Transportation Sub Service Type
+        transportSubServiceId: ['', Validators.required], // Transportation Sub Service Type
         additionalServices: [[], Validators.required], // Additional Services - Multiple Selection
         consignorId: ['', Validators.required], // Consignor ID (for API)
          consignorName: ['', Validators.required], // Consignor Name (display)
@@ -1185,7 +1187,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-           1: ['brNumber', 'customerRef', 'brDate', 'customerCode', 'transportServiceTypeId', 'subServiceType', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDate', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+           1: ['brNumber', 'customerPRRef', 'brDateTime', 'customerName', 'customerCode', 'transportServiceTypeId', 'transportSubServiceId', 'additionalServices', 'consignorId', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatus', 'pickupDate', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
           2: ['shipmentDetails'], // Goods info - handled through array
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
@@ -1762,6 +1764,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm.patchValue({
         customerCode: selectedOption.value
       });
+      this.bookingForm.patchValue({
+        customerName: selectedOption.label
+      });
       
       // Filter contract options based on selected customer
       this.loadContractOptionsByCustomer(selectedOption.value);
@@ -1882,17 +1887,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Load SubServiceType
-    const subServicePayload = { filters: { codeType: 'SubServiceType' } };
+    // Load transportSubServiceId
+    const subServicePayload = { filters: { codeType: 'transportSubServiceId' } };
     this.masterDataService.getQuickCode(subServicePayload).subscribe({
       next: (response: any) => {
-        this.subServiceTypeOptions = response?.data?.data?.map((item: any) => ({
+        this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
       },
       error: (error: any) => {
-        this.subServiceTypeOptions = [];
+        this.transportSubServiceIdOptions = [];
       }
     });
 
@@ -2102,7 +2107,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Load quick code options (TransportServiceType, SubServiceType, etc.)
+   * Load quick code options (TransportServiceType, transportSubServiceId, etc.)
    * @param codeType - The code type to load
    * @param targetArray - The array to store the options
    * @param labelFormat - Format for the label (default: 'codeValue')

@@ -107,17 +107,17 @@ export class BookingService {
 
   // Get all bookings with search/filter
   getAllBookings(searchParams?: any): Observable<BookingResponse> {
-    return this.http.post<BookingResponse>(`${this.baseUrl}/${BOOKING_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   // Delete booking
   deleteBooking(id: string): Observable<BookingResponse> {
-    return this.http.delete<BookingResponse>(`${this.baseUrl}/${BOOKING_ENDPOINTS.DELETE}/${id}`);
+    return this.http.delete<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.DELETE}/${id}`);
   }
 
   // Get booking details
   getBookingDetails(id: string): Observable<BookingResponse> {
-    return this.http.get<BookingResponse>(`${this.baseUrl}/${BOOKING_ENDPOINTS.GET_DETAIL}/${id}`);
+    return this.http.get<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_DETAIL}/${id}`);
   }
 
   // Save as draft
