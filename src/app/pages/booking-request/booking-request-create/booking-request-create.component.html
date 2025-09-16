@@ -637,6 +637,7 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        (onChange)="onContainsChange($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('contains')?.invalid && tempShipmentForm.get('contains')?.touched">
                         contains are required
@@ -1310,6 +1311,7 @@
                 <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
+                      <th>From</th>
                       <th>Instruction Type</th>
                       <th>Name</th>
                       <th>Description</th>
@@ -1317,12 +1319,21 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-instruction let-i="rowIndex">
-                    <tr>
+                    <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
+                      <td>
+                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
+                          <i class="pi pi-box"></i> Goods
+                        </span>
+                        <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
+                          <i class="pi pi-plus-circle"></i> Custom
+                        </span>
+                      </td>
                       <td>{{ getInstructionTypeLabel(instruction.get('instructionTypeId')?.value) }}</td>
                       <td>{{ instruction.get('name')?.value }}</td>
                       <td>{{ instruction.get('description')?.value }}</td>
                       <td>
                         <button 
+                          *ngIf="!instruction.get('isAutoPopulated')?.value"
                           pButton 
                           type="button" 
                           icon="pi pi-pencil" 
@@ -1331,6 +1342,7 @@
                           pTooltip="Edit Instruction"
                         ></button>
                         <button 
+                          *ngIf="!instruction.get('isAutoPopulated')?.value"
                           pButton 
                           type="button" 
                           icon="pi pi-trash" 
@@ -1338,6 +1350,9 @@
                           (click)="removeInstruction(i)"
                           pTooltip="Delete Instruction"
                         ></button>
+                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="readonly-text">
+                          <i class="pi pi-lock"></i> Read-only
+                        </span>
                       </td>
                     </tr>
                   </ng-template>
