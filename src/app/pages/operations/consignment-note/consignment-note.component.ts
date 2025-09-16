@@ -5,13 +5,14 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
+import type { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-consignment-note',
@@ -27,7 +28,7 @@ import { Subject } from 'rxjs';
   providers: [ConfirmationService],
  
 })
-export class ConsignmentNoteComponent {
+export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -39,13 +40,16 @@ export class ConsignmentNoteComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  selectedRow: any = null;
  
   showView = false;
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
   
-  showViewLabel = "View CN";
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs: ColDef[] = []
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -70,6 +74,7 @@ export class ConsignmentNoteComponent {
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
+      console.log(params, 'params');
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
@@ -94,7 +99,9 @@ export class ConsignmentNoteComponent {
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
-   
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -113,10 +120,54 @@ export class ConsignmentNoteComponent {
     });
   }
 
-  navigateToServiceJobs(): void {
-        this.router.navigate(['operations/service-jobs']);
+  async addData() {
+    this.router.navigate(['operations/cn-management/create'], {
+      info: {
+        master: 'CN',
+        initialValue: {},
+        returnUrl: this.router.url
       }
- 
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected, 'row');
+    this.router.navigate(['operations/cn-management/edit'], {
+      info: {
+        master: 'CN',
+        initialValue: selected,
+        returnUrl: this.router.url
+      },
+      queryParams: { id: selected.id }
+    });
+  }
+
+  async confirmDelete(selectedIds: string[]) {
+    if (!selectedIds || selectedIds.length === 0) {
+      this.utilityService.openSnackBar('Please select rows to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${selectedIds.length} selected CN(s)?`,
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.deleteData(selectedIds);
+      }
+    });
+  }
+
+  private deleteData(selectedIds: string[]) {
+    // Implement actual delete logic here
+    console.log('Delete CNs:', selectedIds);
+    // You can call a service method to delete the records
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
