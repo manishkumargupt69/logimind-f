@@ -139,7 +139,6 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-
     {
         path: 'material',
         data: { breadcrumb: 'Material' },
@@ -151,7 +150,6 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-
     {
         path: 'service',
         data: { breadcrumb: 'Service' },
@@ -163,8 +161,6 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-
-
     {
         path: 'servicejobmap',
         data: { breadcrumb: 'Service-Job-Map' },
@@ -175,6 +171,6 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'service Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    },
+    }
 
 ]

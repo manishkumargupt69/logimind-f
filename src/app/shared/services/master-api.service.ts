@@ -55,6 +55,7 @@ import {
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
   DEPARTMENT_ENDPOINTS,
+  PURCHASE_REQUISITION_ENDPOINTS,
   INTERNAL_STOCK_TRANSFER_ENDPOINTS
 } from '../../apiEndPoint';
 
@@ -128,8 +129,7 @@ export class MasterApiService {
       'instruction': INSTRUCTION_ENDPOINTS,
       'itemGroup': ITEM_GROUP_ENDPOINTS,
       'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
-      'department': DEPARTMENT_ENDPOINTS,
-      'stockTransfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS
+      'department': DEPARTMENT_ENDPOINTS
     };
 
     return endpointMap[master] || null;
