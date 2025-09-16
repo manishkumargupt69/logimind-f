@@ -129,7 +129,9 @@ export class MasterApiService {
       'instruction': INSTRUCTION_ENDPOINTS,
       'itemGroup': ITEM_GROUP_ENDPOINTS,
       'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
-      'department': DEPARTMENT_ENDPOINTS
+      'department': DEPARTMENT_ENDPOINTS,
+      'purchaserequisition': PURCHASE_REQUISITION_ENDPOINTS,
+      'stockTransfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS
     };
 
     return endpointMap[master] || null;
