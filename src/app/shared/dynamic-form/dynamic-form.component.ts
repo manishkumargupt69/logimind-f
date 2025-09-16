@@ -195,14 +195,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
+    this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
     this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
-      this.cityOptions = res;
-      this.setupCityAutoFill();
+    this.cityOptions = res;
+    this.setupCityAutoFill();
     });
-
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -251,6 +251,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
+
       this.setupFieldSync();
       this.updateDynamicValidators();
     }
@@ -1014,10 +1015,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Process main form dependent fields
     fieldsToProcess.forEach(field => {
-      // Support both object and string for parentField
-      const parentFieldObj = field.options?.parentField;
-      const hasParentField = (typeof parentFieldObj === 'object' && parentFieldObj.field) || typeof parentFieldObj === 'string';
-      if (field.options?.type === 'dependent' && hasParentField) {
+      if (field.options?.type === 'dependent' && field.options?.parentField) {
         this.setupDependentField(field);
       }
     });
@@ -1026,7 +1024,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.tabularFields?.forEach(tabularField => {
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
-          if (column.options?.type === 'dependent' && column.options?.parentField?.field) {
+          if (column.options?.type === 'dependent' && column.options?.parentField) {
             // For tabular fields, we need to handle dependencies differently
             this.setupTabularDependentField(column, tabularField.name);
           }
@@ -1044,13 +1042,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
-    const parentFieldObj = field.options.parentField;
-    const parentFieldName = typeof parentFieldObj === 'object' ? parentFieldObj.field : parentFieldObj;
-    const parentControl = this.form.get(parentFieldName);
+    const parentField = field.options.parentField;
+    const parentControl = this.form.get(parentField);
 
     if (parentControl) {
       parentControl.valueChanges.subscribe(parentValue => {
         if (parentValue) {
+          // Always reload dependent options when parent value changes
           this.loadDependentOptions(field, parentValue);
         } else {
           this.fieldOptions[field.name] = [];
@@ -1061,6 +1059,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const initialParentValue = parentControl.value;
       const currentChildValue = this.form.get(field.name)?.value;
       if (initialParentValue) {
+        // Only load dependent options if we don't already have them
+        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+          this.loadDependentOptions(field, initialParentValue, currentChildValue);
+        }
+      }
+
+      if (initialParentValue && currentChildValue) {
+        // Only load dependent options if we don't already have them
         if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
           this.loadDependentOptions(field, initialParentValue, currentChildValue);
         }
@@ -1072,18 +1078,22 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for tabular form columns
    */
   private setupTabularDependentField(column: any, tabularFieldName: string) {
-    const parentFieldObj = column.options.parentField;
-    const parentFieldName = typeof parentFieldObj === 'object' ? parentFieldObj.field : parentFieldObj;
-    let parentControl = this.form.get(parentFieldName);
+    const parentField = column.options.parentField;
+
+    // For tabular fields, the parent field might be in the main form or in the same tabular form
+    let parentControl = this.form.get(parentField);
 
     if (parentControl) {
+      // Parent field is in main form
       parentControl.valueChanges.subscribe(parentValue => {
         if (parentValue) {
           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
+          // Always reload dependent options when parent value changes
           this.loadDependentOptions(column, parentValue, null, fieldName);
         }
       });
 
+      // Handle initial value
       const initialParentValue = parentControl.value;
       if (initialParentValue) {
         const fieldName = `tabular_${tabularFieldName}_${column.name}`;
@@ -1092,7 +1102,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     } else {
-      this.setupTabularFormDependency(column, tabularFieldName, parentFieldName);
+      // Parent field is in the same tabular form - set up tabular form dependency
+      this.setupTabularFormDependency(column, tabularFieldName, parentField);
     }
   }
 
@@ -1209,7 +1220,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               if (otherIndex !== index && otherControl && otherControl?.value !== value) {
                 otherControl?.setValue(value);
               }
-          
             });
           }
         });
@@ -1219,16 +1229,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
+
     let filterValue = '';
     let payloadKey = 'codeType';
 
-    // Support both object and string for parentField
-    if (typeof field.options?.parentField === 'object') {
-      payloadKey = field.options.parentField.mapTo || field.options.parentField.field;
+    // Special handling for componentType dependent fields (keep existing logic)
+    if (field.options?.parentField === 'componentType') {
+      if (field.name === 'moduleName') {
+        if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+          filterValue = 'Sub-Module';
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+        }
+      } else if (field.name === 'componentName') {
+        filterValue = parentValue;
+      } else if (field.name === 'parentId') {
+        payloadKey = 'componentType';
+        if (parentValue === 'Sub-Module') {
+          filterValue = 'Module';
+        } else if (parentValue === 'Component') {
+          filterValue = 'Sub-Module';
+        } else if (parentValue === 'Sub-Component') {
+          filterValue = 'Component';
+        } else if (parentValue === 'Module') {
+          filterValue = 'Module';
+        }
+      }
     } else {
+      // Dynamic handling for all other dependent fields
+      // Use the parent field name as the payload key and parent value as filter
       payloadKey = field.options?.parentField || 'codeType';
+      filterValue = parentValue;
     }
-    filterValue = parentValue;
 
 
 
@@ -1693,28 +1729,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       updateDistance();
     }
   }
-  fillLatLng(locationData: any) {
-    const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
-    // Try to get latitude control
-    const latControl = this.getControlByPath(latCtrlPath);
-    // Try to get longitude control
-    const lngControl = this.getControlByPath(lngCtrlPath);
-    if (!latControl || !lngControl) {
-      return;
-    }
-
-    // Assuming locationData contains a location object with lat/lng
-    if (locationData.location) {
-      const { lat, lng } = locationData.location;
-
-      if (lat && lng) {
-        latControl.setValue(lat);
-        lngControl.setValue(lng);
-      } else {
-      }
-    } else {
-    }
-  }
   private setupCityAutoFill() {
     const cityControl = this.form.get('cityId');
     const latControl = this.form.get('latitude');
@@ -1776,6 +1790,29 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // trigger initial autofill if value already exists
     if (cityControl.value) {
       cityControl.setValue(cityControl.value, { emitEvent: true });
+    }
+  }
+
+  fillLatLng(locationData: any) {
+    const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
+    // Try to get latitude control
+    const latControl = this.getControlByPath(latCtrlPath);
+    // Try to get longitude control
+    const lngControl = this.getControlByPath(lngCtrlPath);
+    if (!latControl || !lngControl) {
+      return;
+    }
+
+    // Assuming locationData contains a location object with lat/lng
+    if (locationData.location) {
+      const { lat, lng } = locationData.location;
+
+      if (lat && lng) {
+        latControl.setValue(lat);
+        lngControl.setValue(lng);
+      } else {
+      }
+    } else {
     }
   }
 
@@ -3082,7 +3119,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   }
-
 
   private fillTemplate(template: string, formValue: any): string {
     let result = template;
