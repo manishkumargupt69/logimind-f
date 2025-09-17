@@ -121,7 +121,46 @@ export class MaterialComponent implements OnDestroy {
       }
     });
   }
+  normalizeMultiSelectFields<T extends Record<string, any>>(
+    data: T,
+    fieldMap: {
+      [fieldName: string]: {
+        idKey: string;
+        nameKey: string;
+      };
+    }
+  ): T {
+    const cloned: Record<string, any> = { ...data };
 
+    for (const fieldName in fieldMap) {
+      const config = fieldMap[fieldName];
+      const rawArray = cloned[fieldName];
+
+      if (Array.isArray(rawArray)) {
+        const { idKey, nameKey } = config;
+
+        const normalized = rawArray
+          .map((item: any) => {
+            const id = this.deepGet(item, idKey);
+            const name = this.deepGet(item, nameKey);
+            return id && name ? { id, name } : null;
+          })
+          .filter(Boolean);
+
+        cloned[fieldName] = normalized;
+      }
+    }
+
+    return cloned as T;
+  }
+  private deepGet(obj: any, path: string): any {
+    return path.split('.').reduce((acc, key) => {
+      if (acc && typeof acc === 'object') {
+        return acc[key];
+      }
+      return undefined;
+    }, obj);
+  }
   editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -130,14 +169,21 @@ export class MaterialComponent implements OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
 
+    // ✅ Normalize 'Instruction' field to array of IDs
+    const normalized = {
+      ...selected,
+      Instruction: selected?.Instruction?.map((item: any) => item?.instruction?.id).filter(Boolean)
+    };
+
     this.router.navigate(['/master/config/material/material-form'], {
       info: {
         master: 'material',
-        initialValue: selected,
+        initialValue: normalized,
         returnUrl: this.router.url
       }
     });
   }
+
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
