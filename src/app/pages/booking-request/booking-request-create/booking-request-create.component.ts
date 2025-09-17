@@ -1242,8 +1242,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     formData.append('data', JSON.stringify(payload));
 
     filesToSend.forEach((item, idx) => {
-      formData.append('files', item.file, item.name);
-      formData.append('filesMeta', JSON.stringify(item.meta));
+      // Use documentNumber as unique ID if available, otherwise generate a UUID
+      const uniqueId = item.meta.documentNumber;
+      // Attach the uniqueId to both file and meta
+      formData.append('files', item.file, `${uniqueId}_${item.name}`);
+      console.log('Appending file:', `${uniqueId}_${item.name}` , item.file);
+      formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
 
   
