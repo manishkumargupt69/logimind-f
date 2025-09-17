@@ -377,7 +377,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // Extract IDs with consistent logic
           preparedValue[field.name] = valueArray.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id); // Remove any undefined values
 
 
@@ -624,7 +624,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (Array.isArray(value)) {
           finalPayload[field.name] = value.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id);
         }
       }
@@ -895,14 +895,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           patchedData[field.name] = patchedData[field.name].map((item: any) => {
             if (typeof item === 'string') return item;
             // Handle both instruction mapping and direct instruction objects
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
+
           });
         }
         // If single value, convert to array
         else if (patchedData[field.name]) {
           const value = patchedData[field.name];
-          patchedData[field.name] = [typeof value === 'string' ? value : (value.instructionId || value.id)];
+          patchedData[field.name] = [typeof value === 'string' ? value : (value.id)];
         }
+
       }
     });
 
@@ -955,7 +957,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 // Extract IDs from the initial values
                 const selectedIds = values.map((item: any) => {
                   if (typeof item === 'string') return item;
-                  return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+                  return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
                 }).filter(id => id); // Filter out any undefined values
 
 
@@ -1042,8 +1044,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
-    const parentField = field.options.parentField;
-    const parentControl = this.form.get(parentField);
+    let parentFieldConfig = field.options.parentField;
+    let parentFieldName = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+      ? parentFieldConfig.field
+      : parentFieldConfig;
+
+    const parentControl = this.form.get(parentFieldName);
 
     if (parentControl) {
       parentControl.valueChanges.subscribe(parentValue => {
@@ -1260,10 +1266,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     } else {
-      // Dynamic handling for all other dependent fields
-      // Use the parent field name as the payload key and parent value as filter
-      payloadKey = field.options?.parentField || 'codeType';
-      filterValue = parentValue;
+      // Support object or string for parentField
+      let parentFieldConfig = field.options?.parentField;
+      if (typeof parentFieldConfig === 'object' && parentFieldConfig !== null) {
+        // New structure: { field: 'permStateId', mapTo: 'stateId' }
+        payloadKey = parentFieldConfig.mapTo || parentFieldConfig.field || 'codeType';
+        filterValue = parentValue;
+      } else if (typeof parentFieldConfig === 'string') {
+        // Old structure: just the field name
+        payloadKey = parentFieldConfig || 'codeType';
+        filterValue = parentValue;
+      }
     }
 
 
@@ -1969,6 +1982,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const optionLabel = sourceFieldConfig?.optionLabel || 'label';
               const optionValue = sourceFieldConfig?.optionValue || 'value';
 
+
+
               const selectedOption = sourceOptions?.find((option: any) => option?.[optionValue] === value);
               if (selectedOption) {
                 displayValue = selectedOption?.[optionLabel];
@@ -1983,8 +1998,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
-
-  // Tabular data methods
   // Tabular data methods
   private initializeTabularFields() {
     this.tabularFields = [];
