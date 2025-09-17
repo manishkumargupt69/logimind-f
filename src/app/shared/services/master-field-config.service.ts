@@ -9789,9 +9789,9 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
               },
-              placeholder: 'Select a temporary State',
+              placeholder: 'Select a Temporary State',
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
@@ -9814,7 +9814,7 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: { field: 'permStateId', mapTo: 'stateId' }
+                parentField: { field: 'tempStateId', mapTo: 'stateId' }
               }
             },
             {
