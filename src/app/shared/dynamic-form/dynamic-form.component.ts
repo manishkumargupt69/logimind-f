@@ -180,6 +180,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // Tabular field dependencies
   tabularDependencies: Map<string, any> = new Map();
   formGroup: any;
+  cityOptions: any;
 
   constructor(
     private fb: FormBuilder,
@@ -198,6 +199,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
+    this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
+    this.cityOptions = res;
+    this.setupCityAutoFill();
+    });
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -372,7 +377,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // Extract IDs with consistent logic
           preparedValue[field.name] = valueArray.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id); // Remove any undefined values
 
 
@@ -619,7 +624,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (Array.isArray(value)) {
           finalPayload[field.name] = value.map((item: any) => {
             if (typeof item === 'string') return item;
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id);
         }
       }
@@ -890,14 +895,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           patchedData[field.name] = patchedData[field.name].map((item: any) => {
             if (typeof item === 'string') return item;
             // Handle both instruction mapping and direct instruction objects
-            return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+            return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
+
           });
         }
         // If single value, convert to array
         else if (patchedData[field.name]) {
           const value = patchedData[field.name];
-          patchedData[field.name] = [typeof value === 'string' ? value : (value.instructionId || value.id)];
+          patchedData[field.name] = [typeof value === 'string' ? value : (value.id)];
         }
+
       }
     });
 
@@ -950,7 +957,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 // Extract IDs from the initial values
                 const selectedIds = values.map((item: any) => {
                   if (typeof item === 'string') return item;
-                  return item.instructionId || item.id || item[field.options?.optionValue || 'id'] || item;
+                  return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
                 }).filter(id => id); // Filter out any undefined values
 
 
@@ -1037,8 +1044,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
-    const parentField = field.options.parentField;
-    const parentControl = this.form.get(parentField);
+    let parentFieldConfig = field.options.parentField;
+    let parentFieldName = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+      ? parentFieldConfig.field
+      : parentFieldConfig;
+
+    const parentControl = this.form.get(parentFieldName);
 
     if (parentControl) {
       parentControl.valueChanges.subscribe(parentValue => {
@@ -1255,10 +1266,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     } else {
-      // Dynamic handling for all other dependent fields
-      // Use the parent field name as the payload key and parent value as filter
-      payloadKey = field.options?.parentField || 'codeType';
-      filterValue = parentValue;
+      // Support object or string for parentField
+      let parentFieldConfig = field.options?.parentField;
+      if (typeof parentFieldConfig === 'object' && parentFieldConfig !== null) {
+        // New structure: { field: 'permStateId', mapTo: 'stateId' }
+        payloadKey = parentFieldConfig.mapTo || parentFieldConfig.field || 'codeType';
+        filterValue = parentValue;
+      } else if (typeof parentFieldConfig === 'string') {
+        // Old structure: just the field name
+        payloadKey = parentFieldConfig || 'codeType';
+        filterValue = parentValue;
+      }
     }
 
 
@@ -1724,8 +1742,69 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       updateDistance();
     }
   }
+  private setupCityAutoFill() {
+    const cityControl = this.form.get('cityId');
+    const latControl = this.form.get('latitude');
+    const lngControl = this.form.get('longitude');
 
+    if (!cityControl || !latControl || !lngControl) {
+      return;
+    }
 
+    // helper function to safely set values
+    const safeSet = (key: string, val: any) => {
+      const ctrl = this.form.get(key);
+      if (ctrl) {
+        ctrl.setValue(val ?? '', { emitEvent: false });
+      }
+    };
+
+    // subscribe to city changes
+    const sub = cityControl.valueChanges.subscribe((cityId: string) => {
+      if (!cityId) {
+        safeSet('latitude', '');
+        safeSet('longitude', '');
+        return;
+      }
+
+      // find the full city object from cityOptions (similar to your first function)
+      const cityObj = this.cityOptions?.find((c: any) => c.id === cityId);
+      if (!cityObj) {
+        return;
+      }
+      // autofill latitude and longitude from cityObj if present
+      if (cityObj.latitude && cityObj.longitude) {
+        safeSet('latitude', cityObj.latitude);
+        safeSet('longitude', cityObj.longitude);
+      } else {
+        // fallback: call API if cityObj doesn't have lat/lng
+        this.dynamicOptionsService.getGeoFromLocationName(cityObj.name).subscribe((res: any) => {
+          const lat =
+            res?.location?.lat ??
+            res?.lat ??
+            res?.data?.location?.lat ??
+            res?.data?.lat ??
+            '';
+          const lng =
+            res?.location?.lng ??
+            res?.lng ??
+            res?.data?.location?.lng ??
+            res?.data?.lng ??
+            '';
+
+          safeSet('latitude', lat);
+          safeSet('longitude', lng);
+        });
+      }
+    });
+
+    this.subscriptions.push(sub);
+
+    // trigger initial autofill if value already exists
+    if (cityControl.value) {
+      cityControl.setValue(cityControl.value, { emitEvent: true });
+    }
+  }
 
   fillLatLng(locationData: any) {
     const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
@@ -1903,6 +1982,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const optionLabel = sourceFieldConfig?.optionLabel || 'label';
               const optionValue = sourceFieldConfig?.optionValue || 'value';
 
+
+
               const selectedOption = sourceOptions?.find((option: any) => option?.[optionValue] === value);
               if (selectedOption) {
                 displayValue = selectedOption?.[optionLabel];
@@ -1917,8 +1998,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
-
-  // Tabular data methods
   // Tabular data methods
   private initializeTabularFields() {
     this.tabularFields = [];
@@ -3053,7 +3132,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
   }
-
 
   private fillTemplate(template: string, formValue: any): string {
     let result = template;
