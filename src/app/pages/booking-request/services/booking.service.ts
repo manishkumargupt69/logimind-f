@@ -91,14 +91,14 @@ export class BookingService {
   constructor(private http: HttpClient) { }
 
   // Create new booking
-  createBooking(bookingData: BookingRequest): Observable<BookingResponse> {
-    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.ADD}`, bookingData);
-  }
+createBooking(bookingData: FormData): Observable<BookingResponse> {
+  return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.ADD}`, bookingData);
+}
 
-  // Update existing booking
-  updateBooking(id: string, bookingData: BookingRequest): Observable<BookingResponse> {
-    return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.UPDATE}/${id}`, bookingData);
-  }
+// Update existing booking
+updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.UPDATE}/${id}`, bookingData);
+}
 
   // Get booking by ID
   getBookingById(id: string): Observable<BookingResponse> {
