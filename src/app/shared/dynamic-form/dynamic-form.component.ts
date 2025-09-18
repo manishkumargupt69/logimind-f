@@ -679,7 +679,29 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Inject tabular data into payload if valid array
         if (Array.isArray(tabularValue) && tabularValue.length > 0) {
-          finalPayload[fieldName] = tabularValue;
+          const normalizedTabular = tabularValue.map(row => {
+            const newRow: any = { ...row };
+            Object.keys(newRow).forEach(key => {
+              const value = newRow[key];
+              if (
+                value &&
+                (value instanceof Date ||
+                  (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)))
+              ) {
+                try {
+                  const date = value instanceof Date ? value : new Date(value);
+                  if (!isNaN(date.getTime())) {
+                    newRow[key] = date.toISOString();
+                  }
+                } catch {
+                  newRow[key] = value;
+                }
+              }
+            });
+            return newRow;
+          });
+
+          finalPayload[fieldName] = normalizedTabular;
         }
       });
     }
@@ -2378,8 +2400,26 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
     this.editingIndexMap[fieldName] = index;
-    this.tabularForms[fieldName]?.patchValue(item, { emitEvent: false });
+    const tabularField = this.tabularFields.find(f => f.name === fieldName);
+    const columns = tabularField?.config?.tabular?.columns || [];
+    const patchedItem = { ...item };
+
+    // Convert date string to Date object for date columns
+    columns.forEach((col: any) => {
+      if (col.type === 'date' && patchedItem[col.name]) {
+        const val = patchedItem[col.name];
+        if (typeof val === 'string' || typeof val === 'number') {
+          const parsed = new Date(val);
+          if (!isNaN(parsed.getTime())) {
+            patchedItem[col.name] = parsed;
+          }
+        }
+      }
+    });
+
+    this.tabularForms[fieldName]?.patchValue(patchedItem, { emitEvent: false });
   }
+
 
   // Handle saving tabular data
   // onTabularSave(fieldName: string) {
