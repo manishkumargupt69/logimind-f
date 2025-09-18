@@ -5,13 +5,13 @@ import { Subject } from 'rxjs';
   providedIn: 'root'
 })
 export class BranchCommunicationService {
-  private branchChangeSubject = new Subject<string>();
+  private branchChangeSubject = new Subject<{ branchCode: string, branchId: string }>();
 
   // Observable that components can subscribe to
   branchChange$ = this.branchChangeSubject.asObservable();
 
   // Method to emit branch changes
-  emitBranchChange(branchCode: string) {
-    this.branchChangeSubject.next(branchCode);
+  emitBranchChange(branchCode: string, branchId: string) {
+    this.branchChangeSubject.next({ branchCode, branchId });
   }
 }
