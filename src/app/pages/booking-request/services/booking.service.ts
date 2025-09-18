@@ -40,7 +40,7 @@ export interface BookingRequest {
   shipmentDetails: ShipmentDetailItem[];
   invoice: InvoiceItem[];
   isGCGenerated: boolean;
-  serviceNetworkId: string;
+  BookingService: string;
 }
 
 export interface ChargeItem {

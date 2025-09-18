@@ -793,8 +793,8 @@ export class AppTopbar {
     }
     this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
     
-    // Emit branch change to other components
-    this.branchCommunicationService.emitBranchChange(branchCode);
+  // Emit branch change to other components (send both code and id)
+  this.branchCommunicationService.emitBranchChange(branchCode, this.selectBranchId);
   }
 
   profileImageUrl: string = '/images/default-image.png';

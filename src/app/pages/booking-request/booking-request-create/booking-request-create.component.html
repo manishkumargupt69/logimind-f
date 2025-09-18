@@ -115,23 +115,23 @@
               </div>
             
                 <div class="form-field">
-                <label for="customerName">
-                  Customer Name <span class="required" *ngIf="isFieldRequired('customerName')">*</span>
-                </label>
-                                    <p-select 
-                      id="customerName" 
-                      [options]="customerOptions" 
-                      formControlName="customerName"
-                      placeholder="Select Customer Name"
-                      class="w-full"
-                  (onChange)="onCustomerChange($event)"
-                  optionLabel="label"
-                  optionValue="value"
-                    ></p-select>
-                <div class="error-message" *ngIf="bookingForm.get('customerName')?.invalid && bookingForm.get('customerName')?.touched">
-                  Customer Name is required
+                  <label for="customerId">
+                    Customer Name <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
+                  </label>
+                  <p-select 
+                    id="customerId" 
+                    [options]="customerOptions" 
+                    formControlName="customerId"
+                    placeholder="Select Customer Name"
+                    class="w-full"
+                    (onChange)="onCustomerChange($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                  ></p-select>
+                  <div class="error-message" *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
+                    Customer Name is required
+                  </div>
                 </div>
-              </div>
               
               <div class="form-field">
                 <label for="transportServiceTypeId">
@@ -326,17 +326,18 @@
             </div>
             
                 <div class="form-field">
-                <label for="brStatus">
+                <label for="brStatusId">
                   BR Status
                 </label>
-                  <input 
-                    pInputText 
-                  id="brStatus" 
-                  formControlName="brStatus"
-                  placeholder="Draft"
+                <p-select 
+                  id="brStatusId" 
+                  [options]="bookingStatusOptions" 
+                  formControlName="brStatusId"
+                  placeholder="Select BR Status"
                     class="w-full"
-                  readonly
-                  />
+                  optionLabel="label"
+                  optionValue="value"
+                  ></p-select>
                 </div>
                 <div class="form-field">
                 <label for="customerContractId">
@@ -362,11 +363,12 @@
                 </label>
                   <input 
                     pInputText 
-                  id="bookingBranchId" 
-                  formControlName="bookingBranchId"
-                  readonly
-                  class="w-full readonly-field"
-                  placeholder="Booking Branch"
+                    id="bookingBranchId" 
+                   
+                    [value]="bookingLocationDisplay" 
+                    readonly
+                    class="w-full readonly-field"
+                    placeholder="Booking Branch"
                 />
                 <div class="error-message" *ngIf="bookingForm.get('bookingBranchId')?.invalid && bookingForm.get('bookingBranchId')?.touched">
                   Booking Branch is required
@@ -408,28 +410,28 @@
                 </div>
               </div>
               <div class="form-field full-width">
-                <label for="serviceNetworkId">
-                  Additional Services <span class="required" *ngIf="isFieldRequired('serviceNetworkId')">*</span>
+                <label for="BookingService">
+                  Additional Services <span class="required" *ngIf="isFieldRequired('BookingService')">*</span>
                 </label>
                 <p-multiselect 
-                  id="serviceNetworkId" 
-                  [options]="serviceNetworkIdOptions" 
-                  formControlName="serviceNetworkId"
+                  id="BookingService" 
+                  [options]="BookingServiceOptions" 
+                  formControlName="BookingService"
                   placeholder="Select Additional Services"
                     class="w-full"
                   [showClear]="true"
-                  (onChange)="onserviceNetworkIdChange($event)"
+                  (onChange)="onBookingServiceChange($event)"
                 ></p-multiselect>
-                <div class="error-message" *ngIf="bookingForm.get('serviceNetworkId')?.invalid && bookingForm.get('serviceNetworkId')?.touched">
+                <div class="error-message" *ngIf="bookingForm.get('BookingService')?.invalid && bookingForm.get('BookingService')?.touched">
                   Additional Services are required
                 </div>
                 
                 <!-- Selected Services Reorder Section -->
-                <div *ngIf="selectedserviceNetworkId.length > 0" class="selected-services-section">
+                <div *ngIf="selectedBookingService.length > 0" class="selected-services-section">
                   <label class="reorder-label">Reorder Selected Services:</label>
                   <div class="selected-services-list">
                     <div 
-                      *ngFor="let service of selectedserviceNetworkId; let i = index" 
+                      *ngFor="let service of selectedBookingService; let i = index" 
                       class="service-item"
                       [draggable]="true"
                       (dragstart)="onDragStart($event, i)"
@@ -1017,17 +1019,19 @@
                     
                     <div class="form-field">
                       <label>
-                        chargeable qty <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
+                        chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
-                      <input 
-                        pInputText
-                        type="number" 
-                        formControlName="chargeable"
-                        placeholder="Enter chargeable Amount"
-                        class="w-full"
-                      />
+                      <p-select 
+                  id="chargeable" 
+                  [options]="hazardousOptions" 
+                  formControlName="chargeable"
+                  placeholder="Select chargeable"
+                    class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
-                        chargeable Amount is required
+                        select chargeable 
                       </div>
                     </div>
                     
@@ -1158,7 +1162,7 @@
                     <tr>
                       <td>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('chargeable')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeable')?.value }}</td>
                       <td>{{ getUOMIdLabel(charge.get('UOMId')?.value) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
@@ -1400,7 +1404,7 @@
             <div class="service-jobs-section">
               <p class="step-description">Review the service execution plan for this booking request.</p>
               <app-service-jobs-embedded 
-                [serviceNetworkId]="getSelectedServicesData()" 
+                [BookingService]="getSelectedServicesData()" 
                 (navigateToStep)="goToStep($event)">
               </app-service-jobs-embedded>
             </div>
