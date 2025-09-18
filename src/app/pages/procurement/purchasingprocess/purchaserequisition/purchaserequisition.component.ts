@@ -97,7 +97,12 @@ export class PurchaserequisitionComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        userDepartment: {select: { department: true}},
+        priority: {select: {codeValue: true}},
+        requiredBranch: {select: { branchCode: true}}
+      }
     };
     this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
