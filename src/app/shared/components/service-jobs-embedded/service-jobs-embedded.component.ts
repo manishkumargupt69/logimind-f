@@ -42,7 +42,7 @@ interface Service {
   ]
 })
 export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
-  @Input() additionalServices: any[] = [];
+  @Input() serviceNetworkId: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   
   services: Service[] = [];
@@ -52,14 +52,14 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['additionalServices'] && !changes['additionalServices']?.firstChange) {
+    if (changes['serviceNetworkId'] && !changes['serviceNetworkId']?.firstChange) {
       this.loadServices();
     }
   }
 
   loadServices(): void {
     // Use the additional services data directly from the API
-    this.services = this.additionalServices.map(service => ({
+    this.services = this.serviceNetworkId.map(service => ({
       serviceCode: service.serviceCode,
       serviceName: service.serviceName,
       serviceJobMap: service.serviceJobMap || [],
