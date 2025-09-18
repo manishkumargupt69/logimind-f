@@ -8093,7 +8093,7 @@ export class MasterFieldConfigService {
                 editable: false,
                 validations: { required: true },
                 errorMessages: { required: 'Route name is required' },
-                template: '{{fromGeoName}} to {{toGeoName}}{{via}} – {{transportModeId}}'
+                template: '{{fromGeoName}} to {{toGeoName}}{{via}} '
 
               },
               placeholder: 'Enter route name (e.g., route1)',
@@ -8366,7 +8366,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 72.8777'
             },
             {
-              name: 'transportModeId',
+              name: 'transportMode',
               label: 'Transport Mode',
               colClass: 'col-span-3',
               config: {
@@ -8458,7 +8458,7 @@ export class MasterFieldConfigService {
               placeholder: 'Total days'
             },
             {
-              name: 'statusId',
+              name: 'status',
               label: 'Status',
               colClass: 'col-span-3',
               config: {
@@ -8489,7 +8489,7 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'fromGeoName',
+                      name: 'from',
                       label: 'From',
                       colClass: 'col-span-4',
                       type: 'text',
@@ -10030,7 +10030,7 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               placeholder: 'Enter Address Proof'
             },
-            
+
           ]
         },
         {
@@ -10696,7 +10696,7 @@ export class MasterFieldConfigService {
                   allowDelete: true
                 }
               }
-            },            
+            },
             {
               name: 'ownershipHistories',
               label: 'Ownership Histories',
@@ -11015,10 +11015,10 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if(master === 'purchaserequisition'){
+    if (master === 'purchaserequisition') {
       return [
         {
-          group : 'Basic Information',
+          group: 'Basic Information',
           fields: [
             {
               name: 'prDate',
@@ -11209,8 +11209,8 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        optionLabel: 'code',  
-                        optionValue: 'id'          
+                        optionLabel: 'code',
+                        optionValue: 'id'
                       }
                     },
                     {
@@ -11283,6 +11283,320 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'stockTransfer') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+
+            {
+              name: 'fromLocationId',
+              label: 'From Location',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'From location is required'
+                }
+              },
+              placeholder: 'Select from location',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {},
+                optionLabel: 'branchName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'toLocationId',
+              label: 'To Location',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'To location is required'
+                }
+              },
+              placeholder: 'Select to location',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {},
+                optionLabel: 'branchName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Status is required'
+                }
+              },
+              placeholder: 'Select status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            }
+          ]
+        },
+        {
+          group: 'Dates & Remarks',
+          fields: [
+            {
+              name: 'stockTransferDate',
+              label: 'Stock Transfer Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Stock transfer date is required'
+                },
+              },
+              placeholder: ' Select date',
+            },
+            {
+              name: 'dispatchDate',
+              label: 'Dispatch Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {}
+              },
+              placeholder: ' Select date',
+            },
+            {
+              name: 'receiveDate',
+              label: 'Receive Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {}
+              },
+              placeholder: ' Select date',
+            },
+            {
+              name: 'reason',
+              label: 'Reason',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Reason is required'
+                }
+              },
+              placeholder: 'Enter reason for transfer'
+            },
+            {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter any remarks'
+            },
+
+            {
+              name: 'lines',
+              label: 'Transfer Items',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'itemCode',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Item code is required'
+                        }
+                      },
+                      linkKey: 'itemCode',
+                      placeholder: 'Select item code',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'item/search-item',
+                        optionLabel: 'itemCode',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'itemId',
+                      label: 'Item ID',
+                      linkedTo: 'itemCode',
+                      linkedField: 'itemId',
+                      hidden: false,
+                      type: 'text',
+                      config: {
+                        editable: false,
+
+                      },
+                      placeholder: 'Auto-filled'
+                    },
+                    {
+                      name: 'itemGroupId',
+                      label: 'Item Group',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Item group is required'
+                        }
+                      },
+                      placeholder: 'Select item group',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'itemGroup/search-itemGroup',
+                        payload: {},
+                        optionLabel: 'itemGroupName',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'itemSubGroupId',
+                      label: 'Item Sub Group',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Item sub group is required'
+                        }
+                      },
+                      placeholder: 'Select item sub group',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'itemSubGroup/search-itemSubGroup',
+                        payload: {},
+                        optionLabel: 'itemSubGroupName',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'requestedQty',
+                      label: 'Requested Quantity',
+                      type: 'number',
+                      validations: { required: true, min: 1 },
+                      errorMessages: { required: 'Requested quantity is required' },
+                      placeholder: 'Enter requested quantity'
+                    },
+                    {
+                      name: 'dispatchedQty',
+                      label: 'Dispatched Quantity',
+                      type: 'number',
+                      validations: { min: 0 },
+                      errorMessages: { min: 'Dispatched quantity must be at least 0' },
+                      placeholder: 'Enter dispatched quantity'
+                    },
+                    {
+                      name: 'receivedQty',
+                      label: 'Received Quantity',
+                      type: 'number',
+                      validations: { min: 0 },
+                      errorMessages: { min: 'Received quantity must be at least 0' },
+                      placeholder: 'Enter received quantity'
+                    },
+                    {
+                      name: 'uomId',
+                      label: 'Unit of Measure',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'UOM is required'
+                        }
+                      },
+                      placeholder: 'Select UOM',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'UOM' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'stockStatusId',
+                      label: 'Stock Status',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Stock status is required'
+                        }
+                      },
+                      placeholder: 'Select stock status',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'Status' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'remarks',
+                      label: 'Remarks',
+                      type: 'text',
+                      placeholder: 'Enter remarks'
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0,
+                  defaultData: []
+                }
+              }
+            }
+          ]
+        }
+      ];
+    }
+
     // Add more master configs as needed
     return [];
 

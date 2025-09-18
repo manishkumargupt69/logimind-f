@@ -101,16 +101,9 @@ export class StockTransferComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        oem: { select: { name: true } },
-        goodsService: { select: { codeValue: true } },
-        itemType: { select: { codeValue: true } },
-        purpose: { select: { codeValue: true } },
-        workGroup: { select: { codeValue: true } },
-        workSubGroup: { select: { codeValue: true } },
-        itemGroup: { select: { codeValue: true } },
-        invTrackingMethod: { select: { codeValue: true } },
-        assetType: { select: { codeValue: true } },
-        fsnCategory: { select: { codeValue: true } }
+        fromLocation: true, toLocation: true, status: true,
+        lines: { include: { item: true, itemGroup: true, itemSubGroup: true, uom: true, stockStatus: true } },
+
       }
     };
 

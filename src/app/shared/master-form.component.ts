@@ -16,6 +16,7 @@ import { UtilityService } from '../layout/service/utility.service';
       [initialValue]="initialValue"
       [submitLabel]="submitLabel"
       [returnUrl]="returnUrl"
+      [master]="master"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
     ></app-dynamic-form>
@@ -144,7 +145,7 @@ export class MasterFormComponent {
       'client': '/master/client/client',
       'company': '/master/org/company',
       'user': '/master/org/user',
-      'transport-route': '/master/network/transport-route',
+      'transport-route': '/master/network/route',
       'service-network': '/master/network/service-network',
       'location': '/master/network/location',
       'ship-point': '/master/network/ship-point',

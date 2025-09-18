@@ -117,6 +117,37 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  /**
+   * Subscribe to fromGeoName value changes for transport-route master.
+   * Call this after every buildForm.
+   */
+  private setupTransportRouteFromGeoNameSync() {
+    if (this.master !== 'transport-route') return;
+    const fromGeoNameControl = this.form.get('fromGeoName');
+    if (fromGeoNameControl) {
+      fromGeoNameControl.valueChanges.subscribe(val => {
+        this.syncTransportRouteFromGeoNameToVia(val);
+      });
+    }
+  }
+  /**
+   * For master 'transport-route', when main form 'fromGeoName' changes,
+   * auto-fill the tabular form's 'fromGeoName' field and log status.
+   */
+  private syncTransportRouteFromGeoNameToVia(value: any) {
+    const viaFieldName = 'via';
+    const mainFromGeoName = this.form.get('fromGeoName');
+    const tabularForm = this.tabularForms[viaFieldName];
+    const tabularFrom = tabularForm?.get('from');
+
+    if (!tabularForm) {
+      return;
+    }
+    if (!tabularFrom) {
+      return;
+    }
+    tabularFrom.setValue(value, { emitEvent: false });
+  }
   @Input() fields: any[] = [];
   @Input() initialValue: any = {};
   @Input() submitLabel: string = 'Save';
@@ -187,9 +218,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService
-  ) { }
+  ) {
+  }
 
   ngOnInit() {
+    // Always set up sync after form is built
+    this.setupTransportRouteFromGeoNameSync();
     this.initializeTabularFields();
     this.buildForm();
     this.loadDynamicOptions();
@@ -200,8 +234,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
     this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
-    this.cityOptions = res;
-    this.setupCityAutoFill();
+      this.cityOptions = res;
+      this.setupCityAutoFill();
     });
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
@@ -243,7 +277,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['fields'] || changes['initialValue']) {
+
+    if ((changes['fields'] || changes['initialValue']) && this.master) {
       this.initializeTabularFields();
       this.buildForm();
       this.loadDynamicOptions();
@@ -251,9 +286,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
+      this.setupTransportRouteFromGeoNameSync();
+    } else if (changes['master'] && this.master) {
+      // If only master changed, still need to set up sync
+      this.setupTransportRouteFromGeoNameSync();
 
       this.setupFieldSync();
       this.updateDynamicValidators();
+
+      // Always set up sync after form is rebuilt
+      this.setupTransportRouteFromGeoNameSync();
     }
   }
 
@@ -360,6 +402,33 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     this.form = this.fb.group(group, { validators: [volumePackingValidator] });
 
+
+    // Hardcoded validation for transport-route: if tabularFieldData['via'] has entries, only LAST entry's 'to' must match main form's toGeoName
+    if (this.master === 'transport-route') {
+      this.form.setValidators([
+        ...((this.form.validator ? [this.form.validator] : [])),
+        (group: AbstractControl) => {
+          const mainToGeoName = group.get('toGeoName')?.value;
+          const tabularData = this.tabularFieldData['via'] || [];
+          if (tabularData.length > 0) {
+            const lastRow = tabularData[tabularData.length - 1];
+            // Normalize both values: trim and lowercase for case-insensitive comparison
+            const mainToNorm = (mainToGeoName || '').toString().trim().toLowerCase();
+            const lastToNorm = (lastRow?.to || '').toString().trim().toLowerCase();
+            if (mainToNorm && lastToNorm && mainToNorm !== lastToNorm) {
+              return { tabularToGeoNameMismatch: true };
+            }
+          }
+          return null;
+        }
+      ]);
+      this.form.updateValueAndValidity();
+    }
+    // After form is built, always re-setup sync for transport-route
+    if (this.master === 'transport-route') {
+      this.setupTransportRouteFromGeoNameSync();
+    }
+
     // ✅ Patch initial values again to be sure all controls get correct value
     const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
 
@@ -438,6 +507,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+    // ...existing code...
     if (this.isSubmitting) {
       return;
     }
@@ -631,6 +701,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
 
+    // Special formatting for transport-route payload
+    if (this.master === 'transport-route') {
+      // Move fromGoogleLocLatitude/Longitude and toGoogleLocLatitude/Longitude into fromGoogleLoc/toGoogleLoc
+      const fromGoogleLoc = {} as any;
+      const toGoogleLoc = {} as any;
+      if (finalPayload.fromGoogleLocLatitude !== undefined && finalPayload.fromGoogleLocLongitude !== undefined) {
+        fromGoogleLoc.latitude = finalPayload.fromGoogleLocLatitude;
+        fromGoogleLoc.longitude = finalPayload.fromGoogleLocLongitude;
+        delete finalPayload.fromGoogleLocLatitude;
+        delete finalPayload.fromGoogleLocLongitude;
+        finalPayload.fromGoogleLoc = fromGoogleLoc;
+      }
+      if (finalPayload.toGoogleLocLatitude !== undefined && finalPayload.toGoogleLocLongitude !== undefined) {
+        toGoogleLoc.latitude = finalPayload.toGoogleLocLatitude;
+        toGoogleLoc.longitude = finalPayload.toGoogleLocLongitude;
+        delete finalPayload.toGoogleLocLatitude;
+        delete finalPayload.toGoogleLocLongitude;
+        finalPayload.toGoogleLoc = toGoogleLoc;
+      }
+      // Remove any extra fields from via array, keep only from, to, kilometers
+      if (Array.isArray(finalPayload.via)) {
+        finalPayload.via = finalPayload.via.map((v: any) => ({
+          from: v.from,
+          to: v.to,
+          kilometers: v.kilometers
+        }));
+      }
+      // Remove fromGeoType and toGeoType from transport-route payload
+      delete finalPayload.fromGeoType;
+      delete finalPayload.toGeoType;
+      // Ensure routeKm is an integer if present
+      if (finalPayload.routeKm !== undefined) {
+        finalPayload.routeKm = parseInt(finalPayload.routeKm, 10);
+        if (isNaN(finalPayload.routeKm)) delete finalPayload.routeKm;
+      }
+    }
     // Emit combined payload to parent / API caller
     this.formSubmit.emit(finalPayload);
 
@@ -2372,10 +2478,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (this.editingFieldName === fieldName) {
         this.editingFieldName = '';
       }
-
-      // Trigger change detection or validation update
-      this.triggerValidationUpdate();
-
     } else {
       // Mark controls as touched if form invalid
       Object.keys(this.tabularForms[fieldName].controls)?.forEach(key => {
@@ -2385,6 +2487,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       });
     }
+    // Always trigger validation update after any add/edit
+    this.triggerValidationUpdate();
   }
 
 
@@ -2444,7 +2548,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Synchronize FormArray with tabular data
         this.syncFormArrayWithTabularData(fieldName);
 
-        // Trigger change detection for submit button validation
+        // Always trigger validation update after delete
         this.triggerValidationUpdate();
       }
     });
@@ -2456,7 +2560,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // This ensures the submit button validation is updated
     setTimeout(() => {
       if (this.form) {
-        this.form.updateValueAndValidity({ emitEvent: false });
+        this.form.updateValueAndValidity({ emitEvent: true });
       }
     }, 0);
   }
@@ -2560,16 +2664,33 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Check if we have valid tabular data when main form has no controls
   hasValidTabularData(): boolean {
+    // (Debug log removed)
 
     if (!this.tabularFields || this.tabularFields.length === 0) {
       return false;
     }
 
+    // Special case for 'transport route' master: only last tabular row's 'to' must match main toGeoName
+    if (this.master === 'transport route') {
+      if (this.tabularFields && this.tabularFields.length > 0) {
+        const tabularField = this.tabularFields[0];
+        const tabularFieldName = tabularField?.name;
+        const data = this.getTabularData(tabularFieldName);
+        const mainToGeoName = this.form?.get('toGeoName')?.value;
+        if (data.length > 0) {
+          const lastEntry = data[data.length - 1];
+          const lastTo = lastEntry?.to;
+          if (lastTo !== mainToGeoName) {
+            return false;
+          }
+        }
+      }
+    }
+
     // Check if any tabular field has data and meets minimum requirements
     return this.tabularFields.some(tabularField => {
       const fieldName = tabularField.name;
-      const data = this.tabularFieldData[fieldName] || [];
-
+      const data = this.getTabularData(fieldName);
 
       // Check if we have data
       if (data.length === 0) {
