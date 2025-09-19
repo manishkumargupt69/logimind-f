@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { PURCHASE_REQUISITION_ENDPOINTS } from '@/apiEndPoint';
+import { PURCHASE_REQUISITION_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +33,33 @@ export class PurchasingprocessService {
   addPurchaseRequisition(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+// RFQ API
+  getRfq(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${RFQ_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteRfq(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${RFQ_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateRfq(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${RFQ_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addRfq(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${RFQ_ENDPOINTS['ADD']}`, data
     );
   }
 

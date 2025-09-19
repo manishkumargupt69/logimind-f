@@ -8093,7 +8093,7 @@ export class MasterFieldConfigService {
                 editable: false,
                 validations: { required: true },
                 errorMessages: { required: 'Route name is required' },
-                template: '{{fromGeoName}} to {{toGeoName}}{{via}} '
+                template: '{{fromGeoName}} to {{toGeoName}}{{via}} – {{transportModeId}}'
 
               },
               placeholder: 'Enter route name (e.g., route1)',
@@ -8366,7 +8366,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 72.8777'
             },
             {
-              name: 'transportMode',
+              name: 'transportModeId',
               label: 'Transport Mode',
               colClass: 'col-span-3',
               config: {
@@ -8458,7 +8458,7 @@ export class MasterFieldConfigService {
               placeholder: 'Total days'
             },
             {
-              name: 'status',
+              name: 'statusId',
               label: 'Status',
               colClass: 'col-span-3',
               config: {
@@ -8489,7 +8489,7 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'from',
+                      name: 'fromGeoName',
                       label: 'From',
                       colClass: 'col-span-4',
                       type: 'text',
@@ -11048,8 +11048,8 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'user/search-user',
-                optionLabel: 'department',
+                endpoint: 'department/search-department',
+                optionLabel: 'name',
                 optionValue: 'id'
               },
               placeholder: 'Select User Department'
@@ -11269,6 +11269,459 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter justification'
                     },
                   ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
+              }
+            },
+          ]
+        }
+      ]
+    }
+    if (master === 'rfq') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'rfqName',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'rfqPhone',
+              label: 'Mobile',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  required: 'Mobile number is required',
+                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
+                  minlength: 'Mobile number must be exactly 10 digits',
+                  maxlength: 'Mobile number must be exactly 10 digits'
+                }
+              },
+              placeholder: 'e.g. 9876543210',
+              transformType: 'numbers-only'
+            },
+            {
+              name: 'rfqEmail',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                  pattern: 'Please enter a valid email address format'
+                }
+              },
+              placeholder: 'e.g. user@example.com',
+            },
+            {
+              name: 'rfqNumber',
+              label: 'RFQ Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'RFQ number is required',
+                  min: 'RFQ number must be a positive number',
+                }
+              },
+              placeholder: 'e.g. 0001',
+              transformType: 'numbers-only'
+            },
+            {
+              name: 'rfqDate',
+              label: 'RFQ Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true
+              },
+              placeholder: 'RFQ Date'
+            },
+            {
+              name: 'rfqResponse',
+              label: 'RFQ Response',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'It can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Delivery location is required'
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'code',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Delivery location is required'
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                optionLabel: 'itemGroupCode',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'deliveryLocationId',
+              label: 'Delivery Location',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Delivery location is required'
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchName',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'rfqItem',
+              label: 'RFQ Items Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one purchase requisition details is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'itemCodeiD',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'select',
+
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Item code is required'
+                        }
+                      },
+                      placeholder: 'Select an item code',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'item/search-item',
+                        optionLabel: 'itemCode',
+                        optionValue: 'id'
+                      },
+                    },
+                    {
+                      name: 'itemDescription',
+                      label: 'Item Description',
+                      type: 'text',
+                      config: {
+                        validations: { required: true },
+                        errorMessages: { required: 'Item description is required' },
+                      },
+                      placeholder: 'Enter description',
+                      transFormType: 'capitalize'
+                    },
+                    {
+                      name: 'uomId',
+                      label: 'UOM ID',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'UOM is required'
+                        }
+                      },
+                      placeholder: 'Select UOM',
+                      options: {
+                        type: 'dynamic',
+                        payload: {
+                          filters: { codeType: 'UOM' }
+                        },
+                        endpoint: 'quick/search-generalCode',
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'expectedDeliveryDate',
+                      label: 'Expected Delivery Date',
+                      type: 'date',
+                      validations: { required: true },
+                      errorMessages: { required: 'Expected Delivery Date is required' },
+                      placeholder: 'Enter date'
+                    },
+                    {
+                      name: 'remarks',
+                      label: 'Remarks',
+                      type: 'text',
+                      validations: { required: false },
+                      placeholder: 'Enter remarks',
+                      transFormType: 'capitalize'
+                    },
+                    {
+                      name: 'specification',
+                      label: 'Specification',
+                      type: 'text',
+                      validations: { required: false },
+                      placeholder: 'Enter justification',
+                      transFormType: 'capitalize'
+                    },
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
+              }
+            },
+            {
+              name: 'rfqSupplier',
+              label: 'RFQ Supplier Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one purchase requisition details is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'vendorCodeId',
+                      label: 'Vendor Code',
+                      colClass: 'col-span-3',
+                      type: 'select',
+
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Vendor code is required'
+                        }
+                      },
+                      placeholder: 'Select an vendor code',
+                      linkKey: 'vendor',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'vendor/search-vendor',
+                        optionLabel: 'cod',
+                        optionValue: 'id'
+                      },
+                    },
+                    {
+                      name: 'vendorName',
+                      label: 'Vendor Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from vendor code',
+                      linkedTo: 'vendor',
+                      linkedField: 'name',
+                      hidden: true,
+                      config: {
+                        editable: false
+                      }
+                    },
+                    {
+                      name: 'vendorAddress',
+                      label: 'Vendor Address',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from vendor code',
+                      hidden: true,
+                      linkedTo: 'vendor',
+                      linkedField: 'address1',
+                      config: {
+                        editable: false
+                      }
+                    },
+                    {
+                      name: 'rfqSupplierName',
+                      label: 'RFQ Supplier Name',
+                      type: 'text',
+                      validations: {
+                        required: true
+                      },
+                      errorMessages: { required: 'Contact name is required' },
+                      placeholder: 'Enter contact name'
+                    },
+                    {
+                      name: 'rfqSupplierPhone',
+                      label: 'Supplier Phone Number',
+                      type: 'text',
+                      config: {
+                        type: 'text',
+                        editable: true,
+                        validations: {
+                          required: true,
+                          pattern: '^[6-9]\\d{9}$',
+                          minlength: 10,
+                          maxlength: 10
+                        },
+                        errorMessages: {
+                          required: 'Phone number is required',
+                          pattern: 'Phone number must start with 6, 7, 8, or 9',
+                          minlength: 'Phone number must be exactly 10 digits',
+                          maxlength: 'Phone number must be exactly 10 digits'
+                        }
+                      },
+                      transformType: 'numbers-only',
+                      placeholder: 'e.g. 9876543210',
+                    },
+                    {
+                      name: 'rfqSupplierEmail',
+                      label: 'Email',
+                      type: 'email',
+                      validations: {
+                        required: true,
+                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                      },
+                      errorMessages: {
+                        required: 'Email is required',
+                        pattern: 'Invalid email format'
+                      },
+                      placeholder: 'Enter email address'
+                    },
+                    {
+                      name: 'sendOn',
+                      label: 'Send On',
+                      type: 'text',
+                      validations: { required: false },
+                      placeholder: 'Enter send on',
+                      transFormType: 'capitalize'
+                    },
+                    {
+                      name: 'rfqResponseStatusId',
+                      label: 'RFQ Response Status',
+                      type: 'select',
+                      validations: { required: false },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'Status' } },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Claim Status'
+                    },],
                   defaultData: [],
                   allowAdd: true,
                   allowEdit: true,
@@ -11596,7 +12049,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
     // Add more master configs as needed
     return [];
 
