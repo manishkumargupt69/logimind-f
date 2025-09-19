@@ -50,7 +50,12 @@ export const MASTER_ROUTES: Routes = [
         path: 'quick-code',
         data: { breadcrumb: 'Quick Code' },
         loadChildren: () => import('./quickCode/quick-code.route').then(q => q.QUICK_ROUTES)
-      }
+      },
+      {
+        path: 'finance',
+        data: { breadcrumb: 'FINANCE' },
+        loadChildren: () => import('./finance/finance.route').then(f => f.FINANCE_ROUTES)
+      },
       // Add more masters here
     ]
   }
