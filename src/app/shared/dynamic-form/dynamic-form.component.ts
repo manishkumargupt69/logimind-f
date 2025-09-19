@@ -222,10 +222,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    // Always set up sync after form is built
-    this.setupTransportRouteFromGeoNameSync();
     this.initializeTabularFields();
     this.buildForm();
+    // Always set up sync after both forms are built
+    this.setupTransportRouteFromGeoNameSync();
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
@@ -775,7 +775,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const formValue = this.form.getRawValue();
 
+    // Only hide from UI, not from form group
     return fields.filter(field => {
+      if (field.hide === true) return false; // Hide from UI only
       if (!field.showWhen) return true;
       return this.evaluateShowWhen(field.showWhen, formValue);
     });

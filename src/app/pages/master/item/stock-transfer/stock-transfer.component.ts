@@ -100,9 +100,26 @@ export class StockTransferComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        fromLocation: true, toLocation: true, status: true,
-        lines: { include: { item: true, itemGroup: true, itemSubGroup: true, uom: true, stockStatus: true } },
+
+      "include": {
+        "fromLocation": {
+          "select": { "branchName": true }
+        },
+        "toLocation": {
+          "select": { "branchName": true }
+        },
+        "status": {
+          "select": { "codeValue": true }
+        },
+        "lines": {
+          "include": {
+            "itemGroup": { "select": { "itemGroupName": true } },
+            "itemSubGroup": { "select": { "itemSubGroupName": true } },
+            "stockStatus": { "select": { "codeValue": true } },
+            "uom": { "select": { "codeValue": true } }
+          }
+
+        }
 
       }
     };

@@ -58,7 +58,7 @@ export class MasterFormComponent {
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'location', 'ship-point', 'driver',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq'].includes(segment)
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq', 'istnDispatch', 'istnReceive'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -171,6 +171,8 @@ export class MasterFormComponent {
       'department': '/master/org/department',
       'purchaserequisition': '/procurement/purchasingprocess/purchaserequisition',
       'rfq': '/procurement/purchasingprocess/rfq',
+      'istnDispatch': '/master/item/istn-dispatch',
+      'istnReceive': '/master/item/istn-receive'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

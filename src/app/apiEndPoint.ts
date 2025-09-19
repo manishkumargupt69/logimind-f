@@ -488,3 +488,17 @@ export const RFQ_ENDPOINTS = {
     DELETE: 'rfq/delete-rfq',
     GET_DETAIL: 'rfq/details-rfq'
 };
+export const ISTN_DISPATCH_ENDPOINTS = {
+    GET_ALL: 'istnDispatch/search-istnDispatch',
+    ADD: 'istnDispatch/add-istnDispatch',
+    UPDATE: 'istnDispatch/update-istnDispatch',
+    DELETE: 'istnDispatch/delete-istnDispatch',
+    GET_DETAIL: 'istnDispatch/details-istnDispatch'
+};
+export const ISTN_RECEIVE_ENDPOINTS = {
+    GET_ALL: 'istnReceived/search-istnReceived',
+    ADD: 'istnReceived/add-istnReceived',
+    UPDATE: 'istnReceived/update-istnReceived',
+    DELETE: 'istnReceived/delete-istnReceived',
+    GET_DETAIL: 'istnReceived/details-istnReceived'
+};
