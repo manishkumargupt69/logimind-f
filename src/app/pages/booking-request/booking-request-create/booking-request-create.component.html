@@ -254,7 +254,7 @@
                   dateFormat="dd/mm/yy"
                   placeholder="PickUp Date"
                     class="w-full"
-                  [minDate]="today"
+                  [minDate]="isEditMode ? null : today"
                   [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -273,7 +273,7 @@
                   id="edd" 
                   formControlName="edd"
                   dateFormat="dd/mm/yy"
-                  [minDate]="today"
+                  [minDate]="isEditMode ? null : today"
                   placeholder="System Calculated"
                   class="w-full"
                   [style]="{
@@ -295,7 +295,7 @@
                   dateFormat="dd/mm/yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)"
                     class="w-full"
-                  [minDate]="today"
+                  [minDate]="isEditMode ? null : today"
                   [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -721,9 +721,7 @@
                 <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                     
                       <th>GHU</th>
-                      <th>Booking Type For</th>
                       <th>GHU Description</th>
                       <th>Qty</th>
                       <th>Weight</th>
@@ -739,17 +737,17 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
-                      <td>{{ getGHULabel(shipment.ghu) }}</td>
-                      <td>{{ shipment.ghuDescription }}</td>
-                      <td>{{ shipment.quantity }}</td>
-                      <td>{{ shipment.weight | number:'1.2-2' }}</td>
-                      <td>{{ shipment.dimensions }}</td>
-                      <td>{{ shipment.volume | number:'1.2-2' }}</td>
-                      <td>{{ shipment.ghuSrNo }}</td>
-                      <td>{{ getContainsLabel(shipment.materialId) }}</td>
-                      <td>{{ shipment.goodsValue | number:'1.2-2' }}</td>
-                      <td>{{ shipment.hsnCode }}</td>
-                      <td>{{ getHazardousLabel(shipment.isHazardous) }}</td>
+                      <td>{{ getGHULabel(shipment?.ghuid) }}</td>
+                      <td>{{ shipment?.ghuDescription }}</td>
+                      <td>{{ shipment?.quantity }}</td>
+                      <td>{{ shipment?.weight | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.dimensions }}</td>
+                      <td>{{ shipment?.volume | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.ghuSrNo }}</td>
+                      <td>{{ getContainsLabel(shipment?.materialId) }}</td>
+                      <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.hsnCode }}</td>
+                      <td>{{ getHazardousLabel(shipment?.isHazardous) }}</td>
                       <td>
                         <button 
                           pButton 
