@@ -166,6 +166,13 @@ export const LOCATION_ENDPOINTS = {
     DELETE: `location/delete-location`,
     GET_DETAIL: `location/details-location`
 };
+export const GN = {
+    ADD: `gc/add-gc`,
+    GET_ALL: `gc/search-gc`,
+    UPDATE: `gc/update-gc`,
+    DELETE: `gc/delete-gc`,
+    GET_DETAIL: `gc/details-gc`
+};
 
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
@@ -375,7 +382,7 @@ export const BOOKING_ENDPOINTS = {
     UPDATE: 'booking/update-booking',
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',
-    GET_BY_ID: 'booking/get-booking'
+    GET_BY_ID: 'booking/details-booking'
 };
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
