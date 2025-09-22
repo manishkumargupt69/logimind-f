@@ -31,10 +31,11 @@ export interface UploadedFile {
   type: string;
   lastModified: number;
   objectURL: string;
-  originalFile: File;
+  originalFile: File | null;
   documentType?: string;
   documentNumber?: string;
   description?: string;
+  attachmentUrl?: string; // for backend files
 }
 
 @Component({
@@ -105,7 +106,25 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.selectedFiles = [...this.existingFiles];
+    // Map backend files (edit mode) to UploadedFile shape if needed
+    this.selectedFiles = (this.existingFiles || []).map((file: any) => {
+      // If already an UploadedFile (has objectURL or originalFile), return as is
+      if (file.objectURL || file.originalFile) return file;
+      // If backend file (has attachmentUrl), map to UploadedFile shape
+      return {
+        id: file.id || this.generateId(),
+        name: file.name || file.documentName || file.documentNumber || 'Document',
+        size: file.size || 0,
+        type: file.type || '',
+        lastModified: file.lastModified || 0,
+        objectURL: file.attachmentUrl || '',
+        originalFile: null,
+        documentType: file.documentType,
+        documentNumber: file.documentNumber || file.documentName,
+        description: file.description,
+        attachmentUrl: file.attachmentUrl
+      };
+    });
     this.emitFilesChange();
   }
 
@@ -312,6 +331,17 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
   // Preview functionality
   previewFile(file: UploadedFile) {
+    // If file is from backend and has no type, try to infer type from extension
+    if (!file.type && file.name) {
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      if (ext === 'pdf') file.type = 'application/pdf';
+      if (['jpg','jpeg','png','gif','bmp','webp'].includes(ext || '')) file.type = 'image/' + ext;
+    }
+    // If no objectURL but has attachmentUrl, use that for preview
+    const backendFile = file as UploadedFile & { attachmentUrl?: string };
+    if (!file.objectURL && backendFile.attachmentUrl) {
+      file.objectURL = backendFile.attachmentUrl;
+    }
     this.currentPreviewFile = file;
     this.filePreviewVisible = true;
     this.filePreview.emit(file);

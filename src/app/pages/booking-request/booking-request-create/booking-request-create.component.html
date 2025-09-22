@@ -1380,7 +1380,7 @@
               <app-file-upload
                 [config]="fileUploadConfig"
                 [documentTypeOptions]="documentTypeOptions"
-                [existingFiles]="uploadedFiles"
+                [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)"
                 (filePreview)="onFilePreview($event)"
                 (fileDownload)="onFileDownload($event)"

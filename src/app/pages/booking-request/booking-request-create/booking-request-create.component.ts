@@ -573,11 +573,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               }));
             });
 
-            this.messageService.add({
-              severity: 'info',
-              summary: 'Edit Mode',
-              detail: 'Booking data loaded for editing'
+            // Patch documents array for edit mode
+            const documentsArray = this.bookingForm.get('documents') as FormArray;
+            documentsArray.clear();
+            (mockBookingData.attachments || []).forEach((doc: any) => {
+              documentsArray.push(this.fb.group({
+                documentName: [doc.documentNumber],
+                documentType: [doc.documentType],
+                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                description: [doc.description],
+                attachmentUrl: [doc.attachmentUrl],
+                id: [doc.id]
+              }));
             });
+
+            // Update displayDocumentArray for preview and table binding
+            this.displayDocumentArray = (mockBookingData.attachments || []).map((doc: any) => ({
+              documentName: doc.documentNumber,
+              documentType: doc.documentType,
+              description: doc.description,
+              attachmentUrl: doc.attachmentUrl,
+              id: doc.id
+            }));
+
 
             this.tempDocumentForm = this.fb.group({
               documentName: ['', ],
