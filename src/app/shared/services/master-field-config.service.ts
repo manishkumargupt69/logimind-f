@@ -11817,12 +11817,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-          ]
-        },
-        {
-          group: 'Dates & Remarks',
-          fields: [
+            },
             {
               name: 'stockTransferDate',
               label: 'Stock Transfer Date',
@@ -11887,7 +11882,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter any remarks'
             },
-
             {
               name: 'lines',
               label: 'Transfer Items',
