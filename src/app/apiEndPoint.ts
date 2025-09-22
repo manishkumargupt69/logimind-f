@@ -473,11 +473,18 @@ export const PURCHASE_REQUISITION_ENDPOINTS = {
     UPDATE: 'purchaserequisition/update-purchaserequisition',
     DELETE: 'purchaserequisition/delete-purchaserequisition',
     GET_DETAIL: 'purchaserequisition/details-purchaserequisition'
-}; export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
+};
+export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',
     ADD: 'internalStockTransfer/add-internalStockTransfer',
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
     GET_DETAIL: 'internalStockTransfer/details-internalStockTransfer'
 };
-
+export const RFQ_ENDPOINTS = {
+    GET_ALL: 'rfq/search-rfq',
+    ADD: 'rfq/add-rfq',
+    UPDATE: 'rfq/update-rfq',
+    DELETE: 'rfq/delete-rfq',
+    GET_DETAIL: 'rfq/details-rfq'
+};
