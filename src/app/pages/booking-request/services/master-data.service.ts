@@ -12,7 +12,8 @@ import {
   QUICK_CODE_ENDPOINTS,
   SERVICE_TYPE_ENDPOINTS,
   POSTALCODE_ENDPOINTS,
-  LOCATION_ENDPOINTS
+  LOCATION_ENDPOINTS,
+  GN
 } from '../../../apiEndPoint';
 
 export interface Customer {
@@ -143,7 +144,7 @@ export class MasterDataService {
     return this.http.post(`${environment.baseUrl}${LOCATION_ENDPOINTS['GET_ALL']}`, payload);
   }
   getAllConsignmentNotes(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrl}${GN['GET_ALL']}`, payload);
   }
 
   // e-Waybill API
