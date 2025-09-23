@@ -255,7 +255,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuName: [''],
       ghuCode: [''],
       quantity: [0, [Validators.min(1)]],
-      weight: [0, [Validators.min(0)]],
+      weight: [0, []],
       dimensions: [''],
       volume: [0, [Validators.min(0)]],
       materialId: [''],
@@ -353,147 +353,272 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
   private loadBookingForEdit(): void {
-    let mockBookingData: any;
     if (!this.bookingId) return;
-    this.bookingService.getBookingById(this.bookingId).subscribe({
-        next: (response) => {
-          if (response.success) {
-            mockBookingData = response.data?.data;
-          } 
-        },
-        error: (error) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to update booking request. Please try again.'
-          });
-        }
-      });
+    const payload = {include: {
+      Charge: true,
+      instructions: true,
+      shipmentDetails: true,
+      invoice: true,
+      attachments : true,
+      BookingService : { include : { service : true } }
+    },}
 
+    this.bookingService.getBookingById(this.bookingId, payload).subscribe({
+      next: (response) => {
+        const mockBookingData = response?.data?.data;
+        if (!mockBookingData) return;
 
-      // Patch simple fields (exclude arrays)
-      const {
-        Charge,
-        instructions,
-        shipmentDetails,
-        invoice,
-        // if present
-        ...simpleFields
-      } = mockBookingData;
-
-      // Patch dropdowns with full object from options if id is present
-      const dropdownFields = [
-        { key: 'consignorId', options: this.consignorOptions },
-        { key: 'consigneeId', options: this.consigneeOptions },
-        { key: 'customerId', options: this.customerOptions },
-        { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
-        { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
-        { key: 'BookingService', options: this.BookingServiceOptions },
-        { key: 'riskCoverId', options: this.riskCoverOptions },
-        { key: 'customerContractId', options: this.customerContractId },
-      ];
-      const patchedFields: any = { ...simpleFields };
-      dropdownFields.forEach(field => {
-        const value = (simpleFields as any)[field.key];
-        if (value && Array.isArray(field.options)) {
-          const match = field.options.find((opt: any) => (opt.id || opt.value) === value);
-          if (match) {
-            patchedFields[field.key] = match;
+        // Patch customer, consignor, consignee first
+        const { customerId, consignorId, consigneeId } = mockBookingData;
+        if (customerId) {
+          const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
+          if (customerOpt) {
+            this.bookingForm.patchValue({
+              customerId: customerOpt.value,
+              customerCode: customerOpt.data?.code,
+              customerName: customerOpt.data?.name
+            });
           }
         }
-      });
-      this.bookingForm.patchValue(patchedFields);
+        if (consignorId) {
+          const consignorOpt = this.consignorOptions.find(opt => opt.value === consignorId);
+          if (consignorOpt) {
+            this.bookingForm.patchValue({
+              consignorId: consignorOpt.value,
+              consignorName: consignorOpt.label,
+              consignorCode: consignorOpt.data?.consignorCode,
+              consignorAddress: consignorOpt.data?.address,
+              consignorEmail: consignorOpt.data?.email,
+              consignorMobile: consignorOpt.data?.phone
+            });
+          }
+        }
+        if (consigneeId) {
+          const consigneeOpt = this.consigneeOptions.find(opt => opt.value === consigneeId);
+          if (consigneeOpt) {
+            this.bookingForm.patchValue({
+              consigneeId: consigneeOpt.value,
+              consigneeName: consigneeOpt.label,
+              consigneeCode: consigneeOpt.data?.consigneeCode,
+              consigneeAddress: consigneeOpt.data?.address,
+              consigneeEmail: consigneeOpt.data?.email,
+              consigneeMobile: consigneeOpt.data?.phone
+            });
+          }
+        }
 
-      // Patch Charge array
-      const chargeArray = this.bookingForm.get('Charge') as FormArray;
-      chargeArray.clear();
-      (Charge || []).forEach((item: any) => {
-        chargeArray.push(this.fb.group({
-          chargeTypeId: [item.chargeTypeId],
-          chargeRate: [item.chargeRate],
-          chargeable: [item.chargeable],
-          UOMId: [item.UOMId],
-          chargeValue: [item.chargeValue],
-          taxRate: [item.taxRate],
-          taxValue: [item.taxValue],
-          totalAmount: [item.totalAmount]
-        }));
-      });
+        // Now load dependent branch options
+        setTimeout(() => {
+          if (consignorId) this.loadDeliveryBranchOptions();
+          if (consigneeId) this.loadServingBranchOptions();
+          // Load contract options if customerContractId is present
+          if (mockBookingData.customerContractId && customerId) {
+            this.loadContractOptionsByCustomer(customerId);
+            // Wait for contract options to load, then patch the contract value
+            setTimeout(() => {
+              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              if (contractOpt) {
+                this.bookingForm.patchValue({ customerContractId: contractOpt.value });
+              }
+            }, 300);
+          }
+          // Wait for branch options to load, then patch branch fields
+          setTimeout(() => {
+            if (mockBookingData.deliveryBranchId) {
+              const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
+              if (deliveryOpt) {
+                this.bookingForm.patchValue({ deliveryBranchId: deliveryOpt.value });
+              }
+            }
+            if (mockBookingData.servingBranchId) {
+              const servingOpt = this.servingBranchOptions.find(opt => opt.value === mockBookingData.servingBranchId);
+              if (servingOpt) {
+                this.bookingForm.patchValue({ servingBranchId: servingOpt.value });
+              }
+            }
+            // Now patch the rest of the form (other fields, arrays, etc.)
+            // Patch simple fields (exclude arrays)
+            const {
+              Charge = [],
+              instructions = [],
+              shipmentDetails = [],
+              invoice = [],
+              // if present
+              ...simpleFields
+            } = mockBookingData || {};
 
-      // Patch instructions array
-      const instructionsArray = this.bookingForm.get('instructions') as FormArray;
-      instructionsArray.clear();
-      (instructions || []).forEach((item: any) => {
-        instructionsArray.push(this.fb.group({
-          instructionType: [item.instructionType],
-          instructionName: [item.instructionName],
-          description: [item.description],
-          isAutoPopulated: [false]
-        }));
-      });
+            // Patch dropdowns with full object from options if id is present
+            const dropdownFields = [
+              { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
+              { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
+              { key: 'BookingService', options: this.BookingServiceOptions },
+              { key: 'riskCoverId', options: this.riskCoverOptions },
+              { key: 'customerContractId', options: this.customerContractId }
+            ];
+            const patchedFields: any = { ...simpleFields };
+            dropdownFields.forEach(field => {
+              const value = (simpleFields as any)[field.key];
+              if (value && Array.isArray(field.options)) {
+                let match = field.options.find((opt: any) => (opt.id || opt.value) === value);
+                if (!match && typeof value === 'object' && value.id) {
+                  match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
+                }
+                if (match) {
+                  patchedFields[field.key] = match.value;
+                  if (field.key === 'transportServiceTypeId') {
+                    patchedFields['transportServiceTypeLabel'] = match.label;
+                  }
+                  if (field.key === 'transportSubServiceId') {
+                    patchedFields['transportSubServiceLabel'] = match.label;
+                  }
+                } else {
+                  patchedFields[field.key] = value;
+                }
+              }
+            });
+            // Patch all other fields first
+            this.bookingForm.patchValue(patchedFields);
+            // Now patch date fields explicitly (after other fields)
+            const dateFields = ['brDateTime', 'edd', 'pickupDateTime', 'rdd'];
+            const datePatch: any = {};
+            dateFields.forEach(field => {
+              let dateVal = mockBookingData[field];
+              if (dateVal) {
+                // Accept both string and Date
+                if (typeof dateVal === 'string' || typeof dateVal === 'number') {
+                  const parsed = new Date(dateVal);
+                  datePatch[field] = isNaN(parsed.getTime()) ? null : parsed;
+                } else if (dateVal instanceof Date) {
+                  datePatch[field] = dateVal;
+                } else {
+                  datePatch[field] = null;
+                }
+              }
+            });
+            if (Object.keys(datePatch).length > 0) {
+              this.bookingForm.patchValue(datePatch);
+              // Force update value and validity for date fields
+              Object.keys(datePatch).forEach(field => {
+                const ctrl = this.bookingForm.get(field);
+                if (ctrl) {
+                  ctrl.setValue(datePatch[field]);
+                  ctrl.updateValueAndValidity();
+                }
+              });
+            }
 
-      // Patch shipmentDetails array
-      const shipmentArray = this.bookingForm.get('shipmentDetails') as FormArray;
-      shipmentArray.clear();
-      (shipmentDetails || []).forEach((item: any) => {
-        shipmentArray.push(this.fb.group({
-          ghuid: [item.ghuid],
-          ghuDescription: [item.ghuDescription],
-          ghuSrNo: [item.ghuSrNo],
-          ghuName: [item.ghuName],
-          ghuCode: [item.ghuCode],
-          quantity: [item.quantity],
-          weight: [item.weight],
-          dimensions: [''], // You may want to format this
-          volume: [item.volume],
-          materialId: [item.materialId],
-          goodsValue: [item.goodsValue],
-          hsnCode: [item.hsnCode],
-          isHazardous: [item.isHazardous]
-        }));
-      });
+         
 
-      // Patch invoice array
-      const invoiceArray = this.bookingForm.get('invoice') as FormArray;
-      invoiceArray.clear();
-      (invoice || []).forEach((item: any) => {
-        invoiceArray.push(this.fb.group({
-          invoiceNumber: [item.invoiceNumber],
-          invoiceDate: [item.invoiceDate],
-          value: [item.value],
-          eWaybill: [item.eWaybill],
-          expiryDate: [item.expiryDate]
-        }));
-      });
+            // Patch Charge array
+            const chargeArray = this.bookingForm.get('Charge') as FormArray;
+            chargeArray.clear();
+            (Charge || []).forEach((item: any) => {
+              chargeArray.push(this.fb.group({
+                chargeTypeId: [item.chargeTypeId],
+                chargeRate: [item.chargeRate],
+                chargeable: [item.chargeable],
+                UOMId: [item.UOMId],
+                chargeValue: [item.chargeValue],
+                taxRate: [item.taxRate],
+                taxValue: [item.taxValue],
+                totalAmount: [item.totalAmount]
+              }));
+            });
 
-      // // Optionally patch documents array if present in data
-      // if (documents && Array.isArray(documents)) {
-      //   const documentsArray = this.bookingForm.get('documents') as FormArray;
-      //   documentsArray.clear();
-      //   documents.forEach((item: any) => {
-      //     documentsArray.push(this.fb.group({
-      //       documentNumber: [item.documentNumber],
-      //       documentType: [item.documentType],
-      //       description: [item.description],
-      //       fileUpload: [null]
-      //     }));
-      //   });
-      // }
+            // Patch instructions array
+            const instructionsArray = this.bookingForm.get('instructions') as FormArray;
+            instructionsArray.clear();
+            (instructions || []).forEach((item: any) => {
+              instructionsArray.push(this.fb.group({
+                instructionType: [item.instructionType],
+                instructionName: [item.instructionName],
+                description: [item.description],
+                isAutoPopulated: [false]
+              }));
+            });
 
-      this.messageService.add({
-        severity: 'info',
-        summary: 'Edit Mode',
-        detail: 'Booking data loaded for editing'
-      });
-    
+            // Patch shipmentDetails array
+            const shipmentArray = this.bookingForm.get('shipmentDetails') as FormArray;
+            shipmentArray.clear();
+            (shipmentDetails || []).forEach((item: any) => {
+              shipmentArray.push(this.fb.group({
+                ghuid: [item.ghuid],
+                ghuDescription: [item.ghuDescription],
+                ghuSrNo: [item.ghuSrNo],
+                ghuName: [item.ghuName],
+                ghuCode: [item.ghuCode],
+                quantity: [item.quantity],
+                weight: [item.weight],
+                dimensions: [''], // You may want to format this
+                volume: [item.volume],
+                materialId: [item.materialId],
+                goodsValue: [item.goodsValue],
+                hsnCode: [item.hsnCode],
+                isHazardous: [item.isHazardous]
+              }));
+            });
+            // Update displayShipmentDetailsArray for table binding
+            this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
 
-    this.tempDocumentForm = this.fb.group({
-      documentName: ['', ],
-      documentType: ['', ],
-      fileUpload: [null, ],
-      description: [''],
+            // Patch invoice array
+            const invoiceArray = this.bookingForm.get('invoice') as FormArray;
+            invoiceArray.clear();
+            (invoice || []).forEach((item: any) => {
+              invoiceArray.push(this.fb.group({
+                invoiceNumber: [item.invoiceNumber],
+                invoiceDate: [item.invoiceDate],
+                value: [item.value],
+                eWaybill: [item.eWaybill],
+                expiryDate: [item.expiryDate]
+              }));
+            });
+
+            // Patch documents array for edit mode
+            const documentsArray = this.bookingForm.get('documents') as FormArray;
+            documentsArray.clear();
+            (mockBookingData.attachments || []).forEach((doc: any) => {
+              documentsArray.push(this.fb.group({
+                documentName: [doc.documentNumber],
+                documentType: [doc.documentType],
+                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                description: [doc.description],
+                attachmentUrl: [doc.attachmentUrl],
+                id: [doc.id]
+              }));
+            });
+
+            // Update displayDocumentArray for preview and table binding
+            this.displayDocumentArray = (mockBookingData.attachments || []).map((doc: any) => ({
+              documentName: doc.documentNumber,
+              documentType: doc.documentType,
+              description: doc.description,
+              attachmentUrl: doc.attachmentUrl,
+              id: doc.id
+            }));
+
+
+            this.tempDocumentForm = this.fb.group({
+              documentName: ['', ],
+              documentType: ['', ],
+              fileUpload: [null, ],
+              description: [''],
+            });
+          }, 300);
+        }, 300);
+      },
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update booking request. Please try again.'
+        });
+      }
     });
-  }
+
+
+
+      }
+  
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -930,10 +1055,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   saveShipmentDetail(): void {
     const validators = {
       ghuid: [],
-      // Add more validators as needed, e.g.:
-      // quantity: [, Validators.min(1)],
-      // weight: [, Validators.min(0)],
-      // materialId: [],
+   
     };
     this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
   }
