@@ -126,6 +126,7 @@
         [placeholder]="field?.placeholder"
         [filter]="field?.filter ?? true"
         [appendTo]="'body'"
+        [showClear]="true"
         [disabled]="field.config?.editable === false"
         [style]="{'width': '100%', 'maxWidth': '20rem', 'minHeight': '2.5rem'}"
         [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"

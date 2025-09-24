@@ -1,4 +1,5 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -10,12 +11,13 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { StockTransferFormComponent } from './stock-transfer-form.component';
 
 @Component({
   selector: 'app-stock-transfer',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, StockTransferFormComponent],
   templateUrl: './stock-transfer.component.html',
   styleUrl: './stock-transfer.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -41,6 +43,9 @@ export class StockTransferComponent implements OnDestroy {
   moduleName = '';
   componentName = '';
   columnDefs = [];
+  showStockForm = false;
+  selectedRow: any = null;
+  formMode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -79,9 +84,14 @@ export class StockTransferComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+    // If selection is part of payload, update selectedRow
+    if (payload.selectedRow) {
+      this.selectedRow = payload.selectedRow;
+    }
   }
 
   setToolbarPermissions() {
@@ -100,17 +110,27 @@ export class StockTransferComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        oem: { select: { name: true } },
-        goodsService: { select: { codeValue: true } },
-        itemType: { select: { codeValue: true } },
-        purpose: { select: { codeValue: true } },
-        workGroup: { select: { codeValue: true } },
-        workSubGroup: { select: { codeValue: true } },
-        itemGroup: { select: { codeValue: true } },
-        invTrackingMethod: { select: { codeValue: true } },
-        assetType: { select: { codeValue: true } },
-        fsnCategory: { select: { codeValue: true } }
+
+      "include": {
+        "fromLocation": {
+          "select": { "branchName": true }
+        },
+        "toLocation": {
+          "select": { "branchName": true }
+        },
+        "status": {
+          "select": { "codeValue": true }
+        },
+        "lines": {
+          "include": {
+            "itemGroup": { "select": { "itemGroupName": true } },
+            "itemSubGroup": { "select": { "itemSubGroupName": true } },
+            "stockStatus": { "select": { "codeValue": true } },
+            "uom": { "select": { "codeValue": true } }
+          }
+
+        }
+
       }
     };
 
@@ -120,29 +140,84 @@ export class StockTransferComponent implements OnDestroy {
     });
   }
 
-  async addData() {
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
-      info: {
-        master: 'stockTransfer',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+  onAdd() {
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.showStockForm = true;
   }
 
-  async editData(row: any) {
+
+  onEdit(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
-      info: {
-        master: 'stockTransfer',
-        initialValue: selected,
-        returnUrl: this.router.url
+    // Map dropdown fields in lines to id for PrimeNG prefill
+    const mappedLines = (row.lines || []).map((line: { itemGroup: { id: any; }; itemGroupId: any; itemSubGroup: { id: any; }; itemSubGroupId: any; stockStatus: { id: any; }; stockStatusId: any; uom: { id: any; }; uomId: any; }) => ({
+      ...line,
+      itemGroupId: line.itemGroup?.id || line.itemGroupId,
+      itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+      stockStatusId: line.stockStatus?.id || line.stockStatusId,
+      uomId: line.uom?.id || line.uomId
+    }));
+    this.formMode = 'edit';
+    this.selectedRow = { ...row, lines: mappedLines };
+    this.showStockForm = true;
+  }
+
+  onDispatch() {
+    if (!this.selectedRow) return;
+    // Map dropdown fields in lines to id for PrimeNG prefill
+    const mappedLines = (this.selectedRow.lines || []).map((line: { itemGroup: { id: any; }; itemGroupId: any; itemSubGroup: { id: any; }; itemSubGroupId: any; stockStatus: { id: any; }; stockStatusId: any; uom: { id: any; }; uomId: any; }) => ({
+      ...line,
+      itemGroupId: line.itemGroup?.id || line.itemGroupId,
+      itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+      stockStatusId: line.stockStatus?.id || line.stockStatusId,
+      uomId: line.uom?.id || line.uomId
+    }));
+    this.formMode = 'dispatch';
+    this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), lines: mappedLines };
+    this.showStockForm = true;
+  }
+
+  onReceive() {
+    if (!this.selectedRow) return;
+    // Map dropdown fields in lines to id for PrimeNG prefill
+    const mappedLines = (this.selectedRow.lines || []).map((line: { itemGroup: { id: any; }; itemGroupId: any; itemSubGroup: { id: any; }; itemSubGroupId: any; stockStatus: { id: any; }; stockStatusId: any; uom: { id: any; }; uomId: any; }) => ({
+      ...line,
+      itemGroupId: line.itemGroup?.id || line.itemGroupId,
+      itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+      stockStatusId: line.stockStatus?.id || line.stockStatusId,
+      uomId: line.uom?.id || line.uomId
+    }));
+    this.formMode = 'receive';
+    this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), lines: mappedLines };
+    this.showStockForm = true;
+  }
+
+  /**
+   * Converts all date string fields in the row to Date objects for PrimeNG Calendar.
+   * Adjust the field names as per your actual date fields.
+   */
+  prepareModelWithDates(row: any): any {
+    if (!row) return row;
+    const dateFields = ['transferDate', 'dispatchDate', 'receiveDate']; // Add all date field names here
+    const newRow = { ...row };
+    for (const key of dateFields) {
+      if (newRow[key] && typeof newRow[key] === 'string') {
+        const parsed = new Date(newRow[key]);
+        if (!isNaN(parsed.getTime())) {
+          newRow[key] = parsed;
+        }
       }
-    });
+    }
+    return newRow;
+  }
+
+  closeStockForm() {
+    this.showStockForm = false;
+    this.formMode = 'add';
+    this.selectedRow = null;
   }
 
   confirmDelete(ids: string[] | string) {

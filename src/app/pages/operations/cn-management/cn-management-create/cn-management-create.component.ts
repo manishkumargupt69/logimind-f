@@ -1,13 +1,15 @@
+
 import { Component, OnInit, OnDestroy, effect } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
-import { DecimalPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
+import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 
 // PrimeNG Modules
@@ -28,11 +30,11 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 
 // Services
-import { BookingService, BookingRequest } from '@/pages/booking-request/services/booking.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
-
+import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
+import { cnManagementService } from '../services/cn-managementService'; // <-- Update the path as needed
 interface StepItem {
   label: string;
   command: () => void;
@@ -48,6 +50,7 @@ interface StepItem {
     ReactiveFormsModule,
     FormsModule,
     BackButtonComponent,
+    ServiceJobsEmbeddedComponent,
     FileUploadComponent,
     CardModule,
     ButtonModule,
@@ -64,21 +67,23 @@ interface StepItem {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    BackButtonComponent
+    BackButtonComponent,
+    ServiceJobsEmbeddedComponent
   ],
   providers: [
     ConfirmationService,
     MessageService
   ]
 })
-export class CnManagementCreateComponent implements OnInit, OnDestroy {
+export  class CnManagementCreateComponent implements OnInit, OnDestroy {
+  
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
   
   // Form and step properties
   cnForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 7;
+  totalSteps = 8;
   isEditMode = false;
   bookingId: string | null = null;
   
@@ -104,35 +109,48 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     { label: 'Instructions', command: () => this.goToStep(4) },
     { label: 'Invoice', command: () => this.goToStep(5) },
     { label: 'Documents', command: () => this.goToStep(6) },
-    { label: 'Review', command: () => this.goToStep(7) }
+    { label: 'Service Jobs', command: () => this.goToStep(7) },
+    { label: 'Review', command: () => this.goToStep(8) }
   ];
   
   // Dropdown options
-  cnTypeOptions: any[] = [];
-  modeOfTransportOptions: any[] = [];
+    gcTypeOptions: any[] = [];
   customerTypeOptions: any[] = [];
   cnStatusOptions: any[] = [];
-  riskTypeOptions: any[] = [];
   transportServiceTypeOptions: any[] = [];
   riskCoverOptions: any[] = [];
-  articleOptions: any[] = [];
   materialMasterOptions: any[] = [];
   eWaybillOptions: any[] = [];
-
-  
+  servingBranchOptions: any[] = [];
+   deliveryBranchOptions: any[] = [];
+  selectedBranch: string = '';
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
   customerOptions: any[] = [];
+  transportSubServiceIdOptions: any[] = [];
+  BookingServiceOptions: any[] = [];
   ghuOptions: any[] = [];
-  uomOptions: any[] = [];
+  UOMIdOptions: any[] = [];
+  hazardousOptions: any[] = [];
+  // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
   customerContractId: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   containsOptions: any[] = [];
- 
+  
+  // Additional Services Reorder
+  selectedBookingService: any[] = [];
+  draggedItemIndex: number | null = null;
+  
+  // Booking Location Display
+  bookingLocationDisplay: string = '';
+  
+  // Service Jobs properties
+  serviceJobsData: any[] = [];
+  
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
   displayChargeArray: any[] = [];
@@ -204,11 +222,64 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private sanitizer: DomSanitizer,
-    private bookingService: BookingService,
+    private cnManagementService: cnManagementService,
     private configService: ConfigService,
     private partyService: PartyService,
-    private masterDataService: MasterDataService
+    private masterDataService: MasterDataService,
+     private branchCommunicationService: BranchCommunicationService
   ) { }
+
+  // Proper placement: temp form initializers after constructor, before ngOnInit
+  private initializeTempForms(): void {
+    this.tempInvoiceForm = this.fb.group({
+      invoiceNumber: ['', ],
+      invoiceDate: [null, ],
+      value: [null, [Validators.min(0)]],
+      eWaybill: [null],
+      expiryDate: [null]
+    });
+
+    this.tempChargeForm = this.fb.group({
+      chargeTypeId: ['', ],
+      chargeRate: [0, [Validators.min(0)]],
+      chargeable: [0, [Validators.min(0)]],
+      UOMId: ['', ],
+      chargeValue: [0, [Validators.min(0)]],
+      taxRate: [0, [Validators.min(0)]],
+      taxValue: [0, [Validators.min(0)]],
+      totalAmount: [0, [Validators.min(0)]]
+    });
+
+    this.tempShipmentForm = this.fb.group({
+      ghuid: ['', ],
+      ghuDescription: [''],
+      ghuSrNo: [''],
+      ghuName: [''],
+      ghuCode: [''],
+      quantity: [0, [Validators.min(1)]],
+      weight: [0, []],
+      dimensions: [''],
+      volume: [0, [Validators.min(0)]],
+      materialId: [''],
+      goodsValue: [0, [Validators.min(0)]],
+      hsnCode: [''],
+      isHazardous: [false]
+    });
+
+    this.tempInstructionForm = this.fb.group({
+      instructionType: ['', ],
+      instructionName: ['', ],
+      description: [''],
+      isAutoPopulated: [false]
+    });
+
+    this.tempDocumentForm = this.fb.group({
+      documentName: ['', ],
+      documentType: ['', ],
+      fileUpload: [null, ],
+      description: [''],
+    });
+  }
 
   ngOnInit(): void {
     // Check for edit mode from query parameters
@@ -219,18 +290,23 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     });
 
-        // Initialize form after setting location
-    this.initializeForm();
-    
+  // Initialize form first
+  this.initializeForm();
+  // Now set booking location from local storage (so form exists for patching)
+      this.setBookingLocationFromStorage();
     // Initialize temp forms immediately
     this.initializeTempForms();
     
- 
+    // Subscribe to branch changes from topbar
+    this.branchCommunicationService.branchChange$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(({ branchCode, branchId }) => {
+        this.updateBookingLocation(branchCode, branchId);
+      });
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
-      
-      // Load booking data if in edit mode
+        // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
       }
@@ -242,90 +318,300 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }, 0);
   }
 
+ private setBookingLocationFromStorage(): void {
+    try {
+      const selectedBranch = localStorage.getItem('selectedBranch'); // This is the code
+      const selectedBranchId = localStorage.getItem('selectBranchId'); // This is the id
+      if (selectedBranch && selectedBranchId) {
+        this.bookingLocationDisplay = selectedBranch;
+         // Always set code for display
+        if (this.cnForm) {
+          this.cnForm.patchValue({ bookingBranchId: selectedBranchId }); 
+        }
+      } else {
+        this.bookingLocationDisplay = 'Location not set';
+      }
+    } catch (error) {
+      console.error('Error reading booking location from localStorage:', error);
+      this.bookingLocationDisplay = 'Error loading location';
+    }
+  }
+
+  private updateBookingLocation(branchCode: string, branchId: string): void {
+      try {
+        this.bookingLocationDisplay = branchCode;
+        // Update the form control value
+        if (this.cnForm) {
+          this.cnForm.patchValue({ 
+            bookingBranchId: branchId  // Set the booking branch ID with the branch id
+          });
+        }
+      } catch (error) {
+        console.error('Error updating booking location:', error);
+        this.bookingLocationDisplay = 'Error updating location';
+      }
+    }
   private loadBookingForEdit(): void {
     if (!this.bookingId) return;
-    
-    // For now, we'll use mock data. In a real implementation, you would call your API
-    const mockBookingData = {
-      customerRef: 'CUST-REF-001',
-      customerCode: 'CUST001',
-      transportServiceTypeId: 'service-1',
+    const payload = {include: {
+      Charge: true,
+      instructions: true,
+      shipmentDetails: true,
+      invoice: true,
+      attachments : true,
+      BookingService : { include : { service : true } }
+    },}
+
+    this.cnManagementService.getBookingById(this.bookingId, payload).subscribe({
+      next: (response) => {
+        const mockBookingData = response?.data?.data;
+        if (!mockBookingData) return;
+
+        // Patch customer, consignor, consignee first
+        const { customerId, consignorId, consigneeId } = mockBookingData;
+        if (customerId) {
+          const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
+          if (customerOpt) {
+            this.cnForm.patchValue({
+              customerId: customerOpt.value,
+              customerCode: customerOpt.data?.code,
+              customerName: customerOpt.data?.name
+            });
+          }
+        }
+        if (consignorId) {
+          const consignorOpt = this.consignorOptions.find(opt => opt.value === consignorId);
+          if (consignorOpt) {
+            this.cnForm.patchValue({
+              consignorId: consignorOpt.value,
+              consignorName: consignorOpt.label,
+              consignorCode: consignorOpt.data?.consignorCode,
+              consignorAddress: consignorOpt.data?.address,
+              consignorEmail: consignorOpt.data?.email,
+              consignorMobile: consignorOpt.data?.phone
+            });
+          }
+        }
+        if (consigneeId) {
+          const consigneeOpt = this.consigneeOptions.find(opt => opt.value === consigneeId);
+          if (consigneeOpt) {
+            this.cnForm.patchValue({
+              consigneeId: consigneeOpt.value,
+              consigneeName: consigneeOpt.label,
+              consigneeCode: consigneeOpt.data?.consigneeCode,
+              consigneeAddress: consigneeOpt.data?.address,
+              consigneeEmail: consigneeOpt.data?.email,
+              consigneeMobile: consigneeOpt.data?.phone
+            });
+          }
+        }
+
+        // Now load dependent branch options
+        setTimeout(() => {
+        if (consignorId) this.loadDeliveryBranchOptions();
+          if (consigneeId) this.loadServingBranchOptions();
+           if (mockBookingData.customerContractId && customerId) {
+            this.loadContractOptionsByCustomer(customerId);
+            // Wait for contract options to load, then patch the contract value
+            setTimeout(() => {
+              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              if (contractOpt) {
+                this.cnForm.patchValue({ customerContractId: contractOpt.value });
+              }
+            }, 300);
+          }
+          // Wait for branch options to load, then patch branch fields
+          setTimeout(() => {
+             if (mockBookingData.deliveryBranchId) {
+              const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
+              if (deliveryOpt) {
+                this.cnForm.patchValue({ deliveryBranchId: deliveryOpt.value });
+              }
+            }
+            if (mockBookingData?.servingBranchId) {
+              const servingOpt = this.servingBranchOptions?.find(opt => opt.value === mockBookingData.servingBranchId);
+              if (servingOpt) {
+                this.cnForm.patchValue({ servingBranchId: servingOpt.value });
+              }
+            }
+            // Now patch the rest of the form (other fields, arrays, etc.)
+            // Patch simple fields (exclude arrays)
+            const {
+              Charge = [],
+              instructions = [],
+              shipmentDetails = [],
+              invoice = [],
+              // if present
+              ...simpleFields
+            } = mockBookingData || {};
+
+            // Patch dropdowns with full object from options if id is present
+            const dropdownFields = [
+              { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
+              { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
+              { key: 'BookingService', options: this.BookingServiceOptions },
+              { key: 'riskCoverId', options: this.riskCoverOptions },
+              { key: 'gcTypeId', options: this.gcTypeOptions },
+              { key: 'customerContractId', options: this.customerContractId }
+            ];
+            const patchedFields: any = { ...simpleFields };
+            dropdownFields.forEach(field => {
+              const value = (simpleFields as any)[field.key];
+              if (value && Array.isArray(field.options)) {
+                let match = field.options.find((opt: any) => (opt.id || opt.value) === value);
+                if (!match && typeof value === 'object' && value.id) {
+                  match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
+                }
+                if (match) {
+                  patchedFields[field.key] = match.value;
+                  if (field.key === 'transportServiceTypeId') {
+                    patchedFields['transportServiceTypeLabel'] = match.label;
+                  }
+                  if (field.key === 'transportSubServiceId') {
+                    patchedFields['transportSubServiceLabel'] = match.label;
+                  }
+                } else {
+                  patchedFields[field.key] = value;
+                }
+              }
+            });
+            // Patch all other fields first
+            this.cnForm.patchValue(patchedFields);
+            // Now patch date fields explicitly (after other fields)
+            const dateFields = ['gcDate', 'edd', 'pickupDateTime', 'rdd'];
+            const datePatch: any = {};
+            dateFields.forEach(field => {
+              let dateVal = mockBookingData[field];
+              if (dateVal) {
+                // Accept both string and Date
+                if (typeof dateVal === 'string' || typeof dateVal === 'number') {
+                  const parsed = new Date(dateVal);
+                  datePatch[field] = isNaN(parsed.getTime()) ? null : parsed;
+                } else if (dateVal instanceof Date) {
+                  datePatch[field] = dateVal;
+                } else {
+                  datePatch[field] = null;
+                }
+              }
+            });
+            if (Object.keys(datePatch).length > 0) {
+              this.cnForm.patchValue(datePatch);
+              // Force update value and validity for date fields
+              Object.keys(datePatch).forEach(field => {
+                const ctrl = this.cnForm.get(field);
+                if (ctrl) {
+                  ctrl.setValue(datePatch[field]);
+                  ctrl.updateValueAndValidity();
+                }
+              });
+            }
+
+         
+
+            // Patch Charge array
+            const chargeArray = this.cnForm.get('Charge') as FormArray;
+            chargeArray.clear();
+            (Charge || []).forEach((item: any) => {
+              chargeArray.push(this.fb.group({
+                chargeTypeId: [item.chargeTypeId],
+                chargeRate: [item.chargeRate],
+                chargeable: [item.chargeable],
+                UOMId: [item.UOMId],
+                chargeValue: [item.chargeValue],
+                taxRate: [item.taxRate],
+                taxValue: [item.taxValue],
+                totalAmount: [item.totalAmount]
+              }));
+            });
+
+            // Patch instructions array
+            const instructionsArray = this.cnForm.get('instructions') as FormArray;
+            instructionsArray.clear();
+            (instructions || []).forEach((item: any) => {
+              instructionsArray.push(this.fb.group({
+                instructionType: [item.instructionType],
+                instructionName: [item.instructionName],
+                description: [item.description],
+                isAutoPopulated: [false]
+              }));
+            });
+
+            // Patch shipmentDetails array
+            const shipmentArray = this.cnForm.get('shipmentDetails') as FormArray;
+            shipmentArray.clear();
+            (shipmentDetails || []).forEach((item: any) => {
+              shipmentArray.push(this.fb.group({
+                ghuid: [item.ghuid],
+                ghuDescription: [item.ghuDescription],
+                ghuSrNo: [item.ghuSrNo],
+                ghuName: [item.ghuName],
+                ghuCode: [item.ghuCode],
+                quantity: [item.quantity],
+                weight: [item.weight],
+                dimensions: [''], // You may want to format this
+                volume: [item.volume],
+                materialId: [item.materialId],
+                goodsValue: [item.goodsValue],
+                hsnCode: [item.hsnCode],
+                isHazardous: [item.isHazardous]
+              }));
+            });
+            // Update displayShipmentDetailsArray for table binding
+            this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+
+            // Patch invoice array
+            const invoiceArray = this.cnForm.get('invoice') as FormArray;
+            invoiceArray.clear();
+            (invoice || []).forEach((item: any) => {
+              invoiceArray.push(this.fb.group({
+                invoiceNumber: [item.invoiceNumber],
+                invoiceDate: [item.invoiceDate],
+                value: [item.value],
+                eWaybill: [item.eWaybill],
+                expiryDate: [item.expiryDate]
+              }));
+            });
+
+            // Patch documents array for edit mode
+            const documentsArray = this.cnForm.get('documents') as FormArray;
+            documentsArray.clear();
+            (mockBookingData.attachments || []).forEach((doc: any) => {
+              documentsArray.push(this.fb.group({
+                documentName: [doc.documentNumber],
+                documentType: [doc.documentType],
+                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                description: [doc.description],
+                attachmentUrl: [doc.attachmentUrl],
+                id: [doc.id]
+              }));
+            });
+
+            // Update displayDocumentArray for preview and table binding
+            this.displayDocumentArray = (mockBookingData.attachments || []).map((doc: any) => ({
+              documentName: doc.documentNumber,
+              documentType: doc.documentType,
+              description: doc.description,
+              attachmentUrl: doc.attachmentUrl,
+              id: doc.id
+            }));
+
+
+            this.tempDocumentForm = this.fb.group({
+              documentName: ['', ],
+              documentType: ['', ],
+              fileUpload: [null, ],
+              description: [''],
+            });
+          }, 300);
+        }, 300);
+      },
      
-      consignorId: 'consignor-1',
-      consignorName: 'ABC Logistics Ltd',
-      consignorAddress: '123 Main St, Mumbai',
-      consignorContact: '+91-9876543210',
-      consignorEmail: 'abc@logistics.com',
-      consigneeId: 'consignee-1',
-      consigneeName: 'XYZ Transport Co',
-      consigneeAddress: '456 Business Ave, Delhi',
-      consigneeContact: '+91-9876543211',
-      consigneeEmail: 'xyz@transport.com',
-      origin: 'Mumbai',
-      destination: 'Delhi',
-      transportMode: 'Road',
-      // Add other fields as needed
-    };
-
-    // Patch the form with the booking data
-    this.cnForm.patchValue(mockBookingData);
-    
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Edit Mode',
-      detail: 'CN Management data loaded for editing'
-    });
-  }
-
-  private initializeTempForms(): void {
-    this.tempInvoiceForm = this.fb.group({
-      invoiceNumber: ['', Validators.required],
-      invoiceDate: [null, Validators.required],
-      value: [null, [Validators.min(0)]],
-      eWaybill: [null],
-      expiryDate: [null]
     });
 
-    this.tempChargeForm = this.fb.group({
-      chargeTypeId: ['', Validators.required],
-      chargeRate: [0, [Validators.min(0)]],
-      chargeable: [0, [Validators.min(0)]], // Chargeable
-      uom: ['', Validators.required], // UOM
-      chargeValue: [0, [Validators.min(0)]], // Readonly, calculated
-      taxRate: [0, [Validators.min(0)]], // Tax Rate
-      taxValue: [0, [Validators.min(0)]], // Tax Value - Readonly, calculated
-      totalAmount: [0, [Validators.min(0)]] // Total Amount - Readonly, calculated
-    });
 
-    this.tempShipmentForm = this.fb.group({
-     
-      ghu: ['', Validators.required], // GHU (renamed from packingTypeId)
-      ghuDescription: ['' ], // GHU Description
-      quantity: [0, [Validators.min(1)]],
-      weight: [0, [Validators.min(0)]],
-      dimensions: [''], // LxWxH
-      volume: [0, [Validators.min(0)]],
-      ghuSerialNo: [''], // GHU S.No.
-      contains: [''], // Contains (renamed from material)
-      goodsValue: [0, [Validators.min(0)]],
-      hsnCode: [''], // HSN Code - Optional
-    });
 
-    this.tempInstructionForm = this.fb.group({
-      instructionTypeId: ['', Validators.required],
-      name: ['', Validators.required],
-      description: [''],
-      isAutoPopulated: [false] // Flag to distinguish auto-populated vs manual instructions
-    });
-
-    this.tempDocumentForm = this.fb.group({
-      documentName: ['', Validators.required],
-      documentType: ['', Validators.required],
-      fileUpload: [null, Validators.required],
-      description: [''],
-      uploadDate: [new Date()]
-    });
-  }
+      }
+  
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -393,7 +679,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       const documentData = {
         ...this.currentDocumentDetails,
         files: this.displayDocumentArray,
-        uploadDate: new Date()
       };
 
       // Add to documents array
@@ -402,7 +687,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         documentName: [documentData.documentName],
         description: [documentData.description],
         files: [documentData.files],
-        uploadDate: [documentData.uploadDate]
       }));
 
       // Clear everything
@@ -458,12 +742,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     documentsArray.clear();
 
     this.uploadedFiles.forEach(file => {
+      // If file itself is a File, use it; otherwise, fallback to the original value
+      let fileObj = file instanceof File ? file : file;
       const documentGroup = this.fb.group({
         documentNumber: [file.documentNumber || file.name],
         documentType: [file.documentType || ''],
         description: [file.description || ''],
-        fileUpload: [file],
-        uploadDate: [new Date()]
+        fileUpload: [fileObj],
       });
       documentsArray.push(documentGroup);
     });
@@ -473,24 +758,37 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     try {
       this.cnForm = this.fb.group({
         // Basic Information - in exact sequence as specified
-        cnNumber: ['BR-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(Math.random() * 1000)], // System Generated
-        customerRef: ['', Validators.required], // Should be Unique for same customer
-        customerCode: ['', Validators.required], // Customer Code/Name
-        cnType: ['', Validators.required], // CN Type
-        modeOfTransport: ['', Validators.required], // Mode of Transport
-        customerType: ['', Validators.required], // Customer Type
-        cnStatus: ['', Validators.required], // CN Status
-        riskType: ['', Validators.required], // Risk Type
-        consignorId: ['', Validators.required], // Consignor ID (for API)
-         consignorName: ['', Validators.required], // Consignor Name (display)
-         consignorAddress: ['', Validators.required], // Consignor Address
-         consigneeId: ['', Validators.required], // Consignee ID (for API)
-         consigneeName: ['', Validators.required], // Consignee Name (display)
-         consigneeAddress: ['', Validators.required], // Consignee Address
-        customerContractId: [[], Validators.required], // Customer Contract (Display)
+        customerPRRef: ['', ], // Should be Unique for same customer
+        riskCoverAmount: ['', ], // Risk Cover Amount,
+        remarks: ['', ], // Remarks
+        gcTypeId: [''], // CN Type
+        gcDate: [new Date(), ], // Default System Date
+        pickupDateTime: [new Date(), ], // Default System Date
+        customerCode: [''], // Customer Code/Name
+        customerName: [''], // Customer Code/Name
+        customerId: ['', ], // Customer Code/Name
+        transportServiceTypeId: ['', ], // Transportation Service Type
+        transportSubServiceId: ['', ], // Transportation Sub Service Type
+        BookingService: [[], ], // Additional Services - Multiple Selection
+        consignorId: ['', ], // Consignor ID (for API)
+        consignorCode: ['', ], // Consignor Code (for API)
+         consignorName: ['', ], // Consignor Name (display)
+         consignorAddress: ['', ], // Consignor Address
+         consigneeId: ['', ], // Consignee ID (for API)
+         consigneeName: ['', ], // Consignee Name (display)
+         consigneeAddress: ['', ], // Consignee Address
+         consigneeCode: ['', ], // Consignee Code
+         consigneeEmail: ['', ], // Consignee Email
+         consigneeMobile: ['', ], // Consignee Mobile
+        customerContractId: [[], ], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
-     
-        riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
+        servingBranchId: [''], 
+        deliveryBranchId: [''], //
+        bookingBranchId: [''], // Will be updated by updateBookingLocation 
+        rdd: ['', ], // RDD (User Enterable, Can't be earlier than EDD)
+        riskCoverId: ['', ], // Risk Cover (Carrier or Customer)
+        materialId: [''], // Main Product/Material (for API)
+        gcStatusId: [''], // CN Status (Display only – Draft)
         
         // Arrays
         Charge: this.fb.array([]),
@@ -509,41 +807,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   }
 
   private initializeOptions(): void {
-    // CN Type options
-    this.cnTypeOptions = [
-      { label: 'Commercial', value: 'commercial' },
-      { label: 'HHG', value: 'hhg' }
-    ];
-
-    // Mode of Transport options
-    this.modeOfTransportOptions = [
-      { label: 'Road', value: 'road' },
-      { label: 'Rail', value: 'rail' },
-      { label: 'Air', value: 'air' },
-      { label: 'Sea', value: 'sea' }
-    ];
-
-    // Customer Type options
-    this.customerTypeOptions = [
-      { label: 'TBB', value: 'tbb' },
-      { label: 'Paid', value: 'paid' },
-      { label: 'ToPay', value: 'topay' }
-    ];
-
-    // CN Status options
-    this.cnStatusOptions = [
-      { label: 'Draft', value: 'draft' },
-      { label: 'Active', value: 'active' },
-      { label: 'Completed', value: 'completed' },
-      { label: 'Cancelled', value: 'cancelled' }
-    ];
-
-    // Risk Type options
-    this.riskTypeOptions = [
-      { label: 'Carrier', value: 'carrier' },
-      { label: 'Owner', value: 'owner' }
-    ];
-
     // Transport service type options
     
 
@@ -552,15 +815,34 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
     // Customer options will be loaded from API
     this.loadCustomerOptions();
-    // this.loadArticleOptions();
     this.loadTransportServiceTypeOptions();
     this.loadConsignorConsigneeOptions();
     this.loadGHUOptions();
-    this.loadEwaybillOptions();
+    this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
     // Initialize contract options with "Select Customer First" message
     this.customerContractId = [
       { label: 'Select Customer First', value: '', disabled: true }
+    ];
+  
+    this.deliveryBranchOptions = [
+      { label: 'Select Consignor First', value: '', disabled: true }
+    ];
+    this.servingBranchOptions = [
+      { label: 'Select Consignee First', value: '', disabled: true }
+    ];
+  
+
+
+    // Hazardous options
+    this.hazardousOptions = [
+      { label: 'Yes', value: true },
+      { label: 'No', value: false }
+    ];
+
+  this.eWaybillOptions = [
+      { label: 'EWB123456', value: 'EWB123456' },
+      { label: 'EWB123457', value: 'EWB123457' }
     ];
 
     // Document Type Options
@@ -574,15 +856,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'Customs Declaration', value: 'Customs Declaration' },
       { label: 'Other', value: 'Other' }
     ];
-
-    // Risk cover options
-    this.riskCoverOptions = [
-      { label: 'Carrier', value: 'Carrier' },
-      { label: 'Customer', value: 'Customer' }
-    ];
-
-  
-   
 
     // Packing type options (keeping for backward compatibility)
     this.packingTypeOptions = [
@@ -602,8 +875,26 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'Do Not Stack', value: 'Do Not Stack' }
     ];
 
+    // Load consignor and consignee options
    
   }
+
+  // Document management - removed as it's now handled by invoice array
+  // addDocument(): void {
+  //   const documentGroup = this.fb.group({
+  //     documentType: ['', ],
+  //     documentNumber: ['', ],
+  //     documentValue: [null, [, Validators.min(0)]],
+  //     expiryDate: [null]
+  //   });
+  //   this.documentsArray.push(documentGroup);
+  // }
+
+  // removeDocument(index: number): void {
+  //   if (this.documentsArray.length > 1) {
+  //     this.documentsArray.removeAt(index);
+  //   }
+  // }
 
   // Common array management functions - These are now replaced by generic versions above
   // Keeping removeArrayItem as it's still used
@@ -650,7 +941,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Charge management - Refactored to use common functions
   addCharge(): void {
     const defaultValues = {
-      chargeTypeId: '', chargeRate: 0, chargeable: 0, uom: '',
+      chargeTypeId: '', chargeRate: 0, chargeable: false, UOMId: '',
       chargeValue: 0, taxRate: 0, taxValue: 0, totalAmount: 0
     };
     this.addArrayItemGeneric(this.tempChargeForm, this.editingChargeIndex, defaultValues, 'Charge');
@@ -666,10 +957,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   saveCharge(): void {
     const validators = {
-      chargeTypeId: [Validators.required], chargeRate: [Validators.required, Validators.min(0)],
-      chargeable: [Validators.required, Validators.min(0)], uom: [Validators.required],
-      chargeValue: [Validators.required, Validators.min(0)], taxRate: [Validators.required, Validators.min(0)],
-      taxValue: [Validators.required, Validators.min(0)], totalAmount: [Validators.required, Validators.min(0)]
+      chargeTypeId: [], chargeRate: [, Validators.min(0)],
+      chargeable: [], UOMId: [],
+      chargeValue: [, Validators.min(0)], taxRate: [, Validators.min(0)],
+      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(0)]
     };
     this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
   }
@@ -684,7 +975,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Instruction management - Refactored to use common functions
   addInstruction(): void {
-    const defaultValues = { instructionTypeId: '', name: '', description: '', isAutoPopulated: false };
+    const defaultValues = { instructionType: '', instructionName: '', description: '', isAutoPopulated: false };
     this.addArrayItemGeneric(this.tempInstructionForm, this.editingInstructionIndex, defaultValues, 'Instruction');
     this.editingInstructionIndex = -1;
   }
@@ -707,7 +998,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   saveInstruction(): void {
     const validators = {
-      instructionTypeId: [Validators.required], name: [Validators.required], description: [Validators.required],
+      instructionType: [], instructionName: [], description: [],
       isAutoPopulated: [] // No validation needed for this flag
     };
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
@@ -740,9 +1031,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
     const defaultValues = {
-      ghu: '',  ghuDescription: '', quantity: 0, weight: 0,
-      dimensions: '', volume: 0, ghuSerialNo: '', contains: '', goodsValue: 0,
-      hsnCode: '', isHazardous: ''
+      ghuid: '',  ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '',quantity: 0, weight: 0,
+      dimensions: '', volume: 0,  materialId: '', goodsValue: 0,
+      hsnCode: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
@@ -761,9 +1052,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   saveShipmentDetail(): void {
     const validators = {
-      ghu: [Validators.required], ghuDescription: [], quantity: [Validators.min(1)],
-      weight: [Validators.min(0)], dimensions: [], volume: [Validators.min(0)],
-      ghuSerialNo: [], contains: [], goodsValue: [Validators.min(0)], hsnCode: [], isHazardous: []
+      ghuid: [],
+   
     };
     this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
   }
@@ -790,8 +1080,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   saveInvoice(): void {
     const validators = {
-      invoiceNumber: [Validators.required], invoiceDate: [Validators.required],
-      value: [Validators.required, Validators.min(0)], eWaybill: [Validators.required], expiryDate: []
+      invoiceNumber: [], invoiceDate: [],
+      value: [, Validators.min(0)], eWaybill: [], expiryDate: []
     };
     this.saveArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, this.editingInvoiceIndex, validators, 'Invoice', 'editingInvoiceIndex');
   }
@@ -808,9 +1098,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   addDocument(): void {
     this.editingDocumentIndex = -1;
     this.tempDocumentForm.reset();
-    this.tempDocumentForm.patchValue({
-      uploadDate: new Date()
-    });
+ 
   }
 
   editDocument(index: number): void {
@@ -820,7 +1108,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       documentName: document.get('documentName')?.value,
       documentType: document.get('documentType')?.value,
       description: document.get('description')?.value,
-      uploadDate: document.get('uploadDate')?.value
     });
   }
 
@@ -831,11 +1118,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       if (this.editingDocumentIndex === -1) {
         // Add new document
         this.documentsArray.push(this.fb.group({
-          documentName: [formData.documentName, Validators.required],
-          documentType: [formData.documentType, Validators.required],
+          documentName: [formData.documentName, ],
+          documentType: [formData.documentType, ],
           fileUpload: [formData.fileUpload],
           description: [formData.description],
-          uploadDate: [formData.uploadDate || new Date()]
         }));
       } else if (this.editingDocumentIndex !== null) {
         // Edit existing document
@@ -874,7 +1160,40 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }
   }
 
- 
+  // Drag and drop methods for additional services
+  onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // Remove drag-over class from all items
+    const allItems = document.querySelectorAll('.service-item');
+    allItems.forEach(item => item.classList.remove('drag-over'));
+    
+    if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
+      // Reorder the array
+      const services = [...this.selectedBookingService];
+      const draggedService = services[this.draggedItemIndex];
+      
+      // Remove the dragged item
+      services.splice(this.draggedItemIndex, 1);
+      
+      // Adjust drop index if dragging down (since we removed an item above)
+      const adjustedDropIndex = this.draggedItemIndex < dropIndex ? dropIndex - 1 : dropIndex;
+      
+      // Insert at new position
+      services.splice(adjustedDropIndex, 0, draggedService);
+      
+      this.selectedBookingService = services;
+      
+      // Update the form control with the new order
+      const newValues = services.map(service => service.value);
+      this.cnForm.patchValue({
+        BookingService: newValues
+      });
+    }
+    
+    this.draggedItemIndex = null;
+  }
 
   // File utility methods
   getFileSize(file: File): string {
@@ -942,10 +1261,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     reader.readAsText(file);
   }
 
-  // Helper methods for displaying labels - Refactored to use common function
-  getArticleLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.articleOptions);
-  }
+
 
   getMaterialMasterLabel(value: string): string {
     return this.getLabelFromOptions(value, this.materialMasterOptions);
@@ -953,11 +1269,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   getContainsLabel(value: string): string {
-    const articleOption = this.articleOptions.find(opt => opt.value === value);
-    if (articleOption) return articleOption.label;
     
-    const materialOption = this.materialMasterOptions.find(opt => opt.value === value);
-    if (materialOption) return materialOption.label;
+    const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
+    if (materialOption) return materialOption?.label;
     
     return value;
   }
@@ -970,11 +1284,20 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     return this.getLabelFromOptions(value, this.packingTypeOptions);
   }
 
-  getUOMLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.uomOptions);
+  getUOMIdLabel(value: string): string {
+    return this.getLabelFromOptions(value, this.UOMIdOptions);
   }
 
-  getInstructionTypeLabel(value: string): string {
+  getHazardousLabel(value: string): string {
+    return this.getLabelFromOptions(value, this.hazardousOptions);
+  }
+
+  getInstructionTypeLabel(value: any): string {
+    // If value is an object (old data), try to extract codeValue
+    if (value && typeof value === 'object' && value.codeValue) {
+      return this.getLabelFromOptions(value.codeValue, this.instructionOptions);
+    }
+    // Otherwise, treat as string
     return this.getLabelFromOptions(value, this.instructionOptions);
   }
 
@@ -1063,18 +1386,14 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-           1: [ 'customerRef', 'brDate', 'customerCode', 
-             'consignorId', 'consignorName', 'consignorAddress', 'consigneeId',
-              'consigneeName', 'consigneeAddress', 'customerContractId', 'edd',
-               'riskCoverId', 'brStatus', 'pickupDate', 'isHazardous', 
-               'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'serviceNetworkId',
-                ],
+           1: ['customerPRRef', 'gcDate','gcTypeId', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer','remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
           2: ['shipmentDetails'], // Goods info - handled through array
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
           5: ['invoice'], // Invoice - handled through array
           6: ['documents'], // Documents - handled through array
-      7: [] // Review step
+          7: [], // Service Jobs - no form validation needed
+      8: [] // Review step
     };
     return stepFields[step] || [];
   }
@@ -1083,7 +1402,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     if (this.cnForm.valid) {
       // Form is complete and valid, submit directly
-          this.submitBookingRequest();
+          this.submitcn();
     }  else {
       // Form is incomplete and user hasn't confirmed
         this.confirmationService.confirm({
@@ -1091,18 +1410,73 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           header: 'Submit Incomplete Form',
           icon: 'pi pi-exclamation-triangle',
           accept: () => {
-            this.submitBookingRequest();
+            this.submitcn();
           }
         });
     }
   }
 
-  private submitBookingRequest(): void {
-    const formData = this.cnForm.value;
-    
+  private submitcn(): void {
+    const formValue = this.cnForm.value;
+
+
+
+    // Prepare documents metadata array for JSON payload
+    const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
+    const documentsMeta: any[] = [];
+    (formValue.documents || []).forEach((doc: any, idx: number) => {
+      const docVal = doc.value ? doc.value : doc;
+      const { fileUpload, ...meta } = docVal;
+      documentsMeta.push(meta); // Always include metadata
+      let realFile = null;
+      if (fileUpload) {
+        if (fileUpload instanceof File || fileUpload instanceof Blob) {
+          realFile = fileUpload;
+        } else if (fileUpload.originalFile && (fileUpload.originalFile instanceof File || fileUpload.originalFile instanceof Blob)) {
+          realFile = fileUpload.originalFile;
+        }
+      }
+      if (realFile) {
+        filesToSend.push({ file: realFile, name: docVal.documentName || `document_${idx}`, meta });
+      }
+    });
+
+
+  // Remove documents from payload since files/filesMeta already carry the info
+
+    const { documents, ...payloadRest } = formValue;
+    // Remove keys with empty string, null, undefined, or empty array
+    const payload = Object.keys(payloadRest).reduce((acc, key) => {
+      const value = payloadRest[key];
+      if (
+        value !== null &&
+        value !== undefined &&
+        !(typeof value === 'string' && value.trim() === '') &&
+        !(Array.isArray(value) && value.length === 0)
+      ) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {} as any);
+
+
+    // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+
+    filesToSend.forEach((item, idx) => {
+      // Use documentNumber as unique ID if available, otherwise generate a UUID
+      const uniqueId = item.meta.documentNumber;
+      // Attach the uniqueId to both file and meta
+      formData.append('files', item.file, `${uniqueId}_${item.name}`);
+      formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
+    });
+
+  
+
     if (this.isEditMode && this.bookingId) {
-      // Update existing booking
-      this.bookingService.updateBooking(this.bookingId, formData).subscribe({
+      // Update existing booking (FormData)
+      this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
           if (response.success) {
             this.messageService.add({
@@ -1110,10 +1484,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               summary: 'Success',
               detail: 'CN Management updated successfully!'
             });
-            
-            // Navigate to list
             setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
+              this.router.navigate(['/operations/cn-management/list']);
             }, 2000);
           } else {
             this.messageService.add({
@@ -1124,46 +1496,43 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          console.error('Error updating booking:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to update CN Management. Please try again.'
+            detail: 'Failed to updateCN Management. Please try again.'
           });
         }
       });
     } else {
-      // Create new booking
-      this.bookingService.createBooking(formData).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'CN Management submitted successfully!'
-          });
-          
-          // Navigate to list or view the created BR
-          setTimeout(() => {
-            this.router.navigate(['/operations/booking-request/list']);
-          }, 2000);
-        } else {
+      // Create new booking (FormData)
+      this.cnManagementService.createCNManagement(formData).subscribe({
+        next: (response) => {
+          if (response) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'CN Management  submitted successfully!'
+            });
+            setTimeout(() => {
+              this.router.navigate(['/operations/cn-management/list']);
+            }, 2000);
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response || 'Failed to submit CN Management'
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error submitting booking:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: response.message || 'Failed to submit CN Management'
+            detail: 'Failed to submit booking request. Please try again.'
           });
         }
-      },
-      error: (error) => {
-        console.error('Error submitting booking:', error);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to submit CN Management. Please try again.'
-        });
-      }
-    });
+      });
     }
   }
 
@@ -1212,13 +1581,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const formData = this.cnForm.value;
     
     // Send form data directly without cleaning
-    this.bookingService.saveAsDraft(formData).subscribe({
+    this.cnManagementService.saveAsDraft(formData).subscribe({
       next: (response) => {
         if (response.success) {
           this.messageService.add({
             severity: 'info',
             summary: 'Draft Saved',
-            detail: 'CN Management saved as draft successfully!'
+            detail: 'Booking request saved as draft successfully!'
           });
         } else {
           this.messageService.add({
@@ -1327,8 +1696,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.configService.getConsignorConsignee(consignorPayload).subscribe({
       next: (response: any) => {
         this.consignorOptions = response?.data?.data?.map((item: any) => ({
-          label: item.contactPerson || item.name || 'Unknown',
-          value: item.id,
+          label: item?.name || item?.contactPerson || 'Unknown',
+          value: item?.id,
           data: item
         })) || [];
       },
@@ -1343,8 +1712,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.configService.getConsignorConsignee(consigneePayload).subscribe({
       next: (response: any) => {
         this.consigneeOptions = response?.data?.data?.map((item: any) => ({
-          label: item.contactPerson || item.name || 'Unknown',
-          value: item.id,
+          label: item?.name || item?.contactPerson || 'Unknown',
+          value: item?.id,
           data: item
         })) || [];
       },
@@ -1357,16 +1726,19 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
-    const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
-    
+    const selectedOption = this.consignorOptions.find(opt => opt.label === event.value);
     if (selectedOption && selectedOption.data) {
       this.cnForm.patchValue({
+        consignorName: selectedOption.label,
         consignorId: selectedOption.value,
-        consignorName: selectedOption.data.locationName,
-        consignorAddress: selectedOption.data.address || '',
-        consignorContact: selectedOption.data.contact || '',
-        consignorGST: selectedOption.data.gst || ''
+        consignorCode: selectedOption.data.consignorCode,
+        consignorAddress: selectedOption.data.address,
+        consignorEmail: selectedOption.data.email,
+        consignorMobile: selectedOption.data.phone,
       });
+      // Reload delivery branch options when consignor changes
+      this.loadDeliveryBranchOptions();
+
     }
   }
 
@@ -1374,27 +1746,19 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   onConsigneeChange(event: any): void {
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
     
-    if (selectedOption && selectedOption.data) {
+   if (selectedOption && selectedOption.data) {
       this.cnForm.patchValue({
+        consigneeName: selectedOption.label,
         consigneeId: selectedOption.value,
-        consigneeName: selectedOption.data.locationName,
-        consigneeAddress: selectedOption.data.address || '',
-        consigneeContact: selectedOption.data.contact || '',
-        consigneeGST: selectedOption.data.gst || ''
+        consigneeCode: selectedOption.data.consigneeCode,
+        consigneeAddress: selectedOption.data.address,
+        consigneeEmail: selectedOption.data.email,
+        consigneeMobile: selectedOption.data.phone,
       });
+     this.loadServingBranchOptions();
     }
   }
 
-  loadArticleOptions(): void {
-    const payload = { "page": 1, "limit": 100 };
-    this.loadPaginatedOptions(
-      () => this.masterDataService.getArticle(payload),
-      this.articleOptions,
-      ['articleName', 'articleCode'], // Using articleName and articleCode fields
-      'id',
-      'Error loading articles'
-    );
-  }
 
   loadMaterialMasterOptions(): void {
   const  payload ={
@@ -1403,6 +1767,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       "select": {
         "materialCode": true,
         "materialName": true,
+        "id": true,
         "hsnCode": true,
         "remarks": true,
         "Instruction": {
@@ -1423,10 +1788,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
    }
   }
-    
-    
-    console.log('Loading material master options with payload:', payload);
-    
+        
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
       this.materialMasterOptions,
@@ -1436,19 +1798,44 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  loadEwaybillOptions(): void {
-    const payload = {
-      "DOCKNO": "RJ32GC0655",
-      "VehicleNo": "MH14LB0684"
-    };
-    this.masterDataService.getEwayBillDetails(payload).subscribe((response: any) => {
-      // Map the response data to dropdown options
-      // Adjust the mapping based on the actual API response structure
-      this.eWaybillOptions = response.data?.map((item: any) => ({
-        label: item.ewaybillNumber || item.eWaybill || item.ewaybill || item.name || item.value,
-        value: item.ewaybillNumber || item.eWaybill || item.ewaybill || item.id || item.value
-      })) || [];
-    });
+loadServingBranchOptions(): void {
+    const selectedConsigneeId = this.cnForm.get('consigneeId')?.value;
+    
+    const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
+    
+    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
+    
+    this.loadBranchOptions(
+      postalCodeId,
+      this.servingBranchOptions,
+      'Select Consignee First',
+      () => {
+        // Always prefill the first value if available
+        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+        }
+      }
+    );
+  }
+
+  loadDeliveryBranchOptions(): void {
+    const selectedConsignorId = this.cnForm.get('consignorId')?.value;
+    
+    const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
+    
+    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
+    
+    this.loadBranchOptions(
+      postalCodeId,
+      this.deliveryBranchOptions,
+      'Select Consignor First',
+      () => {
+        // Always prefill the first value if available
+        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+        }
+      }
+    );
   }
 
 
@@ -1464,68 +1851,91 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       'Error loading GHUs'
     );
   }
- 
+  loadServiveTypeOptions(): void {
+    const payload = {
+        "page": 1,
+        "limit": 50,
+        "select": {
+          "serviceCode": true,
+          "id": true,
+          "serviceName": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "serviceJobMap": {
+            "select": {
+              "job": {
+                "select": {
+                  "jobCode": true,
+                  "description": true,
+                  "instructions": true,
+                  "jobName": {
+                    "select": {
+                      "codeValue": true
+                    }
+                  }
+                }
+              }
+      }
+      
+      }
+      }
+    }
+    this.masterDataService.getServiceType(payload).subscribe((response:any) => {
+      // Store full service data for service jobs component
+      this.serviceJobsData = response?.data?.data || [];
+      
+      // Map for additional services dropdown - using the correct field structure
+      this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
+        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+        value: this.getFieldValue(item, 'id'),
+        data: item // Store full item data
+      }));
+    });
+  }
 
   onGHUChange(event: any): void {
     const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption?.label) {
       this.tempShipmentForm.patchValue({
-        ghuDescription: selectedOption?.label
-      });
+        ghuDescription: selectedOption?.data?.description || '',
+        ghuCode: selectedOption?.data?.code,
+        ghuName: selectedOption?.data?.name,
+        ghuid: selectedOption?.value,
+       });
     }
   }
 
   // Handle contains selection and auto-populate instructions
   onContainsChange(event: any): void {
-    console.log('onContainsChange called with:', event);
-    console.log('containsOptions length:', this.containsOptions.length);
-    console.log('containsOptions:', this.containsOptions);
-    
     // Check if containsOptions is loaded
     if (!this.containsOptions || this.containsOptions.length === 0) {
-      console.log('containsOptions not loaded yet, skipping...');
       return;
     }
-    
     const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
-    console.log('selectedOption:', selectedOption);
-    
     if (selectedOption && selectedOption.data) {
-      console.log('selectedOption.data:', selectedOption.data);
-      
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
-      
       if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
-        console.log('Found instructions:', selectedOption.data.Instruction);
-        
         // Add instructions from the selected material
         selectedOption.data.Instruction.forEach((instructionData: any) => {
-          console.log('Processing instruction:', instructionData);
-          
           if (instructionData.instruction) {
             const instructionGroup = this.fb.group({
-              instructionTypeId: [instructionData.instruction.instructionTypeId || ''],
-              name: [instructionData.instruction.name || ''],
+              instructionType: [instructionData.instruction.instructionType?.codeValue || ''],
+              instructionName: [instructionData.instruction.name || ''],
               description: [instructionData.instruction.description || ''],
               isAutoPopulated: [true] // Mark as auto-populated
             });
-            
-            console.log('Adding instruction group:', instructionGroup.value);
             this.instructionsArray.push(instructionGroup);
           }
         });
-        
         // Update display array
         this.updateInstructionsDisplayArray();
-        console.log('Final instructions array:', this.instructionsArray.value);
       } else {
-        console.log('No instructions found for this material');
         // Update display array even if no instructions
         this.updateInstructionsDisplayArray();
       }
-    } else {
-      console.log('No valid option found or no data');
     }
   }
 
@@ -1557,15 +1967,37 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
  
 
   onCustomerChange(event: any): void {
-    const selectedOption = this.customerOptions.find(opt => opt.value === event.value);
+    const selected = event.value;
+    const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
-      // Update customerCode with the selected customer ID
       this.cnForm.patchValue({
-        customerCode: selectedOption.value
+        customerId: selectedOption.value,
+        customerCode: selectedOption.data.code,
+        customerName: selectedOption.data.name
       });
-      
       // Filter contract options based on selected customer
       this.loadContractOptionsByCustomer(selectedOption.value);
+    }
+  }
+
+  // Additional Services Reorder Methods
+  onBookingServiceChange(event: any): void {
+    if (event.value && event.value.length > 0) {
+      this.selectedBookingService = event?.value.map((id: string) => {
+        const option = this.BookingServiceOptions.find(opt => opt.value === id);
+        return option || { value: id, label: id };
+      });
+    } else {
+      this.selectedBookingService = [];
+    }
+  }
+
+  onDragStart(event: DragEvent, index: number): void {
+    this.draggedItemIndex = index;
+    
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', index.toString());
     }
   }
 
@@ -1578,6 +2010,46 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  onDragEnter(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const target = event.currentTarget as HTMLElement;
+    const targetIndex = Array.from(target.parentElement?.children || []).indexOf(target);
+    
+    // Only add drag-over class if it's not the same item being dragged
+    if (this.draggedItemIndex !== null && this.draggedItemIndex !== targetIndex) {
+      target.classList.add('drag-over');
+    }
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.stopPropagation();
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+  }
+
+  onDragEnd(event: DragEvent): void {
+    // Clean up visual feedback
+    const target = event.currentTarget as HTMLElement;
+    target.classList.remove('drag-over');
+    
+    // Remove drag-over class from all items
+    const allItems = document.querySelectorAll('.service-item');
+    allItems.forEach(item => item.classList.remove('drag-over'));
+    
+    this.draggedItemIndex = null;
+  }
+
+  removeService(index: number): void {
+    this.selectedBookingService.splice(index, 1);
+    
+    // Update the form control
+    const newValues = this.selectedBookingService.map(service => service.value);
+    this.cnForm.patchValue({
+      BookingService: newValues
+    });
+  }
 
   loadContractOptionsByCustomer(customerId: string): void {
     const payload = {
@@ -1621,20 +2093,65 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.transportServiceTypeOptions = [];
       }
     });
-
-  
-    // Load UOM
-    const uomPayload = { filters: { codeType: 'UOM' } };
-    this.masterDataService.getQuickCode(uomPayload).subscribe({
+    // Load booking Status
+    const cnPayload = { filters: { codeType: 'CNSTATUS' } };
+    this.masterDataService.getQuickCode(cnPayload).subscribe({
       next: (response: any) => {
-        this.uomOptions = response?.data?.data?.map((item: any) => ({
+        this.cnStatusOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue  || 'Generated',
+          value: item.id
+        })) || [];
+
+        // Set default to 'Generated' if not already set
+        const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
+        if (draftOption && !this.cnForm.get('gcStatusId')?.value) {
+          this.cnForm.patchValue({ gcStatusId: draftOption.value });
+        }
+      },
+      error: (error: any) => {
+        this.cnStatusOptions = [];
+      }
+    });
+    // Load Risk Cover
+    const riskCoverPayload = { filters: { codeType: 'RiskCover' } };
+    this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
+      next: (response: any) => {
+        this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        })) || [];
+      },
+      error: (error: any) => {
+        this.riskCoverOptions = [];
+      }
+    });
+
+    // Load transportSubServiceId
+    const subServicePayload = { filters: { codeType: 'transportSubServiceId' } };
+    this.masterDataService.getQuickCode(subServicePayload).subscribe({
+      next: (response: any) => {
+        this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
         })) || [];
       },
       error: (error: any) => {
-        console.error('Error loading UOM:', error);
-        this.uomOptions = [];
+        this.transportSubServiceIdOptions = [];
+      }
+    });
+
+    // Load UOMId
+    const UOMIdPayload = { filters: { codeType: 'UOM' } };
+    this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
+      next: (response: any) => {
+        this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        })) || [];
+      },
+      error: (error: any) => {
+        console.error('Error loading UOMId:', error);
+        this.UOMIdOptions = [];
       }
     });
 
@@ -1666,6 +2183,19 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.taxRateOptions = [];
       }
     });
+    // Load GC Type
+    const gcTypePayload = { filters: { codeType: 'CNTYPE' } };
+    this.masterDataService.getQuickCode(gcTypePayload).subscribe({
+      next: (response: any) => {
+        this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || 'Unknown',
+          value: item.id
+        })) || [];
+      },
+      error: (error: any) => {
+        this.gcTypeOptions = [];
+      }
+    });
   }
 
     // Charge calculation methods
@@ -1678,11 +2208,11 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       
       // Add new listeners
       this.tempChargeForm.get('chargeable')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculateChargeValue();
+        this.calculatechargeValue();
       });
 
       this.tempChargeForm.get('chargeRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculateChargeValue();
+        this.calculatechargeValue();
       });
 
       this.tempChargeForm.get('chargeValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
@@ -1698,7 +2228,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       });
     }
 
-   private calculateChargeValue(): void {
+   private calculatechargeValue(): void {
      const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
      const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
      const chargeValue = (chargeable * chargeRate) / 100;
@@ -1737,7 +2267,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
    }
 
    // Charge summary calculation methods
-   getTotalChargeValue(): number {
+   getTotalchargeValue(): number {
      let total = 0;
      if (this.ChargeArray && this.ChargeArray.length > 0) {
        this.ChargeArray.controls.forEach((control: any) => {
@@ -1766,7 +2296,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }
     return this.roundToDecimals(total, 3);
   }
-
+  getSelectedServicesData(): any[] {
+    // Use the reordered services from drag and drop
+    return this.selectedBookingService.map(selectedService => {
+      // Find the full service data from serviceJobsData
+      return this.serviceJobsData.find(service => service.id === selectedService.value) || selectedService.data;
+    }).filter(service => service); // Remove any undefined entries
+  }
 
   // Common utility function for rounding to specified decimal places
   roundToDecimals(value: number, decimalPlaces: number = 3): number {
@@ -1810,9 +2346,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         targetArray.push(...mappedOptions);
         
         // Update contains options if this is for article or material master
-        if (targetArray === this.articleOptions || targetArray === this.materialMasterOptions) {
+        if ( targetArray === this.materialMasterOptions) {
           this.containsOptions = [...targetArray];
-          console.log('Updated containsOptions:', this.containsOptions);
         }
       },
       error: (error:any) => {
@@ -1822,32 +2357,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Load quick code options (TransportServiceType, SubServiceType, etc.)
-   * @param codeType - The code type to load
-   * @param targetArray - The array to store the options
-   * @param labelFormat - Format for the label (default: 'codeValue')
-   * @param valueFormat - Format for the value (default: 'id')
-   */
-  private loadQuickCodeOptions(
-    codeType: string, 
-    targetArray: any[], 
-    labelFormat: string = 'codeValue',
-    valueFormat: string = 'id',
-    labelSuffix: string = ''
-  ): void {
-    const payload = { filters: { codeType } };
-    
-    this.loadDropdownOptions(
-      () => this.masterDataService.getQuickCode(payload),
-      (response) => response.data.data?.map((item: any) => ({
-        label: `${this.getFieldValue(item, labelFormat)}${labelSuffix}`,
-        value: this.getFieldValue(item, valueFormat)
-      })) || [],
-      targetArray,
-      `Error loading ${codeType} options`
-    );
-  }
 
   /**
    * Load paginated options (Article, Material Master, GHU, etc.)
@@ -1867,7 +2376,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadDropdownOptions(
       apiCall,
       (response) => {
-        const mappedOptions = response.data.data?.map((item: any) => ({
+        const mappedOptions = response?.data?.data?.map((item: any) => ({
           label: labelFields.map(field => this.getFieldValue(item, field)).join(' - '),
           value: this.getFieldValue(item, valueField),
           data: item // Store full data for later use
@@ -1904,7 +2413,51 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     return value ? String(value) : '';
   }
 
+ /**
+   * Load branch options based on postal code
+   * @param postalCodeId - The postal code ID
+   * @param targetArray - The array to store the options
+   * @param placeholderMessage - Message to show when no postal code selected
+   * @param autoSelectCallback - Callback function to auto-select the first value
+   */
+  private loadBranchOptions(
+    postalCodeId: string | null,
+    targetArray: any[],
+    placeholderMessage: string,
+    autoSelectCallback?: () => void
+  ): void {
+    
+    if (!postalCodeId) {
+      targetArray.length = 0;
+      targetArray.push({ label: placeholderMessage, value: '', disabled: true });
+      return;
+    }
 
+    const payload = { filters: { postalCodeId } };
+    
+    // Make the API call directly to handle the callback properly
+    this.masterDataService.getLocationBranch(payload).subscribe({
+      next: (response: any) => {
+        const options = response.data?.data?.map((item: any) => ({
+          label: `${this.getFieldValue(item, 'branchName')} - ${this.getFieldValue(item, 'branchCode')}`,
+          value: this.getFieldValue(item, 'id')
+        })) || [];
+        
+        // Clear and update the target array
+        targetArray.length = 0;
+        targetArray.push(...options);
+        
+        // Call callback after options are loaded
+        if (options.length > 0 && autoSelectCallback) {
+          autoSelectCallback();
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading branch options:', error);
+        targetArray.length = 0;
+      }
+    });
+  }
   // ==================== COMMON FORM ARRAY MANAGEMENT ====================
   
   /**
@@ -1994,7 +2547,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     itemName: string,
     editingIndexProperty: string
   ): void {
-    if (formGroup.valid) {
+    if (formGroup?.valid) {
       if (editingIndex !== null && editingIndex >= 0) {
         // Update existing item
         const control = array.at(editingIndex);
@@ -2004,11 +2557,11 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.updateDisplayArray(array, editingIndex, formGroup.value);
       } else {
         // Add new item
-        const newGroup = this.createFormGroup(formGroup.value, validators);
+        const newGroup = this.createFormGroup(formGroup?.value, validators);
         array.push(newGroup);
         
         // Update display array
-        this.updateDisplayArray(array, array.length - 1, formGroup.value);
+        this.updateDisplayArray(array, array?.length - 1, formGroup?.value);
         
         // Update instructions display array if this is an instruction
         if (array === this.instructionsArray) {
@@ -2017,7 +2570,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
       
       // Reset the form
-      formGroup.reset();
+      formGroup?.reset();
       
       // Reset the appropriate editing index
       (this as any)[editingIndexProperty] = null;
@@ -2133,3 +2686,5 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }
   }
 }
+
+
