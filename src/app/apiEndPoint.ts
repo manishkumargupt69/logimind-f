@@ -172,6 +172,7 @@ export const GN = {
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
     GET_DETAIL: `gc/details-gc`
+    
 };
 
 export const CUSTOMER_ENDPOINTS = {
@@ -383,6 +384,14 @@ export const BOOKING_ENDPOINTS = {
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',
     GET_BY_ID: 'booking/details-booking'
+};
+export const CNMANAGEMENT_ENDPOINTS = {
+    ADD: 'cnManagement/add-cnManagement',
+    GET_ALL: 'cnManagement/search-cnManagement',
+    UPDATE: 'cnManagement/update-cnManagement',
+    DELETE: 'cnManagement/delete-cnManagement',
+    GET_DETAIL: 'cnManagement/details-cnManagement',
+    GET_BY_ID: 'cnManagement/details-cnManagement'
 };
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
