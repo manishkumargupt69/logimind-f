@@ -74,23 +74,7 @@
           <div *ngIf="currentStep === 1" class="step-panel">
             <h3 class="step-title">Basic Information</h3>
             <div class="form-grid">
-           
-              
-              <div class="form-field">
-                <label for="cnNumber">
-                  CN Number <span class="required" *ngIf="isFieldRequired('cnNumber')">*</span>
-                </label>
-                <input 
-                  pInputText 
-                  id="cnNumber" 
-                  formControlName="cnNumber"
-                  placeholder="Enter CN Number"
-                  class="w-full"
-                />
-                <div class="error-message" *ngIf="cnForm.get('cnNumber')?.invalid && cnForm.get('cnNumber')?.touched">
-                  CN Number is required
-                </div>
-              </div>
+          
               
               <div class="form-field">
                 <label for="cnDate">
@@ -115,19 +99,19 @@
               </div>
             
               <div class="form-field">
-                <label for="cnType">
+                <label for="gcType">
                   CN Type <span class="required">*</span>
                 </label>
                 <p-select 
-                  id="cnType" 
-                  [options]="cnTypeOptions" 
-                  formControlName="cnType"
+                  id="gcType" 
+                  [options]="gcTypeOptions" 
+                  formControlName="gcType"
                   placeholder="Select CN Type (Commercial, HHG)"
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
                 ></p-select>
-                <div class="error-message" *ngIf="cnForm.get('cnType')?.invalid && cnForm.get('cnType')?.touched">
+                <div class="error-message" *ngIf="cnForm.get('gcType')?.invalid && cnForm.get('gcType')?.touched">
                   CN Type is required
                 </div>
               </div>
@@ -343,8 +327,36 @@
                   Risk Cover is required
               </div>
             </div>
+              <div class="form-field">
+                      <label>
+                        Risk cover amount <span class="required" *ngIf="isFieldRequired('riskCoverAmount')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="riskCoverAmount"
+                        placeholder="Enter Risk cover amount"
+                        class="w-full"
+                      />
+                      <div class="error-message" *ngIf="isFieldRequired('riskCoverAmount') && cnForm.get('riskCoverAmount')?.invalid && cnForm.get('riskCoverAmount')?.touched">
+                        Risk cover amount is required
+                      </div>
+                    </div>
             
-              
+                 <div class="form-field">
+                <label for="cnStatusId">
+                  CN Status
+                </label>
+                <p-select 
+                  id="cnStatusId" 
+                  [options]="cnStatusOptions" 
+                  formControlName="cnStatusId"
+                  placeholder="Select CN Status"
+                    class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  ></p-select>
+                </div>
                 <div class="form-field">
                 <label for="customerContractId">
                   Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
@@ -363,8 +375,71 @@
                   Customer Contract is required
                 </div>
               </div>
+                     <div class="form-field">
+                      <label>
+                        Remarks 
+                      </label>
+                     <input 
+                        pInputText 
+                        formControlName="remarks"
+                        placeholder="Enter Remarks"
+                        class="w-full"
+                       />
+                    
+                   </div>
              
-          
+           <div class="form-field">
+                <label for="bookingBranchId">
+                  Booking Branch <span class="required" *ngIf="isFieldRequired('bookingBranchId')">*</span>
+                </label>
+                  <input 
+                    pInputText 
+                    id="bookingBranchId" 
+                   
+                    [value]="bookingLocationDisplay" 
+                    readonly
+                    class="w-full readonly-field"
+                    placeholder="Booking Branch"
+                />
+                <div class="error-message" *ngIf="cnForm.get('bookingBranchId')?.invalid && cnForm.get('bookingBranchId')?.touched">
+                  Booking Branch is required
+                </div>
+              </div>
+                <div class="form-field">
+                <label for="servingBranchId">
+                  Serving/Origin Branch <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
+                </label>
+                  <p-select 
+                    id="servingBranchId" 
+                    [options]="servingBranchOptions" 
+                    formControlName="servingBranchId"
+                    placeholder="Select Serving/Origin Branch"
+                    class="w-full"
+                 
+                    optionLabel="label"
+                    optionValue="value"
+                  ></p-select>
+                <div class="error-message" *ngIf="cnForm.get('servingBranchId')?.invalid && cnForm.get('servingBranchId')?.touched">
+                  Serving/Origin Branch is required
+                </div>
+              </div>
+                <div class="form-field">
+                <label for="deliveryBranchId">
+                  Delivery Branch <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
+                </label>
+                  <p-select 
+                  id="deliveryBranchId" 
+                  [options]="deliveryBranchOptions" 
+                  formControlName="deliveryBranchId"
+                  placeholder="Select Delivery Branch"
+                    class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  ></p-select>
+                <div class="error-message" *ngIf="cnForm.get('deliveryBranchId')?.invalid && cnForm.get('deliveryBranchId')?.touched">
+                  Delivery Branch is required
+                </div>
+              </div>
              
               <div class="form-field full-width">
                 <label for="BookingService">
@@ -466,16 +541,16 @@
                       <label>
                         GHU Description <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuDescription')">*</span>
                       </label>
-                <input 
-                  pInputText 
+                     <input 
+                        pInputText 
                         formControlName="ghuDescription"
                         placeholder="Enter GHU Description"
-                  class="w-full"
-                />
+                        class="w-full"
+                       />
                       <div class="error-message" *ngIf="tempShipmentForm.get('ghuDescription')?.invalid && tempShipmentForm.get('ghuDescription')?.touched">
                         GHU Description is required
                       </div>
-              </div>
+                   </div>
               
               <div class="form-field">
                       <label>

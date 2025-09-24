@@ -33,7 +33,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
-import { BookingService } from '@/pages/booking-request/services/booking.service';
+import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
+import { cnManagementService } from '../services/cn-managementService'; // <-- Update the path as needed
 interface StepItem {
   label: string;
   command: () => void;
@@ -113,14 +114,16 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
   ];
   
   // Dropdown options
-    cnTypeOptions: any[] = [];
+    gcTypeOptions: any[] = [];
   customerTypeOptions: any[] = [];
   cnStatusOptions: any[] = [];
   transportServiceTypeOptions: any[] = [];
   riskCoverOptions: any[] = [];
   materialMasterOptions: any[] = [];
   eWaybillOptions: any[] = [];
- 
+  servingBranchOptions: any[] = [];
+   deliveryBranchOptions: any[] = [];
+  selectedBranch: string = '';
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
@@ -219,10 +222,11 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private sanitizer: DomSanitizer,
-    private bookingService: BookingService,
+    private cnManagementService: cnManagementService,
     private configService: ConfigService,
     private partyService: PartyService,
     private masterDataService: MasterDataService,
+     private branchCommunicationService: BranchCommunicationService
   ) { }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
@@ -289,10 +293,16 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Initialize form first
   this.initializeForm();
   // Now set booking location from local storage (so form exists for patching)
-    
+      this.setBookingLocationFromStorage();
     // Initialize temp forms immediately
     this.initializeTempForms();
-   
+    
+    // Subscribe to branch changes from topbar
+    this.branchCommunicationService.branchChange$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(({ branchCode, branchId }) => {
+        this.updateBookingLocation(branchCode, branchId);
+      });
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
@@ -308,7 +318,39 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     }, 0);
   }
 
+ private setBookingLocationFromStorage(): void {
+    try {
+      const selectedBranch = localStorage.getItem('selectedBranch'); // This is the code
+      const selectedBranchId = localStorage.getItem('selectBranchId'); // This is the id
+      if (selectedBranch && selectedBranchId) {
+        this.bookingLocationDisplay = selectedBranch;
+         // Always set code for display
+        if (this.cnForm) {
+          this.cnForm.patchValue({ bookingBranchId: selectedBranchId }); 
+        }
+      } else {
+        this.bookingLocationDisplay = 'Location not set';
+      }
+    } catch (error) {
+      console.error('Error reading booking location from localStorage:', error);
+      this.bookingLocationDisplay = 'Error loading location';
+    }
+  }
 
+  private updateBookingLocation(branchCode: string, branchId: string): void {
+      try {
+        this.bookingLocationDisplay = branchCode;
+        // Update the form control value
+        if (this.cnForm) {
+          this.cnForm.patchValue({ 
+            bookingBranchId: branchId  // Set the booking branch ID with the branch id
+          });
+        }
+      } catch (error) {
+        console.error('Error updating booking location:', error);
+        this.bookingLocationDisplay = 'Error updating location';
+      }
+    }
   private loadBookingForEdit(): void {
     if (!this.bookingId) return;
     const payload = {include: {
@@ -320,7 +362,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       BookingService : { include : { service : true } }
     },}
 
-    this.bookingService.getBookingById(this.bookingId, payload).subscribe({
+    this.cnManagementService.getBookingById(this.bookingId, payload).subscribe({
       next: (response) => {
         const mockBookingData = response?.data?.data;
         if (!mockBookingData) return;
@@ -366,10 +408,32 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
 
         // Now load dependent branch options
         setTimeout(() => {
-      
+        if (consignorId) this.loadDeliveryBranchOptions();
+          if (consigneeId) this.loadServingBranchOptions();
+           if (mockBookingData.customerContractId && customerId) {
+            this.loadContractOptionsByCustomer(customerId);
+            // Wait for contract options to load, then patch the contract value
+            setTimeout(() => {
+              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              if (contractOpt) {
+                this.cnForm.patchValue({ customerContractId: contractOpt.value });
+              }
+            }, 300);
+          }
           // Wait for branch options to load, then patch branch fields
           setTimeout(() => {
-          
+             if (mockBookingData.deliveryBranchId) {
+              const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
+              if (deliveryOpt) {
+                this.cnForm.patchValue({ deliveryBranchId: deliveryOpt.value });
+              }
+            }
+            if (mockBookingData?.servingBranchId) {
+              const servingOpt = this.servingBranchOptions?.find(opt => opt.value === mockBookingData.servingBranchId);
+              if (servingOpt) {
+                this.cnForm.patchValue({ servingBranchId: servingOpt.value });
+              }
+            }
             // Now patch the rest of the form (other fields, arrays, etc.)
             // Patch simple fields (exclude arrays)
             const {
@@ -387,6 +451,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
               { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
+              { key: 'gcTypeId', options: this.gcTypeOptions },
               { key: 'customerContractId', options: this.customerContractId }
             ];
             const patchedFields: any = { ...simpleFields };
@@ -413,7 +478,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
             // Patch all other fields first
             this.cnForm.patchValue(patchedFields);
             // Now patch date fields explicitly (after other fields)
-            const dateFields = ['brDateTime', 'edd', 'pickupDateTime', 'rdd'];
+            const dateFields = ['cnDate', 'edd', 'pickupDateTime', 'rdd'];
             const datePatch: any = {};
             dateFields.forEach(field => {
               let dateVal = mockBookingData[field];
@@ -694,7 +759,10 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.cnForm = this.fb.group({
         // Basic Information - in exact sequence as specified
         customerPRRef: ['', ], // Should be Unique for same customer
-        brDateTime: [new Date(), ], // Default System Date
+        riskCoverAmount: ['', ], // Risk Cover Amount,
+        remarks: ['', ], // Remarks
+        gcType: [''], // CN Type
+        cnDate: [new Date(), ], // Default System Date
         pickupDateTime: [new Date(), ], // Default System Date
         customerCode: [''], // Customer Code/Name
         customerName: [''], // Customer Code/Name
@@ -719,7 +787,8 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
         bookingBranchId: [''], // Will be updated by updateBookingLocation 
         rdd: ['', ], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', ], // Risk Cover (Carrier or Customer)
-        brStatusId: [''], // BR Status (Display only – Draft)
+        materialId: [''], // Main Product/Material (for API)
+        cnStatusId: [''], // CN Status (Display only – Draft)
         
         // Arrays
         Charge: this.fb.array([]),
@@ -756,6 +825,12 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'Select Customer First', value: '', disabled: true }
     ];
   
+    this.deliveryBranchOptions = [
+      { label: 'Select Consignor First', value: '', disabled: true }
+    ];
+    this.servingBranchOptions = [
+      { label: 'Select Consignee First', value: '', disabled: true }
+    ];
   
 
 
@@ -1311,7 +1386,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-           1: ['customerPRRef', 'brDateTime', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+           1: ['customerPRRef', 'cnDate','gcType', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'cnStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer','remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
           2: ['shipmentDetails'], // Goods info - handled through array
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
@@ -1401,7 +1476,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.bookingId) {
       // Update existing booking (FormData)
-      this.bookingService.updateBooking(this.bookingId, formData).subscribe({
+      this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
           if (response.success) {
             this.messageService.add({
@@ -1430,7 +1505,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       });
     } else {
       // Create new booking (FormData)
-      this.bookingService.createBooking(formData).subscribe({
+      this.cnManagementService.createCNManagement(formData).subscribe({
         next: (response) => {
           if (response) {
             this.messageService.add({
@@ -1506,7 +1581,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     const formData = this.cnForm.value;
     
     // Send form data directly without cleaning
-    this.bookingService.saveAsDraft(formData).subscribe({
+    this.cnManagementService.saveAsDraft(formData).subscribe({
       next: (response) => {
         if (response.success) {
           this.messageService.add({
@@ -1662,6 +1737,8 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
         consignorMobile: selectedOption.data.phone,
       });
       // Reload delivery branch options when consignor changes
+      this.loadDeliveryBranchOptions();
+
     }
   }
 
@@ -1678,6 +1755,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
         consigneeEmail: selectedOption.data.email,
         consigneeMobile: selectedOption.data.phone,
       });
+     this.loadServingBranchOptions();
     }
   }
 
@@ -1720,8 +1798,45 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     );
   }
 
+loadServingBranchOptions(): void {
+    const selectedConsigneeId = this.cnForm.get('consigneeId')?.value;
+    
+    const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
+    
+    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
+    
+    this.loadBranchOptions(
+      postalCodeId,
+      this.servingBranchOptions,
+      'Select Consignee First',
+      () => {
+        // Always prefill the first value if available
+        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+        }
+      }
+    );
+  }
 
-
+  loadDeliveryBranchOptions(): void {
+    const selectedConsignorId = this.cnForm.get('consignorId')?.value;
+    
+    const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
+    
+    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
+    
+    this.loadBranchOptions(
+      postalCodeId,
+      this.deliveryBranchOptions,
+      'Select Consignor First',
+      () => {
+        // Always prefill the first value if available
+        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+        }
+      }
+    );
+  }
 
 
  
@@ -1979,16 +2094,16 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     });
     // Load booking Status
-    const cnPayload = { filters: { codeType: 'CNStatus' } };
+    const cnPayload = { filters: { codeType: 'CNSTATUS' } };
     this.masterDataService.getQuickCode(cnPayload).subscribe({
       next: (response: any) => {
         this.cnStatusOptions = response?.data?.data?.map((item: any) => ({
-          label: item.codeValue  || 'Draft',
+          label: item.codeValue  || 'Generated',
           value: item.id
         })) || [];
 
-        // Set default to 'Draft' if not already set
-        const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'draft');
+        // Set default to 'Generated' if not already set
+        const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
         if (draftOption && !this.cnForm.get('cnStatusId')?.value) {
           this.cnForm.patchValue({ cnStatusId: draftOption.value });
         }
@@ -2066,6 +2181,19 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       },
       error: (error: any) => {
         this.taxRateOptions = [];
+      }
+    });
+    // Load GC Type
+    const gcTypePayload = { filters: { codeType: 'GCType' } };
+    this.masterDataService.getQuickCode(gcTypePayload).subscribe({
+      next: (response: any) => {
+        this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
+          label: item.codeValue || 'Unknown',
+          value: item.id
+        })) || [];
+      },
+      error: (error: any) => {
+        this.gcTypeOptions = [];
       }
     });
   }
@@ -2285,7 +2413,51 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     return value ? String(value) : '';
   }
 
+ /**
+   * Load branch options based on postal code
+   * @param postalCodeId - The postal code ID
+   * @param targetArray - The array to store the options
+   * @param placeholderMessage - Message to show when no postal code selected
+   * @param autoSelectCallback - Callback function to auto-select the first value
+   */
+  private loadBranchOptions(
+    postalCodeId: string | null,
+    targetArray: any[],
+    placeholderMessage: string,
+    autoSelectCallback?: () => void
+  ): void {
+    
+    if (!postalCodeId) {
+      targetArray.length = 0;
+      targetArray.push({ label: placeholderMessage, value: '', disabled: true });
+      return;
+    }
 
+    const payload = { filters: { postalCodeId } };
+    
+    // Make the API call directly to handle the callback properly
+    this.masterDataService.getLocationBranch(payload).subscribe({
+      next: (response: any) => {
+        const options = response.data?.data?.map((item: any) => ({
+          label: `${this.getFieldValue(item, 'branchName')} - ${this.getFieldValue(item, 'branchCode')}`,
+          value: this.getFieldValue(item, 'id')
+        })) || [];
+        
+        // Clear and update the target array
+        targetArray.length = 0;
+        targetArray.push(...options);
+        
+        // Call callback after options are loaded
+        if (options.length > 0 && autoSelectCallback) {
+          autoSelectCallback();
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading branch options:', error);
+        targetArray.length = 0;
+      }
+    });
+  }
   // ==================== COMMON FORM ARRAY MANAGEMENT ====================
   
   /**
