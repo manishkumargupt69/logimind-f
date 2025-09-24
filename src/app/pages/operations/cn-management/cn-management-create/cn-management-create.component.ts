@@ -478,7 +478,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
             // Patch all other fields first
             this.cnForm.patchValue(patchedFields);
             // Now patch date fields explicitly (after other fields)
-            const dateFields = ['cnDate', 'edd', 'pickupDateTime', 'rdd'];
+            const dateFields = ['gcDate', 'edd', 'pickupDateTime', 'rdd'];
             const datePatch: any = {};
             dateFields.forEach(field => {
               let dateVal = mockBookingData[field];
@@ -761,8 +761,8 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
         customerPRRef: ['', ], // Should be Unique for same customer
         riskCoverAmount: ['', ], // Risk Cover Amount,
         remarks: ['', ], // Remarks
-        gcType: [''], // CN Type
-        cnDate: [new Date(), ], // Default System Date
+        gcTypeId: [''], // CN Type
+        gcDate: [new Date(), ], // Default System Date
         pickupDateTime: [new Date(), ], // Default System Date
         customerCode: [''], // Customer Code/Name
         customerName: [''], // Customer Code/Name
@@ -788,7 +788,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
         rdd: ['', ], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', ], // Risk Cover (Carrier or Customer)
         materialId: [''], // Main Product/Material (for API)
-        cnStatusId: [''], // CN Status (Display only – Draft)
+        gcStatusId: [''], // CN Status (Display only – Draft)
         
         // Arrays
         Charge: this.fb.array([]),
@@ -1386,7 +1386,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-           1: ['customerPRRef', 'cnDate','gcType', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'cnStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer','remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+           1: ['customerPRRef', 'gcDate','gcTypeId', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer','remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
           2: ['shipmentDetails'], // Goods info - handled through array
           3: ['Charge'], // Charges - handled through array
           4: ['instructions'], // Instructions - handled through array
@@ -2104,8 +2104,8 @@ loadServingBranchOptions(): void {
 
         // Set default to 'Generated' if not already set
         const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
-        if (draftOption && !this.cnForm.get('cnStatusId')?.value) {
-          this.cnForm.patchValue({ cnStatusId: draftOption.value });
+        if (draftOption && !this.cnForm.get('gcStatusId')?.value) {
+          this.cnForm.patchValue({ gcStatusId: draftOption.value });
         }
       },
       error: (error: any) => {
