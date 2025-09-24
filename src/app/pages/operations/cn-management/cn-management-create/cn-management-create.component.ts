@@ -2184,7 +2184,7 @@ loadServingBranchOptions(): void {
       }
     });
     // Load GC Type
-    const gcTypePayload = { filters: { codeType: 'GCType' } };
+    const gcTypePayload = { filters: { codeType: 'CNTYPE' } };
     this.masterDataService.getQuickCode(gcTypePayload).subscribe({
       next: (response: any) => {
         this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
