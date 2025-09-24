@@ -172,6 +172,7 @@ export const GN = {
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
     GET_DETAIL: `gc/details-gc`
+
 };
 
 export const CUSTOMER_ENDPOINTS = {
@@ -384,6 +385,14 @@ export const BOOKING_ENDPOINTS = {
     GET_DETAIL: 'booking/details-booking',
     GET_BY_ID: 'booking/details-booking'
 };
+export const CNMANAGEMENT_ENDPOINTS = {
+    ADD: 'cnManagement/add-cnManagement',
+    GET_ALL: 'cnManagement/search-cnManagement',
+    UPDATE: 'cnManagement/update-cnManagement',
+    DELETE: 'cnManagement/delete-cnManagement',
+    GET_DETAIL: 'cnManagement/details-cnManagement',
+    GET_BY_ID: 'cnManagement/details-cnManagement'
+};
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
     ADD: 'service/add-service',
@@ -499,21 +508,21 @@ export const ACCOUNT_HEAD_ENDPOINTS = {
     GET_ALL: 'accountHead/search-account-head',
     ADD: 'accountHead/add-account-head',
     UPDATE: 'accountHead/update-account-head',
-    DELETE: 'accountHead/delete-account-head',  
+    DELETE: 'accountHead/delete-account-head',
     GET_DETAIL: 'accountHead/details-account-head'
 }
 export const ACCOUNT_GROUP_ENDPOINTS = {
     GET_ALL: 'accountGroup/search-account-group',
     ADD: 'accountGroup/add-account-group',
     UPDATE: 'accountGroup/update-account-group',
-    DELETE: 'accountGroup/delete-account-group',  
+    DELETE: 'accountGroup/delete-account-group',
     GET_DETAIL: 'accountGroup/details-account-group'
 }
 export const ACCOUNT_SUB_GROUP_ENDPOINTS = {
     GET_ALL: 'accountSubGroup/search-account-sub-group',
     ADD: 'accountSubGroup/add-account-sub-group',
     UPDATE: 'accountSubGroup/update-account-sub-group',
-    DELETE: 'accountSubGroup/delete-account-sub-group',  
+    DELETE: 'accountSubGroup/delete-account-sub-group',
     GET_DETAIL: 'accountSubGroup/details-account-sub-group'
 
 
@@ -522,6 +531,20 @@ export const ACCOUNT_MASTER_ENDPOINTS = {
     GET_ALL: 'accountMaster/search-account-master',
     ADD: 'accountMaster/add-account-master',
     UPDATE: 'accountMaster/update-account-master',
-    DELETE: 'accountMaster/delete-account-master',  
+    DELETE: 'accountMaster/delete-account-master',
     GET_DETAIL: 'accountMaster/details-account-master'
 }
+export const ISTN_DISPATCH_ENDPOINTS = {
+    GET_ALL: 'istnDispatch/search-istnDispatch',
+    ADD: 'istnDispatch/add-istnDispatch',
+    UPDATE: 'istnDispatch/update-istnDispatch',
+    DELETE: 'istnDispatch/delete-istnDispatch',
+    GET_DETAIL: 'istnDispatch/details-istnDispatch'
+};
+export const ISTN_RECEIVE_ENDPOINTS = {
+    GET_ALL: 'istnReceived/search-istnReceived',
+    ADD: 'istnReceived/add-istnReceived',
+    UPDATE: 'istnReceived/update-istnReceived',
+    DELETE: 'istnReceived/delete-istnReceived',
+    GET_DETAIL: 'istnReceived/details-istnReceived'
+};
