@@ -73,12 +73,18 @@ ModuleRegistry.registerModules([]);
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
+      [showDispatch]="tableKey === 'STOCK-TRANSFER'"
+      [showReceive]="tableKey === 'STOCK-TRANSFER'"
+  [enableDispatch]="!!selectedRow"
+  [enableReceive]="!!selectedRow"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
       (customize)="openColumnSettings()"
       (delete)="emitSelectedIdsForDelete()"
       (clearFilters)="onClearFilters()"
+      (dispatch)="dispatch.emit()"
+      (receive)="receive.emit()"
     ></app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -203,7 +209,10 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
+  @Output() dispatch = new EventEmitter<void>();
+  @Output() receive = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
+  @Output() selectionChange = new EventEmitter<any>();
 
   searchString: string = '';
   selectedRow: any = null;
@@ -233,11 +242,11 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
     const columnState = this.gridApi?.getColumnState?.() || [];
-  
+
     return columnState.map((state, index) => {
       const match = settings.find(s => s.field === state.colId);
       const colDef = this.columnDefs.find(c => c.field === state.colId);
-  
+
       return {
         field: state.colId,
         headerName: match?.headerName || state.colId,
@@ -252,7 +261,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       };
     });
   }
-  
+
 
   // private finishInit() {
   //   this.isSettingsLoaded = true;
@@ -444,6 +453,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
+    this.emitSelectionChange();
     console.log('🖱️ Row clicked event:', event);
     console.log('📌 Data from clicked row (event.data):', event.data);
     console.log('📥 Original rowData array:', this.rowData);
@@ -452,7 +462,12 @@ export class MasterListComponent implements OnInit, OnChanges {
   onSelectionChanged(event: any) {
     const api = event.api || event;
     const selectedRows = api.getSelectedRows();
-    this.selectedRow = selectedRows;
+    this.selectedRow = selectedRows && selectedRows.length > 0 ? selectedRows[0] : null;
+    this.emitSelectionChange();
+  }
+
+  emitSelectionChange() {
+    this.selectionChange.emit(this.selectedRow);
   }
 
 
@@ -566,7 +581,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         order: index,
         width: state.width ?? null,
         isNested: (colDef as any)?.['isNested'] ?? false,
-        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [] 
+        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? []
       };
 
     });
@@ -711,8 +726,8 @@ export class MasterListComponent implements OnInit, OnChanges {
             width: s.width ?? null,
             sortable: s.sortable ?? true,
             filter: s.filter ?? true,
-            isNested: s.isNested ?? false,   
-            nestedHeaders: s.nestedHeaders ?? [] 
+            isNested: s.isNested ?? false,
+            nestedHeaders: s.nestedHeaders ?? []
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
@@ -750,7 +765,7 @@ export class MasterListComponent implements OnInit, OnChanges {
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, setting);
                 }
-              })            
+              })
             };
           });
 
@@ -776,7 +791,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       return;
     }
     this.nestedRowData = nestedData;
-  
+
     // ✅ If parent columnDef has nestedHeaders defined, use those
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
       this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => ({
@@ -784,7 +799,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         headerName: nh.headerName || nh.field,
         width: 150,
       }));
-    } 
+    }
     // ❌ Else fallback to auto-generate from firslt object keys
     else if (nestedData.length > 0) {
       this.nestedColumnDefs = Object.keys(nestedData[0]).map(key => ({
@@ -794,10 +809,10 @@ export class MasterListComponent implements OnInit, OnChanges {
     } else {
       this.nestedColumnDefs = [];
     }
-  
+
     this.showNestedDialog = true;
   }
-  
+
   onClearFilters() {
     if (this.gridApi) {
       this.gridApi.setFilterModel(null);

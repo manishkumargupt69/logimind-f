@@ -1,4 +1,4 @@
-import { NgIf } from '@angular/common';
+import { NgIf, NgClass, NgStyle } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
@@ -6,28 +6,46 @@ import { TooltipModule } from 'primeng/tooltip';
 @Component({
   selector: 'app-action-toolbar',
   standalone: true,
-  imports: [ButtonModule, TooltipModule, NgIf],
+  imports: [ButtonModule, TooltipModule, NgIf, NgClass, NgStyle],
   template: `
-    <div class="action-toolbar" style="display: flex; gap: 8px; align-items: center;">
-      <button *ngIf="showAdd" pButton icon="pi pi-plus" class="icon-only-button" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
-      <button *ngIf="showView" pButton icon="pi pi-eye" class="icon-only-button" [pTooltip]="showViewLabel" tooltipPosition="top" [disabled]="!enableView" (click)="view.emit()"></button>
-      <button *ngIf="showEdit" pButton icon="pi pi-pencil" class="icon-only-button" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
-      <button *ngIf="showDelete" pButton icon="pi pi-trash" class="icon-only-button" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
-      <button *ngIf="showCustomize" pButton icon="pi pi-table" class="icon-only-button" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
-      <button *ngIf="showClearFilters"
-        pButton
-        icon="pi pi-filter-slash"
-        class="icon-only-button"
-        pTooltip="Clear Filters"
-        tooltipPosition="top"
-        [disabled]="!enableClearFilters"
-        (click)="clearFilters.emit()">
-</button>
-
+  <div class="action-toolbar flex items-center w-full" [ngClass]="{'gap-10': !isMobile}">
+      <div class="flex gap-2">
+        <button *ngIf="showAdd" pButton icon="pi pi-plus" class="icon-only-button bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
+        <button *ngIf="showView" pButton icon="pi pi-eye" class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" [pTooltip]="showViewLabel" tooltipPosition="top" [disabled]="!enableView" (click)="view.emit()"></button>
+        <button *ngIf="showEdit" pButton icon="pi pi-pencil" class="icon-only-button bg-yellow-400 hover:bg-yellow-500 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
+        <button *ngIf="showDelete" pButton icon="pi pi-trash" class="icon-only-button bg-gray-500 hover:bg-gray-600 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
+        <button *ngIf="showCustomize" pButton icon="pi pi-table" class="icon-only-button bg-indigo-400 hover:bg-indigo-500 text-white rounded-lg px-5 py-2 transition-all" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
+        <button *ngIf="showClearFilters"
+          pButton
+          icon="pi pi-filter-slash"
+          class="icon-only-button bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg px-5 py-2 transition-all"
+          pTooltip="Clear Filters"
+          tooltipPosition="top"
+          [disabled]="!enableClearFilters"
+          (click)="clearFilters.emit()">
+        </button>
+      </div>
+  <div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
+        <ng-container *ngIf="!isMobile; else mobileBtns">
+          <button *ngIf="showDispatch" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#e53935'" [style.color]="'#fff'" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">Dispatch</button>
+          <button *ngIf="showReceive" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#43a047'" [style.color]="'#fff'" style="min-width:120px;" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()">Receive</button>
+        </ng-container>
+        <ng-template #mobileBtns>
+          <button *ngIf="showDispatch" pButton icon="pi pi-send" class="icon-only-button rounded-lg px-5 py-2 transition-all" [style.background]="'#e53935'" [style.color]="'#fff'" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()"></button>
+          <button *ngIf="showReceive" pButton icon="pi pi-download" class="icon-only-button rounded-lg px-5 py-2 transition-all" [style.background]="'#43a047'" [style.color]="'#fff'" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()"></button>
+        </ng-template>
+      </div>
     </div>
   `
 })
 export class ActionToolbarComponent {
+  isMobile = window.innerWidth < 768;
+
+  constructor() {
+    window.addEventListener('resize', () => {
+      this.isMobile = window.innerWidth < 768;
+    });
+  }
   @Input() showAdd = true;
   @Input() showView = true;
   @Input() showEdit = true;
@@ -38,15 +56,19 @@ export class ActionToolbarComponent {
   @Input() showDeleteLabel = 'Delete';
   @Input() showCustomize = true;
 
+  @Input() showDispatch = false;
+  @Input() showReceive = false;
+  @Input() enableDispatch = true;
+  @Input() enableReceive = true;
+
   @Input() enableAdd = false;
   @Input() enableView = true;
   @Input() enableEdit = false;
   @Input() enableDelete = false;
   @Input() enableCustomize = true;
 
-@Input() showClearFilters = true;
-@Input() enableClearFilters = true;
-
+  @Input() showClearFilters = true;
+  @Input() enableClearFilters = true;
 
   @Output() add = new EventEmitter<void>();
   @Output() view = new EventEmitter<void>();
@@ -54,6 +76,7 @@ export class ActionToolbarComponent {
   @Output() delete = new EventEmitter<void>();
   @Output() customize = new EventEmitter<void>();
 
+  @Output() dispatch = new EventEmitter<void>();
+  @Output() receive = new EventEmitter<void>();
   @Output() clearFilters = new EventEmitter<void>();
-
 }

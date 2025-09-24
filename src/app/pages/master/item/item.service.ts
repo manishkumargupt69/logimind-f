@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
+import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -120,6 +120,40 @@ export class ItemService {
       { body: { ids } }
     );
   }
+  // istn dispatch
+  getIStnDispatchList(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${ISTN_DISPATCH_ENDPOINTS['GET_ALL']}`,
+      payload
+    );
+  }
+
+  deleteIStnDispatch(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${ISTN_DISPATCH_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+
+  // 🔍 Get all ISTN Receive entries
+  getIStnReceiveList(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${ISTN_RECEIVE_ENDPOINTS['GET_ALL']}`,
+      payload
+    );
+  }
+
+  deleteIStnReceive(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${ISTN_RECEIVE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+
 }
 
 
