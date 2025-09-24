@@ -57,7 +57,11 @@ import {
   DEPARTMENT_ENDPOINTS,
   PURCHASE_REQUISITION_ENDPOINTS,
   INTERNAL_STOCK_TRANSFER_ENDPOINTS,
-  RFQ_ENDPOINTS
+  RFQ_ENDPOINTS,
+  ACCOUNT_HEAD_ENDPOINTS,
+  ACCOUNT_GROUP_ENDPOINTS,
+  ACCOUNT_SUB_GROUP_ENDPOINTS,
+  ACCOUNT_MASTER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -133,7 +137,11 @@ export class MasterApiService {
       'department': DEPARTMENT_ENDPOINTS,
       'purchaserequisition': PURCHASE_REQUISITION_ENDPOINTS,
       'stockTransfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS,
-      'rfq': RFQ_ENDPOINTS
+      'rfq': RFQ_ENDPOINTS,
+      'account-head': ACCOUNT_HEAD_ENDPOINTS,
+      'account-group': ACCOUNT_GROUP_ENDPOINTS,
+      'account-sub-group': ACCOUNT_SUB_GROUP_ENDPOINTS,
+      'account': ACCOUNT_MASTER_ENDPOINTS
     };
 
     return endpointMap[master] || null;

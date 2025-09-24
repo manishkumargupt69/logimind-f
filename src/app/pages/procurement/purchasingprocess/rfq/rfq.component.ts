@@ -104,6 +104,12 @@ export class RfqComponent {
         "department": {select: {code: true}},
         "itemGroup": {select: {itemGroupCode: true}},
         "deliveryLocation": {select: {branchName: true}},
+        rfqItem:{
+          include:{
+            uom: true,
+            itemCode: true
+          }
+        }
       }
     };
     this.process_Service.getRfq(apiPayload).subscribe(response => {

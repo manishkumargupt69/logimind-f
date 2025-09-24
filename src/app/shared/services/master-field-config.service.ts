@@ -11262,7 +11262,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter justification'
                     },
                     {
-                      name: 'specification',
+                      name: 'specifications',
                       label: 'Specification',
                       type: 'text',
                       validations: { required: false },
@@ -11570,7 +11570,7 @@ export class MasterFieldConfigService {
                       transFormType: 'capitalize'
                     },
                     {
-                      name: 'specification',
+                      name: 'specifications',
                       label: 'Specification',
                       type: 'text',
                       validations: { required: false },
@@ -11701,7 +11701,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter email address'
                     },
                     {
-                      name: 'sendOn',
+                      name: 'rfqSendOn',
                       label: 'Send On',
                       type: 'text',
                       validations: { required: false },
@@ -11732,6 +11732,53 @@ export class MasterFieldConfigService {
                 }
               }
             },
+          ]
+        }
+      ]
+    }
+    if(master === 'account-head'){
+      return [
+        {
+          group : 'Basic Information',
+          fields: [
+            {
+              name: 'headName',
+              label: 'Head Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Head name is required',
+                  pattern: 'Head name cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Head Name'
+            },
+            {
+              name: 'prefix',
+              label: 'Prefix',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Prefix name is required',
+                  pattern: 'Prefix cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Prefix'
+            }
           ]
         }
       ]
