@@ -2,7 +2,8 @@ let secretKey = "Innolabs";
 
 export const environment = {
     production: false,
-    baseUrl: 'http://34.100.253.156:5012/',
+    // baseUrl: 'http://34.100.253.156:5012/',
+    baseUrl: 'http://192.168.1.32:5012/',
     secretKey: secretKey
 
 };

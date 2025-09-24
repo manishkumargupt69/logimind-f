@@ -1,28 +1,45 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list
-  [tableKey]="'STOCK-TRANSFER'"
+<ng-container *ngIf="!showStockForm">
+  <app-master-list
+    [tableKey]="'STOCK-TRANSFER'"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [totalItems]="totalItems"
+    [page]="lastPayload.page"
+    [limit]="lastPayload.limit"
+    (add)="onAdd()"
+    (edit)="onEdit($event)"
+    (delete)="confirmDelete($event)"
+    [showActionToolbar]="true"
+    [showGlobalSearch]="true"
+    [showExportButtons]="true"
+    [exportFn]="exportFn"
+    [showPagination]="true"
+    (payloadChange)="onTablePayload($event)"
+    [showAdd]="showAdd"
+    [showEdit]="showEdit"
+    [showDelete]="showDelete"
+    [showView]="showView"
+    [moduleName]="moduleName"
+    [componentName]="componentName"
+    (dispatch)="onDispatch()"
+    (receive)="onReceive()"
+    (selectionChange)="selectedRow = $event"
+  ></app-master-list>
 
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-[showActionToolbar]="true"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[exportFn]="exportFn"
-[showPagination]="true"
-(payloadChange)="onTablePayload($event)"
-[showAdd]="showAdd"
-[showEdit]="showEdit"
-[showDelete]="showDelete"
-[showView]="showView"
-[moduleName]="moduleName"
-[componentName]="componentName">
-</app-master-list>
+  <div class="form-actions" style="margin-top: 1rem; display: flex; gap: 1rem;">
+    <button type="button" class="btn btn-dispatch" [disabled]="!selectedRow" (click)="onDispatch()"></button>
+    <button type="button" class="btn btn-receive" [disabled]="!selectedRow" (click)="onReceive()"></button>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="showStockForm">
+  <app-stock-transfer-form
+    [model]="formMode === 'add' ? {} : selectedRow"
+    [mode]="formMode"
+  (close)="closeStockForm()"
+  ></app-stock-transfer-form>
+</ng-container>
