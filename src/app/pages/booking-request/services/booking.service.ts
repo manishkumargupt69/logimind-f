@@ -77,6 +77,7 @@ export interface InvoiceItem {
 }
 
 export interface BookingResponse {
+  [x: string]: any;
   success: boolean;
   message: string;
   data: any;
@@ -101,8 +102,8 @@ updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
 }
 
   // Get booking by ID
-  getBookingById(id: string): Observable<BookingResponse> {
-    return this.http.get<BookingResponse>(`${this.baseUrl}/${BOOKING_ENDPOINTS.GET_BY_ID}/${id}`);
+  getBookingById(id: string,payload:any): Observable<BookingResponse> {
+    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BY_ID}/${id}`, payload);
   }
 
   // Get all bookings with search/filter
