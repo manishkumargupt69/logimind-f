@@ -77,12 +77,12 @@
           
               
               <div class="form-field">
-                <label for="cnDate">
-                  CN management Date <span class="required" *ngIf="isFieldRequired('cnDate')">*</span>
+                <label for="gcDate">
+                  CN management Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
                 <p-datepicker 
-                  id="cnDate" 
-                  formControlName="cnDate"
+                  id="gcDate" 
+                  formControlName="gcDate"
                   dateFormat="dd/mm/yy"
                   placeholder="System Date"
                   class="w-full"
@@ -93,25 +93,25 @@
                     'width': '100%'
                   }"
                 ></p-datepicker>
-                <div class="error-message" *ngIf="cnForm.get('cnDate')?.invalid && cnForm.get('cnDate')?.touched">
+                <div class="error-message" *ngIf="cnForm.get('gcDate')?.invalid && cnForm.get('gcDate')?.touched">
                   CN Date is required
                 </div>
               </div>
             
               <div class="form-field">
-                <label for="gcType">
+                <label for="gcTypeId">
                   CN Type <span class="required">*</span>
                 </label>
                 <p-select 
-                  id="gcType" 
+                  id="gcTypeId" 
                   [options]="gcTypeOptions" 
-                  formControlName="gcType"
+                  formControlName="gcTypeId"
                   placeholder="Select CN Type (Commercial, HHG)"
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
                 ></p-select>
-                <div class="error-message" *ngIf="cnForm.get('gcType')?.invalid && cnForm.get('gcType')?.touched">
+                <div class="error-message" *ngIf="cnForm.get('gcTypeId')?.invalid && cnForm.get('gcTypeId')?.touched">
                   CN Type is required
                 </div>
               </div>
@@ -344,13 +344,13 @@
                     </div>
             
                  <div class="form-field">
-                <label for="cnStatusId">
+                <label for="gcStatusId">
                   CN Status
                 </label>
                 <p-select 
-                  id="cnStatusId" 
+                  id="gcStatusId" 
                   [options]="cnStatusOptions" 
-                  formControlName="cnStatusId"
+                  formControlName="gcStatusId"
                   placeholder="Select CN Status"
                     class="w-full"
                   optionLabel="label"
