@@ -8539,12 +8539,12 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                template: '{{from}} to {{to}} – {{serviceid}}-{{subServiceId}}',
+                template: '{{from}} to {{to}} – {{serviceId}}-{{subServiceId}}',
                 validations: { required: true },
                 errorMessages: { required: 'Service Name is required' }
               },
               placeholder: 'e.g. Delhi-Mumbai Express',
-              template: '{{from}} to {{to}} {{serviceId}}{{subServiceId}}'
+              template: '{{from}} to {{to}} - {{serviceId}}-{{subServiceId}}'
 
             },
             {
