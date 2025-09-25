@@ -34,6 +34,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
+import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 interface StepItem {
   label: string;
   command: () => void;
@@ -75,6 +76,7 @@ interface StepItem {
   ]
 })
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+  fieldVisibilityConfig: FieldVisibilityConfig[] = BOOKING_FORM_VISIBILITY_CONFIG;
   
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
@@ -130,11 +132,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ghuOptions: any[] = [];
   UOMIdOptions: any[] = [];
   hazardousOptions: any[] = [];
-  // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
-  customerContractId: any[] = [];
-    deliveryBranchOptions: any[] = [];
+  customerContractOptions: any[] = [];
+  deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   containsOptions: any[] = [];
@@ -279,6 +280,78 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
+  isFieldVisible(fieldKey: string): boolean {
+    const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
+    if (!config) return true;
+    if (config.visible === false) return false;
+    if (config.dependsOn && config.visibleWhen) {
+      let dependsValue = this.bookingForm.get(config.dependsOn)?.value;
+      // Explicitly check for each key type and use its options array
+      let options: any[] | undefined = undefined;
+      if (config.dependsOn === 'transportServiceTypeId') {
+        options = this.transportServiceTypeOptions;
+      } else if (config.dependsOn === 'brStatusId') {
+        options = this.bookingStatusOptions;
+      } else if (config.dependsOn === 'riskCoverId') {
+        options = this.riskCoverOptions;
+      } else if (config.dependsOn === 'eWaybill') {
+        options = this.eWaybillOptions;
+      } else if (config.dependsOn === 'servingBranchId') {
+        options = this.servingBranchOptions;
+      } else if (config.dependsOn === 'packingTypeId') {
+        options = this.packingTypeOptions;
+      } else if (config.dependsOn === 'instructionType') {
+        options = this.instructionOptions;
+      } else if (config.dependsOn === 'chargeTypeId') {
+        options = this.chargeTypeOptions;
+      } else if (config.dependsOn === 'customerId') {
+        options = this.customerOptions;
+      } else if (config.dependsOn === 'transportSubServiceId') {
+        options = this.transportSubServiceIdOptions;
+      } else if (config.dependsOn === 'BookingService') {
+        options = this.BookingServiceOptions;
+      } else if (config.dependsOn === 'ghuId') {
+        options = this.ghuOptions;
+      } else if (config.dependsOn === 'UOMId') {
+        options = this.UOMIdOptions;
+      } else if (config.dependsOn === 'isHazardous') {
+        options = this.hazardousOptions;
+      } else if (config.dependsOn === 'chargeable') {
+        options = this.hazardousOptions;
+      } else if (config.dependsOn === 'consignorName') {
+        options = this.consignorOptions;
+      } else if (config.dependsOn === 'consigneeId') {
+        options = this.consigneeOptions;
+      } else if (config.dependsOn === 'customerContractId') {
+        options = this.customerContractOptions;
+      } else if (config.dependsOn === 'deliveryBranchId') {
+        options = this.deliveryBranchOptions;
+      } else if (config.dependsOn === 'taxRate') {
+        options = this.taxRateOptions;
+      } else if (config.dependsOn === 'documentTypeId') {
+        options = this.documentTypeOptions;
+      } else if (config.dependsOn === 'materialId') {
+        options = this.containsOptions;
+      }
+
+      if (options && Array.isArray(options)) {
+        const selected = options.find((opt: any) => opt.value === dependsValue);
+        if (selected && selected.label) {
+          dependsValue = selected.label;
+        }
+      }
+    
+      if (typeof config.visibleWhen === 'function') {
+        return config.visibleWhen(dependsValue);
+      }
+      if (Array.isArray(config.visibleWhen)) {
+        return config.visibleWhen.includes(dependsValue);
+      }
+      return dependsValue === config.visibleWhen;
+    }
+    return true;
+  }
+
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.route.queryParams.subscribe(params => {
@@ -306,14 +379,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
-        // Load booking data if in edit mode
+      // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
       }
-      
       // Ensure form is properly initialized
       if (this.bookingForm) {
-        // Form initialized successfully
+        // Subscribe to form value changes to trigger visibility updates
+        this.bookingForm.valueChanges.subscribe(() => {
+          // No-op: triggers change detection for *ngIf
+        });
       }
     }, 0);
   }
@@ -416,7 +491,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             this.loadContractOptionsByCustomer(customerId);
             // Wait for contract options to load, then patch the contract value
             setTimeout(() => {
-              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
               if (contractOpt) {
                 this.bookingForm.patchValue({ customerContractId: contractOpt.value });
               }
@@ -453,7 +528,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
-              { key: 'customerContractId', options: this.customerContractId }
+              { key: 'customerContractId', options: this.customerContractOptions }
             ];
             const patchedFields: any = { ...simpleFields };
             dropdownFields.forEach(field => {
@@ -824,7 +899,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
     // Initialize contract options with "Select Customer First" message
-    this.customerContractId = [
+    this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
     this.deliveryBranchOptions = [
@@ -1266,13 +1341,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   getMaterialMasterLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.materialMasterOptions);
+    return this.getLabelFromOptions(value, this.containsOptions);
   }
 
 
   getContainsLabel(value: string): string {
     
-    const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
+    const materialOption = this.containsOptions?.find(opt => opt.value === value);
     if (materialOption) return materialOption?.label;
     
     return value;
@@ -1792,7 +1867,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
-      this.materialMasterOptions,
+      this.containsOptions,
       ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
       'id',
       'Error loading materials'
@@ -2074,7 +2149,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
         return options;
       },
-      this.customerContractId,
+      this.customerContractOptions,
       'Error loading contracts'
     );
   }
@@ -2098,7 +2173,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
       next: (response: any) => {
         this.bookingStatusOptions = response?.data?.data?.map((item: any) => ({
-          label: item.codeValue  || 'Draft',
+          label: item.codeValue   || 'Draft',
           value: item.id
         })) || [];
 
@@ -2333,7 +2408,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         targetArray.push(...mappedOptions);
         
         // Update contains options if this is for article or material master
-        if ( targetArray === this.materialMasterOptions) {
+        if ( targetArray === this.containsOptions) {
           this.containsOptions = [...targetArray];
         }
       },
