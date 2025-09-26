@@ -1,12 +1,23 @@
 // booking-form-visibility.config.ts
+// Support both old and new (nested) condition structures
+export type FieldConditionRule = {
+  field: string;
+  operator: 'EQUALS' | 'IN';
+  value: any;
+};
+
+export type FieldConditionGroup = {
+  operator: 'AND' | 'OR';
+  rules: (FieldConditionRule | FieldConditionGroup)[];
+};
+
 export interface FieldVisibilityConfig {
   key: string;
   visible?: boolean; // default true
-  // New: Multiple dependency support
-  condition?: {
-    [questionKey: string]: any[]; // allowed values for each dependency
-  };
-  operator?: 'AND' | 'OR'; // how to combine multiple conditions
+  // Old style: { [questionKey]: allowedValues[] }
+  // New style: nested AND/OR group
+  condition?: { [questionKey: string]: any[] } | FieldConditionGroup;
+  operator?: 'AND' | 'OR'; // for old style only
   labelField?: string; // for specifying label logic (e.g. 'code - name', 'codeValue - name')
 }
 
@@ -16,9 +27,21 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'brDateTime', visible: true },
   { key: 'customerId', visible: true },
   // Example: Show consignorName only if transportServiceTypeId is 'LTL'
-  { key: 'consignorName', visible: true, condition: { transportServiceTypeId: ['LTL'] }, operator: 'AND' },
+  { key: 'consignorName', visible: true },
   // Example: Show consignorAddress if consignorName is set AND transportServiceTypeId is 'LTL'
-  { key: 'consignorAddress', visible: true, condition: { consignorName: ['Akshit'], transportServiceTypeId: ['LTL'] }, operator: 'AND' },
+  { key: 'consignorAddress', visible: true, condition: {
+      operator: 'OR',
+      rules: [
+        {
+          operator: 'AND',
+          rules: [
+            { field: 'consignorName', operator: 'EQUALS', value: 'Akshit' },
+          
+          ]
+        },
+    
+      ]
+    } },
   { key: 'consigneeId', visible: true },
   { key: 'consigneeAddress', visible: true,},
   { key: 'pickupDateTime', visible: true },
@@ -28,7 +51,31 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'brStatusId', visible: true },
   { key: 'customerContractId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
-  { key: 'transportSubServiceId', visible: true, condition: { transportServiceTypeId: ['LTL', 'FTL'] , brStatusId: ['DELIVERED'] }, operator: 'OR' },
+  // Updated: transportSubServiceId visibility depends on complex AND/OR logic
+  {
+    key: 'transportSubServiceId',
+    visible: true,
+    // Nested AND/OR condition as per user request
+    condition: {
+      operator: 'OR',
+      rules: [
+        {
+          operator: 'AND',
+          rules: [
+            { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
+            { field: 'brStatusId', operator: 'EQUALS', value: 'DELIVERED' }
+          ]
+        },
+        {
+          operator: 'OR',
+          rules: [
+            { field: 'quantity', operator: 'EQUALS', value: 7 },
+            { field: 'weight', operator: 'EQUALS', value: 8 }
+          ]
+        }
+      ]
+    }
+  },
   { key: 'bookingBranchId', visible: true },
   { key: 'servingBranchId', visible: true,},
   { key: 'deliveryBranchId', visible: true,},
@@ -70,11 +117,4 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'eWaybill', visible: true },
   { key: 'expiryDate', visible: true },
 
-  // Step 6: Documents (file upload handled separately, but you can add meta fields if needed)
-  // { key: 'documentType', visible: true },
-  // { key: 'documentName', visible: true },
-  // { key: 'description', visible: true },
-
-  // Step 7: Service Jobs (no direct fields, handled by embedded component)
-  // Step 8: Review (no direct fields)
 ];

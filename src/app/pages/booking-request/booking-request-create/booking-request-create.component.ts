@@ -282,153 +282,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   isFieldVisible(fieldKey: string): boolean {
     const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
-    // Debug: Log fieldKey, config, and evaluation results
-    if (config && config.condition) {
-      const keys = Object.keys(config.condition);
-      const evals = keys.map(key => {
-        let fieldValue = '';
-        if (this.bookingForm && this.bookingForm.get(key)) {
-          fieldValue = this.bookingForm.get(key)?.value;
-        } else if (this.tempShipmentForm && this.tempShipmentForm.get(key)) {
-          fieldValue = this.tempShipmentForm.get(key)?.value;
-        } else if (this.tempChargeForm && this.tempChargeForm.get(key)) {
-          fieldValue = this.tempChargeForm.get(key)?.value;
-        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) {
-          fieldValue = this.tempInvoiceForm.get(key)?.value;
-        } else if (this.tempInstructionForm && this.tempInstructionForm.get(key)) {
-          fieldValue = this.tempInstructionForm.get(key)?.value;
-        } else if (this.tempDocumentForm && this.tempDocumentForm.get(key)) {
-          fieldValue = this.tempDocumentForm.get(key)?.value;
-        }
-        const fieldLabel = ((): string => {
-          switch (key) {
-            case 'transportServiceTypeId':
-              return this.getLabelFromOptions(fieldValue, this.transportServiceTypeOptions);
-            case 'transportSubServiceId':
-              return this.getLabelFromOptions(fieldValue, this.transportSubServiceIdOptions);
-            case 'customerId':
-              return this.getLabelFromOptions(fieldValue, this.customerOptions);
-            case 'consignorId':
-              return this.getLabelFromOptions(fieldValue, this.consignorOptions);
-            case 'consigneeId':
-              return this.getLabelFromOptions(fieldValue, this.consigneeOptions);
-            case 'riskCoverId':
-              return this.getLabelFromOptions(fieldValue, this.riskCoverOptions);
-            case 'brStatusId':
-              return this.getLabelFromOptions(fieldValue, this.bookingStatusOptions);
-            case 'customerContractId':
-              return this.getLabelFromOptions(fieldValue, this.customerContractOptions);
-            case 'bookingBranchId':
-              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
-            case 'servingBranchId':
-              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
-            case 'deliveryBranchId':
-              return this.getLabelFromOptions(fieldValue, this.deliveryBranchOptions);
-            case 'ghuid':
-              return this.getLabelFromOptions(fieldValue, this.ghuOptions);
-            case 'materialId':
-              return this.getLabelFromOptions(fieldValue, this.materialMasterOptions);
-            case 'UOMId':
-              return this.getLabelFromOptions(fieldValue, this.UOMIdOptions);
-            case 'chargeTypeId':
-              return this.getLabelFromOptions(fieldValue, this.chargeTypeOptions);
-            case 'taxRate':
-              return this.getLabelFromOptions(fieldValue, this.taxRateOptions);
-            case 'instructionType':
-              return this.getLabelFromOptions(fieldValue, this.instructionOptions);
-            case 'isHazardous':
-              return this.getLabelFromOptions(fieldValue, this.hazardousOptions);
-            case 'documentType':
-              return this.getLabelFromOptions(fieldValue, this.documentTypeOptions);
-            case 'contains':
-              return this.getLabelFromOptions(fieldValue, this.containsOptions);
-            default:
-              return fieldValue;
-          }
-        })();
-        return { key, fieldValue, fieldLabel, allowed: config.condition![key], result: config.condition![key].includes(fieldLabel) };
-      });
-      // Only log for fields with conditions
-      console.log('[isFieldVisible]', fieldKey, 'operator:', config.operator, evals);
-    }
     if (!config) return true;
     if (config.visible === false) return false;
-    // If no condition, just return visible (default true)
     if (!config.condition || Object.keys(config.condition).length === 0) {
-      return config.visible === undefined || config.visible === true;
+  return config.visible === undefined || config.visible === true;
     }
 
-    // Debug: Log fieldKey, config, and evaluation results
-    {
-      const keys = Object.keys(config.condition);
-      const evals = keys.map(key => {
-        let fieldValue = '';
-        if (this.bookingForm && this.bookingForm.get(key)) {
-          fieldValue = this.bookingForm.get(key)?.value;
-        } else if (this.tempShipmentForm && this.tempShipmentForm.get(key)) {
-          fieldValue = this.tempShipmentForm.get(key)?.value;
-        } else if (this.tempChargeForm && this.tempChargeForm.get(key)) {
-          fieldValue = this.tempChargeForm.get(key)?.value;
-        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) {
-          fieldValue = this.tempInvoiceForm.get(key)?.value;
-        } else if (this.tempInstructionForm && this.tempInstructionForm.get(key)) {
-          fieldValue = this.tempInstructionForm.get(key)?.value;
-        } else if (this.tempDocumentForm && this.tempDocumentForm.get(key)) {
-          fieldValue = this.tempDocumentForm.get(key)?.value;
-        }
-        const fieldLabel = ((): string => {
-          switch (key) {
-            case 'transportServiceTypeId':
-              return this.getLabelFromOptions(fieldValue, this.transportServiceTypeOptions);
-            case 'transportSubServiceId':
-              return this.getLabelFromOptions(fieldValue, this.transportSubServiceIdOptions);
-            case 'customerId':
-              return this.getLabelFromOptions(fieldValue, this.customerOptions);
-            case 'consignorId':
-              return this.getLabelFromOptions(fieldValue, this.consignorOptions);
-            case 'consigneeId':
-              return this.getLabelFromOptions(fieldValue, this.consigneeOptions);
-            case 'riskCoverId':
-              return this.getLabelFromOptions(fieldValue, this.riskCoverOptions);
-            case 'brStatusId':
-              return this.getLabelFromOptions(fieldValue, this.bookingStatusOptions);
-            case 'customerContractId':
-              return this.getLabelFromOptions(fieldValue, this.customerContractOptions);
-            case 'bookingBranchId':
-              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
-            case 'servingBranchId':
-              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
-            case 'deliveryBranchId':
-              return this.getLabelFromOptions(fieldValue, this.deliveryBranchOptions);
-            case 'ghuid':
-              return this.getLabelFromOptions(fieldValue, this.ghuOptions);
-            case 'materialId':
-              return this.getLabelFromOptions(fieldValue, this.materialMasterOptions);
-            case 'UOMId':
-              return this.getLabelFromOptions(fieldValue, this.UOMIdOptions);
-            case 'chargeTypeId':
-              return this.getLabelFromOptions(fieldValue, this.chargeTypeOptions);
-            case 'taxRate':
-              return this.getLabelFromOptions(fieldValue, this.taxRateOptions);
-            case 'instructionType':
-              return this.getLabelFromOptions(fieldValue, this.instructionOptions);
-            case 'isHazardous':
-              return this.getLabelFromOptions(fieldValue, this.hazardousOptions);
-            case 'documentType':
-              return this.getLabelFromOptions(fieldValue, this.documentTypeOptions);
-            case 'contains':
-              return this.getLabelFromOptions(fieldValue, this.containsOptions);
-            default:
-              return fieldValue;
-          }
-        })();
-        return { key, fieldValue, fieldLabel, allowed: config.condition![key], result: config.condition![key].includes(fieldLabel) };
-      });
-      // Only log for fields with conditions
-      console.log('[isFieldVisible]', fieldKey, 'operator:', config.operator, evals);
-    }
-
-    // Helper to get label from value for a given field
+    // Helper: get label from value for a given field
     const getLabel = (field: string, value: any): string => {
       if (value === null || value === undefined) return '';
       switch (field) {
@@ -477,38 +337,78 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     };
 
-    // Evaluate a single dependency condition
-    const evaluateCondition = (questionKey: string, allowedValues: any[]): boolean => {
-      let fieldValue = '';
-      // Try main form first
-      if (this.bookingForm && this.bookingForm.get(questionKey)) {
-        fieldValue = this.bookingForm.get(questionKey)?.value;
-      } else {
-        // Try temp forms if available
-        if (this.tempShipmentForm && this.tempShipmentForm.get(questionKey)) {
-          fieldValue = this.tempShipmentForm.get(questionKey)?.value;
-        } else if (this.tempChargeForm && this.tempChargeForm.get(questionKey)) {
-          fieldValue = this.tempChargeForm.get(questionKey)?.value;
-        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(questionKey)) {
-          fieldValue = this.tempInvoiceForm.get(questionKey)?.value;
-        } else if (this.tempInstructionForm && this.tempInstructionForm.get(questionKey)) {
-          fieldValue = this.tempInstructionForm.get(questionKey)?.value;
-        } else if (this.tempDocumentForm && this.tempDocumentForm.get(questionKey)) {
-          fieldValue = this.tempDocumentForm.get(questionKey)?.value;
-        }
-      }
-      // For dropdowns, resolve label
-      const fieldLabel = getLabel(questionKey, fieldValue);
-      return allowedValues.includes(fieldLabel);
+    // Helper: get value from any form (main or temp)
+    const getFormValue = (key: string): any => {
+      if (this.bookingForm && this.bookingForm.get(key)) return this.bookingForm.get(key)?.value;
+      if (this.tempShipmentForm && this.tempShipmentForm.get(key)) return this.tempShipmentForm.get(key)?.value;
+      if (this.tempChargeForm && this.tempChargeForm.get(key)) return this.tempChargeForm.get(key)?.value;
+      if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) return this.tempInvoiceForm.get(key)?.value;
+      if (this.tempInstructionForm && this.tempInstructionForm.get(key)) return this.tempInstructionForm.get(key)?.value;
+      if (this.tempDocumentForm && this.tempDocumentForm.get(key)) return this.tempDocumentForm.get(key)?.value;
+      return undefined;
     };
 
-    // Evaluate all dependencies with AND/OR logic
+    // Helper: Evaluate nested AND/OR condition group (new structure)
+    const evaluateConditionGroup = (group: any): boolean => {
+      if (!group || !group.operator || !Array.isArray(group.rules)) return true;
+      if (group.operator === 'AND') {
+        return group.rules.every((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            // Leaf rule: { field, operator, value }
+            return evaluateSingleRule(rule);
+          }
+        });
+      } else if (group.operator === 'OR') {
+        return group.rules.some((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            return evaluateSingleRule(rule);
+          }
+        });
+      }
+      return true;
+    };
+
+    // Helper: Evaluate a single rule (leaf)
+    const evaluateSingleRule = (rule: any): boolean => {
+      const formValue = getFormValue(rule.field);
+      const labelValue = getLabel(rule.field, formValue);
+      const op = (rule.operator || '').toUpperCase();
+      switch (op) {
+        case 'EQUALS':
+          return labelValue === rule.value || formValue === rule.value;
+        case 'IN':
+          return Array.isArray(rule.value) && (rule.value.includes(labelValue) || rule.value.includes(formValue));
+        case 'NOT_EQUALS':
+          return labelValue !== rule.value && formValue !== rule.value;
+        case 'NOT_IN':
+          return Array.isArray(rule.value) && (!rule.value.includes(labelValue) && !rule.value.includes(formValue));
+        default:
+          return false;
+      }
+    };
+
+    // If new structure (nested group)
+    if (config.condition && (config.condition as any).operator && Array.isArray((config.condition as any).rules)) {
+      return evaluateConditionGroup(config.condition);
+    }
+
+    // Old structure: { [questionKey]: allowedValues[] }, operator: 'AND' | 'OR'
     const keys = Object.keys(config.condition);
-    if ((config.operator || 'AND') === 'OR') {
-      return keys.some(key => evaluateCondition(key, config.condition![key]));
+    const evals = keys.map(key => {
+      const allowedValues = (config.condition as any)[key];
+      const formValue = getFormValue(key);
+      const labelValue = getLabel(key, formValue);
+      return allowedValues.includes(labelValue) || allowedValues.includes(formValue);
+    });
+    const op = config.operator || 'AND';
+    if (op === 'OR') {
+      return evals.some(Boolean);
     } else {
-      // Default AND
-      return keys.every(key => evaluateCondition(key, config.condition![key]));
+      return evals.every(Boolean);
     }
   }
 
@@ -1682,14 +1582,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Remove documents from payload since files/filesMeta already carry the info
 
     const { documents, ...payloadRest } = formValue;
-    // Remove keys with empty string, null, undefined, or empty array
+    // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = Object.keys(payloadRest).reduce((acc, key) => {
       const value = payloadRest[key];
       if (
         value !== null &&
         value !== undefined &&
         !(typeof value === 'string' && value.trim() === '') &&
-        !(Array.isArray(value) && value.length === 0)
+        !(Array.isArray(value) && value.length === 0) &&
+        this.isFieldVisible(key)
       ) {
         acc[key] = value;
       }
