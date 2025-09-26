@@ -2,8 +2,11 @@
 export interface FieldVisibilityConfig {
   key: string;
   visible?: boolean; // default true
-  dependsOn?: string;
-  visibleWhen?: any | ((val: any) => boolean);
+  // New: Multiple dependency support
+  condition?: {
+    [questionKey: string]: any[]; // allowed values for each dependency
+  };
+  operator?: 'AND' | 'OR'; // how to combine multiple conditions
   labelField?: string; // for specifying label logic (e.g. 'code - name', 'codeValue - name')
 }
 
@@ -12,22 +15,23 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'customerPRRef', visible: true },
   { key: 'brDateTime', visible: true },
   { key: 'customerId', visible: true },
-  // Example: Show consignorName only if transportServiceTypeId label is 'LTL - Less Than Truckload'
-  { key: 'consignorName', visible: true, dependsOn: 'transportServiceTypeId', visibleWhen: (val: any) => val === 'LTL' }, // val is codeValue, e.g., 'LTL'
-  { key: 'consignorAddress', visible: true, dependsOn: 'consignorName', visibleWhen: (val: any) => !!val },
+  // Example: Show consignorName only if transportServiceTypeId is 'LTL'
+  { key: 'consignorName', visible: true, condition: { transportServiceTypeId: ['LTL'] }, operator: 'AND' },
+  // Example: Show consignorAddress if consignorName is set AND transportServiceTypeId is 'LTL'
+  { key: 'consignorAddress', visible: true, condition: { consignorName: ['Akshit'], transportServiceTypeId: ['LTL'] }, operator: 'AND' },
   { key: 'consigneeId', visible: true },
-  { key: 'consigneeAddress', visible: true, dependsOn: 'consigneeId', visibleWhen: (val: any) => !!val },
+  { key: 'consigneeAddress', visible: true,},
   { key: 'pickupDateTime', visible: true },
   { key: 'edd', visible: true },
   { key: 'rdd', visible: true },
   { key: 'riskCoverId', visible: true },
   { key: 'brStatusId', visible: true },
-  { key: 'customerContractId', visible: true, dependsOn: 'customerId', visibleWhen: (val: any) => !!val },
+  { key: 'customerContractId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
-  { key: 'transportSubServiceId', visible: true, dependsOn: 'transportServiceTypeId', visibleWhen: (val: any) => !!val },
+  { key: 'transportSubServiceId', visible: true, condition: { transportServiceTypeId: ['LTL', 'FTL'] , brStatusId: ['DELIVERED'] }, operator: 'OR' },
   { key: 'bookingBranchId', visible: true },
-  { key: 'servingBranchId', visible: true, dependsOn: 'consigneeId', visibleWhen: (val: any) => !!val },
-  { key: 'deliveryBranchId', visible: true, dependsOn: 'consigneeId', visibleWhen: (val: any) => !!val },
+  { key: 'servingBranchId', visible: true,},
+  { key: 'deliveryBranchId', visible: true,},
   { key: 'BookingService', visible: true },
   // ...existing code for other steps...
 

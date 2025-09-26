@@ -282,74 +282,234 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   isFieldVisible(fieldKey: string): boolean {
     const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
+    // Debug: Log fieldKey, config, and evaluation results
+    if (config && config.condition) {
+      const keys = Object.keys(config.condition);
+      const evals = keys.map(key => {
+        let fieldValue = '';
+        if (this.bookingForm && this.bookingForm.get(key)) {
+          fieldValue = this.bookingForm.get(key)?.value;
+        } else if (this.tempShipmentForm && this.tempShipmentForm.get(key)) {
+          fieldValue = this.tempShipmentForm.get(key)?.value;
+        } else if (this.tempChargeForm && this.tempChargeForm.get(key)) {
+          fieldValue = this.tempChargeForm.get(key)?.value;
+        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) {
+          fieldValue = this.tempInvoiceForm.get(key)?.value;
+        } else if (this.tempInstructionForm && this.tempInstructionForm.get(key)) {
+          fieldValue = this.tempInstructionForm.get(key)?.value;
+        } else if (this.tempDocumentForm && this.tempDocumentForm.get(key)) {
+          fieldValue = this.tempDocumentForm.get(key)?.value;
+        }
+        const fieldLabel = ((): string => {
+          switch (key) {
+            case 'transportServiceTypeId':
+              return this.getLabelFromOptions(fieldValue, this.transportServiceTypeOptions);
+            case 'transportSubServiceId':
+              return this.getLabelFromOptions(fieldValue, this.transportSubServiceIdOptions);
+            case 'customerId':
+              return this.getLabelFromOptions(fieldValue, this.customerOptions);
+            case 'consignorId':
+              return this.getLabelFromOptions(fieldValue, this.consignorOptions);
+            case 'consigneeId':
+              return this.getLabelFromOptions(fieldValue, this.consigneeOptions);
+            case 'riskCoverId':
+              return this.getLabelFromOptions(fieldValue, this.riskCoverOptions);
+            case 'brStatusId':
+              return this.getLabelFromOptions(fieldValue, this.bookingStatusOptions);
+            case 'customerContractId':
+              return this.getLabelFromOptions(fieldValue, this.customerContractOptions);
+            case 'bookingBranchId':
+              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
+            case 'servingBranchId':
+              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
+            case 'deliveryBranchId':
+              return this.getLabelFromOptions(fieldValue, this.deliveryBranchOptions);
+            case 'ghuid':
+              return this.getLabelFromOptions(fieldValue, this.ghuOptions);
+            case 'materialId':
+              return this.getLabelFromOptions(fieldValue, this.materialMasterOptions);
+            case 'UOMId':
+              return this.getLabelFromOptions(fieldValue, this.UOMIdOptions);
+            case 'chargeTypeId':
+              return this.getLabelFromOptions(fieldValue, this.chargeTypeOptions);
+            case 'taxRate':
+              return this.getLabelFromOptions(fieldValue, this.taxRateOptions);
+            case 'instructionType':
+              return this.getLabelFromOptions(fieldValue, this.instructionOptions);
+            case 'isHazardous':
+              return this.getLabelFromOptions(fieldValue, this.hazardousOptions);
+            case 'documentType':
+              return this.getLabelFromOptions(fieldValue, this.documentTypeOptions);
+            case 'contains':
+              return this.getLabelFromOptions(fieldValue, this.containsOptions);
+            default:
+              return fieldValue;
+          }
+        })();
+        return { key, fieldValue, fieldLabel, allowed: config.condition![key], result: config.condition![key].includes(fieldLabel) };
+      });
+      // Only log for fields with conditions
+      console.log('[isFieldVisible]', fieldKey, 'operator:', config.operator, evals);
+    }
     if (!config) return true;
     if (config.visible === false) return false;
-    if (config.dependsOn && config.visibleWhen) {
-      let dependsValue = this.bookingForm.get(config.dependsOn)?.value;
-      // Explicitly check for each key type and use its options array
-      let options: any[] | undefined = undefined;
-      if (config.dependsOn === 'transportServiceTypeId') {
-        options = this.transportServiceTypeOptions;
-      } else if (config.dependsOn === 'brStatusId') {
-        options = this.bookingStatusOptions;
-      } else if (config.dependsOn === 'riskCoverId') {
-        options = this.riskCoverOptions;
-      } else if (config.dependsOn === 'eWaybill') {
-        options = this.eWaybillOptions;
-      } else if (config.dependsOn === 'servingBranchId') {
-        options = this.servingBranchOptions;
-      } else if (config.dependsOn === 'packingTypeId') {
-        options = this.packingTypeOptions;
-      } else if (config.dependsOn === 'instructionType') {
-        options = this.instructionOptions;
-      } else if (config.dependsOn === 'chargeTypeId') {
-        options = this.chargeTypeOptions;
-      } else if (config.dependsOn === 'customerId') {
-        options = this.customerOptions;
-      } else if (config.dependsOn === 'transportSubServiceId') {
-        options = this.transportSubServiceIdOptions;
-      } else if (config.dependsOn === 'BookingService') {
-        options = this.BookingServiceOptions;
-      } else if (config.dependsOn === 'ghuId') {
-        options = this.ghuOptions;
-      } else if (config.dependsOn === 'UOMId') {
-        options = this.UOMIdOptions;
-      } else if (config.dependsOn === 'isHazardous') {
-        options = this.hazardousOptions;
-      } else if (config.dependsOn === 'chargeable') {
-        options = this.hazardousOptions;
-      } else if (config.dependsOn === 'consignorName') {
-        options = this.consignorOptions;
-      } else if (config.dependsOn === 'consigneeId') {
-        options = this.consigneeOptions;
-      } else if (config.dependsOn === 'customerContractId') {
-        options = this.customerContractOptions;
-      } else if (config.dependsOn === 'deliveryBranchId') {
-        options = this.deliveryBranchOptions;
-      } else if (config.dependsOn === 'taxRate') {
-        options = this.taxRateOptions;
-      } else if (config.dependsOn === 'documentTypeId') {
-        options = this.documentTypeOptions;
-      } else if (config.dependsOn === 'materialId') {
-        options = this.containsOptions;
-      }
+    // If no condition, just return visible (default true)
+    if (!config.condition || Object.keys(config.condition).length === 0) {
+      return config.visible === undefined || config.visible === true;
+    }
 
-      if (options && Array.isArray(options)) {
-        const selected = options.find((opt: any) => opt.value === dependsValue);
-        if (selected && selected.label) {
-          dependsValue = selected.label;
+    // Debug: Log fieldKey, config, and evaluation results
+    {
+      const keys = Object.keys(config.condition);
+      const evals = keys.map(key => {
+        let fieldValue = '';
+        if (this.bookingForm && this.bookingForm.get(key)) {
+          fieldValue = this.bookingForm.get(key)?.value;
+        } else if (this.tempShipmentForm && this.tempShipmentForm.get(key)) {
+          fieldValue = this.tempShipmentForm.get(key)?.value;
+        } else if (this.tempChargeForm && this.tempChargeForm.get(key)) {
+          fieldValue = this.tempChargeForm.get(key)?.value;
+        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) {
+          fieldValue = this.tempInvoiceForm.get(key)?.value;
+        } else if (this.tempInstructionForm && this.tempInstructionForm.get(key)) {
+          fieldValue = this.tempInstructionForm.get(key)?.value;
+        } else if (this.tempDocumentForm && this.tempDocumentForm.get(key)) {
+          fieldValue = this.tempDocumentForm.get(key)?.value;
+        }
+        const fieldLabel = ((): string => {
+          switch (key) {
+            case 'transportServiceTypeId':
+              return this.getLabelFromOptions(fieldValue, this.transportServiceTypeOptions);
+            case 'transportSubServiceId':
+              return this.getLabelFromOptions(fieldValue, this.transportSubServiceIdOptions);
+            case 'customerId':
+              return this.getLabelFromOptions(fieldValue, this.customerOptions);
+            case 'consignorId':
+              return this.getLabelFromOptions(fieldValue, this.consignorOptions);
+            case 'consigneeId':
+              return this.getLabelFromOptions(fieldValue, this.consigneeOptions);
+            case 'riskCoverId':
+              return this.getLabelFromOptions(fieldValue, this.riskCoverOptions);
+            case 'brStatusId':
+              return this.getLabelFromOptions(fieldValue, this.bookingStatusOptions);
+            case 'customerContractId':
+              return this.getLabelFromOptions(fieldValue, this.customerContractOptions);
+            case 'bookingBranchId':
+              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
+            case 'servingBranchId':
+              return this.getLabelFromOptions(fieldValue, this.servingBranchOptions);
+            case 'deliveryBranchId':
+              return this.getLabelFromOptions(fieldValue, this.deliveryBranchOptions);
+            case 'ghuid':
+              return this.getLabelFromOptions(fieldValue, this.ghuOptions);
+            case 'materialId':
+              return this.getLabelFromOptions(fieldValue, this.materialMasterOptions);
+            case 'UOMId':
+              return this.getLabelFromOptions(fieldValue, this.UOMIdOptions);
+            case 'chargeTypeId':
+              return this.getLabelFromOptions(fieldValue, this.chargeTypeOptions);
+            case 'taxRate':
+              return this.getLabelFromOptions(fieldValue, this.taxRateOptions);
+            case 'instructionType':
+              return this.getLabelFromOptions(fieldValue, this.instructionOptions);
+            case 'isHazardous':
+              return this.getLabelFromOptions(fieldValue, this.hazardousOptions);
+            case 'documentType':
+              return this.getLabelFromOptions(fieldValue, this.documentTypeOptions);
+            case 'contains':
+              return this.getLabelFromOptions(fieldValue, this.containsOptions);
+            default:
+              return fieldValue;
+          }
+        })();
+        return { key, fieldValue, fieldLabel, allowed: config.condition![key], result: config.condition![key].includes(fieldLabel) };
+      });
+      // Only log for fields with conditions
+      console.log('[isFieldVisible]', fieldKey, 'operator:', config.operator, evals);
+    }
+
+    // Helper to get label from value for a given field
+    const getLabel = (field: string, value: any): string => {
+      if (value === null || value === undefined) return '';
+      switch (field) {
+        case 'transportServiceTypeId':
+          return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
+        case 'transportSubServiceId':
+          return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
+        case 'customerId':
+          return this.getLabelFromOptions(value, this.customerOptions);
+        case 'consignorId':
+          return this.getLabelFromOptions(value, this.consignorOptions);
+        case 'consigneeId':
+          return this.getLabelFromOptions(value, this.consigneeOptions);
+        case 'riskCoverId':
+          return this.getLabelFromOptions(value, this.riskCoverOptions);
+        case 'brStatusId':
+          return this.getLabelFromOptions(value, this.bookingStatusOptions);
+        case 'customerContractId':
+          return this.getLabelFromOptions(value, this.customerContractOptions);
+        case 'bookingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'servingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'deliveryBranchId':
+          return this.getLabelFromOptions(value, this.deliveryBranchOptions);
+        case 'ghuid':
+          return this.getLabelFromOptions(value, this.ghuOptions);
+        case 'materialId':
+          return this.getLabelFromOptions(value, this.materialMasterOptions);
+        case 'UOMId':
+          return this.getLabelFromOptions(value, this.UOMIdOptions);
+        case 'chargeTypeId':
+          return this.getLabelFromOptions(value, this.chargeTypeOptions);
+        case 'taxRate':
+          return this.getLabelFromOptions(value, this.taxRateOptions);
+        case 'instructionType':
+          return this.getLabelFromOptions(value, this.instructionOptions);
+        case 'isHazardous':
+          return this.getLabelFromOptions(value, this.hazardousOptions);
+        case 'documentType':
+          return this.getLabelFromOptions(value, this.documentTypeOptions);
+        case 'contains':
+          return this.getLabelFromOptions(value, this.containsOptions);
+        default:
+          return value;
+      }
+    };
+
+    // Evaluate a single dependency condition
+    const evaluateCondition = (questionKey: string, allowedValues: any[]): boolean => {
+      let fieldValue = '';
+      // Try main form first
+      if (this.bookingForm && this.bookingForm.get(questionKey)) {
+        fieldValue = this.bookingForm.get(questionKey)?.value;
+      } else {
+        // Try temp forms if available
+        if (this.tempShipmentForm && this.tempShipmentForm.get(questionKey)) {
+          fieldValue = this.tempShipmentForm.get(questionKey)?.value;
+        } else if (this.tempChargeForm && this.tempChargeForm.get(questionKey)) {
+          fieldValue = this.tempChargeForm.get(questionKey)?.value;
+        } else if (this.tempInvoiceForm && this.tempInvoiceForm.get(questionKey)) {
+          fieldValue = this.tempInvoiceForm.get(questionKey)?.value;
+        } else if (this.tempInstructionForm && this.tempInstructionForm.get(questionKey)) {
+          fieldValue = this.tempInstructionForm.get(questionKey)?.value;
+        } else if (this.tempDocumentForm && this.tempDocumentForm.get(questionKey)) {
+          fieldValue = this.tempDocumentForm.get(questionKey)?.value;
         }
       }
-    
-      if (typeof config.visibleWhen === 'function') {
-        return config.visibleWhen(dependsValue);
-      }
-      if (Array.isArray(config.visibleWhen)) {
-        return config.visibleWhen.includes(dependsValue);
-      }
-      return dependsValue === config.visibleWhen;
+      // For dropdowns, resolve label
+      const fieldLabel = getLabel(questionKey, fieldValue);
+      return allowedValues.includes(fieldLabel);
+    };
+
+    // Evaluate all dependencies with AND/OR logic
+    const keys = Object.keys(config.condition);
+    if ((config.operator || 'AND') === 'OR') {
+      return keys.some(key => evaluateCondition(key, config.condition![key]));
+    } else {
+      // Default AND
+      return keys.every(key => evaluateCondition(key, config.condition![key]));
     }
-    return true;
   }
 
   ngOnInit(): void {
