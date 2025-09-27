@@ -150,7 +150,7 @@ onInput(event: any) {
   }
 
   private applyTransform(
-    value: string,
+  value: any,
     opts: {
       type:
         | 'capitalize'
@@ -166,8 +166,13 @@ onInput(event: any) {
       specialCase?: string;
     }
   ): string {
-    let allowedExtras = '';
 
+    // Ensure value is a string
+    if (typeof value !== 'string') {
+      value = value == null ? '' : String(value);
+    }
+
+    let allowedExtras = '';
     if (opts.specialCase) {
       allowedExtras = opts.specialCase
         .split('')
@@ -210,17 +215,17 @@ onInput(event: any) {
       case 'capitalize':
         value = value
           .split(' ')
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
           .join(' ');
         break;
       case 'capitalizeWithSlash':
         value = value
           .split(' ')
-          .map((word) =>
+          .map((word: string) =>
             word
               .split('/')
               .map(
-                (part) =>
+                (part: string) =>
                   part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
               )
               .join('/')

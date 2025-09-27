@@ -143,7 +143,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         initialValue: selected,
         returnUrl: this.router.url
       },
-      queryParams: { id: selected.id }
+       queryParams: { 
+        mode: 'edit', 
+        id: selected.id 
+      } 
     });
   }
 

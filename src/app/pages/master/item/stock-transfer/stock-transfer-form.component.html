@@ -1,0 +1,140 @@
+<ng-container *ngIf="!loading">
+<form #stockForm="ngForm" (ngSubmit)="onSubmit(stockForm)" autocomplete="off" class="form-container">
+
+  <!-- Transfer Details Section -->
+  <div class="form-section">
+    <h3>Transfer Details</h3>
+    <div class="details-fields">
+      <ng-container *ngFor="let field of fields">
+        <ng-container *ngIf="field.config.type !== 'tabular'">
+          <div class="form-field">
+            <label [for]="field.name">{{ field.label }}</label>
+
+
+            <p-dropdown *ngIf="field.config.type === 'select'"
+              [options]="optionsMap[field.name]"
+              [(ngModel)]="model[field.name]"
+              [optionLabel]="field.config.optionLabel || 'label'"
+              [optionValue]="field.config.optionValue || 'id'"
+              [placeholder]="field.placeholder"
+              [id]="field.name" [name]="field.name"
+              [showClear]="true"
+              [filter]="true"
+              [required]="field.config.validations?.required"
+              [style]="{ minHeight: '2.5rem', maxWidth: '18.5rem', width: '100%' }">
+            </p-dropdown>
+
+
+            <div *ngIf="field.config.type === 'date'" style="width: 100%">
+              <p-calendar
+                [(ngModel)]="model[field.name]"
+                [id]="field.name" [name]="field.name"
+                [showIcon]="true"
+                [placeholder]="field.placeholder"
+                [required]="field.config.validations?.required"
+                [style]="{ minHeight: '2.5rem', maxWidth: '18.5rem', width: '100%' }"
+              ></p-calendar>
+            </div>
+
+
+            <ng-container *ngIf="field.config.type === 'text'">
+              <textarea *ngIf="field.name === 'reason' || field.name === 'remarks'"
+                pInputTextarea [autoResize]="true" rows="2" [id]="field.name" [name]="field.name"
+                [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+                [required]="field.config.validations?.required"
+                [style]="{ minHeight: '2.5rem', maxWidth: '30rem', width: '100%' }">
+              </textarea>
+              <input *ngIf="field.name !== 'reason' && field.name !== 'remarks'" pInputText type="text" [id]="field.name" [name]="field.name"
+                [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+                [required]="field.config.validations?.required"
+                [style]="{ minHeight: '2.5rem', maxWidth: '18.5rem', width: '100%' }" />
+            </ng-container>
+
+
+            <input *ngIf="field.config.type === 'number'" pInputNumber mode="decimal" [id]="field.name" [name]="field.name"
+              [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+              [required]="field.config.validations?.required"
+              [style]="{ minHeight: '2.5rem', maxWidth: '18.5rem', width: '100%' }" />
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Transfer Items Section -->
+  <ng-container *ngFor="let field of fields">
+    <ng-container *ngIf="field.config.type === 'tabular'">
+      <div class="form-section">
+        <h3>{{ field.label }}</h3>
+        <div class="tabular-wrapper">
+          <div class="tabular-scroll">
+              <style>
+                .wide-table {
+                  min-width: 900px;
+                  width: 100%;
+                  table-layout: auto;
+                }
+                .wide-table th, .wide-table td {
+                  min-width: 160px;
+                  padding: 4px 18px;
+                  font-size: 1.08em;
+                  height: 32px;
+                }
+                  .wide-table th {
+                    background: #3b82f6;
+                    color: #fff;
+                }
+              </style>
+              <table class="wide-table">
+                <thead>
+                  <tr>
+                    <th *ngFor="let col of field.config.tabular.columns">{{ col.label }}</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of model[field.name]; let rowIdx = index">
+                    <td *ngFor="let col of field.config.tabular.columns">
+
+                      <select *ngIf="col.type === 'select'" [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx">
+                        <option value="" disabled [selected]="!row[col.name]" class="dropdown-placeholder">{{ col.placeholder }}</option>
+                        <option *ngFor="let opt of optionsMap[col.name]" [value]="getOptionValue(col, opt)" [hidden]="row[col.name] === '' && getOptionValue(col, opt) === ''">
+                          {{ getOptionLabel(col, opt) }}
+                        </option>
+                      </select>
+
+                      <input *ngIf="col.type === 'number'" type="number" [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx" [placeholder]="col.placeholder" />
+
+                      <input *ngIf="col.type === 'text'" type="text" [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx" [placeholder]="col.placeholder" />
+                    </td>
+                    <td class="actions-cell">
+                      <button type="button" class="btn btn-delete" (click)="model[field.name].splice(rowIdx, 1)"
+                        *ngIf="(model[field.name]?.length > 1 || rowIdx > 0)">🗑</button>
+
+                      <button type="button" class="btn btn-add"
+                        (click)="model[field.name] = (model[field.name] || []).concat([{}])"
+                        *ngIf="rowIdx === (model[field.name]?.length || 0) - 1 && isTabularRowFilled(row, field.config.tabular.columns)">＋</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+          </div>
+          <button type="button" class="btn btn-add-row"
+            (click)="addTabularRow()">+ Add Row</button>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- Form Actions -->
+  <div class="form-actions">
+    <button type="submit" class="btn btn-submit">
+      {{ mode === 'add' ? 'Add' : 'Update' }}
+    </button>
+  <button type="button" class="btn btn-cancel" (click)="onCancel()">Cancel</button>
+  </div>
+  </form>
+</ng-container>

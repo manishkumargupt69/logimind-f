@@ -61,7 +61,9 @@ import {
   ACCOUNT_HEAD_ENDPOINTS,
   ACCOUNT_GROUP_ENDPOINTS,
   ACCOUNT_SUB_GROUP_ENDPOINTS,
-  ACCOUNT_MASTER_ENDPOINTS
+  ACCOUNT_MASTER_ENDPOINTS,
+  ISTN_DISPATCH_ENDPOINTS,
+  ISTN_RECEIVE_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -141,7 +143,9 @@ export class MasterApiService {
       'account-head': ACCOUNT_HEAD_ENDPOINTS,
       'account-group': ACCOUNT_GROUP_ENDPOINTS,
       'account-sub-group': ACCOUNT_SUB_GROUP_ENDPOINTS,
-      'account': ACCOUNT_MASTER_ENDPOINTS
+      'account': ACCOUNT_MASTER_ENDPOINTS,
+      'istnDispatch': ISTN_DISPATCH_ENDPOINTS,
+      'istnReceive': ISTN_RECEIVE_ENDPOINTS
     };
 
     return endpointMap[master] || null;
