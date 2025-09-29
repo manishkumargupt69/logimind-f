@@ -12519,7 +12519,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'accountGroup/search-account-group',
-                payload: {},
+                payload: {
+                  include: { accountHead: true }
+                },
                 optionLabel: 'groupName',
                 optionValue: 'id'
               }
@@ -12535,7 +12537,7 @@ export class MasterFieldConfigService {
               placeholder: 'Auto-filled from account group',
               linkedTo: 'accountGroup', // Reference the linkKey from accountGroupId
               linkedField: 'accountHeadId', // The field from selected object to fill this field
-              hidden: true // Make sure this is false so it is visible
+              hidden: false // Make sure this is false so it is visible
             },
             {
               name: 'subGroupName',
