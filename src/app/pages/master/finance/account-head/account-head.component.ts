@@ -5,8 +5,6 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { FinanceService } from '../finance.service';
@@ -26,8 +24,6 @@ export class AccountHeadComponent {
   private utilityService = inject(UtilityService);
   private finance_Service = inject(FinanceService);
   private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -40,14 +36,16 @@ export class AccountHeadComponent {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = [];
+  columnDefs = []
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
   };
 
   gridOptions = {
@@ -57,7 +55,6 @@ export class AccountHeadComponent {
       headerCheckbox: true
     }
   };
-
   exportFn = (payload: any) => this.finance_Service.getAccountHead(payload);
   constructor(private route: ActivatedRoute) { }
 
@@ -78,6 +75,7 @@ export class AccountHeadComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+
   }
 
   onTablePayload(payload: any) {
@@ -99,17 +97,16 @@ export class AccountHeadComponent {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
     };
-
     this.finance_Service.getAccountHead(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-  addData() {
-    this.router.navigate(['/master/account-head/account-head-form'], {
+  async addData() {
+    this.router.navigate(['/master/finance/account-head/account-head-form'], {
       info: {
         master: 'account-head',
         initialValue: {},
@@ -117,38 +114,26 @@ export class AccountHeadComponent {
       }
     });
   }
-  editData(row: any) {
+
+  async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-
+    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-
-    // ✅ Normalize 'Instruction' field to array of IDs
-    const normalized = {
-      ...selected,
-      Instruction: selected?.Instruction?.map((item: any) => item?.instruction?.id).filter(Boolean)
-    };
-
-    this.router.navigate(['/master/account-head/account-head-form'], {
+    console.log(selected, 'row');
+    this.router.navigate(['/master/finance/account-head/account-head-form'], {
       info: {
         master: 'account-head',
-        initialValue: normalized,
+        initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
 
-
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
+  confirmDelete(ids: string | string[]) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
       this.utilityService.openSnackBar('Please select at least one account head to delete.');
@@ -162,21 +147,20 @@ export class AccountHeadComponent {
       accept: () => {
         this.finance_Service.deleteAccountHead(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Account Head(s) deleted successfully');
             this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Account head(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.openSnackBar('Error deleting account head(s).');
           }
         });
       },
     });
   }
 
-
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }
