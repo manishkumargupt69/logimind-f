@@ -35,6 +35,9 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 import { cnManagementService } from '../services/cn-managementService'; // <-- Update the path as needed
+import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from './cn-management-form-visibility.config';
+
+
 interface StepItem {
   label: string;
   command: () => void;
@@ -76,6 +79,11 @@ interface StepItem {
   ]
 })
 export  class CnManagementCreateComponent implements OnInit, OnDestroy {
+  // Helper: get label from value for a given field (same as booking create)
+ 
+  fieldVisibilityConfig = CN_MANAGEMENT_FORM_VISIBILITY_CONFIG;
+
+  
   
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
@@ -280,7 +288,136 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       description: [''],
     });
   }
+isFieldVisible(fieldKey: string): boolean {
+    // Remove duplicate getFormValue declaration (keep only one)
 
+   
+    const config = this.fieldVisibilityConfig.find((f: any) => f.key === fieldKey);
+    if (!config) return true;
+    if (config.visible === false) return false;
+    if (!config.condition || Object.keys(config.condition).length === 0) {
+      return config.visible === undefined || config.visible === true;
+    }
+  const getLabel = (field: string, value: any): string => {
+    if (value === null || value === undefined) return '';
+    switch (field) {
+      case 'transportServiceTypeId':
+        return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
+      case 'transportSubServiceId':
+        return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
+      case 'customerId':
+        return this.getLabelFromOptions(value, this.customerOptions);
+      case 'consignorId':
+        return this.getLabelFromOptions(value, this.consignorOptions);
+      case 'consigneeId':
+        return this.getLabelFromOptions(value, this.consigneeOptions);
+      case 'riskCoverId':
+        return this.getLabelFromOptions(value, this.riskCoverOptions);
+      case 'gcTypeId':
+        return this.getLabelFromOptions(value, this.gcTypeOptions);
+      case 'customerContractId':
+        return this.getLabelFromOptions(value, this.customerContractId);
+      case 'bookingBranchId':
+        return this.getLabelFromOptions(value, this.servingBranchOptions);
+      case 'servingBranchId':
+        return this.getLabelFromOptions(value, this.servingBranchOptions);
+      case 'deliveryBranchId':
+        return this.getLabelFromOptions(value, this.deliveryBranchOptions);
+      case 'ghuid':
+        return this.getLabelFromOptions(value, this.ghuOptions);
+      case 'materialId':
+        return this.getLabelFromOptions(value, this.materialMasterOptions);
+      case 'UOMId':
+        return this.getLabelFromOptions(value, this.UOMIdOptions);
+      case 'chargeTypeId':
+        return this.getLabelFromOptions(value, this.chargeTypeOptions);
+      case 'taxRate':
+        return this.getLabelFromOptions(value, this.taxRateOptions);
+      case 'instructionType':
+        return this.getLabelFromOptions(value, this.instructionOptions);
+      case 'isHazardous':
+        return this.getLabelFromOptions(value, this.hazardousOptions);
+      case 'documentType':
+        return this.getLabelFromOptions(value, this.documentTypeOptions);
+      case 'contains':
+        return this.getLabelFromOptions(value, this.containsOptions);
+      default:
+        return value;
+    }
+  };
+
+  // Helper: get value from any form (main or temp)
+  const getFormValue = (key: string): any => {
+    if (this.cnForm && this.cnForm.get(key)) return this.cnForm.get(key)?.value;
+    if (this.tempShipmentForm && this.tempShipmentForm.get(key)) return this.tempShipmentForm.get(key)?.value;
+      if (this.tempChargeForm && this.tempChargeForm.get(key)) return this.tempChargeForm.get(key)?.value;
+      if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) return this.tempInvoiceForm.get(key)?.value;
+      if (this.tempInstructionForm && this.tempInstructionForm.get(key)) return this.tempInstructionForm.get(key)?.value;
+      if (this.tempDocumentForm && this.tempDocumentForm.get(key)) return this.tempDocumentForm.get(key)?.value;
+      return undefined;
+    };
+ 
+    // Helper: Evaluate nested AND/OR condition group (new structure)
+    const evaluateConditionGroup = (group: any): boolean => {
+      if (!group || !group.operator || !Array.isArray(group.rules)) return true;
+      if (group.operator === 'AND') {
+        return group.rules.every((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            return evaluateSingleRule(rule);
+          }
+        });
+      } else if (group.operator === 'OR') {
+        return group.rules.some((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            return evaluateSingleRule(rule);
+          }
+        });
+      }
+      return true;
+    };
+
+     // Helper: Evaluate a single rule (leaf)
+    const evaluateSingleRule = (rule: any): boolean => {
+      const formValue = getFormValue(rule.field);
+      const labelValue = getLabel(rule.field, formValue);
+      const op = (rule.operator || '').toUpperCase();
+      switch (op) {
+        case 'EQUALS':
+          return labelValue === rule.value || formValue === rule.value;
+        case 'IN':
+          return Array.isArray(rule.value) && (rule.value.includes(labelValue) || rule.value.includes(formValue));
+        case 'NOT_EQUALS':
+          return labelValue !== rule.value && formValue !== rule.value;
+        case 'NOT_IN':
+          return Array.isArray(rule.value) && (!rule.value.includes(labelValue) && !rule.value.includes(formValue));
+        default:
+          return false;
+      }
+    };
+
+    // If new structure (nested group)
+    if (config.condition && (config.condition as any).operator && Array.isArray((config.condition as any).rules)) {
+      return evaluateConditionGroup(config.condition);
+    }
+
+    // Old structure: { [questionKey]: allowedValues[] }, operator: 'AND' | 'OR'
+    const keys = Object.keys(config.condition);
+    const evals = keys.map(key => {
+      const allowedValues = (config.condition as any)[key];
+      const formValue = getFormValue(key);
+      return allowedValues.includes(formValue);
+    });
+    const op = config.operator || 'AND';
+    if (op === 'OR') {
+      return evals.some(Boolean);
+    } else {
+      return evals.every(Boolean);
+    }
+  }
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.route.queryParams.subscribe(params => {
@@ -303,19 +440,21 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       .subscribe(({ branchCode, branchId }) => {
         this.updateBookingLocation(branchCode, branchId);
       });
-    // Wait for next tick to ensure form is properly initialized
-    setTimeout(() => {
+        setTimeout(() => {
       this.initializeOptions();
-        // Load booking data if in edit mode
+      // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
       }
-      
       // Ensure form is properly initialized
       if (this.cnForm) {
-        // Form initialized successfully
+        // Subscribe to form value changes to trigger visibility updates
+        this.cnForm.valueChanges.subscribe(() => {
+          // No-op: triggers change detection for *ngIf
+        });
       }
     }, 0);
+  
   }
 
  private setBookingLocationFromStorage(): void {

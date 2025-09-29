@@ -76,7 +76,7 @@
             <div class="form-grid">
           
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('gcDate')">
                 <label for="gcDate">
                   CN management Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
@@ -98,7 +98,7 @@
                 </div>
               </div>
             
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('gcTypeId')">
                 <label for="gcTypeId">
                   CN Type <span class="required">*</span>
                 </label>
@@ -117,7 +117,7 @@
               </div>
 
             
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('customerId')">
                   <label for="customerId">
                     Customer Name <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                   </label>
@@ -136,7 +136,7 @@
                   </div>
                 </div>
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
                 <label for="transportServiceTypeId">
                   Transportation Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
@@ -154,7 +154,7 @@
                 </div>
               </div>
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
                 <label for="transportSubServiceId">
                   Transportation Sub Service Type <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
                 </label>
@@ -174,7 +174,7 @@
               
           
                 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('consignorName')">
                 <label for="consignorName">
                   Consignor Name <span class="required" *ngIf="isFieldRequired('consignorName')">*</span>
                 </label>
@@ -193,7 +193,7 @@
                 </div>
           </div>
 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('consignorAddress')">
                 <label for="consignorAddress">
                   Consignor Address <span class="required" *ngIf="isFieldRequired('consignorAddress')">*</span>
                 </label>
@@ -210,7 +210,7 @@
                 </div>
                 </div>
                 
-                <div class="form-field">
+                  <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
                   <label for="consigneeId">
                     Consignee Name <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
                   </label>
@@ -229,7 +229,7 @@
                   </div>
                 </div>
                 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('consigneeAddress')">
                 <label for="consigneeAddress">
                   Consignee Address <span class="required" *ngIf="isFieldRequired('consigneeAddress')">*</span>
                 </label>
@@ -247,7 +247,7 @@
                 </div>
               
                 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('pickupDateTime')">
                 <label for="pickupDateTime">
                   PickUp Date <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
@@ -268,7 +268,7 @@
                   pickUp Date is required
                 </div>
               </div>
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('edd')">
                 <label for="edd">
                   EDD (Expected Delivery Date)
                 </label>
@@ -288,7 +288,7 @@
                 ></p-datepicker>
                 </div>
                 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('rdd')">
                 <label for="rdd">
                   RDD (Requested Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
@@ -310,7 +310,7 @@
                 </div>
                 </div>
                 
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
                 <label for="riskCoverId">
                   Risk Cover <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
                 </label>
@@ -327,7 +327,7 @@
                   Risk Cover is required
               </div>
             </div>
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('riskCoverAmount')">
                       <label>
                         Risk cover amount <span class="required" *ngIf="isFieldRequired('riskCoverAmount')">*</span>
                       </label>
@@ -343,7 +343,7 @@
                       </div>
                     </div>
             
-                 <div class="form-field">
+                 <div class="form-field" *ngIf="isFieldVisible('gcStatusId')">
                 <label for="gcStatusId">
                   CN Status
                 </label>
@@ -357,7 +357,7 @@
                   optionValue="value"
                   ></p-select>
                 </div>
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
                 <label for="customerContractId">
                   Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
                 </label>
@@ -375,7 +375,7 @@
                   Customer Contract is required
                 </div>
               </div>
-                     <div class="form-field">
+                     <div class="form-field" *ngIf="isFieldVisible('remarks')">
                       <label>
                         Remarks 
                       </label>
@@ -388,7 +388,7 @@
                     
                    </div>
              
-           <div class="form-field">
+           <div class="form-field" *ngIf="isFieldVisible('bookingBranchId')">
                 <label for="bookingBranchId">
                   Booking Branch <span class="required" *ngIf="isFieldRequired('bookingBranchId')">*</span>
                 </label>
@@ -405,7 +405,7 @@
                   Booking Branch is required
                 </div>
               </div>
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('servingBranchId')">
                 <label for="servingBranchId">
                   Serving/Origin Branch <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
                 </label>
@@ -423,7 +423,7 @@
                   Serving/Origin Branch is required
                 </div>
               </div>
-                <div class="form-field">
+                <div class="form-field" *ngIf="isFieldVisible('deliveryBranchId')">
                 <label for="deliveryBranchId">
                   Delivery Branch <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
                 </label>
@@ -441,7 +441,7 @@
                 </div>
               </div>
              
-              <div class="form-field full-width">
+              <div class="form-field full-width" *ngIf="isFieldVisible('BookingService')">
                 <label for="BookingService">
                   Additional Services <span class="required" *ngIf="isFieldRequired('BookingService')">*</span>
                 </label>
@@ -517,7 +517,7 @@
             <div class="form-grid">
                    
                     
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('ghuid')">
                       <label>
                         GHU Name/Code <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuid')">*</span>
                       </label>
@@ -537,7 +537,7 @@
               
              
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('ghuDescription')">
                       <label>
                         GHU Description <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuDescription')">*</span>
                       </label>
@@ -551,8 +551,8 @@
                         GHU Description is required
                       </div>
                    </div>
-              
-              <div class="form-field">
+
+              <div class="form-field" *ngIf="isFieldVisible('quantity')">
                       <label>
                         Qty <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
@@ -568,7 +568,7 @@
                       </div>
               </div>
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('weight')">
                       <label>
                         Weight <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
                       </label>
@@ -585,8 +585,8 @@
                         Weight is required
                       </div>
               </div>
-              
-              <div class="form-field">
+
+              <div class="form-field" *ngIf="isFieldVisible('dimensions')">
                       <label>
                         LxWxH (cm3) <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'dimensions')">*</span>
                       </label>
@@ -646,7 +646,7 @@
                       </div>
               </div>
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('ghuSrNo')">
                       <label>
                         GHU S.No. <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuSrNo')">*</span>
                       </label>
@@ -660,7 +660,7 @@
                         GHU Serial Number is required
                       </div>
                     </div>
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('contains')">
                       <label>
                         Contains <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'materialId')">*</span>
                       </label>
@@ -677,9 +677,9 @@
                         contains are required
                       </div>
               </div>
-               
-              
-              <div class="form-field">
+
+
+              <div class="form-field" *ngIf="isFieldVisible('goodsValue')">
                       <label>
                         Good Value <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'goodsValue')">*</span>
                       </label>
@@ -696,8 +696,8 @@
                         Good Value is required
               </div>
               </div>
-              
-              <div class="form-field">
+
+              <div class="form-field" *ngIf="isFieldVisible('hsnCode')">
                       <label>
                         HSN Code
                       </label>
@@ -708,8 +708,8 @@
                         class="w-full"
                       />
               </div>
-              
-                    <div class="form-field">
+
+              <div class="form-field" *ngIf="isFieldVisible('hazardous')">
                       <label>
                         Hazardous <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'isHazardous')">*</span>
                       </label>
@@ -831,7 +831,7 @@
                 <h5>{{ editingInvoiceIndex >= 0 ? 'Edit Invoice' : 'Add New Invoice' }}</h5>
                 <form [formGroup]="tempInvoiceForm">
                   <div class="form-grid">
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('invoiceNumber')">
                       <label>
                         Invoice Number <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceNumber')">*</span>
                       </label>
@@ -845,8 +845,8 @@
                         Invoice Number is required
                       </div>
                     </div>
-                    
-                    <div class="form-field">
+
+                    <div class="form-field" *ngIf="isFieldVisible('invoiceDate')">
                       <label>
                         Invoice Date <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
@@ -867,7 +867,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('value')">
                       <label>
                         Value <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'value')">*</span>
                       </label>
@@ -883,7 +883,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('eWaybill')">
                       <label>
                         e-Waybill <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'eWaybill')">*</span>
                       </label>
@@ -899,7 +899,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
                       <label>
                         Expiry Date <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
@@ -1014,7 +1014,7 @@
                 <h5>{{ editingChargeIndex >= 0 ? 'Edit Charge' : 'Add New Charge' }}</h5>
                 <form [formGroup]="tempChargeForm">
                   <div class="form-grid">
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('chargeTypeId')">
                       <label>
                         Charge Type <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
                       </label>
@@ -1031,7 +1031,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('chargeRate')">
                       <label>
                         Charge Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeRate')">*</span>
                       </label>
@@ -1047,7 +1047,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('chargeable')">
                       <label>
                         chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
@@ -1065,7 +1065,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('UOMId')">
                       <label>
                         UOMId <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
                       </label>
@@ -1082,7 +1082,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
                       <label>
                         Charge Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeValue')">*</span>
                       </label>
@@ -1098,7 +1098,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('taxRate')">
                       <label>
                         Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
                       </label>
@@ -1116,7 +1116,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('taxValue')">
                       <label>
                         Tax Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxValue')">*</span>
                       </label>
@@ -1132,7 +1132,7 @@
                       </div>
                     </div>
                     
-                    <div class="form-field">
+                    <div class="form-field" *ngIf="isFieldVisible('totalAmount')">
                       <label>
                         Total Amount <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'totalAmount')">*</span>
                       </label>
@@ -1270,7 +1270,7 @@
                 <h5>{{ editingInstructionIndex >= 0 ? 'Edit Instruction' : 'Add New Instruction' }}</h5>
                 <form [formGroup]="tempInstructionForm">
             <div class="form-grid">
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('instructionType')">
                       <label>
                         Instruction Type <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
                       </label>
@@ -1287,7 +1287,7 @@
                       </div>
               </div>
               
-              <div class="form-field">
+              <div class="form-field" *ngIf="isFieldVisible('instructionName')">
                       <label>
                         Instruction Name <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'name')">*</span>
                       </label>
@@ -1302,7 +1302,7 @@
                       </div>
               </div>
               
-                    <div class="form-field full-width">
+                    <div class="form-field full-width" *ngIf="isFieldVisible('description')">
                       <label>
                         Description <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'description')">*</span>
                       </label>

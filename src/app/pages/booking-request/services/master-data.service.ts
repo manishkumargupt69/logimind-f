@@ -13,7 +13,8 @@ import {
   SERVICE_TYPE_ENDPOINTS,
   POSTALCODE_ENDPOINTS,
   LOCATION_ENDPOINTS,
-  GN
+  GN,
+  DYNAMIC_FORM_CONFIG_ENDPOINTS
 } from '../../../apiEndPoint';
 
 export interface Customer {
@@ -151,4 +152,9 @@ export class MasterDataService {
   getEwayBillDetails(payload: any): Observable<any> {
     return this.http.post(`https://api2.apml.in/api/CargoExchange/GetEwayBillDetails`, payload);
   }
+  // Dynamic form config API 
+  getDynamicFormConfig(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['ADD']}`, payload);
+  }
+
 }

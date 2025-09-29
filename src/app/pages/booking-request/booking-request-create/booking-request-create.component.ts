@@ -34,6 +34,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
+import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 interface StepItem {
   label: string;
   command: () => void;
@@ -75,6 +76,7 @@ interface StepItem {
   ]
 })
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+  fieldVisibilityConfig: FieldVisibilityConfig[] = BOOKING_FORM_VISIBILITY_CONFIG;
   
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
@@ -130,11 +132,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ghuOptions: any[] = [];
   UOMIdOptions: any[] = [];
   hazardousOptions: any[] = [];
-  // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
-  customerContractId: any[] = [];
-    deliveryBranchOptions: any[] = [];
+  customerContractOptions: any[] = [];
+  deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   containsOptions: any[] = [];
@@ -279,6 +280,138 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
+  isFieldVisible(fieldKey: string): boolean {
+    const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
+    if (!config) return true;
+    if (config.visible === false) return false;
+    if (!config.condition || Object.keys(config.condition).length === 0) {
+  return config.visible === undefined || config.visible === true;
+    }
+
+    // Helper: get label from value for a given field
+    const getLabel = (field: string, value: any): string => {
+      if (value === null || value === undefined) return '';
+      switch (field) {
+        case 'transportServiceTypeId':
+          return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
+        case 'transportSubServiceId':
+          return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
+        case 'customerId':
+          return this.getLabelFromOptions(value, this.customerOptions);
+        case 'consignorId':
+          return this.getLabelFromOptions(value, this.consignorOptions);
+        case 'consigneeId':
+          return this.getLabelFromOptions(value, this.consigneeOptions);
+        case 'riskCoverId':
+          return this.getLabelFromOptions(value, this.riskCoverOptions);
+        case 'brStatusId':
+          return this.getLabelFromOptions(value, this.bookingStatusOptions);
+        case 'customerContractId':
+          return this.getLabelFromOptions(value, this.customerContractOptions);
+        case 'bookingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'servingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'deliveryBranchId':
+          return this.getLabelFromOptions(value, this.deliveryBranchOptions);
+        case 'ghuid':
+          return this.getLabelFromOptions(value, this.ghuOptions);
+        case 'materialId':
+          return this.getLabelFromOptions(value, this.materialMasterOptions);
+        case 'UOMId':
+          return this.getLabelFromOptions(value, this.UOMIdOptions);
+        case 'chargeTypeId':
+          return this.getLabelFromOptions(value, this.chargeTypeOptions);
+        case 'taxRate':
+          return this.getLabelFromOptions(value, this.taxRateOptions);
+        case 'instructionType':
+          return this.getLabelFromOptions(value, this.instructionOptions);
+        case 'isHazardous':
+          return this.getLabelFromOptions(value, this.hazardousOptions);
+        case 'documentType':
+          return this.getLabelFromOptions(value, this.documentTypeOptions);
+        case 'contains':
+          return this.getLabelFromOptions(value, this.containsOptions);
+        default:
+          return value;
+      }
+    };
+
+    // Helper: get value from any form (main or temp)
+    const getFormValue = (key: string): any => {
+      if (this.bookingForm && this.bookingForm.get(key)) return this.bookingForm.get(key)?.value;
+      if (this.tempShipmentForm && this.tempShipmentForm.get(key)) return this.tempShipmentForm.get(key)?.value;
+      if (this.tempChargeForm && this.tempChargeForm.get(key)) return this.tempChargeForm.get(key)?.value;
+      if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) return this.tempInvoiceForm.get(key)?.value;
+      if (this.tempInstructionForm && this.tempInstructionForm.get(key)) return this.tempInstructionForm.get(key)?.value;
+      if (this.tempDocumentForm && this.tempDocumentForm.get(key)) return this.tempDocumentForm.get(key)?.value;
+      return undefined;
+    };
+
+    // Helper: Evaluate nested AND/OR condition group (new structure)
+    const evaluateConditionGroup = (group: any): boolean => {
+      if (!group || !group.operator || !Array.isArray(group.rules)) return true;
+      if (group.operator === 'AND') {
+        return group.rules.every((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            // Leaf rule: { field, operator, value }
+            return evaluateSingleRule(rule);
+          }
+        });
+      } else if (group.operator === 'OR') {
+        return group.rules.some((rule: any) => {
+          if (rule.operator === 'AND' || rule.operator === 'OR') {
+            return evaluateConditionGroup(rule);
+          } else {
+            return evaluateSingleRule(rule);
+          }
+        });
+      }
+      return true;
+    };
+
+    // Helper: Evaluate a single rule (leaf)
+    const evaluateSingleRule = (rule: any): boolean => {
+      const formValue = getFormValue(rule.field);
+      const labelValue = getLabel(rule.field, formValue);
+      const op = (rule.operator || '').toUpperCase();
+      switch (op) {
+        case 'EQUALS':
+          return labelValue === rule.value || formValue === rule.value;
+        case 'IN':
+          return Array.isArray(rule.value) && (rule.value.includes(labelValue) || rule.value.includes(formValue));
+        case 'NOT_EQUALS':
+          return labelValue !== rule.value && formValue !== rule.value;
+        case 'NOT_IN':
+          return Array.isArray(rule.value) && (!rule.value.includes(labelValue) && !rule.value.includes(formValue));
+        default:
+          return false;
+      }
+    };
+
+    // If new structure (nested group)
+    if (config.condition && (config.condition as any).operator && Array.isArray((config.condition as any).rules)) {
+      return evaluateConditionGroup(config.condition);
+    }
+
+    // Old structure: { [questionKey]: allowedValues[] }, operator: 'AND' | 'OR'
+    const keys = Object.keys(config.condition);
+    const evals = keys.map(key => {
+      const allowedValues = (config.condition as any)[key];
+      const formValue = getFormValue(key);
+      const labelValue = getLabel(key, formValue);
+      return allowedValues.includes(labelValue) || allowedValues.includes(formValue);
+    });
+    const op = config.operator || 'AND';
+    if (op === 'OR') {
+      return evals.some(Boolean);
+    } else {
+      return evals.every(Boolean);
+    }
+  }
+
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.route.queryParams.subscribe(params => {
@@ -306,14 +439,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
-        // Load booking data if in edit mode
+      // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
       }
-      
       // Ensure form is properly initialized
       if (this.bookingForm) {
-        // Form initialized successfully
+        // Subscribe to form value changes to trigger visibility updates
+        this.bookingForm.valueChanges.subscribe(() => {
+          // No-op: triggers change detection for *ngIf
+        });
       }
     }, 0);
   }
@@ -416,7 +551,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             this.loadContractOptionsByCustomer(customerId);
             // Wait for contract options to load, then patch the contract value
             setTimeout(() => {
-              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
               if (contractOpt) {
                 this.bookingForm.patchValue({ customerContractId: contractOpt.value });
               }
@@ -453,7 +588,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
-              { key: 'customerContractId', options: this.customerContractId }
+              { key: 'customerContractId', options: this.customerContractOptions }
             ];
             const patchedFields: any = { ...simpleFields };
             dropdownFields.forEach(field => {
@@ -824,7 +959,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
     // Initialize contract options with "Select Customer First" message
-    this.customerContractId = [
+    this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
     this.deliveryBranchOptions = [
@@ -1266,13 +1401,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   getMaterialMasterLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.materialMasterOptions);
+    return this.getLabelFromOptions(value, this.containsOptions);
   }
 
 
   getContainsLabel(value: string): string {
     
-    const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
+    const materialOption = this.containsOptions?.find(opt => opt.value === value);
     if (materialOption) return materialOption?.label;
     
     return value;
@@ -1447,14 +1582,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Remove documents from payload since files/filesMeta already carry the info
 
     const { documents, ...payloadRest } = formValue;
-    // Remove keys with empty string, null, undefined, or empty array
+    // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = Object.keys(payloadRest).reduce((acc, key) => {
       const value = payloadRest[key];
       if (
         value !== null &&
         value !== undefined &&
         !(typeof value === 'string' && value.trim() === '') &&
-        !(Array.isArray(value) && value.length === 0)
+        !(Array.isArray(value) && value.length === 0) &&
+        this.isFieldVisible(key)
       ) {
         acc[key] = value;
       }
@@ -1792,7 +1928,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
     this.loadPaginatedOptions(
       () => this.configService.getMaterials(payload),
-      this.materialMasterOptions,
+      this.containsOptions,
       ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
       'id',
       'Error loading materials'
@@ -2074,7 +2210,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         
         return options;
       },
-      this.customerContractId,
+      this.customerContractOptions,
       'Error loading contracts'
     );
   }
@@ -2098,7 +2234,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
       next: (response: any) => {
         this.bookingStatusOptions = response?.data?.data?.map((item: any) => ({
-          label: item.codeValue  || 'Draft',
+          label: item.codeValue   || 'Draft',
           value: item.id
         })) || [];
 
@@ -2333,7 +2469,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         targetArray.push(...mappedOptions);
         
         // Update contains options if this is for article or material master
-        if ( targetArray === this.materialMasterOptions) {
+        if ( targetArray === this.containsOptions) {
           this.containsOptions = [...targetArray];
         }
       },
