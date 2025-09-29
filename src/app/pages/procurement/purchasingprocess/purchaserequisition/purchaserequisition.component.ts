@@ -99,9 +99,16 @@ export class PurchaserequisitionComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        userDepartment: {select: { department: true}},
-        priority: {select: {codeValue: true}},
-        requiredBranch: {select: { branchCode: true}}
+        userDepartment: { select: { department: true } },
+        priority: { select: { codeValue: true } },
+        requiredBranch: { select: { branchCode: true } },
+        purchaseRequisitionDetails: {
+          include: {
+            uom: { select: { name: true, code: true } },
+            itemList: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
+            preferredVendor: { select: { code: true } }
+          }
+        }
       }
     };
     this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {

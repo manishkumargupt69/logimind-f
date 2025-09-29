@@ -1,0 +1,71 @@
+<p-card header="Booking Form Visibility Configurator" styleClass="config-form-card">
+  <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
+    <div class="p-fluid p-formgrid p-grid p-mb-4">
+      <div class="p-field p-col-12 p-md-6">
+        <label for="formName" class="p-mb-2">Form Name</label>
+  <p-dropdown id="formName" formControlName="formName" [options]="formNameOptions" optionLabel="label" optionValue="value" placeholder="Select Form" class="form-name-dropdown"></p-dropdown>
+      </div>
+    </div>
+    <div class="p-mb-4">
+      <h3 class="p-mb-2">Field Visibility Rules</h3>
+      <ng-container formArrayName="fields">
+        <div *ngFor="let field of fields.controls; let i = index" [formGroupName]="i" class="p-mb-4 p-p-4 p-shadow-2 p-rounded field-block" style="background: #f8f9fa;">
+          <div class="p-grid p-formgrid p-fluid p-mb-2">
+            <div class="p-field p-col-12 p-md-3">
+              <label>Field</label>
+              <p-dropdown formControlName="key" [options]="fieldDropdownOptions" optionLabel="label" optionValue="value" placeholder="Select Field"></p-dropdown>
+            </div>
+            <div class="p-field p-col-6 p-md-2" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <label>Visible</label>
+              <p-checkbox formControlName="visible" binary="true"></p-checkbox>
+            </div>
+            <div class="p-field p-col-6 p-md-2">
+              <label>Operator</label>
+              <p-dropdown formControlName="operator" [options]="operatorOptions" optionLabel="label" optionValue="value" placeholder="Operator"></p-dropdown>
+            </div>
+            <div class="p-field p-col-12 p-md-1 p-text-right">
+              <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="removeField(i)" pTooltip="Remove Field"></button>
+            </div>
+          </div>
+          <div formArrayName="conditions" class="p-ml-2 p-mt-2">
+            <h4 class="p-mb-2">Conditions</h4>
+            <div *ngFor="let cond of getConditions(field).controls; let j = index" [formGroupName]="j" class="p-grid p-formgrid p-fluid p-mb-2 condition-row">
+              <div class="p-field p-col-12 p-md-4">
+                <label>Depends On</label>
+                <p-dropdown formControlName="field" [options]="fieldDropdownOptions" optionLabel="label" optionValue="value" placeholder="Select Field"></p-dropdown>
+              </div>
+              <div class="p-field p-col-12 p-md-4">
+                <label>Operator</label>
+                <p-dropdown formControlName="operator" [options]="conditionOperatorOptions" optionLabel="label" optionValue="value" placeholder="Operator"></p-dropdown>
+              </div>
+              <div class="p-field p-col-12 p-md-3">
+               <label>Value</label>
+                 <input 
+                  pInputText 
+                  id="value{{j}}" 
+                  formControlName="value"
+                  placeholder="Enter Value"
+                  class="w-full"
+                /> 
+            
+            </div>
+              <div class="p-field p-col-12 p-md-1 p-text-right">
+                <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="removeCondition(i, j)" pTooltip="Remove Condition"></button>
+              </div>
+            </div>
+            <div class="p-mt-2">
+              <button pButton type="button" icon="pi pi-plus" label="Add Condition" class="p-button-sm p-button-success" (click)="addCondition(i)"></button>
+            </div>
+          </div>
+        </div>
+        <div class="p-mt-3">
+          <button pButton type="button" icon="pi pi-plus" label="Add Field" class="p-button-sm p-button-info" (click)="addField()"></button>
+        </div>
+      </ng-container>
+    </div>
+    <!-- Improved spacing and clarity for user-friendly UI -->
+    <div class="p-mt-4 p-text-right" style="display: flex; justify-content: flex-end; margin-top: 2rem;">
+      <button pButton type="submit" icon="pi pi-save" label="Save Config" class="p-button-success"></button>
+    </div>
+  </form>
+</p-card>
