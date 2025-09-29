@@ -2,6 +2,7 @@ import { Output, EventEmitter, inject } from '@angular/core';
 
 import { Component, Input, OnInit } from '@angular/core';
 import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -19,13 +20,64 @@ import { UtilityService } from '@/layout/service/utility.service';
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule],
+    imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule],
     templateUrl: './stock-transfer-form.component.html',
     styleUrls: ['./stock-transfer-form.component.scss']
 
 })
 
 export class StockTransferFormComponent implements OnInit {
+    logRow(row: any) {
+        console.log('Row for itemId lookup:', row);
+        return '';
+    }
+    getItemCodeById(itemId: any): string {
+        let item = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemId);
+        if (!item) {
+            item = this.optionsMap['itemId']?.find((itm: any) => itm.itemCode === itemId || itm.code === itemId);
+        }
+        console.log('getItemCodeById lookup:', { itemId, item, options: this.optionsMap['itemId'] });
+        return item?.itemCode || item?.code || itemId;
+    }
+    get submitLabel() {
+        return this.mode === 'add' ? 'Add' : 'Submit';
+    }
+
+    isFormValidForSubmission(): boolean {
+        // Check all main form fields with required validation
+        for (const field of this.fields) {
+            if (field.config?.validations?.required && field.config.type !== 'tabular') {
+                const value = this.model[field.name];
+                if (value === undefined || value === null || value === '') {
+                    return false;
+                }
+            }
+        }
+        // Check tabular rows: only require relevant quantity field based on mode
+        const tabularField = this.fields.find(f => f.config?.type === 'tabular');
+        if (tabularField) {
+            const rows = Array.isArray(this.model[tabularField.name]) ? this.model[tabularField.name] : [];
+            for (const row of rows) {
+                const itemName = row['itemName'];
+                const requestedQty = row['requestedQty'];
+                const dispatchedQty = row['dispatchedQty'];
+                const receivedQty = row['receivedQty'];
+                const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
+                let qtyFilled = true;
+                if (this.mode === 'add') {
+                    qtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+                } else if (this.mode === 'dispatch') {
+                    qtyFilled = dispatchedQty !== undefined && dispatchedQty !== null && dispatchedQty !== '';
+                } else if (this.mode === 'receive') {
+                    qtyFilled = receivedQty !== undefined && receivedQty !== null && receivedQty !== '';
+                }
+                if (!itemNameFilled || !qtyFilled) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
     // Helper to create an empty tabular row with all select fields set to ''
     getEmptyTabularRow(): any {
         const row: any = {};
@@ -33,6 +85,10 @@ export class StockTransferFormComponent implements OnInit {
         for (const col of columns) {
             if (col.type === 'select') {
                 row[col.name] = '';
+            }
+            // Ensure quantity fields are null by default
+            if (col.name === 'requestedQty' || col.name === 'dispatchedQty' || col.name === 'receivedQty') {
+                row[col.name] = null;
             }
         }
         return row;
@@ -66,15 +122,16 @@ export class StockTransferFormComponent implements OnInit {
                 type: 'tabular',
                 tabular: {
                     columns: [
-                        { name: 'itemId', label: 'Item Code', type: 'select', placeholder: 'Select item code', optionLabel: 'itemCode', optionValue: 'id' },
-                        { name: 'itemGroupId', label: 'Item Group', type: 'select', placeholder: 'Select item group', optionLabel: 'itemGroupCode', optionValue: 'id' },
-                        { name: 'itemSubGroupId', label: 'Item Sub Group', type: 'select', placeholder: 'Select item sub group', optionLabel: 'itemSubGroupName', optionValue: 'id' },
-                        { name: 'requestedQty', label: 'Requested Quantity', type: 'number', placeholder: 'Enter requested quantity' },
-                        { name: 'dispatchedQty', label: 'Dispatched Quantity', type: 'number', placeholder: 'Enter dispatched quantity' },
-                        { name: 'receivedQty', label: 'Received Quantity', type: 'number', placeholder: 'Enter received quantity' },
+                        { name: 'itemName', label: 'Item Name', type: 'select', placeholder: 'Select item name', optionLabel: 'itemName', optionValue: 'id' },
+                        { name: 'itemId', label: 'Item Code', type: 'text', placeholder: 'Select item code' },
+                        { name: 'itemGroupName', label: 'Item Group', type: 'text', placeholder: 'Select item group' },
+                        { name: 'itemSubGroupName', label: 'Item Sub Group', type: 'text', placeholder: 'Select item sub group' },
+                        { name: 'requestedQty', label: 'Requested Quantity', type: 'number', placeholder: 'Enter requested quantity', validations: { min: 0, required: true } },
+                        { name: 'dispatchedQty', label: 'Dispatched Quantity', type: 'number', placeholder: 'Enter dispatched quantity', validations: { min: 0, required: true } },
+                        { name: 'receivedQty', label: 'Received Quantity', type: 'number', placeholder: 'Enter received quantity', validations: { min: 0, required: true } },
                         { name: 'uomId', label: 'Unit of Measure', type: 'select', placeholder: 'Select UOM', optionLabel: 'codeValue', optionValue: 'id' },
                         { name: 'stockStatusId', label: 'Stock Status', type: 'select', placeholder: 'Select stock status', optionLabel: 'codeValue', optionValue: 'id' },
-                        { name: 'remarks', label: 'Remarks', type: 'text', placeholder: 'Enter remarks' }
+                        //     { name: 'remarks', label: 'Remarks', type: 'text', placeholder: 'Enter remarks' }
                     ]
                 }
             }
@@ -87,8 +144,8 @@ export class StockTransferFormComponent implements OnInit {
         toLocationId: [],
         statusId: [],
         itemId: [],
-        itemGroupId: [],
-        itemSubGroupId: [],
+        itemGroupName: [],
+        itemSubGroupName: [],
         uomId: [],
         stockStatusId: []
     };
@@ -99,62 +156,120 @@ export class StockTransferFormComponent implements OnInit {
 
     constructor(
         private http: HttpClient,
-        private itemService: ItemService,
+        public itemService: ItemService,
         private orgService: OrgService,
         private networkService: NetworkService,
         private masterService: MasterService,
     ) { }
 
     async ngOnInit() {
+        // Helper to parse date string to Date object
+        const parseToDate = (val: any) => {
+            if (!val) return val;
+            if (val instanceof Date) return val;
+            // Accepts 'YYYY-MM-DD HH:mm:ss' or ISO
+            const d = new Date(val);
+            if (!isNaN(d.getTime())) return d;
+            // Try to parse 'YYYY-MM-DD HH:mm:ss'
+            const parts = /^([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2}):([0-9]{2})$/.exec(val);
+            if (parts) {
+                return new Date(
+                    Number(parts[1]),
+                    Number(parts[2]) - 1,
+                    Number(parts[3]),
+                    Number(parts[4]),
+                    Number(parts[5]),
+                    Number(parts[6])
+                );
+            }
+            return val;
+        };
+
+        const today = new Date();
+        // Always prefill stockTransferDate if not set, or convert to Date if present
+        if (!this.model.stockTransferDate) {
+            this.model.stockTransferDate = today;
+        } else {
+            this.model.stockTransferDate = parseToDate(this.model.stockTransferDate);
+        }
+
+        // For dispatch/receive, prefill with today if visible and not set, or convert to Date if present
+        if (this.mode === 'dispatch') {
+            if (!this.model.dispatchDate) {
+                this.model.dispatchDate = today;
+            } else {
+                this.model.dispatchDate = parseToDate(this.model.dispatchDate);
+            }
+            // receiveDate should be null in dispatch mode
+            this.model.receiveDate = null;
+        } else if (this.mode === 'receive') {
+            if (!this.model.receiveDate) {
+                this.model.receiveDate = today;
+            } else {
+                this.model.receiveDate = parseToDate(this.model.receiveDate);
+            }
+            // dispatchDate should be null in receive mode
+            this.model.dispatchDate = null;
+        } else {
+            // In add/edit mode, just convert if present
+            if (this.model.dispatchDate) this.model.dispatchDate = parseToDate(this.model.dispatchDate);
+            if (this.model.receiveDate) this.model.receiveDate = parseToDate(this.model.receiveDate);
+        }
         this.loading = true;
         // Ensure tabular lines array is always initialized with one empty row, select fields set to ''
         if (!this.model.lines || !this.model.lines.length) this.model.lines = [this.getEmptyTabularRow()];
         // Load From/To Location
-
         this.networkService.getLocation({ page: 1, limit: 100 }).subscribe(res => {
             const locations = (res?.data?.data || []);
             this.optionsMap['fromLocationId'] = locations;
             this.optionsMap['toLocationId'] = locations;
         });
-
         // Load Status
-
         this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'Status' } }).subscribe(res => {
             this.optionsMap['statusId'] = res?.data?.data || [];
         });
-
-        // Load Item Code
-
-        this.itemService.getItem({ page: 1, limit: 100 }).subscribe(res => {
+        // Load Item Code with group and subgroup
+        this.itemService.getItem({
+            page: 1,
+            limit: 100,
+            include: {
+                itemGroup: { select: { itemGroupName: true } },
+                itemSubGroup: { select: { itemSubGroupName: true } }
+            }
+        }).subscribe(res => {
             this.optionsMap['itemId'] = res?.data?.data || [];
+            console.log('optionsMap[itemId] after load:', this.optionsMap['itemId']);
+            console.log('model.lines after load:', this.model.lines);
         });
-
         // Load Item Group
-
         this.orgService.getItemGroup({ page: 1, limit: 100 }).subscribe(res => {
-            this.optionsMap['itemGroupId'] = res?.data?.data || [];
+            this.optionsMap['itemGroupName'] = res?.data?.data || [];
         });
-
         // Load Item Sub Group
-
         this.orgService.getItemSubGroup({ page: 1, limit: 100 }).subscribe(res => {
-            this.optionsMap['itemSubGroupId'] = res?.data?.data || [];
+            this.optionsMap['itemSubGroupName'] = res?.data?.data || [];
         });
-
         // Load UOM
-
         this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'UOM' } }).subscribe(res => {
             this.optionsMap['uomId'] = res?.data?.data || [];
         });
-
         // Load Stock Status
-
         this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'StockStatus' } }).subscribe(res => {
             this.optionsMap['stockStatusId'] = res?.data?.data || [];
         });
-
         // Wait a short time for all requests (or use forkJoin for strictness)
         setTimeout(() => { this.loading = false; }, 600);
+    }
+
+    // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row
+    onItemSelect(row: any, selectedId: any, by: 'itemName' | 'itemId' = 'itemId') {
+        const selectedItem = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
+        if (selectedItem) {
+            row['itemId'] = selectedItem.itemCode || selectedItem.code || selectedItem.id;
+            row['itemName'] = selectedItem.id; // keep dropdown binding in sync
+            row['itemGroupName'] = selectedItem.itemGroupName || selectedItem.itemGroup?.itemGroupName || selectedItem.itemGroupCode || selectedItem.itemGroup?.itemGroupCode || selectedItem.itemGroupId || selectedItem.itemGroup?.id;
+            row['itemSubGroupName'] = selectedItem.itemSubGroupName || selectedItem.itemSubGroup?.itemSubGroupName || selectedItem.itemSubGroupId || selectedItem.itemSubGroup?.id;
+        }
     }
 
     isTabularRowFilled(row: any, columns: any[]): boolean {
@@ -167,7 +282,22 @@ export class StockTransferFormComponent implements OnInit {
         return true;
     }
 
-
+    canAddTabularRow(): boolean {
+        // Get the last row in the table
+        const lines = Array.isArray(this.model.lines) ? this.model.lines : [];
+        if (lines.length === 0) return true;
+        const lastRow = lines[lines.length - 1];
+        if (!lastRow) return true;
+        const itemName = lastRow['itemName'];
+        const requestedQty = lastRow['requestedQty'];
+        const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
+        const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+        // If either is filled, both must be filled
+        if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
+            return false;
+        }
+        return true;
+    }
 
     getOptionLabel(field: any, option: any) {
         // For static, just return a label property or name
@@ -178,18 +308,66 @@ export class StockTransferFormComponent implements OnInit {
         return option.id;
     }
 
+    // Utility to remove undefined, null, or empty string values from an object
+    private cleanObject(obj: any): any {
+        if (Array.isArray(obj)) {
+            return obj.map(this.cleanObject.bind(this)).filter(v => v !== undefined && v !== null && v !== '');
+        } else if (obj && typeof obj === 'object') {
+            const newObj: any = {};
+            for (const key of Object.keys(obj)) {
+                const value = this.cleanObject(obj[key]);
+                if (value !== undefined && value !== null && value !== '') {
+                    newObj[key] = value;
+                }
+            }
+            return newObj;
+        }
+        return obj;
+    }
+
     onSubmit(form: any) {
         if (form.valid) {
             // Remove empty tabular rows
             const lines = Array.isArray(this.model.lines)
                 ? this.model.lines.filter((row: Record<string, any>) => Object.values(row).some(v => v !== undefined && v !== null && v !== ''))
                 : [];
+
+            // Manual validation for required table fields
+            let tableError = false;
+            for (const row of lines) {
+                if (!row.itemName || row.requestedQty === undefined || row.requestedQty === null || row.requestedQty === '') {
+                    tableError = true;
+                    break;
+                }
+            }
+            if (tableError) {
+                this.utilityService.openSnackBar('Please fill Item Name and Requested Quantity for all rows.', 'error');
+                return;
+            }
+
             // Format dates to ISO-8601
             const formatDate = (date: any) => {
                 if (!date) return null;
                 const d = new Date(date);
                 return isNaN(d.getTime()) ? date : d.toISOString();
             };
+            // Transform lines to backend format
+            const linesPayload = lines.map((row: any) => {
+                // Find the item in optionsMap by itemName (which is the item id)
+                const item = this.optionsMap['itemId']?.find((itm: any) => itm.id === row.itemName);
+                return {
+                    itemId: item?.id || row.itemId || '',
+                    itemCode: item?.itemCode || item?.code || '',
+                    itemGroupName: item?.itemGroup?.itemGroupName || item?.itemGroupName || '',
+                    itemSubGroupName: item?.itemSubGroup?.itemSubGroupName || item?.itemSubGroupName || '',
+                    requestedQty: row.requestedQty,
+                    dispatchedQty: row.dispatchedQty,
+                    receivedQty: row.receivedQty,
+                    stockStatusId: row.stockStatusId,
+                    uomId: row.uomId,
+                    remarks: row.remarks
+                };
+            });
             // Build payload with only allowed fields for backend
             const {
                 fromLocation,
@@ -211,11 +389,8 @@ export class StockTransferFormComponent implements OnInit {
                 stnNo
             } = this.model;
             const isUpdate = !!id;
-            let linesPayload: any = lines;
-            if (isUpdate) {
-                linesPayload = lines && lines.length > 0 ? { update: lines } : undefined;
-            }
             const payload: any = {
+                id, // Ensure id is included for update
                 stnNo,
                 fromLocationId: fromLocation?.id || this.model.fromLocationId,
                 toLocationId: toLocation?.id || this.model.toLocationId,
@@ -227,12 +402,14 @@ export class StockTransferFormComponent implements OnInit {
                 remarks,
                 lines: linesPayload
             };
+            // Clean the payload before sending
+            const cleanedPayload = this.cleanObject(payload);
             const endpoint = isUpdate
-                ? `${environment.baseUrl}internalStockTransfer/update-internalStockTransfer/${payload.id}`
+                ? `${environment.baseUrl}internalStockTransfer/update-internalStockTransfer/${cleanedPayload.id}`
                 : `${environment.baseUrl}internalStockTransfer/add-internalStockTransfer`;
             const req = isUpdate
-                ? this.http.put(endpoint, payload)
-                : this.http.post(endpoint, payload);
+                ? this.http.put(endpoint, cleanedPayload)
+                : this.http.post(endpoint, cleanedPayload);
             req.subscribe({
                 next: (res: any) => {
                     this.utilityService.openSnackBar('Stock transfer ' + (isUpdate ? 'updated' : 'added') + ' successfully!', 'success');
