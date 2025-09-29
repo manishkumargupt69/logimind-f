@@ -174,6 +174,13 @@ export const GN = {
     GET_DETAIL: `gc/details-gc`
 
 };
+export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
+    ADD: `formConfig/add-formConfig`,
+    GET_ALL: `formConfig/search-formConfig`,
+    UPDATE: `formConfig/update-formConfig`,
+    DELETE: `formConfig/delete-formConfig`
+
+};
 
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
