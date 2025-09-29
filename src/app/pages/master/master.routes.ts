@@ -53,7 +53,7 @@ export const MASTER_ROUTES: Routes = [
       },
       {
         path: 'finance',
-        data: { breadcrumb: 'FINANCE' },
+        data: { breadcrumb: 'Finance' },
         loadChildren: () => import('./finance/finance.route').then(f => f.FINANCE_ROUTES)
       },
       // Add more masters here
