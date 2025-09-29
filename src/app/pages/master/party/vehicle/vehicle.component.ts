@@ -103,8 +103,11 @@ export class VehicleComponent {
         vehicleStatus: {select: {codeValue: true}},
         vehicleType: {select: {vehicleType: true}},
         segment: {select: {codeValue: true}},
-        fleetTraffic: {select: {fleetTrafficName: true}}
-      }
+        fleetTraffic: {select: {fleetTrafficName: true}},
+        gpsDevices: true,
+        insurances: true,
+        ownershipHistories: true,
+        preferredCustomers: true      }
     };
     this.partyService.getVehicle(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

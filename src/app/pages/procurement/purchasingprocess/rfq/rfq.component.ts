@@ -100,10 +100,22 @@ export class RfqComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        "status": {select: {codeValue: true}},
-        "department": {select: {code: true}},
-        "itemGroup": {select: {itemGroupCode: true}},
-        "deliveryLocation": {select: {branchName: true}},
+        status: { select: { codeValue: true } },
+        department: { select: { code: true } },
+        itemGroup: { select: { itemGroupCode: true } },
+        deliveryLocation: { select: { branchName: true } },
+        rfqSupplier: {
+          include: {
+            rfqResponseStatus: { select: { codeValue: true } },
+            vendorCode: { select: { code: true, name: true, address1: true } }
+          }
+        },
+        rfqItem: {
+          include: {
+            uom: true,
+            itemCode: true
+          }
+        }
       }
     };
     this.process_Service.getRfq(apiPayload).subscribe(response => {
