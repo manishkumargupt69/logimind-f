@@ -718,9 +718,9 @@ isFieldVisible(fieldKey: string): boolean {
               documentsArray.push(this.fb.group({
                 documentName: [doc.documentNumber],
                 documentType: [doc.documentType],
-                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
-                attachmentUrl: [doc.attachmentUrl],
+                signedUrl: [doc.signedUrl],
                 id: [doc.id]
               }));
             });
@@ -730,7 +730,7 @@ isFieldVisible(fieldKey: string): boolean {
               documentName: doc.documentNumber,
               documentType: doc.documentType,
               description: doc.description,
-              attachmentUrl: doc.attachmentUrl,
+              signedUrl: doc.signedUrl,
               id: doc.id
             }));
 
