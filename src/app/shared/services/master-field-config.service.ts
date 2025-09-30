@@ -12715,7 +12715,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
-                  pattern: 'Account ledger must be a number'
+                  pattern: 'Account ledger must be an alphabetic value'
                 }
               },
               transformType: 'capitalize',
@@ -12740,6 +12740,120 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               placeholder: 'Enter Tally Account Name'
             },
+          ]
+        }
+      ]
+    }
+    if (master === 'store') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'storeName',
+              label: 'Store Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Store name is required',
+                  pattern: 'Store name cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Store Name'
+            },
+            {
+              name: 'locationId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Branch is required'
+                }
+              },
+              placeholder: 'Select Branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'contactPersonId',
+              label: 'Contact Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select contact person'
+                }
+              },
+              placeholder: 'Select Contact Person',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'userId',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'purpose',
+              label: 'Purpose',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Purpose is required',
+                  pattern: 'Purpose cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Purpose'
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Status is required'
+                }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            }
           ]
         }
       ]
