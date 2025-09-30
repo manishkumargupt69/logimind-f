@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
+import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, INVENTORY_TRANSACTION_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -153,6 +153,37 @@ export class ItemService {
     );
   }
 
+  // inventory transaction
+
+  getInventoryTransactionList(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${INVENTORY_TRANSACTION_ENDPOINTS['GET_ALL']}`,
+      payload
+    );
+  }
+
+  deleteInventoryTransaction(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${INVENTORY_TRANSACTION_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+  // onhand 
+  getOnHandInventoryList(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['GET_ALL']}`,
+      payload
+    );
+  }
+
+  deleteOnHandInventory(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
 
 }
 

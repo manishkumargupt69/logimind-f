@@ -28,10 +28,8 @@ const routes: Routes = [
     path: 'status',
     loadComponent: () => import('./index').then(m => m.BookingRequestStatusComponent)
   },
-  {
-    path: 'config-form',
-    loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
-  }
+  // Generic config routes (move under /operations)
+  // Remove from booking-request routes, add to operations module
 ];
 
 @NgModule({
