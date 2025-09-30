@@ -31,7 +31,7 @@ export const FINANCE_ROUTES: Routes = [
     },
     {
         path: 'account-sub-group',
-        data: { breadcrumb: 'Language' },
+        data: { breadcrumb: 'Account Sub Group' },
         component: AccountSubGroupComponent,
     },
     {
@@ -42,12 +42,12 @@ export const FINANCE_ROUTES: Routes = [
     },
     {
         path: 'account',
-        data: { breadcrumb: 'Account' },
+        data: { breadcrumb: 'Account Ledger' },
         component: AccountComponent,
     },
     {
         path: 'account/account-form',
-        data: { breadcrumb: 'Account Form' },
+        data: { breadcrumb: 'Account Ledger Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
