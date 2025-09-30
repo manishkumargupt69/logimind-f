@@ -217,7 +217,16 @@ export class StockTransferFormComponent implements OnInit {
         }
         this.loading = true;
         // Ensure tabular lines array is always initialized with one empty row, select fields set to ''
-        if (!this.model.lines || !this.model.lines.length) this.model.lines = [this.getEmptyTabularRow()];
+        if (!this.model.lines || !this.model.lines.length) {
+            this.model.lines = [this.getEmptyTabularRow()];
+        } else {
+            // If lines exist, ensure dispatchedQty and receivedQty are null if 0
+            this.model.lines = this.model.lines.map((row: any) => {
+                if (row.dispatchedQty === 0) row.dispatchedQty = null;
+                if (row.receivedQty === 0) row.receivedQty = null;
+                return row;
+            });
+        }
         // Load From/To Location
         this.networkService.getLocation({ page: 1, limit: 100 }).subscribe(res => {
             const locations = (res?.data?.data || []);
@@ -332,16 +341,34 @@ export class StockTransferFormComponent implements OnInit {
                 ? this.model.lines.filter((row: Record<string, any>) => Object.values(row).some(v => v !== undefined && v !== null && v !== ''))
                 : [];
 
-            // Manual validation for required table fields
+            // Manual validation for required table fields and quantity rules
             let tableError = false;
+            let errorMsg = '';
             for (const row of lines) {
                 if (!row.itemName || row.requestedQty === undefined || row.requestedQty === null || row.requestedQty === '') {
                     tableError = true;
+                    errorMsg = 'Please fill Item Name and Requested Quantity for all rows.';
                     break;
+                }
+                // Dispatch mode: dispatchedQty cannot be more than requestedQty
+                if (this.mode === 'dispatch') {
+                    if (row.dispatchedQty > row.requestedQty) {
+                        tableError = true;
+                        errorMsg = 'Dispatched quantity cannot be more than requested quantity.';
+                        break;
+                    }
+                }
+                // Receive mode: receivedQty cannot be more than dispatchedQty
+                if (this.mode === 'receive') {
+                    if (row.receivedQty > row.dispatchedQty) {
+                        tableError = true;
+                        errorMsg = 'Received quantity cannot be more than dispatched quantity.';
+                        break;
+                    }
                 }
             }
             if (tableError) {
-                this.utilityService.openSnackBar('Please fill Item Name and Requested Quantity for all rows.', 'error');
+                this.utilityService.openSnackBar(errorMsg, 'error');
                 return;
             }
 
@@ -368,45 +395,55 @@ export class StockTransferFormComponent implements OnInit {
                     remarks: row.remarks
                 };
             });
-            // Build payload with only allowed fields for backend
-            const {
-                fromLocation,
-                toLocation,
-                status,
-                stockTransferDate,
-                dispatchDate,
-                receiveDate,
-                reason,
-                remarks,
-                clientId,
-                createdByRole,
-                createdById,
-                createdBy,
-                createdAt,
-                updateBy,
-                updateAt,
-                id,
-                stnNo
-            } = this.model;
-            const isUpdate = !!id;
-            const payload: any = {
-                id, // Ensure id is included for update
-                stnNo,
-                fromLocationId: fromLocation?.id || this.model.fromLocationId,
-                toLocationId: toLocation?.id || this.model.toLocationId,
-                statusId: status?.id || this.model.statusId,
-                stockTransferDate: formatDate(stockTransferDate),
-                dispatchDate: formatDate(dispatchDate),
-                receiveDate: formatDate(receiveDate),
-                reason,
-                remarks,
-                lines: linesPayload
-            };
-            // Clean the payload before sending
+            let payload: any;
+            if (this.mode === 'dispatch') {
+                payload = {
+                    stockStatus: typeof this.model.status === 'object' && this.model.status !== null ? this.model.status.id : this.model.status,
+                    dispatchDate: formatDate(this.model.dispatchDate),
+                    lines: linesPayload
+                };
+            } else if (this.mode === 'receive') {
+                payload = {
+                    receiveDate: formatDate(this.model.receiveDate),
+                    lines: linesPayload
+                };
+            } else {
+                // For add/edit mode, include all relevant fields
+                payload = {
+                    fromLocationId: this.model.fromLocationId,
+                    toLocationId: this.model.toLocationId,
+                    statusId: this.model.statusId,
+                    stockTransferDate: formatDate(this.model.stockTransferDate),
+                    dispatchDate: formatDate(this.model.dispatchDate),
+                    receiveDate: formatDate(this.model.receiveDate),
+                    reason: this.model.reason,
+                    remarks: this.model.remarks,
+                    clientId: this.model.clientId,
+                    createdByRole: this.model.createdByRole,
+                    createdById: this.model.createdById,
+                    createdBy: this.model.createdBy,
+                    createdAt: this.model.createdAt,
+                    updateBy: this.model.updateBy,
+                    updateAt: this.model.updateAt,
+                    id: this.model.id,
+                    stnNo: this.model.stnNo,
+                    lines: linesPayload
+                };
+            }
+            // Now create cleanedPayload
             const cleanedPayload = this.cleanObject(payload);
-            const endpoint = isUpdate
-                ? `${environment.baseUrl}internalStockTransfer/update-internalStockTransfer/${cleanedPayload.id}`
-                : `${environment.baseUrl}internalStockTransfer/add-internalStockTransfer`;
+            let endpoint: string;
+            const isUpdate = !!this.model.id;
+            if (this.mode === 'dispatch' && isUpdate) {
+                endpoint = `${environment.baseUrl}internalStockTransfer/dispatch-internalStockTransfer/${this.model.id}`;
+            } else if (this.mode === 'receive' && isUpdate) {
+                endpoint = `${environment.baseUrl}internalStockTransfer/receive-internalStockTransfer/${this.model.id}`;
+            } else if (isUpdate) {
+                endpoint = `${environment.baseUrl}internalStockTransfer/update-internalStockTransfer/${this.model.id}`;
+            } else {
+                endpoint = `${environment.baseUrl}internalStockTransfer/add-internalStockTransfer`;
+            }
+            // Clean the payload before sending
             const req = isUpdate
                 ? this.http.put(endpoint, cleanedPayload)
                 : this.http.post(endpoint, cleanedPayload);

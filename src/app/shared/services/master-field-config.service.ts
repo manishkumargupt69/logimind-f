@@ -8440,13 +8440,15 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: false,
+                editable: true,
                 validations: { required: true, min: 0 },
                 errorMessages: {
                   required: 'Transit hours are required',
-                  min: 'Must be at least 0'
+                  min: 'Must be at least 0',
+                  incDec: "Value must be within allowed range (±10%)"
                 }
               },
+              incDec: '10',
               placeholder: 'Total hours'
             },
             {
@@ -11242,7 +11244,7 @@ export class MasterFieldConfigService {
                         optionValue: 'id'
                       }
                     },
-                   {
+                    {
                       name: 'specifications',
                       label: 'Specification',
                       type: 'text',
@@ -11474,7 +11476,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter description',
                       transFormType: 'capitalize'
                     },
-                   {
+                    {
                       name: 'qty',
                       label: 'Quantity',
                       type: 'number',
@@ -11667,7 +11669,7 @@ export class MasterFieldConfigService {
                         optionValue: 'id'
                       },
                       placeholder: 'Select RFQ Send On'
-                    },                    
+                    },
                     {
                       name: 'rfqResponseStatusId',
                       label: 'RFQ Response Status',
@@ -11698,7 +11700,7 @@ export class MasterFieldConfigService {
         {
           group: 'Contact Person Details',
           fields: [
-                        {
+            {
               name: 'rfqName',
               label: 'Name',
               colClass: 'col-span-3',
