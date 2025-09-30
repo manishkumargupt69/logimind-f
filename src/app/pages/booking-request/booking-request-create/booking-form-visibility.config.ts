@@ -29,19 +29,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // Example: Show consignorName only if transportServiceTypeId is 'LTL'
   { key: 'consignorName', visible: true },
   // Example: Show consignorAddress if consignorName is set AND transportServiceTypeId is 'LTL'
-  { key: 'consignorAddress', visible: true, condition: {
-      operator: 'OR',
-      rules: [
-        {
-          operator: 'AND',
-          rules: [
-            { field: 'consignorName', operator: 'EQUALS', value: 'Akshit' },
-          
-          ]
-        },
-    
-      ]
-    } },
+  { key: 'consignorAddress', visible: true     },
   { key: 'consigneeId', visible: true },
   { key: 'consigneeAddress', visible: true,},
   { key: 'pickupDateTime', visible: true },
@@ -55,26 +43,26 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   {
     key: 'transportSubServiceId',
     visible: true,
-    // Nested AND/OR condition as per user request
-    condition: {
-      operator: 'OR',
-      rules: [
-        {
-          operator: 'AND',
-          rules: [
-            { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
-            { field: 'brStatusId', operator: 'EQUALS', value: 'DELIVERED' }
-          ]
-        },
-        {
-          operator: 'OR',
-          rules: [
-            { field: 'quantity', operator: 'EQUALS', value: 7 },
-            { field: 'weight', operator: 'EQUALS', value: 8 }
-          ]
-        }
-      ]
-    }
+    // // Nested AND/OR condition as per user request
+    // condition: {
+    //   operator: 'OR',
+    //   rules: [
+    //     {
+    //       operator: 'AND',
+    //       rules: [
+    //         { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
+    //         { field: 'brStatusId', operator: 'EQUALS', value: 'DELIVERED' }
+    //       ]
+    //     },
+    //     {
+    //       operator: 'OR',
+    //       rules: [
+    //         { field: 'quantity', operator: 'EQUALS', value: 7 },
+    //         { field: 'weight', operator: 'EQUALS', value: 8 }
+    //       ]
+    //     }
+    //   ]
+    // }
   },
   { key: 'bookingBranchId', visible: true },
   { key: 'servingBranchId', visible: true,},
