@@ -9,6 +9,8 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { StockTransferComponent } from "./stock-transfer/stock-transfer.component";
 import { IstnDispatchComponent } from "./istn-dispatch/istn-dispatch.component";
 import { IstnReceiveComponent } from "./istn-receive/istn-receive.component";
+import { InventoryTransactionComponent } from "./inventory-transaction/inventory-transaction.component";
+import { OnHandComponent } from "./on-hand/on-hand.component";
 
 export const ITEM_ROUTES: Routes = [
     {
@@ -87,6 +89,15 @@ export const ITEM_ROUTES: Routes = [
         data: { breadcrumb: 'Istn Receive Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    }
-
+    },
+    {
+        path: 'inventory-transaction',
+        data: { breadcrumb: ' Inventory Transaction' },
+        component: InventoryTransactionComponent
+    },
+    {
+        path: 'onhand-inventory',
+        data: { breadcrumb: ' OnHand Inventory' },
+        component: OnHandComponent
+    },
 ]
