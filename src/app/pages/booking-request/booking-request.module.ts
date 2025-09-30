@@ -27,6 +27,10 @@ const routes: Routes = [
   {
     path: 'status',
     loadComponent: () => import('./index').then(m => m.BookingRequestStatusComponent)
+  },
+  {
+    path: 'config-form',
+    loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
   }
 ];
 
