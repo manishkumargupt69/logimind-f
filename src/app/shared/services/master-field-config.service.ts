@@ -3096,8 +3096,32 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-            ,
+            },
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select UOM',
+              options: {
+                type: 'dynamic',
+                payload: {
+                  filters: { codeType: 'UOM' }
+                },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
             {
               name: 'purposeId',
               label: 'Purpose',
@@ -3365,8 +3389,6 @@ export class MasterFieldConfigService {
         {
           group: 'Inventory Management',
           fields: [
-
-
             {
               name: 'invTrackingMethodId',
               label: 'Inventory Tracking',
@@ -3599,8 +3621,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-
-
             {
               name: 'vendorLeadTime',
               label: 'Vendor Lead Time',
@@ -8560,7 +8580,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Netwrok Name',
+              label: 'Network Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -11445,7 +11465,7 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'itemCodeID',
+                      name: 'itemCodeId',
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -11460,12 +11480,26 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
+                      linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
                         optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
+                    },
+                    {
+                      name: 'uomId',
+                      label: 'UOM',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'uomId',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
                     },
                     {
                       name: 'itemDescription',
@@ -11485,31 +11519,6 @@ export class MasterFieldConfigService {
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Quantity is required' },
                       placeholder: 'Enter qty'
-                    },
-                    {
-                      name: 'uomId',
-                      label: 'UOM ID',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'UOM is required'
-                        }
-                      },
-                      placeholder: 'Select UOM',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'UOM' }
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      }
                     },
                     {
                       name: 'specifications',
@@ -12741,7 +12750,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
-                  pattern: 'Account ledger must be a number'
+                  pattern: 'Account ledger must be an alphabetic value'
                 }
               },
               transformType: 'capitalize',
@@ -12766,6 +12775,120 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               placeholder: 'Enter Tally Account Name'
             },
+          ]
+        }
+      ]
+    }
+    if (master === 'store') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'storeName',
+              label: 'Store Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Store name is required',
+                  pattern: 'Store name cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Store Name'
+            },
+            {
+              name: 'locationId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Branch is required'
+                }
+              },
+              placeholder: 'Select Branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'contactPersonId',
+              label: 'Contact Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select contact person'
+                }
+              },
+              placeholder: 'Select Contact Person',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'userId',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'purpose',
+              label: 'Purpose',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Purpose is required',
+                  pattern: 'Purpose cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Purpose'
+            },
+            {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Status is required'
+                }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            }
           ]
         }
       ]
