@@ -111,10 +111,9 @@ export class ServiceMasterComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/config/service/service-form'], {
-      info: {
-        master: 'service',
-        initialValue: {},
+    this.router.navigate(['/master/config/service/service-master-form'], {
+      queryParams: {
+        mode: 'add',
         returnUrl: this.router.url
       }
     });
@@ -125,12 +124,10 @@ export class ServiceMasterComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/config/service/service-form'], {
-      info: {
-        master: 'service',
-        initialValue: selected,
+    this.router.navigate(['/master/config/service/service-master-form', selected.id], {
+      queryParams: {
+        mode: 'edit',
         returnUrl: this.router.url
       }
     });
