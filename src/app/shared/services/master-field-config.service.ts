@@ -11080,7 +11080,6 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11116,7 +11115,6 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11362,7 +11360,12 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'RFQ Date is required'
+                }
               },
               placeholder: 'RFQ Date'
             },
@@ -11532,7 +11535,6 @@ export class MasterFieldConfigService {
                       name: 'expectedDeliveryDate',
                       label: 'Expected Delivery Date',
                       type: 'date',
-                      config: { minDate: new Date() },
                       validations: { required: true },
                       errorMessages: { required: 'Expected Delivery Date is required' },
                       placeholder: 'Enter date'
@@ -11783,7 +11785,6 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-
             {
               name: 'fromLocationId',
               label: 'From Location',
