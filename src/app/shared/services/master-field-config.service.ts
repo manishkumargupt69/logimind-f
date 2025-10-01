@@ -3328,11 +3328,36 @@ export class MasterFieldConfigService {
               placeholder: 'e.g., Spare',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
+                endpoint: 'itemGroup/search-itemGroup',
                 payload: {
-                  filters: { codeType: 'ItemGroup' }
+
                 },
-                optionLabel: 'codeValue',
+                optionLabel: 'itemGroupName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'itemSubGroupId',
+              label: 'Item Sub Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Item sub group is required'
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemSubGroup/search-itemSubGroup',
+                payload: {
+
+                },
+                optionLabel: 'itemSubGroupName',
                 optionValue: 'id'
               }
             }
@@ -8435,12 +8460,13 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: false,
+                editable: true,
                 validations: { required: true, min: 0 },
                 errorMessages: {
                   required: 'Transit hours are required',
-                  min: 'Must be at least 0'
-                }
+                  min: 'Must be at least 0',
+                },
+                incDecKey: { percent: 10 },
               },
               placeholder: 'Total hours'
             },

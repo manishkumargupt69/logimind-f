@@ -562,3 +562,17 @@ export const STORE_ENDPOINTS = {
     DELETE: 'store/delete-store',
     GET_DETAIL: 'store/details-store'
 };
+export const INVENTORY_TRANSACTION_ENDPOINTS = {
+    GET_ALL: 'inventoryTransaction/search-inventoryTransaction',
+    ADD: 'inventoryTransaction/add-inventoryTransaction',
+    UPDATE: 'inventoryTransaction/update-inventoryTransaction',
+    DELETE: 'inventoryTransaction/delete-inventoryTransaction',
+    GET_DETAIL: 'inventoryTransaction/details-inventoryTransaction'
+};
+export const ON_HAND_INVENTORY_ENDPOINTS = {
+    GET_ALL: 'onHandInventory/search-OnHandInventory',
+    ADD: 'onHandInventory/add-OnHandInventory',
+    UPDATE: 'onHandInventory/update-OnHandInventory',
+    DELETE: 'onHandInventory/delete-OnHandInventory',
+    GET_DETAIL: 'onHandInventory/details-OnHandInventory'
+};

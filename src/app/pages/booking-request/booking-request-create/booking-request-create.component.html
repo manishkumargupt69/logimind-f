@@ -127,6 +127,7 @@
                     (onChange)="onCustomerChange($event)"
                     optionLabel="label"
                     optionValue="value"
+                    [showClear]="true"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
                     Customer Name is required
@@ -145,6 +146,7 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [showClear]="true"
                 ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
                   Transportation Service Type is required
@@ -163,6 +165,7 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [showClear]="true"
                 ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
                   Transportation Sub Service Type is required
@@ -184,7 +187,8 @@
                     (onChange)="onConsignorChange($event)"
                     optionLabel="label"
                     optionValue="label"
-                  ></p-select>
+                    [showClear]="true"
+                ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('consignorName')?.invalid && bookingForm.get('consignorName')?.touched">
                     Consignor Name is required
                   </div>
@@ -221,6 +225,7 @@
                     (onChange)="onConsigneeChange($event)"
                     optionLabel="label"
                     optionValue="value"
+                    [showClear]="true"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('consigneeId')?.invalid && bookingForm.get('consigneeId')?.touched">
                     Consignee Name is required
@@ -314,7 +319,8 @@
                   </label>
                   <p-select 
                     id="riskCoverId" 
-                    [options]="riskCoverOptions" 
+                    [showClear]="true"
+                  [options]="riskCoverOptions" 
                     formControlName="riskCoverId"
                     placeholder="Select Risk Cover (Carrier or Customer)"
                     class="w-full"
@@ -338,6 +344,7 @@
                     class="w-full"
                     optionLabel="label"
                     optionValue="value"
+                  [showClear]="true"
                   ></p-select>
                 </div>
                 <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
@@ -350,8 +357,9 @@
                     formControlName="customerContractId"
                     placeholder="Select Customer Contract"
                     class="w-full"
-                    optionLabel="label"
-                    optionValue="value"
+                 [showClear]="true"
+                  optionLabel="label"
+                  optionValue="value"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
                     Customer Contract is required
@@ -383,6 +391,7 @@
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
                     class="w-full"
+                 [showClear]="true"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -403,6 +412,7 @@
                     class="w-full"
                     optionLabel="label"
                     optionValue="value"
+                  [showClear]="true"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                     Delivery Branch is required
@@ -495,6 +505,7 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [showClear]="true"
                 ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('ghuid')?.invalid && tempShipmentForm.get('ghuid')?.touched">
                         GHU is required
@@ -638,6 +649,7 @@
                   (onChange)="onContainsChange($event)"
                   optionLabel="label"
                   optionValue="value"
+                        [showClear]="true"
                 ></p-select>
                 <div class="error-message" *ngIf="tempShipmentForm.get('materialId')?.invalid && tempShipmentForm.get('materialId')?.touched">
                   contains are required
@@ -682,6 +694,7 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                        [showClear]="true"
                 ></p-select>
                 <div class="error-message" *ngIf="tempShipmentForm.get('isHazardous')?.invalid && tempShipmentForm.get('isHazardous')?.touched">
                   Hazardous selection is required
@@ -855,6 +868,7 @@
                         placeholder="Select e-Waybill"
                         class="w-full"
                         [showClear]="true"
+                        [showClear]="true"
                       ></p-select>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('eWaybill')?.invalid && tempInvoiceForm.get('eWaybill')?.touched">
                         e-Waybill is required
@@ -987,6 +1001,7 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        [showClear]="true"
                       ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeTypeId')?.invalid && tempChargeForm.get('chargeTypeId')?.touched">
                         Charge Type is required
@@ -1021,7 +1036,8 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
-                      ></p-select>
+                      [showClear]="true"
+                  ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
                         select chargeable 
                       </div>
@@ -1034,6 +1050,7 @@
                       <p-select 
                         [options]="UOMIdOptions" 
                         formControlName="UOMId"
+                        [showClear]="true"
                         placeholder="Select UOMId"
                         class="w-full"
                         optionLabel="label"
@@ -1066,6 +1083,7 @@
                       </label>
                       <p-select
                         [options]="taxRateOptions"
+                        [showClear]="true"
                         formControlName="taxRate"
                         placeholder="Select Tax Rate"
                         class="w-full"
@@ -1243,6 +1261,7 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        [showClear]="true"
                 ></p-select>
                       <div class="error-message" *ngIf="tempInstructionForm.get('instructionType')?.invalid && tempInstructionForm.get('instructionType')?.touched">
                         Instruction Type is required

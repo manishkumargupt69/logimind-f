@@ -98,17 +98,19 @@ export class ItemsComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { 
-        oem: {select: {name: true}},
-        goodsService: {select: {codeValue: true}},
-        itemType: {select: {codeValue: true}},
-        purpose: {select: {codeValue: true}},
-        workGroup: {select: {codeValue: true}},
-        workSubGroup: {select: {codeValue: true}},
-        itemGroup: {select: {codeValue: true}},
-        invTrackingMethod: {select: {codeValue: true}},
-        assetType: {select: {codeValue: true}},
-        fsnCategory: {select: {codeValue: true}} }
+      include: {
+        oem: { select: { name: true } },
+        goodsService: { select: { codeValue: true } },
+        itemType: { select: { codeValue: true } },
+        purpose: { select: { codeValue: true } },
+        workGroup: { select: { codeValue: true } },
+        workSubGroup: { select: { codeValue: true } },
+        itemGroup: { select: { itemGroupName: true } },
+        itemSubGroup: { select: { itemSubGroupName: true } },
+        invTrackingMethod: { select: { codeValue: true } },
+        assetType: { select: { codeValue: true } },
+        fsnCategory: { select: { codeValue: true } }
+      }
     };
     this.itemService.getItem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

@@ -20,7 +20,16 @@ const routes: Routes = [
   {
     path: 'consignment',
     loadComponent: () => import('./consignment-note/consignment-note.component').then(m => m.ConsignmentNoteComponent)
-  }  // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
+  },
+  {
+  path: 'config-form',
+  loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
+  },
+  {
+  path: 'config-list',
+  loadComponent: () => import('./config-form-list/config-form-list.component').then(m => m.ConfigFormListComponent)
+  }
+  // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
 ];
 

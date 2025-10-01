@@ -1,0 +1,71 @@
+<div class="config-list-bg m-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <app-action-toolbar
+      [showAdd]="true"
+      [enableAdd]="true"
+      [showAddLabel]="'Add Config'"
+      [showEdit]="true"
+      [enableEdit]="!!selectedConfig"
+      [showEditLabel]="'Edit Config'"
+      [showView]="false"
+      [showDelete]="false"
+      [showCustomize]="false"
+      [showClearFilters]="false"
+      (add)="createConfig()"
+      (edit)="editData(selectedConfig)"
+    ></app-action-toolbar>
+    <div class="search-bar">
+      <app-global-search [placeholder]="'Search by field or label...'" [searchStringValue]="searchTerm" (search)="onSearch($event)"></app-global-search>
+    </div>
+  </div>
+  <div class="config-list-container" style="min-height: 100px; max-height: 70vh; overflow-y: auto;">
+    <div class="sticky-header">
+      <h2>Config Form List</h2>
+    </div>
+    <div *ngFor="let config of filteredConfigList(); let i = index" class="config-card" [ngClass]="{'selected-row': selectedConfig === config}" (click)="selectConfig(config)">
+      <div class="config-header" style="cursor:pointer;">
+        <div class="config-header-row">
+          <span class="config-field"><b>Field:</b> {{ getLabel(config) }}</span>
+          <span class="config-label"><b>Label:</b> {{ config.label || '-' }}</span>
+          <span class="config-visible"><b>Visible:</b> <span [ngClass]="{'yes': config.visible, 'no': !config.visible}">{{ config.visible ? 'Yes' : 'No' }}</span></span>
+          <span class="expand-icon" style="margin-left:8px;" (click)="$event.stopPropagation(); toggleExpand(i)">
+            <i class="pi" [ngClass]="expandedIndex === i ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </span>
+        </div>
+      </div>
+      <div *ngIf="expandedIndex === i" class="config-conditions">
+        <b>Conditions:</b>
+        <ul *ngIf="isArray(config.condition)">
+          <li *ngFor="let cond of config.condition">
+            <div class="condition-details-row">
+              <span class="cond-key">{{ getConditionLabel(config.formName, cond.key) }}</span>
+              <span class="cond-operator">Operator: <b>{{ cond.operator }}</b></span>
+              <span class="cond-value">
+                <span *ngIf="cond.value?.length > 1">Values:</span>
+                <span *ngIf="cond.value?.length === 1">Value:</span>
+                <ng-container *ngFor="let val of cond.value">
+                  <span class="chip">{{ val }}</span>
+                </ng-container>
+              </span>
+              <span *ngIf="cond.join" class="cond-join">[{{ cond.join }}]</span>
+            </div>
+          </li>
+        </ul>
+        <div *ngIf="!isArray(config.condition)">
+          <div class="condition-details-row">
+            <span class="cond-key">{{ getConditionLabel(config.formName, config.condition.key) }}</span>
+            <span class="cond-operator">Operator: <b>{{ config.condition.operator }}</b></span>
+            <span class="cond-value">
+              <span *ngIf="config.condition.value?.length > 1">Values:</span>
+              <span *ngIf="config.condition.value?.length === 1">Value:</span>
+              <ng-container *ngFor="let val of config.condition.value">
+                <span class="chip">{{ val }}</span>
+              </ng-container>
+            </span>
+          </div>
+        </div>
+        <div *ngIf="!config.condition">Always Visible</div>
+      </div>
+    </div>
+  </div>
+</div>
