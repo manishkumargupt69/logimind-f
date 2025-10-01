@@ -30,10 +30,13 @@ export class PurchaserequisitionComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  selectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAddRfq = true;
+  enableAddRfq = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -75,12 +78,20 @@ export class PurchaserequisitionComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+    // Handle both selectedRows (array) and selectedRow (single object)
+    // if (payload.selectedRows) {
+    //   this.selectedRows = payload.selectedRows;
+    // } else if (payload.selectedRow) {
+    //   this.selectedRows = [payload.selectedRow];
+    // } else {
+    //   this.selectedRows = [];
+    // }
+    // this.enableAddRfq = this.selectedRows.length === 1;
   }
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
@@ -88,6 +99,7 @@ export class PurchaserequisitionComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showAddRfq = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -99,12 +111,12 @@ export class PurchaserequisitionComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        userDepartment: { select: { department: true } },
+        userDepartment: { select: { code: true } },
         priority: { select: { codeValue: true } },
         requiredBranch: { select: { branchCode: true } },
         purchaseRequisitionDetails: {
           include: {
-            uom: { select: { name: true, code: true } },
+            uom: { select: { codeValue: true } },
             itemList: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
             preferredVendor: { select: { code: true } }
           }
@@ -173,6 +185,25 @@ export class PurchaserequisitionComponent {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+  onAddRfq() {
+    if (!this.selectedRows || this.selectedRows.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to create RFQ.');
+      return;
+    }
+    const selected = this.selectedRows[0];
+    const purchaseRequisitionId = selected.id;
+    this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
+      info: {
+        master: 'rfq',
+        initialValue: { purchaseRequisitionId },
+        returnUrl: this.router.url
+      }
+    });
+  }
+  onSelectionChange(selectedRow: any) {
+    this.selectedRows = selectedRow ? [selectedRow] : [];
+    this.enableAddRfq = this.selectedRows.length === 1;
   }
 
 }

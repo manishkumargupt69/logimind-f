@@ -28,25 +28,25 @@ export const CN_MANAGEMENT_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
  {
     key: 'transportSubServiceId',
     visible: true,
-    // Nested AND/OR condition as per user request
-    condition: {
-      operator: 'OR',
-      rules: [
-        {
-          operator: 'OR',
-          rules: [
-            { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
-          ]
-        },
-        {
-          operator: 'OR',
-          rules: [
-            { field: 'quantity', operator: 'EQUALS', value: 7 },
-            { field: 'weight', operator: 'EQUALS', value: 8 }
-          ]
-        }
-      ]
-    }
+    // // Nested AND/OR condition as per user request
+    // condition: {
+    //   operator: 'OR',
+    //   rules: [
+    //     {
+    //       operator: 'OR',
+    //       rules: [
+    //         { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
+    //       ]
+    //     },
+    //     {
+    //       operator: 'OR',
+    //       rules: [
+    //         { field: 'quantity', operator: 'EQUALS', value: 7 },
+    //         { field: 'weight', operator: 'EQUALS', value: 8 }
+    //       ]
+    //     }
+    //   ]
+    // }
   },  { key: 'consignorName', visible: true },
   { key: 'consignorAddress', visible: true },
   { key: 'consigneeId', visible: true },

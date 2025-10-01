@@ -73,6 +73,9 @@ ModuleRegistry.registerModules([]);
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
+      [showAddRfq]="showAddRfq"
+      [enableAddRfq]="enableAddRfq"
+      (addRfq)="addRfq.emit()"
     [showDispatch]="tableKey === 'STOCK-TRANSFER'"
     [showReceive]="tableKey === 'STOCK-TRANSFER' "
     [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? !!selectedRow && !selectedRow?.dispatchDate && !selectedRow?.receiveDate : !!selectedRow"
@@ -213,9 +216,20 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() receive = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() addRfq = new EventEmitter<void>();
 
   searchString: string = '';
   selectedRow: any = null;
+
+  // Track Add RFQ button enable state
+  private _enableAddRfq = false;
+  @Input() showAddRfq = false;
+  @Input() get enableAddRfq() {
+    return this._enableAddRfq;
+  }
+  set enableAddRfq(val: boolean) {
+    this._enableAddRfq = val;
+  }
   public sortModel: any;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
@@ -453,6 +467,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
+    this._enableAddRfq = !!this.selectedRow;
     this.emitSelectionChange();
     console.log('🖱️ Row clicked event:', event);
     console.log('📌 Data from clicked row (event.data):', event.data);
@@ -463,6 +478,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     const api = event.api || event;
     const selectedRows = api.getSelectedRows();
     this.selectedRow = selectedRows && selectedRows.length > 0 ? selectedRows[0] : null;
+    this._enableAddRfq = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
   }
 

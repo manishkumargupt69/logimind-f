@@ -234,7 +234,6 @@ returnUrl: string = '/operations/config-list';
         condition
       };
     });
-    console.log('Saved Config:', config);
     // If only one field, emit as object, else as array
     let payload = (config.length === 1 ? config[0] : config);
     // If editing, call update API; else, call create API
@@ -242,17 +241,16 @@ returnUrl: string = '/operations/config-list';
     const isEdit = !!editConfig;
     if (isEdit && editConfig.id) {
       // Attach id to payload for update
-      
         this.masterDataService.updateConfigFormList(payload , editConfig?.id).subscribe((res: any) => {
-        console.log('Response from Update API:', res);
         this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Configuration updated successfully' });
+        this.router.navigate([this.returnUrl]);
       });
       
      
     } else {
       this.masterDataService.getDynamicFormConfig(payload).subscribe((res: any) => {
-        console.log('Response from Create API:', res);
         this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Configuration saved successfully' });
+        this.router.navigate([this.returnUrl]);
       });
     }
   }

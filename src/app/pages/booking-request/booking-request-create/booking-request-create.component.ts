@@ -715,9 +715,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               documentsArray.push(this.fb.group({
                 documentName: [doc.documentNumber],
                 documentType: [doc.documentType],
-                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
-                attachmentUrl: [doc.attachmentUrl],
+                signedUrl: [doc.signedUrl],
                 id: [doc.id]
               }));
             });
@@ -727,7 +727,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               documentName: doc.documentNumber,
               documentType: doc.documentType,
               description: doc.description,
-              attachmentUrl: doc.attachmentUrl,
+              signedUrl: doc.signedUrl,
               id: doc.id
             }));
 
@@ -1616,7 +1616,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Update existing booking (FormData)
       this.bookingService.updateBooking(this.bookingId, formData).subscribe({
         next: (response) => {
-          if (response.success) {
+          if (response) {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -1629,7 +1629,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: response.message || 'Failed to update booking request'
+              detail: 'Failed to update booking request'
             });
           }
         },
@@ -1999,23 +1999,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               "codeValue": true
             }
           },
-          "serviceJobMap": {
-            "select": {
-              "job": {
-                "select": {
-                  "jobCode": true,
-                  "description": true,
-                  "instructions": true,
-                  "jobName": {
-                    "select": {
-                      "codeValue": true
-                    }
-                  }
-                }
-              }
-      }
-      
-      }
+     
       }
     }
     this.masterDataService.getServiceType(payload).subscribe((response:any) => {
