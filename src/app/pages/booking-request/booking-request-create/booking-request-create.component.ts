@@ -76,6 +76,9 @@ interface StepItem {
   ]
 })
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+  previewedDocumentUrl: string | null = null;
+  previewType: 'pdf' | 'image' | 'download' | null = null;
+  documentsToDelete: string[] = [];
   fieldVisibilityConfig: FieldVisibilityConfig[] = BOOKING_FORM_VISIBILITY_CONFIG;
   
   private destroy$ = new Subject<void>();
@@ -769,9 +772,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // File upload document actions (different from existing document methods)
   previewFileDocument(doc: any) {
     if (doc.signedUrl) {
-      window.open(doc.signedUrl, '_blank');
+      const url = doc.signedUrl;
+      const type = (doc.documentType || '').toLowerCase();
+      if (type === 'invoice' || url.endsWith('.pdf')) {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'pdf';
+      } else if (/\.(jpg|jpeg|png|gif)$/i.test(url)) {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'image';
+      } else {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'download';
+      }
+      this.documentPreviewVisible = true;
     } else if (doc.objectURL) {
-      window.open(doc.objectURL, '_blank');
+      this.previewedDocumentUrl = doc.objectURL;
+      this.previewType = 'download';
+      this.documentPreviewVisible = true;
     }
   }
 
@@ -786,12 +803,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  removeFileDocument(index: number) {
-    this.displayDocumentArray.splice(index, 1);
-    this.bookingForm.patchValue({
-      documents: [...this.displayDocumentArray]
-    });
-  }
 
   // Save document with files
 
@@ -874,8 +885,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onFileDelete(fileId: string) {
-    // Handle file deletion if needed
-    console.log('Delete file:', fileId);
+        console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
+
+    // Find the file in displayDocumentArray or uploadedFiles
+    const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
+    if (this.isEditMode && doc && doc.id) {
+      if (!this.documentsToDelete.includes(doc.id)) {
+        this.documentsToDelete.push(doc.id);
+      }
+    }
+    // Remove from displayDocumentArray if present
+    this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    // Remove from uploadedFiles if present
+    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    // Update form array
+    this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
+    // Only use this handler for deletion
+    // Remove legacy/unused deletion logic
   }
 
   private updateDocumentsArray() {
@@ -1279,14 +1305,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempDocumentForm.reset();
   }
 
-  removeDocument(index: number): void {
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this document?',
-      accept: () => {
-        this.documentsArray.removeAt(index);
-      }
-    });
-  }
 
   onFileUpload(event: any, controlName: string): void {
     const file = event.target.files[0];
@@ -1601,19 +1619,35 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
-      // Attach the uniqueId to both file and meta
-      formData.append('files', item.file, `${uniqueId}_${item.name}`);
+      // Use the real file name for backend
+      const fileName = item.file instanceof File ? item.file.name : 'unnamed_blob';
+      formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
+   console.log(formValue.documents ,'formValue.documents')
+    // Add filesInfo key with deleted and retained document info
+   const retainedDocuments = (formValue.documents || [])
+  .map((doc: any) => {
+    const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
+    return id && !this.documentsToDelete.includes(id)
+      ? { id, ...doc }
+      : null;
+  })
+  .filter(Boolean);
+    const filesInfo = {
+      deleted: this.documentsToDelete,
+      retained: retainedDocuments
+    };
+    formData.append('filesInfo', JSON.stringify(filesInfo));
+    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
 
   
 
     if (this.isEditMode && this.bookingId) {
-      // Update existing booking (FormData)
+    
       this.bookingService.updateBooking(this.bookingId, formData).subscribe({
         next: (response) => {
           if (response) {
