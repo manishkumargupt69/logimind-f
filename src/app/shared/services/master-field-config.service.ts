@@ -8445,10 +8445,9 @@ export class MasterFieldConfigService {
                 errorMessages: {
                   required: 'Transit hours are required',
                   min: 'Must be at least 0',
-                  incDec: "Value must be within allowed range (±10%)"
-                }
+                },
+                incDecKey: { percent: 10 },
               },
-              incDec: '10',
               placeholder: 'Total hours'
             },
             {
