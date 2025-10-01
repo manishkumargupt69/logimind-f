@@ -117,10 +117,30 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
-  /**
-   * Subscribe to fromGeoName value changes for transport-route master.
-   * Call this after every buildForm.
-   */
+  // Store base values for incDecKey fields (dynamic, config-driven)
+  incDecBase: { [key: string]: number } = {};
+  // Helper to get allowed min/max for any incDecKey field (dynamic)
+  getIncDecMinMax(field: any): { min: number | null, max: number | null } {
+    if (field?.config?.incDecKey && typeof this.incDecBase[field.name] === 'number') {
+      const percent = field.config.incDecKey.percent ?? 10;
+      const base = this.incDecBase[field.name];
+      return {
+        min: base * (1 - percent / 100),
+        max: base * (1 + percent / 100)
+      };
+    }
+    return { min: null, max: null };
+  }
+  tHrsBase: number | null = null;
+  // Prevent manual typing in t_hrs except arrow keys
+  onTHrsKeydown(event: KeyboardEvent) {
+    const allowed = ["ArrowUp", "ArrowDown", "Tab", "Shift", "Control", "Alt", "Meta"];
+    if (allowed.includes(event.key)) return;
+    event.preventDefault();
+  }
+
+
+
   private setupTransportRouteFromGeoNameSync() {
     if (this.master !== 'transport-route') return;
     const fromGeoNameControl = this.form.get('fromGeoName');
@@ -232,7 +252,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupGeoAutoFill();
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
-    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
+    this.setupLinkedFieldHandlers();
     this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
       this.cityOptions = res;
       this.setupCityAutoFill();
@@ -884,8 +904,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   get pageTitle(): string {
-    const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
-    return `${this.submitLabel} ${masterLabel}`;
+    // const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
+    return `${this.submitLabel}`;
   }
 
   // onNumberInput(event: any, field: any) {
@@ -961,21 +981,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     let value = originalValue;
 
+    // Sanitize input: allow only digits and dot if step is 'any', else only digits
     if (field.config?.step === 'any') {
-      // Allow digits + one dot and max 2 decimals
       value = value.replace(/[^0-9.]/g, '');
-
       const parts = value.split('.');
       if (parts.length > 2) {
         value = parts[0] + '.' + parts.slice(1).join('');
       }
-
       if (parts[1]?.length > 2) {
         value = parts[0] + '.' + parts[1].substring(0, 2);
       }
-
     } else {
-      // Block decimals completely
       value = value.replace(/[^0-9]/g, '');
     }
 
@@ -983,18 +999,55 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (value !== originalValue) {
       const diff = originalValue.length - value.length;
       const newCursorPos = cursorPosition - diff;
-
       const control = this.form.get(field.name);
       if (control) {
         control.setValue(value, { emitEvent: false });
       }
-
       setTimeout(() => {
         input.setSelectionRange(newCursorPos, newCursorPos);
       });
     }
+
+    // Dynamic incDecKey logic: apply ±N% restriction for any field with config.incDecKey
+    if (field?.config?.incDecKey && field?.config?.type === 'number' && typeof this.incDecBase?.[field.name] === 'number') {
+      let numValue = parseFloat(input.value);
+      const percent = field.config.incDecKey.percent ?? 10;
+      const base = this.incDecBase[field.name];
+      const min = base * (1 - percent / 100);
+      const max = base * (1 + percent / 100);
+      let blocked = false;
+      if (!isNaN(numValue)) {
+        if (numValue < min) {
+          numValue = Math.round(min); blocked = true;
+        } else if (numValue > max) {
+          numValue = Math.round(max); blocked = true;
+        }
+        if (blocked) {
+          input.value = numValue.toString();
+          const control = this.form.get(field.name);
+          control?.setValue(numValue, { emitEvent: false });
+        }
+      }
+    }
   }
   onNumberKeydown(event: KeyboardEvent, field: any): void {
+    // Dynamic incDecKey: block arrow keys and manual entry outside allowed range for any field with config.incDecKey
+    if (field?.config?.incDecKey && field?.config?.type === 'number' && typeof this.incDecBase?.[field.name] === 'number' && event) {
+      const input = event.target as HTMLInputElement;
+      const percent = field.config.incDecKey.percent ?? 10;
+      const base = this.incDecBase[field.name];
+      const min = base * (1 - percent / 100);
+      const max = base * (1 + percent / 100);
+      const currentValue = parseFloat(input.value);
+      if (typeof min === 'number' && typeof max === 'number') {
+        if (event.key === 'ArrowUp' && currentValue >= max) {
+          event.preventDefault();
+        }
+        if (event.key === 'ArrowDown' && currentValue <= min) {
+          event.preventDefault();
+        }
+      }
+    }
     // If decimals are not allowed and user presses '.', prevent it
     if (field.config?.step !== 'any' && event.key === '.') {
       event.preventDefault();
@@ -1566,7 +1619,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (typeof condition.field !== 'string') {
         return true;
       }
-      return !!formValue[condition.field];
+      const val = formValue[condition.field];
+      // Special handling for arrays: must have at least 1 item
+      if (Array.isArray(val)) {
+        return val.length > 0;
+      }
+      // Explicit handling like new function but keep old truthy check for others
+      return val !== null && val !== undefined && val !== '' && !!val;
     }
 
     if ('minLength' in condition) {
@@ -1834,11 +1893,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           } else {
           }
 
-          // Update hours field
-          if (hoursField) {
-            hoursField.setValue(Math.round(hrs), { emitEvent: false });
-          } else {
-          }
+          // Autofill and set base for all incDecKey number fields
+          const fieldsToProcess = this.fields?.[0]?.group
+            ? this.flattenGroupedFields(this.fields, true)
+            : this.fields;
+          fieldsToProcess.forEach(field => {
+            if (field.config?.incDecKey && field.config?.type === 'number') {
+              const control = this.form.get(field.name);
+              if (control) {
+                const base = Math.round(hrs); // You may want to use a different autofill value per field
+                control.setValue(base, { emitEvent: false });
+                this.incDecBase[field.name] = base;
+              }
+            }
+          });
 
           // Update days field
           if (daysField) {
