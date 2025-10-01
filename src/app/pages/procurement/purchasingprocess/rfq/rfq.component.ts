@@ -100,10 +100,11 @@ export class RfqComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        status: { select: { codeValue: true } },
+        status: {select: {codeValue: true}},
+        purchaseRequisition: {select: {purchaseRequisitionCode: true}},
         department: { select: { code: true } },
         itemGroup: { select: { itemGroupCode: true } },
-        deliveryLocation: { select: { branchName: true } },
+        deliveryLocation: { select: { branchCode: true } },
         rfqSupplier: {
           include: {
             rfqResponseStatus: { select: { codeValue: true } },
@@ -112,8 +113,8 @@ export class RfqComponent {
         },
         rfqItem: {
           include: {
-            uom: true,
-            itemCode: true
+            uom: { select: { codeValue: true } },
+            itemCode: { select: { itemCode: true } }
           }
         }
       }

@@ -10,6 +10,7 @@ import { PaymentTermsComponent } from "./payment-terms/payment-terms.component";
 import { VehicleTypeComponent } from "./vehicle-type/vehicle-type.component";
 import { DriverComponent } from "./driver/driver.component";
 import { VehicleComponent } from "./vehicle/vehicle.component";
+import { StoreComponent } from "./store/store.component";
 
 export const PARTY_ROUTES: Routes = [
     { 
@@ -97,6 +98,17 @@ export const PARTY_ROUTES: Routes = [
     { 
         path: 'vehicle/vehicle-form', 
         data: { breadcrumb: 'Vehicle Form' }, 
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    { 
+        path: 'store', 
+        data: { breadcrumb: 'Store' }, 
+        component: StoreComponent
+    },
+    { 
+        path: 'store/store-form', 
+        data: { breadcrumb: 'Store Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
