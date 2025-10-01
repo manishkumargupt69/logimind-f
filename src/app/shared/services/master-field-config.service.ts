@@ -11080,7 +11080,6 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11116,7 +11115,6 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11236,8 +11234,16 @@ export class MasterFieldConfigService {
                       name: 'qty',
                       label: 'Quantity',
                       type: 'number',
-                      validations: { required: true, min: 0 },
-                      errorMessages: { required: 'Quantity is required' },
+                      validations: { 
+                        required: true,
+                        min: 1,
+                        maxLength: 5
+                      },
+                      errorMessages: { 
+                        required: 'Quantity is required',
+                        min: 'Quantity must be at least 1',
+                        maxLength: 'Quantity cannot exceed 5 digits'
+                       },
                       placeholder: 'Enter qty'
                     },
                     {
@@ -11264,13 +11270,6 @@ export class MasterFieldConfigService {
                         optionLabel: 'codeValue',
                         optionValue: 'id'
                       }
-                    },
-                    {
-                      name: 'specifications',
-                      label: 'Specification',
-                      type: 'text',
-                      validations: { required: false },
-                      placeholder: 'Enter justification'
                     },
                     {
                       name: 'preferredVendorId',
@@ -11301,6 +11300,13 @@ export class MasterFieldConfigService {
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Estimated cost is required' },
                       placeholder: 'Enter Estimated Cost'
+                    },
+                   {
+                      name: 'specifications',
+                      label: 'Specification',
+                      type: 'text',
+                      validations: { required: false },
+                      placeholder: 'Enter specification'
                     },
                     {
                       name: 'justification',
@@ -11337,6 +11343,17 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'purchaseRequisitionCode',
+              label: 'Purchase Requisition Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false // read-only
+              },
+              placeholder: 'Auto-filled from PR selection',
+              showWhen: { field: 'purchaseRequisitionCode', isSet: true }
+            },
+            {
               name: 'rfqNumber',
               label: 'RFQ Number',
               colClass: 'col-span-3',
@@ -11362,7 +11379,12 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'RFQ Date is required'
+                }
               },
               placeholder: 'RFQ Date'
             },
@@ -11532,7 +11554,6 @@ export class MasterFieldConfigService {
                       name: 'expectedDeliveryDate',
                       label: 'Expected Delivery Date',
                       type: 'date',
-                      config: { minDate: new Date() },
                       validations: { required: true },
                       errorMessages: { required: 'Expected Delivery Date is required' },
                       placeholder: 'Enter date'
@@ -11783,7 +11804,6 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-
             {
               name: 'fromLocationId',
               label: 'From Location',

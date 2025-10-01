@@ -107,8 +107,8 @@ export class StockTransferFormComponent implements OnInit {
     }
     // Static config for fields and tabular columns
     fields: any[] = [
-        { name: 'fromLocationId', label: 'From Location', config: { type: 'select', validations: { required: true }, optionLabel: 'branchName', optionValue: 'id' }, placeholder: 'Select from location' },
-        { name: 'toLocationId', label: 'To Location', config: { type: 'select', validations: { required: true }, optionLabel: 'branchName', optionValue: 'id' }, placeholder: 'Select to location' },
+        { name: 'fromLocationId', label: 'From Location', config: { type: 'select', validations: { required: true }, optionLabel: (item: any) => `${item.branchCode} (${item.branchName})`, optionValue: 'id' }, placeholder: 'Select from location' },
+        { name: 'toLocationId', label: 'To Location', config: { type: 'select', validations: { required: true }, optionLabel: (item: any) => `${item.branchCode} (${item.branchName})`, optionValue: 'id' }, placeholder: 'Select to location' },
         { name: 'statusId', label: 'Status', config: { type: 'select', validations: { required: true }, optionLabel: 'codeValue', optionValue: 'id' }, placeholder: 'Select status' },
         { name: 'stockTransferDate', label: 'Stock Transfer Date', config: { type: 'date', validations: { required: true } }, placeholder: 'Select date' },
         { name: 'dispatchDate', label: 'Dispatch Date', config: { type: 'date' }, placeholder: 'Select date' },
@@ -122,7 +122,7 @@ export class StockTransferFormComponent implements OnInit {
                 type: 'tabular',
                 tabular: {
                     columns: [
-                        { name: 'itemName', label: 'Item Name', type: 'select', placeholder: 'Select item name', optionLabel: 'itemName', optionValue: 'id' },
+                        { name: 'itemName', label: 'Item Name', type: 'select', placeholder: 'Select item name', optionLabel: 'displayLabel', optionValue: 'id' },
                         { name: 'itemId', label: 'Item Code', type: 'text', placeholder: 'Select item code' },
                         { name: 'itemGroupName', label: 'Item Group', type: 'text', placeholder: 'Select item group' },
                         { name: 'itemSubGroupName', label: 'Item Sub Group', type: 'text', placeholder: 'Select item sub group' },
@@ -246,7 +246,10 @@ export class StockTransferFormComponent implements OnInit {
                 itemSubGroup: { select: { itemSubGroupName: true } }
             }
         }).subscribe(res => {
-            this.optionsMap['itemId'] = res?.data?.data || [];
+            this.optionsMap['itemId'] = (res?.data?.data || []).map((item: any) => ({
+                ...item,
+                displayLabel: `${item.itemCode} (${item.itemName})`
+            }));
             console.log('optionsMap[itemId] after load:', this.optionsMap['itemId']);
             console.log('model.lines after load:', this.model.lines);
         });
