@@ -3096,8 +3096,32 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-            ,
+            },
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select UOM',
+              options: {
+                type: 'dynamic',
+                payload: {
+                  filters: { codeType: 'UOM' }
+                },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
             {
               name: 'purposeId',
               label: 'Purpose',
@@ -3340,8 +3364,6 @@ export class MasterFieldConfigService {
         {
           group: 'Inventory Management',
           fields: [
-
-
             {
               name: 'invTrackingMethodId',
               label: 'Inventory Tracking',
@@ -3574,8 +3596,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-
-
             {
               name: 'vendorLeadTime',
               label: 'Vendor Lead Time',
@@ -8534,7 +8554,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Netwrok Name',
+              label: 'Network Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -11419,7 +11439,7 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'itemCodeID',
+                      name: 'itemCodeId',
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -11434,12 +11454,26 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
+                      linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
                         optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
+                    },
+                    {
+                      name: 'uomId',
+                      label: 'UOM',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'uomId',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
                     },
                     {
                       name: 'itemDescription',
@@ -11459,31 +11493,6 @@ export class MasterFieldConfigService {
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Quantity is required' },
                       placeholder: 'Enter qty'
-                    },
-                    {
-                      name: 'uomId',
-                      label: 'UOM ID',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'UOM is required'
-                        }
-                      },
-                      placeholder: 'Select UOM',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'UOM' }
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      }
                     },
                     {
                       name: 'specifications',
