@@ -156,5 +156,12 @@ export class MasterDataService {
   getDynamicFormConfig(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['ADD']}`, payload);
   }
+  // Dynamic form config API 
+  getConfigFormList(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  updateConfigFormList(payload: any ,id:string): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['UPDATE']}/${id}`, payload);
+  }
 
 }

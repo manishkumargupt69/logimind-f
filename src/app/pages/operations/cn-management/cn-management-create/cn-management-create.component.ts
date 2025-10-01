@@ -718,9 +718,9 @@ isFieldVisible(fieldKey: string): boolean {
               documentsArray.push(this.fb.group({
                 documentName: [doc.documentNumber],
                 documentType: [doc.documentType],
-                fileUpload: [null], // No file object, but we can use attachmentUrl for preview
+                fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
-                attachmentUrl: [doc.attachmentUrl],
+                signedUrl: [doc.signedUrl],
                 id: [doc.id]
               }));
             });
@@ -730,7 +730,7 @@ isFieldVisible(fieldKey: string): boolean {
               documentName: doc.documentNumber,
               documentType: doc.documentType,
               description: doc.description,
-              attachmentUrl: doc.attachmentUrl,
+              signedUrl: doc.signedUrl,
               id: doc.id
             }));
 
@@ -1617,7 +1617,7 @@ isFieldVisible(fieldKey: string): boolean {
       // Update existing booking (FormData)
       this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
-          if (response.success) {
+          if (response) {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -1630,7 +1630,7 @@ isFieldVisible(fieldKey: string): boolean {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: response.message || 'Failed to update CN Management'
+              detail:  'Failed to update CN Management'
             });
           }
         },
@@ -2002,23 +2002,7 @@ loadServingBranchOptions(): void {
               "codeValue": true
             }
           },
-          "serviceJobMap": {
-            "select": {
-              "job": {
-                "select": {
-                  "jobCode": true,
-                  "description": true,
-                  "instructions": true,
-                  "jobName": {
-                    "select": {
-                      "codeValue": true
-                    }
-                  }
-                }
-              }
-      }
       
-      }
       }
     }
     this.masterDataService.getServiceType(payload).subscribe((response:any) => {
