@@ -25,6 +25,21 @@ import { TooltipModule } from 'primeng/tooltip';
           (click)="clearFilters.emit()">
         </button>
       </div>
+<div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
+  <ng-container *ngIf="!isMobile; else mobileAddRfq">
+    <button *ngIf="showAddRfq" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#43a047'" 
+      [style.color]="'#fff'" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" 
+      (click)="addRfq.emit()"> + Add RFQ
+    </button>
+  </ng-container>
+  <ng-template #mobileAddRfq>
+    <button *ngIf="showAddRfq" pButton icon="pi pi-plus" class="icon-only-button rounded-lg px-5 py-2 transition-all" 
+      [style.background]="'#43a047'" [style.color]="'#fff'" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" 
+      (click)="addRfq.emit()">
+    </button>
+  </ng-template>
+</div>
+
   <div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
         <ng-container *ngIf="!isMobile; else mobileBtns">
           <button *ngIf="showDispatch" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#e53935'" [style.color]="'#fff'" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">Dispatch</button>
@@ -56,6 +71,9 @@ export class ActionToolbarComponent {
   @Input() showDeleteLabel = 'Delete';
   @Input() showCustomize = true;
 
+    @Input() showAddRfq = false;
+    @Input() enableAddRfq = false;
+
   @Input() showDispatch = false;
   @Input() showReceive = false;
   @Input() enableDispatch = true;
@@ -75,6 +93,8 @@ export class ActionToolbarComponent {
   @Output() edit = new EventEmitter<void>();
   @Output() delete = new EventEmitter<void>();
   @Output() customize = new EventEmitter<void>();
+
+  @Output() addRfq = new EventEmitter<void>();
 
   @Output() dispatch = new EventEmitter<void>();
   @Output() receive = new EventEmitter<void>();

@@ -555,6 +555,13 @@ export const ISTN_RECEIVE_ENDPOINTS = {
     DELETE: 'istnReceived/delete-istnReceived',
     GET_DETAIL: 'istnReceived/details-istnReceived'
 };
+export const STORE_ENDPOINTS = {
+    GET_ALL: 'store/search-store',
+    ADD: 'store/add-store',
+    UPDATE: 'store/update-store',
+    DELETE: 'store/delete-store',
+    GET_DETAIL: 'store/details-store'
+};
 export const INVENTORY_TRANSACTION_ENDPOINTS = {
     GET_ALL: 'inventoryTransaction/search-inventoryTransaction',
     ADD: 'inventoryTransaction/add-inventoryTransaction',
