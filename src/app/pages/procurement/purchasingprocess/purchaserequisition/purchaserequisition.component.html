@@ -21,7 +21,11 @@
 [showEdit]="showEdit"
 [showDelete]="showDelete"
 [showView]="showView"
+[showAddRfq]="showAddRfq"
+[enableAddRfq]="enableAddRfq"
+(addRfq)="onAddRfq()"
 [moduleName]="moduleName"
-[componentName]="componentName">
+[componentName]="componentName"
+(selectionChange)="onSelectionChange($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
