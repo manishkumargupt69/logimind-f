@@ -904,8 +904,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   get pageTitle(): string {
-    const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
-    return `${this.submitLabel} ${masterLabel}`;
+    // const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
+    return `${this.submitLabel}`;
   }
 
   // onNumberInput(event: any, field: any) {
@@ -1619,7 +1619,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (typeof condition.field !== 'string') {
         return true;
       }
-      return !!formValue[condition.field];
+      const val = formValue[condition.field];
+      // Special handling for arrays: must have at least 1 item
+      if (Array.isArray(val)) {
+        return val.length > 0;
+      }
+      // Explicit handling like new function but keep old truthy check for others
+      return val !== null && val !== undefined && val !== '' && !!val;
     }
 
     if ('minLength' in condition) {
