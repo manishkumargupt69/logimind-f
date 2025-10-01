@@ -1,32 +1,39 @@
-
 <div class="service-master-form">
 	<h2>Service Master Form</h2>
-	<div class="form-group">
-		<label for="service">Service</label>
-		<p-dropdown
-			[options]="services"
-			[(ngModel)]="selectedService"
-			optionLabel="name"
-			placeholder="Select a service"
-			(onChange)="onServiceChange()"
-			inputId="service">
-		</p-dropdown>
-		<button pButton type="button" label="Add Service" icon="pi pi-plus" (click)="openAddServiceDialog()"></button>
+	<div class="form-group row">
+		<div class="col-6">
+			<label for="service">Service</label>
+			<p-dropdown
+				[options]="optionsMap['serviceId']"
+				[(ngModel)]="model.serviceId"
+				optionLabel="serviceName"
+				optionValue="id"
+				placeholder="Select a service"
+				(onChange)="onServiceChange()"
+				inputId="service"
+				[filter]="true">
+			</p-dropdown>
+		</div>
+		<div class="col-6" style="display: flex; justify-content: flex-end; align-items: flex-end;">
+			<button pButton type="button" label="Add Service" icon="pi pi-plus" class="p-button-sm" (click)="openAddServiceDialog()"></button>
+		</div>
 	</div>
 
-	<p-table [value]="subServices" *ngIf="selectedService">
+	<p-table [value]="model.subServices" *ngIf="model.serviceId">
 		<ng-template pTemplate="header">
 			<tr>
-				<th *ngFor="let col of subServiceCols">{{ col.header }}</th>
+				<th>Sub Service Name</th>
+				<th>Description</th>
+				<th>Actions</th>
 			</tr>
 		</ng-template>
 		<ng-template pTemplate="body" let-row let-i="rowIndex">
 			<tr>
 				<td>
 					<ng-container *ngIf="row.editing; else viewName">
-						<input pInputText [(ngModel)]="row.name" placeholder="Sub Service Name" />
+						<input pInputText [(ngModel)]="row.subServiceName" placeholder="Sub Service Name" />
 					</ng-container>
-					<ng-template #viewName>{{ row.name }}</ng-template>
+					<ng-template #viewName>{{ row.subServiceName }}</ng-template>
 				</td>
 				<td>
 					<ng-container *ngIf="row.editing; else viewDesc">
@@ -46,20 +53,28 @@
 			</tr>
 		</ng-template>
 	</p-table>
-	<button pButton type="button" label="Add Sub Service" icon="pi pi-plus" (click)="addSubService()" *ngIf="selectedService"></button>
+	<button pButton type="button" label="Add Sub Service" icon="pi pi-plus" (click)="addSubService()" *ngIf="model.serviceId"></button>
 
 	<p-dialog header="Add Service" [(visible)]="showAddServiceDialog" [modal]="true" [closable]="false">
 		<div class="form-group">
-			<label for="serviceName">Service Name</label>
-			<input pInputText id="serviceName" [(ngModel)]="newService.name" placeholder="Service Name" />
+			<label for="quickCode"> Service Name</label>
+			<p-dropdown
+				[options]="quickCodeOptions"
+				[(ngModel)]="selectedQuickCode"
+				optionLabel="codeValue"
+				optionValue="id"
+				placeholder="Select  Servie\"
+				inputId="quickCode"
+				[filter]="true">
+			</p-dropdown>
 		</div>
 		<div class="form-group">
 			<label for="serviceDesc">Description</label>
-			<input pInputText id="serviceDesc" [(ngModel)]="newService.description" placeholder="Description" />
+			<input pInputText id="serviceDesc" [(ngModel)]="newServiceDescription" placeholder="Description" />
 		</div>
 		<div class="dialog-actions" style="margin-top:1rem; display:flex; gap:1rem;">
-			<button pButton type="button" label="Save" icon="pi pi-check" (click)="saveNewService()"></button>
-			<button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="cancelAddService()"></button>
+			<button pButton type="button" label="Add" icon="pi pi-check" (click)="saveNewService()"></button>
+			<button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="closeAddServiceDialog()"></button>
 		</div>
 	</p-dialog>
 </div>
