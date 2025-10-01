@@ -193,11 +193,15 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
 
   // File management
+  /**
+   * Removes a file/document from the selectedFiles array and emits deletion event.
+   * This is the ONLY method used for file/document deletion in this component.
+   * Call this from your parent component to track deleted IDs if needed.
+   */
   removeFile(fileId: string, event?: Event) {
     if (event) {
       event.stopPropagation();
     }
-    
     const fileIndex = this.selectedFiles.findIndex(f => f.id === fileId);
     if (fileIndex > -1) {
       const file = this.selectedFiles[fileIndex];
@@ -209,20 +213,28 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   }
 
   clearAllFiles() {
+    // Emit fileDelete for all files being cleared
+    this.selectedFiles.forEach(file => {
+      this.fileDelete.emit(file.id);
+    });
     this.cleanupObjectURLs();
     this.selectedFiles = [];
     this.emitFilesChange();
   }
 
   // Remove all files of a specific document type
+  /**
+   * Removes all files of a specific document type. Used for bulk removal.
+   */
   removeDocumentType(documentType: string) {
-    this.selectedFiles = this.selectedFiles.filter(file => {
+    // Emit fileDelete for all files of this type
+    this.selectedFiles.forEach(file => {
       if (file.documentType === documentType) {
+        this.fileDelete.emit(file.id);
         URL.revokeObjectURL(file.objectURL);
-        return false;
       }
-      return true;
     });
+    this.selectedFiles = this.selectedFiles.filter(file => file.documentType !== documentType);
     this.emitFilesChange();
   }
 
@@ -331,20 +343,22 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
   // Preview functionality
   previewFile(file: UploadedFile) {
+    // Prefer signedUrl for preview if present (edit mode)
+    let previewUrl = (file as any).signedUrl || file.objectURL || (file as any).attachmentUrl;
     // If file is from backend and has no type, try to infer type from extension
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext === 'pdf') file.type = 'application/pdf';
-      if (['jpg','jpeg','png','gif','bmp','webp'].includes(ext || '')) file.type = 'image/' + ext;
+      if (["jpg","jpeg","png","gif","bmp","webp"].includes(ext || '')) file.type = 'image/' + ext;
     }
     // If no objectURL but has attachmentUrl, use that for preview
-    const backendFile = file as UploadedFile & { attachmentUrl?: string };
-    if (!file.objectURL && backendFile.attachmentUrl) {
-      file.objectURL = backendFile.attachmentUrl;
+    if (!previewUrl && file.attachmentUrl) {
+      previewUrl = file.attachmentUrl;
     }
-    this.currentPreviewFile = file;
+    // Set preview URL for dialog
+    this.currentPreviewFile = { ...file, objectURL: previewUrl };
     this.filePreviewVisible = true;
-    this.filePreview.emit(file);
+    this.filePreview.emit(this.currentPreviewFile);
   }
 
   closeFilePreview() {
