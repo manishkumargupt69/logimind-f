@@ -104,7 +104,7 @@ export class RfqComponent {
         purchaseRequisition: {select: {purchaseRequisitionCode: true}},
         department: { select: { code: true } },
         itemGroup: { select: { itemGroupCode: true } },
-        deliveryLocation: { select: { branchName: true } },
+        deliveryLocation: { select: { branchCode: true } },
         rfqSupplier: {
           include: {
             rfqResponseStatus: { select: { codeValue: true } },
