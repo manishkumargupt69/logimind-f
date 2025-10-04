@@ -12590,7 +12590,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Auto-filled from account group',
               linkedTo: 'accountGroup', // Reference the linkKey from accountGroupId
-              linkedField: 'accountHeadId', // The field from selected object to fill this field
+              linkedField: 'accountHead.headName', // The field from selected object to fill this field
               hidden: false // Make sure this is false so it is visible
             },
             {
@@ -12658,7 +12658,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Auto-filled from account sub group',
               linkedTo: 'accountSubGroup',
-              linkedField: 'accountGroupId',
+              linkedField: 'accountGroup.groupCode',
               hidden: false
             },
             {
@@ -12671,7 +12671,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Auto-filled from account group',
               linkedTo: 'accountSubGroup', // Reference the linkKey from accountGroupId
-              linkedField: 'accountHeadId', // The field from selected object to fill this field
+              linkedField: 'accountHead.headName', // The field from selected object to fill this field
               hidden: false // Make sure this is false so it is visible
             },
             {
