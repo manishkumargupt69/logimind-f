@@ -8180,49 +8180,49 @@ export class MasterFieldConfigService {
                   'City': {
                     endpoint: 'city/search-city',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'District': {
                     endpoint: 'district/search-district',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Country': {
                     endpoint: 'country/search-country',
                     optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Region': {
                     endpoint: 'region/search-region',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {},
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     optionLabel: 'code',
-                    optionValue: 'id',
+                    optionValue: 'Code',
                     payload: {},
                   }
                 }
@@ -8313,49 +8313,49 @@ export class MasterFieldConfigService {
                   'City': {
                     endpoint: 'city/search-city',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'District': {
                     endpoint: 'district/search-district',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Country': {
                     endpoint: 'country/search-country',
                     optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Region': {
                     endpoint: 'region/search-region',
                     optionLabel: 'name',
-                    optionValue: 'id',
+                    optionValue: 'name',
                     payload: {}
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     optionLabel: 'code',
-                    optionValue: 'id',
+                    optionValue: 'code',
                     payload: {}
                   }
                 }
@@ -8519,9 +8519,68 @@ export class MasterFieldConfigService {
                       name: 'from',
                       label: 'From',
                       colClass: 'col-span-4',
-                      type: 'text',
+                      type: 'select',
                       placeholder: 'Start location',
-                      syncKey: 'fromGeoName',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'fromGeoType',
+                        dynamicEndpoints: {
+                          'State': {
+                            endpoint: 'state/search-state',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'City': {
+                            endpoint: 'city/search-city',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'District': {
+                            endpoint: 'district/search-district',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Country': {
+                            endpoint: 'country/search-country',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Suburb': {
+                            endpoint: 'Suburb/search-Suburb',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Subzone': {
+                            endpoint: 'subzone/search-subZone',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Zone': {
+                            endpoint: 'zone/search-zone',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Region': {
+                            endpoint: 'region/search-region',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Postalcode': {
+                            endpoint: 'postalCode/search-postalCode',
+                            optionLabel: 'code',
+                            optionValue: 'code',
+                            payload: {}
+                          }
+                        }
+                      },
                       config: {
                         editable: true,
                         validations: { required: true },
@@ -8532,8 +8591,68 @@ export class MasterFieldConfigService {
                       name: 'to',
                       label: 'To',
                       colClass: 'col-span-4',
-                      type: 'text',
+                      type: 'select',
                       placeholder: 'Next location',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'toGeoType',
+                        dynamicEndpoints: {
+                          'State': {
+                            endpoint: 'state/search-state',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'City': {
+                            endpoint: 'city/search-city',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'District': {
+                            endpoint: 'district/search-district',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Country': {
+                            endpoint: 'country/search-country',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Suburb': {
+                            endpoint: 'Suburb/search-Suburb',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Subzone': {
+                            endpoint: 'subzone/search-subZone',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Zone': {
+                            endpoint: 'zone/search-zone',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Region': {
+                            endpoint: 'region/search-region',
+                            optionLabel: 'name',
+                            optionValue: 'name',
+                            payload: {}
+                          },
+                          'Postalcode': {
+                            endpoint: 'postalCode/search-postalCode',
+                            optionLabel: 'code',
+                            optionValue: 'code',
+                            payload: {}
+                          }
+                        }
+                      },
                       config: {
                         editable: true,
                         validations: { required: true },

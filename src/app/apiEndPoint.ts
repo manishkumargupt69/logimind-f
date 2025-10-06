@@ -299,7 +299,8 @@ export const NOTIFICATION_ENDPOINTS = {
     GET_ALL: `notification/search-notification`,
     UPDATE: `notification/update-notification`,
     DELETE: `notification/delete-notification`,
-    GET_DETAIL: `notification/details-notification`
+    GET_DETAIL: `notification/details-notification`,
+    RETRY: `notification/retry`,
 };
 
 export const LANGUAGE_ENDPOINTS = {
