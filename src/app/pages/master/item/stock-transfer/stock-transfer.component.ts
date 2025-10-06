@@ -276,6 +276,15 @@ export class StockTransferComponent implements OnDestroy {
     this.showStockForm = false;
     this.formMode = 'add';
     this.selectedRow = null;
+    this.getData(this.lastPayload); // <-- Add this line to reload table data!
+
+  }
+
+  onStockFormClose() {
+    this.showStockForm = false;
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.getData(this.lastPayload); // Reload table data after form closes
   }
 
   confirmDelete(ids: string[] | string) {

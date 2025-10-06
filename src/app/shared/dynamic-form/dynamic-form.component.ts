@@ -2414,22 +2414,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getTabularFormDefaultValues(fieldName: string): any {
     const field = this.tabularFields.find(f => f.name === fieldName);
     const defaults: any = {};
-
     if (!field || !field.config?.tabular?.columns) return {};
 
-    for (const column of field.config.tabular.columns) {
-      switch (column.type) {
-        case 'multi-select':
-          defaults[column.name] = [];
-          break;
-        case 'checkbox':
-          defaults[column.name] = false;
-          break;
-        default:
-          defaults[column.name] = '';
+    // Determine the value for 'from' field
+    let fromValue = '';
+    if (fieldName === 'via') {
+      const tabularData = this.tabularFieldData[fieldName] || [];
+      if (tabularData.length === 0) {
+        // First row: use main form 'fromGeoName'
+        fromValue = this.form?.get('fromGeoName')?.value || '';
+      } else {
+        // Subsequent rows: use previous row's 'to'
+        fromValue = tabularData[tabularData.length - 1]?.to || '';
       }
     }
 
+    for (const column of field.config.tabular.columns) {
+      if (column.name === 'from' && fieldName === 'via') {
+        defaults[column.name] = fromValue;
+      } else {
+        switch (column.type) {
+          case 'multi-select':
+            defaults[column.name] = [];
+            break;
+          case 'checkbox':
+            defaults[column.name] = false;
+            break;
+          default:
+            defaults[column.name] = '';
+        }
+      }
+    }
     return defaults;
   }
 
@@ -2462,10 +2477,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.editingIndex = -1;
     this.editingFieldName = fieldName;
 
-    // Reset to default values with emitEvent: false to prevent unnecessary API calls
+    // Defensive: ensure tabularFieldData is always an array
+    if (!Array.isArray(this.tabularFieldData[fieldName])) {
+      this.tabularFieldData[fieldName] = [];
+    }
+
+    // Get default values for new row
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
 
+    // Immediately add new row to tabularFieldData
+    this.tabularFieldData[fieldName].push({ ...defaultValues });
+    console.log('[Tabular Add] Added new row:', defaultValues);
+
+    // Disable 'from' field in tabular form (always read-only)
+    if (this.tabularForms[fieldName].get('from')) {
+      this.tabularForms[fieldName].get('from')?.disable({ emitEvent: false });
+    }
+
+    // Optionally, enable only 'to' and 'distance' fields
+    if (this.tabularForms[fieldName].get('to')) {
+      this.tabularForms[fieldName].get('to')?.enable({ emitEvent: false });
+    }
+    if (this.tabularForms[fieldName].get('distance')) {
+      this.tabularForms[fieldName].get('distance')?.enable({ emitEvent: false });
+    }
+    // If you want to disable all other fields except 'to' and 'distance', do so here
+    Object.keys(this.tabularForms[fieldName].controls).forEach(ctrlName => {
+      if (ctrlName !== 'from' && ctrlName !== 'to' && ctrlName !== 'distance') {
+        this.tabularForms[fieldName].get(ctrlName)?.enable({ emitEvent: false });
+      }
+    });
   }
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
