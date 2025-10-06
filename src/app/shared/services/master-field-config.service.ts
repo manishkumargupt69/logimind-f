@@ -11542,20 +11542,20 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter qty'
                     },
                     {
-                      name: 'specifications',
-                      label: 'Specification',
-                      type: 'text',
-                      validations: { required: false },
-                      placeholder: 'Enter justification',
-                      transFormType: 'capitalize'
-                    },
-                    {
                       name: 'expectedDeliveryDate',
                       label: 'Expected Delivery Date',
                       type: 'date',
                       validations: { required: true },
                       errorMessages: { required: 'Expected Delivery Date is required' },
                       placeholder: 'Enter date'
+                    },
+                    {
+                      name: 'specifications',
+                      label: 'Specification',
+                      type: 'text',
+                      validations: { required: false },
+                      placeholder: 'Enter specification',
+                      transFormType: 'capitalize'
                     },
                     {
                       name: 'remarks',
