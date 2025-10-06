@@ -9,6 +9,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { ConfigService } from '../../config.service';
 import { environment } from 'src/environment/environment';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-service-master-form',
@@ -16,7 +18,38 @@ import { environment } from 'src/environment/environment';
   imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule],
   templateUrl: './service-master-form.component.html',
   styleUrl: './service-master-form.component.scss'
-}) export class ServiceMasterFormComponent implements OnInit {
+})
+export class ServiceMasterFormComponent implements OnInit {
+  showDeleteDialog: boolean = false;
+  deleteTarget: any = null;
+
+  confirmDeleteSubServiceRow(sub: any): void {
+    this.deleteTarget = sub;
+    this.showDeleteDialog = true;
+  }
+
+  handleDeleteConfirmed(): void {
+    if (this.deleteTarget) {
+      this.deleteSubServiceRow(this.deleteTarget);
+      this.showDeleteDialog = false;
+      this.deleteTarget = null;
+    }
+  }
+
+  handleDeleteCancelled(): void {
+    this.showDeleteDialog = false;
+    this.deleteTarget = null;
+  }
+  mainFormErrorMessage: string = '';
+  private router = inject(Router);
+
+  goBack() {
+    this.router.navigate(['/master/config/service']);
+  }
+  errorMessage: string = '';
+  private utilityService = inject(UtilityService);
+  selectedServiceSubServices: any[] = [];
+  editingSubService: any = null;
   private http = inject(HttpClient);
 
   fields: any[] = [
@@ -58,19 +91,106 @@ import { environment } from 'src/environment/environment';
   loadServiceOptions() {
     // Use real API base URL from environment
     const url = environment.baseUrl + 'service/search-service';
-    const payload = { page: 1, limit: 100, include: { serviceName: true } };
+    const payload = { include: { serviceName: true, SubService: true } };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
-        serviceName: s.serviceName
+        serviceName: s.serviceName,
+        SubService: s.SubService || []
       }));
       this.loading = false;
     });
   }
 
   onServiceChange() {
-    // TODO: Load sub-services for selected service from API
-    // Example: this.loadSubServices(this.model.serviceId);
+    // Find selected service and set its subservices
+    const selected = this.optionsMap['serviceId'].find((s: any) => s.id === this.model.serviceId);
+    // If API response includes SubService array, set it
+    if (selected && selected.SubService) {
+      this.selectedServiceSubServices = selected.SubService.map((sub: any) => ({ ...sub }));
+    } else {
+      this.selectedServiceSubServices = [];
+    }
+    this.editingSubService = null;
+  }
+
+  addNewSubServiceRow() {
+    // Validation: Only add new row if previous row is filled
+    if (this.selectedServiceSubServices.length > 0) {
+      const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
+      if (!last.name || !last.description) {
+        this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
+        return;
+      }
+    }
+    this.selectedServiceSubServices.push({ name: '', description: '', editing: true });
+    this.editingSubService = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
+  }
+
+  editSubServiceRow(sub: any) {
+    sub.editing = true;
+    this.editingSubService = sub;
+  }
+
+  saveSubServiceEdit(sub: any) {
+    if (!sub.id) {
+      // New subservice, call API
+      const url = environment.baseUrl + 'subService/add-subService';
+      const payload = {
+        name: sub.name,
+        description: sub.description,
+        serviceMasterId: this.model.serviceId
+      };
+      this.http.post(url, payload).subscribe((response: any) => {
+        if (response?.data?.id) {
+          sub.id = response.data.id;
+        }
+        sub.editing = false;
+        this.editingSubService = null;
+        this.utilityService.openSnackBar('Subservice added successfully');
+      });
+    } else {
+      // Existing subservice, call update API
+      const url = environment.baseUrl + `subService/update-subService/${sub.id}`;
+      const payload = {
+        name: sub.name,
+        description: sub.description,
+        serviceMasterId: this.model.serviceId
+      };
+      this.http.put(url, payload).subscribe(() => {
+        sub.editing = false;
+        this.editingSubService = null;
+        this.utilityService.openSnackBar('Subservice updated successfully');
+      });
+    }
+  }
+
+  cancelSubServiceEdit(sub: any) {
+    if (!sub.id) {
+      // Remove if it's a new row
+      this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
+    } else {
+      sub.editing = false;
+    }
+    this.editingSubService = null;
+    // Also remove unsaved row from model.subServices if present
+    if (this.model?.subServices) {
+      this.model.subServices = this.model.subServices.filter((s: any) => s !== sub || s.id);
+    }
+  }
+
+  deleteSubServiceRow(sub: any) {
+    if (sub.id) {
+      const url = environment.baseUrl + `subService/delete-subService/${sub.id}`;
+      this.http.delete(url).subscribe(() => {
+        this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
+        this.loadServiceOptions();
+        this.utilityService.openSnackBar('Subservice deleted successfully');
+      });
+    } else {
+      this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
+      this.utilityService.openSnackBar('Subservice deleted successfully');
+    }
   }
 
   getEmptySubServiceRow(): any {
@@ -111,6 +231,9 @@ import { environment } from 'src/environment/environment';
 
   closeAddServiceDialog() {
     this.showAddServiceDialog = false;
+    this.errorMessage = '';
+    this.selectedQuickCode = null;
+    this.newServiceDescription = '';
   }
 
   loadQuickCodeOptions() {
@@ -127,9 +250,15 @@ import { environment } from 'src/environment/environment';
       serviceName: this.selectedQuickCode,
       description: this.newServiceDescription
     };
-    this.http.post(url, payload).subscribe(() => {
-      this.closeAddServiceDialog();
-      // Optionally reload service options or show a success message
+    this.http.post(url, payload).subscribe({
+      next: () => {
+        this.closeAddServiceDialog();
+        this.errorMessage = '';
+        // Optionally reload service options or show a success message
+      },
+      error: (err) => {
+        this.errorMessage = err?.error?.message || 'Failed to add service.';
+      }
     });
   }
 }

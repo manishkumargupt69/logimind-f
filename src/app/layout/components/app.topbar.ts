@@ -33,7 +33,7 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
     TooltipModule
   ],
   template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
-  <a class="layout-topbar-logo" routerLink="/">
+  <a class="layout-topbar-logo" >
     <span class="logo-hover" style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
       <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.3s;" />
     </span>
@@ -734,13 +734,13 @@ export class AppTopbar {
     // Load branches for the selected company
     this.filterBranchesByCompany(this.selectCompany);
   }
-  
+
   fetchBranch() {
     this.branch = this.loginInfo?.userData?.userBranch || [];
     // Restore company from localStorage if exists
     const storedBranchId = localStorage.getItem('selectBranchId');
     const storedBranchName = localStorage.getItem('selectedBranch');
-  
+
     if (storedBranchId && storedBranchName) {
       this.selectBranchId = storedBranchId;
       this.selectedBranch = storedBranchName;
@@ -750,7 +750,7 @@ export class AppTopbar {
       this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
       localStorage.setItem('selectBranchId', this.selectBranchId);
       localStorage.setItem('selectedBranch', this.selectedBranch);
-    } 
+    }
     // Load branches for the selected company
     // this.filterBranchesByCompany(this.selectCompany);
   }
@@ -758,7 +758,7 @@ export class AppTopbar {
   filterBranchesByCompany(companyId: string) {
     const allBranches = this.loginInfo?.userData?.userBranch || [];
     this.branch = allBranches.filter((b: any) => b.companyId === companyId);
-    
+
     // Restore branch from localStorage if it belongs to this company
     const storedBranchId = localStorage.getItem('selectBranchId');
     const storedBranch = localStorage.getItem('selectedBranch');
@@ -781,7 +781,7 @@ export class AppTopbar {
     this.selectCompany = companyId || '';
     this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
   }
-  
+
   onBranchSelect(branchCode: string, branchId?: string) {
     this.selectedBranch = branchCode || '';
     if (branchId) {
@@ -792,9 +792,9 @@ export class AppTopbar {
       this.selectBranchId = match?.branchId || '';
     }
     this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
-    
-  // Emit branch change to other components (send both code and id)
-  this.branchCommunicationService.emitBranchChange(branchCode, this.selectBranchId);
+
+    // Emit branch change to other components (send both code and id)
+    this.branchCommunicationService.emitBranchChange(branchCode, this.selectBranchId);
   }
 
   profileImageUrl: string = '/images/default-image.png';

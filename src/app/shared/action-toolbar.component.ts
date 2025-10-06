@@ -24,6 +24,7 @@ import { TooltipModule } from 'primeng/tooltip';
           [disabled]="!enableClearFilters"
           (click)="clearFilters.emit()">
         </button>
+        <button *ngIf="showRetry" pButton icon="pi pi-refresh" class="icon-only-button bg-red-500 hover:bg-red-600 text-white rounded-lg px-5 py-2 transition-all" pTooltip="Retry" tooltipPosition="top" [disabled]="!enableRetry" (click)="retry.emit()"></button>
       </div>
 <div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
   <ng-container *ngIf="!isMobile; else mobileAddRfq">
@@ -71,8 +72,8 @@ export class ActionToolbarComponent {
   @Input() showDeleteLabel = 'Delete';
   @Input() showCustomize = true;
 
-    @Input() showAddRfq = false;
-    @Input() enableAddRfq = false;
+  @Input() showAddRfq = false;
+  @Input() enableAddRfq = false;
 
   @Input() showDispatch = false;
   @Input() showReceive = false;
@@ -85,6 +86,9 @@ export class ActionToolbarComponent {
   @Input() enableDelete = false;
   @Input() enableCustomize = true;
 
+  @Input() showRetry = false;
+  @Input() enableRetry = true;
+  @Output() retry = new EventEmitter<void>();
   @Input() showClearFilters = true;
   @Input() enableClearFilters = true;
 
