@@ -3372,6 +3372,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ): void {
     const { fieldName, linkKey, selectedObject } = params;
 
+    // Helper to resolve nested properties using dot-paths like 'accountHead.headName'
+    const getValueByPath = (obj: any, path: string) => {
+      if (!obj || !path) return undefined;
+      return path.split('.').reduce((acc: any, part: string) => {
+        if (acc === undefined || acc === null) return undefined;
+        return acc[part];
+      }, obj);
+    };
 
     if (type === 'tabular') {
       const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
@@ -3379,8 +3387,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       columns.forEach((col: any) => {
         if (col.linkedTo === linkKey && col.linkedField) {
           const control = this.tabularForms[fieldName]?.get(col.name);
-          if (control && selectedObject[col.linkedField] !== undefined) {
-            control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, col.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });
@@ -3396,8 +3405,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       flatFields.forEach((field: any) => {
         if (field.linkedTo === linkKey && field.linkedField) {
           const control = this.form.get(field.name);
-          if (control && selectedObject[field.linkedField] !== undefined) {
-            control.setValue(selectedObject[field.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, field.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });
