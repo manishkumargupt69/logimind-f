@@ -110,43 +110,69 @@
             <thead>
               <tr>
                 <ng-container *ngFor="let col of field.config.tabular.columns">
-                  <th *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                  <th *ngIf="col.name !== 'button' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
                     style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">
                     {{ col.label }}
                   </th>
                 </ng-container>
+                <th style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">Button</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of model[field.name]; let rowIdx = index">
                 <ng-container *ngFor="let col of field.config.tabular.columns">
-                  <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
-                    <span style="display:none">{{ logRow(row) }}</span>
+                  <ng-container *ngIf="col.name === 'button'">
+                    <td style="border:1px solid #e0e0e0; padding:4px 8px; text-align:center;">
+                      <button type="button" class="p-button p-button-danger p-button-sm" (click)="deleteTabularRow(rowIdx)">
+                        <i class="pi pi-trash"></i> Delete
+                      </button>
+                    </td>
                   </ng-container>
-                  <td *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
-                    style="border:1px solid #e0e0e0; padding:4px 8px;">
-                    <!-- Item Name Dropdown -->
-                    <p-dropdown *ngIf="col.type === 'select' && col.name === 'itemName'"
-                      [options]="optionsMap['itemId']"
-                      [(ngModel)]="row[col.name]"
-                      [optionLabel]="'displayLabel'"
-                      [optionValue]="col.optionValue || 'id'"
-                      [placeholder]="col.placeholder"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [showClear]="true"
-                      [filter]="true"
-                      [appendTo]="'body'"
-                      [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      (onChange)="onItemSelect(row, $event.value, 'itemName')"
-                      [disabled]="mode === 'dispatch'">
-                    </p-dropdown>
-                    <!-- Item Code Display: show item code in dispatch/update/receive -->
-                    <ng-container *ngIf="col.type === 'select' && col.name === 'itemId'">
-                      <span *ngIf="mode !== 'add'">
-                        {{ getItemCodeById(row['itemId']) }}
-                      </span>
-                      <p-dropdown *ngIf="mode === 'add'"
+                  <ng-container *ngIf="col.name !== 'button'">
+                    <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
+                      <span style="display:none">{{ logRow(row) }}</span>
+                    </ng-container>
+                    <td *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                      style="border:1px solid #e0e0e0; padding:4px 8px;">
+                      <!-- Item Name Dropdown -->
+                      <p-dropdown *ngIf="col.type === 'select' && col.name === 'itemName'"
+                        [options]="optionsMap['itemId']"
+                        [(ngModel)]="row[col.name]"
+                        [optionLabel]="'displayLabel'"
+                        [optionValue]="col.optionValue || 'id'"
+                        [placeholder]="col.placeholder"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [showClear]="true"
+                        [filter]="true"
+                        [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        (onChange)="onItemSelect(row, $event.value, 'itemName')"
+                        [disabled]="mode === 'dispatch'">
+                      </p-dropdown>
+                      <!-- Item Code Display: show item code in dispatch/update/receive -->
+                      <ng-container *ngIf="col.type === 'select' && col.name === 'itemId'">
+                        <span *ngIf="mode !== 'add'">
+                          {{ getItemCodeById(row['itemId']) }}
+                        </span>
+                        <p-dropdown *ngIf="mode === 'add'"
+                          [options]="optionsMap[col.name]"
+                          [(ngModel)]="row[col.name]"
+                          [optionLabel]="col.optionLabel || 'label'"
+                          [optionValue]="col.optionValue || 'id'"
+                          [placeholder]="col.placeholder"
+                          [name]="field.name + '_' + col.name + '_' + rowIdx"
+                          [showClear]="true"
+                          [filter]="true"
+                          [appendTo]="'body'"
+                          [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                          [style]="{ minHeight: '2.5rem', width: '100%' }"
+                          (onChange)="onItemSelect(row, $event.value, 'itemId')"
+                          [disabled]="true">
+                        </p-dropdown>
+                      </ng-container>
+                      <!-- Other Dropdowns -->
+                      <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName'"
                         [options]="optionsMap[col.name]"
                         [(ngModel)]="row[col.name]"
                         [optionLabel]="col.optionLabel || 'label'"
@@ -158,59 +184,43 @@
                         [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
-                        (onChange)="onItemSelect(row, $event.value, 'itemId')"
-                        [disabled]="true">
+                        [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId'">
                       </p-dropdown>
-                    </ng-container>
-                    <!-- Other Dropdowns -->
-                    <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName'"
-                      [options]="optionsMap[col.name]"
-                      [(ngModel)]="row[col.name]"
-                      [optionLabel]="col.optionLabel || 'label'"
-                      [optionValue]="col.optionValue || 'id'"
-                      [placeholder]="col.placeholder"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [showClear]="true"
-                      [filter]="true"
-                      [appendTo]="'body'"
-                      [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId'">
-                    </p-dropdown>
-                    <p-inputNumber *ngIf="col.type === 'number'"
-                      [(ngModel)]="row[col.name]"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [placeholder]="col.placeholder"
-                      [min]="col.validations?.min"
-                      [max]="col.validations?.max"
-                      [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
-                      mode="decimal"
-                    ></p-inputNumber>
-                    <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
-                      [(ngModel)]="row[col.name]"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [placeholder]="col.placeholder"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      readonly />
-                    <input *ngIf="col.type === 'text' && col.name === 'itemGroupName'" pInputText type="text"
-                      [(ngModel)]="row[col.name]"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [placeholder]="col.placeholder"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      readonly />
-                    <input *ngIf="col.type === 'text' && col.name === 'itemSubGroupName'" pInputText type="text"
-                      [(ngModel)]="row[col.name]"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [placeholder]="col.placeholder"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      readonly />
-                    <input *ngIf="col.type === 'text' && col.name !== 'itemId' && col.name !== 'itemGroupName' && col.name !== 'itemSubGroupName'" pInputText type="text"
-                      [(ngModel)]="row[col.name]"
-                      [name]="field.name + '_' + col.name + '_' + rowIdx"
-                      [placeholder]="col.placeholder"
-                      [style]="{ minHeight: '2.5rem', width: '100%' }"
-                      [readonly]="mode === 'dispatch' || (mode === 'receive' && col.name !== 'receivedQty')" />
-                  </td>
+                      <p-inputNumber *ngIf="col.type === 'number'"
+                        [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [min]="col.validations?.min"
+                        [max]="col.validations?.max"
+                        [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
+                        mode="decimal"
+                      ></p-inputNumber>
+                      <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
+                        [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        readonly />
+                      <input *ngIf="col.type === 'text' && col.name === 'itemGroupName'" pInputText type="text"
+                        [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        readonly />
+                      <input *ngIf="col.type === 'text' && col.name === 'itemSubGroupName'" pInputText type="text"
+                        [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        readonly />
+                      <input *ngIf="col.type === 'text' && col.name !== 'itemId' && col.name !== 'itemGroupName' && col.name !== 'itemSubGroupName'" pInputText type="text"
+                        [(ngModel)]="row[col.name]"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        [readonly]="mode === 'dispatch' || (mode === 'receive' && col.name !== 'receivedQty')" />
+                    </td>
+                  </ng-container>
                 </ng-container>
               </tr>
             </tbody>

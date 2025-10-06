@@ -110,13 +110,7 @@ export class JobComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/config/job/job-form'], {
-      info: {
-        master: 'job',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+    this.router.navigate(['/master/config/job/job-master-form']);
   }
 
   async editData(row: any) {
@@ -127,13 +121,7 @@ export class JobComponent implements OnDestroy {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['/master/config/job/job-form'], {
-      info: {
-        master: 'job',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
+    this.router.navigate(['/master/config/job/job-master-form']);
   }
 
   confirmDelete(ids: string | string[]) {

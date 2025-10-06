@@ -150,6 +150,19 @@ export class ConfigService {
   getNotification(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${NOTIFICATION_ENDPOINTS['GET_ALL']}`, payload);
   }
+  retryNotifications(payload: { ids: string[] }): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${NOTIFICATION_ENDPOINTS['RETRY']}`, payload);
+  }
+  deleteNotifications(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${NOTIFICATION_ENDPOINTS.DELETE}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
 
   // Consignor-Consignee
   getConsignorConsignee(payload: any): Observable<any> {
@@ -323,31 +336,31 @@ export class ConfigService {
     );
   }
 
-// Prerequisition Requisition
-getPurchaseRequisition(payload: any): Observable<any> {
-  return this.http.post(`${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['GET_ALL']}`, payload);
-}
+  // Prerequisition Requisition
+  getPurchaseRequisition(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['GET_ALL']}`, payload);
+  }
 
-deletePurchaseRequisition(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['DELETE']}`,
-    {
-      body: { ids }
-    }
-  );
-}
+  deletePurchaseRequisition(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
 
-updatePurchaseRequisition(id: string, data: any): Observable<{ status: string; data: any }> {
-  return this.http.put<{ status: string; data: any }>(
-    `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['UPDATE']}/${id}`, data
-  );
-}
+  updatePurchaseRequisition(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
 
-addPurchaseRequisition(data: any): Observable<{ status: string; data: any }> {
-  return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['ADD']}`, data
-  );
-}
+  addPurchaseRequisition(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['ADD']}`, data
+    );
+  }
 
 }

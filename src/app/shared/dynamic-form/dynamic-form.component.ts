@@ -2414,22 +2414,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getTabularFormDefaultValues(fieldName: string): any {
     const field = this.tabularFields.find(f => f.name === fieldName);
     const defaults: any = {};
-
     if (!field || !field.config?.tabular?.columns) return {};
 
-    for (const column of field.config.tabular.columns) {
-      switch (column.type) {
-        case 'multi-select':
-          defaults[column.name] = [];
-          break;
-        case 'checkbox':
-          defaults[column.name] = false;
-          break;
-        default:
-          defaults[column.name] = '';
+    // Determine the value for 'from' field
+    let fromValue = '';
+    if (fieldName === 'via') {
+      const tabularData = this.tabularFieldData[fieldName] || [];
+      if (tabularData.length === 0) {
+        // First row: use main form 'fromGeoName'
+        fromValue = this.form?.get('fromGeoName')?.value || '';
+      } else {
+        // Subsequent rows: use previous row's 'to'
+        fromValue = tabularData[tabularData.length - 1]?.to || '';
       }
     }
 
+    for (const column of field.config.tabular.columns) {
+      if (column.name === 'from' && fieldName === 'via') {
+        defaults[column.name] = fromValue;
+      } else {
+        switch (column.type) {
+          case 'multi-select':
+            defaults[column.name] = [];
+            break;
+          case 'checkbox':
+            defaults[column.name] = false;
+            break;
+          default:
+            defaults[column.name] = '';
+        }
+      }
+    }
     return defaults;
   }
 
@@ -2462,10 +2477,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.editingIndex = -1;
     this.editingFieldName = fieldName;
 
-    // Reset to default values with emitEvent: false to prevent unnecessary API calls
+    // Defensive: ensure tabularFieldData is always an array
+    if (!Array.isArray(this.tabularFieldData[fieldName])) {
+      this.tabularFieldData[fieldName] = [];
+    }
+
+    // Get default values for new row
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
 
+    // Immediately add new row to tabularFieldData
+    this.tabularFieldData[fieldName].push({ ...defaultValues });
+    console.log('[Tabular Add] Added new row:', defaultValues);
+
+    // Disable 'from' field in tabular form (always read-only)
+    if (this.tabularForms[fieldName].get('from')) {
+      this.tabularForms[fieldName].get('from')?.disable({ emitEvent: false });
+    }
+
+    // Optionally, enable only 'to' and 'distance' fields
+    if (this.tabularForms[fieldName].get('to')) {
+      this.tabularForms[fieldName].get('to')?.enable({ emitEvent: false });
+    }
+    if (this.tabularForms[fieldName].get('distance')) {
+      this.tabularForms[fieldName].get('distance')?.enable({ emitEvent: false });
+    }
+    // If you want to disable all other fields except 'to' and 'distance', do so here
+    Object.keys(this.tabularForms[fieldName].controls).forEach(ctrlName => {
+      if (ctrlName !== 'from' && ctrlName !== 'to' && ctrlName !== 'distance') {
+        this.tabularForms[fieldName].get(ctrlName)?.enable({ emitEvent: false });
+      }
+    });
   }
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
@@ -3330,6 +3372,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ): void {
     const { fieldName, linkKey, selectedObject } = params;
 
+    // Helper to resolve nested properties using dot-paths like 'accountHead.headName'
+    const getValueByPath = (obj: any, path: string) => {
+      if (!obj || !path) return undefined;
+      return path.split('.').reduce((acc: any, part: string) => {
+        if (acc === undefined || acc === null) return undefined;
+        return acc[part];
+      }, obj);
+    };
 
     if (type === 'tabular') {
       const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
@@ -3337,8 +3387,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       columns.forEach((col: any) => {
         if (col.linkedTo === linkKey && col.linkedField) {
           const control = this.tabularForms[fieldName]?.get(col.name);
-          if (control && selectedObject[col.linkedField] !== undefined) {
-            control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, col.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });
@@ -3354,8 +3405,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       flatFields.forEach((field: any) => {
         if (field.linkedTo === linkKey && field.linkedField) {
           const control = this.form.get(field.name);
-          if (control && selectedObject[field.linkedField] !== undefined) {
-            control.setValue(selectedObject[field.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, field.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });
