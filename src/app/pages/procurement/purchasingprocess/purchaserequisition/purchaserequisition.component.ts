@@ -193,10 +193,11 @@ export class PurchaserequisitionComponent {
     }
     const selected = this.selectedRows[0];
     const purchaseRequisitionId = selected.id;
+    const purchaseRequisitionCode = selected.purchaseRequisitionCode;
     this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
       info: {
         master: 'rfq',
-        initialValue: { purchaseRequisitionId },
+        initialValue: { purchaseRequisitionId, purchaseRequisitionCode },
         returnUrl: this.router.url
       }
     });
