@@ -11236,12 +11236,12 @@ export class MasterFieldConfigService {
                       validations: {
                         required: true,
                         min: 1,
-                        maxLength: 5
+                        max: 99999
                       },
                       errorMessages: {
                         required: 'Quantity is required',
                         min: 'Quantity must be at least 1',
-                        maxLength: 'Quantity cannot exceed 5 digits'
+                        max: 'Quantity cannot exceed 5 digits'
                       },
                       placeholder: 'Enter qty'
                     },
@@ -11294,10 +11294,10 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'estimatedCost',
-                      label: 'Estimated Cost',
+                      label: 'Estimated Cost Per Unit',
                       type: 'number',
-                      validations: { required: true, min: 0 },
-                      errorMessages: { required: 'Estimated cost is required' },
+                      validations: { required: true, min: 0, pattern: '^[0-9]+(\\.[0-9]{1,2})?$' },
+                      errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)' },
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
@@ -11525,6 +11525,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'itemDescription',
                       label: 'Description',
+                      colClass: 'col-span-3',
                       type: 'text',
                       config: {
                         validations: { required: true },
@@ -11536,6 +11537,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'qty',
                       label: 'Quantity',
+                      colClass: 'col-span-3',
                       type: 'number',
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Quantity is required' },
@@ -11544,6 +11546,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'expectedDeliveryDate',
                       label: 'Expected Delivery Date',
+                      colClass: 'col-span-3',
                       type: 'date',
                       validations: { required: true },
                       errorMessages: { required: 'Expected Delivery Date is required' },
@@ -11552,6 +11555,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'specifications',
                       label: 'Specification',
+                      colClass: 'col-span-3',
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter specification',
@@ -11560,6 +11564,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'remarks',
                       label: 'Remarks',
+                      colClass: 'col-span-3',
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter remarks',
