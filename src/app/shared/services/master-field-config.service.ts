@@ -8583,10 +8583,11 @@ export class MasterFieldConfigService {
                         }
                       },
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true },
                         errorMessages: { required: 'Required' }
-                      }
+                      },
+
                     },
                     {
                       name: 'to',
@@ -11353,16 +11354,16 @@ export class MasterFieldConfigService {
                       name: 'qty',
                       label: 'Quantity',
                       type: 'number',
-                      validations: { 
+                      validations: {
                         required: true,
                         min: 1,
                         maxLength: 5
                       },
-                      errorMessages: { 
+                      errorMessages: {
                         required: 'Quantity is required',
                         min: 'Quantity must be at least 1',
                         maxLength: 'Quantity cannot exceed 5 digits'
-                       },
+                      },
                       placeholder: 'Enter qty'
                     },
                     {
@@ -11420,7 +11421,7 @@ export class MasterFieldConfigService {
                       errorMessages: { required: 'Estimated cost is required' },
                       placeholder: 'Enter Estimated Cost'
                     },
-                   {
+                    {
                       name: 'specifications',
                       label: 'Specification',
                       type: 'text',
