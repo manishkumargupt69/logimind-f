@@ -111,16 +111,113 @@ export class JobMasterFormComponent implements OnInit {
     jobRoles: []
   };
 
+  // Service and Sub Service dropdowns
+  serviceOptions: any[] = [];
+  selectedService: any = null;
+  subServiceOptions: any[] = [];
+  selectedSubService: any = null;
+
+  // Popup-specific fields
+  popupSelectedService: any = null;
+  popupSubServiceOptions: any[] = [];
+  popupSelectedSubService: any = null;
+  popupSelectedQuickCode: any = null;
+  popupNewJobDescription: string = '';
+
+  // Main form-specific fields
+  mainSelectedService: any = null;
+  mainSubServiceOptions: any[] = [];
+  mainSelectedSubService: any = null;
+  mainJobOptions: any[] = [];
+
   openAddJobDialog() {
     this.showAddJobDialog = true;
     this.loadQuickCodeOptions();
+    // Reset popup fields
+    this.popupSelectedService = null;
+    this.popupSubServiceOptions = [];
+    this.popupSelectedSubService = null;
+    this.popupSelectedQuickCode = null;
+    this.popupNewJobDescription = '';
   }
 
   closeAddJobDialog() {
     this.showAddJobDialog = false;
     this.errorMessage = '';
-    this.selectedQuickCode = null;
-    this.newJobDescription = '';
+    this.popupSelectedService = null;
+    this.popupSubServiceOptions = [];
+    this.popupSelectedSubService = null;
+    this.popupSelectedQuickCode = null;
+    this.popupNewJobDescription = '';
+  }
+
+  // Example: Load service/sub-service options (replace with real API calls)
+  loadServiceOptions() {
+    const url = environment.baseUrl + 'service/search-service';
+    const payload = { include: { serviceName: true, SubService: true } };
+    this.http.post(url, payload).subscribe((response: any) => {
+      this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
+        id: item.id,
+        codeValue: item.serviceName?.codeValue || '',
+        SubService: item.SubService || [],
+        ...item
+      }));
+    });
+  }
+
+  onServiceChange() {
+    const selected = this.serviceOptions.find(s => s.id === this.selectedService);
+    this.subServiceOptions = selected?.SubService?.map((sub: any) => ({
+      id: sub.id,
+      name: sub.name || sub.codeValue || '',
+      ...sub
+    })) || [];
+    this.selectedSubService = null;
+  }
+
+  onPopupServiceChange() {
+    const selected = this.serviceOptions.find(s => s.id === this.popupSelectedService);
+    this.popupSubServiceOptions = selected?.SubService?.map((sub: any) => ({
+      id: sub.id,
+      name: sub.name || sub.codeValue || '',
+      ...sub
+    })) || [];
+    this.popupSelectedSubService = null;
+  }
+
+  // Main form service change
+  onMainServiceChange() {
+    const selected = this.serviceOptions.find(s => s.id === this.mainSelectedService);
+    this.mainSubServiceOptions = selected?.SubService?.map((sub: any) => ({
+      id: sub.id,
+      name: sub.name || sub.codeValue || '',
+      ...sub
+    })) || [];
+    this.mainSelectedSubService = null;
+    this.mainJobOptions = [];
+    this.model.jobId = null;
+  }
+
+  // Main form sub-service change
+  onMainSubServiceChange() {
+    if (!this.mainSelectedSubService) {
+      this.mainJobOptions = [];
+      this.model.jobId = null;
+      return;
+    }
+    const url = environment.baseUrl + 'job/search-job';
+    const payload = {
+      include: {
+        TaskMaster: true,
+        jobName: true
+      },
+      filters: { subServiceId: this.mainSelectedSubService },
+
+    };
+    this.http.post(url, payload).subscribe((res: any) => {
+      this.mainJobOptions = res?.data?.data || [];
+      this.model.jobId = null;
+    });
   }
 
   loadQuickCodeOptions() {
@@ -134,14 +231,15 @@ export class JobMasterFormComponent implements OnInit {
   saveNewJob() {
     const url = environment.baseUrl + 'job/add-job';
     const payload = {
-      jobName: this.selectedQuickCode,
-      description: this.newJobDescription
+      subServiceId: this.popupSelectedSubService,
+      quickCodeId: this.popupSelectedQuickCode,
+      instructions: this.popupNewJobDescription
     };
     this.http.post(url, payload).subscribe({
       next: () => {
+        this.utilityService.openSnackBar('Job added successfully.');
         this.closeAddJobDialog();
         this.errorMessage = '';
-        // Optionally reload job options or show a success message
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Failed to add job.';
@@ -163,6 +261,7 @@ export class JobMasterFormComponent implements OnInit {
   ngOnInit(): void {
     this.fetchJobs();
     this.loading = false;
+    this.loadServiceOptions();
   }
 
   fetchJobs() {

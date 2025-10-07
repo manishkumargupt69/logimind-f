@@ -113,8 +113,11 @@ export class PurchaserequisitionComponent {
       include: {
         userDepartment: { select: { code: true } },
         priority: { select: { codeValue: true } },
-        requiredBranch: { select: { branchCode: true } },
-        purchaseRequisitionDetails: {
+        requiredBranch: {
+          select: {
+            location: { select: { branchCode: true } }
+          }
+        }, purchaseRequisitionDetails: {
           include: {
             uom: { select: { codeValue: true } },
             itemList: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
