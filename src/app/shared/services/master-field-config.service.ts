@@ -8582,10 +8582,11 @@ export class MasterFieldConfigService {
                         }
                       },
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true },
                         errorMessages: { required: 'Required' }
-                      }
+                      },
+
                     },
                     {
                       name: 'to',
