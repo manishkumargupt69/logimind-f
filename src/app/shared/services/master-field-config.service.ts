@@ -8582,10 +8582,11 @@ export class MasterFieldConfigService {
                         }
                       },
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true },
                         errorMessages: { required: 'Required' }
-                      }
+                      },
+
                     },
                     {
                       name: 'to',
@@ -8792,9 +8793,7 @@ export class MasterFieldConfigService {
                 optionValue: 'codeValue'
               },
               placeholder: 'Select sub service (optional)'
-            }
-            ,
-
+            },
             {
               name: 'network',
               label: 'Transport Legs',
@@ -11262,6 +11261,27 @@ export class MasterFieldConfigService {
               placeholder: 'Select Priority'
             },
             {
+              name: 'requiredBranchId',
+              label: 'Required Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Required branch is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'store/search-store',
+                payload: {
+                  include: { location: { select: { branchName: true, branchCode: true } } }
+                },
+                optionLabel: (item: any) => `${item.location.branchCode} - ${item.location.branchName}`,
+                optionValue: 'id'
+              },
+              placeholder: 'Select required branch'
+            },
+                        {
               name: 'remarks',
               label: 'Remarks',
               colClass: 'col-span-3',
@@ -11280,24 +11300,6 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remarks'
             },
             {
-              name: 'requiredBranchId',
-              label: 'Required Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Required branch is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
-                optionValue: 'id'
-              },
-              placeholder: 'Select required branch'
-            },
-            {
               name: 'purchaseRequisitionDetails',
               label: 'Purchase Requisition Details',
               colClass: 'col-span-12',
@@ -11314,6 +11316,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'itemCode',
+                      unique: true,
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -11330,10 +11333,26 @@ export class MasterFieldConfigService {
                       linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
-                        endpoint: 'item/search-item',        // <-- update to your actual endpoint
+                        endpoint: 'item/search-item',
+                        payload: {
+                          include: { uom: { select: { codeValue: true } }, itemGroup: { select: { itemGroupCode: true } } },
+                        },
                         optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
-                        optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
+                        optionValue: 'id'
                       },
+                    },
+                    {
+                      name: 'uomId',
+                      label: 'UOM',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'uom.codeValue',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
                     },
                     {
                       name: 'itemGroupId',
@@ -11342,51 +11361,10 @@ export class MasterFieldConfigService {
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
-                      linkedField: 'itemGroupId', // The key from the selected object to use
-                      hidden: true, // Hide this field from UI
+                      linkedField: 'itemGroup.itemGroupCode', // The key from the selected object to use
+                      hidden: false, // Hide this field from UI
                       config: {
                         editable: false
-                      }
-                    },
-                    {
-                      name: 'qty',
-                      label: 'Quantity',
-                      type: 'number',
-                      validations: {
-                        required: true,
-                        min: 1,
-                        max: 99999
-                      },
-                      errorMessages: {
-                        required: 'Quantity is required',
-                        min: 'Quantity must be at least 1',
-                        max: 'Quantity cannot exceed 5 digits'
-                      },
-                      placeholder: 'Enter qty'
-                    },
-                    {
-                      name: 'uomId',
-                      label: 'UOM ID',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'UOM is required'
-                        }
-                      },
-                      placeholder: 'Select UOM',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'UOM' }
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
                       }
                     },
                     {
@@ -11412,6 +11390,22 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
+                      name: 'qty',
+                      label: 'Quantity',
+                      type: 'number',
+                      validations: {
+                        required: true,
+                        min: 1,
+                        max: 99999
+                      },
+                      errorMessages: {
+                        required: 'Quantity is required',
+                        min: 'Quantity must be at least 1',
+                        max: 'Quantity cannot exceed 5 digits'
+                      },
+                      placeholder: 'Enter qty'
+                    },
+                    {
                       name: 'estimatedCost',
                       label: 'Estimated Cost Per Unit',
                       type: 'number',
@@ -11420,25 +11414,35 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
+                      name: 'totalAmount',
+                      label: 'Total Estimated Cost',
+                      type: 'number',
+                      config: { editable: false }, // read-only
+                      placeholder: 'Auto-calculated'
+                    },
+                    {
                       name: 'specifications',
                       label: 'Specification',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter specification'
+                      placeholder: 'Enter specification',
+                      transformType: 'capitalize'
                     },
                     {
                       name: 'justification',
                       label: 'Justification',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter justification'
+                      placeholder: 'Enter justification',
+                      transformType: 'capitalize'
                     },
                     {
                       name: 'remarks',
                       label: 'Remarks',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter remarks'
+                      placeholder: 'Enter remarks',
+                      transformType: 'capitalize'
                     }
                   ],
                   defaultData: [],

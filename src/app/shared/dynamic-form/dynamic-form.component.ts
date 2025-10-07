@@ -1867,9 +1867,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const fromLng = fromLngCtrl?.value;
       const toLat = toLatCtrl?.value;
       const toLng = toLngCtrl?.value;
-      const mode = modeCtrl?.value || 'Road'; // Default to driving if no mode specified
+      const mode = modeCtrl?.value; // Always use user-selected value
 
-      if (!fromLat || !fromLng || !toLat || !toLng) {
+      if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
         return;
       }
 
@@ -2466,9 +2466,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     const form = this.fb.group(formGroup);
+
+    const qtyControl = form.get('qty');
+    const estimatedCostControl = form.get('estimatedCost');
+    const totalEstimatedCostControl = form.get('totalAmount');
+    if (qtyControl && estimatedCostControl && totalEstimatedCostControl) {
+      const updateTotalEstimatedCost = () => {
+        const qty = Number(qtyControl.value) || 0;
+        const estimatedCost = Number(estimatedCostControl.value) || 0;
+        const total = qty * estimatedCost;
+        totalEstimatedCostControl.setValue(total, { emitEvent: false });
+      };
+      qtyControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      estimatedCostControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      // Initial calculation
+      updateTotalEstimatedCost();
+    }
     return form;
   }
-
 
   editingIndexMap: { [fieldName: string]: number } = {};
 
@@ -2587,23 +2602,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const formValue = this.tabularForms[fieldName]?.value;
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
 
-      // Duplicate check for serviceNameId
+      // Existing serviceNameId duplicate check (do not remove)
       const tabularField = this.tabularFields.find(f => f.name === fieldName);
       const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string }) => col.name === 'serviceNameId');
-
-      // Use per-form editing index here!
       const editingIndex = this.editingIndexMap[fieldName];
-
       if (hasServiceNameColumn) {
-        const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
+        const isDuplicateService = this.tabularFieldData[fieldName].some((row, index) => {
           if (editingIndex !== undefined && editingIndex >= 0 && index === editingIndex) return false;
           return row.serviceNameId === convertedValue.serviceNameId;
         });
-
-        if (isDuplicate) {
+        if (isDuplicateService) {
           this.utilityService.openSnackBar('This service is already added.');
           return;
         }
+      }
+
+      // New dynamic uniqueness check for columns with unique: true
+      const columns = tabularField?.config?.tabular?.columns || [];
+      const compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+      // Function to compare two rows for equality (unique fields only)
+      const isDuplicate = (rowA: any, rowB: any) => {
+        return compareKeys.length > 0 && compareKeys.every((key: string) => {
+          if (Array.isArray(rowA[key]) && Array.isArray(rowB[key])) {
+            return JSON.stringify(rowA[key]) === JSON.stringify(rowB[key]);
+          }
+          if (rowA[key] instanceof Date && rowB[key] instanceof Date) {
+            return rowA[key].toISOString() === rowB[key].toISOString();
+          }
+          return rowA[key] === rowB[key];
+        });
+      };
+      // Exclude current editing index if editing
+      const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
+      const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
+      if (duplicate) {
+        this.utilityService.openSnackBar('Duplicate row data is not allowed.');
+        return;
       }
 
       if (editingIndex !== undefined && editingIndex >= 0) {
@@ -2757,7 +2791,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const isMulti = Array.isArray(rawValue);
 
-    const getNestedValue = (obj: any, path: string): any => {
+    const getNestedValue = (obj: any, path: any): any => {
+      if (!obj || !path) return '';
+      if (typeof path === 'function') {
+        try {
+          return path(obj);
+        } catch {
+          return '';
+        }
+      }
+      if (typeof path !== 'string') return obj[path] ?? '';
       return path.split('.').reduce((acc, key) => acc && acc[key], obj);
     };
 
@@ -3197,13 +3240,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const toLat = toLatCtrl.value;
     const toLng = toLngCtrl.value;
 
-    if (!fromLat || !fromLng || !toLat || !toLng) {
-      return;
-    }
-
     // Look for common field name patterns for transport mode
     const modeCtrl = this.form.get('transportModeId') || this.form.get('transportMode') || this.form.get('mode');
-    const mode = modeCtrl?.value || 'Road';
+    const mode = modeCtrl?.value;
+
+    if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
+      return;
+    }
 
     const origins = `${fromLat},${fromLng}`;
     const destinations = `${toLat},${toLng}`;

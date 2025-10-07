@@ -14,10 +14,35 @@
 			{{ errorMessage }}
 		</div>
 		<div class="form-group">
+			<label for="service">Service</label>
+			<p-dropdown
+				[options]="serviceOptions"
+				[(ngModel)]="popupSelectedService"
+				optionLabel="codeValue"
+				optionValue="id"
+				placeholder="Select Service"
+				inputId="service"
+				[filter]="true"
+				(onChange)="onPopupServiceChange()">
+			</p-dropdown>
+		</div>
+		<div class="form-group">
+			<label for="subService">Sub Service</label>
+			<p-dropdown
+				[options]="popupSubServiceOptions"
+				[(ngModel)]="popupSelectedSubService"
+				optionLabel="name"
+				optionValue="id"
+				placeholder="Select Sub Service"
+				inputId="subService"
+				[filter]="true">
+			</p-dropdown>
+		</div>
+		<div class="form-group">
 			<label for="quickCode">Job Name</label>
 			<p-dropdown
 				[options]="quickCodeOptions"
-				[(ngModel)]="selectedQuickCode"
+				[(ngModel)]="popupSelectedQuickCode"
 				optionLabel="codeValue"
 				optionValue="id"
 				placeholder="Select Job Name"
@@ -27,7 +52,7 @@
 		</div>
 		<div class="form-group">
 			<label for="jobDesc">Description</label>
-			<input pInputText id="jobDesc" [(ngModel)]="newJobDescription" placeholder="Description" />
+			<input pInputText id="jobDesc" [(ngModel)]="popupNewJobDescription" placeholder="Description" />
 		</div>
 		<div class="dialog-actions" style="margin-top:1rem; display:flex; gap:1rem;">
 			<button pButton type="button" label="Add" icon="pi pi-check" (click)="saveNewJob()"></button>
@@ -40,7 +65,7 @@
 		<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
 			<button type="button" (click)="goBack()" style="width:40px; height:40px; border-radius:50%; border:2px solid #1976d2; background:transparent; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;">
 				<span style="display:inline-block; width:20px; height:20px; border:none; color:#1976d2;">
-					<!-- Arrow SVG (left arrow with tail) -->
+					<!-- Arrow SVG  -->
 					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<path d="M15 10H7M7 10L11 6M7 10L11 14" stroke="#1976d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 					</svg>
@@ -48,25 +73,51 @@
 			</button>
 			<h2 style="margin:0; font-size:1.5rem; font-weight:600; color:#222;">Job Master Form</h2>
 		</div>
-		<div class="form-group row">
-			<div class="col-6">
-				<label for="job">Job</label>
-						<p-dropdown
-							[options]="optionsMap['jobId']"
-							[(ngModel)]="model.jobId"
-							optionLabel="jobName.codeValue"
-							optionValue="id"
-							placeholder="Select a job"
-							inputId="job"
-							[appendTo]="'body'"
-							[filter]="true"
-							(onChange)="onJobChange()">
-						</p-dropdown>
-			</div>
-			<div class="col-6" style="display: flex; justify-content: flex-end; align-items: flex-end;">
-			<button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()"></button>
-			</div>
-		</div>
+		<div class="form-group row" style="display: flex; align-items: center; justify-content: flex-end; max-width: 900px; margin: 0 auto 1rem auto;">
+            <button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()"></button>
+        </div>
+        <div class="form-group row" style="display: flex; gap: 1.5rem; max-width: 900px; margin: 0 auto;">
+            <div style="flex: 1; min-width: 200px;">
+                <label for="mainService">Service</label>
+                <p-dropdown
+                    [options]="serviceOptions"
+                    [(ngModel)]="mainSelectedService"
+                    optionLabel="codeValue"
+                    optionValue="id"
+                    placeholder="Select Service"
+                    inputId="mainService"
+                    [filter]="true"
+                    (onChange)="onMainServiceChange()">
+                </p-dropdown>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <label for="mainSubService">Sub Service</label>
+                <p-dropdown
+                    [options]="mainSubServiceOptions"
+                    [(ngModel)]="mainSelectedSubService"
+                    optionLabel="name"
+                    optionValue="id"
+                    placeholder="Select Sub Service"
+                    inputId="mainSubService"
+                    [filter]="true"
+                    (onChange)="onMainSubServiceChange()">
+                </p-dropdown>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <label for="job">Job</label>
+                <p-dropdown
+                    [options]="mainJobOptions"
+                    [(ngModel)]="model.jobId"
+                    optionLabel="jobName.codeValue"
+                    optionValue="id"
+                    placeholder="Select a job"
+                    inputId="job"
+                    [appendTo]="'body'"
+                    [filter]="true"
+                    (onChange)="onJobChange()">
+                </p-dropdown>
+            </div>
+        </div>
 	</div>
 
 	<!-- Card for Job Roles Table -->
@@ -148,4 +199,3 @@
 			</p-table>
 	<button pButton type="button" label="Add Job Role" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
 	</div>
-</div>
