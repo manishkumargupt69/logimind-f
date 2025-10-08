@@ -50,7 +50,6 @@ export class Login {
   onLogin() {
     if (this.loginForm.invalid) {
       this.submitted = true;
-      console.log(this.loginForm, this.submitted)
       return
     }
     // Encryption logic
@@ -67,10 +66,8 @@ export class Login {
 
     this.http.post<{ status: string; data: any; message: String }>(`${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, loginData).subscribe({
       next: (res) => {
-        console.log('Response', res);
         if (res.status === "error") {
           this.authService.removeToken();
-          console.log('Error', res.message);
         } else {
           this.authService.saveLoginInfo(res?.data);
           this.router.navigate(['/dashboards']);

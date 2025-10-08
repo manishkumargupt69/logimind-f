@@ -1,6 +1,4 @@
-import { group } from '@angular/animations';
 import { Injectable } from '@angular/core';
-import { filter } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -3147,7 +3145,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             }
-
           ]
         },
         {
@@ -3292,7 +3289,6 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               placeholder: 'e.g., Front Left'
             },
-
             {
               name: 'afterUse',
               label: 'After Use',
@@ -3309,7 +3305,6 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalize'
-
             },
             {
               name: 'itemGroupId',
@@ -3589,14 +3584,12 @@ export class MasterFieldConfigService {
               placeholder: 'Select Vendor',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'Vendor' }
-                },
-                optionLabel: 'codeValue', // Or 'vendorName' if your API returns that
+                endpoint: 'vendor/search-vendor',
+                optionLabel: (item: any) => `${item.code} - ${item.name}`,
                 optionValue: 'id'         // Or 'vendorId' if that matches better
               }
-            }, {
+            },
+            {
               name: 'vendorPartCode',
               label: 'Vendor Part Code',
               colClass: 'col-span-3',
@@ -5573,6 +5566,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'name',
                       label: 'Contact Name',
+                      unique: true,
                       type: 'text',
                       validations: {
                         required: true
@@ -5584,6 +5578,7 @@ export class MasterFieldConfigService {
                       name: 'phone',
                       label: 'Phone Number',
                       type: 'text',
+                      unique: true,
                       config: {
                         type: 'text',
                         editable: true,
@@ -5607,6 +5602,7 @@ export class MasterFieldConfigService {
                       name: 'email',
                       label: 'Email',
                       type: 'email',
+                      unique: true,
                       validations: {
                         required: true,
                         pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
@@ -8793,9 +8789,7 @@ export class MasterFieldConfigService {
                 optionValue: 'codeValue'
               },
               placeholder: 'Select sub service (optional)'
-            }
-            ,
-
+            },
             {
               name: 'network',
               label: 'Transport Legs',
@@ -11199,12 +11193,12 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
                 errorMessages: {
                   required: 'Purchase Requisition date is required',
-
                 }
               },
               placeholder: 'Select Date'
@@ -11217,7 +11211,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: { required: true },
-                errorMessages: { required: 'User department is required' }
+                linkKey: 'itemListId',
               },
               options: {
                 type: 'dynamic',
@@ -11237,12 +11231,12 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true
                 },
-                errorMessages: {
-                  required: 'Need date is required'
-                }
+                  errorMessages: {
+                    required: 'Need date is required'
+                  }
+                },
+                placeholder: 'Select Date'
               },
-              placeholder: 'Select Date'
-            },
             {
               name: 'priorityId',
               label: 'Select Priority',
@@ -11263,24 +11257,6 @@ export class MasterFieldConfigService {
               placeholder: 'Select Priority'
             },
             {
-              name: 'remarks',
-              label: 'Remarks',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  pattern: 'Remarks must contain only letters and spaces'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter Remarks'
-            },
-            {
               name: 'requiredBranchId',
               label: 'Required Branch',
               colClass: 'col-span-3',
@@ -11299,6 +11275,24 @@ export class MasterFieldConfigService {
               placeholder: 'Select required branch'
             },
             {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'Remarks must contain only letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Remarks'
+            },
+            {
               name: 'purchaseRequisitionDetails',
               label: 'Purchase Requisition Details',
               colClass: 'col-span-12',
@@ -11314,8 +11308,31 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'itemCode',
-                      label: 'Item Code',
+                      name: 'itemGroupId',
+                      label: 'Item Group',
+                      colClass: 'col-span-3',
+                      unique: true,
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Item Group is required'
+                        }
+                      },
+                      placeholder: 'Select item group',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'itemGroup/search-itemGroup',
+                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'itemListId',
+                      label: 'Item',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -11328,23 +11345,53 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
-                      linkKey: 'item', // 🔑 This identifies related fields
+                      linkKey: 'item',
                       options: {
-                        type: 'dynamic',
-                        endpoint: 'item/search-item',        // <-- update to your actual endpoint
+                        type: 'dependent',
+                        parentField: 'itemGroupId',
+                        endpoint: 'item/search-item',
+                        payload: {
+                          include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } } },
+                        },
                         optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
-                        optionValue: 'itemCode'              // <-- value submitted (can be 'id' if needed)
+                        optionValue: 'id'
                       },
                     },
                     {
-                      name: 'itemGroupId',
-                      label: 'Item Group',
+                      name: 'uom',
+                      label: 'UOM',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
-                      linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
-                      linkedField: 'itemGroupId', // The key from the selected object to use
-                      hidden: true, // Hide this field from UI
+                      linkedTo: 'item', // should match the item dropdown field name
+                      linkedField: 'uom.codeValue',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
+                    },
+                    {
+                      name: 'itemCode',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item', // should match the item dropdown field name
+                      linkedField: 'itemCode',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
+                    },
+                    {
+                      name: 'preferredVendorId',
+                      label: 'Preferred Vendor',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item', // should match the item dropdown field name
+                      linkedField: 'preferredVendorId',
+                      hidden: true,
                       config: {
                         editable: false
                       }
@@ -11366,53 +11413,6 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter qty'
                     },
                     {
-                      name: 'uomId',
-                      label: 'UOM ID',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'UOM is required'
-                        }
-                      },
-                      placeholder: 'Select UOM',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'UOM' }
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      }
-                    },
-                    {
-                      name: 'preferredVendorId',
-                      label: 'Preferred Vendor',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Preferref Vendor is required'
-                        }
-                      },
-                      placeholder: 'Select vendor',
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'vendor/search-vendor',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                        optionValue: 'id'
-                      }
-                    },
-                    {
                       name: 'estimatedCost',
                       label: 'Estimated Cost Per Unit',
                       type: 'number',
@@ -11421,25 +11421,35 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
+                      name: 'totalAmount',
+                      label: 'Total Estimated Cost',
+                      type: 'number',
+                      config: { editable: false },
+                      placeholder: 'Auto-calculated'
+                    },
+                    {
                       name: 'specifications',
                       label: 'Specification',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter specification'
+                      placeholder: 'Enter specification',
+                      transformType: 'capitalize'
                     },
                     {
                       name: 'justification',
                       label: 'Justification',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter justification'
+                      placeholder: 'Enter justification',
+                      transformType: 'capitalize'
                     },
                     {
                       name: 'remarks',
                       label: 'Remarks',
                       type: 'text',
                       validations: { required: false },
-                      placeholder: 'Enter remarks'
+                      placeholder: 'Enter remarks',
+                      transformType: 'capitalize'
                     }
                   ],
                   defaultData: [],
@@ -11607,10 +11617,10 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'itemCodeId',
+                      unique: true,
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'select',
-
                       config: {
                         editable: true,
                         validations: {
@@ -11625,6 +11635,9 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
+                        payload:{
+                          include: { uom: { select: { codeValue: true } } },
+                        },
                         optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
                         optionValue: 'id'
                       },
@@ -11636,7 +11649,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
-                      linkedField: 'uomId',
+                      linkedField: 'uom.codeValue',
                       hidden: false,
                       config: {
                         editable: false

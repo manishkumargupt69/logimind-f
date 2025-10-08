@@ -2466,9 +2466,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     const form = this.fb.group(formGroup);
+
+    // Total cost calculation
+    const qtyControl = form.get('qty');
+    const estimatedCostControl = form.get('estimatedCost');
+    const totalEstimatedCostControl = form.get('totalAmount');
+    if (qtyControl && estimatedCostControl && totalEstimatedCostControl) {
+      const updateTotalEstimatedCost = () => {
+        const qty = Number(qtyControl.value) || 0;
+        const estimatedCost = Number(estimatedCostControl.value) || 0;
+        const total = qty * estimatedCost;
+        totalEstimatedCostControl.setValue(total, { emitEvent: false });
+      };
+      qtyControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      estimatedCostControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      // Initial calculation
+      updateTotalEstimatedCost();
+    }
     return form;
   }
-
 
   editingIndexMap: { [fieldName: string]: number } = {};
 
@@ -2530,6 +2546,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     this.tabularForms[fieldName]?.patchValue(patchedItem, { emitEvent: false });
+
+    // --- Dependent autofill logic for tabular fields after edit ---
+    columns.forEach((col: any) => {
+      if (col.options?.type === 'dependent' && col.options?.parentField) {
+        const parentValue = this.tabularForms[fieldName]?.get(col.options.parentField)?.value;
+        // If childValue is present, use it for autofill
+        const childValue = patchedItem[col.name];
+        const fieldKey = `tabular_${fieldName}_${col.name}`;
+        this.loadDependentOptions(col, parentValue, childValue, fieldKey);
+      }
+    });
+    // --- End dependent autofill logic ---
   }
 
 
@@ -2587,23 +2615,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const formValue = this.tabularForms[fieldName]?.value;
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
 
-      // Duplicate check for serviceNameId
+      // Existing serviceNameId duplicate check (do not remove)
       const tabularField = this.tabularFields.find(f => f.name === fieldName);
       const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string }) => col.name === 'serviceNameId');
-
-      // Use per-form editing index here!
       const editingIndex = this.editingIndexMap[fieldName];
-
       if (hasServiceNameColumn) {
-        const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
+        const isDuplicateService = this.tabularFieldData[fieldName].some((row, index) => {
           if (editingIndex !== undefined && editingIndex >= 0 && index === editingIndex) return false;
           return row.serviceNameId === convertedValue.serviceNameId;
         });
-
-        if (isDuplicate) {
+        if (isDuplicateService) {
           this.utilityService.openSnackBar('This service is already added.');
           return;
         }
+      }
+
+      // New dynamic uniqueness check for columns with unique: true
+      const columns = tabularField?.config?.tabular?.columns || [];
+      const compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+      // Function to compare two rows for equality (unique fields only)
+      const isDuplicate = (rowA: any, rowB: any) => {
+        return compareKeys.length > 0 && compareKeys.every((key: string) => {
+          if (Array.isArray(rowA[key]) && Array.isArray(rowB[key])) {
+            return JSON.stringify(rowA[key]) === JSON.stringify(rowB[key]);
+          }
+          if (rowA[key] instanceof Date && rowB[key] instanceof Date) {
+            return rowA[key].toISOString() === rowB[key].toISOString();
+          }
+          return rowA[key] === rowB[key];
+        });
+      };
+      // Exclude current editing index if editing
+      const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
+      const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
+      if (duplicate) {
+        this.utilityService.openSnackBar('Duplicate row data is not allowed.');
+        return;
       }
 
       if (editingIndex !== undefined && editingIndex >= 0) {
@@ -2757,7 +2804,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const isMulti = Array.isArray(rawValue);
 
-    const getNestedValue = (obj: any, path: string): any => {
+    const getNestedValue = (obj: any, path: any): any => {
+      if (!obj || !path) return '';
+      if (typeof path === 'function') {
+        try {
+          return path(obj);
+        } catch {
+          return '';
+        }
+      }
+      if (typeof path !== 'string') return obj[path] ?? '';
       return path.split('.').reduce((acc, key) => acc && acc[key], obj);
     };
 
@@ -3288,7 +3344,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const columns = tabularField.config?.tabular?.columns || [];
 
       columns.forEach((column: any) => {
-        if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
+        if (column.linkKey && column.type === 'select' && (column.options?.type === 'dynamic' || column.options?.type === 'dependent')) {
           const formGroup = this.tabularForms[fieldName];
           if (!formGroup) {
             return;
@@ -3300,13 +3356,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           }
 
           const sub = control.valueChanges.subscribe(selectedId => {
-
             const key = `tabular_${fieldName}_${column.name}`;
             const options = this.fieldOptions[key] || [];
-
             const optionValue = column.options.optionValue;
-            const selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
-
+            let selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
+            
+            // If not found, try childValue (for dependent)
+            if (!selectedObject && column.options?.type === 'dependent' && column.options?.childValue) {
+              selectedObject = options.find((opt: any) => opt[column.options.childValue] === selectedId);
+            }
 
             if (selectedObject) {
               this.populateLinkedFields('tabular', {
@@ -3330,27 +3388,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return acc.concat(group);
     }, []);
 
-
     flatFields.forEach((field: any) => {
-
-      if (field && field.linkKey && field.config?.type === 'select' && field.options?.type === 'dynamic') {
-
+      if (field && field.linkKey && field.config?.type === 'select' && (field.options?.type === 'dynamic' || field.options?.type === 'dependent')) {
         const control = this.form.get(field.name);
         if (!control) {
           return;
         }
 
         const sub = control.valueChanges.subscribe(selectedId => {
-
           const key = field.name;  // Use field.name as key for fieldOptions
           const options = this.fieldOptions[key] || [];
 
           const optionValue = field.options.optionValue;
+          let selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
 
-          const selectedObject = options.find((opt: any) => {
-            return opt[optionValue] === selectedId;
-          });
-
+          // If not found, try childValue (for dependent)
+          if (!selectedObject && field.options?.type === 'dependent' && field.options?.childValue) {
+            selectedObject = options.find((opt: any) => opt[field.options.childValue] === selectedId);
+          }
 
           if (selectedObject) {
             this.populateLinkedFields('main', {
