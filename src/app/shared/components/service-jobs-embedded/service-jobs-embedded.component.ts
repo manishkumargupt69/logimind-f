@@ -1,33 +1,9 @@
+
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
-
-interface Task {
-  taskCode: string;
-  taskName: string;
-  description?: string;
-}
-
-interface Job {
-  jobCode: string;
-  jobName: { codeValue: string };
-  description?: string;
-  instructions?: string;
-  tasks?: Task[];
-}
-
-interface ServiceJobMap {
-  job: Job;
-}
-
-interface Service {
-  serviceCode: string;
-  serviceName: { codeValue: string };
-  serviceJobMap: ServiceJobMap[];
-  isExpanded?: boolean;
-}
 
 @Component({
   selector: 'app-service-jobs-embedded',
@@ -44,65 +20,61 @@ interface Service {
 export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   @Input() BookingService: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
-  
-  services: Service[] = [];
+  services: any[] = [];
 
   ngOnInit(): void {
-    this.loadServices();
+    this.services = this.BookingService || [];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['BookingService'] && !changes['BookingService']?.firstChange) {
-      this.loadServices();
+      this.services = this.BookingService || [];
     }
   }
 
-  loadServices(): void {
-    // Use the additional services data directly from the API
-    this.services = this.BookingService.map(service => ({
-      serviceCode: service.serviceCode,
-      serviceName: service.serviceName,
-      serviceJobMap: service.serviceJobMap || [],
-      isExpanded: false
-    }));
-  }
-
-  toggleServiceExpansion(service: Service): void {
+  toggleServiceExpansion(service: any): void {
     service.isExpanded = !service.isExpanded;
-  }
-
-  getTotalServices(): number {
-    return this.services.length;
-  }
-
-  getTotalJobs(): number {
-    return this.services.reduce((total, service) => total + service.serviceJobMap.length, 0);
-  }
-
-  getTotalTasks(): number {
-    return this.services.reduce((total, service) => 
-      total + service.serviceJobMap.reduce((jobTotal, jobMap) => 
-        jobTotal + (jobMap.job.tasks?.length || 0), 0), 0);
-  }
-
-  getTotalTasksForService(service: Service): number {
-    return service.serviceJobMap.reduce((total, jobMap) => 
-      total + (jobMap.job.tasks?.length || 0), 0);
-  }
-
-  trackByServiceCode(index: number, service: Service): string {
-    return service.serviceCode;
-  }
-
-  trackByJobCode(index: number, jobMap: ServiceJobMap): string {
-    return jobMap.job.jobCode;
-  }
-
-  trackByTaskCode(index: number, task: Task): string {
-    return task.taskCode;
   }
 
   goToBasicInfo(): void {
     this.navigateToStep.emit(1);
+  }
+  // Returns total number of services
+  getTotalServices(): number {
+    return this.services.length;
+  }
+
+  // Returns total number of jobs (JobMaster)
+  getTotalJobs(): number {
+    let count = 0;
+    for (const service of this.services) {
+      if (service.SubService && Array.isArray(service.SubService)) {
+        for (const subService of service.SubService) {
+          if (subService.JobMaster && Array.isArray(subService.JobMaster)) {
+            count += subService.JobMaster.length;
+          }
+        }
+      }
+    }
+    return count;
+  }
+
+  // Returns total number of tasks (TaskMaster)
+  getTotalTasks(): number {
+    let count = 0;
+    for (const service of this.services) {
+      if (service.SubService && Array.isArray(service.SubService)) {
+        for (const subService of service.SubService) {
+          if (subService.JobMaster && Array.isArray(subService.JobMaster)) {
+            for (const job of subService.JobMaster) {
+              if (job.TaskMaster && Array.isArray(job.TaskMaster)) {
+                count += job.TaskMaster.length;
+              }
+            }
+          }
+        }
+      }
+    }
+    return count;
   }
 }
