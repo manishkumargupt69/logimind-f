@@ -1791,14 +1791,20 @@ private setInstructionValidators(): void {
     });
    console.log(formValue.documents ,'formValue.documents')
     // Add filesInfo key with deleted and retained document info
-   const retainedDocuments = (formValue.documents || [])
-  .map((doc: any) => {
-    const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
-    return id && !this.documentsToDelete.includes(id)
-      ? { id, ...doc }
-      : null;
-  })
-  .filter(Boolean);
+    // Only include retained documents on edit, not on create
+    let retainedDocuments: any[] = [];
+    if (this.isEditMode && this.bookingId) {
+      // Only include documents that existed before edit and are still present
+      const originalIds = new Set((this.displayDocumentArray || []).map((d: any) => d.id));
+      retainedDocuments = (formValue.documents || [])
+        .map((doc: any) => {
+          const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
+          return id && originalIds.has(id) && !this.documentsToDelete.includes(id)
+            ? { id, ...doc }
+            : null;
+        })
+        .filter(Boolean);
+    }
     const filesInfo = {
       deleted: this.documentsToDelete,
       retained: retainedDocuments
