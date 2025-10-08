@@ -1867,9 +1867,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const fromLng = fromLngCtrl?.value;
       const toLat = toLatCtrl?.value;
       const toLng = toLngCtrl?.value;
-      const mode = modeCtrl?.value || 'Road'; // Default to driving if no mode specified
+      const mode = modeCtrl?.value; // Always use user-selected value
 
-      if (!fromLat || !fromLng || !toLat || !toLng) {
+      if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
         return;
       }
 
@@ -3253,13 +3253,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const toLat = toLatCtrl.value;
     const toLng = toLngCtrl.value;
 
-    if (!fromLat || !fromLng || !toLat || !toLng) {
-      return;
-    }
-
     // Look for common field name patterns for transport mode
     const modeCtrl = this.form.get('transportModeId') || this.form.get('transportMode') || this.form.get('mode');
-    const mode = modeCtrl?.value || 'Road';
+    const mode = modeCtrl?.value;
+
+    if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
+      return;
+    }
 
     const origins = `${fromLat},${fromLng}`;
     const destinations = `${toLat},${toLng}`;
