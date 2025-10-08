@@ -105,8 +105,20 @@ export class OnHandComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        // you can add includes here if needed for OnHand inventory
+      "include": {
+        "location": {
+          "select": { "branchName": true }
+        },
+        "stockStatus": {
+          "select": { "codeValue": true }
+        },
+        "item": {
+          "select": { "itemName": true }
+        },
+        "inventoryStatus": {
+          "select": { "codeValue": true }
+
+        }
       }
     };
 
