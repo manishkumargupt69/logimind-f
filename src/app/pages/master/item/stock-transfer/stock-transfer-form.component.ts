@@ -96,8 +96,16 @@ export class StockTransferFormComponent implements OnInit {
 
     // Add new tabular row with placeholders
     addTabularRow() {
-        if (!this.model.lines) this.model.lines = [];
-        this.model.lines.push(this.getEmptyTabularRow());
+        const newRow = this.getEmptyTabularRow();
+        // Prevent duplicate itemName (only if itemName is set)
+        if (newRow.itemName) {
+            const exists = this.model.lines.some((row: any) => row.itemName === newRow.itemName);
+            if (exists) {
+                this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
+                return;
+            }
+        }
+        this.model.lines.push(newRow);
     }
     @Output() close = new EventEmitter<void>();
     private utilityService = inject(UtilityService);
@@ -113,7 +121,7 @@ export class StockTransferFormComponent implements OnInit {
         { name: 'stockTransferDate', label: 'Stock Transfer Date', config: { type: 'date', validations: { required: true } }, placeholder: 'Select date' },
         { name: 'dispatchDate', label: 'Dispatch Date', config: { type: 'date' }, placeholder: 'Select date' },
         { name: 'receiveDate', label: 'Receive Date', config: { type: 'date' }, placeholder: 'Select date' },
-        { name: 'reason', label: 'Reason', config: { type: 'text', validations: { required: true } }, placeholder: 'Enter reason for transfer' },
+        { name: 'reason', label: 'Reason', config: { type: 'text', validations: { required: false } }, placeholder: 'Enter reason for transfer' },
         { name: 'remarks', label: 'Remarks', config: { type: 'text' }, placeholder: 'Enter any remarks' },
         {
             name: 'lines',
@@ -131,7 +139,7 @@ export class StockTransferFormComponent implements OnInit {
                         { name: 'receivedQty', label: 'Received Quantity', type: 'number', placeholder: 'Enter received quantity', validations: { min: 0, required: true } },
                         { name: 'uomId', label: 'Unit of Measure', type: 'select', placeholder: 'Select UOM', optionLabel: 'codeValue', optionValue: 'id' },
                         { name: 'stockStatusId', label: 'Stock Status', type: 'select', placeholder: 'Select stock status', optionLabel: 'codeValue', optionValue: 'id' },
-                        //     { name: 'remarks', label: 'Remarks', type: 'text', placeholder: 'Enter remarks' }
+                        { name: 'button', label: 'Button', type: 'button' }
                     ]
                 }
             }
@@ -275,6 +283,13 @@ export class StockTransferFormComponent implements OnInit {
 
     // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row
     onItemSelect(row: any, selectedId: any, by: 'itemName' | 'itemId' = 'itemId') {
+        // Prevent duplicate itemName selection
+        const duplicate = this.model.lines.some((r: any) => r !== row && r.itemName === selectedId);
+        if (duplicate) {
+            this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
+            row.itemName = '';
+            return;
+        }
         const selectedItem = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
         if (selectedItem) {
             row['itemId'] = selectedItem.itemCode || selectedItem.code || selectedItem.id;
@@ -383,9 +398,8 @@ export class StockTransferFormComponent implements OnInit {
             };
             // Transform lines to backend format
             const linesPayload = lines.map((row: any) => {
-                // Find the item in optionsMap by itemName (which is the item id)
                 const item = this.optionsMap['itemId']?.find((itm: any) => itm.id === row.itemName);
-                return {
+                const baseLine = {
                     itemId: item?.id || row.itemId || '',
                     itemCode: item?.itemCode || item?.code || '',
                     itemGroupName: item?.itemGroup?.itemGroupName || item?.itemGroupName || '',
@@ -397,6 +411,11 @@ export class StockTransferFormComponent implements OnInit {
                     uomId: row.uomId,
                     remarks: row.remarks
                 };
+                // Only send id and istnId for dispatch and receive
+                if (this.mode === 'dispatch' || this.mode === 'receive') {
+                    return { ...baseLine, id: row.id, istnId: row.istnId };
+                }
+                return baseLine;
             });
             let payload: any;
             if (this.mode === 'dispatch') {
@@ -459,6 +478,13 @@ export class StockTransferFormComponent implements OnInit {
                     this.utilityService.openSnackBar('Error: ' + (err?.error?.message || err.message || 'Unknown error'), 'error');
                 }
             });
+        }
+    }
+
+    // Delete tabular row by index
+    deleteTabularRow(idx: number) {
+        if (Array.isArray(this.model.lines)) {
+            this.model.lines.splice(idx, 1);
         }
     }
 }

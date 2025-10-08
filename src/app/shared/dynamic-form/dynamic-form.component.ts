@@ -1867,9 +1867,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const fromLng = fromLngCtrl?.value;
       const toLat = toLatCtrl?.value;
       const toLng = toLngCtrl?.value;
-      const mode = modeCtrl?.value || 'Road'; // Default to driving if no mode specified
+      const mode = modeCtrl?.value; // Always use user-selected value
 
-      if (!fromLat || !fromLng || !toLat || !toLng) {
+      if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
         return;
       }
 
@@ -2414,22 +2414,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   getTabularFormDefaultValues(fieldName: string): any {
     const field = this.tabularFields.find(f => f.name === fieldName);
     const defaults: any = {};
-
     if (!field || !field.config?.tabular?.columns) return {};
 
-    for (const column of field.config.tabular.columns) {
-      switch (column.type) {
-        case 'multi-select':
-          defaults[column.name] = [];
-          break;
-        case 'checkbox':
-          defaults[column.name] = false;
-          break;
-        default:
-          defaults[column.name] = '';
+    // Determine the value for 'from' field
+    let fromValue = '';
+    if (fieldName === 'via') {
+      const tabularData = this.tabularFieldData[fieldName] || [];
+      if (tabularData.length === 0) {
+        // First row: use main form 'fromGeoName'
+        fromValue = this.form?.get('fromGeoName')?.value || '';
+      } else {
+        // Subsequent rows: use previous row's 'to'
+        fromValue = tabularData[tabularData.length - 1]?.to || '';
       }
     }
 
+    for (const column of field.config.tabular.columns) {
+      if (column.name === 'from' && fieldName === 'via') {
+        defaults[column.name] = fromValue;
+      } else {
+        switch (column.type) {
+          case 'multi-select':
+            defaults[column.name] = [];
+            break;
+          case 'checkbox':
+            defaults[column.name] = false;
+            break;
+          default:
+            defaults[column.name] = '';
+        }
+      }
+    }
     return defaults;
   }
 
@@ -2451,9 +2466,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     const form = this.fb.group(formGroup);
+
+    const qtyControl = form.get('qty');
+    const estimatedCostControl = form.get('estimatedCost');
+    const totalEstimatedCostControl = form.get('totalAmount');
+    if (qtyControl && estimatedCostControl && totalEstimatedCostControl) {
+      const updateTotalEstimatedCost = () => {
+        const qty = Number(qtyControl.value) || 0;
+        const estimatedCost = Number(estimatedCostControl.value) || 0;
+        const total = qty * estimatedCost;
+        totalEstimatedCostControl.setValue(total, { emitEvent: false });
+      };
+      qtyControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      estimatedCostControl.valueChanges.subscribe(updateTotalEstimatedCost);
+      // Initial calculation
+      updateTotalEstimatedCost();
+    }
     return form;
   }
-
 
   editingIndexMap: { [fieldName: string]: number } = {};
 
@@ -2462,10 +2492,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.editingIndex = -1;
     this.editingFieldName = fieldName;
 
-    // Reset to default values with emitEvent: false to prevent unnecessary API calls
+    // Defensive: ensure tabularFieldData is always an array
+    if (!Array.isArray(this.tabularFieldData[fieldName])) {
+      this.tabularFieldData[fieldName] = [];
+    }
+
+    // Get default values for new row
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
 
+    // Immediately add new row to tabularFieldData
+    this.tabularFieldData[fieldName].push({ ...defaultValues });
+    console.log('[Tabular Add] Added new row:', defaultValues);
+
+    // Disable 'from' field in tabular form (always read-only)
+    if (this.tabularForms[fieldName].get('from')) {
+      this.tabularForms[fieldName].get('from')?.disable({ emitEvent: false });
+    }
+
+    // Optionally, enable only 'to' and 'distance' fields
+    if (this.tabularForms[fieldName].get('to')) {
+      this.tabularForms[fieldName].get('to')?.enable({ emitEvent: false });
+    }
+    if (this.tabularForms[fieldName].get('distance')) {
+      this.tabularForms[fieldName].get('distance')?.enable({ emitEvent: false });
+    }
+    // If you want to disable all other fields except 'to' and 'distance', do so here
+    Object.keys(this.tabularForms[fieldName].controls).forEach(ctrlName => {
+      if (ctrlName !== 'from' && ctrlName !== 'to' && ctrlName !== 'distance') {
+        this.tabularForms[fieldName].get(ctrlName)?.enable({ emitEvent: false });
+      }
+    });
   }
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
@@ -2545,23 +2602,42 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const formValue = this.tabularForms[fieldName]?.value;
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
 
-      // Duplicate check for serviceNameId
+      // Existing serviceNameId duplicate check (do not remove)
       const tabularField = this.tabularFields.find(f => f.name === fieldName);
       const hasServiceNameColumn = tabularField?.config?.tabular?.columns?.some((col: { name: string }) => col.name === 'serviceNameId');
-
-      // Use per-form editing index here!
       const editingIndex = this.editingIndexMap[fieldName];
-
       if (hasServiceNameColumn) {
-        const isDuplicate = this.tabularFieldData[fieldName].some((row, index) => {
+        const isDuplicateService = this.tabularFieldData[fieldName].some((row, index) => {
           if (editingIndex !== undefined && editingIndex >= 0 && index === editingIndex) return false;
           return row.serviceNameId === convertedValue.serviceNameId;
         });
-
-        if (isDuplicate) {
+        if (isDuplicateService) {
           this.utilityService.openSnackBar('This service is already added.');
           return;
         }
+      }
+
+      // New dynamic uniqueness check for columns with unique: true
+      const columns = tabularField?.config?.tabular?.columns || [];
+      const compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+      // Function to compare two rows for equality (unique fields only)
+      const isDuplicate = (rowA: any, rowB: any) => {
+        return compareKeys.length > 0 && compareKeys.every((key: string) => {
+          if (Array.isArray(rowA[key]) && Array.isArray(rowB[key])) {
+            return JSON.stringify(rowA[key]) === JSON.stringify(rowB[key]);
+          }
+          if (rowA[key] instanceof Date && rowB[key] instanceof Date) {
+            return rowA[key].toISOString() === rowB[key].toISOString();
+          }
+          return rowA[key] === rowB[key];
+        });
+      };
+      // Exclude current editing index if editing
+      const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
+      const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
+      if (duplicate) {
+        this.utilityService.openSnackBar('Duplicate row data is not allowed.');
+        return;
       }
 
       if (editingIndex !== undefined && editingIndex >= 0) {
@@ -2715,7 +2791,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const isMulti = Array.isArray(rawValue);
 
-    const getNestedValue = (obj: any, path: string): any => {
+    const getNestedValue = (obj: any, path: any): any => {
+      if (!obj || !path) return '';
+      if (typeof path === 'function') {
+        try {
+          return path(obj);
+        } catch {
+          return '';
+        }
+      }
+      if (typeof path !== 'string') return obj[path] ?? '';
       return path.split('.').reduce((acc, key) => acc && acc[key], obj);
     };
 
@@ -3155,13 +3240,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const toLat = toLatCtrl.value;
     const toLng = toLngCtrl.value;
 
-    if (!fromLat || !fromLng || !toLat || !toLng) {
-      return;
-    }
-
     // Look for common field name patterns for transport mode
     const modeCtrl = this.form.get('transportModeId') || this.form.get('transportMode') || this.form.get('mode');
-    const mode = modeCtrl?.value || 'Road';
+    const mode = modeCtrl?.value;
+
+    if (!fromLat || !fromLng || !toLat || !toLng || !mode) {
+      return;
+    }
 
     const origins = `${fromLat},${fromLng}`;
     const destinations = `${toLat},${toLng}`;
@@ -3330,6 +3415,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   ): void {
     const { fieldName, linkKey, selectedObject } = params;
 
+    // Helper to resolve nested properties using dot-paths like 'accountHead.headName'
+    const getValueByPath = (obj: any, path: string) => {
+      if (!obj || !path) return undefined;
+      return path.split('.').reduce((acc: any, part: string) => {
+        if (acc === undefined || acc === null) return undefined;
+        return acc[part];
+      }, obj);
+    };
 
     if (type === 'tabular') {
       const columns = this.tabularFields.find(f => f.name === fieldName)?.config.tabular.columns || [];
@@ -3337,8 +3430,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       columns.forEach((col: any) => {
         if (col.linkedTo === linkKey && col.linkedField) {
           const control = this.tabularForms[fieldName]?.get(col.name);
-          if (control && selectedObject[col.linkedField] !== undefined) {
-            control.setValue(selectedObject[col.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, col.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });
@@ -3354,8 +3448,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       flatFields.forEach((field: any) => {
         if (field.linkedTo === linkKey && field.linkedField) {
           const control = this.form.get(field.name);
-          if (control && selectedObject[field.linkedField] !== undefined) {
-            control.setValue(selectedObject[field.linkedField], { emitEvent: false });
+          const value = getValueByPath(selectedObject, field.linkedField);
+          if (control && value !== undefined) {
+            control.setValue(value, { emitEvent: false });
           }
         }
       });

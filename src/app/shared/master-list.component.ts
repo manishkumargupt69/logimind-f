@@ -1,3 +1,4 @@
+
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActionToolbarComponent } from './action-toolbar.component';
@@ -76,10 +77,14 @@ ModuleRegistry.registerModules([]);
       [showAddRfq]="showAddRfq"
       [enableAddRfq]="enableAddRfq"
       (addRfq)="addRfq.emit()"
-    [showDispatch]="tableKey === 'STOCK-TRANSFER'"
-    [showReceive]="tableKey === 'STOCK-TRANSFER' "
-    [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? !!selectedRow && !selectedRow?.dispatchDate && !selectedRow?.receiveDate : !!selectedRow"
-    [enableReceive]="tableKey === 'STOCK-TRANSFER' ? !!selectedRow && !!selectedRow?.dispatchDate && !selectedRow?.receiveDate : !!selectedRow"
+      [showDispatch]="tableKey === 'STOCK-TRANSFER'"
+      [showReceive]="tableKey === 'STOCK-TRANSFER' "
+  [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
+  [enableReceive]="tableKey === 'STOCK-TRANSFER' ? enableReceive : !!selectedRow"
+
+  [showRetry]="tableKey === 'NOTIFICATION'"
+  [enableRetry]="enableRetry"
+    (retry)="onRetryClicked()"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
@@ -180,6 +185,46 @@ ModuleRegistry.registerModules([]);
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
+  get enableDispatch() {
+    if (this.tableKey === 'STOCK-TRANSFER') {
+      if (Array.isArray(this.selectedRow)) {
+        return this.selectedRow.length === 1;
+      }
+      return !!this.selectedRow && !this.selectedRow?.dispatchDate && !this.selectedRow?.receiveDate;
+    }
+    return !!this.selectedRow;
+  }
+
+  get enableReceive() {
+    if (this.tableKey === 'STOCK-TRANSFER') {
+      if (Array.isArray(this.selectedRow)) {
+        return this.selectedRow.length === 1;
+      }
+      return !!this.selectedRow && !!this.selectedRow?.dispatchDate && !this.selectedRow?.receiveDate;
+    }
+    return !!this.selectedRow;
+  }
+  onRetryClicked() {
+    // Emit selected row(s) for notification retry
+    this.retry.emit(this.selectedRow);
+  }
+  get enableRetry(): boolean {
+
+    if (this.tableKey !== 'NOTIFICATION') {
+      return false;
+    }
+    let selected = this.selectedRow;
+    if (!selected) {
+      return false;
+    }
+    if (Array.isArray(selected)) {
+      const hasPending = selected.some((row: any) => (row.status?.toLowerCase?.() === 'pending'));
+      return hasPending;
+    }
+    const isPending = selected.status?.toLowerCase?.() === 'pending';
+
+    return isPending;
+  }
   theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
     className: string;
     style: { [key: string]: string };
@@ -217,6 +262,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
   @Output() addRfq = new EventEmitter<void>();
+  @Output() retry = new EventEmitter<void>();
 
   searchString: string = '';
   selectedRow: any = null;
@@ -477,7 +523,13 @@ export class MasterListComponent implements OnInit, OnChanges {
   onSelectionChanged(event: any) {
     const api = event.api || event;
     const selectedRows = api.getSelectedRows();
-    this.selectedRow = selectedRows && selectedRows.length > 0 ? selectedRows[0] : null;
+    if (selectedRows && selectedRows.length > 1) {
+      this.selectedRow = selectedRows;
+    } else if (selectedRows && selectedRows.length === 1) {
+      this.selectedRow = selectedRows[0];
+    } else {
+      this.selectedRow = null;
+    }
     this._enableAddRfq = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
   }
@@ -838,12 +890,15 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.emitPayload();
       console.log('🧹 All filters cleared');
     }
-  } emitSelectedIdsForDelete() {
-    if (!Array.isArray(this.selectedRow) || this.selectedRow.length === 0) {
-      return;
+  }
+  emitSelectedIdsForDelete() {
+    if (Array.isArray(this.selectedRow)) {
+      if (this.selectedRow.length === 0) return;
+      const idsOnly = this.selectedRow.map((row: any) => row.id);
+      this.delete.emit(idsOnly);
+    } else if (this.selectedRow && this.selectedRow.id) {
+      this.delete.emit(this.selectedRow.id);
     }
-    const idsOnly = this.selectedRow.map((row: any) => row.id);
-    this.delete.emit(idsOnly);
   }
 
   get enableEdit() {
