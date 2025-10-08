@@ -2467,6 +2467,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const form = this.fb.group(formGroup);
 
+    // Total cost calculation
     const qtyControl = form.get('qty');
     const estimatedCostControl = form.get('estimatedCost');
     const totalEstimatedCostControl = form.get('totalAmount');
@@ -2545,6 +2546,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     this.tabularForms[fieldName]?.patchValue(patchedItem, { emitEvent: false });
+
+    // --- Dependent autofill logic for tabular fields after edit ---
+    columns.forEach((col: any) => {
+      if (col.options?.type === 'dependent' && col.options?.parentField) {
+        const parentValue = this.tabularForms[fieldName]?.get(col.options.parentField)?.value;
+        // If childValue is present, use it for autofill
+        const childValue = patchedItem[col.name];
+        const fieldKey = `tabular_${fieldName}_${col.name}`;
+        this.loadDependentOptions(col, parentValue, childValue, fieldKey);
+      }
+    });
+    // --- End dependent autofill logic ---
   }
 
 
@@ -3331,7 +3344,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const columns = tabularField.config?.tabular?.columns || [];
 
       columns.forEach((column: any) => {
-        if (column.linkKey && column.type === 'select' && column.options?.type === 'dynamic') {
+        if (column.linkKey && column.type === 'select' && (column.options?.type === 'dynamic' || column.options?.type === 'dependent')) {
           const formGroup = this.tabularForms[fieldName];
           if (!formGroup) {
             return;
@@ -3343,13 +3356,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           }
 
           const sub = control.valueChanges.subscribe(selectedId => {
-
             const key = `tabular_${fieldName}_${column.name}`;
             const options = this.fieldOptions[key] || [];
-
             const optionValue = column.options.optionValue;
-            const selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
-
+            let selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
+            
+            // If not found, try childValue (for dependent)
+            if (!selectedObject && column.options?.type === 'dependent' && column.options?.childValue) {
+              selectedObject = options.find((opt: any) => opt[column.options.childValue] === selectedId);
+            }
 
             if (selectedObject) {
               this.populateLinkedFields('tabular', {
@@ -3373,27 +3388,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return acc.concat(group);
     }, []);
 
-
     flatFields.forEach((field: any) => {
-
-      if (field && field.linkKey && field.config?.type === 'select' && field.options?.type === 'dynamic') {
-
+      if (field && field.linkKey && field.config?.type === 'select' && (field.options?.type === 'dynamic' || field.options?.type === 'dependent')) {
         const control = this.form.get(field.name);
         if (!control) {
           return;
         }
 
         const sub = control.valueChanges.subscribe(selectedId => {
-
           const key = field.name;  // Use field.name as key for fieldOptions
           const options = this.fieldOptions[key] || [];
 
           const optionValue = field.options.optionValue;
+          let selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
 
-          const selectedObject = options.find((opt: any) => {
-            return opt[optionValue] === selectedId;
-          });
-
+          // If not found, try childValue (for dependent)
+          if (!selectedObject && field.options?.type === 'dependent' && field.options?.childValue) {
+            selectedObject = options.find((opt: any) => opt[field.options.childValue] === selectedId);
+          }
 
           if (selectedObject) {
             this.populateLinkedFields('main', {

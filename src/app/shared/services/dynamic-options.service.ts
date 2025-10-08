@@ -57,17 +57,26 @@ export class DynamicOptionsService {
   }
 
 
-getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string,): Observable<any[]> {
+getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
   if (!fieldOptions || !filterValue) return of([]);
 
   const { endpoint } = fieldOptions;
   if (!endpoint) return of([]);
 
-  const requestPayload = {
+  // Always merge the include payload for uom and preferredVendor
+  let requestPayload: any = {
     filters: {
       [payloadKey]: { equals: filterValue }
     }
   };
+
+  // If fieldOptions.payload exists, merge it
+  if (fieldOptions.payload && typeof fieldOptions.payload === 'object') {
+    requestPayload = {
+      ...requestPayload,
+      ...fieldOptions.payload
+    };
+  }
 
   console.log('Requesting:', endpoint, 'Payload:', requestPayload);
 

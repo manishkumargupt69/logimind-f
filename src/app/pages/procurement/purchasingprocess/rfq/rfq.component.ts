@@ -113,7 +113,6 @@ export class RfqComponent {
         },
         rfqItem: {
           include: {
-            uom: { select: { codeValue: true } },
             itemCode: { select: { itemCode: true } }
           }
         }
