@@ -83,15 +83,6 @@ export class PurchaserequisitionComponent {
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
-    // Handle both selectedRows (array) and selectedRow (single object)
-    // if (payload.selectedRows) {
-    //   this.selectedRows = payload.selectedRows;
-    // } else if (payload.selectedRow) {
-    //   this.selectedRows = [payload.selectedRow];
-    // } else {
-    //   this.selectedRows = [];
-    // }
-    // this.enableAddRfq = this.selectedRows.length === 1;
   }
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
@@ -115,11 +106,11 @@ export class PurchaserequisitionComponent {
         priority: { select: { codeValue: true } },
         requiredBranch: {
           select: {
-            location: { select: { branchCode: true } }
+            branchCode: true
           }
-        }, purchaseRequisitionDetails: {
+        }, 
+        purchaseRequisitionDetails: {
           include: {
-            uom: { select: { codeValue: true } },
             itemList: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
             preferredVendor: { select: { code: true } }
           }
