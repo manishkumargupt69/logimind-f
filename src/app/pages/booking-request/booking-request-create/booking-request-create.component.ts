@@ -2636,14 +2636,11 @@ private setInstructionValidators(): void {
   }
   getSelectedServicesData(): any[] {
     // Debug: Log selectedBookingService and serviceJobsData
-    console.log('selectedBookingService:', this.selectedBookingService);
-    console.log('serviceJobsData:', this.serviceJobsData);
     // Use the reordered services from drag and drop
     const mapped = this.selectedBookingService.map(selectedService => {
       // Find the full service data from serviceJobsData
       return this.serviceJobsData.find(service => service.id === selectedService.value) || selectedService.data;
     }).filter(service => service); // Remove any undefined entries
-    console.log('getSelectedServicesData result:', mapped);
     return mapped;
   }
 
