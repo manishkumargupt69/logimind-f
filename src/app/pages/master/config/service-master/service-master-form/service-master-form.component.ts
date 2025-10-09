@@ -11,11 +11,12 @@ import { ConfigService } from '../../config.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Router } from '@angular/router';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-service-master-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './service-master-form.component.html',
   styleUrl: './service-master-form.component.scss'
 })
@@ -133,6 +134,10 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   saveSubServiceEdit(sub: any) {
+    if (!sub.name || sub.name.trim() === '') {
+      this.utilityService.openSnackBar('Please enter a name for the subservice.');
+      return;
+    }
     if (!sub.id) {
       // New subservice, call API
       const url = environment.baseUrl + 'subService/add-subService';
