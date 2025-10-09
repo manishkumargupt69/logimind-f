@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angu
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Subject, takeUntil } from 'rxjs';
-import { CommonModule } from '@angular/common';
+import { CommonModule, JsonPipe } from '@angular/common';
 
 // PrimeNG Modules
 import { ButtonModule } from 'primeng/button';
@@ -36,6 +36,7 @@ export interface UploadedFile {
   documentNumber?: string;
   description?: string;
   attachmentUrl?: string; // for backend files
+  signedUrl?: string; // for backend preview
 }
 
 @Component({
@@ -53,7 +54,8 @@ export interface UploadedFile {
     SelectModule,
     TableModule,
     DialogModule,
-    TooltipModule
+    TooltipModule,
+    
   ]
 })
 export class FileUploadComponent implements OnInit, OnDestroy {
@@ -110,14 +112,33 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     this.selectedFiles = (this.existingFiles || []).map((file: any) => {
       // If already an UploadedFile (has objectURL or originalFile), return as is
       if (file.objectURL || file.originalFile) return file;
-      // If backend file (has attachmentUrl), map to UploadedFile shape
+      // Infer type from extension if missing
+      let inferredType = file.type || '';
+      if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
+        const url = file.attachmentUrl || file.signedUrl;
+        // Remove query params
+        const baseUrl = url.split('?')[0];
+        const ext = baseUrl.split('.').pop()?.toLowerCase();
+        if (ext === 'pdf') inferredType = 'application/pdf';
+        if (["jpg","jpeg","png","gif","bmp","webp"].includes(ext || '')) {
+          if (ext === 'jpg' || ext === 'jpeg') {
+            inferredType = 'image/jpeg';
+          } else if (ext) {
+            inferredType = 'image/' + ext;
+          }
+        }
+      }
+      // Set dummy size if missing
+      const fileSize = file.size && file.size > 0 ? file.size : 1;
+      console.log('Mapping existing file:', file, 'Inferred type:', inferredType);
       return {
         id: file.id || this.generateId(),
         name: file.name || file.documentName || file.documentNumber || 'Document',
-        size: file.size || 0,
-        type: file.type || '',
+        size: fileSize,
+        type: inferredType,
         lastModified: file.lastModified || 0,
-        objectURL: file.attachmentUrl || '',
+        objectURL: file.signedUrl || file.attachmentUrl || '',
+        signedUrl: file.signedUrl,
         originalFile: null,
         documentType: file.documentType,
         documentNumber: file.documentNumber || file.documentName,
@@ -343,17 +364,13 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
   // Preview functionality
   previewFile(file: UploadedFile) {
-    // Prefer signedUrl for preview if present (edit mode)
-    let previewUrl = (file as any).signedUrl || file.objectURL || (file as any).attachmentUrl;
+    // Always prefer signedUrl for preview if present
+    let previewUrl = file.signedUrl || file.objectURL || file.attachmentUrl || '';
     // If file is from backend and has no type, try to infer type from extension
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext === 'pdf') file.type = 'application/pdf';
       if (["jpg","jpeg","png","gif","bmp","webp"].includes(ext || '')) file.type = 'image/' + ext;
-    }
-    // If no objectURL but has attachmentUrl, use that for preview
-    if (!previewUrl && file.attachmentUrl) {
-      previewUrl = file.attachmentUrl;
     }
     // Set preview URL for dialog
     this.currentPreviewFile = { ...file, objectURL: previewUrl };

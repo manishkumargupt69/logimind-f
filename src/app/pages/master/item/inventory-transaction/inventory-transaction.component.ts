@@ -105,8 +105,23 @@ export class InventoryTransactionComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-
+      "include": {
+        "location": {
+          "select": { "branchName": true }
+        },
+        "TransactionDetail": {
+          "include": {
+            "stockStatus": {
+              "select": { "codeValue": true }
+            },
+            "item": {
+              "select": { "itemName": true }
+            },
+            "inventoryStatus": {
+              "select": { "codeValue": true }
+            }
+          }
+        }
       }
     };
 

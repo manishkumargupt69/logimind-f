@@ -53,6 +53,10 @@ export class StockTransferFormComponent implements OnInit {
                 }
             }
         }
+        // Validate fromLocationId and toLocationId are not the same
+        if (this.model.fromLocationId && this.model.toLocationId && this.model.fromLocationId === this.model.toLocationId) {
+            return false;
+        }
         // Check tabular rows: only require relevant quantity field based on mode
         const tabularField = this.fields.find(f => f.config?.type === 'tabular');
         if (tabularField) {
@@ -62,16 +66,22 @@ export class StockTransferFormComponent implements OnInit {
                 const requestedQty = row['requestedQty'];
                 const dispatchedQty = row['dispatchedQty'];
                 const receivedQty = row['receivedQty'];
+                const stockStatusId = row['stockStatusId'];
                 const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
                 let qtyFilled = true;
+                let stockStatusFilled = stockStatusId !== undefined && stockStatusId !== null && stockStatusId !== '';
+                let qtyNotZero = true;
                 if (this.mode === 'add') {
                     qtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+                    qtyNotZero = requestedQty !== 0;
                 } else if (this.mode === 'dispatch') {
                     qtyFilled = dispatchedQty !== undefined && dispatchedQty !== null && dispatchedQty !== '';
+                    qtyNotZero = dispatchedQty !== 0;
                 } else if (this.mode === 'receive') {
                     qtyFilled = receivedQty !== undefined && receivedQty !== null && receivedQty !== '';
+                    qtyNotZero = receivedQty !== 0;
                 }
-                if (!itemNameFilled || !qtyFilled) {
+                if (!itemNameFilled || !qtyFilled || !stockStatusFilled || !qtyNotZero) {
                     return false;
                 }
             }
@@ -96,6 +106,11 @@ export class StockTransferFormComponent implements OnInit {
 
     // Add new tabular row with placeholders
     addTabularRow() {
+        const incompleteRowIndex = this.getFirstIncompleteTabularRowIndex();
+        if (incompleteRowIndex !== -1) {
+            this.utilityService.openSnackBar(`Please fill all required fields in row #${incompleteRowIndex + 1} before adding a new one.`, 'error');
+            return;
+        }
         const newRow = this.getEmptyTabularRow();
         // Prevent duplicate itemName (only if itemName is set)
         if (newRow.itemName) {
@@ -117,7 +132,7 @@ export class StockTransferFormComponent implements OnInit {
     fields: any[] = [
         { name: 'fromLocationId', label: 'From Location', config: { type: 'select', validations: { required: true }, optionLabel: (item: any) => `${item.branchCode} (${item.branchName})`, optionValue: 'id' }, placeholder: 'Select from location' },
         { name: 'toLocationId', label: 'To Location', config: { type: 'select', validations: { required: true }, optionLabel: (item: any) => `${item.branchCode} (${item.branchName})`, optionValue: 'id' }, placeholder: 'Select to location' },
-        { name: 'statusId', label: 'Status', config: { type: 'select', validations: { required: true }, optionLabel: 'codeValue', optionValue: 'id' }, placeholder: 'Select status' },
+        { name: 'statusId', label: 'Status', config: { type: 'text', validations: { required: true }, editable: false }, placeholder: 'Enter status' },
         { name: 'stockTransferDate', label: 'Stock Transfer Date', config: { type: 'date', validations: { required: true } }, placeholder: 'Select date' },
         { name: 'dispatchDate', label: 'Dispatch Date', config: { type: 'date' }, placeholder: 'Select date' },
         { name: 'receiveDate', label: 'Receive Date', config: { type: 'date' }, placeholder: 'Select date' },
@@ -137,7 +152,7 @@ export class StockTransferFormComponent implements OnInit {
                         { name: 'requestedQty', label: 'Requested Quantity', type: 'number', placeholder: 'Enter requested quantity', validations: { min: 0, required: true } },
                         { name: 'dispatchedQty', label: 'Dispatched Quantity', type: 'number', placeholder: 'Enter dispatched quantity', validations: { min: 0, required: true } },
                         { name: 'receivedQty', label: 'Received Quantity', type: 'number', placeholder: 'Enter received quantity', validations: { min: 0, required: true } },
-                        { name: 'uomId', label: 'Unit of Measure', type: 'select', placeholder: 'Select UOM', optionLabel: 'codeValue', optionValue: 'id' },
+                        { name: 'uomId', label: 'Unit of Measure', type: 'select', placeholder: 'Select UOM', optionLabel: 'codeValue', optionValue: 'codeValue' },
                         { name: 'stockStatusId', label: 'Stock Status', type: 'select', placeholder: 'Select stock status', optionLabel: 'codeValue', optionValue: 'id' },
                         { name: 'button', label: 'Button', type: 'button' }
                     ]
@@ -171,6 +186,56 @@ export class StockTransferFormComponent implements OnInit {
     ) { }
 
     async ngOnInit() {
+        // Debug UOM mapping for tabular rows
+        if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
+            console.log('UOM mapping start:', this.model.lines, this.optionsMap['uomId']);
+            const waitForUomOptions = () => {
+                if (this.optionsMap['uomId'] && this.optionsMap['uomId'].length) {
+                    for (const row of this.model.lines) {
+                        console.log('Row before UOM mapping:', row);
+                        let found = undefined;
+                        if (row.uomId) {
+                            found = this.optionsMap['uomId'].find((u: any) => u.id === row.uomId || u.codeValue === row.uomId);
+                        } else if (row.uom) {
+                            found = this.optionsMap['uomId'].find((u: any) => u.codeValue === row.uom || u.label === row.uom || u.name === row.uom);
+                        }
+                        console.log('UOM found for row:', found);
+                        if (found) {
+                            row.uomId = found.codeValue;
+                            console.log('Row after UOM mapping:', row);
+                        }
+                    }
+                    console.log('UOM mapping complete:', this.model.lines);
+                } else {
+                    console.log('UOM options not loaded yet, retrying...');
+                    setTimeout(waitForUomOptions, 100);
+                }
+            };
+            waitForUomOptions();
+        }
+        // Map UOM id to codeValue for existing tabular rows (dispatch/receive)
+        if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
+            // Wait for UOM options to load before mapping
+            const waitForUomOptions = () => {
+                if (this.optionsMap['uomId'] && this.optionsMap['uomId'].length) {
+                    for (const row of this.model.lines) {
+                        if (row.uomId) {
+                            const found = this.optionsMap['uomId'].find((u: any) => u.id === row.uomId || u.codeValue === row.uomId);
+                            if (found) {
+                                row.uomId = found.codeValue;
+                            }
+                        }
+                    }
+                } else {
+                    setTimeout(waitForUomOptions, 100);
+                }
+            };
+            waitForUomOptions();
+        }
+        // Ensure statusId is always 'Created' and not editable
+        this.model.statusId = 'Created';
+        // Ensure statusId is set in the model for display
+        this.model.statusId = 'Created';
         // Helper to parse date string to Date object
         const parseToDate = (val: any) => {
             if (!val) return val;
@@ -216,8 +281,7 @@ export class StockTransferFormComponent implements OnInit {
             } else {
                 this.model.receiveDate = parseToDate(this.model.receiveDate);
             }
-            // dispatchDate should be null in receive mode
-            this.model.dispatchDate = null;
+            // Do NOT set dispatchDate to null; preserve its value for display
         } else {
             // In add/edit mode, just convert if present
             if (this.model.dispatchDate) this.model.dispatchDate = parseToDate(this.model.dispatchDate);
@@ -251,15 +315,15 @@ export class StockTransferFormComponent implements OnInit {
             limit: 100,
             include: {
                 itemGroup: { select: { itemGroupName: true } },
-                itemSubGroup: { select: { itemSubGroupName: true } }
+                itemSubGroup: { select: { itemSubGroupName: true } },
+                uom: { select: { codeValue: true } },
             }
         }).subscribe(res => {
             this.optionsMap['itemId'] = (res?.data?.data || []).map((item: any) => ({
                 ...item,
                 displayLabel: `${item.itemCode} (${item.itemName})`
             }));
-            console.log('optionsMap[itemId] after load:', this.optionsMap['itemId']);
-            console.log('model.lines after load:', this.model.lines);
+
         });
         // Load Item Group
         this.orgService.getItemGroup({ page: 1, limit: 100 }).subscribe(res => {
@@ -283,7 +347,11 @@ export class StockTransferFormComponent implements OnInit {
 
     // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row
     onItemSelect(row: any, selectedId: any, by: 'itemName' | 'itemId' = 'itemId') {
+        console.log('UOM dropdown options:', this.optionsMap['uomId']);
         // Prevent duplicate itemName selection
+        console.log('onItemSelect called:', { row, selectedId, by });
+        const selectedItemDebug = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
+        console.log('Selected item for autofill:', selectedItemDebug);
         const duplicate = this.model.lines.some((r: any) => r !== row && r.itemName === selectedId);
         if (duplicate) {
             this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
@@ -292,10 +360,16 @@ export class StockTransferFormComponent implements OnInit {
         }
         const selectedItem = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
         if (selectedItem) {
+            console.log('Autofilling row with:', selectedItem);
             row['itemId'] = selectedItem.itemCode || selectedItem.code || selectedItem.id;
             row['itemName'] = selectedItem.id; // keep dropdown binding in sync
             row['itemGroupName'] = selectedItem.itemGroupName || selectedItem.itemGroup?.itemGroupName || selectedItem.itemGroupCode || selectedItem.itemGroup?.itemGroupCode || selectedItem.itemGroupId || selectedItem.itemGroup?.id;
             row['itemSubGroupName'] = selectedItem.itemSubGroupName || selectedItem.itemSubGroup?.itemSubGroupName || selectedItem.itemSubGroupId || selectedItem.itemSubGroup?.id;
+            // Autofill UOM from item API response
+            // Autofill UOM with codeValue (not id)
+            console.log('UOM for autofill:', selectedItem.uom);
+            row['uomId'] = selectedItem.uom?.codeValue || selectedItem.uomId || selectedItem.uom || '';
+            console.log('Row after autofill:', row);
         }
     }
 
@@ -310,20 +384,37 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     canAddTabularRow(): boolean {
-        // Get the last row in the table
+        // Check all rows for completeness
         const lines = Array.isArray(this.model.lines) ? this.model.lines : [];
-        if (lines.length === 0) return true;
-        const lastRow = lines[lines.length - 1];
-        if (!lastRow) return true;
-        const itemName = lastRow['itemName'];
-        const requestedQty = lastRow['requestedQty'];
-        const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
-        const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
-        // If either is filled, both must be filled
-        if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
-            return false;
+        for (const row of lines) {
+            const itemName = row['itemName'];
+            const requestedQty = row['requestedQty'];
+            const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
+            const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+            if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
+                return false;
+            }
         }
         return true;
+    }
+
+    getFirstIncompleteTabularRowIndex(): number {
+        const lines = Array.isArray(this.model.lines) ? this.model.lines : [];
+        for (let i = 0; i < lines.length; i++) {
+            const row = lines[i];
+            const itemName = row['itemName'];
+            const requestedQty = row['requestedQty'];
+            const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
+            const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+            // Block if either field is filled but not both, or both are empty
+            if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
+                return i;
+            }
+            if (!itemNameFilled && !requestedQtyFilled) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     getOptionLabel(field: any, option: any) {
@@ -408,7 +499,7 @@ export class StockTransferFormComponent implements OnInit {
                     dispatchedQty: row.dispatchedQty,
                     receivedQty: row.receivedQty,
                     stockStatusId: row.stockStatusId,
-                    uomId: row.uomId,
+                    uom: row.uomId, // This will now be codeValue, not id
                     remarks: row.remarks
                 };
                 // Only send id and istnId for dispatch and receive
