@@ -22,6 +22,7 @@
 				optionValue="id"
 				placeholder="Select Service"
 				inputId="service"
+				[appendTo]="'body'"
 				[filter]="true"
 				(onChange)="onPopupServiceChange()">
 			</p-dropdown>
@@ -35,6 +36,7 @@
 				optionValue="id"
 				placeholder="Select Sub Service"
 				inputId="subService"
+				[appendTo]="'body'"
 				[filter]="true">
 			</p-dropdown>
 		</div>
@@ -47,6 +49,7 @@
 				optionValue="id"
 				placeholder="Select Job Name"
 				inputId="quickCode"
+				[appendTo]="'body'"
 				[filter]="true">
 			</p-dropdown>
 		</div>
@@ -62,21 +65,23 @@
 
 <div class="job-master-form">
 	<div class="job-master-card">
-		<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-			<button type="button" (click)="goBack()" style="width:40px; height:40px; border-radius:50%; border:2px solid #1976d2; background:transparent; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;">
-				<span style="display:inline-block; width:20px; height:20px; border:none; color:#1976d2;">
-					<!-- Arrow SVG  -->
-					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-						<path d="M15 10H7M7 10L11 6M7 10L11 14" stroke="#1976d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-					</svg>
-				</span>
+		<div class="flex items-center gap-4 mb-6">
+			<button type="button"
+				(click)="goBack()"
+				class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
+				style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%; margin-right:0;">
+				<i class="pi pi-arrow-left text-xl text-blue-700"></i>
 			</button>
-			<h2 style="margin:0; font-size:1.5rem; font-weight:600; color:#222;">Job Master Form</h2>
+			<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+				<span class="text-base font-semibold tracking-wide">
+					Job Master Form
+				</span>
+			</div>
 		</div>
-		<div class="form-group row" style="display: flex; align-items: center; justify-content: flex-end; max-width: 900px; margin: 0 auto 1rem auto;">
-            <button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()"></button>
-        </div>
-        <div class="form-group row" style="display: flex; gap: 1.5rem; max-width: 900px; margin: 0 auto;">
+		<div style="position: relative; height: 0;">
+			<button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()" style="position: absolute; top: -32px; right: 0;"></button>
+		</div>
+	<div class="form-group row" style="display: flex; gap: 1.5rem; width: 100%; margin: 0;">
             <div style="flex: 1; min-width: 200px;">
                 <label for="mainService">Service</label>
                 <p-dropdown
@@ -86,6 +91,7 @@
                     optionValue="id"
                     placeholder="Select Service"
                     inputId="mainService"
+					[appendTo]="'body'"
                     [filter]="true"
                     (onChange)="onMainServiceChange()">
                 </p-dropdown>
@@ -99,6 +105,7 @@
                     optionValue="id"
                     placeholder="Select Sub Service"
                     inputId="mainSubService"
+					[appendTo]="'body'"
                     [filter]="true"
                     (onChange)="onMainSubServiceChange()">
                 </p-dropdown>
@@ -121,7 +128,7 @@
 	</div>
 
 	<!-- Card for Job Roles Table -->
-	<div *ngIf="model.jobId" class="jobrole-card" style="margin-top:2rem; box-shadow:0 2px 8px #eee; border-radius:8px; padding:1.5rem; background:#fff;">
+	<div *ngIf="model.jobId" class="jobrole-card" style="margin-top:2rem; box-shadow:0 2px 8px #eee; border-radius:8px; padding:0 1rem; background:#fff;">
 			<p-dialog header="Add Job Role" [(visible)]="showAddJobRoleDialog" [modal]="true" [closable]="false" [style]="{width: '600px', maxWidth: '90vw', height: '500px', maxHeight: '90vh'}">
 				<div *ngIf="errorMessage" class="error-text" style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">
 					{{ errorMessage }}
@@ -147,19 +154,23 @@
 					<button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="closeAddJobDialog()"></button>
 				</div>
 			</p-dialog>
-		<h3>Task Table</h3>
-			<p-table [value]="model.taskMaster">
+		<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700 mb-4">
+			<span class="text-base font-semibold tracking-wide">Task Table</span>
+		</div>
+			<p-table [value]="model.taskMaster" styleClass="p-datatable-sm" [style]="{'borderRadius':'8px','overflow':'hidden','border':'1px solid #e5e7eb'}">
 				<ng-template pTemplate="header">
 					<tr>
-						<th>Name</th>
-						<th>Title</th>
-						<th>Description</th>
-						<th>Sequence</th>
-						<th style="width:120px; text-align:center;">Actions</th>
+						<th style="background-color: #3b82f6; color: #fff; width:40px;">#</th>
+						<th style="background-color: #3b82f6; color: #fff;">Name</th>
+						<th style="background-color: #3b82f6; color: #fff;">Title</th>
+						<th style="background-color: #3b82f6; color: #fff;">Description</th>
+						<th style="background-color: #3b82f6; color: #fff;">Sequence</th>
+						<th style="width:120px; text-align:center; background-color: #3b82f6; color: #fff;">Actions</th>
 					</tr>
 				</ng-template>
 				<ng-template pTemplate="body" let-task let-i="rowIndex">
-					<tr>
+					<tr style="background-color: #f8fafc; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#e0e7ef'" onmouseout="this.style.backgroundColor='#f8fafc'">
+						<td>{{ i + 1 }}</td>
 						<td>
 							<ng-container *ngIf="task.editing; else viewTaskName">
 								<input pInputText [(ngModel)]="task.name" placeholder="Name" style="width:100%;" />
@@ -185,17 +196,19 @@
 							<ng-template #viewTaskSeq>{{ task.sequence }}</ng-template>
 						</td>
 						<td style="text-align:center;">
-							<ng-container *ngIf="task.editing; else taskActionBtns">
-								<button pButton type="button" icon="pi pi-check" class="p-button-sm" (click)="saveJobRoleEdit(task)"></button>
-								<button pButton type="button" icon="pi pi-times" class="p-button-sm p-button-secondary" (click)="cancelJobRoleEdit(task)"></button>
-							</ng-container>
-							<ng-template #taskActionBtns>
-								<button pButton type="button" icon="pi pi-pencil" class="p-button-sm" (click)="editJobRoleRow(task)"></button>
-								<button pButton type="button" icon="pi pi-trash" class="p-button-sm p-button-danger" (click)="confirmDeleteJobRole(task, i)"></button>
-							</ng-template>
+							<div class="flex gap-2 justify-center">
+								<ng-container *ngIf="task.editing; else taskActionBtns">
+									<button pButton type="button" icon="pi pi-check" class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only" (click)="saveJobRoleEdit(task)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+									<button pButton type="button" icon="pi pi-times" class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only" (click)="cancelJobRoleEdit(task)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+								</ng-container>
+								<ng-template #taskActionBtns>
+									<button pButton type="button" icon="pi pi-pencil" class="p-button-sm p-button-info p-button-outlined p-button-rounded p-button-icon-only" (click)="editJobRoleRow(task)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+									<button pButton type="button" icon="pi pi-trash" class="p-button-sm p-button-danger p-button-outlined p-button-rounded p-button-icon-only" (click)="confirmDeleteJobRole(task, i)" style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+								</ng-template>
+							</div>
 						</td>
 					</tr>
 				</ng-template>
 			</p-table>
-	<button pButton type="button" label="Add Job Role" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
+	<button pButton type="button" label="Add Job Role" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem; margin-bottom:2rem;" (click)="addNewJobRoleRow()"></button>
 	</div>

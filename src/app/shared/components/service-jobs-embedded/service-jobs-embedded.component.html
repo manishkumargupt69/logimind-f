@@ -23,108 +23,126 @@
   <div *ngIf="services.length > 0">
     <!-- Summary Cards -->
     <div class="summary-cards">
-    <div class="summary-card">
-      <div class="card-icon">
-        <i class="pi pi-briefcase"></i>
+      <div class="summary-card">
+        <div class="card-icon">
+          <i class="pi pi-briefcase"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-value">{{ getTotalServices() }}</span>
+          <span class="card-label">Total Services</span>
+        </div>
       </div>
-      <div class="card-content">
-        <span class="card-value">{{ getTotalServices() }}</span>
-        <span class="card-label">Total Services</span>
+      <div class="summary-card">
+        <div class="card-icon">
+          <i class="pi pi-list"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-value">{{ getTotalJobs() }}</span>
+          <span class="card-label">Total Jobs</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="card-icon">
+          <i class="pi pi-check-square"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-value">{{ getTotalTasks() }}</span>
+          <span class="card-label">Total Tasks</span>
+        </div>
       </div>
     </div>
-    <div class="summary-card">
-      <div class="card-icon">
-        <i class="pi pi-list"></i>
-      </div>
-      <div class="card-content">
-        <span class="card-value">{{ getTotalJobs() }}</span>
-        <span class="card-label">Total Jobs</span>
-      </div>
-    </div>
-    <div class="summary-card">
-      <div class="card-icon">
-        <i class="pi pi-check-square"></i>
-      </div>
-      <div class="card-content">
-        <span class="card-value">{{ getTotalTasks() }}</span>
-        <span class="card-label">Total Tasks</span>
-      </div>
-    </div>
-  </div>
 
-  <!-- Services List -->
-  <div class="services-list">
-    <div *ngFor="let service of services; trackBy: trackByServiceCode" class="service-card">
-      <div class="service-header" (click)="toggleServiceExpansion(service)">
-        <div class="service-info">
-          <div class="service-title">
-            <h4>{{ service.serviceName.codeValue }}</h4>
-            <span class="service-code">{{ service.serviceCode }}</span>
+    <!-- Services List -->
+    <div class="services-list">
+      <div *ngFor="let service of services" class="service-card">
+        <div class="service-header" (click)="toggleServiceExpansion(service)">
+          <div class="service-info">
+            <div class="service-title">
+              <h4>{{ service.serviceName.codeValue }}</h4>
+              <span class="service-code">{{ service.serviceCode }}</span>
+            </div>
+          </div>
+          <div class="service-stats">
+            <span class="jobs-count">{{ service.SubService?.length || 0 }} subservices</span>
+          </div>
+          <div class="service-actions">
+            <button 
+              pButton 
+              type="button" 
+              [icon]="service.isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+              class="p-button-text p-button-sm"
+              pTooltip="Toggle Details"
+            ></button>
           </div>
         </div>
-        <div class="service-stats">
-          <span class="jobs-count">{{ service.serviceJobMap.length }} jobs</span>
-          <span class="tasks-count">{{ getTotalTasksForService(service) }} tasks</span>
-        </div>
-        <div class="service-actions">
-          <button 
-            pButton 
-            type="button" 
-            [icon]="service.isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-            class="p-button-text p-button-sm"
-            pTooltip="Toggle Details"
-          ></button>
-        </div>
-      </div>
 
-      <!-- Service Jobs -->
-      <div class="service-jobs" *ngIf="service.isExpanded">
-        <div class="jobs-header">
-          <h5>Jobs</h5>
-          <span class="jobs-subtitle">Execution plan for {{ service.serviceName.codeValue }}</span>
-        </div>
-        <div class="jobs-list">
-          <div *ngFor="let jobMap of service.serviceJobMap; trackBy: trackByJobCode" class="job-item">
-            <div class="job-content">
-              <div class="job-info">
-                <div class="job-title">
-                  <span class="job-name">{{ jobMap.job.jobName.codeValue }}</span>
-                  <span class="job-code">{{ jobMap.job.jobCode }}</span>
+        <!-- SubServices -->
+        <div class="service-jobs" *ngIf="service.isExpanded">
+          <div class="jobs-header">
+            <h5>SubServices</h5>
+            <span class="jobs-subtitle">Execution plan for {{ service.serviceName.codeValue }}</span>
+          </div>
+          <div class="jobs-list">
+            <div *ngFor="let sub of service.SubService" class="subservice-item">
+              <div class="subservice-title">
+                <strong>{{ sub.name }}</strong>
+                <span class="subservice-desc">{{ sub.description }}</span>
+              </div>
+              <!-- Jobs -->
+              <div *ngIf="sub.JobMaster && sub.JobMaster.length > 0">
+                <div class="jobs-header">
+                  <h6>Jobs</h6>
                 </div>
-                <div class="job-description">
-                  {{ jobMap.job.description || jobMap.job.instructions || 'No description available' }}
-                </div>
-              </div>
-              <div class="job-stats">
-                <span class="tasks-count">{{ jobMap.job.tasks?.length || 0 }} tasks</span>
-              </div>
-            </div>
-            
-            <!-- Job Tasks -->
-            <div class="job-tasks" *ngIf="jobMap.job.tasks && jobMap.job.tasks.length > 0">
-              <div class="tasks-header">
-                <h6>Tasks</h6>
-              </div>
-              <div class="tasks-list">
-                <div *ngFor="let task of jobMap.job.tasks; trackBy: trackByTaskCode" class="task-item">
-                  <div class="task-content">
-                    <div class="task-info">
-                      <div class="task-title">
-                        <span class="task-name">{{ task.taskName }}</span>
-                        <span class="task-code">{{ task.taskCode }}</span>
+                <div class="jobs-list">
+                  <div *ngFor="let job of sub.JobMaster" class="job-item">
+                    <div class="job-title">
+                      <span class="job-name">{{ job.jobName.codeValue }}</span>
+                      <span class="job-code">{{ job.jobCode }}</span>
+                      <span class="job-status-badge" [ngClass]="{
+                        'badge-pending': job.status === 'Pending',
+                        'badge-completed': job.status === 'Completed',
+                        'badge-inprogress': job.status === 'In Progress'
+                      }">{{ job.status || 'Pending' }}</span>
+                    </div>
+                    <div class="job-description">
+                  
+                      <div *ngIf="job.description || job.instructions">
+                        {{ job.description || job.instructions || 'No description available' }}
                       </div>
-                      <div class="task-description">
-                        {{ task.description || 'No description available' }}
+                    </div>
+                    <!-- Tasks -->
+                    <div *ngIf="job.TaskMaster && job.TaskMaster.length > 0">
+                      <div class="tasks-header">
+                        <strong>Tasks</strong>
+                      </div>
+                      <div class="tasks-list">
+                        <div *ngFor="let task of job.TaskMaster" class="task-item">
+                          <div class="task-title">
+                            <span>{{ task.title }}</span>
+                            <span class="task-seq">Seq: {{ task.sequence }}</span>
+                            <span class="task-status-badge" [ngClass]="{
+                              'badge-pending': task.status === 'Pending',
+                              'badge-completed': task.status === 'Completed',
+                              'badge-inprogress': task.status === 'In Progress'
+                            }">{{ task.status || 'Pending' }}</span>
+                          </div>
+                          <div class="task-desc">
+                         
+                            <div >
+                              {{ task.description }}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
+              <div *ngIf="!sub.JobMaster || sub.JobMaster.length === 0" class="no-jobs">No jobs for this subservice.</div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  </div> <!-- Close services content div -->
+    </div> <!-- Close services content div -->
 </div>
