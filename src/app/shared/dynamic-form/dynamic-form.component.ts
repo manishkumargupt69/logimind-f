@@ -1,3 +1,5 @@
+
+
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -117,6 +119,10 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  // TrackBy function for tabular rows to force re-render on _rowId change
+  trackByRowId(index: number, item: any) {
+    return item._rowId || index;
+  }
   // Store base values for incDecKey fields (dynamic, config-driven)
   incDecBase: { [key: string]: number } = {};
   // Helper to get allowed min/max for any incDecKey field (dynamic)
@@ -146,6 +152,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fromGeoNameControl = this.form.get('fromGeoName');
     if (fromGeoNameControl) {
       fromGeoNameControl.valueChanges.subscribe(val => {
+        // If fromGeoName is empty, clear all 'via' tabular rows
+        if (!val) {
+          if (this.tabularFieldData['via']) {
+            this.tabularFieldData['via'] = [];
+            // Also reset tabular form controls if needed
+            if (this.tabularForms['via']) {
+              this.tabularForms['via'].reset({}, { emitEvent: false });
+            }
+            this.syncFormArrayWithTabularData('via');
+            this.triggerValidationUpdate();
+          }
+        }
         this.syncTransportRouteFromGeoNameToVia(val);
       });
     }
@@ -420,7 +438,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       group[field.name] = control;
     }
 
-    this.form = this.fb.group(group, { validators: [volumePackingValidator] });
+    // Add distanceRouteKmValidator for transport-route only
+    const validators = [volumePackingValidator];
+    if (this.master === 'transport-route') {
+      validators.push(distanceRouteKmValidator);
+    }
+    this.form = this.fb.group(group, { validators });
 
 
     // Hardcoded validation for transport-route: if tabularFieldData['via'] has entries, only LAST entry's 'to' must match main form's toGeoName
@@ -770,9 +793,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           kilometers: v.kilometers
         }));
       }
-      // Remove fromGeoType and toGeoType from transport-route payload
-      delete finalPayload.fromGeoType;
-      delete finalPayload.toGeoType;
+
       // Ensure routeKm is an integer if present
       if (finalPayload.routeKm !== undefined) {
         finalPayload.routeKm = parseInt(finalPayload.routeKm, 10);
@@ -896,7 +917,38 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
 
+    // Custom cantSame validator
+    if (field?.cantSame) {
+      validators.push(this.cantSameValidator(field.name, field.cantSame));
+    }
+
     return validators;
+  }
+
+  /**
+   * Custom validator to ensure two fields are not the same
+   * @param fieldName - The name of the current field
+   * @param cantSameField - The name of the field to compare against
+   */
+  cantSameValidator(fieldName: string, cantSameField: string) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!this.form) {
+        return null;
+      }
+      const compareControl = this.form.get(cantSameField);
+      if (!compareControl) {
+        return null;
+      }
+      const currentValue = control.value;
+      const compareValue = compareControl.value;
+      console.log('[cantSameValidator]', fieldName, '=', currentValue, '|', cantSameField, '=', compareValue);
+      const isSame = currentValue && compareValue && currentValue === compareValue;
+      if (isSame) {
+        console.log('[cantSameValidator] ERROR: Fields are the same, setting cantSame error for', fieldName);
+        return { cantSame: true };
+      }
+      return null;
+    };
   }
 
   getFormControl(fieldName: string): FormControl | null {
@@ -2458,14 +2510,41 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const formGroup: { [key: string]: any } = {};
     tabularField.config.tabular.columns.forEach((column: any) => {
-      const validators = this.buildValidators(column);
       const defaultValue = column.type === 'checkbox'
         ? (column.config?.defaultValue ?? false)
         : '';
-      formGroup[column.name] = [defaultValue, validators];
+      // For 'from' and 'to', add custom validator comparing both fields in the tabular form
+      if (column.name === 'from' || column.name === 'to') {
+        formGroup[column.name] = [defaultValue, [
+          (control: AbstractControl) => {
+            const group = control.parent as FormGroup;
+            if (!group) return null;
+            const fromVal = group.get('from')?.value;
+            const toVal = group.get('to')?.value;
+            console.log('[tabular cantSameValidator]', 'from:', fromVal, 'to:', toVal);
+            if (fromVal && toVal && fromVal === toVal) {
+              return { cantSame: true };
+            }
+            return null;
+          }
+        ]];
+      } else {
+        const validators = this.buildValidators(column);
+        formGroup[column.name] = [defaultValue, validators];
+      }
     });
 
     const form = this.fb.group(formGroup);
+
+    // Disable controls based on config.editable
+    tabularField.config.tabular.columns.forEach((column: any) => {
+      const control = form.get(column.name);
+      if (control) {
+        if (column.config?.editable === false) {
+          control.disable({ emitEvent: false });
+        }
+      }
+    });
 
     // Total cost calculation
     const qtyControl = form.get('qty');
@@ -2504,24 +2583,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Immediately add new row to tabularFieldData
     this.tabularFieldData[fieldName].push({ ...defaultValues });
-    console.log('[Tabular Add] Added new row:', defaultValues);
 
-    // Disable 'from' field in tabular form (always read-only)
-    if (this.tabularForms[fieldName].get('from')) {
-      this.tabularForms[fieldName].get('from')?.disable({ emitEvent: false });
-    }
-
-    // Optionally, enable only 'to' and 'distance' fields
-    if (this.tabularForms[fieldName].get('to')) {
-      this.tabularForms[fieldName].get('to')?.enable({ emitEvent: false });
-    }
-    if (this.tabularForms[fieldName].get('distance')) {
-      this.tabularForms[fieldName].get('distance')?.enable({ emitEvent: false });
-    }
-    // If you want to disable all other fields except 'to' and 'distance', do so here
-    Object.keys(this.tabularForms[fieldName].controls).forEach(ctrlName => {
-      if (ctrlName !== 'from' && ctrlName !== 'to' && ctrlName !== 'distance') {
-        this.tabularForms[fieldName].get(ctrlName)?.enable({ emitEvent: false });
+    // Enable/disable tabular controls based on config.editable
+    const tabularField = this.tabularFields.find(f => f.name === fieldName);
+    const columns = tabularField?.config?.tabular?.columns || [];
+    columns.forEach((col: any) => {
+      const control = this.tabularForms[fieldName].get(col.name);
+      if (control) {
+        if (col.config?.editable === false) {
+          control.disable({ emitEvent: false });
+        } else {
+          control.enable({ emitEvent: false });
+        }
       }
     });
   }
@@ -2546,6 +2619,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
 
     this.tabularForms[fieldName]?.patchValue(patchedItem, { emitEvent: false });
+
+    // Enable/disable tabular controls based on config.editable
+    columns.forEach((col: any) => {
+      const control = this.tabularForms[fieldName].get(col.name);
+      if (control) {
+        if (col.config?.editable === false) {
+          control.disable({ emitEvent: false });
+        } else {
+          control.enable({ emitEvent: false });
+        }
+      }
+    });
 
     // --- Dependent autofill logic for tabular fields after edit ---
     columns.forEach((col: any) => {
@@ -2612,7 +2697,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     if (this.tabularForms[fieldName].valid) {
-      const formValue = this.tabularForms[fieldName]?.value;
+      const formValue = this.tabularForms[fieldName]?.getRawValue();
       const convertedValue = this.convertTabularFormValuesToActualValues(fieldName, formValue);
 
       // Existing serviceNameId duplicate check (do not remove)
@@ -2700,11 +2785,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     form.patchValue(defaultValues || {}, { emitEvent: false });
 
-    // Explicitly reset multi-select controls
+    // Explicitly reset multi-select controls and set disabled state based on config
     this.getTabularColumns({ name: fieldName }).forEach(col => {
+      const control = form.get(col.name);
       if (col.type === 'multi-select') {
-        const control = form.get(col.name);
         control?.setValue([], { emitEvent: false });
+      }
+      if (control) {
+        if (col.config?.editable === false) {
+          control.disable({ emitEvent: false });
+        } else {
+          control.enable({ emitEvent: false });
+        }
       }
     });
 
@@ -2739,13 +2831,43 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Handle deleting row
   onTabularDelete(item: any, index: number, fieldName: string) {
+    // Only update tabular input form's 'from' field value inside the confirmation accept callback, after lastToValue is set
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this item?',
       accept: () => {
-        this.tabularFieldData[fieldName].splice(index, 1);
+        if (fieldName === 'via') {
+          try {
+            // Delete the selected row and all rows below it
+            this.tabularFieldData[fieldName].splice(index);
+            // Set tabular 'from' field to last VIA 'to' value and log for copy-paste
+            const tabularData = this.tabularFieldData[fieldName];
+            let lastToValue = '';
+            if (tabularData.length > 0) {
+              lastToValue = tabularData[tabularData.length - 1].to || '';
+            }
+            for (let i = 0; i < tabularData.length; i++) {
+              tabularData[i].from = lastToValue;
+              tabularData[i]._rowId = Date.now() + i; // Add unique row id
+            }
+            // Force UI update by reassigning array
+            this.tabularFieldData[fieldName] = [...tabularData];
+            // Also update tabular input form's 'from' field value (after lastToValue is set)
+            if (this.tabularForms[fieldName]) {
+              const fromControl = this.tabularForms[fieldName].get('from');
+              if (fromControl) {
+                fromControl.setValue(lastToValue, { emitEvent: true });
+              }
+            }
+          } catch (err) {
+          }
+        } else {
+          // Default: delete only the selected row
+          this.tabularFieldData[fieldName].splice(index, 1);
+        }
 
         // Synchronize FormArray with tabular data
         this.syncFormArrayWithTabularData(fieldName);
+        const formArray = this.form.get(fieldName);
 
         // Always trigger validation update after delete
         this.triggerValidationUpdate();
@@ -2862,7 +2984,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Add controls to match the data length
     for (let i = 0; i < data.length; i++) {
-      formArray.push(this.fb.control(data[i]));
+      // Always push a new object reference to force change detection
+      formArray.push(this.fb.control({ ...data[i] }));
     }
 
     // Update validity and trigger validation
@@ -3018,7 +3141,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // Get tabular data for a specific field
   getTabularData(fieldName: string): any[] {
     const data = this.tabularFieldData[fieldName] || [];
-    return data;
+    // Always return a new array reference to trigger change detection
+    return [...data];
   }
 
 
@@ -3029,11 +3153,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Get field error message for tabular forms
   getFieldErrorMessage(column: any, fieldName: string): string {
-    if (!column.validations) return '';
-
-    const control = this.tabularForms[fieldName]?.get(column.name);
+    // Support both tabular and main form fields
+    let control = this.tabularForms[fieldName]?.get(column.name);
+    if (!control) control = this.form.get(column.name);
     if (!control || !control.errors) return '';
 
+    if (control.errors['distanceRange']) {
+      // Try to get googleKm value for min/max calculation
+      const googleControl = this.form.get('googleKm');
+      const googleVal = googleControl ? parseFloat(googleControl.value) : NaN;
+      if (!isNaN(googleVal)) {
+        const min = (googleVal * 0.9).toFixed(2);
+        const max = (googleVal * 1.1).toFixed(2);
+        return `Route distance must be between ${min} and ${max} km (±10% of Google distance).`;
+      }
+      return 'Route distance must be within ±10% of Google distance.';
+    }
+    if (control.errors['cantSame']) {
+      return column.errorMessages?.cantSame || 'From and To location cannot be same.';
+    }
     if (control.errors['required']) {
       return column.errorMessages?.required || `${column.label} is required`;
     }
@@ -3049,7 +3187,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (control.errors['email']) {
       return column.errorMessages?.email || `Invalid email format for ${column.label}`;
     }
-
     return '';
   }
 
@@ -3360,7 +3497,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             const options = this.fieldOptions[key] || [];
             const optionValue = column.options.optionValue;
             let selectedObject = options.find((opt: any) => opt[optionValue] === selectedId);
-            
+
             // If not found, try childValue (for dependent)
             if (!selectedObject && column.options?.type === 'dependent' && column.options?.childValue) {
               selectedObject = options.find((opt: any) => opt[column.options.childValue] === selectedId);
@@ -3519,4 +3656,41 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
 
+}
+function distanceRouteKmValidator(form: AbstractControl): ValidationErrors | null {
+  if (!(form instanceof FormGroup)) return null;
+  // Use correct field names from config
+  const googleControl = form.get('googleKm');
+  const routeControl = form.get('routeKm');
+  if (!googleControl || !routeControl) {
+    console.log('[distanceRouteKmValidator] Missing controls:', { googleControl, routeControl });
+    return null;
+  }
+  const googleVal = parseFloat(googleControl.value);
+  const routeVal = parseFloat(routeControl.value);
+  console.log('[distanceRouteKmValidator] Values:', { googleVal, routeVal });
+  if (isNaN(googleVal) || isNaN(routeVal)) {
+    console.log('[distanceRouteKmValidator] One or both values are NaN');
+    return null;
+  }
+  const min = googleVal * 0.9;
+  const max = googleVal * 1.1;
+  console.log('[distanceRouteKmValidator] Allowed range:', { min, max });
+  if (routeVal < min || routeVal > max) {
+    console.log('[distanceRouteKmValidator] INVALID: routeVal out of range');
+    routeControl.setErrors({ ...(routeControl.errors || {}), distanceRange: true });
+    return { distanceRange: true };
+  } else {
+    if (routeControl.hasError && routeControl.hasError('distanceRange')) {
+      console.log('[distanceRouteKmValidator] Clearing previous distanceRange error');
+      const otherErrors = { ...routeControl.errors };
+      delete otherErrors['distanceRange'];
+      if (Object.keys(otherErrors).length === 0) {
+        routeControl.setErrors(null);
+      } else {
+        routeControl.setErrors(otherErrors);
+      }
+    }
+  }
+  return null;
 }

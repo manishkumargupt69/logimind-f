@@ -82,7 +82,8 @@
           *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched"
           class="text-red-500 text-sm mt-1"
         >
-          <span>{{ getFormControl(field.name) | formError: field }}</span>
+          <span *ngIf="field.name === 'routeKm'">{{ getFieldErrorMessage(field, '') }}</span>
+          <span *ngIf="field.name !== 'routeKm'">{{ getFormControl(field.name) | formError: field }}</span>
         </div>
       </div>
     </ng-template>

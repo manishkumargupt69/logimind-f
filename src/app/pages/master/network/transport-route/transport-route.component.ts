@@ -55,7 +55,7 @@ export class TransportRouteComponent implements OnDestroy {
   };
 
   exportFn = (payload: any) => this.networkService.getTransportRoute(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -98,7 +98,7 @@ export class TransportRouteComponent implements OnDestroy {
     };
 
     this.networkService.getTransportRoute(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.transports || [];
+      this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
@@ -167,16 +167,18 @@ export class TransportRouteComponent implements OnDestroy {
     return {
       name: value.name || '',  // Route name
       from: value.fromGeoName || '',  // Starting point (e.g., Delhi)
+      fromGeoType: value.fromGeoType || '', // Added fromGeoType
       fromGoogleLoc: {
         latitude: parseFloat(value.fromGoogleLocLatitude) || 0,  // Ensure latitude is a number
         longitude: parseFloat(value.fromGoogleLocLongitude) || 0  // Ensure longitude is a number
       },
       to: value.toGeoName || '',  // Destination (e.g., Mumbai)
+      toGeoType: value.toGeoType || '', // Added toGeoType
       toGoogleLoc: {
         latitude: parseFloat(value.toGoogleLocLatitude) || 0,  // Ensure latitude is a number
         longitude: parseFloat(value.toGoogleLocLongitude) || 0  // Ensure longitude is a number
       },
-      transportMode: value.transportModeId || 'Road',  // Mode of transport (e.g., Road)
+      transportMode: value.transportModeId || '',  // Mode of transport (e.g., Road)
       googleKm: parseFloat(value.googleKm) || 0,  // Google distance, ensure it’s a number
       routeKm: parseFloat(value.routeKm) || 0,  // Ensure routeKm is a float, fix this!
       t_hrs: parseInt(value.t_hrs) || 0,  // Travel hours, ensure it’s an integer
