@@ -80,10 +80,43 @@ interface StepItem {
 })
 export  class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Helper: get label from value for a given field (same as booking create)
- 
+   isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any): boolean {
+    if (!array || !newValue) return false;
+    const keyList = Array.isArray(keys) ? keys : [keys];
+      return array.controls.some((control, idx) => {
+    let duplicateField: string | null = null;
+        const isDuplicate = keyList.every(key => {
+          let result;
+          if (key === 'dimensions') {
+            const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+            const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+            result = valA === valB;
+          } else {
+            result = control.get(key)?.value === newValue[key];
+          }
+          if (!result && duplicateField === null) duplicateField = key;
+          return result;
+        });
+        if (isDuplicate) {
+          console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
+          keyList.forEach(key => {
+            let valA = control.get(key)?.value;
+            let valB = newValue[key];
+            if (key === 'dimensions') {
+              valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+              valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+            }
+            console.log(`Field '${key}': existing='${valA}', new='${valB}'`);
+          });
+        }
+        return isDuplicate;
+      });
+  }
   fieldVisibilityConfig = CN_MANAGEMENT_FORM_VISIBILITY_CONFIG;
 
-  
+   previewedDocumentUrl: string | null = null;
+  previewType: 'pdf' | 'image' | 'download' | null = null;
+  documentsToDelete: string[] = [];
   
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
@@ -766,9 +799,23 @@ isFieldVisible(fieldKey: string): boolean {
   // File upload document actions (different from existing document methods)
   previewFileDocument(doc: any) {
     if (doc.signedUrl) {
-      window.open(doc.signedUrl, '_blank');
+      const url = doc.signedUrl;
+      const type = (doc.documentType || '').toLowerCase();
+      if (type === 'invoice' || url.endsWith('.pdf')) {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'pdf';
+      } else if (/\.(jpg|jpeg|png|gif)$/i.test(url)) {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'image';
+      } else {
+        this.previewedDocumentUrl = url;
+        this.previewType = 'download';
+      }
+      this.documentPreviewVisible = true;
     } else if (doc.objectURL) {
-      window.open(doc.objectURL, '_blank');
+      this.previewedDocumentUrl = doc.objectURL;
+      this.previewType = 'download';
+      this.documentPreviewVisible = true;
     }
   }
 
@@ -783,12 +830,6 @@ isFieldVisible(fieldKey: string): boolean {
     }
   }
 
-  removeFileDocument(index: number) {
-    this.displayDocumentArray.splice(index, 1);
-    this.cnForm.patchValue({
-      documents: [...this.displayDocumentArray]
-    });
-  }
 
   // Save document with files
 
@@ -870,10 +911,27 @@ isFieldVisible(fieldKey: string): boolean {
     console.log('Download file:', file.name);
   }
 
+ 
   onFileDelete(fileId: string) {
-    // Handle file deletion if needed
-    console.log('Delete file:', fileId);
+        console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
+
+    // Find the file in displayDocumentArray or uploadedFiles
+    const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
+    if (this.isEditMode && doc && doc.id) {
+      if (!this.documentsToDelete.includes(doc.id)) {
+        this.documentsToDelete.push(doc.id);
+      }
+    }
+    // Remove from displayDocumentArray if present
+    this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    // Remove from uploadedFiles if present
+    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    // Update form array
+    this.cnForm.patchValue({ documents: [...this.displayDocumentArray] });
+    // Only use this handler for deletion
+    // Remove legacy/unused deletion logic
   }
+
 
   private updateDocumentsArray() {
     // Convert uploaded files to document form array format
@@ -1077,16 +1135,20 @@ isFieldVisible(fieldKey: string): boolean {
     });
   }
 
-  // Charge management - Refactored to use common functions
+ // Charge management - Refactored to use common functions
   addCharge(): void {
-    const defaultValues = {
-      chargeTypeId: '', chargeRate: 0, chargeable: false, UOMId: '',
-      chargeValue: 0, taxRate: 0, taxValue: 0, totalAmount: 0
-    };
-    this.addArrayItemGeneric(this.tempChargeForm, this.editingChargeIndex, defaultValues, 'Charge');
+    // When opening add charge, reset form and mark controls as untouched
     this.editingChargeIndex = -1;
-    this.addChargeCalculationListeners();
+    this.tempChargeForm.reset();
+    Object.keys(this.tempChargeForm.controls).forEach(key => {
+      this.tempChargeForm.get(key)?.markAsUntouched();
+      this.tempChargeForm.get(key)?.setErrors(null);
+    });
+    // Show the add charge form (UI logic)
+    // Do not validate here; validation will be checked on save
+    // If you use a dialog, open it here
   }
+
 
   editCharge(index: number): void {
     this.editArrayItemGeneric(this.ChargeArray, this.tempChargeForm, index, 'Charge');
@@ -1095,11 +1157,35 @@ isFieldVisible(fieldKey: string): boolean {
   }
 
   saveCharge(): void {
+    // Mark all controls as touched to trigger validation
+    Object.keys(this.tempChargeForm.controls).forEach(key => {
+      this.tempChargeForm.get(key)?.markAsTouched();
+    });
+    
+    // Ensure taxValue is auto-calculated before validation
+    this.calculateTaxValue();
+    // Only rely on Validators.min(1) for all except taxRate
+    // taxRate can be 0 or more, but must not be null/undefined
+    if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
+      this.showErrorMessage('Tax Rate is required.');
+      return;
+    }
+    if (this.tempChargeForm.invalid) {
+      this.showErrorMessage('Please fill all required charge fields before saving.');
+      return;
+    }
+    // Check for duplicate by all required fields
+    const requiredFields = ['chargeTypeId', 'chargeRate', 'chargeable', 'UOMId', 'chargeValue', 'taxRate', 'taxValue', 'totalAmount'];
+    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value)) {
+      this.showErrorMessage('Duplicate charge entry not allowed.');
+      return;
+    }
+    // Save the charge
     const validators = {
-      chargeTypeId: [], chargeRate: [, Validators.min(0)],
-      chargeable: [], UOMId: [],
-      chargeValue: [, Validators.min(0)], taxRate: [, Validators.min(0)],
-      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(0)]
+      chargeTypeId: [], chargeRate: [, Validators.min(1)],
+      chargeable: [, Validators.min(1)], UOMId: [],
+      chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
+      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
     };
     this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
   }
@@ -1112,15 +1198,20 @@ isFieldVisible(fieldKey: string): boolean {
     this.removeArrayItem(this.ChargeArray, index, 1);
   }
 
-  // Instruction management - Refactored to use common functions
+   // Instruction management - Refactored to use common functions
   addInstruction(): void {
     const defaultValues = { instructionType: '', instructionName: '', description: '', isAutoPopulated: false };
-    this.addArrayItemGeneric(this.tempInstructionForm, this.editingInstructionIndex, defaultValues, 'Instruction');
     this.editingInstructionIndex = -1;
+    this.tempInstructionForm.reset(defaultValues);
+    Object.keys(this.tempInstructionForm.controls).forEach(key => {
+      this.tempInstructionForm.get(key)?.markAsUntouched();
+      this.tempInstructionForm.get(key)?.setErrors(null);
+    });
+    // Dynamically set required validators for manual instructions
+    this.setInstructionValidators();
   }
 
   editInstruction(index: number): void {
-    // Check if this is an auto-populated instruction
     const instruction = this.instructionsArray.at(index);
     if (instruction.get('isAutoPopulated')?.value === true) {
       this.messageService.add({
@@ -1130,18 +1221,50 @@ isFieldVisible(fieldKey: string): boolean {
       });
       return;
     }
-    
     this.editArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, index, 'Instruction');
     this.editingInstructionIndex = index;
+    // Dynamically set required validators for manual instructions
+    this.setInstructionValidators();
   }
-
   saveInstruction(): void {
+    Object.keys(this.tempInstructionForm.controls).forEach(key => {
+      this.tempInstructionForm.get(key)?.markAsTouched();
+    });
+    // Dynamically set required validators for manual instructions
+    this.setInstructionValidators();
+    if (this.tempInstructionForm.invalid) {
+      // Do not show a combined error, let the template show field errors
+      return;
+    }
+    // Check for duplicate by all required fields
+    const requiredFields = ['instructionType', 'instructionName', 'description', 'isAutoPopulated'];
+    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value)) {
+      this.showErrorMessage('Duplicate instruction entry not allowed.');
+      return;
+    }
     const validators = {
       instructionType: [], instructionName: [], description: [],
-      isAutoPopulated: [] // No validation needed for this flag
+      isAutoPopulated: []
     };
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
+}
+/**
+ * Dynamically sets required validators for instructionType and instructionName
+ * Only required for manual instructions (isAutoPopulated: false)
+ */
+private setInstructionValidators(): void {
+  const isManual = !this.tempInstructionForm.get('isAutoPopulated')?.value;
+  if (isManual) {
+    this.tempInstructionForm.get('instructionType')?.setValidators([Validators.required]);
+    this.tempInstructionForm.get('instructionName')?.setValidators([Validators.required]);
+  } else {
+    this.tempInstructionForm.get('instructionType')?.clearValidators();
+    this.tempInstructionForm.get('instructionName')?.clearValidators();
   }
+  this.tempInstructionForm.get('instructionType')?.updateValueAndValidity();
+  this.tempInstructionForm.get('instructionName')?.updateValueAndValidity();
+}
+
 
   cancelInstructionEdit(): void {
     this.cancelArrayEditGeneric(this.tempInstructionForm, 'editingInstructionIndex', 'Instruction');
@@ -1169,68 +1292,129 @@ isFieldVisible(fieldKey: string): boolean {
 
   // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
+    // When opening add goods, add a default entry and reset form
     const defaultValues = {
-      ghuid: '',  ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '',quantity: 0, weight: 0,
-      dimensions: '', volume: 0,  materialId: '', goodsValue: 0,
+      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null,
+      dimensions: '', volume: null, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
+    this.tempShipmentForm.reset(defaultValues);
+    Object.keys(this.tempShipmentForm.controls).forEach(key => {
+      this.tempShipmentForm.get(key)?.markAsUntouched();
+      this.tempShipmentForm.get(key)?.setErrors(null);
+    });
+    // Reset local dimensions object
+    this.dimensions = { length: 1, width: 1, height: 1 };
+     // Auto-calculate volume from dimensions
+  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+    this.tempShipmentForm.patchValue({ dimensions: '', volume: null });
+    console.log('[addShipmentDetail] After reset, tempShipmentForm dimensions:', this.tempShipmentForm.get('dimensions')?.value);
+  // Show the add goods form (UI logic)
+  this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
   editShipmentDetail(index: number): void {
     this.editArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, index, 'Shipment');
     this.editingShipmentIndex = index;
-    
     // Parse dimensions string and populate individual dimension fields
     const dimensionsString = this.tempShipmentForm.get('dimensions')?.value;
+    console.log('[editShipmentDetail] Loaded dimensions from form:', dimensionsString);
     if (dimensionsString) {
       this.parseDimensionsString(dimensionsString);
+    } else {
+      this.dimensions = { length: 1, width: 1, height: 1 };
     }
+    console.log('[editShipmentDetail] After parsing, local dimensions:', this.dimensions);
   }
 
   saveShipmentDetail(): void {
+
+    // Mark all controls as touched to trigger validation
+    Object.keys(this.tempShipmentForm.controls).forEach(key => {
+      this.tempShipmentForm.get(key)?.markAsTouched();
+    });
+    // Only rely on required validators
+    if (this.tempShipmentForm.invalid) {
+      this.showErrorMessage('Please fill all required goods fields before saving.');
+      return;
+    }
+  // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
+  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous']
+      if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
+        this.showErrorMessage('Duplicate goods entry not allowed.');
+        return;
+      }
+    // Save the goods
     const validators = {
       ghuid: [],
-   
     };
-    this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
+  this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
+  this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
-
   cancelShipmentEdit(): void {
     this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
   }
 
   removeShipmentDetail(index: number): void {
     this.removeArrayItem(this.shipmentDetailsArray, index, 1);
-  }
+      this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
 
+  }
   // Invoice management - Refactored to use common functions
   addInvoice(): void {
     const defaultValues = { invoiceNumber: '', invoiceDate: null, value: null, eWaybill: null, expiryDate: null };
-    this.addArrayItemGeneric(this.tempInvoiceForm, this.editingInvoiceIndex, defaultValues, 'Invoice');
     this.editingInvoiceIndex = -1;
+    this.tempInvoiceForm.reset(defaultValues);
+    Object.keys(this.tempInvoiceForm.controls).forEach(key => {
+      this.tempInvoiceForm.get(key)?.markAsUntouched();
+      this.tempInvoiceForm.get(key)?.setErrors(null);
+    });
+    // Show the add invoice form (UI logic)
+    // Do not validate here; validation will be checked on save
   }
+
 
   editInvoice(index: number): void {
     this.editArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, index, 'Invoice');
     this.editingInvoiceIndex = index;
   }
 
-  saveInvoice(): void {
+   saveInvoice(): void {
+    // Mark all controls as touched to trigger validation
+    Object.keys(this.tempInvoiceForm.controls).forEach(key => {
+      this.tempInvoiceForm.get(key)?.markAsTouched();
+    });
+    // Validate required fields
+    if (this.tempInvoiceForm.invalid) {
+      this.showErrorMessage('Please fill all required invoice fields before saving.');
+      return;
+    }
+    // Check for duplicate by all required fields (excluding current index)
+    const requiredFields = ['invoiceNumber', 'invoiceDate', 'value'];
+    const isDuplicate = this.invoiceArray.controls.some((control, idx) => {
+      if (idx === this.editingInvoiceIndex) return false;
+      return requiredFields.every(key => control.get(key)?.value === this.tempInvoiceForm.get(key)?.value);
+    });
+    if (isDuplicate) {
+      this.showErrorMessage('Duplicate invoice entry not allowed.');
+      return;
+    }
     const validators = {
-      invoiceNumber: [], invoiceDate: [],
-      value: [, Validators.min(0)], eWaybill: [], expiryDate: []
+      invoiceNumber: [Validators.required], invoiceDate: [Validators.required],
+      value: [Validators.required], eWaybill: [], expiryDate: []
     };
     this.saveArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, this.editingInvoiceIndex, validators, 'Invoice', 'editingInvoiceIndex');
   }
-
   cancelInvoiceEdit(): void {
     this.cancelArrayEditGeneric(this.tempInvoiceForm, 'editingInvoiceIndex', 'Invoice');
   }
 
   removeInvoice(index: number): void {
     this.removeArrayItem(this.invoiceArray, index, 1);
+      this.displayInvoiceArray = this.invoiceArray.value;
+
   }
 
   // Document management
@@ -1281,14 +1465,6 @@ isFieldVisible(fieldKey: string): boolean {
     this.tempDocumentForm.reset();
   }
 
-  removeDocument(index: number): void {
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this document?',
-      accept: () => {
-        this.documentsArray.removeAt(index);
-      }
-    });
-  }
 
   onFileUpload(event: any, controlName: string): void {
     const file = event.target.files[0];
@@ -1584,14 +1760,15 @@ isFieldVisible(fieldKey: string): boolean {
   // Remove documents from payload since files/filesMeta already carry the info
 
     const { documents, ...payloadRest } = formValue;
-    // Remove keys with empty string, null, undefined, or empty array
+    // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = Object.keys(payloadRest).reduce((acc, key) => {
       const value = payloadRest[key];
       if (
         value !== null &&
         value !== undefined &&
         !(typeof value === 'string' && value.trim() === '') &&
-        !(Array.isArray(value) && value.length === 0)
+        !(Array.isArray(value) && value.length === 0) &&
+        this.isFieldVisible(key)
       ) {
         acc[key] = value;
       }
@@ -1602,16 +1779,36 @@ isFieldVisible(fieldKey: string): boolean {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
-      // Attach the uniqueId to both file and meta
-      formData.append('files', item.file, `${uniqueId}_${item.name}`);
+      // Use the real file name for backend
+      const fileName = item.file instanceof File ? item.file.name : 'unnamed_blob';
+      formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
-
-  
+   console.log(formValue.documents ,'formValue.documents')
+    // Add filesInfo key with deleted and retained document info
+    // Only include retained documents on edit, not on create
+    let retainedDocuments: any[] = [];
+    if (this.isEditMode && this.bookingId) {
+      // Only include documents that existed before edit and are still present
+      const originalIds = new Set((this.displayDocumentArray || []).map((d: any) => d.id));
+      retainedDocuments = (formValue.documents || [])
+        .map((doc: any) => {
+          const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
+          return id && originalIds.has(id) && !this.documentsToDelete.includes(id)
+            ? { id, ...doc }
+            : null;
+        })
+        .filter(Boolean);
+    }
+    const filesInfo = {
+      deleted: this.documentsToDelete,
+      retained: retainedDocuments
+    };
+    formData.append('filesInfo', JSON.stringify(filesInfo));
+    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
 
     if (this.isEditMode && this.bookingId) {
       // Update existing booking (FormData)
@@ -1992,19 +2189,48 @@ loadServingBranchOptions(): void {
   }
   loadServiveTypeOptions(): void {
     const payload = {
-        "page": 1,
-        "limit": 50,
-        "select": {
-          "serviceCode": true,
-          "id": true,
-          "serviceName": {
-            "select": {
-              "codeValue": true
-            }
-          },
-      
+  "page": 1,
+  "limit": 50,
+  "select": {
+    "id": true,
+    "serviceCode": true,
+    "description": true,
+    "serviceName": {
+      "select": {
+        "codeValue": true
       }
-    }
+    },
+    "SubService": {
+      "select": {
+        "id": true,
+        "name": true,
+        "description": true,
+        "JobMaster": {
+          "select": {
+            "jobCode": true,
+            "jobName": {
+              "select": {
+                "codeValue": true
+              }
+            },
+            "instructions": true,
+            "description": true,
+            "TaskMaster": {
+              "select": {
+                "id": true,
+                "name": true,
+                "description": true,
+                "title": true,
+                "sequence": true,
+                "madatory": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
     this.masterDataService.getServiceType(payload).subscribe((response:any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
@@ -2061,8 +2287,7 @@ loadServingBranchOptions(): void {
       }
     }
   }
-
-  // Clear auto-populated instructions
+ // Clear auto-populated instructions
   private clearAutoPopulatedInstructions(): void {
     const instructionsToRemove: number[] = [];
     
@@ -2085,6 +2310,7 @@ loadServingBranchOptions(): void {
       this.displayInstructionsArray.push({ ...control.value });
     });
   }
+
 
 
  
@@ -2114,6 +2340,7 @@ loadServingBranchOptions(): void {
       this.selectedBookingService = [];
     }
   }
+
 
   onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
@@ -2419,12 +2646,14 @@ loadServingBranchOptions(): void {
     }
     return this.roundToDecimals(total, 3);
   }
-  getSelectedServicesData(): any[] {
+   getSelectedServicesData(): any[] {
+  
     // Use the reordered services from drag and drop
-    return this.selectedBookingService.map(selectedService => {
+    const mapped = this.selectedBookingService.map(selectedService => {
       // Find the full service data from serviceJobsData
       return this.serviceJobsData.find(service => service.id === selectedService.value) || selectedService.data;
     }).filter(service => service); // Remove any undefined entries
+    return mapped;
   }
 
   // Common utility function for rounding to specified decimal places
