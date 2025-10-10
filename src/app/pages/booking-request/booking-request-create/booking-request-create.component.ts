@@ -269,7 +269,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     private partyService: PartyService,
     private masterDataService: MasterDataService,
     private branchCommunicationService: BranchCommunicationService
-  ) { }
+  ) {
+   
+  }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -1166,10 +1168,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     Object.keys(this.tempChargeForm.controls).forEach(key => {
       this.tempChargeForm.get(key)?.markAsTouched();
     });
+
+    // Ensure taxValue is auto-calculated before validation
+    this.calculateTaxValue();
+
     // Only rely on Validators.min(1) for all except taxRate
     // taxRate can be 0 or more, but must not be null/undefined
     if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
       this.showErrorMessage('Tax Rate is required.');
+      return;
+    }
+    // If taxValue is auto-calculated and present, do not show required error
+    if (this.tempChargeForm.get('taxValue')?.value === null || this.tempChargeForm.get('taxValue')?.value === undefined) {
+      this.showErrorMessage('Tax Value is required.');
       return;
     }
     if (this.tempChargeForm.invalid) {
@@ -1309,9 +1320,11 @@ private setInstructionValidators(): void {
       this.tempShipmentForm.get(key)?.markAsUntouched();
       this.tempShipmentForm.get(key)?.setErrors(null);
     });
-    // Reset local dimensions object
-    this.dimensions = { length: 1, width: 1, height: 1 };
-    this.tempShipmentForm.patchValue({ dimensions: '', volume: null });
+  // Reset local dimensions object
+  this.dimensions = { length: 1, width: 1, height: 1 };
+  // Auto-calculate volume from dimensions
+  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+  this.tempShipmentForm.patchValue({ dimensions: '', volume });
     console.log('[addShipmentDetail] After reset, tempShipmentForm dimensions:', this.tempShipmentForm.get('dimensions')?.value);
   // Show the add goods form (UI logic)
   this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
