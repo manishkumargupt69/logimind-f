@@ -3620,14 +3620,24 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (key === 'via') {
           // 📦 Special case: get "to" values from via tabular data
           const viaData = this.tabularFieldData?.['via'] || [];
-
           const stops = viaData.map((v: any) => v.to).filter(Boolean);
           const viaStr = stops.length > 0 ? ` via ${stops.join(', ')}` : '';
-
           result = result.replace(match, viaStr);
         } else {
           // 🔁 Default case for regular fields
-          const value = formValue?.[key] ?? '';
+          let value = formValue?.[key] ?? '';
+
+          // Try to get label for select fields
+          const fieldConfig = this.getFieldByName(key);
+          if (fieldConfig && fieldConfig.config?.type === 'select' && fieldConfig.options) {
+            const options = this.fieldOptions[key] || [];
+            const optionValue = fieldConfig.options.optionValue || 'id';
+            const optionLabel = fieldConfig.options.optionLabel || 'label';
+            const selected = options.find((opt: any) => opt[optionValue] === value);
+            if (selected && selected[optionLabel] !== undefined) {
+              value = selected[optionLabel];
+            }
+          }
           result = result.replace(match, value);
         }
       });

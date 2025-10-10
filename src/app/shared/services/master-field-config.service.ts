@@ -8648,12 +8648,11 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                template: '{{from}} to {{to}} – {{serviceId}}-{{subServiceId}}',
+                template: '{{fromGeoName}} to {{toGeoName}} - {{serviceId}}-{{subServiceId}}',
                 validations: { required: true },
                 errorMessages: { required: 'Service Name is required' }
               },
-              placeholder: 'e.g. Delhi-Mumbai Express',
-              template: '{{from}} to {{to}} - {{serviceId}}-{{subServiceId}}'
+              placeholder: 'e.g. Delhi-Mumbai Express'
 
             },
             {
@@ -8855,7 +8854,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'ServiceType' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
               placeholder: 'Select main service'
             },
@@ -8872,7 +8871,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'SubServiceType' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
               placeholder: 'Select sub service '
             },
@@ -8887,185 +8886,6 @@ export class MasterFieldConfigService {
                 errorMessages: { required: 'At least one leg is required' },
                 tabular: {
                   columns: [
-                    {
-                      name: 'from',
-                      label: 'From  ',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'From geo name is required'
-                        },
-                      },
-                      syncKey: 'fromGeoName',
-
-                      placeholder: 'Enter from location',
-                      options: {
-                        type: 'dependent',
-                        parentField: 'fromGeoType',
-                        // Dynamic endpoints based on geo type selection
-                        dynamicEndpoints: {
-                          'State': {
-                            endpoint: 'state/search-state',
-                            optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'City': {
-                            endpoint: 'city/search-city',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'District': {
-                            endpoint: 'district/search-district',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Country': {
-                            endpoint: 'country/search-country',
-                            optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Suburb': {
-                            endpoint: 'Suburb/search-Suburb',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Subzone': {
-                            endpoint: 'subzone/search-subZone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Zone': {
-                            endpoint: 'zone/search-zone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Region': {
-                            endpoint: 'region/search-region',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {},
-                          },
-                          'Postalcode': {
-                            endpoint: 'postalCode/search-postalCode',
-                            optionLabel: 'code',
-                            optionValue: 'Code',
-                            payload: {},
-                          }
-                        }
-                      },
-                    },
-                    {
-                      name: 'to',
-                      label: 'To  ',
-                      colClass: 'col-span-3',
-                      cantSame: "fromGeoName",
-                      type: 'select',
-                      config: {
-
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'To geo name is required',
-                          cantSame: 'from and to location cant be same'
-                        }
-                      },
-
-                      placeholder: 'Enter to location',
-                      options: {
-                        type: 'dependent',
-                        parentField: 'fromGeoType',
-                        // Dynamic endpoints based on geo type selection
-                        dynamicEndpoints: {
-                          'State': {
-                            endpoint: 'state/search-state',
-                            optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'City': {
-                            endpoint: 'city/search-city',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'District': {
-                            endpoint: 'district/search-district',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Country': {
-                            endpoint: 'country/search-country',
-                            optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Suburb': {
-                            endpoint: 'Suburb/search-Suburb',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Subzone': {
-                            endpoint: 'subzone/search-subZone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Zone': {
-                            endpoint: 'zone/search-zone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Region': {
-                            endpoint: 'region/search-region',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Postalcode': {
-                            endpoint: 'postalCode/search-postalCode',
-                            optionLabel: 'code',
-                            optionValue: 'code',
-                            payload: {}
-                          }
-                        }
-                      },
-                    },
-                    {
-                      name: 'modeId',
-                      label: 'Mode of Transport',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      },
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'TransportService' } },
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'e.g. Road, Air, Rail'
-                    },
                     {
                       name: 'routeId',
                       label: 'Route',
@@ -9083,13 +8903,196 @@ export class MasterFieldConfigService {
                         optionValue: 'id',
                         responseKey: 'transports'
                       },
-                      placeholder: 'Select route'
+                      placeholder: 'Select route',
+                      linkKey: 'route'
                     },
+                    {
+                      name: 'from',
+                      label: 'From  ',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'fromGeoName',
+                      config: {
+                        editable: true,
+
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'From geo name is required'
+                        },
+                      },
+                      syncKey: 'fromGeoName',
+
+                      placeholder: 'Enter from location',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'fromGeoType',
+                        // Dynamic endpoints based on geo type selection
+                        // dynamicEndpoints: {
+                        //   'State': {
+                        //     endpoint: 'state/search-state',
+                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'City': {
+                        //     endpoint: 'city/search-city',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'District': {
+                        //     endpoint: 'district/search-district',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Country': {
+                        //     endpoint: 'country/search-country',
+                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Suburb': {
+                        //     endpoint: 'Suburb/search-Suburb',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Subzone': {
+                        //     endpoint: 'subzone/search-subZone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Zone': {
+                        //     endpoint: 'zone/search-zone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Region': {
+                        //     endpoint: 'region/search-region',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Postalcode': {
+                        //     endpoint: 'postalCode/search-postalCode',
+                        //     optionLabel: 'code',
+                        //     optionValue: 'Code',
+                        //     payload: {},
+                        //   }
+                        // }
+                      },
+                    },
+                    {
+                      name: 'to',
+                      label: 'To  ',
+                      colClass: 'col-span-3',
+                      cantSame: "fromGeoName",
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'toGeoName',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'To geo name is required',
+                          cantSame: 'from and to location cant be same'
+                        }
+                      },
+
+                      placeholder: 'Enter to location',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'fromGeoType',
+                        // Dynamic endpoints based on geo type selection
+                        // dynamicEndpoints: {
+                        //   'State': {
+                        //     endpoint: 'state/search-state',
+                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'City': {
+                        //     endpoint: 'city/search-city',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'District': {
+                        //     endpoint: 'district/search-district',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Country': {
+                        //     endpoint: 'country/search-country',
+                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Suburb': {
+                        //     endpoint: 'Suburb/search-Suburb',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Subzone': {
+                        //     endpoint: 'subzone/search-subZone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Zone': {
+                        //     endpoint: 'zone/search-zone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Region': {
+                        //     endpoint: 'region/search-region',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Postalcode': {
+                        //     endpoint: 'postalCode/search-postalCode',
+                        //     optionLabel: 'code',
+                        //     optionValue: 'code',
+                        //     payload: {}
+                        //   }
+                        // }
+                      },
+                    },
+                    {
+                      name: 'modeId',
+                      label: 'Mode of Transport',
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'transportMode',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      },
+
+                      placeholder: 'e.g. Road, Air, Rail'
+                    },
+
                     {
                       name: 'transitTime',
                       label: 'Transit Time (hrs)',
                       type: 'number',
                       placeholder: 'e.g. 5',
+                      linkedTo: 'route',
+                      linkedField: 't_hrs',
                       config: {
                         editable: true,
                         validations: { required: true, min: 0 },
