@@ -100,10 +100,10 @@ export class CityComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
-        district: {
-          select: { name: true }
+        country: {
+          select: { nameCode: true }
         }, state: {
-          select: { name: true }
+          select: { nameCode: true }
         }
       },
     };
