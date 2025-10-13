@@ -7,11 +7,11 @@ export default {
     plugins: [PrimeUI],
     theme: {
         screens: {
-            sm: '576px',
+            sm: '640px',
             md: '768px',
-            lg: '992px',
-            xl: '1200px',
-            '2xl': '1920px'
-        }
+            lg: '1220px', // Change this from 1024px to 1220px
+            xl: '1280px',
+            '2xl': '1536px',
+        },
     }
 };

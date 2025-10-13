@@ -13,50 +13,107 @@
 		<div *ngIf="errorMessage" class="error-text" style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">
 			{{ errorMessage }}
 		</div>
-		<div class="form-group">
-			<label for="service">Service</label>
-			<p-dropdown
-				[options]="serviceOptions"
-				[(ngModel)]="popupSelectedService"
-				optionLabel="codeValue"
-				optionValue="id"
-				placeholder="Select Service"
-				inputId="service"
-				[appendTo]="'body'"
-				[filter]="true"
-				(onChange)="onPopupServiceChange()">
-			</p-dropdown>
-		</div>
-		<div class="form-group">
-			<label for="subService">Sub Service</label>
-			<p-dropdown
-				[options]="popupSubServiceOptions"
-				[(ngModel)]="popupSelectedSubService"
-				optionLabel="name"
-				optionValue="id"
-				placeholder="Select Sub Service"
-				inputId="subService"
-				[appendTo]="'body'"
-				[filter]="true">
-			</p-dropdown>
-		</div>
-		<div class="form-group">
-			<label for="quickCode">Job Name</label>
-			<p-dropdown
-				[options]="quickCodeOptions"
-				[(ngModel)]="popupSelectedQuickCode"
-				optionLabel="codeValue"
-				optionValue="id"
-				placeholder="Select Job Name"
-				inputId="quickCode"
-				[appendTo]="'body'"
-				[filter]="true">
-			</p-dropdown>
-		</div>
-		<div class="form-group">
-			<label for="jobDesc">Description</label>
-			<input pInputText id="jobDesc" [(ngModel)]="popupNewJobDescription" placeholder="Description" />
-		</div>
+		<ng-container *ngIf="isMobile; else desktopPopupServiceField">
+			<div class="form-group flex flex-col w-full">
+				<label for="service" class="mb-2 font-medium block w-full text-left">Service</label>
+				<div class="w-full">
+					<p-dropdown
+						[options]="serviceOptions"
+						[(ngModel)]="popupSelectedService"
+						optionLabel="codeValue"
+						optionValue="id"
+						placeholder="Select Service"
+						inputId="service"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onPopupServiceChange()"
+						class="w-full">
+					</p-dropdown>
+				</div>
+			</div>
+			<div class="form-group flex flex-col w-full">
+				<label for="subService" class="mb-2 font-medium block w-full text-left">Sub Service</label>
+				<div class="w-full">
+					<p-dropdown
+						[options]="popupSubServiceOptions"
+						[(ngModel)]="popupSelectedSubService"
+						optionLabel="name"
+						optionValue="id"
+						placeholder="Select Sub Service"
+						inputId="subService"
+						[appendTo]="'body'"
+						[filter]="true"
+						class="w-full">
+					</p-dropdown>
+				</div>
+			</div>
+			<div class="form-group flex flex-col w-full">
+				<label for="quickCode" class="mb-2 font-medium block w-full text-left">Job Name</label>
+				<div class="w-full">
+					<p-dropdown
+						[options]="quickCodeOptions"
+						[(ngModel)]="popupSelectedQuickCode"
+						optionLabel="codeValue"
+						optionValue="id"
+						placeholder="Select Job Name"
+						inputId="quickCode"
+						[appendTo]="'body'"
+						[filter]="true"
+						class="w-full">
+					</p-dropdown>
+				</div>
+			</div>
+			<div class="form-group flex flex-col w-full">
+				<label for="jobDesc" class="mb-2 font-medium block w-full text-left">Description</label>
+				<input pInputText id="jobDesc" [(ngModel)]="popupNewJobDescription" placeholder="Description" class="w-full" />
+			</div>
+		</ng-container>
+		<ng-template #desktopPopupServiceField>
+			<div class="form-group">
+				<label for="service">Service</label>
+				<p-dropdown
+					[options]="serviceOptions"
+					[(ngModel)]="popupSelectedService"
+					optionLabel="codeValue"
+					optionValue="id"
+					placeholder="Select Service"
+					inputId="service"
+					[appendTo]="'body'"
+					[filter]="true"
+					(onChange)="onPopupServiceChange()">
+				</p-dropdown>
+			</div>
+			<div class="form-group">
+				<label for="subService">Sub Service</label>
+				<p-dropdown
+					[options]="popupSubServiceOptions"
+					[(ngModel)]="popupSelectedSubService"
+					optionLabel="name"
+					optionValue="id"
+					placeholder="Select Sub Service"
+					inputId="subService"
+					[appendTo]="'body'"
+					[filter]="true">
+				</p-dropdown>
+			</div>
+			<div class="form-group">
+				<label for="quickCode">Job Name</label>
+				<p-dropdown
+					[options]="quickCodeOptions"
+					[(ngModel)]="popupSelectedQuickCode"
+					optionLabel="codeValue"
+					optionValue="id"
+					placeholder="Select Job Name"
+					inputId="quickCode"
+					[appendTo]="'body'"
+					[filter]="true">
+				</p-dropdown>
+			</div>
+			<div class="form-group">
+				<label for="jobDesc">Description</label>
+				<input pInputText id="jobDesc" [(ngModel)]="popupNewJobDescription" placeholder="Description" />
+			</div>
+		</ng-template>
 		<div class="dialog-actions" style="margin-top:1rem; display:flex; gap:1rem;">
 			<button pButton type="button" label="Add" icon="pi pi-check" (click)="saveNewJob()"></button>
 			<button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="closeAddJobDialog()"></button>
@@ -79,52 +136,103 @@
 			</div>
 		</div>
 		<div style="position: relative; height: 0;">
-			<button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()" style="position: absolute; top: -32px; right: 0;"></button>
+			<!-- Desktop button -->
+			<button *ngIf="!isMobile" pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()" style="position: absolute; top: -32px; right: 0;"></button>
+			<!-- Mobile button -->
+			<button *ngIf="isMobile" pButton type="button" icon="pi pi-plus" (click)="openAddJobDialog()"
+				style="position: absolute; top: -32px; right: 0; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
+			</button>
 		</div>
-	<div class="form-group row" style="display: flex; gap: 1.5rem; width: 100%; margin: 0;">
-            <div style="flex: 1; min-width: 200px;">
-                <label for="mainService">Service</label>
-                <p-dropdown
-                    [options]="serviceOptions"
-                    [(ngModel)]="mainSelectedService"
-                    optionLabel="codeValue"
-                    optionValue="id"
-                    placeholder="Select Service"
-                    inputId="mainService"
-					[appendTo]="'body'"
-                    [filter]="true"
-                    (onChange)="onMainServiceChange()">
-                </p-dropdown>
-            </div>
-            <div style="flex: 1; min-width: 200px;">
-                <label for="mainSubService">Sub Service</label>
-                <p-dropdown
-                    [options]="mainSubServiceOptions"
-                    [(ngModel)]="mainSelectedSubService"
-                    optionLabel="name"
-                    optionValue="id"
-                    placeholder="Select Sub Service"
-                    inputId="mainSubService"
-					[appendTo]="'body'"
-                    [filter]="true"
-                    (onChange)="onMainSubServiceChange()">
-                </p-dropdown>
-            </div>
-            <div style="flex: 1; min-width: 200px;">
-                <label for="job">Job</label>
-                <p-dropdown
-                    [options]="mainJobOptions"
-                    [(ngModel)]="model.jobId"
-                    optionLabel="jobName.codeValue"
-                    optionValue="id"
-                    placeholder="Select a job"
-                    inputId="job"
-                    [appendTo]="'body'"
-                    [filter]="true"
-                    (onChange)="onJobChange()">
-                </p-dropdown>
-            </div>
-        </div>
+		 <!-- Desktop layout -->
+		 <div *ngIf="!isMobile" class="form-group row" style="display: flex; gap: 1.5rem; width: 100%; margin: 0;">
+				<div style="flex: 1; min-width: 200px;">
+					<label for="mainService">Service</label>
+					<p-dropdown
+						[options]="serviceOptions"
+						[(ngModel)]="mainSelectedService"
+						optionLabel="codeValue"
+						optionValue="id"
+						placeholder="Select Service"
+						inputId="mainService"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onMainServiceChange()">
+					</p-dropdown>
+				</div>
+				<div style="flex: 1; min-width: 200px;">
+					<label for="mainSubService">Sub Service</label>
+					<p-dropdown
+						[options]="mainSubServiceOptions"
+						[(ngModel)]="mainSelectedSubService"
+						optionLabel="name"
+						optionValue="id"
+						placeholder="Select Sub Service"
+						inputId="mainSubService"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onMainSubServiceChange()">
+					</p-dropdown>
+				</div>
+				<div style="flex: 1; min-width: 200px;">
+					<label for="job">Job</label>
+					<p-dropdown
+						[options]="mainJobOptions"
+						[(ngModel)]="model.jobId"
+						optionLabel="jobName.codeValue"
+						optionValue="id"
+						placeholder="Select a job"
+						inputId="job"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onJobChange()">
+					</p-dropdown>
+				</div>
+		 </div>
+		 <!-- Mobile layout -->
+		 <div *ngIf="isMobile" class="form-group column" style="display: flex; flex-direction: column; gap: 1rem; width: 100%; margin: 0;">
+				<div>
+					<label for="mainService">Service</label>
+					<p-dropdown
+						[options]="serviceOptions"
+						[(ngModel)]="mainSelectedService"
+						optionLabel="codeValue"
+						optionValue="id"
+						placeholder="Select Service"
+						inputId="mainService"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onMainServiceChange()">
+					</p-dropdown>
+				</div>
+				<div>
+					<label for="mainSubService">Sub Service</label>
+					<p-dropdown
+						[options]="mainSubServiceOptions"
+						[(ngModel)]="mainSelectedSubService"
+						optionLabel="name"
+						optionValue="id"
+						placeholder="Select Sub Service"
+						inputId="mainSubService"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onMainSubServiceChange()">
+					</p-dropdown>
+				</div>
+				<div>
+					<label for="job">Job</label>
+					<p-dropdown
+						[options]="mainJobOptions"
+						[(ngModel)]="model.jobId"
+						optionLabel="jobName.codeValue"
+						optionValue="id"
+						placeholder="Select a job"
+						inputId="job"
+						[appendTo]="'body'"
+						[filter]="true"
+						(onChange)="onJobChange()">
+					</p-dropdown>
+				</div>
+		 </div>
 	</div>
 
 	<!-- Card for Job Roles Table -->
