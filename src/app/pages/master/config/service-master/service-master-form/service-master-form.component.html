@@ -1,20 +1,34 @@
-<div class="service-master-form">
-		<div class="flex items-center gap-4 mb-6">
-					<button type="button"
-						(click)="goBack()"
-						class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
-						style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%; margin-right:0;">
-						<i class="pi pi-arrow-left text-xl text-blue-700"></i>
-					</button>
-			<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-				<span class="text-base font-semibold tracking-wide">
-					Service Master Form
-				</span>
-			</div>
+<div class="service-master-form w-full max-w-full box-border px-2">
+	<!-- Row: Back button left, header right -->
+	<div class="flex items-center gap-4 mb-4">
+		<button type="button"
+			(click)="goBack()"
+			class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
+			style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
+			<i class="pi pi-arrow-left text-xl text-blue-700"></i>
+		</button>
+		<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+			<span class="text-base font-semibold tracking-wide">
+				Service Master Form
+			</span>
 		</div>
-		<div class="form-group row">
-		<div class="col-6">
-			<label for="service">Service</label>
+	</div>
+	<!-- Add button below header at right -->
+	<div class="relative w-full" style="height: 0;">
+		<!-- Desktop button -->
+		<button *ngIf="!isMobile" pButton type="button" label="Add Service" icon="pi pi-plus" class="p-button-sm" (click)="openAddServiceDialog()"
+			style="position: absolute; top: -26px; right: 0px;">
+		</button>
+		<!-- Mobile button -->
+		<button *ngIf="isMobile" pButton type="button" icon="pi pi-plus" (click)="openAddServiceDialog()"
+			style="position: absolute; top: -32px; right: 0px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
+		</button>
+	</div>
+	<!-- Field below header and add button -->
+	<!-- Field below header and add button -->
+	<div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
+		<div class="form-field w-full">
+			<label for="service" class="mb-2 font-medium block">Service</label>
 			<p-dropdown
 				[options]="optionsMap['serviceId']"
 				[(ngModel)]="model.serviceId"
@@ -23,12 +37,10 @@
 				placeholder="Select a service"
 				(onChange)="onServiceChange()"
 				inputId="service"
-		      [appendTo]="'body'"
-        		[filter]="true">
+				[appendTo]="'body'"
+				[filter]="true"
+				class="w-full">
 			</p-dropdown>
-		</div>
-		<div class="col-6" style="display: flex; justify-content: flex-end; align-items: flex-end;">
-			<button pButton type="button" label="Add Service" icon="pi pi-plus" class="p-button-sm" (click)="openAddServiceDialog()"></button>
 		</div>
 	</div>
 
@@ -94,21 +106,41 @@
 		<div *ngIf="errorMessage" class="error-text" style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">
 			{{ errorMessage }}
 		</div>
-		<div class="form-group">
-			<label for="quickCode"> Service Name</label>
-			<p-dropdown
-				[options]="quickCodeOptions"
-				[(ngModel)]="selectedQuickCode"
-				optionLabel="codeValue"
-				optionValue="id"
-				placeholder="Select  Servie"
-				inputId="quickCode"
-				[filter]="true">
-			</p-dropdown>
-		</div>
-		<div class="form-group">
-			<label for="serviceDesc">Description</label>
-			<input pInputText id="serviceDesc" [(ngModel)]="newServiceDescription" placeholder="Description" />
+		<ng-container *ngIf="isMobile; else desktopPopupServiceField">
+			<div class="form-group w-full mb-3">
+				<div class="flex flex-col w-full">
+					<label for="quickCode" class="mb-2 font-medium block w-full text-left">Service Name</label>
+					<p-dropdown
+						[options]="quickCodeOptions"
+						[(ngModel)]="selectedQuickCode"
+						optionLabel="codeValue"
+						optionValue="id"
+						placeholder="Select Service"
+						inputId="quickCode"
+						[filter]="true"
+						class="w-full">
+					</p-dropdown>
+				</div>
+			</div>
+		</ng-container>
+		<ng-template #desktopPopupServiceField>
+			<div class="form-group w-full mb-3 flex items-center">
+				<label for="quickCode" class="font-medium block text-left mr-3" style="min-width:120px;">Service Name</label>
+				<p-dropdown
+					[options]="quickCodeOptions"
+					[(ngModel)]="selectedQuickCode"
+					optionLabel="codeValue"
+					optionValue="id"
+					placeholder="Select Service"
+					inputId="quickCode"
+					[filter]="true"
+					class="w-full">
+				</p-dropdown>
+			</div>
+		</ng-template>
+		<div class="form-group flex flex-col w-full">
+			<label for="serviceDesc" class="mb-2 font-medium block">Description</label>
+			<input pInputText id="serviceDesc" [(ngModel)]="newServiceDescription" placeholder="Description" class="w-full" />
 		</div>
 		<div class="dialog-actions" style="margin-top:1rem; display:flex; gap:1rem;">
 			<button pButton type="button" label="Add" icon="pi pi-check" (click)="saveNewService()"></button>

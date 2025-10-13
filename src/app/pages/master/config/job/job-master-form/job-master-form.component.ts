@@ -20,6 +20,7 @@ import { Router } from '@angular/router';
   styleUrl: './job-master-form.component.scss'
 })
 export class JobMasterFormComponent implements OnInit {
+  isMobile = false;
   showDeleteDialog: boolean = false;
   deleteTarget: { task: any, index: number } | null = null;
 
@@ -259,9 +260,15 @@ export class JobMasterFormComponent implements OnInit {
   showAddJobRoleDialog: boolean = false;
 
   ngOnInit(): void {
+    this.checkMobile();
+    window.addEventListener('resize', this.checkMobile.bind(this));
     this.fetchJobs();
     this.loading = false;
     this.loadServiceOptions();
+  }
+
+  checkMobile() {
+    this.isMobile = window.innerWidth <= 965;
   }
 
   fetchJobs() {

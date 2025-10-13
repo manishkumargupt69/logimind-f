@@ -21,6 +21,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   styleUrl: './service-master-form.component.scss'
 })
 export class ServiceMasterFormComponent implements OnInit {
+  isMobile = false;
   showDeleteDialog: boolean = false;
   deleteTarget: any = null;
 
@@ -83,10 +84,16 @@ export class ServiceMasterFormComponent implements OnInit {
   newServiceDescription: string = '';
 
   ngOnInit(): void {
+    this.checkMobile();
+    window.addEventListener('resize', this.checkMobile.bind(this));
     this.loadServiceOptions();
     if (!this.model.subServices || this.model.subServices.length === 0) {
       this.model.subServices = [this.getEmptySubServiceRow()];
     }
+  }
+
+  checkMobile() {
+    this.isMobile = window.innerWidth <= 768;
   }
 
   loadServiceOptions() {
