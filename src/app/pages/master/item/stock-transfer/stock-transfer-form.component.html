@@ -40,8 +40,10 @@
                 [filter]="true"
                 [required]="field.config.validations?.required"
                 [style]="{ minHeight: '2.5rem', width: '100%' }"
-                [readonly]="(mode === 'dispatch' && field.name !== 'dispatchDate') || (mode === 'receive' && field.name !== 'receiveDate')">
-              </p-dropdown>
+                [readonly]="(mode === 'dispatch' && field.name !== 'dispatchDate') || (mode === 'receive' && field.name !== 'receiveDate')"
+                [ngClass]="{'border-red-500': (field.name === 'fromLocationId' || field.name === 'toLocationId') && model.fromLocationId === model.toLocationId}"
+              ></p-dropdown>
+              <div *ngIf="(field.name === 'fromLocationId' || field.name === 'toLocationId') && model.fromLocationId && model.toLocationId && model.fromLocationId === model.toLocationId" class="text-red-500 text-xs mt-1">From and To Location cannot be the same</div>
               <div *ngIf="field.config.type === 'date'" class="w-full">
                 <p-calendar
                   [(ngModel)]="model[field.name]"
@@ -63,16 +65,17 @@
                   [readonly]="mode === 'receive'">
                 </textarea>
                 <ng-container *ngIf="field.name !== 'reason' && field.name !== 'remarks'">
-                  <input pInputText type="text" [id]="field.name" [name]="field.name"
+                  <input *ngIf="field.name !== 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
                     [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
                     [required]="field.config.validations?.required"
                     [style]="{ minHeight: '2.5rem', width: '100%' }"
                     [readonly]="mode === 'receive' && field.name !== 'receiveDate'"
                     #fieldRef="ngModel" />
-                  <div *ngIf="fieldRef.invalid && (fieldRef.touched || stockForm.submitted)" class="text-red-500 text-xs mt-1">
-                    <span *ngIf="fieldRef.errors && fieldRef.errors['required']">This field is required.</span>
-                    <!-- Add more error messages as needed -->
-                  </div>
+                  <input *ngIf="field.name === 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
+                    [value]="model.statusId"
+                    [readonly]="true"
+                    [disabled]="true"
+                    [style]="{ minHeight: '2.5rem', width: '100%' }" />
                 </ng-container>
               </ng-container>
               <ng-container *ngIf="field.config.type === 'number'">
@@ -130,7 +133,6 @@
                   </ng-container>
                   <ng-container *ngIf="col.name !== 'button'">
                     <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
-                      <span style="display:none">{{ logRow(row) }}</span>
                     </ng-container>
                     <td *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
                       style="border:1px solid #e0e0e0; padding:4px 8px;">
@@ -172,7 +174,13 @@
                         </p-dropdown>
                       </ng-container>
                       <!-- Other Dropdowns -->
-                      <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName'"
+                      <input *ngIf="col.name === 'uomId'" pInputText type="text"
+                        [value]="row['uomId'] || row['uom'] || ''"
+                        [name]="field.name + '_' + col.name + '_' + rowIdx"
+                        [placeholder]="col.placeholder"
+                        [style]="{ minHeight: '2.5rem', width: '100%' }"
+                        readonly />
+                      <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName' && col.name !== 'uomId'"
                         [options]="optionsMap[col.name]"
                         [(ngModel)]="row[col.name]"
                         [optionLabel]="col.optionLabel || 'label'"
@@ -186,7 +194,9 @@
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId'">
                       </p-dropdown>
-                      <p-inputNumber *ngIf="col.type === 'number'"
+                      
+               
+       <p-inputNumber *ngIf="col.type === 'number'"
                         [(ngModel)]="row[col.name]"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
@@ -194,7 +204,9 @@
                         [max]="col.validations?.max"
                         [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
                         mode="decimal"
+                        [ngClass]="{'border-red-500': row[col.name] === 0}"
                       ></p-inputNumber>
+                    <div *ngIf="row[col.name] === 0" class="text-red-500 text-xs mt-1">Quantity cannot be zero</div>
                       <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
                         [(ngModel)]="row[col.name]"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"

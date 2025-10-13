@@ -155,30 +155,33 @@
                   
                   <!-- File Preview -->
                   <div class="file-preview">
-                    <!-- Image Preview -->
-                    <img *ngIf="isImageFile(file)" 
-                         [src]="file.objectURL" 
-                         [alt]="file.name"
-                         class="preview-image">
-                    
-                    <!-- PDF Preview -->
-                    <div *ngIf="isPdfFile(file)" class="pdf-preview">
-                      <i class="pi pi-file-pdf text-4xl text-red-500"></i>
-                      <span class="pdf-text">PDF</span>
-                      <div class="pdf-preview-overlay">
-                        <i class="pi pi-eye text-white"></i>
-                        <span class="text-white text-xs">Click to preview</span>
-                      </div>
-                    </div>
-                    
-                    <!-- Other Files -->
-                    <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="other-file-preview">
-                      <i [class]="getFileIcon(file.type)" class="text-4xl text-primary"></i>
-                      <div class="file-preview-overlay">
-                        <i class="pi pi-eye text-white"></i>
-                        <span class="text-white text-xs">Click to preview</span>
-                      </div>
-                    </div>
+        <!-- Image Preview -->
+        <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlList">
+          <img *ngIf="isImageFile(file)" 
+            [src]="getSafeUrl(file.signedUrl || file.objectURL)" 
+            [alt]="file.name"
+            class="preview-image">
+          <!-- PDF Preview -->
+          <div *ngIf="isPdfFile(file)" class="pdf-preview">
+            <i class="pi pi-file-pdf text-4xl text-red-500"></i>
+            <span class="pdf-text">PDF</span>
+            <div class="pdf-preview-overlay">
+              <i class="pi pi-eye text-white"></i>
+              <span class="text-white text-xs">Click to preview</span>
+            </div>
+          </div>
+          <!-- Other Files -->
+          <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="other-file-preview">
+            <i [class]="getFileIcon(file.type)" class="text-4xl text-primary"></i>
+            <div class="file-preview-overlay">
+              <i class="pi pi-eye text-white"></i>
+              <span class="text-white text-xs">Click to preview</span>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #noPreviewUrlList>
+          <div class="text-red-600 text-xs mt-2">Preview not available: missing file URL.</div>
+        </ng-template>
                     
                     <!-- Delete Button -->
                     <button 
@@ -192,10 +195,10 @@
                   
                   <!-- File Info -->
                   <div class="file-info">
-                    <div class="file-details">
-                      <span class="file-name" [title]="file.name">{{ file.name }}</span>
-                      <span class="file-size">{{ formatFileSize(file.size) }}</span>
-                      <span *ngIf="file.documentNumber" class="file-document-number">{{ file.documentNumber }}</span>
+                    <div class="file-details" style="display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: center;">
+                      <span class="file-name" [title]="file.name" style="font-weight: 600; color: #222;">{{ file.name }}</span>
+                      <span class="file-size" style="font-weight: 400; color: #666;">{{ formatFileSize(file.size) }}</span>
+                      <span *ngIf="file.documentNumber" class="file-document-number" style="font-weight: 400; color: #888;">No: {{ file.documentNumber }}</span>
                     </div>
                     <div class="file-actions">
                       <button 
@@ -277,16 +280,22 @@
               <tr>
                 <td>
                   <div class="file-preview-thumbnail" (click)="previewFile(file)">
-                    <img *ngIf="isImageFile(file)" 
-                         [src]="file.objectURL" 
-                         [alt]="file.name"
-                         class="thumbnail-image">
-                    <div *ngIf="isPdfFile(file)" class="thumbnail-pdf">
-                      <i class="pi pi-file-pdf text-red-500"></i>
-                    </div>
-                    <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="thumbnail-other">
-                      <i [class]="getFileIcon(file.type)"></i>
-                    </div>
+                    
+        <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlThumb">
+          <img *ngIf="isImageFile(file)" 
+            [src]="getSafeUrl(file.signedUrl || file.objectURL)" 
+            [alt]="file.name"
+            class="thumbnail-image">
+          <div *ngIf="isPdfFile(file)" class="thumbnail-pdf">
+            <i class="pi pi-file-pdf text-red-500"></i>
+          </div>
+          <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="thumbnail-other">
+            <i [class]="getFileIcon(file.type)"></i>
+          </div>
+        </ng-container>
+        <ng-template #noPreviewUrlThumb>
+          <div class="text-red-600 text-xs mt-1">No preview URL</div>
+        </ng-template>
                   </div>
                 </td>
                 <td>{{ file.name }}</td>
@@ -342,45 +351,64 @@
     [maximizable]="true"
     header="File Preview">
     
-    <div class="file-preview-container" *ngIf="currentPreviewFile">
-      <div class="file-preview-header mb-3">
-        <h4 class="font-semibold">{{ currentPreviewFile.name }}</h4>
-        <p class="text-sm text-surface-600">{{ formatFileSize(currentPreviewFile.size) }}</p>
-      </div>
-      
-      <div class="file-preview-content">
-        <!-- Image Preview -->
-        <div *ngIf="currentPreviewFile && isImageFile(currentPreviewFile)" class="image-preview">
-          <img 
-            [src]="currentPreviewFile.objectURL" 
-            [alt]="currentPreviewFile.name"
-            class="preview-image-full">
+    <div class="file-preview-container" *ngIf="currentPreviewFile" style="padding: 24px 16px; display: flex; flex-direction: column; gap: 0;">
+      <div style="background: #f8fafc; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 16px 20px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 1.05rem; color: #222;">
+          <span style="font-weight: 600; color: #222;">File Name:</span>
+          <span style="font-weight: 400; color: #333;">{{ currentPreviewFile.name }}</span>
         </div>
-        
-        <!-- PDF Preview -->
-        <div *ngIf="currentPreviewFile && isPdfFile(currentPreviewFile)" class="pdf-preview-full">
-          <iframe 
-            [src]="getSafeUrl(currentPreviewFile.objectURL)"
-            width="100%" 
-            height="100%"
-            style="border: none; min-height: 60vh;">
-          </iframe>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 1.02rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">Type:</span>
+          <span style="font-weight: 400; color: #2196f3;">{{ getDocumentTypeLabel(currentPreviewFile.documentType || '') || currentPreviewFile.documentType }}</span>
         </div>
-        
-        <!-- Other Files Preview -->
-        <div *ngIf="currentPreviewFile && !isImageFile(currentPreviewFile) && !isPdfFile(currentPreviewFile)" class="other-file-preview-full">
-          <div class="file-icon-large">
-            <i [class]="getFileIcon(currentPreviewFile.type)" class="text-6xl text-primary"></i>
-          </div>
-          <div class="file-info-large">
-            <h5>{{ currentPreviewFile.name }}</h5>
-            <p>{{ formatFileSize(currentPreviewFile.size) }}</p>
-            <p class="text-surface-500">This file type cannot be previewed inline. Please download to view.</p>
-          </div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 1.02rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">Number:</span>
+          <span style="font-weight: 400; color: #333;">{{ currentPreviewFile.documentNumber }}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #666;">
+          <span style="font-weight: 600; color: #666;">Size:</span>
+          <span style="font-weight: 400; color: #333;">{{ formatFileSize(currentPreviewFile.size) }}</span>
+        </div>
+        <div *ngIf="currentPreviewFile.description" style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #888;">
+          <span style="font-weight: 600; color: #888;">Description:</span>
+          <span style="font-weight: 400; color: #333;">{{ currentPreviewFile.description }}</span>
         </div>
       </div>
-      
-      <div class="file-preview-footer mt-3">
+      <div style="padding: 16px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px;">
+        <ng-container *ngIf="currentPreviewFile.signedUrl || currentPreviewFile.objectURL; else noPreviewUrl">
+          <!-- Image Preview -->
+          <div *ngIf="isImageFile(currentPreviewFile)" style="margin-bottom: 16px; display: flex; justify-content: center; align-items: center; width: 100%;">
+            <img 
+              [src]="currentPreviewFile.signedUrl || currentPreviewFile.objectURL" 
+              [alt]="currentPreviewFile.name"
+              style="max-width: 100%; max-height: 60vh; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+          </div>
+          <!-- PDF Preview -->
+          <div *ngIf="isPdfFile(currentPreviewFile)" style="width: 100%; margin-bottom: 16px;">
+            <iframe 
+              [src]="getSafeUrl(currentPreviewFile.signedUrl || currentPreviewFile.objectURL)"
+              width="100%" 
+              height="500px"
+              style="border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            </iframe>
+          </div>
+          <!-- Other Files Preview -->
+          <div *ngIf="!isImageFile(currentPreviewFile) && !isPdfFile(currentPreviewFile)" style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 16px;">
+            <div style="margin-bottom: 12px;">
+              <i [class]="getFileIcon(currentPreviewFile.type)" style="font-size: 3rem; color: #2196f3;"></i>
+            </div>
+            <div style="text-align: center;">
+              <h5 style="margin: 0 0 4px 0; font-size: 1.1rem; font-weight: 500;">{{ currentPreviewFile.name }}</h5>
+              <p style="margin: 0 0 4px 0; color: #666; font-size: 0.95rem;">{{ formatFileSize(currentPreviewFile.size) }}</p>
+              <p style="margin: 0; color: #888; font-size: 0.85rem;">This file type cannot be previewed inline. Please download to view.</p>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #noPreviewUrl>
+          <div style="color: #c00; font-size: 0.95rem; margin-top: 24px;">Preview not available: missing file URL.</div>
+        </ng-template>
+      </div>
+      <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
         <button 
           *ngIf="config.showDownload && currentPreviewFile"
           pButton 
@@ -395,10 +423,7 @@
           type="button" 
           label="Close" 
           icon="pi pi-times" 
-          class="p-button-secondary ml-2"
+          class="p-button-secondary"
           (click)="closeFilePreview()">
         </button>
       </div>
-    </div>
-  </p-dialog>
-</div>

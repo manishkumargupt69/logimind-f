@@ -1058,10 +1058,10 @@
           font-weight: 600;
           color: #2c3e50;
           
-          .current-step {
+              background: #007bff !important; // Updated to teal palette
             color: #667eea;
             font-size: 1.5rem;
-          }
+          
           
           .separator {
             color: #6c757d;
