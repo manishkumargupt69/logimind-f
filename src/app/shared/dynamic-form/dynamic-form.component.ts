@@ -152,18 +152,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fromGeoNameControl = this.form.get('fromGeoName');
     if (fromGeoNameControl) {
       fromGeoNameControl.valueChanges.subscribe(val => {
-        // If fromGeoName is empty, clear all 'via' tabular rows
-        if (!val) {
-          if (this.tabularFieldData['via']) {
-            this.tabularFieldData['via'] = [];
-            // Also reset tabular form controls if needed
-            if (this.tabularForms['via']) {
-              this.tabularForms['via'].reset({}, { emitEvent: false });
-            }
-            this.syncFormArrayWithTabularData('via');
-            this.triggerValidationUpdate();
-          }
-        }
+        // Do NOT clear tabularFieldData['via'] when fromGeoName is empty
         this.syncTransportRouteFromGeoNameToVia(val);
       });
     }
@@ -941,10 +930,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
       const currentValue = control.value;
       const compareValue = compareControl.value;
-      console.log('[cantSameValidator]', fieldName, '=', currentValue, '|', cantSameField, '=', compareValue);
       const isSame = currentValue && compareValue && currentValue === compareValue;
       if (isSame) {
-        console.log('[cantSameValidator] ERROR: Fields are the same, setting cantSame error for', fieldName);
         return { cantSame: true };
       }
       return null;
@@ -1629,6 +1616,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (colClass?.includes('w-1/4')) return 'span 3';
 
     return 'span 3';
+  }
+
+  /**
+   * Returns responsive Tailwind col-span classes for a field/column config.
+   * Example: col-span-12 sm:col-span-6 md:col-span-3
+   */
+  getResponsiveColClass(field: any): string {
+    const base = field?.colClass || 'col-span-12';
+    // If already contains responsive classes, return as is
+    if (/sm:|md:|lg:|xl:/.test(base)) return base;
+    // 1/row mobile, 2/row sm, 3/row md (<1220px), 4/row lg (>=1220px)
+    // Tailwind lg breakpoint is 1024px by default, but you can customize it in tailwind.config.js
+    // For most setups, md:col-span-4 (3 per row), lg:col-span-3 (4 per row)
+    if (base === 'col-span-3' || base === 'col-span-4' || base === 'col-span-6') return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
+    if (base === 'col-span-12') return 'col-span-12';
+    // Fallback
+    return 'col-span-12';
   }
 
 
@@ -2521,7 +2525,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             if (!group) return null;
             const fromVal = group.get('from')?.value;
             const toVal = group.get('to')?.value;
-            console.log('[tabular cantSameValidator]', 'from:', fromVal, 'to:', toVal);
             if (fromVal && toVal && fromVal === toVal) {
               return { cantSame: true };
             }
@@ -2754,6 +2757,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
+
+
       // Reset form and editing index for this specific tabular form
       this.resetTabularForm(fieldName);
       this.editingIndexMap[fieldName] = -1;
@@ -2839,25 +2844,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           try {
             // Delete the selected row and all rows below it
             this.tabularFieldData[fieldName].splice(index);
-            // Set tabular 'from' field to last VIA 'to' value and log for copy-paste
+            // Set tabular input form's 'from' field to last VIA 'to' value
             const tabularData = this.tabularFieldData[fieldName];
             let lastToValue = '';
             if (tabularData.length > 0) {
               lastToValue = tabularData[tabularData.length - 1].to || '';
             }
-            for (let i = 0; i < tabularData.length; i++) {
-              tabularData[i].from = lastToValue;
-              tabularData[i]._rowId = Date.now() + i; // Add unique row id
-            }
-            // Force UI update by reassigning array
-            this.tabularFieldData[fieldName] = [...tabularData];
-            // Also update tabular input form's 'from' field value (after lastToValue is set)
+            // Only update the input form, not all table rows
             if (this.tabularForms[fieldName]) {
               const fromControl = this.tabularForms[fieldName].get('from');
               if (fromControl) {
                 fromControl.setValue(lastToValue, { emitEvent: true });
               }
             }
+            // Force UI update by reassigning array
+            this.tabularFieldData[fieldName] = [...tabularData];
           } catch (err) {
           }
         } else {
@@ -3673,26 +3674,20 @@ function distanceRouteKmValidator(form: AbstractControl): ValidationErrors | nul
   const googleControl = form.get('googleKm');
   const routeControl = form.get('routeKm');
   if (!googleControl || !routeControl) {
-    console.log('[distanceRouteKmValidator] Missing controls:', { googleControl, routeControl });
     return null;
   }
   const googleVal = parseFloat(googleControl.value);
   const routeVal = parseFloat(routeControl.value);
-  console.log('[distanceRouteKmValidator] Values:', { googleVal, routeVal });
   if (isNaN(googleVal) || isNaN(routeVal)) {
-    console.log('[distanceRouteKmValidator] One or both values are NaN');
     return null;
   }
   const min = googleVal * 0.9;
   const max = googleVal * 1.1;
-  console.log('[distanceRouteKmValidator] Allowed range:', { min, max });
   if (routeVal < min || routeVal > max) {
-    console.log('[distanceRouteKmValidator] INVALID: routeVal out of range');
     routeControl.setErrors({ ...(routeControl.errors || {}), distanceRange: true });
     return { distanceRange: true };
   } else {
     if (routeControl.hasError && routeControl.hasError('distanceRange')) {
-      console.log('[distanceRouteKmValidator] Clearing previous distanceRange error');
       const otherErrors = { ...routeControl.errors };
       delete otherErrors['distanceRange'];
       if (Object.keys(otherErrors).length === 0) {
