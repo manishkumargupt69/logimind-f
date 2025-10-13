@@ -98,9 +98,9 @@ export class PostalCodeComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       include: {
-        suburb: {
-          select: { "name": true }
-        }
+        country: {select: {nameCode: true}},
+        state: {select: {nameCode: true}},
+        city: {select: {name: true}}
       },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
