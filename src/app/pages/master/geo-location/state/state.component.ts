@@ -102,8 +102,7 @@ export class StateListComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        country: {select: {name: true}},
-        region : {select: {name: true}}
+        country: {select: {nameCode: true}}
       },
     };
     this.geoService.getStates(apiPayload).subscribe(response => {

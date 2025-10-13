@@ -10,25 +10,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'name',
-              label: 'State Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'State name is required',
-                  pattern: 'State name cannot contain numbers or special characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter State Name'
-            },
-            {
               name: 'code',
               label: 'State Code',
               colClass: 'col-span-3',
@@ -48,53 +29,27 @@ export class MasterFieldConfigService {
               placeholder: 'e.g., DL for Delhi'
             },
             {
-              name: 'stateCode',
-              label: 'State Code',
+              name: 'name',
+              label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[0-9]{1,2}$'
+                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'State code is required',
-                  pattern: 'State code must be exactly 2 digits (e.g., 12)'
+                  required: 'State name is required',
+                  pattern: 'State name cannot contain numbers or special characters'
                 }
               },
-              placeholder: 'e.g., 12 for a numeric state code'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
-            {
-              name: 'regionId',
-              label: 'Region Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a region'
-                }
-              },
-              placeholder: 'Select a Region',
-              options: {
-                type: 'dynamic',
-                endpoint: 'region/search-region',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
+              transformType: 'capitalize',
+              placeholder: 'Enter State Name'
             },
             {
               name: 'countryId',
-              label: 'Country Name',
+              label: 'Country Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -110,7 +65,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
@@ -152,25 +107,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{2,50}$'
-                },
-                errorMessages: {
-                  required: 'Country name is required',
-                  pattern: 'Country name must be 2-50 letters and spaces only'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Name'
-            },
-            {
               name: 'code',
               label: 'Code',
               colClass: 'col-span-3',
@@ -188,6 +124,25 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercase',
               placeholder: 'Code'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{2,50}$'
+                },
+                errorMessages: {
+                  required: 'Country name is required',
+                  pattern: 'Country name must be 2-50 letters and spaces only'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
             }
           ]
         },
@@ -202,11 +157,9 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Z]{3}$'
                 },
                 errorMessages: {
-                  required: 'Currency is required',
                   pattern: 'Currency must be exactly 3 uppercase letters'
                 }
               },
@@ -221,15 +174,14 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^\\+\\d{1,3}$'
                 },
                 errorMessages: {
-                  required: 'Calling code is required',
                   pattern: 'Calling code must start with + followed by 1-3 digits'
                 }
               },
-              placeholder: 'e.g. +91'
+              placeholder: 'e.g. +91',
+              specialCase: '+'
             },
             {
               name: 'continent',
@@ -239,11 +191,9 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Continent is required',
                   pattern: 'Continent must contain only letters and spaces'
                 }
               },
@@ -258,17 +208,15 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Za-z_/]+$'
                 },
                 errorMessages: {
-                  required: 'Timezone is required',
                   pattern: 'Timezone can only contain letters and forward slashes'
                 }
               },
               transformType: 'capitalizeWithSlash',
               placeholder: 'e.g. Asia/Kolkata',
-              specialCase: '/'
+              specialCase: '/-.'
             }
           ]
         }
@@ -330,6 +278,51 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
+           {
+              name: 'countryId',
+              label: 'Country Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a state',
+              options: {
+                type: 'dependent',
+                endpoint: 'state/search-state',
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
+              }
+            },
             {
               name: 'name',
               label: 'Name',
@@ -347,57 +340,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Name',
               transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
-            {
-              name: 'stateId',
-              label: 'State Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a state'
-                }
-              },
-              placeholder: 'Select a State',
-              options: {
-                type: 'dynamic',
-                endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'districtId',
-              label: 'District Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a district'
-                }
-              },
-              placeholder: 'Select a District',
-              options: {
-                type: 'dependent',
-                endpoint: 'district/search-district',
-                optionLabel: 'name',
-                optionValue: 'id',
-                parentField: 'stateId',
-                params: {}
-              }
             }
           ]
         }
