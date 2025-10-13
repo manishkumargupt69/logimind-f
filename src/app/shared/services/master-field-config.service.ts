@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { min } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -11398,6 +11399,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11678,6 +11680,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
