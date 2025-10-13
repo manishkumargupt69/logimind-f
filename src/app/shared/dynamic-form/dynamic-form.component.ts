@@ -406,6 +406,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     for (const field of fieldsToProcess) {
       if (!field?.name || typeof field !== 'object') continue;
+      
+      // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
+      if (field?.config?.type === 'date') {
+        if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
+          const initialDate = this.initialValue?.[field.name];
+          if (initialDate) {
+            const today = new Date();
+            const oldDate = new Date(initialDate);
+            field.config.minDate = oldDate < today ? oldDate : today;
+          } else {
+            field.config.minDate = new Date();
+          }
+        }
+      }
 
       // Handle tabular fields separately
       if (field.config?.type === 'tabular') {
