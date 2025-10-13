@@ -8,7 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
   standalone: true,
   imports: [ButtonModule, TooltipModule, NgIf, NgClass, NgStyle],
   template: `
-  <div class="action-toolbar flex items-center w-full" [ngClass]="{'gap-10': !isMobile}">
+  <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '7.5rem'} : {gap: '0.5rem'}">
       <div class="flex gap-2">
         <button *ngIf="showAdd" pButton icon="pi pi-plus" class="icon-only-button bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
         <button *ngIf="showView" pButton icon="pi pi-eye" class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" [pTooltip]="showViewLabel" tooltipPosition="top" [disabled]="!enableView" (click)="view.emit()"></button>

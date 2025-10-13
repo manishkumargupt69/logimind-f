@@ -133,7 +133,6 @@
                   </ng-container>
                   <ng-container *ngIf="col.name !== 'button'">
                     <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
-                      <span style="display:none">{{ logRow(row) }}</span>
                     </ng-container>
                     <td *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
                       style="border:1px solid #e0e0e0; padding:4px 8px;">

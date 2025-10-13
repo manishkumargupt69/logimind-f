@@ -185,15 +185,23 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   deleteSubServiceRow(sub: any) {
+    const updateTabularFromField = () => {
+      if (this.selectedServiceSubServices.length > 0) {
+        const lastTo = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1].to || '';
+        this.selectedServiceSubServices = this.selectedServiceSubServices.map(row => ({ ...row, from: lastTo }));
+      }
+    };
     if (sub.id) {
       const url = environment.baseUrl + `subService/delete-subService/${sub.id}`;
       this.http.delete(url).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
+        updateTabularFromField();
         this.loadServiceOptions();
         this.utilityService.openSnackBar('Subservice deleted successfully');
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
+      updateTabularFromField();
       this.utilityService.openSnackBar('Subservice deleted successfully');
     }
   }
@@ -252,13 +260,15 @@ export class ServiceMasterFormComponent implements OnInit {
   saveNewService() {
     const url = environment.baseUrl + 'service/add-service';
     const payload = {
-      serviceName: this.selectedQuickCode,
+      serviceNameId: this.selectedQuickCode,
       description: this.newServiceDescription
     };
     this.http.post(url, payload).subscribe({
       next: () => {
         this.closeAddServiceDialog();
         this.errorMessage = '';
+        this.utilityService.openSnackBar('service added successfully ');
+
         // Optionally reload service options or show a success message
       },
       error: (err) => {

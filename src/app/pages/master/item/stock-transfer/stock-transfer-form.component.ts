@@ -27,16 +27,12 @@ import { UtilityService } from '@/layout/service/utility.service';
 })
 
 export class StockTransferFormComponent implements OnInit {
-    logRow(row: any) {
-        console.log('Row for itemId lookup:', row);
-        return '';
-    }
+
     getItemCodeById(itemId: any): string {
         let item = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemId);
         if (!item) {
             item = this.optionsMap['itemId']?.find((itm: any) => itm.itemCode === itemId || itm.code === itemId);
         }
-        console.log('getItemCodeById lookup:', { itemId, item, options: this.optionsMap['itemId'] });
         return item?.itemCode || item?.code || itemId;
     }
     get submitLabel() {
@@ -188,26 +184,20 @@ export class StockTransferFormComponent implements OnInit {
     async ngOnInit() {
         // Debug UOM mapping for tabular rows
         if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
-            console.log('UOM mapping start:', this.model.lines, this.optionsMap['uomId']);
             const waitForUomOptions = () => {
                 if (this.optionsMap['uomId'] && this.optionsMap['uomId'].length) {
                     for (const row of this.model.lines) {
-                        console.log('Row before UOM mapping:', row);
                         let found = undefined;
                         if (row.uomId) {
                             found = this.optionsMap['uomId'].find((u: any) => u.id === row.uomId || u.codeValue === row.uomId);
                         } else if (row.uom) {
                             found = this.optionsMap['uomId'].find((u: any) => u.codeValue === row.uom || u.label === row.uom || u.name === row.uom);
                         }
-                        console.log('UOM found for row:', found);
                         if (found) {
                             row.uomId = found.codeValue;
-                            console.log('Row after UOM mapping:', row);
                         }
                     }
-                    console.log('UOM mapping complete:', this.model.lines);
                 } else {
-                    console.log('UOM options not loaded yet, retrying...');
                     setTimeout(waitForUomOptions, 100);
                 }
             };
@@ -347,11 +337,8 @@ export class StockTransferFormComponent implements OnInit {
 
     // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row
     onItemSelect(row: any, selectedId: any, by: 'itemName' | 'itemId' = 'itemId') {
-        console.log('UOM dropdown options:', this.optionsMap['uomId']);
         // Prevent duplicate itemName selection
-        console.log('onItemSelect called:', { row, selectedId, by });
         const selectedItemDebug = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
-        console.log('Selected item for autofill:', selectedItemDebug);
         const duplicate = this.model.lines.some((r: any) => r !== row && r.itemName === selectedId);
         if (duplicate) {
             this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
@@ -360,16 +347,13 @@ export class StockTransferFormComponent implements OnInit {
         }
         const selectedItem = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
         if (selectedItem) {
-            console.log('Autofilling row with:', selectedItem);
             row['itemId'] = selectedItem.itemCode || selectedItem.code || selectedItem.id;
             row['itemName'] = selectedItem.id; // keep dropdown binding in sync
             row['itemGroupName'] = selectedItem.itemGroupName || selectedItem.itemGroup?.itemGroupName || selectedItem.itemGroupCode || selectedItem.itemGroup?.itemGroupCode || selectedItem.itemGroupId || selectedItem.itemGroup?.id;
             row['itemSubGroupName'] = selectedItem.itemSubGroupName || selectedItem.itemSubGroup?.itemSubGroupName || selectedItem.itemSubGroupId || selectedItem.itemSubGroup?.id;
             // Autofill UOM from item API response
             // Autofill UOM with codeValue (not id)
-            console.log('UOM for autofill:', selectedItem.uom);
             row['uomId'] = selectedItem.uom?.codeValue || selectedItem.uomId || selectedItem.uom || '';
-            console.log('Row after autofill:', row);
         }
     }
 
