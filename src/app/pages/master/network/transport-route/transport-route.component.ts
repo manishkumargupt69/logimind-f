@@ -8,12 +8,13 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-
+import { CommonModule } from '@angular/common';
+import { TransportRouteFormComponent } from './transport-route-form/transport-route-form.component';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TransportRouteFormComponent],
   templateUrl: './transport-route.component.html',
   styleUrl: './transport-route.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -103,14 +104,15 @@ export class TransportRouteComponent implements OnDestroy {
     });
   }
 
+  showForm = false;
+  selectedRow: any = null;
+  formMode: 'add' | 'edit' = 'add';
+
   addData() {
-    this.router.navigate(['/master/network/transport-route/transport-route-form'], {
-      info: {
-        master: 'transport-route',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+    console.log('addData called: opening add form');
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.showForm = true;
   }
 
   editData(row: any) {
@@ -118,12 +120,16 @@ export class TransportRouteComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
+    this.formMode = 'edit';
+    this.selectedRow = selected;
+    this.showForm = true;
+  }
 
-    this.router.navigate(['/master/network/transport-route/transport-route-form'], {
-
-    });
+  onFormClose() {
+    this.showForm = false;
+    this.selectedRow = null;
+    this.getData(this.lastPayload);
   }
 
   confirmDelete(item: string | any | any[]) {

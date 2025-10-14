@@ -1,31 +1,39 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import {
+  Component,
+  ViewEncapsulation,
+  inject,
+  OnDestroy,
+  OnInit
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
-import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
+import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { OrgService } from '../org.service'; // Ensure this includes workEngine methods
 
 @Component({
-  selector: 'app-district',
+  selector: 'app-work-engine',
   standalone: true,
-  providers: [ConfirmationService,],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './district.component.html',
-  styleUrl: './district.component.scss',
+  templateUrl: './work-engine.component.html',
+  styleUrls: ['./work-engine.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class DistrictComponent implements OnDestroy {
+export class WorkEngineComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private orgService = inject(OrgService);
+  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -47,7 +55,7 @@ export class DistrictComponent implements OnDestroy {
     flex: 1,
     minWidth: 150,
     suppressSorting: false,
-    suppressFilterSync: true,
+    suppressFilterSync: true
   };
 
   gridOptions = {
@@ -58,42 +66,25 @@ export class DistrictComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.geoService.getDistrict(payload);
-  constructor(private route: ActivatedRoute) { }
+  exportFn = (payload: any) => this.orgService.getWorkEngine(payload);
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    // Removed formEvents.formSubmit$.pipe(take(1)).subscribe(event => {
-    //   if (event.master === 'district') {
-    //     this.handleFormSubmit(event?.value, event?.id);
-    //   }
-    // })
-    // Removed formEvents.formCancel$.subscribe(event => {
-    //   if (event.master === 'district') {
-    //     this.handleFormCancel();
-    //   }
-    // });
   }
 
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -107,25 +98,25 @@ export class DistrictComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      include: {
-        state: {
-          select: { name: true }
-        }
-      },
     };
-    this.geoService.getDistrict(apiPayload).subscribe(response => {
+    this.orgService.getWorkEngine(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
   async addData() {
-    this.router.navigate(['/master/geo-location/district/district-form'], {
+    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
       info: {
-        master: 'district',
+        master: 'workEngine',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -137,12 +128,10 @@ export class DistrictComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/master/geo-location/district/district-form'], {
+    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
       info: {
-        master: 'district',
+        master: 'workEngine',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -159,61 +148,27 @@ export class DistrictComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one district to delete.');
+      this.utilityService.openSnackBar('Please select at least one work engine to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} district(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} work engine(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteDistrict(idArray).subscribe({
+        this.orgService?.deleteWorkEngine(idArray)?.subscribe({
           next: () => {
-            this.utilityService.openSnackBar('District(s) deleted successfully');
+            this.utilityService?.openSnackBar('Work engine(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting district(s).');
-          }
+            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting work engine(s).');
+          },
         });
       },
     });
-  }
-
-  handleFormSubmit(value: any, id: any) {
-    const payload = {
-      ...value
-    };
-
-    if (id) {
-      // Update
-      this.geoService.updateDistrict(id, payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully.');
-          this.router.navigate(['/master/geo-location/district']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    } else {
-      // Add
-      this.geoService.addDistrict(payload).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Data Create Successfully.');
-          this.router.navigate(['/master/geo-location/district']);
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar(err.error.message);
-        }
-      });
-    }
-  }
-
-  handleFormCancel() {
-    this.router.navigate(['/master/geo-location/district']);
   }
 
   ngOnDestroy(): void {
