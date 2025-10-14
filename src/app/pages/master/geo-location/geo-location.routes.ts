@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { GeoLocationComponent } from './geo-location.component';
 import { StateListComponent } from './state/state.component';
-import { DistrictComponent } from './district/district.component';
 import { RegionListComponent } from './region/region.component';
 import { CountryComponent } from './country/country.component';
 import { CityComponent } from './city/city.component';
@@ -21,17 +20,6 @@ export const GEO_LOCATION_ROUTES: Routes = [
   { 
     path: 'state/state-form', 
     data: { breadcrumb: 'State Form' }, 
-    component: MasterFormComponent,
-    canActivate: [FormAccessGuard]
-  },
-  { 
-    path: 'district', 
-    data: { breadcrumb: 'District' }, 
-    component: DistrictComponent
-  },
-  { 
-    path: 'district/district-form', 
-    data: { breadcrumb: 'District Form' }, 
     component: MasterFormComponent,
     canActivate: [FormAccessGuard]
   },

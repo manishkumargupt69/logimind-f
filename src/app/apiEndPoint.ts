@@ -577,3 +577,10 @@ export const ON_HAND_INVENTORY_ENDPOINTS = {
     DELETE: 'onHandInventory/delete-OnHandInventory',
     GET_DETAIL: 'onHandInventory/details-OnHandInventory'
 };
+export const WORK_ENGINE_ENDPOINTS = {
+    GET_ALL: 'WorkEngine/search-WorkEngine',
+    ADD: 'WorkEngine/add-WorkEngine',
+    UPDATE: 'WorkEngine/update-WorkEngine',
+    DELETE: 'WorkEngine/delete-WorkEngine',
+    GET_DETAIL: 'WorkEngine/details-WorkEngine'
+};

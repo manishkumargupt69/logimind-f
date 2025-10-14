@@ -101,11 +101,10 @@ export class SuburbComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
-        city: {
-          select: { name: true }
-        }, subZone: {
-          select: { name: true }
-        }
+        city: { select: { name: true } },
+        state: { select: { nameCode: true } },
+        country: { select: { nameCode: true } },
+        postalCode: { select: { postalCode: { select: { area: { select: { code: true } } } } } }
       }
     };
     this.geoService.getSuburb(apiPayload).subscribe(response => {

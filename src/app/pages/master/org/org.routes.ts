@@ -15,6 +15,7 @@ import { InstructionComponent } from "./instruction/instruction.component";
 import { ItemGroupComponent } from "./item-group/item-group.component";
 import { ItemSubGroupComponent } from "./item-sub-group/item-sub-group.component";
 import { DepartmentComponent } from "./department/department.component";
+import { WorkEngineComponent } from "./work-engine/work-engine.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -146,6 +147,17 @@ export const ORG_ROUTES: Routes = [
     {
         path: 'department/department-form',
         data: { breadcrumb: 'department Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'work-engine',
+        data: { breadcrumb: 'department' },
+        component: WorkEngineComponent
+    },
+    {
+        path: 'work-engine/work-engine-form',
+        data: { breadcrumb: 'work-engine Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

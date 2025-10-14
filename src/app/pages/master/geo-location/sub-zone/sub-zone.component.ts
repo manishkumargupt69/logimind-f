@@ -100,9 +100,16 @@ export class SubZoneComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
-        zone: {
-          select: { name: true }
-        }
+        geo : {
+        include : {
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        zone: { select: { name: true } },
+        suburb: { select: { name: true } },
+        region: { select: { name: true } },
+        postalCode: { select: { area: { select: { code: true } } } }  
+      },
+      }
       }
     };
     this.geoService.getSubZone(apiPayload).subscribe(response => {
