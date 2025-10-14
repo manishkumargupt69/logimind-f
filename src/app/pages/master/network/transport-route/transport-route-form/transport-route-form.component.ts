@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Input, Output, EventEmitter, } from '@angular/core';
 import { Router } from '@angular/router';
 import { debounceTime } from 'rxjs/operators';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { environment } from 'src/environment/environment';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { NetworkService } from '../../network.service';
 import { Button } from "primeng/button";
+import { UtilityService } from 'src/app/layout/service/utility.service';
 
 @Component({
   selector: 'app-transport-route-form',
@@ -25,6 +26,9 @@ import { Button } from "primeng/button";
 })
 
 export class TransportRouteFormComponent implements OnInit {
+  @Input() model: any = null;
+  @Input() mode: 'add' | 'edit' = 'add';
+  @Output() close = new EventEmitter<void>();
   onReset() {
     if (this.form) this.form.reset();
     if (this.cardForm) this.cardForm.reset();
@@ -35,8 +39,7 @@ export class TransportRouteFormComponent implements OnInit {
     if (this.cdr) this.cdr.markForCheck();
   }
   goBack() {
-    // Navigate to previous page or a specific route
-    this.router.navigate(['/master/network/route']); // Adjust the route as needed
+    this.close.emit();
   }
   // Used for Add Route button in header
   isMobile: boolean = false; // Set this based on your app's mobile detection logic
@@ -54,7 +57,9 @@ export class TransportRouteFormComponent implements OnInit {
     }
   }
   // Label for the submit button
-  submitLabel: string = 'Add Transport-Route';
+  get submitLabel(): string {
+    return this.mode === 'edit' ? 'Update Transport-Route' : 'Add Transport-Route';
+  }
 
   // Method to determine if the form is valid for submission (used by p-button)
   isFormValidForSubmission(): boolean {
@@ -162,14 +167,19 @@ export class TransportRouteFormComponent implements OnInit {
   ];
 
 
+  public utilityService: UtilityService;
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
     private networkService: NetworkService,
-    private router: Router
-  ) { }
+    private router: Router,
+    private _utilityService: UtilityService
+  ) {
+    this.utilityService = _utilityService;
+  }
 
   ngOnInit() {
+    console.log('TransportRouteFormComponent ngOnInit: form component created, mode:', this.mode, 'model:', this.model);
     this.form = new FormBuilder().group({
       // Basic Information
       name: ['', [Validators.required]],
@@ -192,6 +202,65 @@ export class TransportRouteFormComponent implements OnInit {
       to: ['', Validators.required],
       distance: [null, Validators.required]
     }, { validators: fromToNotSameValidator() });
+
+    // Patch form with model if present (edit mode)
+    if (this.model) {
+      // First, set geoType so geoName options load
+      this.form.patchValue({ geoType: this.model.geoType });
+      // Helper to patch all fields and fetch lat/lng
+      const patchAllFields = () => {
+        this.form.patchValue({
+          name: this.model.name,
+          fromGeoName: this.model.fromGeoName,
+          toGeoName: this.model.toGeoName,
+          transportMode: this.model.transportMode,
+          fromLatitude: this.model.fromLatitude,
+          fromLongitude: this.model.fromLongitude,
+          toLatitude: this.model.toLatitude,
+          toLongitude: this.model.toLongitude,
+          googleKm: this.model.googleKm,
+          routeKm: this.model.routeKm,
+          t_days: this.model.t_days,
+          t_hrs: this.model.t_hrs
+        });
+        // Manually trigger lat/lng fetch for edit values
+        if (this.model.fromGeoName) {
+          this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
+            const loc = res?.data?.location;
+            if (loc) {
+              this.form.patchValue({ fromLatitude: loc.lat, fromLongitude: loc.lng });
+            }
+          });
+        }
+        if (this.model.toGeoName) {
+          this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
+            const loc = res?.data?.location;
+            if (loc) {
+              this.form.patchValue({ toLatitude: loc.lat, toLongitude: loc.lng });
+            }
+          });
+        }
+      };
+      // Wait for geoName options to load, then patch all fields
+      const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
+        patchAllFields();
+        geoTypeSub?.unsubscribe();
+      });
+      // If via entries exist, patch them
+      if (this.model.via) {
+        this.cardEntries = this.model.via.map((v: any) => ({
+          from: v.from,
+          to: v.to,
+          distance: v.kilometers
+        }));
+      }
+      // If geoType is already set, manually trigger value change to load geoName options and patch fields
+      if (this.form.get('geoType')?.value) {
+        setTimeout(() => {
+          this.form.get('geoType')?.setValue(this.model.geoType);
+        }, 100);
+      }
+    }
     // Card geo type watcher (if you want a dropdown for geo type in card, otherwise set manually)
     // Example: If you want to use the same geo type as main form, you can do:
     this.form.get('GeoType')?.valueChanges.subscribe((geoTypeId: string) => {
@@ -297,6 +366,38 @@ export class TransportRouteFormComponent implements OnInit {
     this.http.post<any>(environment.baseUrl + 'quick/search-generalCode', { filters: { codeType: 'Geo' } }).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
         this.geoTypeOptions = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
+        // Now patch form in edit mode
+        if (this.model) {
+          // Set geoType and trigger valueChanges
+          this.form.get('geoType')?.setValue(this.model.geoType, { emitEvent: true });
+          // Wait for geoName options to load, then patch all fields
+          const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
+            // Patch all fields after geoName options are loaded
+            this.form.patchValue({
+              name: this.model.name,
+              fromGeoName: this.model.fromGeoName,
+              toGeoName: this.model.toGeoName,
+              transportMode: this.model.transportMode,
+              fromLatitude: this.model.fromLatitude,
+              fromLongitude: this.model.fromLongitude,
+              toLatitude: this.model.toLatitude,
+              toLongitude: this.model.toLongitude,
+              googleKm: this.model.googleKm,
+              routeKm: this.model.routeKm,
+              t_days: this.model.t_days,
+              t_hrs: this.model.t_hrs
+            });
+            geoTypeSub?.unsubscribe();
+          });
+          // If via entries exist, patch them
+          if (this.model.via) {
+            this.cardEntries = this.model.via.map((v: any) => ({
+              from: v.from,
+              to: v.to,
+              distance: v.kilometers
+            }));
+          }
+        }
       }
     });
 
@@ -313,6 +414,15 @@ export class TransportRouteFormComponent implements OnInit {
               value: item[config.optionValue]
             }));
             this.toGeoNameOptions = [...this.fromGeoNameOptions];
+            // Patch fromGeoName and toGeoName after options are loaded (edit mode)
+            if (this.model && this.model.fromGeoName) {
+              const fromOption = this.fromGeoNameOptions.find(opt => opt.value === this.model.fromGeoName);
+              this.form.patchValue({ fromGeoName: fromOption ? fromOption.value : this.model.fromGeoName });
+            }
+            if (this.model && this.model.toGeoName) {
+              const toOption = this.toGeoNameOptions.find(opt => opt.value === this.model.toGeoName);
+              this.form.patchValue({ toGeoName: toOption ? toOption.value : this.model.toGeoName });
+            }
           }
         });
       } else {
@@ -323,11 +433,11 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   onCancel() {
-    this.router.navigate(['/master/network/route']);
+    this.utilityService.openSnackBar('Action cancelled.');
+    this.close.emit();
   }
 
   onSubmit() {
-
     Object.keys(this.form.controls).forEach(key => {
       const control = this.form.get(key);
     });
@@ -350,13 +460,19 @@ export class TransportRouteFormComponent implements OnInit {
         t_hrs: this.form.get('t_hrs')?.value,
         t_days: this.form.get('t_days')?.value,
         geoType: this.form.get('geoType')?.value,
-
         // via: this.cardEntries.map(e => ({ from: e.from, to: e.to, kilometers: e.distance }))
       };
-      this.networkService.addTransportRoute(payload).subscribe(res => {
-        // handle response, show success, etc.
-        this.router.navigate(['/master/network/route']);
-      });
+      if (this.mode === 'edit' && this.model && this.model.id) {
+        this.networkService.updateTransportRoute(this.model.id, payload).subscribe(res => {
+          this.utilityService.openSnackBar('Transport route updated successfully.');
+          this.close.emit();
+        });
+      } else {
+        this.networkService.addTransportRoute(payload).subscribe(res => {
+          this.utilityService.openSnackBar('Transport route saved successfully.');
+          this.close.emit();
+        });
+      }
     } else {
       this.form.markAllAsTouched();
     }
@@ -385,7 +501,8 @@ export class TransportRouteFormComponent implements OnInit {
 
 }
 
-function fromToNotSameValidator(): ValidatorFn {
+// Validator functions
+export function fromToNotSameValidator(): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const from = group.get('from')?.value;
     const to = group.get('to')?.value;
@@ -395,7 +512,8 @@ function fromToNotSameValidator(): ValidatorFn {
     return null;
   };
 }
-function geoNamesNotSameValidator(): ValidatorFn {
+
+export function geoNamesNotSameValidator(): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const fromGeoName = group.get('fromGeoName')?.value;
     const toGeoName = group.get('toGeoName')?.value;
@@ -406,7 +524,8 @@ function geoNamesNotSameValidator(): ValidatorFn {
     return null;
   };
 }
-function routeDistanceWithin10PercentValidator(): ValidatorFn {
+
+export function routeDistanceWithin10PercentValidator(): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const googleKm = group.get('googleKm')?.value;
     const routeKm = group.get('routeKm')?.value;
