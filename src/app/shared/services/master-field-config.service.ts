@@ -13581,6 +13581,128 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'workEngine') {
+      return [
+        {
+          group: 'Work Engine Configuration',
+          fields: [
+            {
+              name: 'documentTypeId',
+              label: 'Document Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'dropdown',
+                editable: true,
+                dataSourceKey: 'documentTypes', // Assumes data is populated dynamically
+                optionLabel: 'name',
+                optionValue: 'id',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Document Type is required'
+                }
+              },
+              placeholder: 'Select Document Type'
+            },
+            {
+              name: 'levelId',
+              label: 'Level',
+              colClass: 'col-span-3',
+              config: {
+                type: 'dropdown',
+                editable: true,
+                dataSourceKey: 'levels',
+                optionLabel: 'name',
+                optionValue: 'id',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Level is required'
+                }
+              },
+              placeholder: 'Select Level'
+            },
+            {
+              name: 'fromValue',
+              label: 'From Value',
+              colClass: 'col-span-2',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'From Value is required',
+                  min: 'From Value must be at least 0'
+                }
+              },
+              placeholder: 'Enter From Value'
+            },
+            {
+              name: 'toValue',
+              label: 'To Value',
+              colClass: 'col-span-2',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'To Value is required',
+                  min: 'To Value must be at least 0'
+                }
+              },
+              placeholder: 'Enter To Value'
+            },
+            {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'dropdown',
+                editable: true,
+                dataSourceKey: 'departments',
+                optionLabel: 'name',
+                optionValue: 'id',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Department is required'
+                }
+              },
+              placeholder: 'Select Department'
+            },
+            {
+              name: 'roleId',
+              label: 'Role',
+              colClass: 'col-span-3',
+              config: {
+                type: 'dropdown',
+                editable: true,
+                dataSourceKey: 'roles',
+                optionLabel: 'name',
+                optionValue: 'id',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Role is required'
+                }
+              },
+              placeholder: 'Select Role'
+            }
+          ]
+        }
+      ];
+    }
+
     // Add more master configs as needed
     return [];
 
