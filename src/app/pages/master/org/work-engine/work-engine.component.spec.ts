@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DistrictComponent } from './district.component';
+import { WorkEngineComponent } from './work-engine.component';
 
-describe('DistrictComponent', () => {
-  let component: DistrictComponent;
-  let fixture: ComponentFixture<DistrictComponent>;
+describe('WorkEngineComponent', () => {
+  let component: WorkEngineComponent;
+  let fixture: ComponentFixture<WorkEngineComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistrictComponent]
+      imports: [WorkEngineComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(DistrictComponent);
+    fixture = TestBed.createComponent(WorkEngineComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
