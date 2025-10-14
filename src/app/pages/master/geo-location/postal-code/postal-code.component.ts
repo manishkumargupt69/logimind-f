@@ -100,7 +100,8 @@ export class PostalCodeComponent implements OnDestroy {
       include: {
         country: {select: {nameCode: true}},
         state: {select: {nameCode: true}},
-        city: {select: {name: true}}
+        city: {select: {name: true}},
+        area: true
       },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
