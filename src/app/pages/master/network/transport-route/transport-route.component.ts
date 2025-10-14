@@ -104,7 +104,7 @@ export class TransportRouteComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/network/route/route-form'], {
+    this.router.navigate(['/master/network/transport-route/transport-route-form'], {
       info: {
         master: 'transport-route',
         initialValue: {},
@@ -121,12 +121,8 @@ export class TransportRouteComponent implements OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
 
-    this.router.navigate(['/master/network/route/route-form'], {
-      info: {
-        master: 'transport-route',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+    this.router.navigate(['/master/network/transport-route/transport-route-form'], {
+
     });
   }
 

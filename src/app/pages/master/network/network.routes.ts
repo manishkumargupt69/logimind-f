@@ -8,60 +8,61 @@ import { ShipPointComponent } from "./ship-point/ship-point.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { PrefixComponent } from "./prefix/prefix.component";
+import { TransportRouteFormComponent } from "./transport-route/transport-route-form/transport-route-form.component";
 
 export const NETWORK_ROUTES: Routes = [
-    { 
-        path: 'route', 
-        data: { breadcrumb: 'Transport-Route' }, 
+    {
+        path: 'route',
+        data: { breadcrumb: 'Transport-Route' },
         component: TransportRouteComponent
     },
-    { 
-        path: 'route/route-form', 
-        data: { breadcrumb: 'Transport-Route Form' }, 
-        component: MasterFormComponent,
+    {
+        path: 'transport-route/transport-route-form',
+        data: { breadcrumb: 'Transport-Route Form' },
+        component: TransportRouteFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'service-network', 
-        data: { breadcrumb: 'Service-Network' }, 
+    {
+        path: 'service-network',
+        data: { breadcrumb: 'Service-Network' },
         component: ServiceNetworkComponent
     },
-    { 
-        path: 'service-network/service-network-form', 
-        data: { breadcrumb: 'Service-Network Form' }, 
+    {
+        path: 'service-network/service-network-form',
+        data: { breadcrumb: 'Service-Network Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'location', 
-        data: { breadcrumb: 'Location' }, 
+    {
+        path: 'location',
+        data: { breadcrumb: 'Location' },
         component: LocationComponent
     },
-    { 
-        path: 'location/location-form', 
-        data: { breadcrumb: 'Location Form' }, 
+    {
+        path: 'location/location-form',
+        data: { breadcrumb: 'Location Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'ship-point', 
-        data: { breadcrumb: 'Ship-Point' }, 
+    {
+        path: 'ship-point',
+        data: { breadcrumb: 'Ship-Point' },
         component: ShipPointComponent
     },
-    { 
-        path: 'ship-point/ship-point-form', 
-        data: { breadcrumb: 'Ship-Point Form' }, 
+    {
+        path: 'ship-point/ship-point-form',
+        data: { breadcrumb: 'Ship-Point Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'prefix', 
-        data: { breadcrumb: 'Prefix' }, 
+    {
+        path: 'prefix',
+        data: { breadcrumb: 'Prefix' },
         component: PrefixComponent
     },
-    { 
-        path: 'prefix/prefix-form', 
-        data: { breadcrumb: 'Location Form' }, 
+    {
+        path: 'prefix/prefix-form',
+        data: { breadcrumb: 'Location Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
