@@ -618,7 +618,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {},
                   },
@@ -761,7 +761,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {},
                   },
@@ -906,7 +906,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {},
                   },
@@ -1107,7 +1107,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1382,7 +1382,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1424,8 +1424,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             }
           ]
@@ -1576,7 +1579,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1617,9 +1620,12 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
+                payload: {
+                  include: { area: true }
+                },
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', '),
               }
             }
           ]
@@ -4851,6 +4857,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -4867,6 +4874,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: false
                 },
@@ -4958,7 +4966,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -4997,17 +5005,20 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -5118,6 +5129,7 @@ export class MasterFieldConfigService {
             {
               name: 'contactPhone',
               label: 'Contact Phone',
+              colClass: 'col-span-3',
               type: 'text',
               config: {
                 type: 'text',
@@ -5370,7 +5382,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -5995,7 +6007,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -6007,18 +6019,19 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
                 }
               },
-              placeholder: 'Select a State',
+              placeholder: 'Select a state',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
               }
             },
             {
@@ -6029,7 +6042,6 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -6052,19 +6064,24 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
+                validations: {
+                  required: true
+                },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -6642,7 +6659,7 @@ export class MasterFieldConfigService {
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6660,7 +6677,7 @@ export class MasterFieldConfigService {
                       },
                       'Country': {
                         endpoint: 'country/search-country',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6745,7 +6762,7 @@ export class MasterFieldConfigService {
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6763,7 +6780,7 @@ export class MasterFieldConfigService {
                       },
                       'Country': {
                         endpoint: 'country/search-country',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -7195,7 +7212,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -7223,14 +7240,23 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             },
             {
@@ -7244,7 +7270,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Country'
@@ -7792,7 +7818,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -7827,18 +7853,21 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a postal code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             },
             {
@@ -8471,7 +8500,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -8489,7 +8518,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -8606,7 +8635,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -8624,7 +8653,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -9005,7 +9034,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -9023,7 +9052,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -9085,7 +9114,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -9103,7 +9132,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -9234,7 +9263,7 @@ export class MasterFieldConfigService {
                         // dynamicEndpoints: {
                         //   'State': {
                         //     endpoint: 'state/search-state',
-                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionLabel: 'nameCode',
                         //     optionValue: 'name',
                         //     payload: {},
                         //   },
@@ -9252,7 +9281,7 @@ export class MasterFieldConfigService {
                         //   },
                         //   'Country': {
                         //     endpoint: 'country/search-country',
-                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionLabel: 'nameCode',
                         //     optionValue: 'name',
                         //     payload: {},
                         //   },
@@ -9317,7 +9346,7 @@ export class MasterFieldConfigService {
                         // dynamicEndpoints: {
                         //   'State': {
                         //     endpoint: 'state/search-state',
-                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionLabel: 'nameCode',
                         //     optionValue: 'name',
                         //     payload: {}
                         //   },
@@ -9335,7 +9364,7 @@ export class MasterFieldConfigService {
                         //   },
                         //   'Country': {
                         //     endpoint: 'country/search-country',
-                        //     optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        //     optionLabel: 'nameCode',
                         //     optionValue: 'name',
                         //     payload: {}
                         //   },
@@ -9618,39 +9647,71 @@ export class MasterFieldConfigService {
               specialCase: "-./#&, ()'"
             },
             {
-              name: 'cityId',
-              label: 'City',
+              name: 'countryId',
+              label: 'Country Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'City is required' }
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
               },
-              placeholder: 'Select city',
+              placeholder: 'Select a Country',
               options: {
                 type: 'dynamic',
-                endpoint: 'city/search-city',
-                optionLabel: 'name',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
             {
               name: 'stateId',
-              label: 'State',
+              label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'State is required' }
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
               },
-              placeholder: 'Select state',
+              placeholder: 'Select a state',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
               }
             },
             {
@@ -9660,33 +9721,22 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Postal code is required' }
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select postal code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'countryId',
-              label: 'Country',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Country is required' }
-              },
-              placeholder: 'Select country',
-              options: {
-                type: 'dynamic',
-                endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             }
           ]
@@ -10337,7 +10387,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -10369,7 +10419,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -10398,15 +10448,24 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a permanent Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -10458,7 +10517,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -10490,7 +10549,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -10514,20 +10573,29 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tempPincodeId',
-              label: 'Temporary Postal Code',
+              label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a temporary Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
