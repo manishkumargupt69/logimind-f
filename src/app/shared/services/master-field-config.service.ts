@@ -785,10 +785,13 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
-                    optionLabel: 'code',
-                    optionValue: 'id',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area) || [];
+                    },
+                    optionLabel: (obj: any) => obj?.code || '',
+                    optionValue: (obj: any) => obj?.id || '',
                     payload: {
-                      include:{area: true}
+                      include: { area: true }
                     },
                   }
                 }
@@ -1624,8 +1627,23 @@ export class MasterFieldConfigService {
                   include: { area: true }
                 },
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', '),
+                responseTransform: (response: any) => {
+                  // Flatten all area arrays from all postal codes
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: (obj: any) => obj?.code || (obj?.area && obj.area[0]?.code) || '',
+                optionValue: (obj: any) => {
+                  console.log('Option Value Object:', obj);
+                  // Safely handle undefined or non-array area
+                  if (Array.isArray(obj?.area)) {
+                    return obj.area.map((areaObj: any) => areaObj?.id ?? '').join(', ');
+                  }
+                  // If obj itself is an area object (from responseTransform)
+                  if (obj?.id) {
+                    return obj.id;
+                  }
+                  return '';
+                }
               }
             }
           ]
@@ -5015,8 +5033,19 @@ export class MasterFieldConfigService {
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: (obj: any) => obj?.code || (obj?.area && obj.area[0]?.code) || '',
+                optionValue: (obj: any) => {
+                  if (Array.isArray(obj?.area)) {
+                    return obj.area.map((areaObj: any) => areaObj?.id ?? '').join(', ');
+                  }
+                  if (obj?.id) {
+                    return obj.id;
+                  }
+                  return '';
+                }
               }
             },
           ]

@@ -406,7 +406,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     for (const field of fieldsToProcess) {
       if (!field?.name || typeof field !== 'object') continue;
-      
+
       // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
       if (field?.config?.type === 'date') {
         if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
@@ -2662,7 +2662,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // --- End dependent autofill logic ---
   }
 
-
+  // Utility for template: check if value is a function
+  isFunction(val: any): boolean {
+    return typeof val === 'function';
+  }
   // Handle saving tabular data
   // onTabularSave(fieldName: string) {
 
