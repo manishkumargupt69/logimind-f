@@ -13316,18 +13316,15 @@ export class MasterFieldConfigService {
     if (master === 'workEngine') {
       return [
         {
-          group: 'Work Engine Configuration',
+          group: 'Basic Information',
           fields: [
             {
               name: 'documentTypeId',
               label: 'Document Type',
               colClass: 'col-span-3',
               config: {
-                type: 'dropdown',
+                type: 'select',
                 editable: true,
-                dataSourceKey: 'documentTypes', // Assumes data is populated dynamically
-                optionLabel: 'name',
-                optionValue: 'id',
                 validations: {
                   required: true
                 },
@@ -13335,18 +13332,22 @@ export class MasterFieldConfigService {
                   required: 'Document Type is required'
                 }
               },
-              placeholder: 'Select Document Type'
+              placeholder: 'Select Document Type',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'DocumentType' } },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'levelId',
               label: 'Level',
               colClass: 'col-span-3',
               config: {
-                type: 'dropdown',
+                type: 'select',
                 editable: true,
-                dataSourceKey: 'levels',
-                optionLabel: 'name',
-                optionValue: 'id',
                 validations: {
                   required: true
                 },
@@ -13354,12 +13355,19 @@ export class MasterFieldConfigService {
                   required: 'Level is required'
                 }
               },
-              placeholder: 'Select Level'
+              placeholder: 'Select Level',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'Level' } },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'fromValue',
               label: 'From Value',
-              colClass: 'col-span-2',
+              colClass: 'col-span-3',
               config: {
                 type: 'number',
                 editable: true,
@@ -13369,7 +13377,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'From Value is required',
-                  min: 'From Value must be at least 0'
+                  min: 'Value cannot be negative'
                 }
               },
               placeholder: 'Enter From Value'
@@ -13377,7 +13385,7 @@ export class MasterFieldConfigService {
             {
               name: 'toValue',
               label: 'To Value',
-              colClass: 'col-span-2',
+              colClass: 'col-span-3',
               config: {
                 type: 'number',
                 editable: true,
@@ -13387,7 +13395,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'To Value is required',
-                  min: 'To Value must be at least 0'
+                  min: 'Value cannot be negative'
                 }
               },
               placeholder: 'Enter To Value'
@@ -13397,11 +13405,8 @@ export class MasterFieldConfigService {
               label: 'Department',
               colClass: 'col-span-3',
               config: {
-                type: 'dropdown',
+                type: 'select',
                 editable: true,
-                dataSourceKey: 'departments',
-                optionLabel: 'name',
-                optionValue: 'id',
                 validations: {
                   required: true
                 },
@@ -13409,18 +13414,21 @@ export class MasterFieldConfigService {
                   required: 'Department is required'
                 }
               },
-              placeholder: 'Select Department'
+              placeholder: 'Select Department',
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
             },
             {
               name: 'roleId',
               label: 'Role',
               colClass: 'col-span-3',
               config: {
-                type: 'dropdown',
+                type: 'select',
                 editable: true,
-                dataSourceKey: 'roles',
-                optionLabel: 'name',
-                optionValue: 'id',
                 validations: {
                   required: true
                 },
@@ -13428,12 +13436,19 @@ export class MasterFieldConfigService {
                   required: 'Role is required'
                 }
               },
-              placeholder: 'Select Role'
+              placeholder: 'Select Role',
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                optionLabel: 'roleName',
+                optionValue: 'id'
+              }
             }
           ]
         }
-      ];
+      ]
     }
+
 
     // Add more master configs as needed
     return [];
