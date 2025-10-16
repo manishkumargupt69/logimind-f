@@ -101,6 +101,16 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      "include": {
+
+        "department": true,
+        "level": true,
+        "documentType": true,
+        "WorkEngineHistory": true,
+        "role": true
+
+
+      }
     };
     this.orgService.getWorkEngine(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

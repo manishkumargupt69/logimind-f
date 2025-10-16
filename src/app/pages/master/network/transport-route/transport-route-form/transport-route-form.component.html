@@ -140,8 +140,13 @@
         <div class="form-grid">
           <div class="form-section">
             <label for="cardFrom">From</label>
-            <input pInputText id="cardFrom" formControlName="from" placeholder="From" class="w-full border rounded-md px-3 py-2" [readonly]="true" [value]="cardEntries.length === 0 ? form.get('fromGeoName')?.value : cardForm.get('from')?.value" />
-            <div *ngIf="cardForm.get('from')?.touched && cardForm.get('from')?.invalid" class="error">Required</div>
+            <input pInputText id="cardFrom" formControlName="from" placeholder="From" class="w-full border rounded-md px-3 py-2" [readonly]="true" />
+            
+            <div  style="color: red; font-size: 0.9em; margin-top: 0px;" *ngIf="cardForm.get('from')?.touched && cardForm.get('from')?.invalid" class="error">
+              <ng-container *ngIf="cardForm.get('from')?.errors?.['required']">Required</ng-container>
+              <ng-container *ngIf="cardForm.get('from')?.errors?.['duplicate']">Duplicate 'From' value not allowed.</ng-container>
+              <ng-container *ngIf="cardForm.get('from')?.errors?.['reservedFrom']">'From' cannot be the main route start except for the first entry.</ng-container>
+            </div>
           </div>
           <div class="form-section">
             <label for="cardTo">To</label>
@@ -156,7 +161,11 @@
               [filter]="true"
               class="w-full"
             ></p-dropdown>
-            <div *ngIf="cardForm.get('to')?.touched && cardForm.get('to')?.invalid" class="error">Required</div>
+            <div *ngIf="cardForm.get('to')?.touched && cardForm.get('to')?.invalid" class="error">
+              <ng-container *ngIf="cardForm.get('to')?.errors?.['required']">Required</ng-container>
+              <ng-container *ngIf="cardForm.get('to')?.errors?.['duplicate']">Duplicate 'To' value not allowed.</ng-container>
+              <ng-container *ngIf="cardForm.get('to')?.errors?.['reservedTo']">'To' cannot be the main route end except for the auto entry.</ng-container>
+            </div>
           </div>
           <div class="form-section">
             <label for="cardDistance">Distance</label>
@@ -176,24 +185,39 @@
       </form>
       <!-- Table to show added entries -->
       <div class="mt-6">
-        <p-table [value]="cardEntries" [paginator]="false" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
+        <p-table [value]="cardTableData" [paginator]="false" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
               <th>From</th>
               <th>To</th>
               <th>Distance</th>
+              <th>Action</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-entry>
+          <ng-template pTemplate="body" let-entry let-i="rowIndex">
             <tr>
               <td>{{ entry.from }}</td>
               <td>{{ entry.to }}</td>
               <td>{{ entry.distance }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button
+                    *ngIf="i < cardEntries.length"
+                    type="button"
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
+                    pTooltip="Delete"
+                    tooltipPosition="top"
+                    (click)="deleteCardEntry(i)"
+                  ></button>
+                </div>
+              </td>
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
             <tr>
-              <td colspan="3" class="py-2 px-4 text-center text-gray-400">No entries added yet.</td>
+              <td colspan="4" class="py-2 px-4 text-center text-gray-400">No entries added yet.</td>
             </tr>
           </ng-template>
         </p-table>
