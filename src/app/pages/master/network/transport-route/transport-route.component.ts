@@ -8,12 +8,13 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-
+import { CommonModule } from '@angular/common';
+import { TransportRouteFormComponent } from './transport-route-form/transport-route-form.component';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TransportRouteFormComponent],
   templateUrl: './transport-route.component.html',
   styleUrl: './transport-route.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -55,7 +56,7 @@ export class TransportRouteComponent implements OnDestroy {
   };
 
   exportFn = (payload: any) => this.networkService.getTransportRoute(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -98,19 +99,20 @@ export class TransportRouteComponent implements OnDestroy {
     };
 
     this.networkService.getTransportRoute(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.transports || [];
+      this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
+  showForm = false;
+  selectedRow: any = null;
+  formMode: 'add' | 'edit' = 'add';
+
   addData() {
-    this.router.navigate(['/master/network/route/route-form'], {
-      info: {
-        master: 'transport-route',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+    console.log('addData called: opening add form');
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.showForm = true;
   }
 
   editData(row: any) {
@@ -118,16 +120,16 @@ export class TransportRouteComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
+    this.formMode = 'edit';
+    this.selectedRow = selected;
+    this.showForm = true;
+  }
 
-    this.router.navigate(['/master/network/route/route-form'], {
-      info: {
-        master: 'transport-route',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
+  onFormClose() {
+    this.showForm = false;
+    this.selectedRow = null;
+    this.getData(this.lastPayload);
   }
 
   confirmDelete(item: string | any | any[]) {
@@ -167,16 +169,18 @@ export class TransportRouteComponent implements OnDestroy {
     return {
       name: value.name || '',  // Route name
       from: value.fromGeoName || '',  // Starting point (e.g., Delhi)
+      fromGeoType: value.fromGeoType || '', // Added fromGeoType
       fromGoogleLoc: {
         latitude: parseFloat(value.fromGoogleLocLatitude) || 0,  // Ensure latitude is a number
         longitude: parseFloat(value.fromGoogleLocLongitude) || 0  // Ensure longitude is a number
       },
       to: value.toGeoName || '',  // Destination (e.g., Mumbai)
+      toGeoType: value.toGeoType || '', // Added toGeoType
       toGoogleLoc: {
         latitude: parseFloat(value.toGoogleLocLatitude) || 0,  // Ensure latitude is a number
         longitude: parseFloat(value.toGoogleLocLongitude) || 0  // Ensure longitude is a number
       },
-      transportMode: value.transportModeId || 'Road',  // Mode of transport (e.g., Road)
+      transportMode: value.transportModeId || '',  // Mode of transport (e.g., Road)
       googleKm: parseFloat(value.googleKm) || 0,  // Google distance, ensure it’s a number
       routeKm: parseFloat(value.routeKm) || 0,  // Ensure routeKm is a float, fix this!
       t_hrs: parseInt(value.t_hrs) || 0,  // Travel hours, ensure it’s an integer

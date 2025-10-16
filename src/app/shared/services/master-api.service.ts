@@ -64,8 +64,10 @@ import {
   ACCOUNT_MASTER_ENDPOINTS,
   ISTN_DISPATCH_ENDPOINTS,
   ISTN_RECEIVE_ENDPOINTS,
-  STORE_ENDPOINTS
+  STORE_ENDPOINTS,
+  WORK_ENGINE_ENDPOINTS
 } from '../../apiEndPoint';
+import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
 @Injectable({
   providedIn: 'root'
@@ -147,7 +149,8 @@ export class MasterApiService {
       'account': ACCOUNT_MASTER_ENDPOINTS,
       'istnDispatch': ISTN_DISPATCH_ENDPOINTS,
       'istnReceive': ISTN_RECEIVE_ENDPOINTS,
-      'store': STORE_ENDPOINTS
+      'store': STORE_ENDPOINTS,
+      'workEngine': WORK_ENGINE_ENDPOINTS
     };
 
     return endpointMap[master] || null;

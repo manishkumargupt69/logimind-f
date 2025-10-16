@@ -1,0 +1,219 @@
+// Table header blue background and white font (force with ::ng-deep for PrimeNG)
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  font-weight: 600;
+  border: none;
+  padding: 0.75rem;
+  text-align: left;
+}
+// Table header blue background and white font
+.p-datatable .p-datatable-thead > tr > th {
+  background-color: #3b82f6;
+  color: white;
+  font-weight: 600;
+  border: none;
+  padding: 0.75rem;
+  text-align: left;
+}
+// Custom delete button style to match dynamic form
+.action-buttons button.p-button-icon-only.p-button-danger {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1.5px solid #dc2626;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.action-buttons button.p-button-icon-only.p-button-danger .p-button-icon {
+  color: #dc2626;
+  font-size: 1.1rem;
+  margin: 0;
+}
+.action-buttons button.p-button-icon-only.p-button-danger:hover {
+  box-shadow: 0 0 0 2px rgba(220,38,38,0.15);
+  background: #fff0f0;
+}
+// Match dynamic form table button spacing and sizing
+.action-buttons {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: center;
+}
+.action-buttons button {
+  min-width: 32px;
+  height: 32px;
+}
+.transport-route-form-card {
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  border-radius: 12px;
+  background: #f8f9fa;
+  padding: 2rem 2.5rem;
+  box-sizing: border-box;
+}
+// Card and layout styles copied from job master form
+
+.transport-route-form {
+  width: 100%;
+  margin: 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+ 
+}
+
+.transport-route-form h2 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #333;
+}
+
+
+.form-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .form-group {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .form-group label {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .form-group {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .form-group label {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.form-group label {
+  font-weight: 500;
+  min-width: 120px;
+  align-self: center;
+}
+
+.form-group .col-6:last-child {
+  grid-column: 3 / 4;
+  justify-self: end;
+  align-items: flex-end;
+  display: flex;
+}
+
+.p-dropdown {
+  min-width: 250px;
+  width: 100%;
+  max-width: 100%;
+  grid-column: 2 / 3;
+}
+
+.p-table {
+  margin-bottom: 1.5rem;
+  width: 100%;
+
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-right: 1rem;
+  transition: background 0.2s;
+}
+
+button[type="submit"]:hover {
+  background: #1c5980;
+}
+
+button[type="button"]:not(.p-button) {
+  background: #b2bec3;
+  color: #2d3436;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button[type="button"]:hover {
+  background: #636e72;
+  color: #fff;
+}
+.transport-route-form {
+  width: 100%;
+  min-width: 900px;
+  margin: 2rem auto;
+  padding: 2rem 2.5rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-section {
+  min-width: 180px;
+  word-break: break-word;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-right: 0.5rem;
+}
+
+/* Force all dropdowns and input fields to have the same max width */
+.form-section .p-dropdown,
+.form-section .p-inputtext,
+.form-section .p-inputnumber {
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1200px) {
+  .transport-route-form {
+    min-width: 0;
+    width: 100vw;
+    padding: 1rem;
+  }
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .form-section {
+    min-width: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}

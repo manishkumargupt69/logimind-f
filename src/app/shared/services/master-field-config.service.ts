@@ -4,172 +4,11 @@ import { Injectable } from '@angular/core';
 export class MasterFieldConfigService {
 
   getFields(master: string) {
-    if (master === 'state') {
-      return [
-        {
-          group: 'Basic Information',
-          fields: [
-            {
-              name: 'name',
-              label: 'State Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'State name is required',
-                  pattern: 'State name cannot contain numbers or special characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter State Name'
-            },
-            {
-              name: 'code',
-              label: 'State Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Z]{2}$'
-                },
-                errorMessages: {
-                  required: 'State code is required',
-                  pattern: 'State code must be exactly 2 uppercase letters (e.g., DL)'
-                }
-              },
-              transformType: 'uppercase',
-              placeholder: 'e.g., DL for Delhi'
-            },
-            {
-              name: 'stateCode',
-              label: 'State Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[0-9]{1,2}$'
-                },
-                errorMessages: {
-                  required: 'State code is required',
-                  pattern: 'State code must be exactly 2 digits (e.g., 12)'
-                }
-              },
-              placeholder: 'e.g., 12 for a numeric state code'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
-            {
-              name: 'regionId',
-              label: 'Region Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a region'
-                }
-              },
-              placeholder: 'Select a Region',
-              options: {
-                type: 'dynamic',
-                endpoint: 'region/search-region',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'countryId',
-              label: 'Country Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a country'
-                }
-              },
-              placeholder: 'Select a Country',
-              options: {
-                type: 'dynamic',
-                endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
-              }
-            }
-          ]
-        }
-      ];
-    }
-    if (master === 'region') {
-      return [
-        {
-          group: 'Basic Information',
-          fields: [
-            {
-              name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
-                },
-                errorMessages: {
-                  required: 'Region name is required',
-                  pattern: 'Region name cannot contain numbers'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Name'
-            }
-          ]
-        }
-      ]
-    }
     if (master === 'country') {
       return [
         {
           group: 'Basic Information',
           fields: [
-            {
-              name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{2,50}$'
-                },
-                errorMessages: {
-                  required: 'Country name is required',
-                  pattern: 'Country name must be 2-50 letters and spaces only'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Name'
-            },
             {
               name: 'code',
               label: 'Code',
@@ -188,6 +27,25 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercase',
               placeholder: 'Code'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{2,50}$'
+                },
+                errorMessages: {
+                  required: 'Country name is required',
+                  pattern: 'Country name must be 2-50 letters and spaces only'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
             }
           ]
         },
@@ -202,11 +60,9 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Z]{3}$'
                 },
                 errorMessages: {
-                  required: 'Currency is required',
                   pattern: 'Currency must be exactly 3 uppercase letters'
                 }
               },
@@ -221,15 +77,14 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^\\+\\d{1,3}$'
                 },
                 errorMessages: {
-                  required: 'Calling code is required',
                   pattern: 'Calling code must start with + followed by 1-3 digits'
                 }
               },
-              placeholder: 'e.g. +91'
+              placeholder: 'e.g. +91',
+              specialCase: '+'
             },
             {
               name: 'continent',
@@ -239,16 +94,15 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Continent is required',
                   pattern: 'Continent must contain only letters and spaces'
                 }
               },
               transformType: 'capitalize',
-              placeholder: 'Continent'
+              placeholder: 'Continent',
+              specialCase: '/'
             },
             {
               name: 'timezone',
@@ -258,27 +112,43 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z_/]+$'
+                  pattern: '^[-+:/A-Za-z0-9 ]+$'
                 },
                 errorMessages: {
-                  required: 'Timezone is required',
                   pattern: 'Timezone can only contain letters and forward slashes'
                 }
               },
-              transformType: 'capitalizeWithSlash',
               placeholder: 'e.g. Asia/Kolkata',
-              specialCase: '/'
+              specialCase: '/-.:()+_'
             }
           ]
         }
       ];
     }
-    if (master === 'district') {
+    if (master === 'state') {
       return [
         {
           group: 'Basic Information',
           fields: [
+            {
+              name: 'code',
+              label: 'Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{2}$'
+                },
+                errorMessages: {
+                  required: 'State code is required',
+                  pattern: 'State code must be exactly 2 uppercase letters (e.g., DL)'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g., DL for Delhi'
+            },
             {
               name: 'name',
               label: 'Name',
@@ -288,20 +158,19 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]{2,50}$'
+                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'District name is required',
-                  pattern: 'District name cannot contain numbers'
+                  required: 'State name is required',
+                  pattern: 'State name cannot contain numbers or special characters'
                 }
               },
               transformType: 'capitalize',
-              placeholder: 'Name'
+              placeholder: 'Enter State Name'
             },
-
             {
-              name: 'stateId',
-              label: 'State Name',
+              name: 'countryId',
+              label: 'Country Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -310,26 +179,71 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a state'
+                  required: 'Please select a country'
                 }
               },
-              placeholder: 'Select a State',
+              placeholder: 'Select a Country',
               options: {
                 type: 'dynamic',
-                endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
           ]
         }
-      ]
+      ];
     }
     if (master === 'city') {
       return [
         {
           group: 'Basic Information',
           fields: [
+            {
+              name: 'countryId',
+              label: 'Country Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a state',
+              options: {
+                type: 'dependent',
+                endpoint: 'state/search-state',
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
+              }
+            },
             {
               name: 'name',
               label: 'Name',
@@ -349,10 +263,36 @@ export class MasterFieldConfigService {
               transformType: 'capitalize'
             }
           ]
-        },
+        }
+      ]
+    }
+    if (master === 'postalCode') {
+      return [
         {
-          group: 'Location Information',
+          group: 'Basic Information',
           fields: [
+            {
+              name: 'countryId',
+              label: 'Country Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
             {
               name: 'stateId',
               label: 'State Name',
@@ -361,76 +301,21 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
                 }
               },
-              placeholder: 'Select a State',
-              options: {
-                type: 'dynamic',
-                endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'districtId',
-              label: 'District Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a district'
-                }
-              },
-              placeholder: 'Select a District',
+              placeholder: 'Select a state',
               options: {
                 type: 'dependent',
-                endpoint: 'district/search-district',
-                optionLabel: 'name',
+                endpoint: 'state/search-state',
+                params: {},
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                parentField: 'stateId',
-                params: {}
+                parentField: 'countryId',
               }
-            }
-          ]
-        }
-      ]
-    }
-    if (master === 'zone') {
-      return [
-        {
-          group: 'Basic Information',
-          fields: [
-            {
-              name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Zone name is required',
-                  pattern: 'Zone name cannot contain numbers'
-                }
-              },
-              placeholder: 'Name',
-              transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
+            },
             {
               name: 'cityId',
               label: 'City Name',
@@ -439,75 +324,68 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
                 }
               },
-              placeholder: 'Select a City',
+              placeholder: 'Select a city',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'city/search-city',
+                params: {},
                 optionLabel: 'name',
-                optionValue: 'id'
+                optionValue: 'id',
+                parentField: 'stateId',
               }
-            }
-          ]
-        }
-      ]
-    }
-    if (master === 'subzone') {
-      return [
-        {
-          group: 'Basic Information',
-          fields: [
+            },
             {
-              name: 'name',
-              label: 'Subzone Name',
-              colClass: 'col-span-3',
+              name: 'area',
+              label: 'Postal Code Area',
+              colClass: 'col-span-12',
               config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Subzone name is required',
-                  pattern: 'Subzone name cannot contain numbers or special characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter Subzone Name'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
-            {
-              name: 'zoneId',
-              label: 'Zone Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
+                type: 'tabular',
                 editable: true,
                 validations: {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a zone'
+                  required: 'At least one postal code details is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'code',
+                      label: 'Code',
+                      colClass: 'col-span-3',
+                      unique: true,
+                      type: 'text',
+                      validations: { required: true, pattern: '^\\d{6}$' },
+                      errorMessages: { required: 'Postal code is required', pattern: 'Postal code must be exactly 6 digits' },
+                      placeholder: 'Enter postal code'
+                    },
+                    {
+                      name: 'name',
+                      label: 'City Area',
+                      colClass: 'col-span-3',
+                      unique: true,
+                      type: 'text',
+                      validations: { required: true, pattern: '^[A-Za-z\\s]+$' },
+                      errorMessages: { required: 'City area is required', pattern: 'City area can only contain letters and spaces' },
+                      placeholder: 'Enter city area',
+                      transformType: 'uppercase',
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
                 }
-              },
-              placeholder: 'Select a zone',
-              options: {
-                type: 'dynamic',
-                endpoint: 'zone/search-zone',
-                optionLabel: 'name',
-                optionValue: 'id'
               }
-            }
+            },
           ]
         }
       ]
@@ -518,8 +396,95 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'countryId',
+              label: 'Country Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a state',
+              options: {
+                type: 'dependent',
+                endpoint: 'state/search-state',
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
+              }
+            },
+            {
+              name: 'code',
+              label: 'Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{2}$'
+                },
+                errorMessages: {
+                  required: 'Suburb code is required',
+                  pattern: 'Suburb code must be exactly 2 uppercase letters (e.g., DL)'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g., DL for Delhi'
+            },
+            {
               name: 'name',
-              label: 'Suburb Name',
+              label: 'Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -534,91 +499,82 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Suburb Name',
               transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
+            },
             {
-              name: 'cityId',
-              label: 'City Name',
+              name: 'postalCode',
+              label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'multi-select',
                 editable: true,
                 validations: {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a city'
+                  required: 'Please select at least one postal code'
                 }
               },
-              placeholder: 'Select a city',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'city/search-city',
-                optionLabel: 'name',
+                endpoint: 'postalCode/search-postalCode',
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
                 optionValue: 'id'
               }
             },
-            {
-              name: 'subZoneId',
-              label: 'Subzone Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a subzone'
-                }
-              },
-              placeholder: 'Select a subzone',
-              options: {
-                type: 'dynamic',
-                endpoint: 'subzone/search-subzone',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            }
           ]
         }
       ]
     }
-    if (master === 'postalCode') {
+    if (master === 'region') {
       return [
         {
           group: 'Basic Information',
           fields: [
             {
               name: 'code',
-              label: 'Postal Code',
+              label: 'Code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{6}$'
+                  pattern: '^[A-Z]{2}$'
                 },
                 errorMessages: {
-                  required: 'Postal code is required',
-                  pattern: 'Postal code must be exactly 6 digits'
+                  required: 'Region code is required',
+                  pattern: 'Region code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              placeholder: 'Enter 6-digit postal code'
-            }
-          ]
-        },
-        {
-          group: 'Location Information',
-          fields: [
+              transformType: 'uppercase',
+              placeholder: 'e.g., DL for Delhi'
+            },
             {
-              name: 'suburbId',
-              label: 'Suburb Name',
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{1,50}$'
+                },
+                errorMessages: {
+                  required: 'Region name is required',
+                  pattern: 'Region name cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'geoType',
+              label: 'Geo Type',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -627,17 +583,362 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a suburb'
+                  required: 'Please select a geo type'
                 }
               },
-              placeholder: 'Select a suburb',
+              placeholder: 'Select a Geo Type',
               options: {
                 type: 'dynamic',
-                endpoint: 'suburb/search-suburb',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            }
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' }, select: { codeValue: true } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+            },
+            {
+              name: 'geo',
+              label: 'From Geo Name',
+              colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'multi-select',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'From geo name is required'
+                },
+              },
+              syncKey: 'geo',
+              placeholder: 'Enter from geo name',
+              options: {
+                type: 'dependent',
+                parentField: 'geoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Suburb': {
+                    endpoint: 'Suburb/search-Suburb',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Postalcode': {
+                    endpoint: 'postalCode/search-postalCode',
+                    optionLabel: 'code',
+                    optionValue: 'Code',
+                    payload: {},
+                  }
+                }
+              },
+            },
+          ]
+        }
+      ]
+    }
+    if (master === 'zone') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'type',
+              label: 'Zone Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{1,50}$'
+                },
+                errorMessages: {
+                  required: 'Zone name is required',
+                  pattern: 'Zone name cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'code',
+              label: 'Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{2}$'
+                },
+                errorMessages: {
+                  required: 'Zone code is required',
+                  pattern: 'Zone code must be exactly 2 uppercase letters (e.g., DL)'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g., DL for Delhi'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{1,50}$'
+                },
+                errorMessages: {
+                  required: 'Zone name is required',
+                  pattern: 'Zone name cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'geoType',
+              label: 'Geo Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a geo type'
+                }
+              },
+              placeholder: 'Select a Geo Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' }, select: { codeValue: true } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+            },
+            {
+              name: 'geo',
+              label: 'From Geo Name',
+              colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'multi-select',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'From geo name is required'
+                },
+              },
+              syncKey: 'geo',
+              placeholder: 'Enter from geo name',
+              options: {
+                type: 'dependent',
+                parentField: 'geoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Suburb': {
+                    endpoint: 'Suburb/search-Suburb',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Postalcode': {
+                    endpoint: 'postalCode/search-postalCode',
+                    optionLabel: 'code',
+                    optionValue: 'id',
+                    payload: {
+                      include:{area: true}
+                    },
+                  }
+                }
+              },
+            },
+          ]
+        }
+      ]
+    }
+    if (master === 'subzone') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'type',
+              label: 'Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{1,50}$'
+                },
+                errorMessages: {
+                  required: 'Sub Zone name is required',
+                  pattern: 'Sub Zone name cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'code',
+              label: 'Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{2}$'
+                },
+                errorMessages: {
+                  required: 'Sub Zone code is required',
+                  pattern: 'Sub Zone code must be exactly 2 uppercase letters (e.g., DL)'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g., DL for Delhi'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]{1,50}$'
+                },
+                errorMessages: {
+                  required: 'Sub Zone name is required',
+                  pattern: 'Sub Zone name cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
+            {
+              name: 'geoType',
+              label: 'Geo Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a geo type'
+                }
+              },
+              placeholder: 'Select a Geo Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' }, select: { codeValue: true } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+            },
+            {
+              name: 'geo',
+              label: 'From Geo Name',
+              colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'multi-select',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'From geo name is required'
+                },
+              },
+              syncKey: 'geo',
+              placeholder: 'Enter from geo name',
+              options: {
+                type: 'dependent',
+                parentField: 'geoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Suburb': {
+                    endpoint: 'Suburb/search-Suburb',
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    payload: {},
+                  },
+                  'Postalcode': {
+                    endpoint: 'postalCode/search-postalCode',
+                    optionLabel: 'area.code',
+                    optionValue: 'area.id',
+                    payload: {
+                      include: { area: true }
+                    },
+                  }
+                }
+              },
+            },
           ]
         }
       ]
@@ -806,7 +1107,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1081,7 +1382,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1123,8 +1424,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             }
           ]
@@ -1275,7 +1579,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -1316,9 +1620,12 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
+                payload: {
+                  include: { area: true }
+                },
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', '),
               }
             }
           ]
@@ -4550,6 +4857,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -4566,6 +4874,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: false
                 },
@@ -4657,7 +4966,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -4696,17 +5005,20 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -4817,6 +5129,7 @@ export class MasterFieldConfigService {
             {
               name: 'contactPhone',
               label: 'Contact Phone',
+              colClass: 'col-span-3',
               type: 'text',
               config: {
                 type: 'text',
@@ -5069,7 +5382,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -5694,7 +6007,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -5706,18 +6019,19 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
                 }
               },
-              placeholder: 'Select a State',
+              placeholder: 'Select a state',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
               }
             },
             {
@@ -5728,7 +6042,6 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -5751,19 +6064,24 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
+                validations: {
+                  required: true
+                },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -6341,7 +6659,7 @@ export class MasterFieldConfigService {
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6359,7 +6677,7 @@ export class MasterFieldConfigService {
                       },
                       'Country': {
                         endpoint: 'country/search-country',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6444,7 +6762,7 @@ export class MasterFieldConfigService {
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6462,7 +6780,7 @@ export class MasterFieldConfigService {
                       },
                       'Country': {
                         endpoint: 'country/search-country',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {}
                       },
@@ -6894,7 +7212,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -6922,14 +7240,23 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             },
             {
@@ -6943,7 +7270,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Country'
@@ -7491,7 +7818,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -7526,18 +7853,21 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a postal code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             },
             {
@@ -8161,6 +8491,7 @@ export class MasterFieldConfigService {
                 },
               },
               syncKey: 'fromGeoName',
+
               placeholder: 'Enter from location',
               options: {
                 type: 'dependent',
@@ -8169,7 +8500,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -8187,7 +8518,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {},
                   },
@@ -8283,6 +8614,7 @@ export class MasterFieldConfigService {
               name: 'toGeoName',
               label: 'To Geo Name',
               colClass: 'col-span-3',
+              cantSame: "fromGeoName",
               config: {
                 type: 'select',
                 editable: true,
@@ -8290,7 +8622,8 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'To geo name is required'
+                  required: 'To geo name is required',
+                  cantSame: 'from and to location cant be same'
                 }
               },
 
@@ -8302,7 +8635,7 @@ export class MasterFieldConfigService {
                 dynamicEndpoints: {
                   'State': {
                     endpoint: 'state/search-state',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -8320,7 +8653,7 @@ export class MasterFieldConfigService {
                   },
                   'Country': {
                     endpoint: 'country/search-country',
-                    optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {}
                   },
@@ -8480,25 +8813,25 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Total days'
             },
-            {
-              name: 'status',
-              label: 'Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Status is required' }
-              },
-              placeholder: 'Select status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' } },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
+            // {
+            //   name: 'status',
+            //   label: 'Status',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'select',
+            //     editable: true,
+            //     validations: { required: true },
+            //     errorMessages: { required: 'Status is required' }
+            //   },
+            //   placeholder: 'Select status',
+            //   options: {
+            //     type: 'dynamic',
+            //     endpoint: 'quick/search-generalCode',
+            //     payload: { filters: { codeType: 'Status' } },
+            //     optionLabel: 'codeValue',
+            //     optionValue: 'id'
+            //   }
+            // },
 
             {
               name: 'via',
@@ -8515,73 +8848,18 @@ export class MasterFieldConfigService {
                       name: 'from',
                       label: 'From',
                       colClass: 'col-span-4',
-                      type: 'select',
+                      type: 'text',
                       placeholder: 'Start location',
-                      options: {
-                        type: 'dependent',
-                        parentField: 'fromGeoType',
-                        dynamicEndpoints: {
-                          'State': {
-                            endpoint: 'state/search-state',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'City': {
-                            endpoint: 'city/search-city',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'District': {
-                            endpoint: 'district/search-district',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Country': {
-                            endpoint: 'country/search-country',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Suburb': {
-                            endpoint: 'Suburb/search-Suburb',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Subzone': {
-                            endpoint: 'subzone/search-subZone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Zone': {
-                            endpoint: 'zone/search-zone',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Region': {
-                            endpoint: 'region/search-region',
-                            optionLabel: 'name',
-                            optionValue: 'name',
-                            payload: {}
-                          },
-                          'Postalcode': {
-                            endpoint: 'postalCode/search-postalCode',
-                            optionLabel: 'code',
-                            optionValue: 'code',
-                            payload: {}
-                          }
-                        }
-                      },
+                      cantSame: 'to',
                       config: {
                         editable: false,
                         validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      },
+                        errorMessages: {
+                          required: 'Required',
+                          cantSame: 'from and to location cant be same'
+                        }
+                      }
+
 
                     },
                     {
@@ -8664,10 +8942,10 @@ export class MasterFieldConfigService {
                       placeholder: 'Distance in km',
                       config: {
                         editable: true,
-                        validations: { required: true, min: 0 },
+                        validations: { required: true, min: 1 },
                         errorMessages: {
                           required: 'Distance is required',
-                          min: 'Must be >= 0'
+                          min: 'Must be >= 1'
                         }
                       }
                     }
@@ -8700,17 +8978,16 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                template: '{{from}} to {{to}} – {{serviceId}}-{{subServiceId}}',
+                template: '{{fromGeoName}} to {{toGeoName}} - {{serviceId}}-{{subServiceId}}',
                 validations: { required: true },
                 errorMessages: { required: 'Service Name is required' }
               },
-              placeholder: 'e.g. Delhi-Mumbai Express',
-              template: '{{from}} to {{to}} - {{serviceId}}-{{subServiceId}}'
+              placeholder: 'e.g. Delhi-Mumbai Express'
 
             },
             {
-              name: 'from',
-              label: 'From Location',
+              name: 'fromGeoType',
+              label: 'Geo Type',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -8719,22 +8996,104 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'From location is required'
+                  required: 'From geo type is required'
                 }
               },
-              placeholder: 'Select from location',
               options: {
                 type: 'dynamic',
-                endpoint: 'location/search-location',
-                payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
-                optionValue: 'branchName'
-              }
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' } },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select geo type',
+              syncKey: 'fromGeoType',
+
             },
             {
-              name: 'to',
-              label: 'To Location',
+              name: 'fromGeoName',
+              label: 'From Location ',
               colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'select',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'From geo name is required'
+                },
+              },
+              syncKey: 'fromGeoName',
+
+              placeholder: 'Enter from location',
+              options: {
+                type: 'dependent',
+                parentField: 'fromGeoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'District': {
+                    endpoint: 'district/search-district',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Suburb': {
+                    endpoint: 'Suburb/search-Suburb',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Subzone': {
+                    endpoint: 'subzone/search-subZone',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Zone': {
+                    endpoint: 'zone/search-zone',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Region': {
+                    endpoint: 'region/search-region',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {},
+                  },
+                  'Postalcode': {
+                    endpoint: 'postalCode/search-postalCode',
+                    optionLabel: 'code',
+                    optionValue: 'Code',
+                    payload: {},
+                  }
+                }
+              },
+            },
+            {
+              name: 'toGeoName',
+              label: 'To Location ',
+              colClass: 'col-span-3',
+              cantSame: "fromGeoName",
               config: {
                 type: 'select',
                 editable: true,
@@ -8742,17 +9101,73 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'To location is required'
+                  required: 'To geo name is required',
+                  cantSame: 'from and to location cant be same'
                 }
               },
-              placeholder: 'Select to location',
+
+              placeholder: 'Enter to location',
               options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
-                optionValue: 'branchName'
-              }
+                type: 'dependent',
+                parentField: 'fromGeoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'District': {
+                    endpoint: 'district/search-district',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Suburb': {
+                    endpoint: 'Suburb/search-Suburb',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Subzone': {
+                    endpoint: 'subzone/search-subZone',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Zone': {
+                    endpoint: 'zone/search-zone',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Region': {
+                    endpoint: 'region/search-region',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {}
+                  },
+                  'Postalcode': {
+                    endpoint: 'postalCode/search-postalCode',
+                    optionLabel: 'code',
+                    optionValue: 'code',
+                    payload: {}
+                  }
+                }
+              },
             },
             {
               name: 'serviceId',
@@ -8769,7 +9184,7 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'ServiceType' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
               placeholder: 'Select main service'
             },
@@ -8786,12 +9201,12 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'SubServiceType' } },
                 optionLabel: 'codeValue',
-                optionValue: 'codeValue'
+                optionValue: 'id'
               },
-              placeholder: 'Select sub service (optional)'
+              placeholder: 'Select sub service '
             },
             {
-              name: 'network',
+              name: 'via',
               label: 'Transport Legs',
               colClass: 'col-span-12',
               config: {
@@ -8801,46 +9216,6 @@ export class MasterFieldConfigService {
                 errorMessages: { required: 'At least one leg is required' },
                 tabular: {
                   columns: [
-                    {
-                      name: 'from',
-                      label: 'From',
-                      type: 'text',
-                      placeholder: 'From city',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      }
-                    },
-                    {
-                      name: 'to',
-                      label: 'To',
-                      type: 'text',
-                      placeholder: 'To city',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      }
-                    },
-                    {
-                      name: 'modeId',
-                      label: 'Mode of Transport',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' }
-                      },
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'TransportService' } },
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'e.g. Road, Air, Rail'
-                    },
                     {
                       name: 'routeId',
                       label: 'Route',
@@ -8858,13 +9233,196 @@ export class MasterFieldConfigService {
                         optionValue: 'id',
                         responseKey: 'transports'
                       },
-                      placeholder: 'Select route'
+                      placeholder: 'Select route',
+                      linkKey: 'route'
                     },
+                    {
+                      name: 'from',
+                      label: 'From  ',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'fromGeoName',
+                      config: {
+                        editable: true,
+
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'From geo name is required'
+                        },
+                      },
+                      syncKey: 'fromGeoName',
+
+                      placeholder: 'Enter from location',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'fromGeoType',
+                        // Dynamic endpoints based on geo type selection
+                        // dynamicEndpoints: {
+                        //   'State': {
+                        //     endpoint: 'state/search-state',
+                        //     optionLabel: 'nameCode',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'City': {
+                        //     endpoint: 'city/search-city',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'District': {
+                        //     endpoint: 'district/search-district',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Country': {
+                        //     endpoint: 'country/search-country',
+                        //     optionLabel: 'nameCode',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Suburb': {
+                        //     endpoint: 'Suburb/search-Suburb',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Subzone': {
+                        //     endpoint: 'subzone/search-subZone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Zone': {
+                        //     endpoint: 'zone/search-zone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Region': {
+                        //     endpoint: 'region/search-region',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {},
+                        //   },
+                        //   'Postalcode': {
+                        //     endpoint: 'postalCode/search-postalCode',
+                        //     optionLabel: 'code',
+                        //     optionValue: 'Code',
+                        //     payload: {},
+                        //   }
+                        // }
+                      },
+                    },
+                    {
+                      name: 'to',
+                      label: 'To  ',
+                      colClass: 'col-span-3',
+                      cantSame: "fromGeoName",
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'toGeoName',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'To geo name is required',
+                          cantSame: 'from and to location cant be same'
+                        }
+                      },
+
+                      placeholder: 'Enter to location',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'fromGeoType',
+                        // Dynamic endpoints based on geo type selection
+                        // dynamicEndpoints: {
+                        //   'State': {
+                        //     endpoint: 'state/search-state',
+                        //     optionLabel: 'nameCode',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'City': {
+                        //     endpoint: 'city/search-city',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'District': {
+                        //     endpoint: 'district/search-district',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Country': {
+                        //     endpoint: 'country/search-country',
+                        //     optionLabel: 'nameCode',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Suburb': {
+                        //     endpoint: 'Suburb/search-Suburb',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Subzone': {
+                        //     endpoint: 'subzone/search-subZone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Zone': {
+                        //     endpoint: 'zone/search-zone',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Region': {
+                        //     endpoint: 'region/search-region',
+                        //     optionLabel: 'name',
+                        //     optionValue: 'name',
+                        //     payload: {}
+                        //   },
+                        //   'Postalcode': {
+                        //     endpoint: 'postalCode/search-postalCode',
+                        //     optionLabel: 'code',
+                        //     optionValue: 'code',
+                        //     payload: {}
+                        //   }
+                        // }
+                      },
+                    },
+                    {
+                      name: 'modeId',
+                      label: 'Mode of Transport',
+                      type: 'text',
+                      linkedTo: 'route',
+                      linkedField: 'transportMode',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Required' }
+                      },
+
+                      placeholder: 'e.g. Road, Air, Rail'
+                    },
+
                     {
                       name: 'transitTime',
                       label: 'Transit Time (hrs)',
                       type: 'number',
                       placeholder: 'e.g. 5',
+                      linkedTo: 'route',
+                      linkedField: 't_hrs',
                       config: {
                         editable: true,
                         validations: { required: true, min: 0 },
@@ -9089,39 +9647,71 @@ export class MasterFieldConfigService {
               specialCase: "-./#&, ()'"
             },
             {
-              name: 'cityId',
-              label: 'City',
+              name: 'countryId',
+              label: 'Country Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'City is required' }
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
               },
-              placeholder: 'Select city',
+              placeholder: 'Select a Country',
               options: {
                 type: 'dynamic',
-                endpoint: 'city/search-city',
-                optionLabel: 'name',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
             {
               name: 'stateId',
-              label: 'State',
+              label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'State is required' }
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
               },
-              placeholder: 'Select state',
+              placeholder: 'Select a state',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                params: {},
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'countryId',
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
               }
             },
             {
@@ -9131,33 +9721,22 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Postal code is required' }
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select postal code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'countryId',
-              label: 'Country',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Country is required' }
-              },
-              placeholder: 'Select country',
-              options: {
-                type: 'dynamic',
-                endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
             }
           ]
@@ -9808,7 +10387,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -9840,7 +10419,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -9869,15 +10448,24 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a permanent Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -9929,7 +10517,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'country/search-country',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -9961,7 +10549,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'state/search-state',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -9985,20 +10573,29 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tempPincodeId',
-              label: 'Temporary Postal Code',
+              label: 'Postal Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
               },
-              placeholder: 'Select a temporary Postal Code',
+              placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
                 endpoint: 'postalCode/search-postalCode',
-                optionLabel: 'code',
-                optionValue: 'id'
+                payload: {
+                  include: { area: true }
+                },
+                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
+                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
               }
-            }
+            },
           ]
         },
         {
@@ -11228,15 +11825,16 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
-                  errorMessages: {
-                    required: 'Need date is required'
-                  }
-                },
-                placeholder: 'Select Date'
+                errorMessages: {
+                  required: 'Need date is required'
+                }
               },
+              placeholder: 'Select Date'
+            },
             {
               name: 'priorityId',
               label: 'Select Priority',
@@ -11508,6 +12106,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
+                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -11635,7 +12234,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload:{
+                        payload: {
                           include: { uom: { select: { codeValue: true } } },
                         },
                         optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
@@ -13050,6 +13649,143 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'workEngine') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'documentTypeId',
+              label: 'Document Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Document Type is required'
+                }
+              },
+              placeholder: 'Select Document Type',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'DocumentType' } },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'levelId',
+              label: 'Level',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Level is required'
+                }
+              },
+              placeholder: 'Select Level',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'Level' } },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'fromValue',
+              label: 'From Value',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'From Value is required',
+                  min: 'Value cannot be negative'
+                }
+              },
+              placeholder: 'Enter From Value'
+            },
+            {
+              name: 'toValue',
+              label: 'To Value',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'To Value is required',
+                  min: 'Value cannot be negative'
+                }
+              },
+              placeholder: 'Enter To Value'
+            },
+            {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Department is required'
+                }
+              },
+              placeholder: 'Select Department',
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'roleId',
+              label: 'Role',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Role is required'
+                }
+              },
+              placeholder: 'Select Role',
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                optionLabel: 'roleName',
+                optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ]
+    }
+
+
     // Add more master configs as needed
     return [];
 

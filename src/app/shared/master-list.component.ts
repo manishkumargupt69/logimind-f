@@ -811,6 +811,17 @@ export class MasterListComponent implements OnInit, OnChanges {
             );
             const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
 
+            // Inject valueFormatter for fromGoogleLoc and toGoogleLoc
+            let valueFormatter;
+            if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
+              valueFormatter = (params: any) => {
+                const loc = params.value;
+                return loc && loc.latitude && loc.longitude
+                  ? `${loc.latitude} - ${loc.longitude}`
+                  : '';
+              };
+            }
+
             return {
               field: setting.field,
               headerName: setting.headerName,
@@ -833,7 +844,8 @@ export class MasterListComponent implements OnInit, OnChanges {
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, setting);
                 }
-              })
+              }),
+              ...(valueFormatter && { valueFormatter }),
             };
           });
 
