@@ -817,7 +817,7 @@ export class MasterListComponent implements OnInit, OnChanges {
               valueFormatter = (params: any) => {
                 const loc = params.value;
                 return loc && loc.latitude && loc.longitude
-                  ? `${loc.latitude}-${loc.longitude}`
+                  ? `${loc.latitude} - ${loc.longitude}`
                   : '';
               };
             }
