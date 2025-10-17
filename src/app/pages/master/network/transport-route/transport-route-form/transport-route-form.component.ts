@@ -256,12 +256,7 @@ export class TransportRouteFormComponent implements OnInit {
     }
   };
 
-  transportModes = [
-    { label: 'Road', value: 'road' },
-    { label: 'Rail', value: 'rail' },
-    { label: 'Air', value: 'air' },
-    { label: 'Sea', value: 'sea' }
-  ];
+  transportModes: any[] = [];
 
 
   public utilityService: UtilityService;
@@ -554,6 +549,14 @@ export class TransportRouteFormComponent implements OnInit {
       }
     });
 
+    // Fetch transport modes from API
+    this.http.post<any>(environment.baseUrl + 'quick/search-generalCode', { filters: { codeType: 'transportModeId' } }).subscribe((res: any) => {
+      if (res && res.data && res.data.data) {
+        this.transportModes = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
+        this.cdr.markForCheck();
+      }
+    });
+
     // Watch for changes in geoType to load geo names
     this.form.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
       // Find selected geo type value
@@ -627,7 +630,9 @@ export class TransportRouteFormComponent implements OnInit {
         routeKm: this.form.get('routeKm')?.value,
         t_hrs: this.form.get('t_hrs')?.value,
         t_days: this.form.get('t_days')?.value,
-        geoType: this.form.get('geoType')?.value
+        geoType: this.form.get('geoType')?.value,
+        user_days: this.form.get('user_days')?.value,
+        user_hrs: this.form.get('user_hrs')?.value
       };
       if (viaEntries.length > 0) {
         payload.via = viaEntries;
