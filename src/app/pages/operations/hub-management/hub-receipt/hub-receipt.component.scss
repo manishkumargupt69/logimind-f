@@ -1,0 +1,114 @@
+// Vertically stacked tables
+.vertical-tables {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	margin-bottom: 2rem;
+}
+// Vertical stacked form fields
+.vertical-form-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-bottom: 2rem;
+}
+
+.vertical-form-fields label {
+	margin-bottom: 0.25rem;
+	font-weight: 500;
+	color: #34495e;
+}
+
+.vertical-form-fields .p-inputgroup {
+	width: 100%;
+}
+
+.button-group {
+	display: flex;
+	flex-direction: row;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.p-card {
+	margin: 2rem auto;
+	max-width: 1200px;
+	box-shadow: 0 4px 24px 0 rgba(44, 62, 80, 0.08);
+	border-radius: 16px;
+	padding: 2.5rem 2rem 2rem 2rem;
+	background: #fff;
+}
+
+h2 {
+	font-size: 2rem;
+	font-weight: 600;
+	color: #2c3e50;
+	margin-bottom: 1.5rem;
+	letter-spacing: 0.5px;
+}
+
+form .p-grid {
+	margin-bottom: 1.5rem;
+}
+
+label {
+	font-weight: 500;
+	color: #34495e;
+	margin-bottom: 0.25rem;
+	display: block;
+}
+
+.p-inputgroup {
+	width: 100%;
+}
+
+button[pButton] {
+	margin-right: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+.p-table {
+	margin-top: 1rem;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 2px 8px 0 rgba(44, 62, 80, 0.04);
+}
+
+.p-table th, .p-table td {
+	text-align: center;
+	vertical-align: middle;
+}
+
+.p-table th {
+	background: #f4f8fb;
+	color: #2c3e50;
+	font-weight: 600;
+}
+
+.p-table td {
+	background: #fff;
+}
+
+h3 {
+	margin-top: 1.5rem;
+	font-size: 1.2rem;
+	color: #2980b9;
+	font-weight: 500;
+}
+
+.p-mt-3 {
+	margin-top: 2rem;
+	text-align: right;
+}
+
+@media (max-width: 900px) {
+	.p-card {
+		padding: 1rem;
+	}
+	h2 {
+		font-size: 1.3rem;
+	}
+	h3 {
+		font-size: 1rem;
+	}
+}
