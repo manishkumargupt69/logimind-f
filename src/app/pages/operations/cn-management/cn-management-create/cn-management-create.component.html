@@ -867,7 +867,7 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Invoice Date"
                         class="w-full"
-                        [minDate]="today"
+                        [minDate]="isEditMode ? null : today"
                         [style]="{
                           'minHeight': '2.5rem',
                           'maxWidth': '24.5rem',
@@ -920,7 +920,7 @@
                         dateFormat="dd/mm/yy"
                         placeholder="Select Expiry Date"
                         class="w-full"
-                        [minDate]="today"
+                        [minDate]="isEditMode ? null : today"
                         [style]="{
                           'minHeight': '2.5rem',
                           'maxWidth': '24.5rem',
