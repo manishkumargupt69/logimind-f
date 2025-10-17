@@ -19,6 +19,7 @@ import { ServiceMasterComponent } from "./service-master/service-master.componen
 import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-mapping.component";
 import { ServiceMasterFormComponent } from "./service-master/service-master-form/service-master-form.component";
 import { JobMasterFormComponent } from "./job/job-master-form/job-master-form.component";
+import { ServiceEditComponent } from './service-master/service-edit.component';
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -181,6 +182,10 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'job/job-master-form',
         component: JobMasterFormComponent
+    },
+    {
+        path: 'service/service-edit',
+        component: ServiceEditComponent
     }
 
 ]
