@@ -517,12 +517,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: 'id'
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
           ]
@@ -642,9 +645,14 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
                     optionLabel: 'code',
-                    optionValue: 'Code',
-                    payload: {},
+                    optionValue: 'id',
+                    payload: {
+                      include: { area: true }
+                    },
                   }
                 }
               },
@@ -786,13 +794,13 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area) || [];
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
                     },
-                    optionLabel: (obj: any) => obj?.code || '',
-                    optionValue: (obj: any) => obj?.id || '',
+                    optionLabel: 'code',
+                    optionValue: 'id',
                     payload: {
                       include: { area: true }
-                    },
+                    }
                   }
                 }
               },
@@ -933,8 +941,11 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
-                    optionLabel: 'area.code',
-                    optionValue: 'area.id',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
+                    optionLabel: 'code',
+                    optionValue: 'id',
                     payload: {
                       include: { area: true }
                     },
@@ -1426,12 +1437,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             }
           ]
@@ -1628,22 +1642,10 @@ export class MasterFieldConfigService {
                 },
                 endpoint: 'postalCode/search-postalCode',
                 responseTransform: (response: any) => {
-                  // Flatten all area arrays from all postal codes
                   return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
                 },
-                optionLabel: (obj: any) => obj?.code || (obj?.area && obj.area[0]?.code) || '',
-                optionValue: (obj: any) => {
-                  console.log('Option Value Object:', obj);
-                  // Safely handle undefined or non-array area
-                  if (Array.isArray(obj?.area)) {
-                    return obj.area.map((areaObj: any) => areaObj?.id ?? '').join(', ');
-                  }
-                  // If obj itself is an area object (from responseTransform)
-                  if (obj?.id) {
-                    return obj.id;
-                  }
-                  return '';
-                }
+                optionLabel: 'code',
+                optionValue: 'id'
               }
             }
           ]
@@ -5036,16 +5038,8 @@ export class MasterFieldConfigService {
                 responseTransform: (response: any) => {
                   return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
                 },
-                optionLabel: (obj: any) => obj?.code || (obj?.area && obj.area[0]?.code) || '',
-                optionValue: (obj: any) => {
-                  if (Array.isArray(obj?.area)) {
-                    return obj.area.map((areaObj: any) => areaObj?.id ?? '').join(', ');
-                  }
-                  if (obj?.id) {
-                    return obj.id;
-                  }
-                  return '';
-                }
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
           ]
@@ -5456,9 +5450,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Postal Code',
               options: {
                 type: 'dynamic',
+                payload: {
+                  include: { area: true }
+                },
                 endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
                 optionLabel: 'code',
-                optionValue: 'id'
+                optionValue: 'id',
               }
             }
           ]
@@ -6103,12 +6103,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id'
               }
             },
           ]
@@ -6736,9 +6739,14 @@ export class MasterFieldConfigService {
                       },
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
+                        responseTransform: (response: any) => {
+                          return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                        },
                         optionLabel: 'code',
                         optionValue: 'id',
-                        payload: {}
+                        payload: {
+                          include: { area: true }
+                        },
                       }
                     }
                   },
@@ -6839,9 +6847,14 @@ export class MasterFieldConfigService {
                       },
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
+                        responseTransform: (response: any) => {
+                          return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                        },
                         optionLabel: 'code',
                         optionValue: 'id',
-                        payload: {}
+                        payload: {
+                          include: { area: true }
+                        },
                       }
                     }
                   },
@@ -7280,12 +7293,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
             {
@@ -7891,12 +7907,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
             {
@@ -8577,9 +8596,14 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
                     optionLabel: 'code',
-                    optionValue: 'Code',
-                    payload: {},
+                    optionValue: 'id',
+                    payload: {
+                      include: { area: true }
+                    },
                   }
                 }
               },
@@ -8712,9 +8736,14 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
                     optionLabel: 'code',
-                    optionValue: 'code',
-                    payload: {}
+                    optionValue: 'id',
+                    payload: {
+                      include: { area: true }
+                    },
                   }
                 }
               },
@@ -8951,9 +8980,14 @@ export class MasterFieldConfigService {
                           },
                           'Postalcode': {
                             endpoint: 'postalCode/search-postalCode',
+                            responseTransform: (response: any) => {
+                              return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                            },
                             optionLabel: 'code',
-                            optionValue: 'code',
-                            payload: {}
+                            optionValue: 'id',
+                            payload: {
+                              include: { area: true }
+                            },
                           }
                         }
                       },
@@ -9111,9 +9145,14 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
                     optionLabel: 'code',
-                    optionValue: 'Code',
-                    payload: {},
+                    optionValue: 'id',
+                    payload: {
+                      include: { area: true }
+                    },
                   }
                 }
               },
@@ -9191,9 +9230,14 @@ export class MasterFieldConfigService {
                   },
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
+                    responseTransform: (response: any) => {
+                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                    },
                     optionLabel: 'code',
-                    optionValue: 'code',
-                    payload: {}
+                    optionValue: 'id',
+                    payload: {
+                      include: { area: true }
+                    },
                   }
                 }
               },
@@ -9288,63 +9332,6 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dependent',
                         parentField: 'fromGeoType',
-                        // Dynamic endpoints based on geo type selection
-                        // dynamicEndpoints: {
-                        //   'State': {
-                        //     endpoint: 'state/search-state',
-                        //     optionLabel: 'nameCode',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'City': {
-                        //     endpoint: 'city/search-city',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'District': {
-                        //     endpoint: 'district/search-district',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Country': {
-                        //     endpoint: 'country/search-country',
-                        //     optionLabel: 'nameCode',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Suburb': {
-                        //     endpoint: 'Suburb/search-Suburb',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Subzone': {
-                        //     endpoint: 'subzone/search-subZone',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Zone': {
-                        //     endpoint: 'zone/search-zone',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Region': {
-                        //     endpoint: 'region/search-region',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {},
-                        //   },
-                        //   'Postalcode': {
-                        //     endpoint: 'postalCode/search-postalCode',
-                        //     optionLabel: 'code',
-                        //     optionValue: 'Code',
-                        //     payload: {},
-                        //   }
-                        // }
                       },
                     },
                     {
@@ -9371,63 +9358,6 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dependent',
                         parentField: 'fromGeoType',
-                        // Dynamic endpoints based on geo type selection
-                        // dynamicEndpoints: {
-                        //   'State': {
-                        //     endpoint: 'state/search-state',
-                        //     optionLabel: 'nameCode',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'City': {
-                        //     endpoint: 'city/search-city',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'District': {
-                        //     endpoint: 'district/search-district',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Country': {
-                        //     endpoint: 'country/search-country',
-                        //     optionLabel: 'nameCode',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Suburb': {
-                        //     endpoint: 'Suburb/search-Suburb',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Subzone': {
-                        //     endpoint: 'subzone/search-subZone',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Zone': {
-                        //     endpoint: 'zone/search-zone',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Region': {
-                        //     endpoint: 'region/search-region',
-                        //     optionLabel: 'name',
-                        //     optionValue: 'name',
-                        //     payload: {}
-                        //   },
-                        //   'Postalcode': {
-                        //     endpoint: 'postalCode/search-postalCode',
-                        //     optionLabel: 'code',
-                        //     optionValue: 'code',
-                        //     payload: {}
-                        //   }
-                        // }
                       },
                     },
                     {
@@ -9760,12 +9690,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             }
           ]
@@ -10487,12 +10420,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
           ]
@@ -10617,12 +10553,15 @@ export class MasterFieldConfigService {
               placeholder: 'Select postal Code',
               options: {
                 type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
                 payload: {
                   include: { area: true }
                 },
-                optionLabel: (item: any) => item.area.map((areaObj: any) => areaObj.code).join(', '),
-                optionValue: (item: any) => item.area.map((areaObj: any) => areaObj.id).join(', ')
+                endpoint: 'postalCode/search-postalCode',
+                responseTransform: (response: any) => {
+                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
               }
             },
           ]

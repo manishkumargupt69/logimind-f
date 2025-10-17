@@ -41,6 +41,7 @@ export class DynamicOptionsService {
     if (!endpoint) {
       return of([]);
     }
+
     return this.http.post(`${this.baseUrl}${endpoint}`, payload ? payload : {})
       .pipe(
         map((response: any) => {
@@ -172,6 +173,7 @@ export class DynamicOptionsService {
     // Check if payload is defined explicitly in dynamicConfig
     console.log('dynamicConfig.payload:', dynamicConfig?.payload);
 
+
     if (dynamicConfig && dynamicConfig.endpoint) {
       // Use provided payload if exists, else build default payload
       const requestPayload = dynamicConfig.payload !== undefined && dynamicConfig.payload !== null
@@ -182,20 +184,20 @@ export class DynamicOptionsService {
           }
         };
 
+      const responseTransform = dynamicConfig.responseTransform;
+
       console.log('Sending request to dynamic endpoint:', dynamicConfig.endpoint,
         'Payload:', requestPayload,
         'filterValue:', filterValue,
         'payloadKey:', payloadKey,
-        'parentFieldValue:', parentFieldValue,
+        'parentFieldValue:', parentFieldValue
       );
-      const responseTransform = dynamicConfig.responseTransform || fieldOptions.responseTransform;
 
       return this.http.post(`${this.baseUrl}${dynamicConfig.endpoint}`, requestPayload).pipe(
         map((res: any) => {
           if (responseTransform && typeof responseTransform === 'function') {
-                  console.log('Applying responseTransform for endpoint:', responseTransform , res);
-          return responseTransform(res);
-        }
+            return responseTransform(res);
+          }
           const data = res?.data?.data || res?.data || res || [];
           return Array.isArray(data) ? data : [];
         }),
