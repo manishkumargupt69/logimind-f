@@ -549,7 +549,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { customerId, consignorId, consigneeId } = mockBookingData;
+  const { customerId, consignorId, consigneeId } = mockBookingData;
         if (customerId) {
           const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
           if (customerOpt) {
@@ -623,10 +623,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               instructions = [],
               shipmentDetails = [],
               invoice = [],
+              BookingService = [],
               // if present
               ...simpleFields
             } = mockBookingData || {};
-
             // Patch dropdowns with full object from options if id is present
             const dropdownFields = [
               { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
@@ -635,29 +635,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               { key: 'riskCoverId', options: this.riskCoverOptions },
               { key: 'customerContractId', options: this.customerContractOptions }
             ];
-            const patchedFields: any = { ...simpleFields };
-            dropdownFields.forEach(field => {
-              const value = (simpleFields as any)[field.key];
-              if (value && Array.isArray(field.options)) {
+              const patchedFields: any = { ...simpleFields };
+              dropdownFields.forEach(field => {
+                let value = (simpleFields as any)[field.key];
+                // For BookingService, use the value from destructure, not simpleFields
+                if (field.key === 'BookingService') {
+                  value = BookingService;
+                }
+                if (value && Array.isArray(field.options)) {
                   if (field.key === 'BookingService') {
-                    // BookingService is an array, need to map to option values
+                    // BookingService is an array of objects with serviceId and order from API
                     let bookingServiceIds: any[] = [];
+                    let bookingServiceOrder: any[] = [];
                     if (Array.isArray(value)) {
-                      // API may return array of objects or IDs
-                      bookingServiceIds = value.map((item: any) => {
-                        if (typeof item === 'object' && item.id) return item.id;
-                        if (typeof item === 'string' || typeof item === 'number') return item;
-                        return null;
-                      }).filter((id: any) => id !== null);
+                      bookingServiceIds = value.map((item: any) => item.serviceId);
+                      bookingServiceOrder = value.map((item: any) => item.order);
                     }
-                    // Find matching options
-                    const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.id || opt.value));
+                    const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
+                    // Sort matchedOptions by order from API
+                    matchedOptions.sort((a: any, b: any) => {
+                      const aIdx = bookingServiceIds.indexOf(a.value);
+                      const bIdx = bookingServiceIds.indexOf(b.value);
+                      return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
+                    });
                     patchedFields[field.key] = matchedOptions.map((opt: any) => opt.value);
-                      // Prefill selectedBookingService for drag-and-drop UI
-                      this.selectedBookingService = matchedOptions;
-                      console.log('Patched BookingService:', patchedFields[field.key], 'SelectedBookingService:', this.selectedBookingService);
+                    this.selectedBookingService = matchedOptions;
                   } else {
-                    let match = field.options.find((opt: any) => (opt.id || opt.value) === value);
+                    let match: any = field.options.find((opt: any) => (opt.id || opt.value) === value);
                     if (!match && typeof value === 'object' && value.id) {
                       match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
                     }
@@ -673,8 +677,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                       patchedFields[field.key] = value;
                     }
                   }
-              }
-            });
+                }
+              });
             // Patch all other fields first
             this.bookingForm.patchValue(patchedFields);
               // Ensure selectedBookingService is set after patching form
