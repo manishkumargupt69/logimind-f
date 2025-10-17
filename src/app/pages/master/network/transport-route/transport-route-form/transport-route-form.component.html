@@ -196,6 +196,7 @@
                 <ng-container *ngIf="cardForm.get('distance')?.errors?.['required']">Required</ng-container>
                 <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceZero']">Distance must be greater than zero.</ng-container>
                 <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceExceedsGoogle']">Distance cannot exceed Google Distance ({{ form.get('googleKm')?.value }} km).</ng-container>
+                <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceSumExceedsGoogle']">Sum of last entry and this distance cannot exceed Google Distance ({{ form.get('googleKm')?.value }} km).</ng-container>
               </div>
             </div>
             <div style="display: flex; align-items: end;">
@@ -223,7 +224,7 @@
               <tr>
                 <td>{{ entry.from }}</td>
                 <td>{{ entry.to }}</td>
-                <td>{{ entry.distance }}</td>
+                <td>{{ entry.distance | number:'1.2-2' }}</td>
                 <td>
                   <div class="action-buttons">
                     <button
@@ -232,7 +233,7 @@
                       pButton
                       icon="pi pi-trash"
                       class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
-                      pTooltip="Delete this row"
+                      pTooltip="Delete this Route"
                       tooltipPosition="top"
                       (click)="deleteCardEntry(i)"
                     ></button>

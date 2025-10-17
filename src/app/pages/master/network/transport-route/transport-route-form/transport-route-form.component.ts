@@ -36,10 +36,8 @@ export class TransportRouteFormComponent implements OnInit {
   userHrsModel: number = 0;
 
   onUserHoursChange(event: any) {
-    console.log('--- onUserHoursChange CALLED ---');
-    console.log('[onUserHoursChange] event:', event);
+
     let inputHours = event?.value ?? 0;
-    console.log('[onUserHoursChange] inputHours (raw):', inputHours);
     if (isNaN(inputHours) || inputHours == null) inputHours = 0;
     let currentDays = this.form.get('user_days')?.value ?? 0;
     let newDays = currentDays;
@@ -49,7 +47,6 @@ export class TransportRouteFormComponent implements OnInit {
       newHours = inputHours % 24;
     }
     const currentHours = this.form.get('user_hrs')?.value;
-    console.log('[onUserHoursChange] Calculated newDays:', newDays, 'newHours:', newHours, 'currentDays:', currentDays, 'currentHours:', currentHours);
     if (currentDays !== newDays || currentHours !== newHours) {
       this.form.get('user_days')?.setValue(newDays, { emitEvent: false });
       this.form.get('user_hrs')?.setValue(newHours, { emitEvent: false });
@@ -57,8 +54,6 @@ export class TransportRouteFormComponent implements OnInit {
       // Log immediately after patching
       const logDays = this.form.get('user_days')?.value;
       const logHours = this.form.get('user_hrs')?.value;
-      console.log('[UI LOG] user_days:', logDays, 'user_hrs:', logHours);
-      console.log('[onUserHoursChange] PATCHING: user_days:', newDays, 'user_hrs:', newHours, 'inputHours:', inputHours);
       this.cdr.detectChanges();
       setTimeout(() => {
         const inputEl = document.querySelector('input[formcontrolname="user_hrs"]') as HTMLInputElement;
@@ -66,12 +61,10 @@ export class TransportRouteFormComponent implements OnInit {
       }, 0);
     } else {
       // Log that no normalization was needed
-      console.log('[onUserHoursChange] No normalization needed. user_days and user_hrs already correct.');
     }
   }
 
   onReset() {
-    console.log('onReset called');
     if (this.form) this.form.reset();
     if (this.cardForm) this.cardForm.reset();
     if (this.cardEntries) this.cardEntries = [];
@@ -80,7 +73,6 @@ export class TransportRouteFormComponent implements OnInit {
     if (this.cardToGeoNameOptions) this.cardToGeoNameOptions = [];
     if (this.cdr) this.cdr.markForCheck();
     this.setCardFormFromField();
-    console.log('After setCardFormFromField in onReset, cardForm from:', this.cardForm.get('from')?.value);
   }
 
   get minUserTime(): number {
@@ -140,7 +132,6 @@ export class TransportRouteFormComponent implements OnInit {
   cardEntries: Array<{ from: string; to: string; distance: number | null }> = [];
 
   addCardEntry() {
-    console.log('addCardEntry called');
     // Only allow first entry to have fromGeoName as 'from'
     const isFirstEntry = this.cardEntries.length === 0;
     if (!isFirstEntry && this.cardForm.value.from === this.form.get('fromGeoName')?.value) {
@@ -186,13 +177,9 @@ export class TransportRouteFormComponent implements OnInit {
         };
       }
       this.cardEntries = autoRow ? [...userEntries, autoRow] : [...userEntries];
-      console.log('Card Entries:', this.cardEntries);
-      console.log('cardTableData:', this.cardTableData);
-      console.log('Before cardForm.reset, cardForm from:', this.cardForm.get('from')?.value);
+
       this.cardForm.reset();
-      console.log('After cardForm.reset, cardForm from:', this.cardForm.get('from')?.value);
       this.setCardFormFromField();
-      console.log('After setCardFormFromField in addCardEntry, cardForm from:', this.cardForm.get('from')?.value);
       // Chain logic: if table is empty, set 'from' to fromGeoName, else set to previous 'to'
       if (this.cardEntries.length === 0) {
         this.cardForm.get('from')?.setValue(this.form.get('fromGeoName')?.value);
@@ -204,7 +191,6 @@ export class TransportRouteFormComponent implements OnInit {
       this.cdr.detectChanges();
     } else {
       this.cardForm.markAllAsTouched();
-      console.log('addCardEntry: cardForm invalid', this.cardForm.value);
     }
   }
   form!: FormGroup;
@@ -290,7 +276,6 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log('TransportRouteFormComponent ngOnInit: form component created, mode:', this.mode, 'model:', this.model);
     this.form = new FormBuilder().group({
       // Basic Information
       name: ['', [Validators.required]],
@@ -328,9 +313,7 @@ export class TransportRouteFormComponent implements OnInit {
       let totalHours = (userDays * 24) + userHours;
       let newDays = Math.floor(totalHours / 24);
       let newHours = totalHours % 24;
-      console.log('[User Days/Hours Debug] user_days:', userDays, 'user_hrs:', userHours, 'totalHours:', totalHours, 'newDays:', newDays, 'newHours:', newHours);
       if (newDays !== userDays || newHours !== userHours) {
-        console.log('[User Days/Hours Debug] Patching values:', { user_days: newDays, user_hrs: newHours });
         this.form.patchValue({ user_days: newDays, user_hrs: newHours }, { emitEvent: false });
       }
     };
@@ -606,9 +589,7 @@ export class TransportRouteFormComponent implements OnInit {
     this.form.get('fromGeoName')?.valueChanges.subscribe((fromGeoName: string) => {
       if (this.cardEntries.length === 0) {
         this.cardForm.get('from')?.setValue(fromGeoName);
-        console.log('fromGeoName changed, cardForm from set to', fromGeoName);
       } else {
-        console.log('fromGeoName changed, but table has entries. Not updating cardForm from.');
       }
     });
     // After patching model data, always set cardForm 'from' field using chain logic
@@ -646,9 +627,11 @@ export class TransportRouteFormComponent implements OnInit {
         routeKm: this.form.get('routeKm')?.value,
         t_hrs: this.form.get('t_hrs')?.value,
         t_days: this.form.get('t_days')?.value,
-        geoType: this.form.get('geoType')?.value,
-        via: viaEntries
+        geoType: this.form.get('geoType')?.value
       };
+      if (viaEntries.length > 0) {
+        payload.via = viaEntries;
+      }
       if (this.mode === 'edit' && this.model && this.model.id) {
         this.networkService.updateTransportRoute(this.model.id, payload).subscribe(res => {
           this.utilityService.openSnackBar('Transport route updated successfully.');
@@ -706,22 +689,24 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   deleteCardEntry(index: number) {
-    console.log('deleteCardEntry called');
     if (index < 0 || index >= this.cardEntries.length) return;
     const deletedFrom = this.cardEntries[index].from;
     this.cardEntries.splice(index, 1);
-    // If next exists, set its 'from' to deleted row's 'from'
-    if (index < this.cardEntries.length) {
-      this.cardEntries[index].from = deletedFrom;
+    // If after delete, less than 2 entries remain, clear all (to remove any auto row)
+    if (this.cardEntries.length < 2) {
+      this.cardEntries = [];
+    } else {
+      // If next exists, set its 'from' to deleted row's 'from'
+      if (index < this.cardEntries.length) {
+        this.cardEntries[index].from = deletedFrom;
+      }
     }
     this.setCardFormFromField();
     this.cdr.detectChanges();
   }
 
   setCardFormFromField() {
-    console.log('--- setCardFormFromField called ---');
-    console.log('fromGeoName:', this.form.get('fromGeoName')?.value);
-    console.log('cardForm from before set:', this.cardForm.get('from')?.value);
+
     if (this.cardEntries.length > 0) {
       // Set 'from' to the last entry's 'from' value
       this.cardForm.get('from')?.setValue(this.cardEntries[this.cardEntries.length - 1].from);
@@ -729,7 +714,6 @@ export class TransportRouteFormComponent implements OnInit {
       this.cardForm.get('from')?.setValue(this.form.get('fromGeoName')?.value);
     }
     this.cdr.detectChanges();
-    console.log('cardForm from after set:', this.cardForm.get('from')?.value);
   }
 
   distanceLimitValidator(): ValidatorFn {
@@ -738,6 +722,22 @@ export class TransportRouteFormComponent implements OnInit {
       const googleKm = this.form?.get('googleKm')?.value;
       if (value == null || value === '') return null;
       if (value <= 0) return { distanceZero: true };
+      // Get last entry's distance (excluding auto row)
+      let lastEntryDistance = 0;
+      if (this.cardEntries && this.cardEntries.length > 0) {
+        // If last entry is auto row, use previous
+        const lastUserIndex = this.cardEntries.length > 1 && this.cardEntries[this.cardEntries.length - 1].to === this.form.get('toGeoName')?.value
+          ? this.cardEntries.length - 2
+          : this.cardEntries.length - 1;
+        if (lastUserIndex >= 0) {
+          lastEntryDistance = this.cardEntries[lastUserIndex].distance || 0;
+        }
+      }
+      // Validation: last entry distance + new value cannot exceed googleKm
+      if (googleKm != null && (lastEntryDistance + value > googleKm)) {
+        return { distanceSumExceedsGoogle: true };
+      }
+      // Also keep original check for single entry
       if (googleKm != null && value > googleKm) return { distanceExceedsGoogle: true };
       return null;
     };
