@@ -119,6 +119,37 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  /**
+   * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
+   * If config has function, fallback to a default property (e.g. 'name' or 'code')
+   */
+  resolveOptionLabel(field: any): string {
+    const label = field?.options?.optionLabel;
+    if (typeof label === 'string') return label;
+    console.log('resolveOptionLabel fallback for field:', field.name, field.config?.optionLabel);
+    // fallback: if function, use 'name' or 'code' if present in first option
+    const opts = this.getFieldOptions(field?.name);
+    if (opts && opts.length > 0) {
+      if ('name' in opts[0]) return 'name';
+      if ('code' in opts[0]) return 'code';
+      if ('label' in opts[0]) return 'label';
+    }
+    return '';
+  }
+
+  resolveOptionValue(field: any): string {
+    const value = field?.options?.optionValue;
+    console.log('resolveOptionValue for field:', field.name, value);
+    if (typeof value === 'string') return value;
+    // fallback: if function, use 'id' or 'code' if present in first option
+    const opts = this.getFieldOptions(field?.name);
+    if (opts && opts.length > 0) {
+      if ('id' in opts[0]) return 'id';
+      if ('code' in opts[0]) return 'code';
+      if ('value' in opts[0]) return 'value';
+    }
+    return '';
+  }
   // TrackBy function for tabular rows to force re-render on _rowId change
   trackByRowId(index: number, item: any) {
     return item._rowId || index;
