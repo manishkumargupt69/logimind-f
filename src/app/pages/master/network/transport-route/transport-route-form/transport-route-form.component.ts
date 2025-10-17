@@ -10,6 +10,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { CalendarModule } from 'primeng/calendar';
 import { CardModule } from 'primeng/card';
 import { FormsModule } from '@angular/forms';
+import { TooltipModule } from 'primeng/tooltip';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
@@ -22,7 +23,7 @@ import { ButtonModule } from 'primeng/button';
 @Component({
   selector: 'app-transport-route-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DropdownModule, ButtonModule, InputTextModule, InputNumberModule, CalendarModule, CardModule, FormsModule, TableModule, Button],
+  imports: [CommonModule, ReactiveFormsModule, DropdownModule, ButtonModule, InputTextModule, InputNumberModule, CalendarModule, CardModule, FormsModule, TableModule, TooltipModule, Button],
   templateUrl: './transport-route-form.component.html',
   styleUrl: './transport-route-form.component.scss'
 })
@@ -31,6 +32,44 @@ export class TransportRouteFormComponent implements OnInit {
   @Input() model: any = null;
   @Input() mode: 'add' | 'edit' = 'add';
   @Output() close = new EventEmitter<void>();
+
+  userHrsModel: number = 0;
+
+  onUserHoursChange(event: any) {
+    console.log('--- onUserHoursChange CALLED ---');
+    console.log('[onUserHoursChange] event:', event);
+    let inputHours = event?.value ?? 0;
+    console.log('[onUserHoursChange] inputHours (raw):', inputHours);
+    if (isNaN(inputHours) || inputHours == null) inputHours = 0;
+    let currentDays = this.form.get('user_days')?.value ?? 0;
+    let newDays = currentDays;
+    let newHours = inputHours;
+    if (inputHours >= 24) {
+      newDays = currentDays + Math.floor(inputHours / 24);
+      newHours = inputHours % 24;
+    }
+    const currentHours = this.form.get('user_hrs')?.value;
+    console.log('[onUserHoursChange] Calculated newDays:', newDays, 'newHours:', newHours, 'currentDays:', currentDays, 'currentHours:', currentHours);
+    if (currentDays !== newDays || currentHours !== newHours) {
+      this.form.get('user_days')?.setValue(newDays, { emitEvent: false });
+      this.form.get('user_hrs')?.setValue(newHours, { emitEvent: false });
+      this.userHrsModel = newHours;
+      // Log immediately after patching
+      const logDays = this.form.get('user_days')?.value;
+      const logHours = this.form.get('user_hrs')?.value;
+      console.log('[UI LOG] user_days:', logDays, 'user_hrs:', logHours);
+      console.log('[onUserHoursChange] PATCHING: user_days:', newDays, 'user_hrs:', newHours, 'inputHours:', inputHours);
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        const inputEl = document.querySelector('input[formcontrolname="user_hrs"]') as HTMLInputElement;
+        if (inputEl) inputEl.blur();
+      }, 0);
+    } else {
+      // Log that no normalization was needed
+      console.log('[onUserHoursChange] No normalization needed. user_days and user_hrs already correct.');
+    }
+  }
+
   onReset() {
     console.log('onReset called');
     if (this.form) this.form.reset();
@@ -42,6 +81,18 @@ export class TransportRouteFormComponent implements OnInit {
     if (this.cdr) this.cdr.markForCheck();
     this.setCardFormFromField();
     console.log('After setCardFormFromField in onReset, cardForm from:', this.cardForm.get('from')?.value);
+  }
+
+  get minUserTime(): number {
+    const googleDays = this.form?.get('t_days')?.value ?? 0;
+    const googleHours = this.form?.get('t_hrs')?.value ?? 0;
+    return (googleDays * 24 + googleHours) - 10;
+  }
+
+  get maxUserTime(): number {
+    const googleDays = this.form?.get('t_days')?.value ?? 0;
+    const googleHours = this.form?.get('t_hrs')?.value ?? 0;
+    return (googleDays * 24 + googleHours) + 10;
   }
   goBack() {
     this.close.emit();
@@ -59,6 +110,7 @@ export class TransportRouteFormComponent implements OnInit {
       if (this.form.get('name')?.value !== routeName) {
         this.form.get('name')?.setValue(routeName);
       }
+      // Removed duplicate [UI LOG] here to avoid confusion
     }
   }
   // Label for the submit button
@@ -255,11 +307,57 @@ export class TransportRouteFormComponent implements OnInit {
       routeKm: [null, [Validators.required, Validators.min(0)]],
       t_days: [null, [Validators.required, Validators.min(0)]],
       t_hrs: [null, [Validators.required, Validators.min(0)]],
-    }, { validators: [geoNamesNotSameValidator(), routeDistanceWithin10PercentValidator()] });
+      user_days: [0, [Validators.required, Validators.min(0)]],
+      user_hrs: [0, [Validators.required, Validators.min(0)]],
+    }, { validators: [geoNamesNotSameValidator(), routeDistanceWithin10PercentValidator(), userTimeWithinRangeValidator()] });
+
+    // Sync userHrsModel with form value
+    this.userHrsModel = this.form?.get('user_hrs')?.value ?? 0;
+
+    // Ensure user_days and user_hrs are never null after form creation
+    if (this.form.get('user_days')?.value == null) {
+      this.form.get('user_days')?.setValue(0, { emitEvent: false });
+    }
+    if (this.form.get('user_hrs')?.value == null) {
+      this.form.get('user_hrs')?.setValue(0, { emitEvent: false });
+    }
+    // --- Simple User Days/Hours Normalization Logic ---
+    const normalizeUserDaysHours = () => {
+      let userDays = this.form.get('user_days')?.value ?? 0;
+      let userHours = this.form.get('user_hrs')?.value ?? 0;
+      let totalHours = (userDays * 24) + userHours;
+      let newDays = Math.floor(totalHours / 24);
+      let newHours = totalHours % 24;
+      console.log('[User Days/Hours Debug] user_days:', userDays, 'user_hrs:', userHours, 'totalHours:', totalHours, 'newDays:', newDays, 'newHours:', newHours);
+      if (newDays !== userDays || newHours !== userHours) {
+        console.log('[User Days/Hours Debug] Patching values:', { user_days: newDays, user_hrs: newHours });
+        this.form.patchValue({ user_days: newDays, user_hrs: newHours }, { emitEvent: false });
+      }
+    };
+    // Only normalize when user_hrs changes via (onChange) handler in template
+
+    // --- User Time Range Validator ---
+    function userTimeWithinRangeValidator(): ValidatorFn {
+      return (group: AbstractControl): ValidationErrors | null => {
+        const googleDays = group.get('t_days')?.value ?? 0;
+        const googleHours = group.get('t_hrs')?.value ?? 0;
+        const googleTotalHours = (googleDays * 24) + googleHours;
+        const userDays = group.get('user_days')?.value ?? 0;
+        const userHours = group.get('user_hrs')?.value ?? 0;
+        const userTotalHours = (userDays * 24) + userHours;
+        if (userTotalHours > googleTotalHours + 10) {
+          return { userDaysOutOfRange: true };
+        }
+        if (userTotalHours < googleTotalHours - 10) {
+          return { userHoursOutOfRange: true };
+        }
+        return null;
+      };
+    }
     this.cardForm = new FormBuilder().group({
       from: ['', Validators.required],
       to: ['', Validators.required],
-      distance: [null, Validators.required]
+      distance: [null, [Validators.required, this.distanceLimitValidator()]]
     }, { validators: fromToNotSameValidator() });
 
     // Patch form with model if present (edit mode)
@@ -379,49 +477,56 @@ export class TransportRouteFormComponent implements OnInit {
       }
     });
 
-    // Replace valueChanges subscription for kilometer API with combineLatest
-    combineLatest([
-      this.form.get('fromLatitude')!.valueChanges,
-      this.form.get('fromLongitude')!.valueChanges,
-      this.form.get('toLatitude')!.valueChanges,
-      this.form.get('toLongitude')!.valueChanges,
-      this.form.get('transportMode')!.valueChanges
-    ])
-      .pipe(debounceTime(400))
-      .subscribe(([fromLat, fromLng, toLat, toLng, mode]) => {
-        if (fromLat && fromLng && toLat && toLng && mode) {
-          const payload = {
-            origins: `${fromLat},${fromLng}`,
-            destinations: `${toLat},${toLng}`,
-            mode: mode
-          };
-          this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
-            const data = res?.data;
-            let patch: any = {};
-            if (data?.distance) {
-              if (this.form.get('googleKm')?.value !== data.distance.kilometers) {
-                patch.googleKm = data.distance.kilometers || null;
-              }
+    // Only trigger kilometer API when geoName or transportMode changes and lat/lng are present
+    const triggerKilometerApi = () => {
+      const fromLat = this.form.get('fromLatitude')?.value;
+      const fromLng = this.form.get('fromLongitude')?.value;
+      const toLat = this.form.get('toLatitude')?.value;
+      const toLng = this.form.get('toLongitude')?.value;
+      const mode = this.form.get('transportMode')?.value;
+      if (fromLat && fromLng && toLat && toLng && mode) {
+        const payload = {
+          origins: `${fromLat},${fromLng}`,
+          destinations: `${toLat},${toLng}`,
+          mode: mode
+        };
+        this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
+          const data = res?.data;
+          let patch: any = {};
+          if (data?.distance) {
+            if (this.form.get('googleKm')?.value !== data.distance.kilometers) {
+              patch.googleKm = data.distance.kilometers || null;
             }
-            if (data?.duration) {
-              // Convert duration value (seconds) to days and remaining hours
-              const seconds = data.duration.value || 0;
-              const totalHours = Math.floor(seconds / 3600);
-              const days = Math.floor(totalHours / 24);
-              const hours = totalHours % 24;
-              if (this.form.get('t_days')?.value !== days) {
-                patch.t_days = days;
-              }
-              if (this.form.get('t_hrs')?.value !== hours) {
-                patch.t_hrs = hours;
-              }
+          }
+          if (data?.duration) {
+            // Convert duration value (seconds) to days and remaining hours
+            const seconds = data.duration.value || 0;
+            const totalHours = Math.floor(seconds / 3600);
+            const days = Math.floor(totalHours / 24);
+            const hours = totalHours % 24;
+            if (this.form.get('t_days')?.value !== days) {
+              patch.t_days = days;
             }
-            if (Object.keys(patch).length > 0) {
-              this.form.patchValue(patch, { emitEvent: false });
+            if (this.form.get('t_hrs')?.value !== hours) {
+              patch.t_hrs = hours;
             }
-          });
-        }
-      });
+          }
+          if (Object.keys(patch).length > 0) {
+            this.form.patchValue(patch, { emitEvent: false });
+          }
+        });
+      }
+    };
+
+    this.form.get('fromGeoName')?.valueChanges.subscribe(() => {
+      triggerKilometerApi();
+    });
+    this.form.get('toGeoName')?.valueChanges.subscribe(() => {
+      triggerKilometerApi();
+    });
+    this.form.get('transportMode')?.valueChanges.subscribe(() => {
+      triggerKilometerApi();
+    });
 
     // Fetch geoType options from API
     this.http.post<any>(environment.baseUrl + 'quick/search-generalCode', { filters: { codeType: 'Geo' } }).subscribe((res: any) => {
@@ -602,11 +707,14 @@ export class TransportRouteFormComponent implements OnInit {
 
   deleteCardEntry(index: number) {
     console.log('deleteCardEntry called');
-    // Remove the selected row and all rows after it
-    this.cardEntries = this.cardEntries.slice(0, index);
+    if (index < 0 || index >= this.cardEntries.length) return;
+    const deletedFrom = this.cardEntries[index].from;
+    this.cardEntries.splice(index, 1);
+    // If next exists, set its 'from' to deleted row's 'from'
+    if (index < this.cardEntries.length) {
+      this.cardEntries[index].from = deletedFrom;
+    }
     this.setCardFormFromField();
-    console.log('After setCardFormFromField in deleteCardEntry, cardForm from:', this.cardForm.get('from')?.value);
-    // Do NOT patch or reset main form fields here
     this.cdr.detectChanges();
   }
 
@@ -615,13 +723,24 @@ export class TransportRouteFormComponent implements OnInit {
     console.log('fromGeoName:', this.form.get('fromGeoName')?.value);
     console.log('cardForm from before set:', this.cardForm.get('from')?.value);
     if (this.cardEntries.length > 0) {
-      console.log('last entry from:', this.cardEntries[this.cardEntries.length - 1].from);
+      // Set 'from' to the last entry's 'from' value
       this.cardForm.get('from')?.setValue(this.cardEntries[this.cardEntries.length - 1].from);
     } else {
       this.cardForm.get('from')?.setValue(this.form.get('fromGeoName')?.value);
     }
     this.cdr.detectChanges();
     console.log('cardForm from after set:', this.cardForm.get('from')?.value);
+  }
+
+  distanceLimitValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+      const googleKm = this.form?.get('googleKm')?.value;
+      if (value == null || value === '') return null;
+      if (value <= 0) return { distanceZero: true };
+      if (googleKm != null && value > googleKm) return { distanceExceedsGoogle: true };
+      return null;
+    };
   }
 }
 
