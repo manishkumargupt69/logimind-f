@@ -1,0 +1,97 @@
+<div class="p-card">
+  <h2>Hub Inventory</h2>
+  <form [formGroup]="inventorySearchForm" class="p-fluid">
+    <div class="p-grid">
+      <div class="p-col-12 p-md-3">
+        <label>Location</label>
+        <input pInputText formControlName="location" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Customer</label>
+        <input pInputText formControlName="customer" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Consignee</label>
+        <input pInputText formControlName="consignee" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>GHU Type</label>
+        <input pInputText formControlName="ghuType" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>GHU#</label>
+        <input pInputText formControlName="ghuNumber" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>CN#</label>
+        <input pInputText formControlName="cnNumber" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Package#</label>
+        <input pInputText formControlName="packageNumber" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Ageing Days</label>
+        <input pInputText formControlName="ageingDays" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Received Date From</label>
+        <p-calendar formControlName="receivedDateFrom"></p-calendar>
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Received Date To</label>
+        <p-calendar formControlName="receivedDateTo"></p-calendar>
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Origin</label>
+        <input pInputText formControlName="origin" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Destination</label>
+        <input pInputText formControlName="destination" />
+      </div>
+      <div class="p-col-12 p-md-3">
+        <label>Next Location</label>
+        <input pInputText formControlName="nextLocation" />
+      </div>
+    </div>
+    <div class="p-mt-3">
+      <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-primary"></button>
+    </div>
+  </form>
+  <h3>Consignment Inventory</h3>
+  <p-table [value]="inventoryList">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>CN#</th>
+        <th>Packages</th>
+        <th>GHU#</th>
+        <th>GHU Type</th>
+        <th>Bay Id</th>
+        <th>Origin</th>
+        <th>Destination</th>
+        <th>Consignee</th>
+        <th>Ageing</th>
+        <th>Expected Delivery Date</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td>{{row.cnNumber}}</td>
+        <td>{{row.packages}}</td>
+        <td>{{row.ghuNumber}}</td>
+        <td>{{row.ghuType}}</td>
+        <td>{{row.bayId}}</td>
+        <td>{{row.origin}}</td>
+        <td>{{row.destination}}</td>
+        <td>{{row.consignee}}</td>
+        <td>{{row.ageing}}</td>
+        <td>{{row.expectedDeliveryDate}}</td>
+        <td>
+          <button pButton type="button" icon="pi pi-exclamation-triangle" class="p-button-danger p-button-sm" title="Mark Damage"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
