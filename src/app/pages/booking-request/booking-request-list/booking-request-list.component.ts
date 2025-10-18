@@ -166,6 +166,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.serviceJobsDialogVisible = false;
   }
   confirmDelete(ids: string | string[]) {
+    console.log(ids,'idsssss')
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
@@ -178,7 +179,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.config_Service.deleteJob(idArray).subscribe({
+        this.bookingService.deleteBooking(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
             this.utilityService.openSnackBar('BR(s) deleted successfully.');
