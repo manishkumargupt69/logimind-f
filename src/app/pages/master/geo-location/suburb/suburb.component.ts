@@ -104,7 +104,7 @@ export class SuburbComponent implements OnDestroy {
         city: { select: { name: true } },
         state: { select: { nameCode: true } },
         country: { select: { nameCode: true } },
-        postalCode: { select: { postalCode: { select: { area: { select: { code: true } } } } } }
+        postalCode: { select: { postalCodeArea: { select: { code: true } } } }
       }
     };
     this.geoService.getSuburb(apiPayload).subscribe(response => {

@@ -107,7 +107,7 @@ export class SubZoneComponent implements OnDestroy {
         zone: { select: { name: true } },
         suburb: { select: { name: true } },
         region: { select: { name: true } },
-        postalCode: { select: { area: { select: { code: true } } } }  
+        postalCode: { select: { code: true } }
       },
       }
       }
