@@ -2346,7 +2346,7 @@ export class MasterFieldConfigService {
                     serviceName: true
                   }
                 },
-                optionLabel: (item: any) => `${item.serviceCode}  (${item.serviceName.codeValue}))`,
+                optionLabel: 'serviceCode',
                 optionValue: 'id'
               }
             },
@@ -2373,7 +2373,7 @@ export class MasterFieldConfigService {
                     jobName: true
                   }
                 },
-                optionLabel: (item: any) => `${item.jobName.codeValue}  (${item.jobCode})(${item.jobSequence})`,
+                optionLabel: 'jobName.codeValue',
                 optionValue: 'id'
               }
             }
@@ -3916,7 +3916,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'         // Or 'vendorId' if that matches better
               }
             },
@@ -7567,7 +7567,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
               placeholder: 'Select Company Code'
@@ -7862,7 +7862,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: { page: 1, limit: 50 },
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                  optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -8209,7 +8209,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'instruction/search-instruction',
                 payload: {},
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -9496,7 +9496,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: { page: 1, limit: 50 },
-                optionLabel: (item: any) => `${item.code}  (${item.name})`,
+                optionLabel: 'code',
                 optionValue: 'id',
               },
               placeholder: 'e.g. CUST001'
@@ -9558,7 +9558,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -9945,7 +9945,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'company/search-company',
-            optionLabel: (item: any) => `${item.code} - ${item.name}`,
+            optionLabel: 'code',
             optionValue: 'id'
           }
         },
@@ -10014,7 +10014,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'branchCode',
               },
             },
@@ -11684,7 +11684,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {},
-                optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                optionLabel: 'itemGroupCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Item Group'
@@ -11812,7 +11812,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
               placeholder: 'Select User Department'
@@ -11866,7 +11866,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               },
               placeholder: 'Select required branch'
@@ -11923,7 +11923,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -11950,7 +11950,7 @@ export class MasterFieldConfigService {
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } } },
                         },
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
                     },
@@ -12150,7 +12150,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
             },
@@ -12172,7 +12172,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
-                optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                optionLabel: 'itemGroupCode',
                 optionValue: 'id'
               },
             },
@@ -12194,7 +12194,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               },
             },
@@ -12236,7 +12236,7 @@ export class MasterFieldConfigService {
                         payload: {
                           include: { uom: { select: { codeValue: true } } },
                         },
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
                     },
@@ -12347,7 +12347,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'code',
                         optionValue: 'id'
                       },
                     },
@@ -12558,7 +12558,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12581,7 +12581,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12698,7 +12698,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       }
                     },
@@ -12718,7 +12718,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -12738,7 +12738,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemSubGroup/search-itemSubGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemSubGroupCode} - ${item.itemSubGroupName}`,
+                        optionLabel: 'itemSubGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -12851,7 +12851,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12874,7 +12874,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -13019,7 +13019,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'itemCode'
                       }
                     },
@@ -13069,7 +13069,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -13089,7 +13089,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemSubGroup/search-itemSubGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemSubGroupCode} - ${item.itemSubGroupName}`,
+                        optionLabel: 'itemSubGroupCode',
                         optionValue: 'id'
                       }
                     },
