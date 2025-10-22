@@ -1,0 +1,48 @@
+<div class="edit-form-container">
+  <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="service-edit-form">
+    <div class="flex items-center gap-4 mb-4">
+      <button pButton type="button"
+        (click)="onCancel()"
+        class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
+        style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
+        <i class="pi pi-arrow-left text-xl text-blue-700"></i>
+      </button>
+      <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+        <span class="text-base font-semibold tracking-wide">Service Edit Form</span>
+      </div>
+      <div style="position: relative; height: 0; flex: 1;"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-section">
+        <label for="serviceNameId">Service *</label>
+        <p-dropdown
+          id="serviceNameId"
+          formControlName="serviceNameId"
+          [options]="services"
+          optionLabel="codeValue"
+          optionValue="id"
+          [filter]="true"
+          placeholder="Select a service"
+          class="w-full"
+          (onChange)="onServiceChange($event)"
+          [appendTo]="'body'"
+        ></p-dropdown>
+      </div>
+      <div class="form-section">
+        <label for="description">Description *</label>
+        <input pInputText id="description" type="text" formControlName="description" class="w-full" placeholder="Enter description" />
+      </div>
+    </div>
+    <div class="form-actions mt-8 flex justify-between items-center">
+      <div class="flex gap-2">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" (click)="onCancel()"></button>
+        <button pButton type="reset" label="Reset" icon="pi pi-refresh" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" [disabled]="loading" (click)="editForm.reset({ codeValue: '', description: '' })"></button>
+      </div>
+      <div>
+        <button pButton type="button" label="Update Service" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
+      </div>
+    </div>
+    <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>
+    <div *ngIf="loading" class="text-blue-600 mt-2">Updating...</div>
+  </form>
+</div>
