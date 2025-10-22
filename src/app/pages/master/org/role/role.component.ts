@@ -56,40 +56,40 @@ export class RoleComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.orgService.getRole(payload);
-constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.orgService.getRole(payload);
+  constructor(private route: ActivatedRoute) { }
 
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
-}
+  }
 
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-  this.showView = permissions.includes('read');
-  this.showAdd = permissions.includes('write');
-  this.showEdit = permissions.includes('write');
-  this.showDelete = permissions.includes('delete');
-}
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   getData(payload: any) {
     const apiPayload = {
@@ -133,29 +133,40 @@ setToolbarPermissions() {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
+
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
       this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} role(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} role(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const idArray = ids.map((row: any) => row.id);
         this.orgService.deleteRole(idArray).subscribe({
-          next: (response) => {
+          next: () => {
+            this.utilityService.openSnackBar('role(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting city(s).');
           }
         });
       },
     });
   }
+
 
 
 

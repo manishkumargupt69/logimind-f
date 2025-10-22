@@ -20,13 +20,9 @@
       </div>
     </div>
     <div class="form-grid">
+     
       <div class="form-section">
-        <label for="routeName">Route Name</label>
-        <input pInputText id="routeName" formControlName="name" [value]="routeNameDisplay" readonly placeholder="Route Name" class="w-full border rounded-md px-3 py-2" />
-        <div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="error">Required</div>
-      </div>
-      <div class="form-section">
-        <label for="geoType">Geo Type</label>
+        <label for="geoType">Geo Type *</label>
         <p-dropdown
           id="geoType"
           formControlName="geoType"
@@ -40,11 +36,8 @@
         ></p-dropdown>
         <div *ngIf="form.get('GeoType')?.touched && form.get('GeoType')?.invalid" class="error">Required</div>
       </div>
-    </div>
-    <!-- Row 1 -->
-    <div class="form-grid">
       <div class="form-section">
-        <label for="fromGeoName">From</label>
+        <label for="fromGeoName">From *</label>
         <p-dropdown
           id="fromGeoName"
           formControlName="fromGeoName"
@@ -62,7 +55,7 @@
         </div>
       </div>
       <div class="form-section">
-        <label for="toGeoName">To</label>
+        <label for="toGeoName">To *</label>
         <p-dropdown
           id="toGeoName"
           formControlName="toGeoName"
@@ -77,39 +70,42 @@
         <div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
+        <label for="transportMode">Transport Mode *</label>
+        <p-dropdown id="transportMode" formControlName="transportMode" [options]="transportModes" placeholder="Select Mode" class="w-full" />
+        <div *ngIf="form.get('transportMode')?.touched && form.get('transportMode')?.invalid" class="error">Required</div>
+      </div>
+    </div>
+    <!-- Row 1 -->
+    <div class="form-grid">
+      
+      <div class="form-section">
         <label for="fromLatitude">From Latitude</label>
-        <p-inputNumber id="fromLatitude" formControlName="fromLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="From Latitude" class="w-full" />
+        <p-inputNumber id="fromLatitude" formControlName="fromLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="From Latitude will be auto filled" class="w-full" />
       </div>
       <div class="form-section">
         <label for="fromLongitude">From Longitude</label>
-        <p-inputNumber id="fromLongitude" formControlName="fromLongitude" [readonly]="true" [min]="-180" [max]="180" placeholder="From Longitude" class="w-full" />
+        <p-inputNumber id="fromLongitude" formControlName="fromLongitude" [readonly]="true" [min]="-180" [max]="180" placeholder="From Longitude will be auto filled " class="w-full" />
+      </div>
+         <div class="form-section">
+        <label for="toLatitude">To Latitude</label>
+        <p-inputNumber id="toLatitude" formControlName="toLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="To Latitude will be auto filled" class="w-full" />
+      </div>
+      <div class="form-section">
+        <label for="toLongitude">To Longitude</label>
+        <p-inputNumber id="toLongitude" formControlName="toLongitude"[readonly]="true" [min]="-180" [max]="180" placeholder="To Longitude will be auto filled" class="w-full" />
       </div>
     </div>
     <!-- Row 2 -->
     <div class="form-grid">
-      <div class="form-section">
-        <label for="toLatitude">To Latitude</label>
-        <p-inputNumber id="toLatitude" formControlName="toLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="To Latitude" class="w-full" />
-      </div>
-      <div class="form-section">
-        <label for="toLongitude">To Longitude</label>
-        <p-inputNumber id="toLongitude" formControlName="toLongitude"[readonly]="true" [min]="-180" [max]="180" placeholder="To Longitude" class="w-full" />
-      </div>
-      <div class="form-section">
-        <label for="transportMode">Transport Mode</label>
-        <p-dropdown id="transportMode" formControlName="transportMode" [options]="transportModes" placeholder="Select Mode" class="w-full" />
-        <div *ngIf="form.get('transportMode')?.touched && form.get('transportMode')?.invalid" class="error">Required</div>
-      </div>
+   
+      
       <div class="form-section">
         <label for="googleKm">Google Distance (km)</label>
-        <p-inputNumber id="googleKm" formControlName="googleKm" [min]="0" placeholder="Google Km" class="w-full" />
+        <p-inputNumber id="googleKm" formControlName="googleKm" [min]="0" placeholder="Google Km will be auto filled" class="w-full" />
         <div *ngIf="form.get('googleKm')?.touched && form.get('googleKm')?.invalid" class="error">Required</div>
       </div>
-    </div>
-    <!-- Row 3 -->
-    <div class="form-grid">
       <div class="form-section">
-        <label for="routeKm">Route Distance (km)</label>
+        <label for="routeKm">Route Distance (km) *</label>
         <p-inputNumber id="routeKm" formControlName="routeKm" [min]="0" placeholder="Route Km" class="w-full" />
         <div *ngIf="form.get('routeKm')?.touched && form.get('routeKm')?.invalid" class="error">Required</div>
         <div *ngIf="form.errors?.['routeDistanceOutOfRange'] && form.get('routeKm')?.touched" class="error text-red-600 mt-2">
@@ -119,108 +115,149 @@
         </div>
       </div>
       <div class="form-section">
-        <label for="t_days">Travel Days</label>
-        <p-inputNumber id="t_days" formControlName="t_days" [min]="0" placeholder="Days" class="w-full" />
+        <label for="t_days">Google Days</label>
+        <p-inputNumber id="t_days" formControlName="t_days" [readonly]="true" [min]="0" placeholder="Days will be auto filled" class="w-full" />
         <div *ngIf="form.get('t_days')?.touched && form.get('t_days')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
-        <label for="t_hrs">Travel Hours</label>
-        <p-inputNumber id="t_hrs" formControlName="t_hrs" [min]="0" placeholder="Hours" class="w-full" />
+        <label for="t_hrs">Google Hours</label>
+        <p-inputNumber id="t_hrs" formControlName="t_hrs" [readonly]="true" [min]="0" placeholder="Hours will be auto filled" class="w-full" />
         <div *ngIf="form.get('t_hrs')?.touched && form.get('t_hrs')?.invalid" class="error">Required</div>
       </div>
+      <div class="form-section"> 
+        <label for="user_days">User Days *</label>
+        <p-inputNumber id="user_days" formControlName="user_days" [min]="0" placeholder="User Days" class="w-full" />
+        <div *ngIf="form.get('user_days')?.touched && (form.errors?.['userDaysOutOfRange'] || form.errors?.['userHoursOutOfRange'])" class="error">
+          User Days + User Hours must be within ±10% of Google Days + Google Hours.<br>
+          Min: {{ minUserTime }} hours, Max: {{ maxUserTime }} hours
+        </div>
+      </div>
+      <div class="form-section">
+  <label for="user_hrs">User Hours *</label>
+  <p-inputNumber id="user_hrs" formControlName="user_hrs" [min]="0" placeholder="User Hours" class="w-full" (onBlur)="onUserHoursChange({ value: form.get('user_hrs')?.value })" />
+        <div *ngIf="form.get('user_hrs')?.touched && (form.errors?.['userDaysOutOfRange'] || form.errors?.['userHoursOutOfRange'])" class="error">
+          User Days + User Hours must be within ±10% of Google Days + Google Hours.<br>
+          Min: {{ minUserTime }} hours, Max: {{ maxUserTime }} hours
+        </div>
+      </div>
+      <div class="form-section" style="grid-column: span 2 / span 2;">
+        <label for="routeName">Route Name </label>
+        <input pInputText id="routeName" formControlName="name" [value]="routeNameDisplay" readonly placeholder="Route Name" class="w-full border rounded-md px-3 py-2" style="display:block;width:calc(100% + 200px);max-width:100%;" />
+        <div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="error">Required</div>
+      </div>
+    </div>
+    <!-- Row 3 -->
+    <div class="form-grid">
+
+     
       <div class="form-section"></div>
     </div>
     <div class="form-actions">
     </div>
 
     <!-- Card for adding route segments -->
-    <div class="card mt-8 p-6 bg-gray-50 rounded-lg">
-      <h3 class="mb-4 text-lg font-semibold text-gray-700">Via</h3>
-      <form [formGroup]="cardForm" (ngSubmit)="addCardEntry()">
-        <div class="form-grid">
-          <div class="form-section">
-            <label for="cardFrom">From</label>
-            <input pInputText id="cardFrom" formControlName="from" placeholder="From" class="w-full border rounded-md px-3 py-2" [readonly]="true" />
-            
-            <div  style="color: red; font-size: 0.9em; margin-top: 0px;" *ngIf="cardForm.get('from')?.touched && cardForm.get('from')?.invalid" class="error">
-              <ng-container *ngIf="cardForm.get('from')?.errors?.['required']">Required</ng-container>
-              <ng-container *ngIf="cardForm.get('from')?.errors?.['duplicate']">Duplicate 'From' value not allowed.</ng-container>
-              <ng-container *ngIf="cardForm.get('from')?.errors?.['reservedFrom']">'From' cannot be the main route start except for the first entry.</ng-container>
+    <div *ngIf="form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('transportMode')?.value">
+      <div class="card mt-8 p-6 bg-gray-50 rounded-lg">
+        <h3 class="mb-4 text-lg font-semibold text-gray-700">Via</h3>
+        <form [formGroup]="cardForm" (ngSubmit)="addCardEntry()">
+          <div class="form-grid" style="display: flex; gap: 12px; align-items: end;">
+            <div class="form-section" style="flex: 1 1 0; min-width: 0;">
+              <label for="cardFrom">From</label>
+              <input pInputText id="cardFrom" formControlName="from" placeholder="From" class="w-full border rounded-md px-3 py-2" [readonly]="true" />
+              <div  style="color: red; font-size: 0.9em; margin-top: 0px;" *ngIf="cardForm.get('from')?.touched && cardForm.get('from')?.invalid" class="error">
+                <ng-container *ngIf="cardForm.get('from')?.errors?.['required']">Required</ng-container>
+                <ng-container *ngIf="cardForm.get('from')?.errors?.['duplicate']">Duplicate 'From' value not allowed.</ng-container>
+                <ng-container *ngIf="cardForm.get('from')?.errors?.['reservedFrom']">'From' cannot be the main route start except for the first entry.</ng-container>
+              </div>
+            </div>
+            <div class="form-section" style="flex: 1 1 0; min-width: 0;">
+              <label for="cardTo">To</label>
+              <p-dropdown
+                id="cardTo"
+                formControlName="to"
+                [options]="toGeoNameOptions"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select To Geo Name"
+                [appendTo]="'body'"
+                [filter]="true"
+                class="w-full"
+              ></p-dropdown>
+              <div *ngIf="cardForm.get('to')?.touched && cardForm.get('to')?.invalid" class="error">
+                <ng-container *ngIf="cardForm.get('to')?.errors?.['required']">Required</ng-container>
+                <ng-container *ngIf="cardForm.get('to')?.errors?.['duplicate']">Duplicate 'To' value not allowed.</ng-container>
+                <ng-container *ngIf="cardForm.get('to')?.errors?.['reservedTo']">'To' cannot be the main route end except for the auto entry.</ng-container>
+              </div>
+            </div>
+            <div class="form-section" style="flex: 1 1 0; min-width: 0;">
+              <label for="cardDistance">Distance</label>
+              <p-inputNumber id="cardDistance" formControlName="distance" placeholder="Distance" class="w-full" />
+              <div *ngIf="cardForm.get('distance')?.touched && cardForm.get('distance')?.invalid" class="error">
+                <ng-container *ngIf="cardForm.get('distance')?.errors?.['required']">Required</ng-container>
+                <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceZero']">Distance must be greater than zero.</ng-container>
+                <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceExceedsGoogle']">Distance cannot exceed Google Distance ({{ form.get('googleKm')?.value }} km).</ng-container>
+                <ng-container *ngIf="cardForm.get('distance')?.errors?.['distanceSumExceedsGoogle']">Sum of last entry and this distance cannot exceed Google Distance ({{ form.get('googleKm')?.value }} km).</ng-container>
+              </div>
+            </div>
+            <div style="display: flex; align-items: end;">
+              <button pButton type="submit" class="p-button p-button-success" style="width: 70px; height: 40px; border-radius: 6px; padding: 0 8px;">
+ Add
+              </button>
             </div>
           </div>
-          <div class="form-section">
-            <label for="cardTo">To</label>
-            <p-dropdown
-              id="cardTo"
-              formControlName="to"
-              [options]="toGeoNameOptions"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select To Geo Name"
-              [appendTo]="'body'"
-              [filter]="true"
-              class="w-full"
-            ></p-dropdown>
-            <div *ngIf="cardForm.get('to')?.touched && cardForm.get('to')?.invalid" class="error">
-              <ng-container *ngIf="cardForm.get('to')?.errors?.['required']">Required</ng-container>
-              <ng-container *ngIf="cardForm.get('to')?.errors?.['duplicate']">Duplicate 'To' value not allowed.</ng-container>
-              <ng-container *ngIf="cardForm.get('to')?.errors?.['reservedTo']">'To' cannot be the main route end except for the auto entry.</ng-container>
-            </div>
-          </div>
-          <div class="form-section">
-            <label for="cardDistance">Distance</label>
-            <p-inputNumber id="cardDistance" formControlName="distance" placeholder="Distance" class="w-full" />
-            <div *ngIf="cardForm.get('distance')?.touched && cardForm.get('distance')?.invalid" class="error">Required</div>
-          </div>
-          <div class="form-section flex items-end">
-            <button pButton type="submit" class="p-button p-button-success w-full">
-              <span class="pi pi-plus mr-2"></span>
-              Add
-            </button>
-          </div>
-        </div>
-     <div *ngIf="cardForm.errors?.['fromToSame'] && (cardForm.get('from')?.touched || cardForm.get('to')?.touched)" class="error text-red-600 mt-2">
+       <div *ngIf="cardForm.errors?.['fromToSame'] && (cardForm.get('from')?.touched || cardForm.get('to')?.touched)" class="error text-red-600 mt-2">
   'From' and 'To' cannot be the same.
 </div> 
-      </form>
-      <!-- Table to show added entries -->
-      <div class="mt-6">
-        <p-table [value]="cardTableData" [paginator]="false" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>From</th>
-              <th>To</th>
-              <th>Distance</th>
-              <th>Action</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-entry let-i="rowIndex">
-            <tr>
-              <td>{{ entry.from }}</td>
-              <td>{{ entry.to }}</td>
-              <td>{{ entry.distance }}</td>
-              <td>
-                <div class="action-buttons">
-                  <button
-                    *ngIf="i < cardEntries.length"
-                    type="button"
-                    pButton
-                    icon="pi pi-trash"
-                    class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
-                    pTooltip="Delete"
-                    tooltipPosition="top"
-                    (click)="deleteCardEntry(i)"
-                  ></button>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="4" class="py-2 px-4 text-center text-gray-400">No entries added yet.</td>
-            </tr>
-          </ng-template>
-        </p-table>
+        </form>
+        <!-- Table to show added entries -->
+        <div class="mt-6">
+          <p-table [value]="cardTableData" [paginator]="false" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>From</th>
+                <th>To</th>
+                <th>Distance (km)</th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-entry let-i="rowIndex">
+              <tr>
+                <td>{{ entry.from }}</td>
+                <td>{{ entry.to }}</td>
+                <td>{{ entry.distance | number:'1.2-2' }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      *ngIf="i !== cardTableData.length - 1"
+                      type="button"
+                      pButton
+                      icon="pi pi-trash"
+                      class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
+                      pTooltip="Delete this Route"
+                      tooltipPosition="top"
+                      (click)="deleteCardEntry(i)"
+                    ></button>
+                    <button
+                      *ngIf="i === cardTableData.length - 1"
+                      type="button"
+                      pButton
+                      icon="pi pi-trash"
+                      class="p-button-sm p-button-outlined p-button-secondary p-button p-component p-button-icon-only"
+                      pTooltip="Auto-generated"
+                      tooltipPosition="top"
+                      disabled
+                    ></button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="4" class="py-2 px-4 text-center text-gray-400">No entries added yet.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
       </div>
     </div>
     <div class="form-actions mt-8 flex justify-between items-center">

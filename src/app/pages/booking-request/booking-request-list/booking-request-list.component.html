@@ -1,4 +1,6 @@
 <div class="booking-request-list-container">
+<p-confirmDialog></p-confirmDialog>
+
   <!-- Custom Toolbar with Service Jobs Button -->
   <div class="custom-toolbar">
     <div class="toolbar-left">
@@ -14,31 +16,35 @@
       ></button>
     </div>
   </div>
-  <app-master-list
-  [tableKey]="'BOOKING-REQUEST'"
 
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-[showActionToolbar]="true"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
-  [moduleName]="moduleName"
-  [componentName]="componentName">
+  <app-master-list
+    [tableKey]="'BOOKING-REQUEST'"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [totalItems]="totalItems"
+    [page]="lastPayload.page"
+    [limit]="lastPayload.limit"
+    (add)="addData()"
+    (edit)="editData($event)"
+    (delete)="confirmDelete($event)"
+    [showActionToolbar]="true"
+    [showGlobalSearch]="true"
+    [showExportButtons]="true"
+    [showPagination]="true"
+    [exportFn]="exportFn"
+    (payloadChange)="onTablePayload($event)"
+    [showAdd]="showAdd"
+    [showEdit]="showEdit"
+    [showDelete]="false"
+    [showView]="showView"
+  [showConfirmBr]="true"
+  (confirmBr)="confirmBr($event)"
+ 
+    [moduleName]="moduleName"
+    [componentName]="componentName"
+  >
   </app-master-list>
 
   <!-- Service Jobs Dialog -->

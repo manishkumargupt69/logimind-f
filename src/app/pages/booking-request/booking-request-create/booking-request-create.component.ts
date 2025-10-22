@@ -549,7 +549,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { customerId, consignorId, consigneeId } = mockBookingData;
+  const { customerId, consignorId, consigneeId } = mockBookingData;
         if (customerId) {
           const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
           if (customerOpt) {
@@ -623,41 +623,68 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               instructions = [],
               shipmentDetails = [],
               invoice = [],
+              BookingService = [],
               // if present
               ...simpleFields
             } = mockBookingData || {};
-
             // Patch dropdowns with full object from options if id is present
             const dropdownFields = [
               { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
               { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
-              { key: 'BookingService', options: this.BookingServiceOptions },
+                { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
               { key: 'customerContractId', options: this.customerContractOptions }
             ];
-            const patchedFields: any = { ...simpleFields };
-            dropdownFields.forEach(field => {
-              const value = (simpleFields as any)[field.key];
-              if (value && Array.isArray(field.options)) {
-                let match = field.options.find((opt: any) => (opt.id || opt.value) === value);
-                if (!match && typeof value === 'object' && value.id) {
-                  match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
+              const patchedFields: any = { ...simpleFields };
+              dropdownFields.forEach(field => {
+                let value = (simpleFields as any)[field.key];
+                // For BookingService, use the value from destructure, not simpleFields
+                if (field.key === 'BookingService') {
+                  value = BookingService;
                 }
-                if (match) {
-                  patchedFields[field.key] = match.value;
-                  if (field.key === 'transportServiceTypeId') {
-                    patchedFields['transportServiceTypeLabel'] = match.label;
+                if (value && Array.isArray(field.options)) {
+                  if (field.key === 'BookingService') {
+                    // BookingService is an array of objects with serviceId and order from API
+                    let bookingServiceIds: any[] = [];
+                    let bookingServiceOrder: any[] = [];
+                    if (Array.isArray(value)) {
+                      bookingServiceIds = value.map((item: any) => item.serviceId);
+                      bookingServiceOrder = value.map((item: any) => item.order);
+                    }
+                    const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
+                    // Sort matchedOptions by order from API
+                    matchedOptions.sort((a: any, b: any) => {
+                      const aIdx = bookingServiceIds.indexOf(a.value);
+                      const bIdx = bookingServiceIds.indexOf(b.value);
+                      return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
+                    });
+                    patchedFields[field.key] = matchedOptions.map((opt: any) => opt.value);
+                    this.selectedBookingService = matchedOptions;
+                  } else {
+                    let match: any = field.options.find((opt: any) => (opt.id || opt.value) === value);
+                    if (!match && typeof value === 'object' && value.id) {
+                      match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
+                    }
+                    if (match) {
+                      patchedFields[field.key] = match.value;
+                      if (field.key === 'transportServiceTypeId') {
+                        patchedFields['transportServiceTypeLabel'] = match.label;
+                      }
+                      if (field.key === 'transportSubServiceId') {
+                        patchedFields['transportSubServiceLabel'] = match.label;
+                      }
+                    } else {
+                      patchedFields[field.key] = value;
+                    }
                   }
-                  if (field.key === 'transportSubServiceId') {
-                    patchedFields['transportSubServiceLabel'] = match.label;
-                  }
-                } else {
-                  patchedFields[field.key] = value;
                 }
-              }
-            });
+              });
             // Patch all other fields first
             this.bookingForm.patchValue(patchedFields);
+              // Ensure selectedBookingService is set after patching form
+              if (patchedFields['BookingService'] && Array.isArray(patchedFields['BookingService'])) {
+                this.selectedBookingService = this.BookingServiceOptions.filter(opt => patchedFields['BookingService'].includes(opt.value));
+              }
             // Now patch date fields explicitly (after other fields)
             const dateFields = ['brDateTime', 'edd', 'pickupDateTime', 'rdd'];
             const datePatch: any = {};
@@ -744,12 +771,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             const invoiceArray = this.bookingForm.get('invoice') as FormArray;
             invoiceArray.clear();
             (invoice || []).forEach((item: any) => {
+              // Robustly parse 'YYYY-MM-DD HH:mm:ss' as IST
+              function parseISTDate(str: any): Date | null {
+                if (!str) return null;
+                if (str instanceof Date) return str;
+                if (typeof str === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str)) {
+                  // Parse as IST
+                  const [datePart, timePart] = str.split(' ');
+                  const [year, month, day] = datePart.split('-').map(Number);
+                  const [hour, minute, second] = timePart.split(':').map(Number);
+                  // Date.UTC uses month 0-based, Date() uses local, so construct as UTC then add IST offset
+                  const utc = Date.UTC(year, month - 1, day, hour, minute, second);
+                  // IST is UTC+5:30 = 19800 seconds
+                  return new Date(utc - (new Date().getTimezoneOffset() * 60000) + (5.5 * 60 * 60 * 1000));
+                }
+                // Fallback: try native Date
+                const parsed = new Date(str);
+                return isNaN(parsed.getTime()) ? null : parsed;
+              }
+
+              let invoiceDate = parseISTDate(item.invoiceDate);
+              let expiryDate = parseISTDate(item.expiryDate);
               invoiceArray.push(this.fb.group({
                 invoiceNumber: [item.invoiceNumber],
-                invoiceDate: [item.invoiceDate],
+                invoiceDate: [invoiceDate],
                 value: [item.value],
                 eWaybill: [item.eWaybill],
-                expiryDate: [item.expiryDate]
+                expiryDate: [expiryDate]
               }));
             });
 
@@ -1325,7 +1373,6 @@ private setInstructionValidators(): void {
   // Auto-calculate volume from dimensions
   const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
   this.tempShipmentForm.patchValue({ dimensions: '', volume });
-    console.log('[addShipmentDetail] After reset, tempShipmentForm dimensions:', this.tempShipmentForm.get('dimensions')?.value);
   // Show the add goods form (UI logic)
   this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
@@ -1335,13 +1382,11 @@ private setInstructionValidators(): void {
     this.editingShipmentIndex = index;
     // Parse dimensions string and populate individual dimension fields
     const dimensionsString = this.tempShipmentForm.get('dimensions')?.value;
-    console.log('[editShipmentDetail] Loaded dimensions from form:', dimensionsString);
     if (dimensionsString) {
       this.parseDimensionsString(dimensionsString);
     } else {
       this.dimensions = { length: 1, width: 1, height: 1 };
     }
-    console.log('[editShipmentDetail] After parsing, local dimensions:', this.dimensions);
   }
 
   saveShipmentDetail(): void {
@@ -1387,12 +1432,25 @@ private setInstructionValidators(): void {
       this.tempInvoiceForm.get(key)?.markAsUntouched();
       this.tempInvoiceForm.get(key)?.setErrors(null);
     });
-    // Show the add invoice form (UI logic)
-    // Do not validate here; validation will be checked on save
+    
   }
 
   editInvoice(index: number): void {
-    this.editArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, index, 'Invoice');
+    // Patch: Ensure invoiceDate and expiryDate are set as Date objects
+    const invoiceGroup = this.invoiceArray.at(index);
+    const invoiceValue = invoiceGroup.value;
+    let patchValue = { ...invoiceValue };
+    if (invoiceValue.invoiceDate) {
+      patchValue.invoiceDate = typeof invoiceValue.invoiceDate === 'string' || typeof invoiceValue.invoiceDate === 'number'
+        ? new Date(invoiceValue.invoiceDate)
+        : invoiceValue.invoiceDate;
+    }
+    if (invoiceValue.expiryDate) {
+      patchValue.expiryDate = typeof invoiceValue.expiryDate === 'string' || typeof invoiceValue.expiryDate === 'number'
+        ? new Date(invoiceValue.expiryDate)
+        : invoiceValue.expiryDate;
+    }
+    this.tempInvoiceForm.patchValue(patchValue);
     this.editingInvoiceIndex = index;
   }
 
@@ -2256,6 +2314,7 @@ private setInstructionValidators(): void {
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
       }));
+      console.log('BookingServiceOptions loaded:', this.BookingServiceOptions);
     });
   }
 

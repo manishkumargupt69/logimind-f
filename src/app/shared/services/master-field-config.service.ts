@@ -2429,11 +2429,11 @@ export class MasterFieldConfigService {
                 type: 'dependent',
                 parentField: 'componentType',
                 endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: {
-                    codeType: ''
-                  }
-                },
+                // payload: {
+                //   filters: {
+                //     codeType: ''
+                //   }
+                // },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
@@ -2457,11 +2457,11 @@ export class MasterFieldConfigService {
                 type: 'dependent',
                 parentField: 'componentType',
                 endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: {
-                    codeType: ''
-                  }
-                },
+                // payload: {
+                //   filters: {
+                //     codeType: ''
+                //   }
+                // },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue',
                 preserveParentValue: true
@@ -2616,8 +2616,8 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
-              optionLabel: 'roleName',
-              optionValue: 'id'
+              // optionLabel: 'roleName',
+              // optionValue: 'id'
             }
           ]
         }
@@ -8341,7 +8341,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchName',
                 optionValue: 'id'
               }
             },

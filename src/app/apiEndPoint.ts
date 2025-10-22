@@ -391,7 +391,8 @@ export const BOOKING_ENDPOINTS = {
     UPDATE: 'booking/update-booking',
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',
-    GET_BY_ID: 'booking/details-booking'
+    GET_BY_ID: 'booking/details-booking',
+    CONFIRM: 'booking/confirm'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
