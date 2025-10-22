@@ -124,24 +124,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */
   resolveOptionLabel(field: any): string {
+    // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config && config.optionLabel) return config.optionLabel;
+    }
     const label = field?.options?.optionLabel;
     if (typeof label === 'string') return label;
-    console.log('resolveOptionLabel fallback for field:', field.name, field.config?.optionLabel);
-    // fallback: if function, use 'name' or 'code' if present in first option
+    // fallback: if function, use 'code' or 'name' or 'label' if present in first option
     const opts = this.getFieldOptions(field?.name);
     if (opts && opts.length > 0) {
-      if ('name' in opts[0]) return 'name';
       if ('code' in opts[0]) return 'code';
+      if ('name' in opts[0]) return 'name';
       if ('label' in opts[0]) return 'label';
     }
     return '';
   }
 
   resolveOptionValue(field: any): string {
+    // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config && config.optionValue) return config.optionValue;
+    }
     const value = field?.options?.optionValue;
-    console.log('resolveOptionValue for field:', field.name, value);
     if (typeof value === 'string') return value;
-    // fallback: if function, use 'id' or 'code' if present in first option
+    // fallback: if function, use 'id' or 'code' or 'value' if present in first option
     const opts = this.getFieldOptions(field?.name);
     if (opts && opts.length > 0) {
       if ('id' in opts[0]) return 'id';
