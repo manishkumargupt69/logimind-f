@@ -1,5 +1,4 @@
 <p-confirmDialog></p-confirmDialog>
-
 <app-master-list
   [tableKey]="'VENDOR'"
 
@@ -11,9 +10,13 @@
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
 (add)="addData()"
-[exportFn]="exportFn"
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
+[showActionToolbar]="true"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
+[exportFn]="exportFn"
 (payloadChange)="onTablePayload($event)"
 [showAdd]="showAdd"
 [showEdit]="showEdit"

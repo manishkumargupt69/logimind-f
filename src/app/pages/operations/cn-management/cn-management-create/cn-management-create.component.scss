@@ -1,3 +1,20 @@
+@media (max-width: 700px) {
+  .header-actions {
+    width: 100%;
+    justify-content: center !important;
+    display: flex !important;
+    margin-left: 0 !important;
+  }
+  .upload-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .upload-actions button {
+    width: 100%;
+    max-width: 260px;
+  }
+}
 .booking-request-create-container {
   // Removed padding-bottom since footer is no longer fixed
   

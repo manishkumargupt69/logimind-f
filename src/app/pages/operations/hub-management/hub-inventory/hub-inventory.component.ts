@@ -10,6 +10,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { CheckboxModule } from 'primeng/checkbox';
+import { CardModule } from 'primeng/card';
 
 interface SearchField {
   key: string;
@@ -48,8 +49,10 @@ interface InventoryItem {
     TableModule,
     CalendarModule,
     ButtonModule,
-  InputTextModule,
-  DropdownModule,CheckboxModule
+    InputTextModule,
+    DropdownModule,
+    CheckboxModule,
+    CardModule
   ],
   templateUrl: './hub-inventory.component.html',
   styleUrls: ['./hub-inventory.component.scss']
