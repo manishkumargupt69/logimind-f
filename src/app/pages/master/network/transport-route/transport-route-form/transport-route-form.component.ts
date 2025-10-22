@@ -461,12 +461,14 @@ export class TransportRouteFormComponent implements OnInit {
       const fromLng = this.form.get('fromLongitude')?.value;
       const toLat = this.form.get('toLatitude')?.value;
       const toLng = this.form.get('toLongitude')?.value;
-      const mode = this.form.get('transportMode')?.value;
-      if (fromLat && fromLng && toLat && toLng && mode) {
+      const modeId = this.form.get('transportMode')?.value;
+      const modeObj = this.transportModes.find((m: any) => m.value === modeId);
+      const modeLabel = modeObj ? modeObj.label : '';
+      if (fromLat && fromLng && toLat && toLng && modeLabel) {
         const payload = {
           origins: `${fromLat},${fromLng}`,
           destinations: `${toLat},${toLng}`,
-          mode: mode
+          mode: modeLabel
         };
         this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
           const data = res?.data;
@@ -656,11 +658,13 @@ export class TransportRouteFormComponent implements OnInit {
   get routeNameDisplay(): string {
     const fromGeo = this.form.get('fromGeoName')?.value;
     const toGeo = this.form.get('toGeoName')?.value;
-    const mode = this.form.get('transportMode')?.value;
+    const modeId = this.form.get('transportMode')?.value;
+    const modeObj = this.transportModes.find((m: any) => m.value === modeId);
+    const modeLabel = modeObj ? modeObj.label : '';
     if (fromGeo && toGeo) {
       let route = `${fromGeo} to ${toGeo}`;
-      if (mode) {
-        route += ` – ${mode.charAt(0).toUpperCase() + mode.slice(1)}`;
+      if (modeLabel) {
+        route += ` – ${modeLabel}`;
       }
       if (this.cardEntries.length > 1) {
         // Exclude the last entry (auto-generated)
