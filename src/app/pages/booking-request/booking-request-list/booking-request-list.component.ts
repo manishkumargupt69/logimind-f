@@ -1,3 +1,4 @@
+
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil, Observable } from 'rxjs';
@@ -33,6 +34,7 @@ import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dia
   providers: [ConfirmationService],
 })
 export class BookingRequestListComponent implements OnInit, OnDestroy {
+  selectedRow: any = null;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -47,6 +49,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showAdd = false;
   showEdit = false;
   showDelete = false;
+  showConfirmBr = true;
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
@@ -158,6 +161,22 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     });
    
   }
+  async confirmBr(row: any) {
+  if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before calling api, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected?.id, 'row');
+     this.bookingService.confirmBooking(selected?.id).subscribe(response => {
+      if(response && response['status'] === 'success'){
+        this.utilityService.openSnackBar('Booking confirmed successfully.');
+        this.getData(this.lastPayload);
+      }
+    }); 
+  }
+
   navigateToServiceJobs(): void {
     this.serviceJobsDialogVisible = true;
   }

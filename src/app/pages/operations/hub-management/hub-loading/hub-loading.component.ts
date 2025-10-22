@@ -1,8 +1,10 @@
+
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
@@ -17,6 +19,7 @@ interface Consignment {
   volume: number;
   destination: string;
   damaged?: boolean;
+  damageRemarks?: string;
 }
 
 @Component({
@@ -26,7 +29,8 @@ interface Consignment {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    TableModule,
+  TableModule,
+  DialogModule,
     DropdownModule,
     CalendarModule,
     ButtonModule,
@@ -36,16 +40,32 @@ interface Consignment {
   styleUrls: ['./hub-loading.component.scss']
 })
 export class HubLoadingComponent implements OnInit {
+  showSelectAllWarning = false;
+  // Log changes to weight/volume for demo
+  onWeightChange(row: Consignment) {
+    console.log('Weight changed:', row);
+  }
+  onVolumeChange(row: Consignment) {
+    console.log('Volume changed:', row);
+  }
   hubLoadingForm!: FormGroup;
   tripOptions = [
     { label: 'Trip 001', value: '001' },
     { label: 'Trip 002', value: '002' }
   ];
-  scanInput: string = '';
+  // scanInput is now part of the form
   eligibleConsignments: Consignment[] = [];
   selectedConsignments: Consignment[] = [];
   scannedConsignments: Consignment[] = [];
+  get totalWeight(): number {
+    console.log('Calculating total weight');
+    return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.weight || 0), 0);
+  }
 
+  get totalVolume(): number {
+    console.log('Calculating total volume');
+    return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.volume || 0), 0);
+  }
   constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
@@ -56,7 +76,8 @@ export class HubLoadingComponent implements OnInit {
       dateTime: [new Date()],
       location: ['Current Hub'],
       toLocation: [''],
-      transportMode: ['']
+      transportMode: [''],
+      scanInput: ['']
     });
     // Static data
     this.eligibleConsignments = [
@@ -77,43 +98,112 @@ export class HubLoadingComponent implements OnInit {
         weight: 8,
         volume: 4,
         destination: 'NCR'
+      },
+      {
+        packageType: 'GHU',
+        ghuOrCn: 'GHU123',
+        packageNumber: 'PKG012',
+        packageCount: 1,
+        weight: 5,
+        volume: 2,
+        destination: 'South'
+      },
+      {
+        packageType: 'CN',
+        ghuOrCn: 'CN654',
+        packageNumber: 'PKG013',
+        packageCount: 4,
+        weight: 16,
+        volume: 8,
+        destination: 'North'
+      },
+      {
+        packageType: 'GHU',
+        ghuOrCn: 'GHU456',
+        packageNumber: 'PKG014',
+        packageCount: 2,
+        weight: 10,
+        volume: 5,
+        destination: 'East'
+      },
+      {
+        packageType: 'CN',
+        ghuOrCn: 'CN987',
+        packageNumber: 'PKG015',
+        packageCount: 5,
+        weight: 20,
+        volume: 10,
+        destination: 'West'
+      },
+      {
+        packageType: 'GHU',
+        ghuOrCn: 'GHU999',
+        packageNumber: 'PKG016',
+        packageCount: 2,
+        weight: 7,
+        volume: 3,
+        destination: 'Central'
+      },
+      {
+        packageType: 'CN',
+        ghuOrCn: 'CN888',
+        packageNumber: 'PKG017',
+        packageCount: 3,
+        weight: 9,
+        volume: 4,
+        destination: 'Metro'
       }
     ];
     this.scannedConsignments = [];
   }
 
   onScan() {
-    // Simulate scanning: move first eligible consignment to scanned
-    if (this.eligibleConsignments.length > 0) {
-      const consignment = this.eligibleConsignments.shift();
-      if (consignment) {
-        this.scannedConsignments.push({
-          packageType: consignment.packageType,
-          ghuOrCn: consignment.ghuOrCn,
-          packageNumber: consignment.packageNumber,
-          packageCount: consignment.packageCount,
-          weight: consignment.weight,
-          volume: consignment.volume,
-          destination: consignment.destination,
-          damaged: false
-        });
-      }
-      this.scanInput = '';
+    // Scan by GHU/CN/Package# (ghuOrCn or packageNumber)
+    const code = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
+    if (!code) return;
+    const idx = this.eligibleConsignments.findIndex(c =>
+      c.ghuOrCn.toLowerCase() === code.toLowerCase() ||
+      c.packageNumber.toLowerCase() === code.toLowerCase()
+    );
+    if (idx === -1) {
+      alert('Consignment not found or already scanned.');
+      this.hubLoadingForm.get('scanInput')?.setValue('');
+      return;
     }
+    const consignment = this.eligibleConsignments.splice(idx, 1)[0];
+    this.scannedConsignments.push({ ...consignment, damaged: false });
+    this.hubLoadingForm.get('scanInput')?.setValue('');
   }
+   // Auto-calc total weight and volume from scanned consignments
 
   onMarkDamage() {
-    // Mark selected scanned consignments as damaged
-    this.scannedConsignments.forEach(c => {
-      if (this.selectedConsignments.includes(c)) {
-        c.damaged = true;
+    // Mark selected eligible and scanned consignments as damaged, prompt for remarks
+    const allSelected = [
+      ...this.eligibleConsignments.filter(c => this.selectedConsignments.includes(c)),
+      ...this.scannedConsignments.filter(c => this.selectedConsignments.includes(c))
+    ];
+    allSelected.forEach(c => {
+      c.damaged = true;
+      const remarks = window.prompt('Enter damage remarks for ' + (c.ghuOrCn || c.packageNumber) + ':', c.damageRemarks || '');
+      if (remarks !== null) {
+        c.damageRemarks = remarks;
       }
     });
   }
+  getRowClass(row: any) {
+    return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
+  }
 
   onSelectAll() {
-    this.selectedConsignments = [...this.eligibleConsignments];
+    // Move all eligible consignments to scanned
+    while (this.eligibleConsignments.length > 0) {
+      const consignment = this.eligibleConsignments.shift();
+      if (consignment) {
+        this.scannedConsignments.push({ ...consignment, damaged: false });
+      }
+    }
   }
+
 
   onSubmit() {
     // Save logic here

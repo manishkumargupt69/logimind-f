@@ -115,6 +115,10 @@ updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
   deleteBooking(id: string[]): Observable<BookingResponse> {
     return this.http.delete<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.DELETE}/${id}`);
   }
+  // Delete booking
+  confirmBooking(id: string): Observable<BookingResponse> {
+    return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.CONFIRM}/${id}`, {});
+  }
 
   // Get booking details
   getBookingDetails(id: string): Observable<BookingResponse> {

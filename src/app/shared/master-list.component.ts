@@ -1,4 +1,5 @@
 
+
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActionToolbarComponent } from './action-toolbar.component';
@@ -79,12 +80,11 @@ ModuleRegistry.registerModules([]);
       (addRfq)="addRfq.emit()"
       [showDispatch]="tableKey === 'STOCK-TRANSFER'"
       [showReceive]="tableKey === 'STOCK-TRANSFER' "
-  [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
-  [enableReceive]="tableKey === 'STOCK-TRANSFER' ? enableReceive : !!selectedRow"
-
-  [showRetry]="tableKey === 'NOTIFICATION'"
-  [enableRetry]="enableRetry"
-    (retry)="onRetryClicked()"
+      [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
+      [enableReceive]="tableKey === 'STOCK-TRANSFER' ? enableReceive : !!selectedRow"
+      [showRetry]="tableKey === 'NOTIFICATION'"
+      [enableRetry]="enableRetry"
+      (retry)="onRetryClicked()"
       (add)="add.emit()"
       (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
@@ -93,6 +93,9 @@ ModuleRegistry.registerModules([]);
       (clearFilters)="onClearFilters()"
       (dispatch)="dispatch.emit()"
       (receive)="receive.emit()"
+      [showConfirmBr]="showConfirmBr"
+      [enableConfirmBr]="enableConfirmBr"
+      (confirmBr)="confirmBr.emit(selectedRow)"
     ></app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -185,6 +188,7 @@ ModuleRegistry.registerModules([]);
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
+ 
   get enableDispatch() {
     if (this.tableKey === 'STOCK-TRANSFER') {
       if (Array.isArray(this.selectedRow)) {
@@ -253,7 +257,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showViewLabel = 'View';
   @Input() moduleName!: string;
   @Input() componentName!: string;
-
+   @Input() showConfirmBr = false;
+   
+   @Output() confirmBr = new EventEmitter<void>();
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -914,6 +920,12 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   get enableEdit() {
+    if (Array.isArray(this.selectedRow)) {
+      return this.selectedRow.length === 1;
+    }
+    return !!this.selectedRow;
+  }
+  get enableConfirmBr() {
     if (Array.isArray(this.selectedRow)) {
       return this.selectedRow.length === 1;
     }
