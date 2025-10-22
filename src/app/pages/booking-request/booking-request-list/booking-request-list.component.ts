@@ -1,3 +1,4 @@
+
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil, Observable } from 'rxjs';
@@ -15,6 +16,7 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
+import { MasterDataService } from '../services/master-data.service';
 
 
 @Component({
@@ -33,6 +35,7 @@ import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dia
   providers: [ConfirmationService],
 })
 export class BookingRequestListComponent implements OnInit, OnDestroy {
+  selectedRow: any = null;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -47,6 +50,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showAdd = false;
   showEdit = false;
   showDelete = false;
+  showConfirmBr = true;
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
@@ -77,7 +81,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
   };
   exportFn = (payload: any) => this.config_Service.getJob(payload);
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute ,  private masterDataService: MasterDataService,) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -95,6 +99,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       }
     });
     this.getData(this.lastPayload);
+    this.loadBookingStatus()
     this.setToolbarPermissions();
 
   }
@@ -136,7 +141,18 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       }
     });
   }
-
+loadBookingStatus(){
+   const bookingRequestPayload = { filters: { codeType: 'BookingStatus' } };
+    this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
+      next: (response: any) => {
+        this.bookingStatusOptions = response?.data?.data
+      },
+      error: (error: any) => {
+        this.bookingStatusOptions = [];
+      }
+    });
+}
+bookingStatusOptions:any[] = [];
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -144,8 +160,10 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['operations/booking-request/create'], {
+     // Set default to 'Draft' if not already set
+     const confirmed = this.bookingStatusOptions.find((opt:any) => opt.id === selected?.brStatusId);
+     if (confirmed ) {
+   this.router.navigate(['operations/booking-request/create'], {
       info: {
         master: 'BR',
         initialValue: selected,
@@ -156,8 +174,29 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         id: selected.id 
       } 
     });
+       }else{
+          this.utilityService.openSnackBar('Only confirmed BR can be edited.');
+       }
+  
+ 
    
   }
+  async confirmBr(row: any) {
+  if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before calling api, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    console.log(selected?.id, 'row');
+     this.bookingService.confirmBooking(selected?.id).subscribe(response => {
+      if(response && response['status'] === 'success'){
+        this.utilityService.openSnackBar('Booking confirmed successfully.');
+        this.getData(this.lastPayload);
+      }
+    }); 
+  }
+
   navigateToServiceJobs(): void {
     this.serviceJobsDialogVisible = true;
   }

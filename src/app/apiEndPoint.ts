@@ -388,10 +388,12 @@ export const PAYMENT_TERMS_ENDPOINTS = {
 export const BOOKING_ENDPOINTS = {
     ADD: 'booking/add-booking',
     GET_ALL: 'booking/search-booking',
+    GET_ALL_BR_EXECUTION_PLAN: 'bookingService/search-bookingService',
     UPDATE: 'booking/update-booking',
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',
-    GET_BY_ID: 'booking/details-booking'
+    GET_BY_ID: 'booking/details-booking',
+    CONFIRM: 'booking/confirm'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
