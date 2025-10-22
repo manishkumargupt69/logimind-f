@@ -13,6 +13,10 @@ const routes: Routes = [
     loadComponent: () => import('./index').then(m => m.BookingRequestListComponent)
   },
   {
+    path: 'execution-plan',
+    loadComponent: () => import('./index').then(m => m.BrExecutionPlanComponent)
+  },
+  {
     path: 'create',
     loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
   },
