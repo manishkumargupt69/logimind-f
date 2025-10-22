@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { map, mapTo, max, min } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -1377,7 +1378,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -2041,11 +2042,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d+(\\.\\d{1,2})?$'
+                  pattern: '^\\d+(\\.\\d{1,2})?$',
+                  max: 9999,
                 },
                 errorMessages: {
                   required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number with up to 2 decimal places'
+                  pattern: 'Parameter value must be a number with up to 2 decimal places',
+                  max: 'Parameter value cannot exceed 9999'
                 }
               },
               placeholder: 'Enter Parameter Value'
@@ -2143,12 +2146,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d+(\\.\\d{1,2})?$'
+                  pattern: '^\\d+(\\.\\d{1,2})?$',
+                  max: 9999
                 },
                 errorMessages: {
-
                   required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number with up to 2 decimal places'
+                  pattern: 'Parameter value must be a number with up to 2 decimal places',
+                  max: 'Parameter value cannot exceed 9999'
                 }
               },
               placeholder: 'Enter Parameter Value'
@@ -2342,7 +2346,7 @@ export class MasterFieldConfigService {
                     serviceName: true
                   }
                 },
-                optionLabel: (item: any) => `${item.serviceCode}  (${item.serviceName.codeValue}))`,
+                optionLabel: 'serviceCode',
                 optionValue: 'id'
               }
             },
@@ -2369,7 +2373,7 @@ export class MasterFieldConfigService {
                     jobName: true
                   }
                 },
-                optionLabel: (item: any) => `${item.jobName.codeValue}  (${item.jobCode})(${item.jobSequence})`,
+                optionLabel: 'jobName.codeValue',
                 optionValue: 'id'
               }
             }
@@ -3912,7 +3916,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'         // Or 'vendorId' if that matches better
               }
             },
@@ -4207,7 +4211,6 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           },
         },
-
         {
           name: 'tareWeight',
           label: 'Tare Weight',
@@ -4219,11 +4222,15 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'Tare weight is required',
-              pattern: 'Tare weight must be a valid number'
+              pattern: 'Tare weight must be a valid number',
+              min: 'Tare weight cannot be negative',
+              max: 'Tare weight cannot exceed 10,000'
             }
           }
         },
@@ -4237,11 +4244,15 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 100000
             },
             errorMessages: {
               required: 'Capacity is required',
-              pattern: 'Capacity must be a valid number'
+              pattern: 'Capacity must be a valid number',
+              min: 'Capacity cannot be negative',
+              max: 'Capacity cannot exceed 100,000'
             }
           }
         },
@@ -4295,7 +4306,7 @@ export class MasterFieldConfigService {
         },
         {
           name: 'externalLength',
-          label: 'External Length',
+          label: 'External Length (cm)',
           placeholder: 'e.g., 110.5',
           colClass: 'col-span-3',
           config: {
@@ -4303,18 +4314,22 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'External length is required',
-              pattern: 'External length must be a valid number'
+              pattern: 'External length must be a valid number',
+              min: 'External length cannot be negative',
+              max: 'External length cannot exceed 10,000'
             }
           },
           specialCase: '.'
         },
         {
           name: 'externalWidth',
-          label: 'External Width',
+          label: 'External Width(cm)',
           placeholder: 'e.g., 85.0',
           colClass: 'col-span-3',
           config: {
@@ -4322,18 +4337,22 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'External width is required',
-              pattern: 'External width must be a valid number'
+              pattern: 'External width must be a valid number',
+              min: 'External width cannot be negative',
+              max: 'External width cannot exceed 10,000'
             }
           },
           specialCase: '.'
         },
         {
           name: 'externalHeight',
-          label: 'External Height',
+          label: 'External Height (cm)',
           placeholder: 'e.g., 65.0',
           colClass: 'col-span-3',
           config: {
@@ -4341,18 +4360,22 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'External height is required',
-              pattern: 'External height must be a valid number'
+              pattern: 'External height must be a valid number',
+              min: 'External height cannot be negative',
+              max: 'External height cannot exceed 10,000'
             }
           },
           specialCase: '.'
         },
         {
           name: 'internalLength',
-          label: 'Internal Length',
+          label: 'Internal Length (cm)',
           placeholder: 'e.g., 100.5',
           colClass: 'col-span-3',
           config: {
@@ -4361,19 +4384,23 @@ export class MasterFieldConfigService {
             required: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'Internal length is required',
               pattern: 'Internal length must be a valid number',
-              dimensionMismatch: 'Internal length cannot be greater than external length'
+              dimensionMismatch: 'Internal length cannot be greater than external length',
+              min: 'Internal length cannot be negative',
+              max: 'Internal length cannot exceed 10,000'
             }
           },
           specialCase: '.'
         },
         {
           name: 'internalWidth',
-          label: 'Internal Width',
+          label: 'Internal Width (cm)',
           placeholder: 'e.g., 80.0',
           colClass: 'col-span-3',
           config: {
@@ -4381,19 +4408,23 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'Internal width is required',
               pattern: 'Internal width must be a valid number',
-              dimensionMismatch: 'Internal width cannot be greater than external width'
+              dimensionMismatch: 'Internal width cannot be greater than external width',
+              min: 'Internal width cannot be negative',
+              max: 'Internal width cannot exceed 10,000'
             }
           },
           specialCase: '.'
         },
         {
           name: 'internalHeight',
-          label: 'Internal Height',
+          label: 'Internal Height (cm)',
           placeholder: 'e.g., 60.0',
           colClass: 'col-span-3',
           config: {
@@ -4401,12 +4432,16 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$'
+              pattern: '^[0-9]+(\\.[0-9]+)?$',
+              min: 0,
+              max: 10000
             },
             errorMessages: {
               required: 'Internal height is required',
               pattern: 'Internal height must be a valid number',
-              dimensionMismatch: 'Internal height cannot be greater than external height'
+              dimensionMismatch: 'Internal height cannot be greater than external height',
+              min: 'Internal height cannot be negative',
+              max: 'Internal height cannot exceed 10,000'
             }
           },
           specialCase: '.'
@@ -6021,7 +6056,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'countryId',
-              label: 'Country Name',
+              label: 'Country Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -6446,7 +6481,7 @@ export class MasterFieldConfigService {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
             payload: { page: 1, limit: 50 },
-            optionLabel: (item: any) => `${item.code} - ${item.name}`,
+            optionLabel: 'code',
             optionValue: 'id'
           }
         },
@@ -7241,22 +7276,48 @@ export class MasterFieldConfigService {
               specialCase: "./-',;:"
             },
             {
+              name: 'countryId',
+              label: 'Country Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a country'
+                }
+              },
+              placeholder: 'Select a Country',
+              options: {
+                type: 'dynamic',
+                endpoint: 'country/search-country',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'stateId',
               label: 'State Name',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                },
                 errorMessages: {
                   required: 'Please select a state'
                 }
               },
-              placeholder: 'Select a State',
+              placeholder: 'Select a state',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
+                params: {},
                 optionLabel: 'nameCode',
-                optionValue: 'id'
+                optionValue: 'id',
+                parentField: 'countryId',
               }
             },
             {
@@ -7265,7 +7326,12 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
               },
               placeholder: 'Select a city',
               options: {
@@ -7274,7 +7340,7 @@ export class MasterFieldConfigService {
                 params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
-                parentField: 'stateId'
+                parentField: 'stateId',
               }
             },
             {
@@ -7304,22 +7370,6 @@ export class MasterFieldConfigService {
                 optionLabel: 'code',
                 optionValue: 'id',
               }
-            },
-            {
-              name: 'countryId',
-              label: 'Country',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'country/search-country',
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Country'
             }
           ]
         },
@@ -7429,10 +7479,14 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]+$'
+                  pattern: '^[0-9]+$',
+                  min: 0,
+                  max: 50000
                 },
                 errorMessages: {
-                  pattern: 'Enter a valid number'
+                  pattern: 'Enter a valid number',
+                  min: 'Number of vehicles cannot be negative',
+                  max: 'Number of vehicles cannot exceed 50000'
                 }
               },
               placeholder: 'e.g. 5'
@@ -7514,7 +7568,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
               placeholder: 'Select Company Code'
@@ -7809,7 +7863,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: { page: 1, limit: 50 },
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -8156,7 +8210,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'instruction/search-instruction',
                 payload: {},
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -9440,7 +9494,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: { page: 1, limit: 50 },
-                optionLabel: (item: any) => `${item.code}  (${item.name})`,
+                optionLabel: 'code',
                 optionValue: 'id',
               },
               placeholder: 'e.g. CUST001'
@@ -9502,7 +9556,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -9889,7 +9943,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'company/search-company',
-            optionLabel: (item: any) => `${item.code} - ${item.name}`,
+            optionLabel: 'code',
             optionValue: 'id'
           }
         },
@@ -9911,7 +9965,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'location/search-location',
-            optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+            optionLabel: 'branchCode',
             optionValue: 'id'
           }
         }
@@ -9958,7 +10012,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'branchCode',
               },
             },
@@ -10211,10 +10265,12 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'License number is required',
-                  pattern: 'Enter a valid license number (e.g. MH12AB5678)'
+                  pattern: 'Enter a valid license number (e.g. MH1420110062821)'
                 }
               },
-              placeholder: 'Enter License Number'
+              placeholder: 'Enter License Number',
+              showWhen: { field: 'licenseVerified', value: true },
+              transformType: 'uppercaseWithNumbers'
             },
             {
               name: 'licenseTypeId',
@@ -10227,6 +10283,7 @@ export class MasterFieldConfigService {
                 errorMessages: { required: 'Status is required' }
               },
               placeholder: 'Select Status',
+              showWhen: { field: 'licenseVerified', value: true },
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
@@ -10245,7 +10302,8 @@ export class MasterFieldConfigService {
                 validations: { required: false },
                 errorMessages: { required: 'Issue date is required' }
               },
-              placeholder: 'Select Issue Date'
+              placeholder: 'Select Issue Date',
+              showWhen: { field: 'licenseVerified', value: true }
             },
             {
               name: 'licenseValidTill',
@@ -10257,7 +10315,8 @@ export class MasterFieldConfigService {
                 validations: { required: false },
                 errorMessages: { required: 'Expiry date is required' }
               },
-              placeholder: 'Select Expiry Date'
+              placeholder: 'Select Expiry Date',
+              showWhen: { field: 'licenseVerified', value: true }
             },
             {
               name: 'licenseAuthority',
@@ -10276,7 +10335,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter License Authority',
-              specialCase: ','
+              specialCase: ',',
+              showWhen: { field: 'licenseVerified', value: true }
             },
             {
               name: 'licenseAddress',
@@ -10294,7 +10354,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: "e.g. 123 Main St, Apt 4B",
-              specialCase: "-./#&, ()'"
+              specialCase: "-./#&, ()'",
+              showWhen: { field: 'licenseVerified', value: true }
             }
           ]
         },
@@ -10352,22 +10413,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'permDistrictId',
-              label: 'Permanent District',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-              },
-              placeholder: 'Select a Permanent District',
-              options: {
-                type: 'dynamic',
-                endpoint: 'district/search-district',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'permStateId',
               label: 'State Name',
               colClass: 'col-span-3',
@@ -10377,10 +10422,11 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select a Permanent State',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
                 optionLabel: 'nameCode',
-                optionValue: 'id'
+                optionValue: 'id',
+                parentField: { field: 'permCountryId', mapTo: 'countryId' },
               }
             },
             {
@@ -10485,22 +10531,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'tempDistrictId',
-              label: 'Temporary District',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-              },
-              placeholder: 'Select a temporary District',
-              options: {
-                type: 'dynamic',
-                endpoint: 'district/search-district',
-                optionLabel: 'name',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'tempStateId',
               label: 'Temporary State',
               colClass: 'col-span-3',
@@ -10510,11 +10540,12 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select a Temporary State',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'state/search-state',
                 optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
+                optionValue: 'id',
+                parentField: { field: 'tempCountryId', mapTo: 'countryId' },
+              },
             },
             {
               name: 'tempCityId',
@@ -11811,7 +11842,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
               placeholder: 'Select User Department'
@@ -11865,7 +11896,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               },
               placeholder: 'Select required branch'
@@ -11922,7 +11953,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -11949,7 +11980,7 @@ export class MasterFieldConfigService {
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } } },
                         },
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
                     },
@@ -12149,7 +12180,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               },
             },
@@ -12171,7 +12202,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
-                optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                optionLabel: 'itemGroupCode',
                 optionValue: 'id'
               },
             },
@@ -12193,7 +12224,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               },
             },
@@ -12235,7 +12266,7 @@ export class MasterFieldConfigService {
                         payload: {
                           include: { uom: { select: { codeValue: true } } },
                         },
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       },
                     },
@@ -12346,7 +12377,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                        optionLabel: 'code',
                         optionValue: 'id'
                       },
                     },
@@ -12557,7 +12588,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12580,7 +12611,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12697,7 +12728,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'id'
                       }
                     },
@@ -12717,7 +12748,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -12737,7 +12768,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemSubGroup/search-itemSubGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemSubGroupCode} - ${item.itemSubGroupName}`,
+                        optionLabel: 'itemSubGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -12850,7 +12881,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -12873,7 +12904,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: {},
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -13018,7 +13049,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        optionLabel: (item: any) => `${item.itemCode} - ${item.itemName}`,
+                        optionLabel: 'itemCode',
                         optionValue: 'itemCode'
                       }
                     },
@@ -13068,7 +13099,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                        optionLabel: 'itemGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -13088,7 +13119,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'itemSubGroup/search-itemSubGroup',
                         payload: {},
-                        optionLabel: (item: any) => `${item.itemSubGroupCode} - ${item.itemSubGroupName}`,
+                        optionLabel: 'itemSubGroupCode',
                         optionValue: 'id'
                       }
                     },
@@ -13261,6 +13292,25 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'groupCode',
+              label: 'Group Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{2}[0-9]{2}$'
+                },
+                errorMessages: {
+                  required: 'Group code is required',
+                  pattern: 'Group code must be exactly 2 uppercase letters followed by 2 digits (e.g., DL12)'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'code'
+            },
+            {
               name: 'groupName',
               label: 'Group Name',
               colClass: 'col-span-3',
@@ -13289,10 +13339,9 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'accountGroupId',
-              label: 'Account Group',
+              name: 'accountHeadId',
+              label: 'Account Head',
               colClass: 'col-span-3',
-              type: 'select',
               config: {
                 type: 'select',
                 editable: true,
@@ -13300,33 +13349,39 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Account Group is required'
+                  required: 'Please select an account head'
                 }
               },
-              placeholder: 'Select Account Group',
-              linkKey: 'accountGroup', // This will store the selected object for linking
+              placeholder: 'Select an Account Head',
               options: {
                 type: 'dynamic',
-                endpoint: 'accountGroup/search-account-group',
-                payload: {
-                  include: { accountHead: true }
-                },
-                optionLabel: 'groupName',
+                endpoint: 'accountHead/search-account-head',
+                optionLabel: 'headName',
                 optionValue: 'id'
               }
             },
             {
-              name: 'accountHeadId',
-              label: 'Account Head',
+              name: 'accountGroupId',
+              label: 'Account Group',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
-                editable: false
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select an account group'
+                }
               },
-              placeholder: 'Auto-filled from account group',
-              linkedTo: 'accountGroup', // Reference the linkKey from accountGroupId
-              linkedField: 'accountHead.headName', // The field from selected object to fill this field
-              hidden: false // Make sure this is false so it is visible
+              placeholder: 'Select an Account Group',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                params: {},
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
             },
             {
               name: 'subGroupName',
@@ -13357,6 +13412,51 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'accountHeadId',
+              label: 'Account Head',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select an account head'
+                }
+              },
+              placeholder: 'Select an Account Head',
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountHead/search-account-head',
+                optionLabel: 'headName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'accountGroupId',
+              label: 'Account Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select an account group'
+                }
+              },
+              placeholder: 'Select an Account Group',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                params: {},
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
+            },
+            {
               name: 'accountSubGroupId',
               label: 'Account Sub Group',
               colClass: 'col-span-3',
@@ -13372,42 +13472,14 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Account Sub Group',
-              linkKey: 'accountSubGroup', // This will store the selected object for linking
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'accountSubGroup/search-account-sub-group',
-                payload: {
-                  include: { accountHead: true, accountGroup: true }
-                },
+                payload: {},
                 optionLabel: 'subGroupName',
-                optionValue: 'id'
+                optionValue: 'id',
+                parentField: 'accountGroupId',
               }
-            },
-            {
-              name: 'accountGroupId',
-              label: 'Account Group',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false
-              },
-              placeholder: 'Auto-filled from account sub group',
-              linkedTo: 'accountSubGroup',
-              linkedField: 'accountGroup.groupCode',
-              hidden: false
-            },
-            {
-              name: 'accountHeadId',
-              label: 'Account Head',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false
-              },
-              placeholder: 'Auto-filled from account group',
-              linkedTo: 'accountSubGroup', // Reference the linkKey from accountGroupId
-              linkedField: 'accountHead.headName', // The field from selected object to fill this field
-              hidden: false // Make sure this is false so it is visible
             },
             {
               name: 'branchId',
@@ -13427,7 +13499,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },
@@ -13449,7 +13521,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: (item: any) => `${item.code} - ${item.name}`,
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -13575,7 +13647,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: (item: any) => `${item.branchCode} - ${item.branchName}`,
+                optionLabel: 'branchCode',
                 optionValue: 'id'
               }
             },

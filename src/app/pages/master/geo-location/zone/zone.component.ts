@@ -102,87 +102,88 @@ export class ZoneComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
-        geo : {
-        include : {
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        zone: { select: { name: true } },
-        suburb: { select: { name: true } },
-        region: { select: { name: true } },
-        postalCode: { select: { area: { select: { code: true } } } }  
-      },
-      }      }
-    };
+        geo: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            zone: { select: { name: true } },
+            suburb: { select: { name: true } },
+            region: { select: { name: true } },
+            postalCode: { select: { code: true } }
+        }
+      }
+    }
+  };
     this.geoService.getZone(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+    this.rowData = response?.data?.data || [];
+    this.totalItems = response?.data?.totalRecords || 0;
+  });
 
   }
 
   async addData() {
-    this.router.navigate(['/master/geo-location/zone/zone-form'], {
-      info: {
-        master: 'zone',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
+  this.router.navigate(['/master/geo-location/zone/zone-form'], {
+    info: {
+      master: 'zone',
+      initialValue: {},
+      returnUrl: this.router.url
+    }
+  });
+}
 
   async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
+  if (!row) {
+    this.utilityService.openSnackBar('Please select a row to edit.');
+    return;
+  }
+  // Before navigating, resolve your options:
+  const selected = Array.isArray(row) ? row[0] : row;
+  console.log(selected, 'row');
+  this.router.navigate(['/master/geo-location/zone/zone-form'], {
+    info: {
+      master: 'zone',
+      initialValue: selected,
+      returnUrl: this.router.url
     }
-    // Before navigating, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/master/geo-location/zone/zone-form'], {
-      info: {
-        master: 'zone',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
+  });
+}
+
+confirmDelete(item: string | any | any[]) {
+  const idArray = Array.isArray(item)
+    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+    : typeof item === 'string'
+      ? [item]
+      : item && typeof item === 'object' && item.id
+        ? [item.id]
+        : [];
+
+  if (idArray.length === 0) {
+    this.utilityService.openSnackBar('Please select at least one zone to delete.');
+    return;
   }
 
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
-
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one zone to delete.');
-      return;
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete ${idArray.length} zone(s)?`,
+    header: 'Delete Confirmation',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      this.geoService.deleteZone(idArray).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Zone(s) deleted successfully.');
+          this.getData(this.lastPayload);
+        },
+        error: (err) => {
+          console.error('Delete API error:', err);
+          this.utilityService.openSnackBar('Error deleting zone(s).');
+        }
+      });
     }
+  });
+}
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} zone(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.geoService.deleteZone(idArray).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Zone(s) deleted successfully.');
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting zone(s).');
-          }
-        });
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
+ngOnDestroy(): void {
+  this.destroy$.next();
+  this.destroy$.complete();
+}
 
 }
