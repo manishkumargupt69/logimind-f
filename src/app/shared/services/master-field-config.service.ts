@@ -4041,7 +4041,7 @@ export class MasterFieldConfigService {
                   pattern: '^[A-Z]{3}-[0-9]+$'
                 },
                 errorMessages: {
-                  pattern: 'Asset Id can only contain letters, numbers, hyphens'
+                  pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
                 }
               },
               transformType: 'capitalWithHyphenAndNumber'
@@ -5547,6 +5547,7 @@ export class MasterFieldConfigService {
               name: 'contactPhone',
               label: 'Contact Phone',
               type: 'text',
+              colClass: 'col-span-3',
               config: {
                 type: 'text',
                 editable: true,
@@ -9049,7 +9050,7 @@ export class MasterFieldConfigService {
 
             },
             {
-              name: 'fromGeoType',
+              name: 'geoType',
               label: 'Geo Type',
               colClass: 'col-span-3',
               config: {
@@ -9092,7 +9093,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter from location',
               options: {
                 type: 'dependent',
-                parentField: 'fromGeoType',
+                parentField: 'geoType',
                 // Dynamic endpoints based on geo type selection
                 dynamicEndpoints: {
                   'State': {
@@ -9177,7 +9178,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter to location',
               options: {
                 type: 'dependent',
-                parentField: 'fromGeoType',
+                parentField: 'geoType',
                 // Dynamic endpoints based on geo type selection
                 dynamicEndpoints: {
                   'State': {
@@ -9279,7 +9280,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select sub service '
             },
             {
-              name: 'via',
+              name: 'network',
               label: 'Transport Legs',
               colClass: 'col-span-12',
               config: {
@@ -9301,7 +9302,10 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'transportRoute/search-transport',
-                        payload: { page: 1, limit: 50 },
+                        payload: {
+                          page: 1,
+                          limit: 50,
+                        },
                         optionLabel: 'name',
                         optionValue: 'id',
                         responseKey: 'transports'
@@ -9317,8 +9321,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 'fromGeoName',
                       config: {
-                        editable: true,
-
+                        editable: false,
                         validations: {
                           required: true
                         },
@@ -9326,8 +9329,6 @@ export class MasterFieldConfigService {
                           required: 'From geo name is required'
                         },
                       },
-                      syncKey: 'fromGeoName',
-
                       placeholder: 'Enter from location',
                       options: {
                         type: 'dependent',
@@ -9343,8 +9344,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 'toGeoName',
                       config: {
-
-                        editable: true,
+                        editable: false,
                         validations: {
                           required: true
                         },
@@ -9353,7 +9353,6 @@ export class MasterFieldConfigService {
                           cantSame: 'from and to location cant be same'
                         }
                       },
-
                       placeholder: 'Enter to location',
                       options: {
                         type: 'dependent',
@@ -9361,17 +9360,16 @@ export class MasterFieldConfigService {
                       },
                     },
                     {
-                      name: 'modeId',
+                      name: 'mode',
                       label: 'Mode of Transport',
                       type: 'text',
                       linkedTo: 'route',
-                      linkedField: 'transportMode',
+                      linkedField: 'transportMode.codeValue',
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true },
-                        errorMessages: { required: 'Required' }
+                        errorMessages: { required: 'Required' },
                       },
-
                       placeholder: 'e.g. Road, Air, Rail'
                     },
 
@@ -9383,7 +9381,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 't_hrs',
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true, min: 0 },
                         errorMessages: {
                           required: 'Transit time is required',
@@ -11648,12 +11646,12 @@ export class MasterFieldConfigService {
                   required: 'Item Group selection is required'
                 }
               },
-              linkKey: 'itemGroup',  // Link key name to reference selected object
+              linkKey: 'itemGroup',
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {},
-                optionLabel: (item: any) => `${item.itemGroupCode} - ${item.itemGroupName}`,
+                optionLabel: 'itemGroupName',
                 optionValue: 'id'
               },
               placeholder: 'Select Item Group'
@@ -11664,7 +11662,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: {
                   required: true,
                   pattern: '^.{2,50}$'
@@ -11677,26 +11675,58 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
               linkedField: 'department', // The field from selected object to fill this field
-              placeholder: 'Department'
+              hidden: false,
+              placeholder: 'Auto-filled from item group',
+
+            },
+            {
+              name: 'itemGroupDescription',
+              label: 'Item Group Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false,
+                required: true,
+              },
+              placeholder: 'Auto-filled from item group',
+              linkedTo: 'itemGroup',
+              linkedField: 'description',
+              hidden: false
             },
             {
               name: 'ledgerAccount',
               label: 'Ledger Account',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: false,
-                  pattern: '^.{2,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Ledger Account is required',
-                  pattern: 'Ledger Account must be between 2 and 50 characters'
+                  required: 'Ledger Account is required'
                 }
               },
-              placeholder: 'Ledger Account'
-            }
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: {},
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Ledger Account'
+            },
+            {
+              name: 'isActive',
+              label: 'Is Active',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to active
+              }
+            },
+
           ]
         }
       ];
