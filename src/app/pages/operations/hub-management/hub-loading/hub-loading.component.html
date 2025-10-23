@@ -1,3 +1,15 @@
+      <p-dialog header="Damage Remarks" [(visible)]="showDamageDialog" [modal]="true" [closable]="false" [style]="{width: '400px'}">
+        <div *ngIf="editingConsignment">
+          <div style="margin-bottom: 1rem;">
+            <b>Consignment:</b> {{editingConsignment.ghuOrCn || editingConsignment.packageNumber}}
+          </div>
+          <textarea pInputTextarea [(ngModel)]="damageRemarkInput" rows="3" style="width:100%" placeholder="Enter or update damage remarks..."></textarea>
+        </div>
+        <div class="p-d-flex p-jc-end p-mt-3">
+          <button pButton type="button" label="Cancel" class="p-button-text" (click)="cancelDamageDialog()"></button>
+          <button pButton type="button" label="Save & Next" class="p-button-primary" (click)="saveDamageRemark()"></button>
+        </div>
+      </p-dialog>
 <div class="p-card">
   <div class="hub-header">
     <div class="hub-header-content">
@@ -69,7 +81,7 @@
         </div>
       </p-dialog>
     </div>
-    <div >
+    <div style="display:flex">
     <div class="consignment-list eligible">
         <h3>Eligible Consignments</h3>
   <p-table [value]="eligibleConsignments" selectionMode="multiple" [(selection)]="selectedConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
