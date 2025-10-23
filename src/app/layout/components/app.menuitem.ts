@@ -15,31 +15,29 @@ import { DomHandler } from "primeng/dom";
     imports: [CommonModule, RouterModule, RippleModule, TooltipModule],
     template: `
         <ng-container>
-            <!-- <div *ngIf="root && item.visible !== false" class="layout-menuitem-root-text">
-                <span>{{ item.label }}</span>
-                <i class="layout-menuitem-root-icon pi pi-fw pi-ellipsis-h"></i>
-            </div> -->
             <a
                 *ngIf="(!item.routerLink || item.items) && item.visible !== false"
                 [attr.href]="item.url"
                 (click)="itemClick($event)"
                 (mouseenter)="onMouseEnter()"
-                [ngClass]="item.class"
+                [ngClass]="item.class + ' layout-menuitem-link'"
                 [attr.target]="item.target"
                 tabindex="0"
                 pRipple
                 [pTooltip]="item.label"
                 [tooltipDisabled]="!(isSlim() && root && !active)"
             >
-                <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-                <span class="layout-menuitem-text">{{ item.label }}</span>
-                <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                <span style="display: flex; align-items: center; width: 100%;">
+                    <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
+                    <span class="layout-menuitem-text">{{ item.label }}</span>
+                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                </span>
             </a>
             <a
                 *ngIf="item.routerLink && !item.items && item.visible !== false"
                 (click)="itemClick($event)"
                 (mouseenter)="onMouseEnter()"
-                [ngClass]="item.class"
+                [ngClass]="item.class + ' layout-menuitem-link'"
                 [routerLink]="item.routerLink"
                 routerLinkActive="active-route"
                 [routerLinkActiveOptions]="
@@ -63,11 +61,12 @@ import { DomHandler } from "primeng/dom";
                 [pTooltip]="item.label"
                 [tooltipDisabled]="!(isSlim() && root)"
             >
-                <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-                <span class="layout-menuitem-text">{{ item.label }}</span>
-                <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                <span style="display: flex; align-items: center; width: 100%;">
+                    <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
+                    <span class="layout-menuitem-text">{{ item.label }}</span>
+                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                </span>
             </a>
-
             <ul #submenu *ngIf="item.items && item.visible !== false" [@children]="submenuAnimation" (@children.done)="onSubmenuAnimated($event)">
                 <ng-template ngFor let-child let-i="index" [ngForOf]="item.items">
                     <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>
