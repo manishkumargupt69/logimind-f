@@ -78,13 +78,15 @@ export class TransportRouteFormComponent implements OnInit {
   get minUserTime(): number {
     const googleDays = this.form?.get('t_days')?.value ?? 0;
     const googleHours = this.form?.get('t_hrs')?.value ?? 0;
-    return (googleDays * 24 + googleHours) - 10;
+    const googleTotalHours = (googleDays * 24) + googleHours;
+    return Math.floor(googleTotalHours * 0.9);
   }
 
   get maxUserTime(): number {
     const googleDays = this.form?.get('t_days')?.value ?? 0;
     const googleHours = this.form?.get('t_hrs')?.value ?? 0;
-    return (googleDays * 24 + googleHours) + 10;
+    const googleTotalHours = (googleDays * 24) + googleHours;
+    return Math.ceil(googleTotalHours * 1.1);
   }
   goBack() {
     this.close.emit();
@@ -323,10 +325,13 @@ export class TransportRouteFormComponent implements OnInit {
         const userDays = group.get('user_days')?.value ?? 0;
         const userHours = group.get('user_hrs')?.value ?? 0;
         const userTotalHours = (userDays * 24) + userHours;
-        if (userTotalHours > googleTotalHours + 10) {
+        if (googleTotalHours === 0) return null; // avoid division by zero
+        const min = Math.floor(googleTotalHours * 0.9);
+        const max = Math.ceil(googleTotalHours * 1.1);
+        if (userTotalHours > max) {
           return { userDaysOutOfRange: true };
         }
-        if (userTotalHours < googleTotalHours - 10) {
+        if (userTotalHours < min) {
           return { userHoursOutOfRange: true };
         }
         return null;
