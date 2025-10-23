@@ -348,7 +348,7 @@ export class TransportRouteFormComponent implements OnInit {
           name: this.model.name,
           fromGeoName: this.model.fromGeoName,
           toGeoName: this.model.toGeoName,
-          transportMode: this.model.transportMode,
+          transportMode: this.model.transportMode?.id || this.model.transportMode,
           fromLatitude: this.model.fromLatitude,
           fromLongitude: this.model.fromLongitude,
           toLatitude: this.model.toLatitude,
@@ -356,7 +356,9 @@ export class TransportRouteFormComponent implements OnInit {
           googleKm: this.model.googleKm,
           routeKm: this.model.routeKm,
           t_days: this.model.t_days,
-          t_hrs: this.model.t_hrs
+          t_hrs: this.model.t_hrs,
+          user_days: this.model.user_days,
+          user_hrs: this.model.user_hrs
         });
         // Manually trigger lat/lng fetch for edit values
         if (this.model.fromGeoName) {
@@ -523,7 +525,7 @@ export class TransportRouteFormComponent implements OnInit {
               name: this.model.name,
               fromGeoName: this.model.fromGeoName,
               toGeoName: this.model.toGeoName,
-              transportMode: this.model.transportMode,
+              transportMode: this.model.transportMode?.id || this.model.transportMode,
               fromLatitude: this.model.fromLatitude,
               fromLongitude: this.model.fromLongitude,
               toLatitude: this.model.toLatitude,
@@ -531,7 +533,9 @@ export class TransportRouteFormComponent implements OnInit {
               googleKm: this.model.googleKm,
               routeKm: this.model.routeKm,
               t_days: this.model.t_days,
-              t_hrs: this.model.t_hrs
+              t_hrs: this.model.t_hrs,
+              user_days: this.model.user_days,
+              user_hrs: this.model.user_hrs
             });
             geoTypeSub?.unsubscribe();
             // If via entries exist, patch them
@@ -627,7 +631,7 @@ export class TransportRouteFormComponent implements OnInit {
           latitude: this.form.get('toLatitude')?.value,
           longitude: this.form.get('toLongitude')?.value
         },
-        transportMode: this.form.get('transportMode')?.value,
+        transportModeId: this.form.get('transportMode')?.value,
         googleKm: this.form.get('googleKm')?.value,
         routeKm: this.form.get('routeKm')?.value,
         t_hrs: this.form.get('t_hrs')?.value,
