@@ -191,8 +191,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fromGeoNameControl = this.form.get('fromGeoName');
     if (fromGeoNameControl) {
       fromGeoNameControl.valueChanges.subscribe(val => {
-        // Do NOT clear tabularFieldData['via'] when fromGeoName is empty
-        this.syncTransportRouteFromGeoNameToVia(val);
+        // Sync logic removed as per request
       });
     }
   }
@@ -200,20 +199,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * For master 'transport-route', when main form 'fromGeoName' changes,
    * auto-fill the tabular form's 'fromGeoName' field and log status.
    */
-  private syncTransportRouteFromGeoNameToVia(value: any) {
-    const viaFieldName = 'via';
-    const mainFromGeoName = this.form.get('fromGeoName');
-    const tabularForm = this.tabularForms[viaFieldName];
-    const tabularFrom = tabularForm?.get('from');
+  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
 
-    if (!tabularForm) {
-      return;
-    }
-    if (!tabularFrom) {
-      return;
-    }
-    tabularFrom.setValue(value, { emitEvent: false });
-  }
+  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
   @Input() fields: any[] = [];
   @Input() initialValue: any = {};
   @Input() submitLabel: string = 'Save';
@@ -291,7 +279,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.initializeTabularFields();
     this.buildForm();
     // Always set up sync after both forms are built
-    this.setupTransportRouteFromGeoNameSync();
+    // this.setupTransportRouteFromGeoNameSync();
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
@@ -352,16 +340,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     } else if (changes['master'] && this.master) {
       // If only master changed, still need to set up sync
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
 
       this.setupFieldSync();
       this.updateDynamicValidators();
 
       // Always set up sync after form is rebuilt
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     }
   }
 
@@ -445,7 +433,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     for (const field of fieldsToProcess) {
       if (!field?.name || typeof field !== 'object') continue;
-      
+
       // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
       if (field?.config?.type === 'date') {
         if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
@@ -511,7 +499,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     // After form is built, always re-setup sync for transport-route
     if (this.master === 'transport-route') {
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     }
 
     // ✅ Patch initial values again to be sure all controls get correct value
@@ -733,7 +721,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       ...convertedOriginalData,  // Keep processed original data
       ...transformedMainFormValue,  // Add form changes
     };
-
+    // Filter: only allow fields present in form config (plus id) for all masters
+    const allowedKeys = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields).map(f => f.name)
+      : this.fields.map(f => f.name);
+    finalPayload = Object.keys(finalPayload)
+      .filter(key => allowedKeys.includes(key) || key === 'id') // always allow id for update
+      .reduce((acc, key) => {
+        acc[key] = finalPayload[key];
+        return acc;
+      }, {} as any);
     // Ensure ID is never overwritten
     if (originalData.id) {
       finalPayload.id = originalData.id;
@@ -764,10 +761,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Inject tabular data into payload if valid array
         if (Array.isArray(tabularValue) && tabularValue.length > 0) {
+          // Only include fields defined in tabular config columns
+          const columns = tabularField?.config?.tabular?.columns?.map((col: any) => col.name) || [];
           const normalizedTabular = tabularValue.map(row => {
-            const newRow: any = { ...row };
-            Object.keys(newRow).forEach(key => {
-              const value = newRow[key];
+            const newRow: any = {};
+            columns.forEach((key: string) => {
+              let value = row[key];
+              // Convert date values to ISO string
               if (
                 value &&
                 (value instanceof Date ||
@@ -776,16 +776,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 try {
                   const date = value instanceof Date ? value : new Date(value);
                   if (!isNaN(date.getTime())) {
-                    newRow[key] = date.toISOString();
+                    value = date.toISOString();
                   }
                 } catch {
-                  newRow[key] = value;
+                  // leave value as is
                 }
               }
+              newRow[key] = value;
             });
             return newRow;
           });
-
           finalPayload[fieldName] = normalizedTabular;
         }
       });
@@ -2771,10 +2771,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
 
-      // New dynamic uniqueness check for columns with unique: true
+      // Enhanced duplicate check: if no unique columns, compare all columns
       const columns = tabularField?.config?.tabular?.columns || [];
-      const compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
-      // Function to compare two rows for equality (unique fields only)
+      let compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+      if (compareKeys.length === 0) {
+        // If no unique columns, compare all columns
+        compareKeys = columns.map((col: any) => col.name);
+      }
+      // Function to compare two rows for equality (selected fields only)
       const isDuplicate = (rowA: any, rowB: any) => {
         return compareKeys.length > 0 && compareKeys.every((key: string) => {
           if (Array.isArray(rowA[key]) && Array.isArray(rowB[key])) {
