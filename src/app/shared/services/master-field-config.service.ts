@@ -4045,7 +4045,7 @@ export class MasterFieldConfigService {
                   pattern: '^[A-Z]{3}-[0-9]+$'
                 },
                 errorMessages: {
-                  pattern: 'Asset Id can only contain letters, numbers, hyphens'
+                  pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
                 }
               },
               transformType: 'capitalWithHyphenAndNumber'
@@ -5582,6 +5582,7 @@ export class MasterFieldConfigService {
               name: 'contactPhone',
               label: 'Contact Phone',
               type: 'text',
+              colClass: 'col-span-3',
               config: {
                 type: 'text',
                 editable: true,
@@ -7862,7 +7863,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: { page: 1, limit: 50 },
-                  optionLabel: 'code',
+                optionLabel: 'code',
                 optionValue: 'id'
               }
             },
@@ -9103,7 +9104,7 @@ export class MasterFieldConfigService {
 
             },
             {
-              name: 'fromGeoType',
+              name: 'geoType',
               label: 'Geo Type',
               colClass: 'col-span-3',
               config: {
@@ -9146,7 +9147,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter from location',
               options: {
                 type: 'dependent',
-                parentField: 'fromGeoType',
+                parentField: 'geoType',
                 // Dynamic endpoints based on geo type selection
                 dynamicEndpoints: {
                   'State': {
@@ -9231,7 +9232,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter to location',
               options: {
                 type: 'dependent',
-                parentField: 'fromGeoType',
+                parentField: 'geoType',
                 // Dynamic endpoints based on geo type selection
                 dynamicEndpoints: {
                   'State': {
@@ -9333,7 +9334,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select sub service '
             },
             {
-              name: 'via',
+              name: 'network',
               label: 'Transport Legs',
               colClass: 'col-span-12',
               config: {
@@ -9355,7 +9356,10 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'transportRoute/search-transport',
-                        payload: { page: 1, limit: 50 },
+                        payload: {
+                          page: 1,
+                          limit: 50,
+                        },
                         optionLabel: 'name',
                         optionValue: 'id',
                         responseKey: 'transports'
@@ -9371,8 +9375,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 'fromGeoName',
                       config: {
-                        editable: true,
-
+                        editable: false,
                         validations: {
                           required: true
                         },
@@ -9380,8 +9383,6 @@ export class MasterFieldConfigService {
                           required: 'From geo name is required'
                         },
                       },
-                      syncKey: 'fromGeoName',
-
                       placeholder: 'Enter from location',
                       options: {
                         type: 'dependent',
@@ -9397,8 +9398,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 'toGeoName',
                       config: {
-
-                        editable: true,
+                        editable: false,
                         validations: {
                           required: true
                         },
@@ -9407,7 +9407,6 @@ export class MasterFieldConfigService {
                           cantSame: 'from and to location cant be same'
                         }
                       },
-
                       placeholder: 'Enter to location',
                       options: {
                         type: 'dependent',
@@ -9415,17 +9414,16 @@ export class MasterFieldConfigService {
                       },
                     },
                     {
-                      name: 'modeId',
+                      name: 'mode',
                       label: 'Mode of Transport',
                       type: 'text',
                       linkedTo: 'route',
-                      linkedField: 'transportMode',
+                      linkedField: 'transportMode.codeValue',
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true },
-                        errorMessages: { required: 'Required' }
+                        errorMessages: { required: 'Required' },
                       },
-
                       placeholder: 'e.g. Road, Air, Rail'
                     },
 
@@ -9437,7 +9435,7 @@ export class MasterFieldConfigService {
                       linkedTo: 'route',
                       linkedField: 't_hrs',
                       config: {
-                        editable: true,
+                        editable: false,
                         validations: { required: true, min: 0 },
                         errorMessages: {
                           required: 'Transit time is required',
@@ -10428,7 +10426,7 @@ export class MasterFieldConfigService {
                 endpoint: 'state/search-state',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
-                parentField: {field:'permCountryId', mapTo: 'countryId'},
+                parentField: { field: 'permCountryId', mapTo: 'countryId' },
               }
             },
             {
@@ -10546,7 +10544,7 @@ export class MasterFieldConfigService {
                 endpoint: 'state/search-state',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
-                parentField: {field:'tempCountryId', mapTo: 'countryId'},
+                parentField: { field: 'tempCountryId', mapTo: 'countryId' },
               },
             },
             {
@@ -11679,12 +11677,12 @@ export class MasterFieldConfigService {
                   required: 'Item Group selection is required'
                 }
               },
-              linkKey: 'itemGroup',  // Link key name to reference selected object
+              linkKey: 'itemGroup',
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {},
-                optionLabel: 'itemGroupCode',
+                optionLabel: 'itemGroupName',
                 optionValue: 'id'
               },
               placeholder: 'Select Item Group'
@@ -11695,7 +11693,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: {
                   required: true,
                   pattern: '^.{2,50}$'
@@ -11708,26 +11706,58 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
               linkedField: 'department', // The field from selected object to fill this field
-              placeholder: 'Department'
+              hidden: false,
+              placeholder: 'Auto-filled from item group',
+
+            },
+            {
+              name: 'itemGroupDescription',
+              label: 'Item Group Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false,
+                required: true,
+              },
+              placeholder: 'Auto-filled from item group',
+              linkedTo: 'itemGroup',
+              linkedField: 'description',
+              hidden: false
             },
             {
               name: 'ledgerAccount',
               label: 'Ledger Account',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: false,
-                  pattern: '^.{2,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Ledger Account is required',
-                  pattern: 'Ledger Account must be between 2 and 50 characters'
+                  required: 'Ledger Account is required'
                 }
               },
-              placeholder: 'Ledger Account'
-            }
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: {},
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Ledger Account'
+            },
+            {
+              name: 'isActive',
+              label: 'Is Active',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to active
+              }
+            },
+
           ]
         }
       ];
@@ -11800,8 +11830,8 @@ export class MasterFieldConfigService {
               placeholder: 'Select Date'
             },
             {
-              name: 'userDepartmentId',
-              label: 'User Department',
+              name: 'departmentId',
+              label: 'Department',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -11815,7 +11845,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'code',
                 optionValue: 'id'
               },
-              placeholder: 'Select User Department'
+              placeholder: 'Select Department'
             },
             {
               name: 'needDate',
@@ -11854,24 +11884,6 @@ export class MasterFieldConfigService {
               placeholder: 'Select Priority'
             },
             {
-              name: 'requiredBranchId',
-              label: 'Required Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Required branch is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select required branch'
-            },
-            {
               name: 'remarks',
               label: 'Remarks',
               colClass: 'col-span-3',
@@ -11890,8 +11902,26 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remarks'
             },
             {
-              name: 'purchaseRequisitionDetails',
-              label: 'Purchase Requisition Details',
+              name: 'requiredBranchId',
+              label: 'Required Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Required branch is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select required branch'
+            },
+            {
+              name: 'prDetails',
+              label: 'PR Details',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -11928,7 +11958,7 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
-                      name: 'itemListId',
+                      name: 'itemId',
                       label: 'Item',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -11954,6 +11984,19 @@ export class MasterFieldConfigService {
                         optionValue: 'id'
                       },
                     },
+                   {
+                      name: 'itemCode',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item', // should match the item dropdown field name
+                      linkedField: 'itemCode',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
+                    },
                     {
                       name: 'uom',
                       label: 'UOM',
@@ -11962,19 +12005,6 @@ export class MasterFieldConfigService {
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item', // should match the item dropdown field name
                       linkedField: 'uom.codeValue',
-                      hidden: false,
-                      config: {
-                        editable: false
-                      }
-                    },
-                    {
-                      name: 'itemCode',
-                      label: 'Item Code',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      placeholder: 'Auto-filled from item code',
-                      linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'itemCode',
                       hidden: false,
                       config: {
                         editable: false
@@ -12017,13 +12047,13 @@ export class MasterFieldConfigService {
                       errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)' },
                       placeholder: 'Enter Estimated Cost'
                     },
-                    {
-                      name: 'totalAmount',
-                      label: 'Total Estimated Cost',
-                      type: 'number',
-                      config: { editable: false },
-                      placeholder: 'Auto-calculated'
-                    },
+                    // {
+                    //   name: 'totalAmount',
+                    //   label: 'Total Estimated Cost',
+                    //   type: 'number',
+                    //   config: { editable: false },
+                    //   placeholder: 'Auto-calculated'
+                    // },
                     {
                       name: 'specifications',
                       label: 'Specification',
@@ -13381,7 +13411,7 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-                        {
+            {
               name: 'accountHeadId',
               label: 'Account Head',
               colClass: 'col-span-3',
@@ -13818,6 +13848,270 @@ export class MasterFieldConfigService {
                 endpoint: 'role/search-role',
                 optionLabel: 'roleName',
                 optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ]
+    }
+    if (master === 'po') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'rfqCode',
+              label: 'RFQ Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false // read-only
+              },
+              placeholder: 'Auto-filled from RFQ selection',
+              showWhen: { field: 'rfqCode', isSet: true }
+            },
+            {
+              name: 'branchId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Delivery location is required'
+              },
+              placeholder: 'Select Delivery Location',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'deliveryStoreId',
+              label: 'Delivery Store',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Store is required'
+              },
+              placeholder: 'Select Delivery Store',
+              options: {
+                type: 'dynamic',
+                endpoint: 'store/search-store',
+                optionLabel: 'storeName',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Item group is required'
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                optionLabel: 'itemGroupName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'itemSubGroupId',
+              label: 'Item Sub Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Item sub group is required'
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dependent',
+                endpoint: 'itemSubGroup/search-itemSubGroup',
+                payload: {
+                  include: {
+                    itemGroup: true
+                  }
+                },
+                optionLabel: 'itemSubGroupName',
+                optionValue: 'id',
+                parentField: 'itemGroupId'
+              }
+            },
+            {
+              name: 'poDate',
+              label: 'PO Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'PO Date is required'
+                }
+              },
+              placeholder: 'PO Date'
+            },
+            {
+              name: 'expectedDeliveryDate',
+              label: 'Expected Delivery Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Expected Delivery Date is required'
+                }
+              },
+              placeholder: 'Expected Delivery Date'
+            },
+            {
+              name: 'actualDeliveryDate',
+              label: 'Actual Delivery Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Actual Delivery Date is required'
+                }
+              },
+              placeholder: 'Actual Delivery Date'
+            },
+            {
+              name: 'paymentTermId',
+              label: 'Payment Term',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Payment term is required'
+              },
+              placeholder: 'Select Payment Term',
+              options: {
+                type: 'dynamic',
+                endpoint: 'paymentTerm/search-paymentTerm',
+                optionLabel: 'name',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'poAmount',
+              label: 'PO Amount',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+              },
+              placeholder: 'Enter PO Amount',
+              validations: {
+                required: true,
+                pattern: '^[0-9]+(\\.[0-9]{1,2})?$',
+                min: 0,
+                max: 1000000
+              },
+              errorMessages: {
+                required: 'PO Amount is required',
+                min: 'PO Amount cannot be negative',
+                max: 'PO Amount cannot exceed 1,000,000',
+                pattern: 'PO Amount must be a valid number with up to two decimal places'
+              },
+              specialCase: '.'
+            },
+            {
+              name: 'paymentMode',
+              label: 'Payment Mode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              placeholder: 'Enter Payment Mode',
+              validations: {
+                required: true,
+                pattern: '^[A-Za-z\\s]+$'
+              },
+              errorMessages: {
+                required: 'Payment Mode is required',
+                pattern: 'Payment Mode cannot contain numbers or special characters'
+              },
+              transformType: 'capitalize'
+            },
+            {
+              name: 'deliveryMode',
+              label: 'Delivery Mode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              placeholder: 'Enter Delivery Mode',
+              validations: {
+                required: true,
+                pattern: '^[A-Za-z\\s]+$'
+              },
+              errorMessages: {
+                required: 'Delivery Mode is required',
+                pattern: 'Delivery Mode cannot contain numbers or special characters'
+              },
+              transformType: 'capitalize'
+            },
+            {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              validations: {
+                required: false,
+                maxLength: 500
+              },
+              errorMessages: {
+                maxLength: 'Remarks cannot exceed 500 characters'
               }
             }
           ]

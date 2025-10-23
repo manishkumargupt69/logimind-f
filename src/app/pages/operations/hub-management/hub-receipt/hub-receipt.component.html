@@ -1,93 +1,187 @@
 <div class="p-card">
-  <h2>Hub Receipt / Scan In</h2>
-  <form [formGroup]="hubReceiptForm" class="p-fluid">
-    <div class="vertical-form-fields">
-      <label for="vehicleNumber">Vehicle Number</label>
-      <input pInputText id="vehicleNumber" formControlName="vehicleNumber" />
-
-      <label for="tripNumber">Trip #</label>
-      <p-dropdown id="tripNumber" formControlName="tripNumber" [options]="tripOptions" optionLabel="label" optionValue="value" placeholder="Select Trip"></p-dropdown>
-
-      <label for="driverName">Driver Name</label>
-      <input pInputText id="driverName" formControlName="driverName" />
-
-      <label for="dateTime">Date & Time</label>
-      <p-calendar id="dateTime" formControlName="dateTime" [showTime]="true" [showIcon]="true"></p-calendar>
-
-      <label for="location">Location</label>
-      <input pInputText id="location" formControlName="location" readonly />
-    </div>
-    <div class="vertical-form-fields">
-      <label for="scanInput">Scan QR/Barcode</label>
-      <div class="p-inputgroup">
-        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or enter code..." />
-        <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"></button>
+  <div class="hub-header">
+    <div class="hub-header-content">
+      <div class="hub-title-section">
+        <h2 class="hub-main-title">
+          <i class="pi pi-inbox"></i>
+          <span>Hub Receipt <span class="hub-title-divider">/</span> Scan In</span>
+        </h2>
+        <div class="hub-subtitle">Receive and scan consignments arriving at the hub</div>
       </div>
-      <div class="button-group">
-        <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" (click)="onMarkDamage()"></button>
-        <button pButton type="button" label="Select All" icon="pi pi-check" class="p-button-success" (click)="onSelectAll()"></button>
-        <button pButton type="button" label="Mark Missing" icon="pi pi-times" class="p-button-warning" (click)="onMarkMissing()"></button>
+      <div class="hub-header-meta">
+        <div><b>Receipt #:</b> HR-20251023-001</div>
+        <div><b>Trip #:</b> 001</div>
+        <div><b>Vehicle #:</b> UP32AB1234</div>
+        <div><b>Date:</b> 23-Oct-2025 10:30 AM</div>
+        <div><b>Location:</b> NCR Hub</div>
       </div>
     </div>
-    <div class="vertical-tables">
-      <h3>Expected Consignments</h3>
-      <p-table [value]="expectedConsignments" selectionMode="multiple" [(selection)]="selectedConsignments">
-        <ng-template pTemplate="header">
-          <tr>
-            <th pSelectableRow></th>
-            <th>Package Type</th>
-            <th>GHU#/CN#</th>
-            <th>Package#</th>
-            <th># of Packages</th>
-            <th>Wt</th>
-            <th>Vol</th>
-            <th>Destination</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-row>
-          <tr>
-            <td pSelectableRow></td>
-            <td>{{row.packageType}}</td>
-            <td>{{row.ghuOrCn}}</td>
-            <td>{{row.packageNumber}}</td>
-            <td>{{row.packageCount}}</td>
-            <td>{{row.weight}}</td>
-            <td>{{row.volume}}</td>
-            <td>{{row.destination}}</td>
-          </tr>
-        </ng-template>
-      </p-table>
-
-      <h3>Scanned Consignments</h3>
-      <p-table [value]="scannedConsignments" selectionMode="multiple" [(selection)]="selectedScannedConsignments">
-        <ng-template pTemplate="header">
-          <tr>
-            <th pSelectableRow></th>
-            <th>Package Type</th>
-            <th>GHU#/CN#</th>
-            <th># of Packages</th>
-            <th>Wt</th>
-            <th>Vol</th>
-            <th>Destination</th>
-            <th>Damaged</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-row>
-          <tr>
-            <td pSelectableRow></td>
-            <td>{{row.packageType}}</td>
-            <td>{{row.ghuOrCn}}</td>
-            <td>{{row.packageCount}}</td>
-            <td>{{row.weight}}</td>
-            <td>{{row.volume}}</td>
-            <td>{{row.destination}}</td>
-            <td>{{row.damaged ? 'Yes' : 'No'}}</td>
-          </tr>
-        </ng-template>
-      </p-table>
+  </div>
+  <!-- Search Bar for Past Receipts (static demo) -->
+  <div class="search-bar">
+    <input pInputText placeholder="Receipt Date From" style="width: 140px; margin-right: 0.5rem;" />
+    <input pInputText placeholder="Receipt Date To" style="width: 140px; margin-right: 0.5rem;" />
+    <input pInputText placeholder="Trip #" style="width: 100px; margin-right: 0.5rem;" />
+    <input pInputText placeholder="Transport Mode" style="width: 120px; margin-right: 0.5rem;" />
+    <input pInputText placeholder="Vehicle #" style="width: 120px; margin-right: 0.5rem;" />
+    <input pInputText placeholder="From Location" style="width: 120px; margin-right: 0.5rem;" />
+    <button pButton type="button" icon="pi pi-search" label="Search"></button>
+  </div>
+  <!-- Pending Receipts Table (static demo) -->
+  <div class="pending-receipts-box">
+    <h3>Pending Hub Receipts</h3>
+    <p-table [value]="pendingReceipts" styleClass="modern-table p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Trip #</th>
+          <th>From Location</th>
+          <th># of GHUs/CN#</th>
+          <th>Vehicle #</th>
+          <th>Vehicle Type</th>
+          <th>Start Date</th>
+          <th>Wt</th>
+          <th>Vol</th>
+          <th>Expected Date</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>{{row.tripNumber}}</td>
+          <td>{{row.fromLocation}}</td>
+          <td>{{row.ghuCount}}</td>
+          <td>{{row.vehicleNumber}}</td>
+          <td>{{row.vehicleType}}</td>
+          <td>{{row.startDate}}</td>
+          <td>{{row.weight}}</td>
+          <td>{{row.volume}}</td>
+          <td>{{row.expectedDate}}</td>
+          <td><button pButton type="button" label="Receive" class="p-button-sm" (click)="onReceiveReceipt(row)"></button></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <form [formGroup]="hubReceiptForm">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="vehicleNumber">Vehicle Number</label>
+        <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Enter vehicle number" />
+      </div>
+      <div class="form-field">
+        <label for="tripNumber">Trip #</label>
+        <p-dropdown id="tripNumber" formControlName="tripNumber" [options]="tripOptions" optionLabel="label" optionValue="value" placeholder="Select Trip"></p-dropdown>
+      </div>
+      <div class="form-field">
+        <label for="driverName">Driver Name</label>
+        <input pInputText id="driverName" formControlName="driverName" placeholder="Enter driver name" />
+      </div>
+      <div class="form-field">
+        <label for="dateTime">Date & Time</label>
+        <p-calendar id="dateTime" formControlName="dateTime" [showTime]="true" [showIcon]="true" placeholder="Select date & time"></p-calendar>
+      </div>
+      <div class="form-field">
+        <label for="location">Location</label>
+        <input pInputText id="location" formControlName="location" readonly placeholder="Auto-filled location" />
+      </div>
+      <div class="form-field">
+        <label for="toLocation">From Location</label>
+        <input pInputText id="toLocation" formControlName="toLocation" placeholder="Enter source location" />
+      </div>
+      <div class="form-field">
+        <label for="transportMode">Transport Mode</label>
+        <input pInputText id="transportMode" formControlName="transportMode" placeholder="Enter transport mode" />
+      </div>
+      <div class="form-field">
+        <label>Total Weight (Kg)</label>
+        <div>{{ totalWeight || 0 }}</div>
+      </div>
+      <div class="form-field">
+        <label>Total Volume (CFT)</label>
+        <div>{{ totalVolume || 0 }}</div>
+      </div>
+    </div>
+    <div class="scan-section modern-scan-section">
+      <div class="modern-action-row">
+        <div class="modern-scan-input-group">
+          <span class="scan-icon"><i class="pi pi-barcode"></i></span>
+          <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." />
+          <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"></button>
+        </div>
+        <div class="modern-action-buttons">
+          <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" (click)="onMarkDamage()"></button>
+          <button pButton type="button" label="Select All" icon="pi pi-check" class="p-button-success" (click)="onSelectAll()"></button>
+          <button pButton type="button" label="Mark Missing" icon="pi pi-times" class="p-button-warning" (click)="onMarkMissing()"></button>
+        </div>
+      </div>
+    </div>
+    <div class="consignment-grid">
+      <div class="consignment-box eligible">
+        <h3>Expected Consignments</h3>
+        <p-table [value]="expectedConsignments" selectionMode="multiple" [(selection)]="selectedConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+              <th>Package Type</th>
+              <th>GHU#/CN#</th>
+              <th>Package#</th>
+              <th># of Packages</th>
+              <th>Wt</th>
+              <th>Vol</th>
+              <th>Destination</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+            <tr [ngClass]="getRowClass(row)">
+              <td><p-tableCheckbox [value]="row"></p-tableCheckbox></td>
+              <td>{{row.packageType}}</td>
+              <td>{{row.ghuOrCn}}</td>
+              <td>{{row.packageNumber}}</td>
+              <td>{{row.packageCount}}</td>
+              <td>{{row.weight}}</td>
+              <td>{{row.volume}}</td>
+              <td>{{row.destination}}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div style="margin-top: 1rem;">
+          <button pButton type="button" label="Mark All Missing" icon="pi pi-times" class="p-button-warning" (click)="onMarkAllMissing()"></button>
+        </div>
+      </div>
+      <div class="consignment-box scanned">
+        <h3>Scanned Consignments</h3>
+        <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Package Type</th>
+              <th>GHU#/CN#</th>
+              <th># of Packages</th>
+              <th>Wt</th>
+              <th>Vol</th>
+              <th>Destination</th>
+              <th>Damaged</th>
+              <th>Status</th>
+              <th>Remarks</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>{{row.packageType}}</td>
+              <td>{{row.ghuOrCn}}</td>
+              <td>{{row.packageCount}}</td>
+              <td>{{row.weight}}</td>
+              <td>{{row.volume}}</td>
+              <td>{{row.destination}}</td>
+              <td>{{row.damaged ? 'Yes' : 'No'}}</td>
+              <td>{{row.status}}</td>
+              <td>{{row.remarks || '-'}}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
     </div>
     <div class="p-mt-3">
       <button pButton type="submit" label="Save" icon="pi pi-save" class="p-button-primary"></button>
     </div>
   </form>
 </div>
+          

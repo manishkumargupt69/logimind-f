@@ -75,9 +75,12 @@ ModuleRegistry.registerModules([]);
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
-      [showAddRfq]="showAddRfq"
-      [enableAddRfq]="enableAddRfq"
-      (addRfq)="addRfq.emit()"
+  [showAddRfq]="showAddRfq"
+  [enableAddRfq]="enableAddRfq"
+  (addRfq)="addRfq.emit()"
+  [showAddPo]="showAddPo"
+  [enableAddPo]="enableAddPo"
+  (addPo)="addPo.emit()"
       [showDispatch]="tableKey === 'STOCK-TRANSFER'"
       [showReceive]="tableKey === 'STOCK-TRANSFER' "
       [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
@@ -268,6 +271,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
   @Output() addRfq = new EventEmitter<void>();
+  @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
 
   searchString: string = '';
@@ -281,6 +285,15 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
   set enableAddRfq(val: boolean) {
     this._enableAddRfq = val;
+  }
+
+  private _enableAddPo = false;
+  @Input() showAddPo = false;
+  @Input() get enableAddPo() {
+    return this._enableAddPo;
+  }
+  set enableAddPo(val: boolean) {
+    this._enableAddPo = val;
   }
   public sortModel: any;
   public lastFilterModel: any = {};
