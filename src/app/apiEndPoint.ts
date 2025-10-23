@@ -493,12 +493,12 @@ export const DEPARTMENT_ENDPOINTS = {
 };
 
 
-export const PURCHASE_REQUISITION_ENDPOINTS = {
-    ADD: 'purchaserequisition/add-purchaserequisition',
-    GET_ALL: 'purchaserequisition/search-purchaserequisition',
-    UPDATE: 'purchaserequisition/update-purchaserequisition',
-    DELETE: 'purchaserequisition/delete-purchaserequisition',
-    GET_DETAIL: 'purchaserequisition/details-purchaserequisition'
+export const PR_ENDPOINTS = {
+    ADD: 'pr/add-pr',
+    GET_ALL: 'pr/search-pr',
+    UPDATE: 'pr/update-pr',
+    DELETE: 'pr/delete-pr',
+    GET_DETAIL: 'pr/details-pr'
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',

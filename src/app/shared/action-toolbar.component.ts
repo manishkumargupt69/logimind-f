@@ -33,11 +33,19 @@ import { TooltipModule } from 'primeng/tooltip';
       [style.color]="'#fff'" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" 
       (click)="addRfq.emit()"> + Add RFQ
     </button>
+    <button *ngIf="showAddPo" pButton class="rounded-lg px-7 py-2 font-bold transition-all ml-2" [style.background]="'#1976d2'" 
+      [style.color]="'#fff'" style="min-width:120px;" pTooltip="Add PO" tooltipPosition="top" [disabled]="!enableAddPo" 
+      (click)="addPo.emit()"> + Add PO
+    </button>
   </ng-container>
   <ng-template #mobileAddRfq>
     <button *ngIf="showAddRfq" pButton icon="pi pi-plus" class="icon-only-button rounded-lg px-5 py-2 transition-all" 
       [style.background]="'#43a047'" [style.color]="'#fff'" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" 
       (click)="addRfq.emit()">
+    </button>
+    <button *ngIf="showAddPo" pButton icon="pi pi-plus" class="icon-only-button rounded-lg px-5 py-2 transition-all ml-2" 
+      [style.background]="'#1976d2'" [style.color]="'#fff'" pTooltip="Add PO" tooltipPosition="top" [disabled]="!enableAddPo" 
+      (click)="addPo.emit()">
     </button>
   </ng-template>
 </div>
@@ -56,6 +64,9 @@ import { TooltipModule } from 'primeng/tooltip';
   `
 })
 export class ActionToolbarComponent {
+  @Input() showAddPo = false;
+  @Input() enableAddPo = false;
+  @Output() addPo = new EventEmitter<void>();
   isMobile = window.innerWidth < 768;
 
   constructor() {

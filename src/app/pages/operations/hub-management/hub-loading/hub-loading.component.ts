@@ -40,6 +40,10 @@ interface Consignment {
   styleUrls: ['./hub-loading.component.scss']
 })
 export class HubLoadingComponent implements OnInit {
+  showDamageDialog = false;
+  damageDialogConsignments: Consignment[] = [];
+  damageRemarkInput = '';
+  editingConsignment: Consignment | null = null;
   showSelectAllWarning = false;
   // Log changes to weight/volume for demo
   onWeightChange(row: Consignment) {
@@ -69,6 +73,8 @@ export class HubLoadingComponent implements OnInit {
   constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
+    this.damageDialogConsignments = [];
+    this.editingConsignment = null;
     this.hubLoadingForm = this.fb.group({
       vehicleNumber: [''],
       tripNumber: [''],
@@ -177,20 +183,59 @@ export class HubLoadingComponent implements OnInit {
    // Auto-calc total weight and volume from scanned consignments
 
   onMarkDamage() {
-    // Mark selected eligible and scanned consignments as damaged, prompt for remarks
+    // Gather all selected consignments (from eligible and scanned)
     const allSelected = [
       ...this.eligibleConsignments.filter(c => this.selectedConsignments.includes(c)),
       ...this.scannedConsignments.filter(c => this.selectedConsignments.includes(c))
     ];
-    allSelected.forEach(c => {
-      c.damaged = true;
-      const remarks = window.prompt('Enter damage remarks for ' + (c.ghuOrCn || c.packageNumber) + ':', c.damageRemarks || '');
-      if (remarks !== null) {
-        c.damageRemarks = remarks;
+    // If any already damaged with remarks, show dialog to update/add more
+    const alreadyDamaged = allSelected.filter(c => c.damaged && c.damageRemarks);
+    if (alreadyDamaged.length > 0) {
+      this.damageDialogConsignments = alreadyDamaged;
+      this.editingConsignment = alreadyDamaged[0];
+      this.damageRemarkInput = alreadyDamaged[0].damageRemarks || '';
+      this.showDamageDialog = true;
+    } else {
+      // Otherwise, prompt for new remarks for each selected
+      allSelected.forEach(c => {
+        c.damaged = true;
+        c.damageRemarks = '';
+      });
+      if (allSelected.length > 0) {
+        this.damageDialogConsignments = allSelected;
+        this.editingConsignment = allSelected[0];
+        this.damageRemarkInput = '';
+        this.showDamageDialog = true;
       }
-    });
+    }
+}
+  // Called when user saves damage remarks in dialog
+  saveDamageRemark() {
+    if (this.editingConsignment) {
+      this.editingConsignment.damaged = true;
+      this.editingConsignment.damageRemarks = this.damageRemarkInput;
+    }
+    // Move to next consignment in dialog, or close
+    const idx = this.damageDialogConsignments.indexOf(this.editingConsignment!);
+    if (idx < this.damageDialogConsignments.length - 1) {
+      this.editingConsignment = this.damageDialogConsignments[idx + 1];
+      this.damageRemarkInput = this.editingConsignment.damageRemarks || '';
+    } else {
+      this.showDamageDialog = false;
+      this.editingConsignment = null;
+      this.damageRemarkInput = '';
+      this.damageDialogConsignments = [];
+    }
   }
-  getRowClass(row: any) {
+  // Called when user cancels damage dialog
+  cancelDamageDialog() {
+    this.showDamageDialog = false;
+    this.editingConsignment = null;
+    this.damageRemarkInput = '';
+    this.damageDialogConsignments = [];
+  }
+
+  getRowClass(row:any) {
     return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
   }
 
@@ -198,15 +243,25 @@ export class HubLoadingComponent implements OnInit {
     // Move all eligible consignments to scanned
     while (this.eligibleConsignments.length > 0) {
       const consignment = this.eligibleConsignments.shift();
-      if (consignment) {
-        this.scannedConsignments.push({ ...consignment, damaged: false });
+      if (consignment !== undefined) {
+        this.scannedConsignments.push({
+          packageType: consignment.packageType,
+          ghuOrCn: consignment.ghuOrCn,
+          packageNumber: consignment.packageNumber,
+          packageCount: consignment.packageCount,
+          weight: consignment.weight,
+          volume: consignment.volume,
+          destination: consignment.destination,
+          damaged: false,
+          damageRemarks: ''
+        });
       }
     }
   }
 
-
-  onSubmit() {
+  onFormSubmit() {
     // Save logic here
     alert('Hub Loading saved!');
   }
+
 }
