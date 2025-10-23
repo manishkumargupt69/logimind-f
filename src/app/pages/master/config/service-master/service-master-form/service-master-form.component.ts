@@ -275,8 +275,7 @@ export class ServiceMasterFormComponent implements OnInit {
         this.closeAddServiceDialog();
         this.errorMessage = '';
         this.utilityService.openSnackBar('service added successfully ');
-
-        // Optionally reload service options or show a success message
+        this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Failed to add service.';

@@ -9,8 +9,8 @@ import { RoleManagementService } from './role-management.service';
   providedIn: 'root'
 })
 export class CommonFunctionService {
-  constructor(  private httpClient: HttpClient,) { }
-  regexForEmail:string='[A-Za-z0-9._-]{1,}@[A-Za-z0-9.-]{2,}([.]{1}[A-Za-z0-9.-]{2,}|[.]{1}[A-Za-z0-9.-]{2,}[.]{1}[A-Za-z0-9.-]{2,})'
+  constructor(private httpClient: HttpClient,) { }
+  regexForEmail: string = '[A-Za-z0-9._-]{1,}@[A-Za-z0-9.-]{2,}([.]{1}[A-Za-z0-9.-]{2,}|[.]{1}[A-Za-z0-9.-]{2,}[.]{1}[A-Za-z0-9.-]{2,})'
   private roleManagementService = inject(RoleManagementService);
 
   onFocusEvent(inputFieldId: string) {
@@ -23,7 +23,7 @@ export class CommonFunctionService {
       }
     }
   }
-  getSecretKey(key1:string , value: string): any {
+  getSecretKey(key1: string, value: string): any {
     const key = CryptoJS.enc.Utf8.parse(key1.padEnd(32, '0'));
     const iv = CryptoJS.lib.WordArray.random(16);
     const encrypted = CryptoJS.AES.encrypt(value, key, {
@@ -34,7 +34,7 @@ export class CommonFunctionService {
 
     const password = CryptoJS.enc.Base64.stringify(encrypted.ciphertext);
     const ivBase64 = CryptoJS.enc.Base64.stringify(iv);
-    return {password ,ivBase64}
+    return { password, ivBase64 }
   }
   checkValidFile(event: any) {
     const uploads: any = [];
@@ -73,7 +73,7 @@ export class CommonFunctionService {
         }
       };
       filereader.readAsArrayBuffer(file);
-    }).catch(error=>{
+    }).catch(error => {
       return 'Unknown';
     });
   }
@@ -89,7 +89,7 @@ export class CommonFunctionService {
       case '25504446':
       case 'ACED05':
         return 'application/pdf';
-        
+
       case 'FFD8FFDB':
       case 'FFD8FFE0':
       case 'FFD8FFE1':
@@ -112,7 +112,7 @@ export class CommonFunctionService {
         return 'application/document';
 
       case '00020':
-      case '0001C' :
+      case '0001C':
         return 'video/mp4';
 
       // case '1A45DFA3':
@@ -125,8 +125,8 @@ export class CommonFunctionService {
         return 'Unknown filetype';
     }
   }
-  uploadToCloud(file:any,id:string) {
-    console.log(file,id)
+  uploadToCloud(file: any, id: string) {
+    console.log(file, id)
     return this.httpClient.put(`${environment.baseUrl}user/upload/${id}`, file);
   }
   getProfileImage(): string {
@@ -136,7 +136,7 @@ export class CommonFunctionService {
       console.log(uploaded)
       return uploaded;
     }
-    
+
     return '/images/default-image.png';
   }
 
@@ -152,7 +152,7 @@ export class CommonFunctionService {
       try {
         const parsed = JSON.parse(loginData);
         if (parsed?.userData?.profile) return parsed.userData.profile;
-      } catch {}
+      } catch { }
     }
     return '/images/default-image.png';
   }
@@ -176,10 +176,28 @@ export class CommonFunctionService {
   }
   setToolbarPermissions(moduleName: string, componentName: string) {
     const permissions = this.roleManagementService.getPermissionsForComponent(moduleName, componentName);
-        const showView = permissions.includes('read');
-        const showAdd = permissions.includes('write');
-        const showEdit = permissions.includes('write');
-        const showDelete = permissions.includes('delete');
-        return { showView, showAdd, showEdit, showDelete };
-      }
+    const showView = permissions.includes('read');
+    const showAdd = permissions.includes('write');
+    const showEdit = permissions.includes('write');
+    const showDelete = permissions.includes('delete');
+    return { showView, showAdd, showEdit, showDelete };
+  }
+
+  /**
+   * Validates that fromDate is not after toDate.
+   * @param fromDate - The start date (string or Date)
+   * @param toDate - The end date (string or Date)
+   * @param errorMessage - Optional custom error message
+   * @returns null if valid, or an error message string if invalid
+   */
+  validateDateRange(fromDate: string | Date, toDate: string | Date, errorMessage?: string): string | null {
+    if (!fromDate || !toDate) return null;
+    const from = fromDate instanceof Date ? fromDate : new Date(fromDate);
+    const to = toDate instanceof Date ? toDate : new Date(toDate);
+    if (isNaN(from.getTime()) || isNaN(to.getTime())) return null;
+    if (from > to) {
+      return errorMessage || 'From Date cannot be after To Date.';
+    }
+    return null;
+  }
 }

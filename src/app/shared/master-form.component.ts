@@ -9,7 +9,7 @@ import { UtilityService } from '../layout/service/utility.service';
   selector: 'app-master-form',
   standalone: true,
   imports: [DynamicFormComponent],
-  providers: [MasterFieldConfigService],
+  // providers: [MasterFieldConfigService],
   template: `
     <app-dynamic-form
       [fields]="fields"

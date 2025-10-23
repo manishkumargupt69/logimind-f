@@ -127,9 +127,10 @@ export class ServiceEditComponent implements OnInit {
         console.log('All services:', this.services);
         console.log('Selected value:', event.value);
         // Match by id, not serviceName.id
-        const selected = this.services.find((s: any) => s.id === event.value);
-        this.editForm.patchValue({
-            description: selected?.description || ''
-        });
+        //   const selected = this.services.find((s: any) => s.id === event.value);
+        // this.editForm.patchValue({
+        //     description: selected?.description || ''
+        // });
+        // No longer patch description here; user description should not change on dropdown select
     }
 }
