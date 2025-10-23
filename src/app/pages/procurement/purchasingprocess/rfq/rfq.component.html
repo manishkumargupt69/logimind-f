@@ -21,7 +21,11 @@
 [showEdit]="showEdit"
 [showDelete]="showDelete"
 [showView]="showView"
+[showAddPo]="showAddPo"
+[enableAddPo]="enableAddPo"
+(addPo)="onAddPo()"
 [moduleName]="moduleName"
-[componentName]="componentName">
+[componentName]="componentName"
+(selectionChange)="onSelectionChange($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
