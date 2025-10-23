@@ -153,7 +153,7 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'work-engine',
-        data: { breadcrumb: 'department' },
+        data: { breadcrumb: 'Work Engine' },
         component: WorkEngineComponent
     },
     {

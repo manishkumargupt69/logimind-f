@@ -9,19 +9,22 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { CommonModule } from '@angular/common';
+import { WorkEngineFormComponent } from './work-engine-form/work-engine-form.component';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { FormsModule } from '@angular/forms';
 import { OrgService } from '../org.service'; // Ensure this includes workEngine methods
 
 @Component({
   selector: 'app-work-engine',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, WorkEngineFormComponent, FormsModule],
   templateUrl: './work-engine.component.html',
   styleUrls: ['./work-engine.component.scss'],
   encapsulation: ViewEncapsulation.None
@@ -57,6 +60,9 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
     suppressSorting: false,
     suppressFilterSync: true
   };
+  showWorkEngineForm = false;
+  selectedRow: any = null;
+  formMode: 'add' | 'edit' = 'add';
 
   gridOptions = {
     rowSelection: {
@@ -102,12 +108,19 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       "include": {
+        "WorkEngineLevel": {
+          "include": {
+            "workEngine": true,
+            "level": true,
+            "department": true,
+            "role": true
+          }
+        },
 
-        "department": true,
-        "level": true,
+        // "level": true,
         "documentType": true,
-        "WorkEngineHistory": true,
-        "role": true
+        // "WorkEngineHistory": true,
+
 
 
       }
@@ -124,13 +137,9 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
-      info: {
-        master: 'workEngine',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+    this.formMode = 'add';
+    this.selectedRow = { details: [] };
+    this.showWorkEngineForm = true;
   }
 
   async editData(row: any) {
@@ -139,13 +148,23 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
-      info: {
-        master: 'workEngine',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
+    // Map details to table row structure if needed
+    let details = Array.isArray(selected.details) ? selected.details : [];
+    // If details come from API as WorkEngineLevel or similar, map them
+    if (!details.length && Array.isArray(selected.WorkEngineLevel)) {
+      details = selected.WorkEngineLevel.map((lvl: any) => {
+        return {
+          departmentId: lvl.departmentId || lvl.department?.id || null,
+          levelId: lvl.levelId || lvl.level?.id || null,
+          from: lvl.fromValue ?? lvl.from ?? null,
+          to: lvl.toValue ?? lvl.to ?? null,
+          roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
+        };
+      });
+    }
+    this.formMode = 'edit';
+    this.selectedRow = { ...selected, details };
+    this.showWorkEngineForm = true;
   }
 
   confirmDelete(item: string | any | any[]) {
@@ -173,7 +192,6 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
             this.utilityService.openSnackBar(err?.error?.message || 'Error deleting work engine(s).');
           },
         });

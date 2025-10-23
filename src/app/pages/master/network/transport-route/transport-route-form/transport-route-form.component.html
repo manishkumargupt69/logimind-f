@@ -127,17 +127,25 @@
       <div class="form-section"> 
         <label for="user_days">User Days *</label>
         <p-inputNumber id="user_days" formControlName="user_days" [min]="0" placeholder="User Days" class="w-full" />
-        <div *ngIf="form.get('user_days')?.touched && (form.errors?.['userDaysOutOfRange'] || form.errors?.['userHoursOutOfRange'])" class="error">
-          User Days + User Hours must be within ±10% of Google Days + Google Hours.<br>
-          Min: {{ minUserTime }} hours, Max: {{ maxUserTime }} hours
+        <div *ngIf="form.get('user_days')?.touched && form.errors?.['userDaysOutOfRange']" class="error">
+          User Days + User Hours is too high.<br>
+          Max allowed: {{ maxUserTime }} hours
+        </div>
+        <div *ngIf="form.get('user_days')?.touched && form.errors?.['userHoursOutOfRange']" class="error">
+          User Days + User Hours is too low.<br>
+          Min allowed: {{ minUserTime }} hours
         </div>
       </div>
       <div class="form-section">
   <label for="user_hrs">User Hours *</label>
   <p-inputNumber id="user_hrs" formControlName="user_hrs" [min]="0" placeholder="User Hours" class="w-full" (onBlur)="onUserHoursChange({ value: form.get('user_hrs')?.value })" />
-        <div *ngIf="form.get('user_hrs')?.touched && (form.errors?.['userDaysOutOfRange'] || form.errors?.['userHoursOutOfRange'])" class="error">
-          User Days + User Hours must be within ±10% of Google Days + Google Hours.<br>
-          Min: {{ minUserTime }} hours, Max: {{ maxUserTime }} hours
+        <div *ngIf="form.get('user_hrs')?.touched && form.errors?.['userDaysOutOfRange']" class="error">
+          User Days + User Hours is too high.<br>
+          Max allowed: {{ maxUserTime }} hours
+        </div>
+        <div *ngIf="form.get('user_hrs')?.touched && form.errors?.['userHoursOutOfRange']" class="error">
+          User Days + User Hours is too low.<br>
+          Min allowed: {{ minUserTime }} hours
         </div>
       </div>
       <div class="form-section" style="grid-column: span 2 / span 2;">

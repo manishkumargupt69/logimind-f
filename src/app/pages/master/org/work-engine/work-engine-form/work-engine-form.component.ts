@@ -1,6 +1,4 @@
-
-
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -10,6 +8,8 @@ import { CalendarModule } from 'primeng/calendar';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ButtonModule } from 'primeng/button';
 import { environment } from 'src/environment/environment';
+import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-work-engine-form',
@@ -18,47 +18,107 @@ import { environment } from 'src/environment/environment';
   templateUrl: './work-engine-form.component.html',
   styleUrl: './work-engine-form.component.scss'
 })
+
 export class WorkEngineFormComponent implements OnInit {
-  private router = inject(Router);
-  private http = inject(HttpClient);
+  @Input() model: any = { details: [] };
+  @Input() mode: 'add' | 'edit' = 'add';
+  @Output() close = new EventEmitter<void>();
 
 
-  model: any = { details: [] };
+
+  constructor(
+    private router: Router,
+    private http: HttpClient,
+    private commonFunctionService: CommonFunctionService,
+    private utilityService: UtilityService
+  ) { }
+
+
+
+  validateDates() {
+    // Use a custom error message for this form
+    this.dateError = this.commonFunctionService.validateDateRange(
+      this.model.fromDate,
+      this.model.toDate,
+      'To date can’t be Befor From date.'
+    );
+  }
+
+
+
   documentTypeOptions: any[] = [];
   departmentOptions: any[] = [];
   levelOptions: any[] = [];
   roleOptions: any[] = [];
   submitted = false;
 
+  dateError: string | null = null;
+
 
   ngOnInit(): void {
+    // Always ensure details is an array
+    if (!this.model.details) {
+      this.model.details = [];
+    }
     this.loadDocumentTypeOptions();
     this.loadDepartmentOptions();
     this.loadLevelOptions();
     this.loadRoleOptions();
-    if (!this.model.details.length) {
+    // Always show 3 rows in the table, filling with empty rows if needed
+    while (this.model.details.length < 3) {
       this.addDetailRow();
     }
   }
 
   onReset() {
-    this.model = { details: [] };
+    this.model.fromDate = null;
+    this.model.toDate = null;
+    this.model.documentTypeId = null;
+    this.model.details = [];
     this.submitted = false;
-    this.addDetailRow();
+    for (let i = 0; i < 3; i++) {
+      this.addDetailRow();
+    }
   }
 
   addWorkEngine() {
     this.submitted = true;
-    // Add validation here if needed
-    const url = environment.baseUrl + 'WorkEngine/add-WorkEngine/';
-    this.http.post<any>(url, this.model).subscribe({
+    // Date validation: From Date must not be after To Date
+    this.dateError = this.commonFunctionService.validateDateRange(
+      this.model.fromDate,
+      this.model.toDate,
+      'From date can’t be after To date.'
+    );
+    if (this.dateError) return;
+
+    // Transform form model to required payload structure
+    const payload = {
+      id: this.model.id,
+      documentTypeId: this.model.documentTypeId,
+      fromDate: this.model.fromDate ? new Date(this.model.fromDate).toISOString() : null,
+      toDate: this.model.toDate ? new Date(this.model.toDate).toISOString() : null,
+      levels: (this.model.details || []).map((row: any) => ({
+        levelId: row.levelId,
+        level: row.level, // Add this line to include the 'level' property
+        departmentId: row.departmentId,
+        fromValue: row.from,
+        toValue: row.to,
+        roles: row.roleIds
+      }))
+    };
+
+    const isEdit = this.mode === 'edit';
+    let url = environment.baseUrl + (isEdit ? 'WorkEngine/update-WorkEngine/' + (this.model.id || '') : 'WorkEngine/add-WorkEngine/');
+    const httpCall = isEdit ? this.http.put<any>(url, payload) : this.http.post<any>(url, payload);
+    httpCall.subscribe({
       next: (res: any) => {
-        // handle success, e.g., show a message or navigate
+        // Show success snackbar and navigate back
+        this.utilityService.openSnackBar('Work Engine ' + (isEdit ? 'updated' : 'added') + ' successfully');
         this.onBack();
       },
       error: (err: any) => {
         // handle error, e.g., show a message
-        alert('Failed to add Work Engine');
+        this.utilityService.openSnackBar('Failed to ' + (isEdit ? 'update' : 'add') + ' Work Engine');
       }
     });
   }
@@ -117,22 +177,22 @@ export class WorkEngineFormComponent implements OnInit {
     if (this.model.details.length >= 3) {
       return;
     }
-    let fromValue = 1;
+    let fromValue = null;
     if (this.model.details.length === 0) {
-      fromValue = 0;
+      fromValue = 1;
     } else {
       const prev = this.model.details[this.model.details.length - 1];
-      fromValue = (prev && prev.to != null && !isNaN(prev.to)) ? (Number(prev.to) + 1) : 1;
+      fromValue = (prev && prev.to != null && !isNaN(prev.to)) ? (Number(prev.to) + 1) : null;
     }
     this.model.details.push({ departmentId: null, levelId: null, from: fromValue, to: null, roleIds: [] });
   }
 
   onToChange(index: number) {
-    // Validate current row: from <= to
+    // Validate current row: to must be strictly greater than from (not equal or less)
     const row = this.model.details[index];
-    if (row.from != null && row.to != null && Number(row.from) > Number(row.to)) {
+    if (row.from != null && row.to != null && Number(row.to) <= Number(row.from)) {
       row.to = null;
-      row.error = 'To value must be greater than or equal to From value.';
+      row.error = 'To value must be greater than From value (not equal or less).';
       return;
     } else {
       row.error = null;
@@ -141,10 +201,10 @@ export class WorkEngineFormComponent implements OnInit {
     if (index < this.model.details.length - 1) {
       const nextRow = this.model.details[index + 1];
       const currentTo = this.model.details[index].to;
-      nextRow.from = (currentTo != null && !isNaN(currentTo)) ? (Number(currentTo) + 1) : 1;
-      // Validate next row: next.from must be > current.to
-      if (nextRow.from != null && nextRow.to != null && Number(nextRow.from) > Number(nextRow.to)) {
-        nextRow.error = 'To value must be greater than or equal to From value.';
+      nextRow.from = (currentTo != null && !isNaN(currentTo)) ? (Number(currentTo) + 1) : null;
+      // Validate next row: next.to must be strictly greater than next.from
+      if (nextRow.from != null && nextRow.to != null && Number(nextRow.to) <= Number(nextRow.from)) {
+        nextRow.error = 'To value must be greater than From value (not equal or less).';
       } else {
         nextRow.error = null;
       }
@@ -176,7 +236,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   onBack() {
-    this.router.navigate(['/master/org/work-engine']);
+    this.close.emit();
   }
 
   onLevelChange(index: number) {
@@ -216,5 +276,18 @@ export class WorkEngineFormComponent implements OnInit {
       }
     }
     return !errorSet;
+  }
+
+  isFormValid(): boolean {
+    // Check top-level required fields
+    if (!this.model.documentTypeId || !this.model.fromDate || !this.model.toDate) return false;
+    if (this.dateError) return false;
+    // Check details rows
+    if (!this.model.details || this.model.details.length === 0) return false;
+    for (const row of this.model.details) {
+      if (!row.departmentId || !row.levelId || !row.from || !row.to || !row.roleIds || row.roleIds.length === 0) return false;
+      if (row.error || row.levelError) return false;
+    }
+    return true;
   }
 }
