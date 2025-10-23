@@ -37,7 +37,10 @@ export class RfqComponent {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
+  selectedRows: any[] = [];
+  enableAddPo = false;
+  showAddPo = true;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -182,4 +185,23 @@ export class RfqComponent {
     this.destroy$.complete();
   }
 
+    onAddPo() {
+    if (!this.selectedRows || this.selectedRows.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to create PO.');
+      return;
+    }
+    const selected = this.selectedRows[0];
+    const rfqId = selected.id;
+    this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
+      info: {
+        master: 'po',
+        initialValue: { rfqId },
+        returnUrl: this.router.url
+      }
+    });
+  }
+  onSelectionChange(selectedRow: any) {
+    this.selectedRows = selectedRow ? [selectedRow] : [];
+    this.enableAddPo = this.selectedRows.length === 1;
+  }
 }
