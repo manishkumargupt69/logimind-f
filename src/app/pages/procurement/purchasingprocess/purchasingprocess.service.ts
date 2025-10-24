@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { PURCHASE_REQUISITION_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
+import { PR_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -11,13 +11,13 @@ export class PurchasingprocessService {
   constructor(private http: HttpClient) { }
   // Prerequisition Requisition
   getPurchaseRequisition(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrl}${PR_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deletePurchaseRequisition(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrl}${PR_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -26,17 +26,17 @@ export class PurchasingprocessService {
 
   updatePurchaseRequisition(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrl}${PR_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addPurchaseRequisition(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${PURCHASE_REQUISITION_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrl}${PR_ENDPOINTS['ADD']}`, data
     );
   }
 
-// RFQ API
+  // RFQ API
   getRfq(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${RFQ_ENDPOINTS['GET_ALL']}`, payload);
   }
@@ -63,4 +63,30 @@ export class PurchasingprocessService {
     );
   }
 
+  // Po API
+  getPo(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${RFQ_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deletePo(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${RFQ_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updatePo(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${RFQ_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addPo(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${RFQ_ENDPOINTS['ADD']}`, data
+    );
+  }
 }
