@@ -144,7 +144,7 @@ export const QUICK_CODE_ENDPOINTS = {
 };
 
 export const CLIENT_ENDPOINTS = {
-    ADD: `client/addClient`,
+    ADD: `client/add-Client`,
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
