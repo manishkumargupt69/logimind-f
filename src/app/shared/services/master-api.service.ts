@@ -65,7 +65,8 @@ import {
   ISTN_DISPATCH_ENDPOINTS,
   ISTN_RECEIVE_ENDPOINTS,
   STORE_ENDPOINTS,
-  WORK_ENGINE_ENDPOINTS
+  WORK_ENGINE_ENDPOINTS,
+  BAY_TRANSFER_ENDPOINTS
 } from '../../apiEndPoint';
 import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
@@ -150,7 +151,8 @@ export class MasterApiService {
       'istnDispatch': ISTN_DISPATCH_ENDPOINTS,
       'istnReceive': ISTN_RECEIVE_ENDPOINTS,
       'store': STORE_ENDPOINTS,
-      'workEngine': WORK_ENGINE_ENDPOINTS
+      'workEngine': WORK_ENGINE_ENDPOINTS,
+      'baytransfer': BAY_TRANSFER_ENDPOINTS
     };
 
     return endpointMap[master] || null;

@@ -11708,7 +11708,6 @@ export class MasterFieldConfigService {
               linkedField: 'department', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from item group',
-
             },
             {
               name: 'itemGroupDescription',
@@ -14118,7 +14117,78 @@ export class MasterFieldConfigService {
         }
       ]
     }
-
+    if(master === 'baytransfer'){
+      return[
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'hubName',
+              label: 'Hub Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              placeholder: 'Enter Hub Name',
+              validations: {
+                required: true,
+                pattern: '^[A-Za-z\\s]+$'
+              },
+              errorMessages: {
+                required: 'Hub Name is required',
+                pattern: 'Hub Name can only contain letters and spaces'
+              },
+              transformType: 'capitalize'
+            },
+            {
+              name: 'branchId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Branch selection is required'
+                }
+              },
+              linkKey: 'branchId',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {},
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Branch'
+            },
+            {
+              name: 'locationName',
+              label: 'Location Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Location Name is required',
+                }
+              },
+              transformType: 'capitalize',
+              linkedTo: 'branchId',     // Reference the linkKey from branchId field
+              linkedField: 'branchName', // The field from selected object to fill this field
+              hidden: false,
+              placeholder: 'Auto-filled from branch',
+            },
+          ]
+        }
+      ]
+    }
 
     // Add more master configs as needed
     return [];

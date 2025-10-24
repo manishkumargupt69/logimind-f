@@ -586,3 +586,10 @@ export const WORK_ENGINE_ENDPOINTS = {
     DELETE: 'WorkEngine/delete-WorkEngine',
     GET_DETAIL: 'WorkEngine/details-WorkEngine'
 };
+export const BAY_TRANSFER_ENDPOINTS = {
+    ADD: 'baytransfer/add-baytransfer',
+    GET_ALL: 'baytransfer/search-baytransfer',
+    UPDATE: 'baytransfer/update-baytransfer',
+    DELETE: 'baytransfer/delete-baytransfer',
+    GET_DETAIL: 'baytransfer/details-baytransfer'
+};
