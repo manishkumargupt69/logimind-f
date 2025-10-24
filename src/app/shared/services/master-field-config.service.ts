@@ -1165,7 +1165,8 @@ export class MasterFieldConfigService {
                 validations: {
                   minlength: 10,
                   maxlength: 10,
-                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
+                  required: true
                 },
                 errorMessages: {
                   pattern: 'PAN number must be in format: ABCDE1234F'
@@ -1182,7 +1183,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$',
+                  required: true
                 },
                 errorMessages: {
                   pattern: 'GST must be in format: 22AAAAA0000A1Z5'
@@ -11711,7 +11713,7 @@ export class MasterFieldConfigService {
 
             },
             {
-              name: 'itemGroupDescription',
+              name: 'itemGroupDesc',
               label: 'Item Group Description',
               colClass: 'col-span-3',
               config: {
@@ -11725,7 +11727,7 @@ export class MasterFieldConfigService {
               hidden: false
             },
             {
-              name: 'ledgerAccount',
+              name: 'ledgerId',
               label: 'Ledger Account',
               colClass: 'col-span-3',
               config: {
@@ -11747,16 +11749,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Ledger Account'
             },
-            {
-              name: 'isActive',
-              label: 'Is Active',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to active
-              }
-            },
+
 
           ]
         }
@@ -11984,7 +11977,7 @@ export class MasterFieldConfigService {
                         optionValue: 'id'
                       },
                     },
-                   {
+                    {
                       name: 'itemCode',
                       label: 'Item Code',
                       colClass: 'col-span-3',

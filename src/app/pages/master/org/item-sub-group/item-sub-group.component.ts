@@ -93,7 +93,10 @@ export class ItemSubGroupComponent implements OnDestroy {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      "include": {
+        "itemGroup": true
+      }
     };
 
     this.orgService.getItemSubGroup(apiPayload).pipe(takeUntil(this.destroy$)).subscribe(response => {
