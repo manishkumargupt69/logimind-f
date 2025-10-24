@@ -1,0 +1,54 @@
+// Styles copied from job-master-form for consistency
+.job-master-edit {
+  max-width: 100%;
+  width: 100%;
+  margin: 2rem auto;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 2rem;
+}
+
+.job-master-edit h2 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #333;
+}
+
+
+.form-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.p-dropdown, .form-field input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+.form-group label {
+  font-weight: 500;
+  min-width: 0;
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 900px) {
+  .form-group {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .form-field {
+    width: 100%;
+  }
+}

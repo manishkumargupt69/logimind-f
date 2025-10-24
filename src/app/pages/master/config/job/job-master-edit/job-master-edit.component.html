@@ -1,0 +1,69 @@
+<div class="job-master-edit">
+  <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700 mb-4 relative">
+    <button type="button"
+      (click)="cancelEdit()"
+      class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
+      style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%; margin-right:1rem; position:absolute; left:0; top:50%; transform:translateY(-50%);">
+      <i class="pi pi-arrow-left text-xl text-blue-700"></i>
+    </button>
+    <span class="text-base font-semibold tracking-wide mx-auto" style="display:block; width:100%; text-align:center;">
+      Edit Job
+    </span>
+  </div>
+  <div *ngIf="errorMessage" class="error-text">{{ errorMessage }}</div>
+  <div class="form-group">
+    <div class="form-field">
+      <label for="service">Service</label>
+      <p-dropdown
+        [options]="serviceOptions"
+        [(ngModel)]="selectedService"
+        optionLabel="codeValue"
+        optionValue="id"
+        placeholder="Select Service"
+        inputId="service"
+        [appendTo]="'body'"
+        [filter]="true"
+        (onChange)="onServiceChange(true)">
+      </p-dropdown>
+    </div>
+    <div class="form-field">
+      <label for="subService">Sub Service</label>
+      <p-dropdown
+        [options]="subServiceOptions"
+        [(ngModel)]="selectedSubService"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Select Sub Service"
+        inputId="subService"
+        [appendTo]="'body'"
+        [filter]="true">
+      </p-dropdown>
+    </div>
+    <div class="form-field">
+      <label for="quickCode">Job Name</label>
+      <p-dropdown
+        [options]="quickCodeOptions"
+        [(ngModel)]="selectedQuickCode"
+        optionLabel="codeValue"
+        optionValue="id"
+        placeholder="Select Job Name"
+        inputId="quickCode"
+        [appendTo]="'body'"
+        [filter]="true">
+      </p-dropdown>
+    </div>
+    <div class="form-field">
+      <label for="instructions">Instructions</label>
+      <input pInputText [(ngModel)]="jobDescription" id="instructions" placeholder="Enter instructions" />
+    </div>
+  </div>
+  <div class="form-actions mt-8 flex justify-between items-center">
+    <div class="flex gap-2">
+      <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" (click)="cancelEdit()"></button>
+      <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined" (click)="resetForm()"></button>
+    </div>
+    <div>
+      <button pButton type="button" label="Update Job" icon="pi pi-check" class="p-button-primary" (click)="saveJob()"></button>
+    </div>
+  </div>
+</div>
