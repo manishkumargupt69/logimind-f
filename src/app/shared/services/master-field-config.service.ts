@@ -12145,6 +12145,25 @@ export class MasterFieldConfigService {
               placeholder: 'RFQ Date'
             },
             {
+              name: 'statusId',
+              label: 'Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Status is required' }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Status' } },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'rfqResponse',
               label: 'RFQ Response',
               colClass: 'col-span-3',
@@ -12243,7 +12262,7 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'itemCodeId',
+                      name: 'itemId',
                       unique: true,
                       label: 'Item Code',
                       colClass: 'col-span-3',
@@ -12265,12 +12284,25 @@ export class MasterFieldConfigService {
                         payload: {
                           include: { uom: { select: { codeValue: true } } },
                         },
-                        optionLabel: 'itemCode',
+                        optionLabel: 'itemName',
                         optionValue: 'id'
                       },
                     },
                     {
-                      name: 'uomId',
+                      name: 'itemCode',
+                      label: 'Item Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'itemCode',
+                      hidden: false,
+                      config: {
+                        editable: false
+                      }
+                    },
+                    {
+                      name: 'uom',
                       label: 'UOM',
                       colClass: 'col-span-3',
                       type: 'text',
@@ -12295,7 +12327,7 @@ export class MasterFieldConfigService {
                       transFormType: 'capitalize'
                     },
                     {
-                      name: 'qty',
+                      name: 'quantity',
                       label: 'Quantity',
                       colClass: 'col-span-3',
                       type: 'number',
@@ -12308,6 +12340,7 @@ export class MasterFieldConfigService {
                       label: 'Expected Delivery Date',
                       colClass: 'col-span-3',
                       type: 'date',
+                      minDate: new Date(),
                       validations: { required: true },
                       errorMessages: { required: 'Expected Delivery Date is required' },
                       placeholder: 'Enter date'
@@ -12357,8 +12390,8 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'vendorCodeId',
-                      label: 'Vendor Code',
+                      name: 'vendorId',
+                      label: 'Vendor',
                       colClass: 'col-span-3',
                       type: 'select',
 
@@ -12379,6 +12412,19 @@ export class MasterFieldConfigService {
                         optionLabel: 'code',
                         optionValue: 'id'
                       },
+                    },
+                    {
+                      name: 'vendorCode',
+                      label: 'Vendor Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from vendor code',
+                      linkedTo: 'vendor',
+                      linkedField: 'code',
+                      hidden: true,
+                      config: {
+                        editable: false
+                      }
                     },
                     {
                       name: 'vendorName',
@@ -12453,23 +12499,19 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'Enter email address'
                     },
-                    {
-                      name: 'rfqSendOn',
-                      label: 'RFQ Send On',
-                      type: 'select',
-                      validations: { required: false },
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'RfqSendOn' } },
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Select RFQ Send On'
+                   {
+                      name: 'rfqSentDate',
+                      label: 'RFQ Sent Date',
+                      colClass: 'col-span-3',
+                      type: 'date',
+                      minDate: new Date(),
+                      validations: { required: true },
+                      errorMessages: { required: 'RFQ Sent Date is required' },
+                      placeholder: 'Enter date'
                     },
                     {
-                      name: 'rfqResponseStatusId',
-                      label: 'RFQ Response Status',
+                      name: 'statusId',
+                      label: 'Status',
                       type: 'select',
                       validations: { required: false },
                       options: {
@@ -12479,7 +12521,7 @@ export class MasterFieldConfigService {
                         optionLabel: 'codeValue',
                         optionValue: 'id'
                       },
-                      placeholder: 'Select Claim Status'
+                      placeholder: 'Status'
                     },
                   ],
                   defaultData: [],
@@ -12491,14 +12533,14 @@ export class MasterFieldConfigService {
                   minRows: 0
                 }
               }
-            },
+            }
           ]
         },
         {
           group: 'Contact Person Details',
           fields: [
             {
-              name: 'rfqName',
+              name: 'rfqContactName',
               label: 'Name',
               colClass: 'col-span-3',
               config: {
@@ -12517,7 +12559,27 @@ export class MasterFieldConfigService {
               placeholder: 'Name'
             },
             {
-              name: 'rfqPhone',
+              name: 'rfqContactEmail',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                  pattern: 'Please enter a valid email address format'
+                }
+              },
+              placeholder: 'e.g. user@example.com',
+            },            
+            {
+              name: 'rfqContactPhone',
               label: 'Mobile',
               colClass: 'col-span-3',
               config: {
@@ -12538,27 +12600,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 9876543210',
               transformType: 'numbers-only'
-            },
-            {
-              name: 'rfqEmail',
-              label: 'Email',
-              colClass: 'col-span-3',
-              config: {
-                type: 'email',
-                editable: true,
-                validations: {
-                  required: true,
-                  email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
-                },
-                errorMessages: {
-                  required: 'Email address is required',
-                  email: 'Please enter a valid email address',
-                  pattern: 'Please enter a valid email address format'
-                }
-              },
-              placeholder: 'e.g. user@example.com',
-            },
+            }
           ]
         }
       ]

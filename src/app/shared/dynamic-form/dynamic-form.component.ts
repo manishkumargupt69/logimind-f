@@ -2332,6 +2332,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.syncCurrentValuesToTabularForms();
 
       // Setup internal synchronization between fields within tabular forms
+
+    // --- Fix: After patching initial values, trigger dependent options loading and multi-select autofill ---
+    // This ensures dependent and multi-select fields show correct display values on update/edit
+    setTimeout(() => {
+      const fieldsToProcess = this.fields?.[0]?.group
+        ? this.flattenGroupedFields(this.fields, true)
+        : this.fields;
+
+      fieldsToProcess?.forEach(field => {
+        // For dependent fields, trigger loading of options using parent value
+        if (field.options?.type === 'dependent') {
+          const parentField = field.options.parentField;
+          const parentValue = this.form.get(parentField)?.value;
+          if (parentValue) {
+            this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+          }
+        }
+        // For multi-selects, patch value after options are loaded
+        if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
+          // Wait for options to be loaded (simulate async)
+          setTimeout(() => {
+            this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
+          }, 200);
+        }
+      });
+    }, 300);
       this.setupTabularFormInternalSync();
     }
   }

@@ -107,12 +107,12 @@ export class RfqComponent {
         department: { select: { code: true } },
         itemGroup: { select: { itemGroupCode: true } },
         deliveryLocation: { select: { branchCode: true } },
-        // rfqSupplier: {
-        //   include: {
-        //     rfqResponseStatus: { select: { codeValue: true } },
-        //     vendorCode: { select: { code: true, name: true, address1: true } }
-        //   }
-        // },
+        rfqSupplier: {
+          include: {
+            status: { select: { codeValue: true } },
+            vendor: { select: { code: true, name: true, address1: true } }
+          }
+        },
         rfqItem: {
           include: {
             item: { select: { itemCode: true } }
