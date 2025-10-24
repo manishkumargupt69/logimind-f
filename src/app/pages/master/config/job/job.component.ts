@@ -99,9 +99,31 @@ export class JobComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+
       "select": {
-        "jobName": { "select": { "id": true, "moduleName": true, "codeValue": true, } },
-        "subService": { "select": { "id": true, "name": true, "serviceMaster": { "select": { "id": true, "serviceCode": true } } } }
+        "id": true,
+        "instructions": true,
+        "description": true,
+        "jobName": {
+          "select": {
+            "id": true,
+            "moduleName": true,
+            "codeValue": true
+          }
+        },
+        "subService": {
+          "select": {
+            "id": true,
+            "name": true,
+            "serviceMaster": {
+              "select": {
+                "id": true,
+                "serviceName": true,
+                "serviceCode": true
+              }
+            }
+          }
+        }
       }
     };
     this.config_Service.getJob(apiPayload).subscribe(response => {

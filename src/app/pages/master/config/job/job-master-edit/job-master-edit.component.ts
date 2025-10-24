@@ -48,10 +48,10 @@ export class JobMasterEditComponent implements OnInit {
             this.jobId = state.row.id;
             // Patch values after serviceOptions are loaded
             setTimeout(() => {
-                this.selectedService = state.row.serviceId;
+                this.selectedService = state.row.subService?.serviceMaster?.id;
                 this.onServiceChange(false);
-                this.selectedSubService = state.row.subServiceId;
-                this.selectedQuickCode = state.row.quickCodeId;
+                this.selectedSubService = state.row.subService?.id;
+                this.selectedQuickCode = state.row.jobName?.id;
                 this.jobDescription = state.row.instructions;
             }, 0);
         }
@@ -59,10 +59,10 @@ export class JobMasterEditComponent implements OnInit {
 
     resetForm() {
         if (this.initialState) {
-            this.selectedService = this.initialState.serviceId;
+            this.selectedService = this.initialState.subService?.serviceMaster?.id;
             this.onServiceChange(false);
-            this.selectedSubService = this.initialState.subServiceId;
-            this.selectedQuickCode = this.initialState.quickCodeId;
+            this.selectedSubService = this.initialState.subService?.id;
+            this.selectedQuickCode = this.initialState.jobName?.id;
             this.jobDescription = this.initialState.instructions;
         }
     }
@@ -84,9 +84,9 @@ export class JobMasterEditComponent implements OnInit {
             // Patch values after serviceOptions are loaded
             const state = window.history.state;
             if (state && state.row) {
-                this.selectedService = state.row.serviceId;
+                this.selectedService = state.row.subService?.serviceMaster?.id;
                 this.onServiceChange(false);
-                this.selectedSubService = state.row.subServiceId;
+                this.selectedSubService = state.row.subService?.id;
             }
         });
     }
@@ -120,7 +120,7 @@ export class JobMasterEditComponent implements OnInit {
         }
         const url = environment.baseUrl + 'job/update-job/' + this.jobId;
         const payload = {
-            serviceId: this.selectedService,
+            // serviceId: this.selectedService,
             subServiceId: this.selectedSubService,
             quickCodeId: this.selectedQuickCode,
             instructions: this.jobDescription
