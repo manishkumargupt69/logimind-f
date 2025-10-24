@@ -20,6 +20,7 @@ import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-ma
 import { ServiceMasterFormComponent } from "./service-master/service-master-form/service-master-form.component";
 import { JobMasterFormComponent } from "./job/job-master-form/job-master-form.component";
 import { ServiceEditComponent } from './service-master/service-edit.component';
+import { JobMasterEditComponent } from './job/job-master-edit/job-master-edit.component';
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -87,6 +88,10 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Job Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'job/job-master-edit',
+        component: JobMasterEditComponent
     },
     {
         path: 'access-management',
