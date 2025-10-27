@@ -134,10 +134,44 @@ export class RegionListComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
+    let geoIds: string[] = [];
+    if (Array.isArray(selected.geo)) {
+      // Use correct id field based on geoType
+      if (selected.geoType && selected.geo.length > 0) {
+        switch (selected.geoType.toLowerCase()) {
+          case 'state':
+            geoIds = selected.geo.map((g: any) => g.stateId || g.id).filter(Boolean);
+            break;
+          case 'city':
+            geoIds = selected.geo.map((g: any) => g.cityId || g.id).filter(Boolean);
+            break;
+          case 'country':
+            geoIds = selected.geo.map((g: any) => g.countryId || g.id).filter(Boolean);
+            break;
+          case 'suburb':
+            geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
+            break;
+          case 'postalcode':
+          case 'postal code':
+            geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
+            break;
+          default:
+            geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+        }
+      } else {
+        geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+      }
+    }
+    const processed = {
+      ...selected,
+      geo: geoIds
+    };
+
     this.router.navigate(['/master/geo-location/region/region-form'], {
       info: {
         master: 'region',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url
       }
     });

@@ -131,11 +131,15 @@ export class UserBranchComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
+    // Map branchId to branchIds array for multi-select autofill
+    const processed = {
+      ...selected,
+      branchIds: selected.branchId ? [selected.branchId] : []
+    };
     this.router.navigate(['/master/org/user-branch/user-branch-form'], {
       info: {
         master: 'userBranch',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url
       }
     });

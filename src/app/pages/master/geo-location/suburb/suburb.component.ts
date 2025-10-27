@@ -129,15 +129,29 @@ export class SuburbComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/master/geo-location/Suburb/suburb-form'], {
-      info: {
-        master: 'suburb',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+    // Fetch all postal code areas and map suburb codes to IDs
+    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
+      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
+      console.log('allAreas:', allAreas);
+      const codeToIdMap = new Map<string, string>();
+      console.log(codeToIdMap, 'codeToIdMap');
+      allAreas.forEach((area: any) => {
+        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
+      });
+      const processed = {
+        ...selected,
+        postalCode: Array.isArray(selected.postalCode)
+          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
+          : []
+      };
+      this.router.navigate(['/master/geo-location/Suburb/suburb-form'], {
+        info: {
+          master: 'suburb',
+          initialValue: processed,
+          returnUrl: this.router.url
+        }
+      });
     });
   }
 

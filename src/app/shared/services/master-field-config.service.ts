@@ -2047,7 +2047,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number with up to 2 decimal places',
+                  pattern: 'Parameter value must be a number',
                   max: 'Parameter value cannot exceed 9999'
                 }
               },
@@ -2142,7 +2142,7 @@ export class MasterFieldConfigService {
               label: 'Parameter Value',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'number',
                 editable: true,
                 validations: {
                   required: true,
@@ -2151,7 +2151,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number with up to 2 decimal places',
+                  pattern: 'Parameter value must be a number',
                   max: 'Parameter value cannot exceed 9999'
                 }
               },
@@ -4162,30 +4162,32 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z0-9 ,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z,.\'\\-/]{3,100}$'
             },
             errorMessages: {
               required: 'Name is required',
               pattern: 'Name must be and contain valid characters only'
             }
-          }
+          },
+          transformType: 'capitalize'
         },
         {
           name: 'description',
           label: 'Description',
           placeholder: "e.g., Plastic Container - Large",
           colClass: 'col-span-3',
+          transformType: 'capitalize',
           config: {
             type: 'text',
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z0-9 ,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
             },
             errorMessages: {
               required: 'Description is required',
               pattern: 'Description must be and contain valid characters only'
-            }
+            },
           }
         },
         {
@@ -4480,13 +4482,14 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z0-9 /-]{3,50}$'
+              pattern: '^[a-zA-Z /-]{3,50}$'
             },
             errorMessages: {
               required: 'Material is required',
               pattern: 'Material must be contain valid characters only'
             }
-          }
+          },
+          transformType: 'capitalize',
         },
         {
           name: 'checkWeightConstraints',
@@ -4571,11 +4574,11 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z0-9\\s.,\\-]+$'
+              pattern: '^[A-Za-z\\s.,\\-]+$'
             },
             errorMessages: {
               required: 'Customer GHU description is required',
-              pattern: 'It only contain letters, numbers, spaces, dots, commas, and hyphens'
+              pattern: 'It only contain letters, spaces, dots, commas, and hyphens'
             }
           }
         },
@@ -4677,12 +4680,13 @@ export class MasterFieldConfigService {
             type: 'textarea',
             editable: true,
             validations: {
-              pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+              pattern: '^[A-Za-z\\s.,\\-]*$'
             },
             errorMessages: {
-              pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+              pattern: 'Remark can only contain letters, spaces, dots, commas, and hyphens'
             }
-          }
+          },
+          transformType: 'capitalize',
         }
       ]
     }
@@ -4705,7 +4709,8 @@ export class MasterFieldConfigService {
               required: 'OEM name is required',
               pattern: 'OEM name can only contain letters and spaces'
             }
-          }
+          },
+          transformType: 'capitalize',
         },
         {
           name: 'quickCodeId',
@@ -4849,11 +4854,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+                  pattern: '^[A-Za-z\\s\\-_\\.]+$'
                 },
                 errorMessages: {
                   required: 'Branch name is required',
-                  pattern: 'Branch name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                  pattern: 'Branch name can only contain letters, spaces, hyphens, underscores, and dots'
                 }
               },
               transformType: 'capitalize',
@@ -10279,7 +10284,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: { required: true },
+                validations: { required: false },
                 errorMessages: { required: 'Status is required' }
               },
               placeholder: 'Select Status',
@@ -11055,8 +11060,14 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Ownership Type is required' }
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Ownership Type is required',
+                  pattern: 'Ownership Type can only contain letters and spaces'
+                }
               },
               placeholder: 'Select Ownership Type',
               transformType: 'capitalize'
@@ -11149,8 +11160,16 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Capacity is required' }
+                validations: {
+                  required: true,
+                  min: 0,
+                  max: 10000
+                },
+                errorMessages: {
+                  required: 'Capacity is required',
+                  min: 'Capacity cannot be negative',
+                  max: 'Capacity seems too high'
+                }
               },
               placeholder: 'e.g. 10'
             },
@@ -11158,31 +11177,88 @@ export class MasterFieldConfigService {
               name: 'tareWeightTon',
               label: 'Tare Weight (Ton)',
               colClass: 'col-span-3',
-              config: { type: 'number', editable: true }
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  max: 10000
+                },
+                errorMessages: {
+                  required: 'Tare weight is required',
+                  min: 'Tare weight cannot be negative',
+                  max: 'Tare weight seems too high'
+                }
+              }
             },
             {
               name: 'goodsWeightAllowedTon',
               label: 'Goods Weight Allowed (Ton)',
               colClass: 'col-span-3',
-              config: { type: 'number', editable: true }
+              config: { 
+                type: 'number',
+                 editable: true,
+                  validations:{
+                    required: true,
+                    min:0,  
+                    max:10000
+                  },
+                  errorMessages:{
+                    required: 'Goods weight allowed is required',
+                    min: 'Goods weight allowed cannot be negative',
+                    max: 'Goods weight allowed seems too high'
+                }
+              }
             },
             {
               name: 'grossWeightAllowedTon',
               label: 'Gross Weight Allowed (Ton)',
               colClass: 'col-span-3',
-              config: { type: 'number', editable: true }
+              config: { 
+                type: 'number', 
+                editable: true,
+                validations:{
+                  min: 0,
+                  max: 10000,
+                  required: true
+                },
+                errorMessages:{
+                  required: 'Gross weight allowed is required',
+                  min: 'Gross weight allowed cannot be negative',
+                  max: 'Gross weight allowed seems too high'
+                }
+              }
             },
             {
               name: 'dimensions',
               label: 'Dimensions',
               colClass: 'col-span-3',
-              config: { type: 'number', editable: true }
+              config: { type: 'number',
+                 editable: true,
+                validations:{
+                  min: 0,
+                  max: 10000
+                },
+              errorMessages:{
+                min: 'Dimensions cannot be negative',
+                max: 'Dimensions seems too high'
+              } }
             },
             {
               name: 'totalTyres',
               label: 'Total Tyres',
               colClass: 'col-span-3',
-              config: { type: 'number', editable: true }
+              config: { type: 'number', editable: true,
+                validations:{
+                  min: 0,
+                  max: 500
+                },
+                errorMessages:{
+                  min: 'Total tyres cannot be negative',
+                  max: 'Total tyres seems too high'
+                }
+               }
             },
             {
               name: 'ledgerAccountNumber',
@@ -11191,8 +11267,8 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: { pattern: '^[0-9]+$' },
-                errorMessages: { pattern: 'Ledger account must be numeric' }
+                validations: { pattern:'^[A-Za-z0-9\\s]+$' },
+                errorMessages: { pattern: 'Ledger account must be alphanumeric' }
               },
               transformType: 'numbers-only',
               placeholder: 'e.g. 123456789'
@@ -11983,7 +12059,7 @@ export class MasterFieldConfigService {
                         optionValue: 'id'
                       },
                     },
-                   {
+                    {
                       name: 'itemCode',
                       label: 'Item Code',
                       colClass: 'col-span-3',
@@ -12499,7 +12575,7 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'Enter email address'
                     },
-                   {
+                    {
                       name: 'rfqSentDate',
                       label: 'RFQ Sent Date',
                       colClass: 'col-span-3',
@@ -12577,7 +12653,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. user@example.com',
-            },            
+            },
             {
               name: 'rfqContactPhone',
               label: 'Mobile',
@@ -14159,8 +14235,8 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if(master === 'baytransfer'){
-      return[
+    if (master === 'baytransfer') {
+      return [
         {
           group: 'Basic Information',
           fields: [
