@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { coreDefaults } from 'node_modules/ag-grid-community/dist/types/src/theming/core/core-css';
-import { map, mapTo, max, min } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -552,20 +550,25 @@ export class MasterFieldConfigService {
                   required: 'Please select at least one postal code'
                 }
               },
-              placeholder: 'Select postal Code',
+              placeholder: 'Select Postal Code',
               options: {
                 type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
                 endpoint: 'postalCode/search-postalCode',
+                payload: {
+                  include: {
+                    area: true
+                  }
+                },
                 responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
                 },
                 optionLabel: 'code',
-                optionValue: 'id',
+                optionValue: 'id'
               }
-            },
+            }
           ]
         }
       ]
@@ -1399,11 +1402,11 @@ export class MasterFieldConfigService {
                   maxDate: 'You must be at least 18 years old'
                 }
               },
-              placeholder: 'DOB'
+              placeholder: 'Age must be at least 18 years',
             },
             {
               name: 'pwdHash',
-              label: 'Pwd Hash',
+              label: 'Password',
               colClass: 'col-span-3',
               config: {
                 type: 'password',
@@ -1415,27 +1418,27 @@ export class MasterFieldConfigService {
                   required: 'Password is required'
                 }
               },
-              placeholder: 'Pwd Hash',
+              placeholder: 'Password',
             },
-            {
-              name: 'department',
+             {
+              name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s&-]+$'
-                },
-                errorMessages: {
-                  required: 'Department is required',
-                  pattern: 'Department can only contain letters and spaces'
-                }
+                validations: { required: true },
+                errorMessages: { required: 'Please select a department' }
               },
-              transformType: 'capitalize',
-              placeholder: 'Department'
-            }
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+              },
+              placeholder: 'Select Department'
+            },
           ]
         },
         {
@@ -1459,10 +1462,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'code', sortOrder: 'asc'
+                  sortBy: 'nameCode', sortOrder: 'asc'
                 }
               }
             },
@@ -7658,7 +7661,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'companycodeId',
-              label: 'Company Code',
+              label: 'Company',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -7667,9 +7670,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'code', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
               placeholder: 'Select Company Code'
             },
@@ -9692,7 +9695,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-if (master === 'billing-party') {
+    if (master === 'billing-party') {
       return [
         {
           group: 'Basic Information',
@@ -9731,7 +9734,7 @@ if (master === 'billing-party') {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'category' },sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'category' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
@@ -9934,7 +9937,7 @@ if (master === 'billing-party') {
                 endpoint: 'country/search-country',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload:{ sortBy: 'nameCode', sortOrder: 'asc'}
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {
@@ -10213,12 +10216,12 @@ if (master === 'billing-party') {
           options: {
             type: 'dynamic',
             endpoint: 'company/search-company',
-            optionLabel: 'code',
+            optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
-                  sortBy: 'code',
-                  sortOrder: 'asc'
-                }
+              sortBy: 'nameCode',
+              sortOrder: 'asc'
+            }
           }
         },
         {
@@ -10824,7 +10827,7 @@ if (master === 'billing-party') {
                 optionValue: 'id',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc'  
+                  sortOrder: 'asc'
                 }
               }
             },
@@ -12232,9 +12235,9 @@ if (master === 'billing-party') {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'code', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
               placeholder: 'Select Department'
             },
@@ -12594,9 +12597,9 @@ if (master === 'billing-party') {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'code', sortOrder: 'asc'}
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
             },
             {
@@ -13673,9 +13676,9 @@ if (master === 'billing-party') {
               options: {
                 type: 'dynamic',
                 endpoint: 'company/search-company',
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'code', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {
@@ -13979,9 +13982,9 @@ if (master === 'billing-party') {
               options: {
                 type: 'dynamic',
                 endpoint: 'department/search-department',
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'name', sortOrder: 'asc'}
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {

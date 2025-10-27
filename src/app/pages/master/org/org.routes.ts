@@ -23,23 +23,23 @@ import { BaytransferComponent } from "./baytransfer/baytransfer.component";
 export const ORG_ROUTES: Routes = [
     {
         path: 'user',
-        data: { breadcrumb: 'User' },
+        data: { breadcrumb: 'User Master' },
         component: UserComponent
     },
     {
         path: 'user/user-form',
-        data: { breadcrumb: 'User Form' },
+        data: { breadcrumb: 'User Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'company',
-        data: { breadcrumb: 'Company' },
+        data: { breadcrumb: 'Company Master' },
         component: CompanyComponent
     },
     {
         path: 'company/company-form',
-        data: { breadcrumb: 'Company Form' },
+        data: { breadcrumb: 'Company Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -56,23 +56,23 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'user-role',
-        data: { breadcrumb: 'User-Role' },
+        data: { breadcrumb: 'User Role' },
         component: UserRoleComponent
     },
     {
         path: 'user-role/user-role-form',
-        data: { breadcrumb: 'User-Role Form' },
+        data: { breadcrumb: 'User Role Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'role-component',
-        data: { breadcrumb: 'Role-Component' },
+        data: { breadcrumb: 'Role Component' },
         component: RoleComponentComponent
     },
     {
         path: 'role-component/role-component-form',
-        data: { breadcrumb: 'Role-Component Form' },
+        data: { breadcrumb: 'Role Component Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -144,23 +144,23 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'department',
-        data: { breadcrumb: 'department' },
+        data: { breadcrumb: 'Department Master' },
         component: DepartmentComponent
     },
     {
         path: 'department/department-form',
-        data: { breadcrumb: 'department Form' },
+        data: { breadcrumb: 'Department Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'work-engine',
-        data: { breadcrumb: 'Work Engine' },
+        data: { breadcrumb: 'WorkFlow Engine' },
         component: WorkEngineComponent
     },
     {
         path: 'work-engine/work-engine-form',
-        data: { breadcrumb: 'work-engine Form' },
+        data: { breadcrumb: 'WorkFlow Engine Form' },
         component: WorkEngineFormComponent,
         canActivate: [FormAccessGuard]
     },

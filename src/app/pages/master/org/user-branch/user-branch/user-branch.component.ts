@@ -104,7 +104,7 @@ export class UserBranchComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         user: { select: { name: true } },
-        company: { select: { name: true } },
+        company: { select: { nameCode: true } },
         branch: { select: { branchName: true } }
       }
     };
