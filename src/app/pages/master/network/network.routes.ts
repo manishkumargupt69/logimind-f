@@ -3,55 +3,55 @@ import { Routes } from "@angular/router";
 import { NetworkComponent } from "./network.component";
 import { TransportRouteComponent } from "./transport-route/transport-route.component";
 import { ServiceNetworkComponent } from "./service-network/service-network.component";
-import { LocationComponent } from "./location/location.component";
 import { ShipPointComponent } from "./ship-point/ship-point.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { PrefixComponent } from "./prefix/prefix.component";
 import { TransportRouteFormComponent } from "./transport-route/transport-route-form/transport-route-form.component";
+import { BranchComponent } from "./branch/branch.component";
 
 export const NETWORK_ROUTES: Routes = [
     {
         path: 'route',
-        data: { breadcrumb: 'Transport-Route' },
+        data: { breadcrumb: 'Transport Route' },
         component: TransportRouteComponent
     },
     {
         path: 'transport-route/transport-route-form',
-        data: { breadcrumb: 'Transport-Route Form' },
+        data: { breadcrumb: 'Transport Route Form' },
         component: TransportRouteFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'service-network',
-        data: { breadcrumb: 'Service-Network' },
+        data: { breadcrumb: 'Service Network' },
         component: ServiceNetworkComponent
     },
     {
         path: 'service-network/service-network-form',
-        data: { breadcrumb: 'Service-Network Form' },
+        data: { breadcrumb: 'Service Network Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'location',
-        data: { breadcrumb: 'Location' },
-        component: LocationComponent
+        path: 'branch',
+        data: { breadcrumb: 'Branch Master' },
+        component: BranchComponent
     },
     {
-        path: 'location/location-form',
-        data: { breadcrumb: 'Location Form' },
+        path: 'branch/branch-form',
+        data: { breadcrumb: 'Branch Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'ship-point',
-        data: { breadcrumb: 'Ship-Point' },
+        data: { breadcrumb: 'Ship Point' },
         component: ShipPointComponent
     },
     {
         path: 'ship-point/ship-point-form',
-        data: { breadcrumb: 'Ship-Point Form' },
+        data: { breadcrumb: 'Ship Point Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -62,7 +62,7 @@ export const NETWORK_ROUTES: Routes = [
     },
     {
         path: 'prefix/prefix-form',
-        data: { breadcrumb: 'Location Form' },
+        data: { breadcrumb: 'Prefix Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

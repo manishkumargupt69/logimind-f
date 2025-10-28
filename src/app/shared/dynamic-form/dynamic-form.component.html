@@ -125,6 +125,7 @@
         [optionValue]="resolveOptionValue(field)"
         [placeholder]="field?.placeholder"
         [filter]="field?.filter ?? true"
+        (onFilter)="onDropdownTypeahead($event, field)"
         [appendTo]="'body'"
         [showClear]="true"
         [disabled]="field.config?.editable === false"
@@ -145,10 +146,12 @@
         [placeholder]="field?.placeholder"
         [display]="'chip'"
         [filter]="true"
+        (onFilter)="onDropdownTypeahead($event, field)"
         [showToggleAll]="true"
         [appendTo]="'body'"
         [disabled]="field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
+        [style]="{ minHeight: '3.2rem', height: '3.2rem' }"
       />
     </ng-template>
 
@@ -188,6 +191,7 @@
 
         [disabled]="field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
+        [style]="{ minWidth: '16rem', width: '20rem' }"
       />
     </ng-template>
 

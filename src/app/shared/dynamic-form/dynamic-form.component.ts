@@ -120,6 +120,43 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
   /**
+   * Typeahead handler for select/multi-select dropdowns. Fetches options from API as user types.
+   */
+  onDropdownTypeahead(event: any, field: any) {
+    const searchTerm = event?.filter ?? '';
+    // Only trigger for dynamic type fields
+    if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
+      // Use the optionLabel field as the filter key
+      const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+      const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}), ...filterObj } };
+      this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
+        this.fieldOptions[field.name] = options;
+      });
+    } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
+      // For dependent fields, use parent value and search term
+      const parentValue = this.form.get(field.options.parentField)?.value;
+      if (parentValue) {
+        // Use the optionLabel field as the filter key for dependent as well
+        const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+        const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+        // Optionally, you can extend this to pass filterObj to dependent API if needed
+        // For now, still filter client-side if API doesn't support search
+        this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+          .subscribe((options: any[]) => {
+            if (searchTerm) {
+              this.fieldOptions[field.name] = options.filter((opt: any) => {
+                const label = filterKey;
+                return (opt[label] || '').toLowerCase().includes(searchTerm.toLowerCase());
+              });
+            } else {
+              this.fieldOptions[field.name] = options;
+            }
+          });
+      }
+    }
+  }
+  /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */
@@ -191,8 +228,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fromGeoNameControl = this.form.get('fromGeoName');
     if (fromGeoNameControl) {
       fromGeoNameControl.valueChanges.subscribe(val => {
-        // Do NOT clear tabularFieldData['via'] when fromGeoName is empty
-        this.syncTransportRouteFromGeoNameToVia(val);
+        // Sync logic removed as per request
       });
     }
   }
@@ -200,20 +236,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * For master 'transport-route', when main form 'fromGeoName' changes,
    * auto-fill the tabular form's 'fromGeoName' field and log status.
    */
-  private syncTransportRouteFromGeoNameToVia(value: any) {
-    const viaFieldName = 'via';
-    const mainFromGeoName = this.form.get('fromGeoName');
-    const tabularForm = this.tabularForms[viaFieldName];
-    const tabularFrom = tabularForm?.get('from');
+  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
 
-    if (!tabularForm) {
-      return;
-    }
-    if (!tabularFrom) {
-      return;
-    }
-    tabularFrom.setValue(value, { emitEvent: false });
-  }
+  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
   @Input() fields: any[] = [];
   @Input() initialValue: any = {};
   @Input() submitLabel: string = 'Save';
@@ -291,7 +316,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.initializeTabularFields();
     this.buildForm();
     // Always set up sync after both forms are built
-    this.setupTransportRouteFromGeoNameSync();
+    // this.setupTransportRouteFromGeoNameSync();
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
@@ -352,16 +377,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     } else if (changes['master'] && this.master) {
       // If only master changed, still need to set up sync
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
 
       this.setupFieldSync();
       this.updateDynamicValidators();
 
       // Always set up sync after form is rebuilt
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     }
   }
 
@@ -445,7 +470,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     for (const field of fieldsToProcess) {
       if (!field?.name || typeof field !== 'object') continue;
-      
+
       // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
       if (field?.config?.type === 'date') {
         if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
@@ -511,7 +536,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     // After form is built, always re-setup sync for transport-route
     if (this.master === 'transport-route') {
-      this.setupTransportRouteFromGeoNameSync();
+      // this.setupTransportRouteFromGeoNameSync();
     }
 
     // ✅ Patch initial values again to be sure all controls get correct value
@@ -733,7 +758,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       ...convertedOriginalData,  // Keep processed original data
       ...transformedMainFormValue,  // Add form changes
     };
-
+    // Filter: only allow fields present in form config (plus id) for all masters
+    const allowedKeys = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields).map(f => f.name)
+      : this.fields.map(f => f.name);
+    finalPayload = Object.keys(finalPayload)
+      .filter(key => allowedKeys.includes(key) || key === 'id') // always allow id for update
+      .reduce((acc, key) => {
+        acc[key] = finalPayload[key];
+        return acc;
+      }, {} as any);
     // Ensure ID is never overwritten
     if (originalData.id) {
       finalPayload.id = originalData.id;
@@ -764,10 +798,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Inject tabular data into payload if valid array
         if (Array.isArray(tabularValue) && tabularValue.length > 0) {
+          // Only include fields defined in tabular config columns
+          const columns = tabularField?.config?.tabular?.columns?.map((col: any) => col.name) || [];
           const normalizedTabular = tabularValue.map(row => {
-            const newRow: any = { ...row };
-            Object.keys(newRow).forEach(key => {
-              const value = newRow[key];
+            const newRow: any = {};
+            columns.forEach((key: string) => {
+              let value = row[key];
+              // Convert date values to ISO string
               if (
                 value &&
                 (value instanceof Date ||
@@ -776,16 +813,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 try {
                   const date = value instanceof Date ? value : new Date(value);
                   if (!isNaN(date.getTime())) {
-                    newRow[key] = date.toISOString();
+                    value = date.toISOString();
                   }
                 } catch {
-                  newRow[key] = value;
+                  // leave value as is
                 }
               }
+              newRow[key] = value;
             });
             return newRow;
           });
-
           finalPayload[fieldName] = normalizedTabular;
         }
       });
@@ -2332,6 +2369,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.syncCurrentValuesToTabularForms();
 
       // Setup internal synchronization between fields within tabular forms
+
+    // --- Fix: After patching initial values, trigger dependent options loading and multi-select autofill ---
+    // This ensures dependent and multi-select fields show correct display values on update/edit
+    setTimeout(() => {
+      const fieldsToProcess = this.fields?.[0]?.group
+        ? this.flattenGroupedFields(this.fields, true)
+        : this.fields;
+
+      fieldsToProcess?.forEach(field => {
+        // For dependent fields, trigger loading of options using parent value
+        if (field.options?.type === 'dependent') {
+          const parentField = field.options.parentField;
+          const parentValue = this.form.get(parentField)?.value;
+          if (parentValue) {
+            this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+          }
+        }
+        // For multi-selects, patch value after options are loaded
+        if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
+          // Wait for options to be loaded (simulate async)
+          setTimeout(() => {
+            this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
+          }, 200);
+        }
+      });
+    }, 300);
       this.setupTabularFormInternalSync();
     }
   }
@@ -2771,10 +2834,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
 
-      // New dynamic uniqueness check for columns with unique: true
+      // Enhanced duplicate check: if no unique columns, compare all columns
       const columns = tabularField?.config?.tabular?.columns || [];
-      const compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
-      // Function to compare two rows for equality (unique fields only)
+      let compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+      if (compareKeys.length === 0) {
+        // If no unique columns, compare all columns
+        compareKeys = columns.map((col: any) => col.name);
+      }
+      // Function to compare two rows for equality (selected fields only)
       const isDuplicate = (rowA: any, rowB: any) => {
         return compareKeys.length > 0 && compareKeys.every((key: string) => {
           if (Array.isArray(rowA[key]) && Array.isArray(rowB[key])) {

@@ -144,7 +144,7 @@ export const QUICK_CODE_ENDPOINTS = {
 };
 
 export const CLIENT_ENDPOINTS = {
-    ADD: `client/addClient`,
+    ADD: `client/add-Client`,
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
@@ -493,12 +493,12 @@ export const DEPARTMENT_ENDPOINTS = {
 };
 
 
-export const PURCHASE_REQUISITION_ENDPOINTS = {
-    ADD: 'purchaserequisition/add-purchaserequisition',
-    GET_ALL: 'purchaserequisition/search-purchaserequisition',
-    UPDATE: 'purchaserequisition/update-purchaserequisition',
-    DELETE: 'purchaserequisition/delete-purchaserequisition',
-    GET_DETAIL: 'purchaserequisition/details-purchaserequisition'
+export const PR_ENDPOINTS = {
+    ADD: 'pr/add-pr',
+    GET_ALL: 'pr/search-pr',
+    UPDATE: 'pr/update-pr',
+    DELETE: 'pr/delete-pr',
+    GET_DETAIL: 'pr/details-pr'
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',
@@ -585,4 +585,11 @@ export const WORK_ENGINE_ENDPOINTS = {
     UPDATE: 'WorkEngine/update-WorkEngine',
     DELETE: 'WorkEngine/delete-WorkEngine',
     GET_DETAIL: 'WorkEngine/details-WorkEngine'
+};
+export const BAY_TRANSFER_ENDPOINTS = {
+    ADD: 'baytransfer/add-baytransfer',
+    GET_ALL: 'baytransfer/search-baytransfer',
+    UPDATE: 'baytransfer/update-baytransfer',
+    DELETE: 'baytransfer/delete-baytransfer',
+    GET_DETAIL: 'baytransfer/details-baytransfer'
 };

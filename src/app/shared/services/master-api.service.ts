@@ -55,7 +55,7 @@ import {
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
   DEPARTMENT_ENDPOINTS,
-  PURCHASE_REQUISITION_ENDPOINTS,
+  PR_ENDPOINTS,
   INTERNAL_STOCK_TRANSFER_ENDPOINTS,
   RFQ_ENDPOINTS,
   ACCOUNT_HEAD_ENDPOINTS,
@@ -65,7 +65,8 @@ import {
   ISTN_DISPATCH_ENDPOINTS,
   ISTN_RECEIVE_ENDPOINTS,
   STORE_ENDPOINTS,
-  WORK_ENGINE_ENDPOINTS
+  WORK_ENGINE_ENDPOINTS,
+  BAY_TRANSFER_ENDPOINTS
 } from '../../apiEndPoint';
 import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
@@ -118,7 +119,7 @@ export class MasterApiService {
       'user': USER_ENDPOINTS,
       'transport-route': TRANSPORT_ROUTE_ENDPOINTS,
       'service-network': SERVICE_NETWORK_ENDPOINTS,
-      'location': LOCATION_ENDPOINTS,
+      'branch': LOCATION_ENDPOINTS,
       'ship-point': SHIP_POINT_ENDPOINTS,
       'customer': CUSTOMER_ENDPOINTS,
       'vendor': VENDOR_ENDPOINTS,
@@ -140,7 +141,7 @@ export class MasterApiService {
       'itemGroup': ITEM_GROUP_ENDPOINTS,
       'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
       'department': DEPARTMENT_ENDPOINTS,
-      'purchaserequisition': PURCHASE_REQUISITION_ENDPOINTS,
+      'purchaserequisition': PR_ENDPOINTS,
       'stockTransfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS,
       'rfq': RFQ_ENDPOINTS,
       'account-head': ACCOUNT_HEAD_ENDPOINTS,
@@ -150,7 +151,8 @@ export class MasterApiService {
       'istnDispatch': ISTN_DISPATCH_ENDPOINTS,
       'istnReceive': ISTN_RECEIVE_ENDPOINTS,
       'store': STORE_ENDPOINTS,
-      'workEngine': WORK_ENGINE_ENDPOINTS
+      'workEngine': WORK_ENGINE_ENDPOINTS,
+      'baytransfer': BAY_TRANSFER_ENDPOINTS
     };
 
     return endpointMap[master] || null;

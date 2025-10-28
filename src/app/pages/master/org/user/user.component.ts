@@ -104,16 +104,18 @@ export class UserComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         postalCode: { select: { code: true } },
-        state: { select: { name: true } },
+        state: { select: { nameCode: true } },
         city: { select: { name: true } },
+        department: { select: { nameCode: true } },
         userCompany: {
-          "select": {
-            "companyId": true,
-            "company": {
-              "select": {
-                "name": true,
-                "email": true,
-                "legalName": true
+          select: {
+            companyId: true,
+            company: {
+              select: {
+                nameCode: true,
+                name: true,
+                email: true,
+                legalName: true
               }
             }
           }
@@ -143,11 +145,18 @@ export class UserComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
+    // Map userCompany to companyIds for dynamic form multi-select
+    const processed = {
+      ...selected,
+      companyIds: Array.isArray(selected.userCompany)
+        ? selected.userCompany.map((c: any) => c.companyId)
+        : []
+    };
+
     this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url
       }
     });

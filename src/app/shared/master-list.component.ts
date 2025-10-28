@@ -1,7 +1,9 @@
 
 
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
@@ -75,9 +77,12 @@ ModuleRegistry.registerModules([]);
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
-      [showAddRfq]="showAddRfq"
-      [enableAddRfq]="enableAddRfq"
-      (addRfq)="addRfq.emit()"
+  [showAddRfq]="showAddRfq"
+  [enableAddRfq]="enableAddRfq"
+  (addRfq)="addRfq.emit()"
+  [showAddPo]="showAddPo"
+  [enableAddPo]="enableAddPo"
+  (addPo)="addPo.emit()"
       [showDispatch]="tableKey === 'STOCK-TRANSFER'"
       [showReceive]="tableKey === 'STOCK-TRANSFER' "
       [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
@@ -188,7 +193,7 @@ ModuleRegistry.registerModules([]);
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
- 
+
   get enableDispatch() {
     if (this.tableKey === 'STOCK-TRANSFER') {
       if (Array.isArray(this.selectedRow)) {
@@ -257,9 +262,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showViewLabel = 'View';
   @Input() moduleName!: string;
   @Input() componentName!: string;
-   @Input() showConfirmBr = false;
-   
-   @Output() confirmBr = new EventEmitter<void>();
+  @Input() showConfirmBr = false;
+
+  @Output() confirmBr = new EventEmitter<void>();
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -268,6 +273,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
   @Output() addRfq = new EventEmitter<void>();
+  @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
 
   searchString: string = '';
@@ -281,6 +287,15 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
   set enableAddRfq(val: boolean) {
     this._enableAddRfq = val;
+  }
+
+  private _enableAddPo = false;
+  @Input() showAddPo = false;
+  @Input() get enableAddPo() {
+    return this._enableAddPo;
+  }
+  set enableAddPo(val: boolean) {
+    this._enableAddPo = val;
   }
   public sortModel: any;
   public lastFilterModel: any = {};
@@ -303,7 +318,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private geoService: GeoServiceService
+    private geoService: GeoServiceService,
+    private router: Router,
+    private navigationDataService: NavigationDataService
   ) { }
 
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
@@ -848,7 +865,7 @@ export class MasterListComponent implements OnInit, OnChanges {
                            border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
-                  this.openNestedDialog(params.value, setting);
+                  this.openNestedDialog(params.value, { ...setting, router: this.router });
                 }
               }),
               ...(valueFormatter && { valueFormatter }),
@@ -880,13 +897,51 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     // ✅ If parent columnDef has nestedHeaders defined, use those
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
-      this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => ({
-        field: nh.field,
-        headerName: nh.headerName || nh.field,
-        width: 150,
-      }));
+      // Pass router from parentColDef if available
+      const router = parentColDef.router;
+      this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => {
+        if (nh.button === true && nh.path) {
+          return {
+            field: nh.field,
+            headerName: nh.headerName || nh.field,
+            width: 150,
+            cellRenderer: (params: any) => {
+              return `<button style=\"padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;\">${nh.buttonLabel || 'Add'}</button>`;
+            },
+            onCellClicked: (params: any) => {
+              console.log('[MasterList] Button clicked in nested table. Params.data:', params.data);
+              if (!router) {
+                console.error('Angular router instance is required for navigation.');
+                return;
+              }
+              if (nh.passRowData) {
+                console.log('[MasterList] Navigating with formData (shared service):', params.data, 'to path:', nh.path);
+                this.navigationDataService.setData(params.data);
+                router.navigate([nh.path], {
+                  queryParams: {
+                    mode: 'edit',
+                    returnUrl: router.url
+                  }
+                });
+              } else {
+                console.log('[MasterList] Navigating without formData to path:', nh.path);
+                router.navigate([nh.path], {
+                  queryParams: {
+                    mode: 'edit',
+                    returnUrl: router.url
+                  }
+                });
+              }
+            }
+          };
+        }
+        return {
+          field: nh.field,
+          headerName: nh.headerName || nh.field,
+          width: 150,
+        };
+      });
     }
-    // ❌ Else fallback to auto-generate from firslt object keys
     else if (nestedData.length > 0) {
       this.nestedColumnDefs = Object.keys(nestedData[0]).map(key => ({
         field: key,

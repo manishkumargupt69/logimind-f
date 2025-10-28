@@ -99,8 +99,32 @@ export class JobComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        jobName: { select: { codeValue: true } }
+
+      "select": {
+        "id": true,
+        "instructions": true,
+        "description": true,
+        "TaskMaster": true,
+        "jobName": {
+          "select": {
+            "id": true,
+            "moduleName": true,
+            "codeValue": true
+          }
+        },
+        "subService": {
+          "select": {
+            "id": true,
+            "name": true,
+            "serviceMaster": {
+              "select": {
+                "id": true,
+                "serviceName": true,
+                "serviceCode": true
+              }
+            }
+          }
+        }
       }
     };
     this.config_Service.getJob(apiPayload).subscribe(response => {
@@ -118,10 +142,12 @@ export class JobComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/master/config/job/job-master-form']);
+    if (!selected.id) {
+      this.utilityService.openSnackBar('Invalid job selected.');
+      return;
+    }
+    this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
   }
 
   confirmDelete(ids: string | string[]) {

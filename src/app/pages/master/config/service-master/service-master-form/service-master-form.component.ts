@@ -11,6 +11,7 @@ import { ConfigService } from '../../config.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Router } from '@angular/router';
+import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
@@ -44,6 +45,7 @@ export class ServiceMasterFormComponent implements OnInit {
   }
   mainFormErrorMessage: string = '';
   private router = inject(Router);
+  private navigationDataService = inject(NavigationDataService);
 
   goBack() {
     this.router.navigate(['/master/config/service']);
@@ -84,6 +86,26 @@ export class ServiceMasterFormComponent implements OnInit {
   newServiceDescription: string = '';
 
   ngOnInit(): void {
+    // Prefill form if data is passed via router state
+    const formData = this.navigationDataService.getData();
+    console.log('[ServiceMasterForm] Received formData from NavigationDataService:', formData);
+    if (formData) {
+      this.model = { ...this.model, ...formData };
+      // Set the dropdown selection if serviceMasterId is present
+      if (formData.serviceMasterId) {
+        this.model.serviceId = formData.serviceMasterId;
+        console.log('[ServiceMasterForm] serviceId set from serviceMasterId:', this.model.serviceId);
+        // Do NOT call onServiceChange here; call it after options are loaded
+      }
+      console.log('[ServiceMasterForm] Model after merging formData:', this.model);
+      // If subServices is present in formData, use it
+      if (formData.subServices) {
+        this.selectedServiceSubServices = formData.subServices.map((s: any) => ({ ...s }));
+        console.log('[ServiceMasterForm] selectedServiceSubServices set from formData:', this.selectedServiceSubServices);
+      }
+    } else {
+      console.log('[ServiceMasterForm] No formData found in NavigationDataService.');
+    }
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
     this.loadServiceOptions();
@@ -107,6 +129,10 @@ export class ServiceMasterFormComponent implements OnInit {
         SubService: s.SubService || []
       }));
       this.loading = false;
+      // After loading options, if serviceId is set, load sub services
+      if (this.model.serviceId) {
+        this.onServiceChange();
+      }
     });
   }
 
@@ -275,8 +301,7 @@ export class ServiceMasterFormComponent implements OnInit {
         this.closeAddServiceDialog();
         this.errorMessage = '';
         this.utilityService.openSnackBar('service added successfully ');
-
-        // Optionally reload service options or show a success message
+        this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Failed to add service.';

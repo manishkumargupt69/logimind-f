@@ -102,16 +102,16 @@ export class PurchaserequisitionComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        userDepartment: { select: { code: true } },
+        department: { select: { code: true } },
         priority: { select: { codeValue: true } },
         requiredBranch: {
           select: {
             branchCode: true
           }
         }, 
-        purchaseRequisitionDetails: {
+        prDetails: {
           include: {
-            itemList: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
+            item: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
             preferredVendor: { select: { code: true } }
           }
         }

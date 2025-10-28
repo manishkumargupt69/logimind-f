@@ -100,10 +100,10 @@ export class ServiceMasterComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        serviceName: true
+        serviceName: true,
+        SubService: true
       }
     };
-
     this.configService.getService(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;

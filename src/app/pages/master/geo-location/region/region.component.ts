@@ -55,39 +55,39 @@ export class RegionListComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.geoService.getRegion(payload);
-constructor(private route:ActivatedRoute){}
+  exportFn = (payload: any) => this.geoService.getRegion(payload);
+  constructor(private route: ActivatedRoute) { }
 
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-      this.getData(this.lastPayload);
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
     this.setToolbarPermissions();
-}
+  }
 
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-  this.showView = permissions.includes('read');
-  this.showAdd = permissions.includes('write');
-  this.showEdit = permissions.includes('write');
-  this.showDelete = permissions.includes('delete');
-}
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   getData(payload: any) {
     // Build API params including sort if present
@@ -98,6 +98,18 @@ setToolbarPermissions() {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        geo: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            zone: { select: { name: true } },
+            suburb: { select: { name: true } },
+            region: { select: { name: true } },
+            postalCode: { select: { code: true } }
+          }
+        }
+      }
     };
     this.geoService.getRegion(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -122,41 +134,75 @@ setToolbarPermissions() {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
+    let geoIds: string[] = [];
+    if (Array.isArray(selected.geo)) {
+      // Use correct id field based on geoType
+      if (selected.geoType && selected.geo.length > 0) {
+        switch (selected.geoType.toLowerCase()) {
+          case 'state':
+            geoIds = selected.geo.map((g: any) => g.stateId || g.id).filter(Boolean);
+            break;
+          case 'city':
+            geoIds = selected.geo.map((g: any) => g.cityId || g.id).filter(Boolean);
+            break;
+          case 'country':
+            geoIds = selected.geo.map((g: any) => g.countryId || g.id).filter(Boolean);
+            break;
+          case 'suburb':
+            geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
+            break;
+          case 'postalcode':
+          case 'postal code':
+            geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
+            break;
+          default:
+            geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+        }
+      } else {
+        geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+      }
+    }
+    const processed = {
+      ...selected,
+      geo: geoIds
+    };
+
     this.router.navigate(['/master/geo-location/region/region-form'], {
       info: {
         master: 'region',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url
       }
     });
   }
 
-confirmDelete(ids: string[] | string) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(ids: string[] | string) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} region(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.geoService.deleteRegion(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Region(s) deleted successfully.');
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting region(s).');
+          }
+        });
+      },
+    });
   }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} region(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.geoService.deleteRegion(idArray).subscribe({
-        next: () => {
-          this.getData(this.lastPayload);
-          this.utilityService.openSnackBar('Region(s) deleted successfully.');
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting region(s).');
-        }
-      });
-    },
-  });
-}
 
 
 

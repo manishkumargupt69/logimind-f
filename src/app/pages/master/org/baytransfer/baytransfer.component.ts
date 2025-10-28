@@ -1,55 +1,56 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { NetworkService } from '../network.service';
-import { MasterListComponent } from '@/shared/master-list.component';
-import { ItemService } from '../../item/item.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
-  selector: 'app-location',
+  selector: 'app-baytransfer',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './location.component.html',
-  styleUrl: './location.component.scss'
+  templateUrl: './baytransfer.component.html',
+  styleUrl: './baytransfer.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class LocationComponent implements OnDestroy {
+export class BaytransferComponent implements OnDestroy {
+
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
-  private NetworkService = inject(NetworkService);
+  private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
   };
+
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -57,19 +58,19 @@ export class LocationComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.itemService.getArticle(payload);
-  constructor(private route: ActivatedRoute){}
+
+  exportFn = (payload: any) => this.orgService.getBaytransfer(payload);
+
+  constructor(private route: ActivatedRoute) { }
+
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
@@ -77,10 +78,12 @@ export class LocationComponent implements OnDestroy {
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
+
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -97,81 +100,76 @@ export class LocationComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        branchStatus: { select: { codeValue: true } },
-        branchType: { select: { codeValue: true } },
-        postalCode: { select: { code: true } },
-        state: { select: { name: true } },
-        city: { select: { name: true } },
-        user: { select: { name: true}}
+      include:{
+        branch: {select: {branchCode: true}}
       }
     };
-
-    this.NetworkService.getLocation(apiPayload).subscribe(response => {
+    this.orgService.getBaytransfer(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-  addData() {
-    this.router.navigate(['master/network/location/location-form'], {
+  async addData() {
+    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
       info: {
-        master: 'location',
+        master: 'baytransfer',
         initialValue: {},
         returnUrl: this.router.url
       }
     });
   }
 
-  editData(row: any) {
+  async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
-      return
+      return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['master/network/location/location-form'], {
+    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
       info: {
-        master: 'location',
+        master: 'baytransfer',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
 
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one location to delete.');
+      this.utilityService.openSnackBar('Please select at least one bay transfer to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} location(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} bay transfer(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.NetworkService.deleteLocation(idArray).subscribe({
+        this.orgService?.deleteBaytransfer(idArray)?.subscribe({
           next: () => {
+            this.utilityService?.openSnackBar('Bay transfer(s) deleted successfully.');
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Location(s) deleted successfully.');
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting location(s).');
-          }
+            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting bay transfer(s).');
+          },
         });
-      }
+      },
     });
-
   }
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

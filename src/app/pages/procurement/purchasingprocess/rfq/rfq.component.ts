@@ -37,7 +37,10 @@ export class RfqComponent {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
+  selectedRows: any[] = [];
+  enableAddPo = false;
+  showAddPo = true;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -101,19 +104,18 @@ export class RfqComponent {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         status: {select: {codeValue: true}},
-        purchaseRequisition: {select: {purchaseRequisitionCode: true}},
         department: { select: { code: true } },
         itemGroup: { select: { itemGroupCode: true } },
         deliveryLocation: { select: { branchCode: true } },
         rfqSupplier: {
           include: {
-            rfqResponseStatus: { select: { codeValue: true } },
-            vendorCode: { select: { code: true, name: true, address1: true } }
+            status: { select: { codeValue: true } },
+            vendor: { select: { code: true, name: true, address1: true } }
           }
         },
         rfqItem: {
           include: {
-            itemCode: { select: { itemCode: true } }
+            item: { select: { itemCode: true } }
           }
         }
       }
@@ -182,4 +184,23 @@ export class RfqComponent {
     this.destroy$.complete();
   }
 
+    onAddPo() {
+    if (!this.selectedRows || this.selectedRows.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to create PO.');
+      return;
+    }
+    const selected = this.selectedRows[0];
+    const rfqId = selected.id;
+    this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
+      info: {
+        master: 'po',
+        initialValue: { rfqId },
+        returnUrl: this.router.url
+      }
+    });
+  }
+  onSelectionChange(selectedRow: any) {
+    this.selectedRows = selectedRow ? [selectedRow] : [];
+    this.enableAddPo = this.selectedRows.length === 1;
+  }
 }

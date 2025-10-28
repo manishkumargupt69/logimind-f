@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LocationComponent } from './location.component';
+import { BaytransferComponent } from './baytransfer.component';
 
-describe('LocationComponent', () => {
-  let component: LocationComponent;
-  let fixture: ComponentFixture<LocationComponent>;
+describe('BaytransferComponent', () => {
+  let component: BaytransferComponent;
+  let fixture: ComponentFixture<BaytransferComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LocationComponent]
+      imports: [BaytransferComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(LocationComponent);
+    fixture = TestBed.createComponent(BaytransferComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
