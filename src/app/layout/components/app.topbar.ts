@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, viewChild, ViewChild } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
+import { QUICK_CODE_ENDPOINTS } from '../../apiEndPoint';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '@/layout/service/layout.service';
@@ -18,6 +19,8 @@ import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
+import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
+import { ProjectNameService } from '../../shared/services/project-name.service';
 
 @Component({
   selector: '[app-topbar]',
@@ -33,11 +36,11 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
     TooltipModule
   ],
   template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
-  <a class="layout-topbar-logo" >
+  <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
     <span class="logo-hover" style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
       <img src="/images/innolabsLogo.jpeg" alt="Innolabs Logo" style="width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.3s;" />
     </span>
-    <p style="display:inline; vertical-align:middle;">TMS</p>
+  <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
     <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim">
     </svg>
   </a>
@@ -385,6 +388,7 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
 export class AppTopbar {
   layoutService = inject(LayoutService);
   auth = inject(AuthService);
+  masterDataService = inject(MasterDataService);
   quickCode: any[] = [];
   errorMessage: string = '';
   selectedLanguage: any = null;
@@ -405,6 +409,9 @@ export class AppTopbar {
   isRoleSwitching: boolean = false; // Add loading state for role switching
   isDefaultRoleUpdating: boolean = false;
   defaultRoleName: string = '';
+
+  projectName: string = 'LOGIMIND';
+  private projectNameService = inject(ProjectNameService);
 
   // Centralized persistence helpers (no behavior change, just reuse)
   private persistLanguageSelection(language: { code?: string; name?: string } | null) {
@@ -436,6 +443,9 @@ export class AppTopbar {
   }
 
   ngOnInit() {
+    this.projectNameService.loadProjectName().then((name) => {
+      this.projectName = name && name.trim() ? name : 'LOGIMIND';
+    });
     this.fetchLanguage();
     this.financialYear();
     this.FetchCompany();
@@ -445,6 +455,7 @@ export class AppTopbar {
     const loginInfo = this.auth.getLoginInfo();
     this.defaultRoleName = loginInfo?.userData?.defaultRoleName || '';
   }
+// fetchProjectName removed: now handled by ProjectNameService
 
   initializeRoleManagement() {
     // Get available roles

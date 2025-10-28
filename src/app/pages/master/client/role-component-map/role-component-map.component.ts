@@ -251,25 +251,30 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
   }
   setSelectedNodes(nodes: TreeNode[]) {
     this.selectedNodes = []; // Reset and ensure it's an array
-    const collectSelected = (tree: TreeNode[], parentHasAccess = false) => {
+    const collectSelected = (tree: TreeNode[], parentSelected = false) => {
       for (let node of tree) {
-        const currentHasAccess = node.data?.hasAccess || parentHasAccess;
-  
+        if (parentSelected) {
+          // If parent is selected, do not select this node
+          continue;
+        }
+        const currentHasAccess = node.data?.hasAccess;
         if (currentHasAccess) {
           this.selectedNodes.push(node);
-          // If parent has access, also add children for visual feedback
-          if (node.children?.length) {
-            this.addChildrenForVisualFeedback(node);
+          if (node.data?.availableActions) {
+            node.data.assignedActions = Array.isArray(node.data.assignedActions)
+              ? [...node.data.assignedActions]
+              : [];
           }
+          // Do not recurse into children if this node is selected
+          continue;
         }
-  
+        // Only recurse into children if this node is not selected
         if (node.children?.length) {
-          collectSelected(node.children, currentHasAccess);
+          collectSelected(node.children, false);
         }
       }
     };
-  
-    collectSelected(nodes);
+    collectSelected(nodes, false);
   }
 
   private addChildrenForVisualFeedback(parentNode: TreeNode) {

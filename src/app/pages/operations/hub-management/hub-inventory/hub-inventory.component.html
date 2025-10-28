@@ -37,7 +37,7 @@
             <p-calendar *ngSwitchCase="'date'"
                        [(ngModel)]="search[field.key]"
                        [showIcon]="true"
-                       dateFormat="dd/mm/yy"
+                       dateFormat="dd-M-yy"
                        [placeholder]="'Select ' + field.label.toLowerCase()"
                        [name]="'search_' + field.key"
                        [id]="'search_' + field.key"
