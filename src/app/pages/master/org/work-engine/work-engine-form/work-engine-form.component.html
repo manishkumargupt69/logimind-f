@@ -21,7 +21,7 @@
 
 							<div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
 							<!-- Document Type Field -->
-							<div class="form-field col-span-1">
+							<div class="form-field col-span-1" style="width: 100%;">
 									<label for="documentTypeId">
 										Document Type
 										<span class="text-red-500">*</span>
@@ -60,8 +60,9 @@
 										required
 										[ngClass]="{'border-red-500': (submitted && !model.fromDate) || dateError}"
 										dateFormat="yy-mm-dd"
-                                         [appendTo]="'body'"
+										[appendTo]="'body'"
 										(ngModelChange)="validateDates()"
+										[style]="{ width: '100%' }"
 									></p-calendar>
 									<div *ngIf="submitted && !model.fromDate" class="text-red-500 text-xs mt-1">
 										From Date is required
@@ -69,7 +70,7 @@
 								</div>
 
 							<!-- To Date Field -->
-							<div class="form-field col-span-1">
+							<div class="form-field col-span-1" style="width: 100%;">
 									<label for="toDate">
 										To Date
 										<span class="text-red-500">*</span>
@@ -83,8 +84,9 @@
 										required
 										[ngClass]="{'border-red-500': (submitted && !model.toDate) || dateError}"
 										dateFormat="yy-mm-dd"
-                                         [appendTo]="'body'"
+										[appendTo]="'body'"
 										(ngModelChange)="validateDates()"
+										[style]="{ width: '100%' }"
 									></p-calendar>
 									<div *ngIf="submitted && !model.toDate" class="text-red-500 text-xs mt-1">
 										To Date is required
@@ -95,7 +97,7 @@
 			</div>
 			
 		<div class="form-section mt-6">
-									<h3>Work Engine Details</h3>
+			<h3 class="text-base font-semibold tracking-wide" style="margin-bottom: 16px;">Work Engine Details</h3>
 									<div style="overflow-x:auto; width:100%;">
 										<table style="width:100%; border-collapse:collapse; table-layout:auto;">
 											<thead>
@@ -111,39 +113,39 @@
 											<tbody>
 												<tr *ngFor="let row of model.details; let i = index">
 													<!-- Department Dropdown -->
-													   <td style="border:1px solid #e0e0e0; padding:4px 8px; max-width: 180px;">
-																			   <p-dropdown
-																				   [options]="departmentOptions"
-																				   [(ngModel)]="row.departmentId"
-																				   [optionLabel]="'name'"
-																				   [optionValue]="'id'"
-																				   [placeholder]="'Select Department'"
-																				   [showClear]="true"
-																				   [filter]="true"
-																				   name="departmentId_{{i}}"
-																				   [appendTo]="'body'"
-																				   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-																				   [style]="{ width: '160px', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }"
-																			   ></p-dropdown>
-													   </td>
+													<td style="border:1px solid #e0e0e0; padding:4px 8px; width:auto; word-break:break-word; white-space:normal;">
+														<p-dropdown
+															[options]="departmentOptions"
+															[(ngModel)]="row.departmentId"
+															[optionLabel]="'name'"
+															[optionValue]="'id'"
+															[placeholder]="'Select Department'"
+															[showClear]="true"
+															[filter]="true"
+															name="departmentId_{{i}}"
+															[appendTo]="'body'"
+															[panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+													[style]="{ width: '100%', wordBreak: 'break-word', whiteSpace: 'normal', overflow: 'visible' }"
+														></p-dropdown>
+													</td>
 													<!-- Level Dropdown -->
-													   <td style="border:1px solid #e0e0e0; padding:4px 8px; max-width: 180px;">
-																			   <p-dropdown
-																				   [options]="levelOptions"
-																				   [(ngModel)]="row.levelId"
-																				   [optionLabel]="'codeValue'"
-																				   [optionValue]="'id'"
-																				   [placeholder]="'Select Level'"
-																				   [showClear]="true"
-																				   [filter]="true"
-																				   name="levelId_{{i}}"
-																				   [appendTo]="'body'"
-																				   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-																				   (ngModelChange)="onLevelChange(i)"
-																				   [style]="{ width: '160px', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }"
-																			   ></p-dropdown>
-																			   <div *ngIf="row.levelError" class="text-red-500 text-xs mt-1">{{ row.levelError }}</div>
-													   </td>
+													<td style="border:1px solid #e0e0e0; padding:4px 8px; width:auto; word-break:break-word; white-space:normal;">
+														<p-dropdown
+															[options]="levelOptions"
+															[(ngModel)]="row.levelId"
+															[optionLabel]="'codeValue'"
+															[optionValue]="'id'"
+															[placeholder]="'Select Level'"
+															[showClear]="true"
+															[filter]="true"
+															name="levelId_{{i}}"
+															[appendTo]="'body'"
+															[panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+															(ngModelChange)="onLevelChange(i)"
+													[style]="{ width: '100%', wordBreak: 'break-word', whiteSpace: 'normal', overflow: 'visible' }"
+														></p-dropdown>
+														<div *ngIf="row.levelError" class="text-red-500 text-xs mt-1">{{ row.levelError }}</div>
+													</td>
 													<!-- From Number -->
 													<td style="border:1px solid #e0e0e0; padding:4px 8px;">
 														<input type="number" [(ngModel)]="row.from" name="from_{{i}}" class="p-inputtext p-component" style="width:100%;" min="0" placeholder="Enter value" readonly />
@@ -154,20 +156,20 @@
 														<input type="number" [(ngModel)]="row.to" name="to_{{i}}" class="p-inputtext p-component" style="width:100%;" min="0" placeholder="Enter value" (ngModelChange)="onToChange(i)" />
 													</td>
 													<!-- Roles MultiSelect -->
-													   <td style="border:1px solid #e0e0e0; padding:4px 8px; max-width: 200px;">
-																			   <p-multiSelect
-																				   [options]="roleOptions"
-																				   [(ngModel)]="row.roleIds"
-																				   [optionLabel]="'roleName'"
-																				   [optionValue]="'id'"
-																				   [placeholder]="'Select Roles'"
-																				   display="chip"
-																				   name="roleIds_{{i}}"
-																				   [appendTo]="'body'"
-																				   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-																				   [style]="{ width: '180px', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }"
-																			   ></p-multiSelect>
-													   </td>
+													<td style="border:1px solid #e0e0e0; padding:4px 8px; width:auto; word-break:break-word; white-space:normal;">
+														<p-multiSelect
+															[options]="roleOptions"
+															[(ngModel)]="row.roleIds"
+															[optionLabel]="'roleName'"
+															[optionValue]="'id'"
+															[placeholder]="'Select Roles'"
+															display="chip"
+															name="roleIds_{{i}}"
+															[appendTo]="'body'"
+															[panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+													[style]="{ width: '100%', wordBreak: 'break-word', whiteSpace: 'normal', overflow: 'visible' }"
+														></p-multiSelect>
+													</td>
 													<!-- Action -->
 													<!-- Action column removed: no delete button needed -->
 												</tr>

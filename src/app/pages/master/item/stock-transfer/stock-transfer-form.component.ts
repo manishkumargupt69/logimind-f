@@ -290,7 +290,7 @@ export class StockTransferFormComponent implements OnInit {
             });
         }
         // Load From/To Location
-        this.networkService.getLocation({ page: 1, limit: 100 }).subscribe(res => {
+        this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc' }).subscribe(res => {
             const locations = (res?.data?.data || []);
             this.optionsMap['fromLocationId'] = locations;
             this.optionsMap['toLocationId'] = locations;
@@ -303,6 +303,8 @@ export class StockTransferFormComponent implements OnInit {
         this.itemService.getItem({
             page: 1,
             limit: 100,
+            sortBy: 'itemCode',
+            sortOrder: 'asc',
             include: {
                 itemGroup: { select: { itemGroupName: true } },
                 itemSubGroup: { select: { itemSubGroupName: true } },
@@ -324,11 +326,11 @@ export class StockTransferFormComponent implements OnInit {
             this.optionsMap['itemSubGroupName'] = res?.data?.data || [];
         });
         // Load UOM
-        this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'UOM' } }).subscribe(res => {
+        this.masterService.getOptions('quick/search-generalCode', { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'UOM' } }).subscribe(res => {
             this.optionsMap['uomId'] = res?.data?.data || [];
         });
         // Load Stock Status
-        this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'StockStatus' } }).subscribe(res => {
+        this.masterService.getOptions('quick/search-generalCode', { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'StockStatus' } }).subscribe(res => {
             this.optionsMap['stockStatusId'] = res?.data?.data || [];
         });
         // Wait a short time for all requests (or use forkJoin for strictness)
