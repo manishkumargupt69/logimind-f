@@ -237,6 +237,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
@@ -317,6 +318,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
@@ -344,6 +346,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -453,6 +456,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
@@ -462,7 +466,6 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dependent',
                 endpoint: 'state/search-state',
-                params: {},
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 parentField: 'countryId',
@@ -480,6 +483,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -496,6 +500,38 @@ export class MasterFieldConfigService {
                 payload: {
                   sortBy: 'name',
                   sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'postalCode',
+              label: 'Postal Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
+              },
+              placeholder: 'Select postal Code',
+              options: {
+                type: 'dependent',
+                endpoint: 'postalCode/search-postalCode',
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
                 }
               }
             },
@@ -536,39 +572,6 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Suburb Name',
               transformType: 'capitalize'
             },
-            {
-              name: 'postalCode',
-              label: 'Postal Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select at least one postal code'
-                }
-              },
-              placeholder: 'Select Postal Code',
-              options: {
-                type: 'dynamic',
-                endpoint: 'postalCode/search-postalCode',
-                payload: {
-                  include: {
-                    area: true
-                  }
-                },
-                responseTransform: (response: any) => {
-                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                  return areas.sort((a: { code: string }, b: { code: string }) =>
-                    a.code.localeCompare(b.code)
-                  );
-                },
-                optionLabel: 'code',
-                optionValue: 'id'
-              }
-            }
           ]
         }
       ]
@@ -699,7 +702,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -859,7 +865,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -1019,7 +1028,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -1422,7 +1434,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Password',
             },
-             {
+            {
               name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
@@ -1478,6 +1490,9 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations:{
+                  required: true
+                },
                 errorMessages: {
                   required: 'Please select a state'
                 }
@@ -1502,6 +1517,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -1528,24 +1544,31 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
-            }
+            },
           ]
         },
 
@@ -1686,6 +1709,9 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations:{
+                  required: true
+                },
                 errorMessages: {
                   required: 'Please select a state'
                 }
@@ -1710,6 +1736,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -1736,24 +1763,31 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations: {
+                  required: true
+                },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
-                optionValue: 'id'
+                optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
-            }
+            },
           ]
         },
         {
@@ -4885,7 +4919,7 @@ export class MasterFieldConfigService {
                 payload: { filters: { codeType: 'BranchStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 responseTransform: (response: any) => {
                   return response.data?.data?.filter((status: any) => status.codeValue !== 'Close');
-                },  
+                },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -5067,16 +5101,20 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
+                parentField: 'cityId',
                 payload: {
-                  include: { area: true }
-                },
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
             },
           ]
@@ -5489,23 +5527,27 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a postal code'
+                  required: 'Please select postal code'
                 }
               },
-              placeholder: 'Select a Postal Code',
+              placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
-            }
+            },
           ]
         },
         {
@@ -6106,6 +6148,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
@@ -6115,7 +6158,6 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dependent',
                 endpoint: 'state/search-state',
-                params: {},
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 parentField: 'countryId',
@@ -6133,6 +6175,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -6168,16 +6211,20 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
-                optionValue: 'id'
+                optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
             },
           ]
@@ -6830,7 +6877,10 @@ export class MasterFieldConfigService {
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
                         responseTransform: (response: any) => {
-                          return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                          const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                          return areas.sort((a: { code: string }, b: { code: string }) =>
+                            a.code.localeCompare(b.code)
+                          );
                         },
                         optionLabel: 'code',
                         optionValue: 'id',
@@ -6962,7 +7012,10 @@ export class MasterFieldConfigService {
                       'Postalcode': {
                         endpoint: 'postalCode/search-postalCode',
                         responseTransform: (response: any) => {
-                          return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                          const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                          return areas.sort((a: { code: string }, b: { code: string }) =>
+                            a.code.localeCompare(b.code)
+                          );
                         },
                         optionLabel: 'code',
                         optionValue: 'id',
@@ -7387,6 +7440,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a state'
@@ -7396,7 +7450,6 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dependent',
                 endpoint: 'state/search-state',
-                params: {},
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 parentField: 'countryId',
@@ -7414,6 +7467,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -7449,18 +7503,22 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
-            }
+            },
           ]
         },
         {
@@ -8003,6 +8061,9 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
+                validations:{
+                  required: true
+                },
                 errorMessages: {
                   required: 'Please select a state'
                 }
@@ -8027,6 +8088,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
+                  required: true
                 },
                 errorMessages: {
                   required: 'Please select a city'
@@ -8062,16 +8124,20 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
             },
             {
@@ -8784,7 +8850,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -8948,7 +9017,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -9216,7 +9288,10 @@ export class MasterFieldConfigService {
                           'Postalcode': {
                             endpoint: 'postalCode/search-postalCode',
                             responseTransform: (response: any) => {
-                              return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                              const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                              return areas.sort((a: { code: string }, b: { code: string }) =>
+                                a.code.localeCompare(b.code)
+                              );
                             },
                             optionLabel: 'code',
                             optionValue: 'id',
@@ -9405,7 +9480,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -9514,7 +9592,10 @@ export class MasterFieldConfigService {
                   'Postalcode': {
                     endpoint: 'postalCode/search-postalCode',
                     responseTransform: (response: any) => {
-                      return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                      return areas.sort((a: { code: string }, b: { code: string }) =>
+                        a.code.localeCompare(b.code)
+                      );
                     },
                     optionLabel: 'code',
                     optionValue: 'id',
@@ -9925,7 +10006,10 @@ export class MasterFieldConfigService {
                 endpoint: 'country/search-country',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
               }
             },
             {
@@ -9946,13 +10030,13 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dependent',
                 endpoint: 'state/search-state',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 parentField: 'countryId',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
               }
             },
             {
@@ -9973,13 +10057,14 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dependent',
                 endpoint: 'city/search-city',
-                payload: {
-                  sortBy: 'name',
-                  sortOrder: 'asc'
-                },
+                params: {},
                 optionLabel: 'name',
                 optionValue: 'id',
                 parentField: 'stateId',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                }
               }
             },
             {
@@ -9998,18 +10083,22 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
-            }
+            },
           ]
         },
         {
@@ -10739,25 +10828,23 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select postal code'
-                }
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: { field: 'permCityId', mapTo: 'cityId' },
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
             },
           ]
@@ -10869,25 +10956,23 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select postal code'
-                }
               },
               placeholder: 'Select postal Code',
               options: {
-                type: 'dynamic',
-                payload: {
-                  include: { area: true }
-                },
+                type: 'dependent',
                 endpoint: 'postalCode/search-postalCode',
-                responseTransform: (response: any) => {
-                  return response.data?.data?.flatMap((postalCode: any) => postalCode?.area);
+                parentField: { field: 'tempCityId', mapTo: 'cityId' },
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
                 },
                 optionLabel: 'code',
                 optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
               }
             },
           ]
