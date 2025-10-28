@@ -57,7 +57,7 @@ export class MasterFormComponent {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'location', 'ship-point', 'driver',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine','baytransfer'].includes(segment)
@@ -149,7 +149,7 @@ export class MasterFormComponent {
       'user': '/master/org/user',
       'transport-route': '/master/network/route',
       'service-network': '/master/network/service-network',
-      'location': '/master/network/location',
+      'branch': '/master/network/branch',
       'ship-point': '/master/network/ship-point',
       'customer': '/master/party/customer',
       'vendor': '/master/party/vendor',

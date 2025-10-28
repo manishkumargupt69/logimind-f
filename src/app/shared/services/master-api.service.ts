@@ -119,7 +119,7 @@ export class MasterApiService {
       'user': USER_ENDPOINTS,
       'transport-route': TRANSPORT_ROUTE_ENDPOINTS,
       'service-network': SERVICE_NETWORK_ENDPOINTS,
-      'location': LOCATION_ENDPOINTS,
+      'branch': LOCATION_ENDPOINTS,
       'ship-point': SHIP_POINT_ENDPOINTS,
       'customer': CUSTOMER_ENDPOINTS,
       'vendor': VENDOR_ENDPOINTS,

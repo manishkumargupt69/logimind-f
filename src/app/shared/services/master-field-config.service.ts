@@ -4838,7 +4838,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'location') {
+    if (master === 'branch') {
       return [
         {
           group: 'Basic Information',
@@ -4924,23 +4924,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Branch Open Date'
-            },
-            {
-              name: 'branchCloseDate',
-              label: 'Branch Close Date',
-              colClass: 'col-span-3',
-              config: {
-                type: 'date',
-                editable: true,
-                minDate: new Date(),
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'Branch Close date is required'
-                }
-              },
-              placeholder: 'Select Branch Close Date'
             },
             {
               name: 'branchManager',

@@ -3,12 +3,12 @@ import { Routes } from "@angular/router";
 import { NetworkComponent } from "./network.component";
 import { TransportRouteComponent } from "./transport-route/transport-route.component";
 import { ServiceNetworkComponent } from "./service-network/service-network.component";
-import { LocationComponent } from "./location/location.component";
 import { ShipPointComponent } from "./ship-point/ship-point.component";
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { PrefixComponent } from "./prefix/prefix.component";
 import { TransportRouteFormComponent } from "./transport-route/transport-route-form/transport-route-form.component";
+import { BranchComponent } from "./branch/branch.component";
 
 export const NETWORK_ROUTES: Routes = [
     {
@@ -34,12 +34,12 @@ export const NETWORK_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'location',
+        path: 'branch',
         data: { breadcrumb: 'Branch Master' },
-        component: LocationComponent
+        component: BranchComponent
     },
     {
-        path: 'location/location-form',
+        path: 'branch/branch-form',
         data: { breadcrumb: 'Branch Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]

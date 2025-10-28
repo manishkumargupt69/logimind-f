@@ -4,30 +4,28 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { NetworkService } from '../network.service';
-import { MasterListComponent } from '@/shared/master-list.component';
-import { ItemService } from '../../item/item.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { MasterListComponent } from '@/shared/master-list.component';
 
 @Component({
-  selector: 'app-location',
+  selector: 'app-branch',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './location.component.html',
-  styleUrl: './location.component.scss'
+  templateUrl: './branch.component.html',
+  styleUrl: './branch.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class LocationComponent implements OnDestroy {
+export class BranchComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
   private NetworkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -57,7 +55,7 @@ export class LocationComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.itemService.getArticle(payload);
+  exportFn = (payload: any) => this.NetworkService.getLocation(payload);
   constructor(private route: ActivatedRoute){}
   ngOnInit(): void {
     // First try to get from query params
@@ -101,7 +99,7 @@ export class LocationComponent implements OnDestroy {
         branchStatus: { select: { codeValue: true } },
         branchType: { select: { codeValue: true } },
         postalCode: { select: { code: true } },
-        state: { select: { name: true } },
+        state: { select: { nameCode: true } },
         city: { select: { name: true } },
         user: { select: { name: true}}
       }
@@ -114,9 +112,9 @@ export class LocationComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['master/network/location/location-form'], {
+    this.router.navigate(['master/network/branch/branch-form'], {
       info: {
-        master: 'location',
+        master: 'branch',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -131,9 +129,9 @@ export class LocationComponent implements OnDestroy {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     console.log(selected, 'row');
-    this.router.navigate(['master/network/location/location-form'], {
+    this.router.navigate(['master/network/branch/branch-form'], {
       info: {
-        master: 'location',
+        master: 'branch',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -144,23 +142,23 @@ export class LocationComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one location to delete.');
+      this.utilityService.openSnackBar('Please select at least one branch to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} location(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} branch(es)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.NetworkService.deleteLocation(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Location(s) deleted successfully.');
+            this.utilityService.openSnackBar('Branch(es) deleted successfully.');
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting location(s).');
+            this.utilityService.openSnackBar('Error deleting branch(es).');
           }
         });
       }
