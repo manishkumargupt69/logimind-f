@@ -1,0 +1,87 @@
+<div class="p-card">
+  <div class="hub-header">
+    <div class="hub-header-content">
+      <div class="hub-title-section">
+        <h2 class="hub-main-title">
+          <i class="pi pi-box"></i>
+          <span>Freight Consolidation <span class="hub-title-divider">/</span> Scan & Build</span>
+        </h2>
+        <div class="hub-subtitle">Scan and consolidate packages for dispatch</div>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="onSave()">
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-3">
+        <label>FC Location</label>
+        <input pInputText formControlName="fcLocation" readonly />
+      </div>
+      <div class="col-span-3">
+        <label>FC#</label>
+        <input pInputText formControlName="fcNumber" readonly />
+      </div>
+      <div class="col-span-3">
+        <label>FC Date</label>
+        <input pInputText formControlName="fcDate" readonly />
+      </div>
+      <div class="col-span-3">
+        <label>FC Destination</label>
+        <p-dropdown formControlName="fcDestination" [options]="fcDestinationOptions" placeholder="Select location"></p-dropdown>
+      </div>
+      <div class="col-span-3">
+        <label>Output GHU Type</label>
+        <p-dropdown formControlName="outputGhuType" [options]="outputGhuTypeOptions" placeholder="Select type"></p-dropdown>
+      </div>
+      <div class="col-span-3">
+        <label>GHU#</label>
+        <input pInputText formControlName="ghuNumber" />
+      </div>
+      <div class="col-span-2">
+        <label>GHU Capacity Wt (Kg)</label>
+        <input pInputText formControlName="ghuCapacityWeight" readonly />
+      </div>
+      <div class="col-span-2">
+        <label>GHU Capacity Volume (CFT)</label>
+        <input pInputText formControlName="ghuCapacityVolume" readonly />
+      </div>
+      <div class="col-span-2">
+        <label>GHU Actual Weight</label>
+        <input pInputText formControlName="ghuActualWeight" readonly />
+      </div>
+    </div>
+    <div class="mt-6 flex gap-4 items-end">
+      <div class="flex flex-col">
+        <label>Scan – Input GHU/GC#/Package#</label>
+        <input pInputText formControlName="scanInput" (keyup.enter)="onScan()" />
+      </div>
+      <button pButton type="button" label="Scan" (click)="onScan()"></button>
+    </div>
+    <div class="mt-8">
+      <p-table [value]="scannedPackages.length ? scannedPackages : demoPackages" class="p-datatable-sm modern-table p-datatable-striped p-datatable-gridlines">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>GHU#</th>
+            <th>GC#</th>
+            <th>Package#</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Weight</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>{{ row.ghuNumber }}</td>
+            <td>{{ row.gcNumber }}</td>
+            <td>{{ row.packageNumber }}</td>
+            <td>{{ row.origin }}</td>
+            <td>{{ row.destination }}</td>
+            <td>{{ row.weight }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="mt-8 flex justify-end">
+      <button pButton type="submit" label="Save" class="p-button-primary"></button>
+    </div>
+  </form>
+</div>
