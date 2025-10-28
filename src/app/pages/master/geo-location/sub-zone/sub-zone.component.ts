@@ -100,16 +100,17 @@ export class SubZoneComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
-        geo : {
-        include : {
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        zone: { select: { name: true } },
-        suburb: { select: { name: true } },
-        region: { select: { name: true } },
-        postalCode: { select: { code: true } }
-      },
-      }
+        geo: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            zone: { select: { name: true } },
+            suburb: { select: { name: true } },
+            region: { select: { name: true } },
+            postalCode: { select: { code: true } },
+            subZone: { select: { name: true } }
+          },
+        }
       }
     };
     this.geoService.getSubZone(apiPayload).subscribe(response => {
@@ -135,11 +136,44 @@ export class SubZoneComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
+    // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
+    let geoIds: string[] = [];
+    if (Array.isArray(selected.geo)) {
+      // Use correct id field based on geoType
+      if (selected.geoType && selected.geo.length > 0) {
+        switch (selected.geoType.toLowerCase()) {
+          case 'state':
+            geoIds = selected.geo.map((g: any) => g.stateId || g.id).filter(Boolean);
+            break;
+          case 'city':
+            geoIds = selected.geo.map((g: any) => g.cityId || g.id).filter(Boolean);
+            break;
+          case 'country':
+            geoIds = selected.geo.map((g: any) => g.countryId || g.id).filter(Boolean);
+            break;
+          case 'suburb':
+            geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
+            break;
+          case 'postalcode':
+          case 'postal code':
+            geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
+            break;
+          default:
+            geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+        }
+      } else {
+        geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
+      }
+    }
+    const processed = {
+      ...selected,
+      geo: geoIds
+    };
+
     this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
       info: {
         master: 'subzone',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url
       }
     });

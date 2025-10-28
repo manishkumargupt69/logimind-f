@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS } from '@/apiEndPoint';
+import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, BAY_TRANSFER_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -276,6 +276,32 @@ export class OrgService {
     );
   }
 
+  // bay transfer
+  getBaytransfer(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteBaytransfer(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateBaytransfer(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addBaytransfer(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['ADD']}`, data
+    );
+  }
 
 }
 

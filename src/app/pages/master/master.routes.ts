@@ -56,7 +56,11 @@ export const MASTER_ROUTES: Routes = [
         data: { breadcrumb: 'Finance' },
         loadChildren: () => import('./finance/finance.route').then(f => f.FINANCE_ROUTES)
       },
-      // Add more masters here
+      {
+        path: '',
+        redirectTo: '/dashboards',
+        pathMatch: 'full'
+      }
     ]
   }
 ];
