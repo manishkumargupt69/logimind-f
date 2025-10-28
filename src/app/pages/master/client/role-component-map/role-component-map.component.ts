@@ -34,17 +34,24 @@ import { UtilityService } from '@/layout/service/utility.service';
   styleUrls: ['./role-component-map.component.scss']
 })
 export class RoleComponentMapComponent implements OnInit {
+
   moduleName = '';
   componentName = '';
   roleOptions: { roleName: string; id: number }[] = [];
   treeStructure: TreeNode[] = [];  // Avoid undefined error
-  selectedNodes: any[] = [];  form!: FormGroup;
+  selectedNodes: any[] = [];
+  form!: FormGroup;
 
   
  
-constructor(private commonFunctionService: CommonFunctionService ,private route: ActivatedRoute,private orgService: OrgService , private fb: FormBuilder,private router: Router,private utilityService: UtilityService) {
-
-}
+  constructor(
+    private commonFunctionService: CommonFunctionService,
+    private route: ActivatedRoute,
+    private orgService: OrgService,
+    private fb: FormBuilder,
+    private router: Router,
+    private utilityService: UtilityService,
+  ) {}
 
   ngOnInit(): void {
     // First try to get from query params
@@ -80,8 +87,14 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
     });
   }
   isParentSelected(node: TreeNode): boolean {
-    if (!node.parent) return false; // no parent → root node
-    return this.selectedNodes.includes(node.parent);
+    let current = node.parent;
+    while (current) {
+      if (this.selectedNodes.includes(current)) {
+        return true;
+      }
+      current = current.parent;
+    }
+    return false;
   }
 
   hasSelectedChildren(node: TreeNode): boolean {
@@ -154,23 +167,24 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
       if (!this.selectedNodes.find(n => n.key === node.key)) {
         this.selectedNodes = [...this.selectedNodes, node];
       }
-      
+      // Set hasAccess true for selected node
+      if (node.data) {
+        node.data.hasAccess = true;
+      }
       // If parent is selected, remove children from selection
       if (node.children?.length) {
         this.removeChildrenFromSelection(node);
       }
-      
       // If child is selected, remove parent from selection
       this.removeParentFromSelection(node);
     } else {
       // Remove the node from selection
       this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
-      
-      // Clear the assigned actions when node is unchecked
+      // Set hasAccess false for unselected node
       if (node.data) {
+        node.data.hasAccess = false;
         node.data.assignedActions = [];
       }
-      
       // If parent is unselected, add children back to selection if they had access
       if (node.children?.length) {
         this.addChildrenBackToSelection(node);
@@ -257,9 +271,11 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
           // If parent is selected, do not select this node
           continue;
         }
-        const currentHasAccess = node.data?.hasAccess;
+        const currentHasAccess = node?.data?.hasAccess;
         if (currentHasAccess) {
           this.selectedNodes.push(node);
+          // Ensure hasAccess is true for selected node
+          node.data.hasAccess = true;
           if (node.data?.availableActions) {
             node.data.assignedActions = Array.isArray(node.data.assignedActions)
               ? [...node.data.assignedActions]
@@ -267,6 +283,9 @@ constructor(private commonFunctionService: CommonFunctionService ,private route:
           }
           // Do not recurse into children if this node is selected
           continue;
+        } else {
+          // Ensure hasAccess is false for unselected node
+          node.data.hasAccess = false;
         }
         // Only recurse into children if this node is not selected
         if (node.children?.length) {
