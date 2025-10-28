@@ -104,19 +104,18 @@ export class RfqComponent {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         status: {select: {codeValue: true}},
-        purchaseRequisition: {select: {purchaseRequisitionCode: true}},
         department: { select: { code: true } },
         itemGroup: { select: { itemGroupCode: true } },
         deliveryLocation: { select: { branchCode: true } },
         rfqSupplier: {
           include: {
-            rfqResponseStatus: { select: { codeValue: true } },
-            vendorCode: { select: { code: true, name: true, address1: true } }
+            status: { select: { codeValue: true } },
+            vendor: { select: { code: true, name: true, address1: true } }
           }
         },
         rfqItem: {
           include: {
-            itemCode: { select: { itemCode: true } }
+            item: { select: { itemCode: true } }
           }
         }
       }

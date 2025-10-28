@@ -104,10 +104,10 @@ export class VendorComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         postalCode: { select: { code: true } },
-        state: { select: { name: true } },
+        state: { select: { nameCode: true } },
         city: { select: { name: true } },
-        country: { select: { name: true } },
-        companycode: { select: { name: true } },
+        country: { select: { nameCode: true } },
+        companycode: { select: { nameCode: true } },
         vendorType: { select: { codeValue: true } },
         vendorStatus: { select: { codeValue: true } },
         vendorRating: { select: { codeValue: true } },
