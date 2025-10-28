@@ -818,7 +818,8 @@ export class MasterListComponent implements OnInit, OnChanges {
             sortable: s.sortable ?? true,
             filter: s.filter ?? true,
             isNested: s.isNested ?? false,
-            nestedHeaders: s.nestedHeaders ?? []
+            nestedHeaders: s.nestedHeaders ?? [],
+            isDate: s.isDate ?? false // propagate isDate if present
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
@@ -842,6 +843,19 @@ export class MasterListComponent implements OnInit, OnChanges {
                 return loc && loc.latitude && loc.longitude
                   ? `${loc.latitude} - ${loc.longitude}`
                   : '';
+              };
+            }
+            // Inject valueFormatter for isDate columns
+            if (setting.isDate) {
+              valueFormatter = (params: any) => {
+                if (!params.value) return '';
+                const date = new Date(params.value);
+                if (isNaN(date.getTime())) return params.value;
+                // Format as dd-MMM-yy with uppercase month (e.g., 30-AUG-22)
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = date.toLocaleString('en-US', { month: 'short' });
+                const year = date.getFullYear().toString().slice(-2);
+                return `${day}-${month}-${year}`;
               };
             }
 
