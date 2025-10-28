@@ -120,6 +120,43 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
   /**
+   * Typeahead handler for select/multi-select dropdowns. Fetches options from API as user types.
+   */
+  onDropdownTypeahead(event: any, field: any) {
+    const searchTerm = event?.filter ?? '';
+    // Only trigger for dynamic type fields
+    if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
+      // Use the optionLabel field as the filter key
+      const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+      const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}), ...filterObj } };
+      this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
+        this.fieldOptions[field.name] = options;
+      });
+    } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
+      // For dependent fields, use parent value and search term
+      const parentValue = this.form.get(field.options.parentField)?.value;
+      if (parentValue) {
+        // Use the optionLabel field as the filter key for dependent as well
+        const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+        const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+        // Optionally, you can extend this to pass filterObj to dependent API if needed
+        // For now, still filter client-side if API doesn't support search
+        this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+          .subscribe((options: any[]) => {
+            if (searchTerm) {
+              this.fieldOptions[field.name] = options.filter((opt: any) => {
+                const label = filterKey;
+                return (opt[label] || '').toLowerCase().includes(searchTerm.toLowerCase());
+              });
+            } else {
+              this.fieldOptions[field.name] = options;
+            }
+          });
+      }
+    }
+  }
+  /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */

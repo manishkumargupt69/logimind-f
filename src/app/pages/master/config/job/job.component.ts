@@ -104,6 +104,7 @@ export class JobComponent implements OnDestroy {
         "id": true,
         "instructions": true,
         "description": true,
+        "TaskMaster": true,
         "jobName": {
           "select": {
             "id": true,
