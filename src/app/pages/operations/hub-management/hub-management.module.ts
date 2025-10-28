@@ -16,6 +16,7 @@ import { FreightConversionComponent } from './freight-conversion/freight-convers
 import { BayTransferComponent } from './bay-transfer/bay-transfer.component';
 import { CollectionSummaryComponent } from './collection-summary/collection-summary.component';
 import { FailedDeliveryComponent } from './failed-delivery/failed-delivery.component';
+import { FreightConsolidationComponent } from './freight-consolidation/freight-consolidation.component';
 
 const routes: Routes = [
   { path: '', component: HubManagementLandingComponent },
@@ -23,13 +24,13 @@ const routes: Routes = [
   { path: 'loading', component: HubLoadingComponent },
   { path: 'inventory', component: HubInventoryComponent },
   { path: 'freight-conversion', component: FreightConversionComponent },
+  { path: 'freight-consolidation', component: FreightConsolidationComponent },
   { path: 'bay-transfer', component: BayTransferComponent },
   { path: 'collection-summary', component: CollectionSummaryComponent },
   { path: 'failed-delivery', component: FailedDeliveryComponent }
 ];
 
 @NgModule({
-  declarations: [],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -39,6 +40,7 @@ const routes: Routes = [
     CalendarModule,
     ButtonModule,
     InputTextModule,
+    RouterModule.forChild(routes),
     HubManagementComponent,
     HubReceiptComponent,
     HubLoadingComponent,
@@ -47,8 +49,8 @@ const routes: Routes = [
     BayTransferComponent,
     CollectionSummaryComponent,
     FailedDeliveryComponent,
-  HubManagementLandingComponent,
-  RouterModule.forChild(routes)
+    HubManagementLandingComponent,
+    FreightConsolidationComponent
   ]
 })
 export class HubManagementModule { }
