@@ -1722,7 +1722,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id',
                 parentField: 'stateId',
                 payload: {
-                  sortBy: 'nameCode',
+                  sortBy: 'name',
                   sortOrder: 'asc'
                 }
               }
