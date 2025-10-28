@@ -18,7 +18,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const language = localStorage?.getItem('selectedLanguage') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
     let headers: { [key: string]: string } = {};
-  
+
     if (token) {
       headers['Authorization'] = `${token}`;
     }
