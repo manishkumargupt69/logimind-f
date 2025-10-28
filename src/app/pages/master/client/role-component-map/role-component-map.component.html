@@ -42,7 +42,7 @@
                  <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">(Parent Selected)</span>
             </div>
             <div
-            *ngIf="node?.data?.availableActions?.length && !isParentSelected(node) && !hasSelectedChildren(node)"
+            *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
             class="min-w-[300px] max-w-sm"
             (click)="$event.stopPropagation()"
           >

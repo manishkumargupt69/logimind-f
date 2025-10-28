@@ -1,4 +1,5 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
+import { ProjectNameService } from '@/shared/services/project-name.service';
 import {LayoutService} from '@/layout/service/layout.service';
 import {FormsModule} from '@angular/forms';
 import {DrawerModule} from 'primeng/drawer';
@@ -10,13 +11,19 @@ import {DrawerModule} from 'primeng/drawer';
     template: `<p-drawer [(visible)]="rightMenuActive" position="right">
         <ng-template #headless>
             <div class="p-7">
-            TMS
+            {{ projectName }}
             </div>
         </ng-template>
     </p-drawer>`
 })
-export class AppRightMenu {
+export class AppRightMenu implements OnInit {
     layoutService = inject(LayoutService);
+    projectNameService = inject(ProjectNameService);
+    projectName: string = 'LOGIMIND';
+
+    ngOnInit() {
+        this.projectNameService.loadProjectName().then(name => this.projectName = name);
+    }
 
     get rightMenuActive(): boolean {
         return this.layoutService.layoutState().rightMenuActive;
