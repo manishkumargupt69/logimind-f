@@ -4643,10 +4643,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'ghu/search-ghu',
-            optionLabel: 'code',
+            optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
-              sortBy: 'code',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           }
@@ -7994,6 +7994,25 @@ export class MasterFieldConfigService {
                 { label: 'Consignee', value: 'CONSIGNEE' }
               ],
               placeholder: 'type'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Equipment name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
             },
             {
               name: 'customerId',
