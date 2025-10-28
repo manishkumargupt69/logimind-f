@@ -16,6 +16,7 @@ export interface ColumnSetting {
   width?: number | null;
   isNested?: boolean;
   nestedHeaders?: { field: string; headerName: string }[];
+  isDate?: boolean; // <-- Add isDate property
 }
 
 @Component({
