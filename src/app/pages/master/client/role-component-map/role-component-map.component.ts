@@ -174,9 +174,42 @@ export class RoleComponentMapComponent implements OnInit {
       // If parent is selected, remove children from selection
       if (node.children?.length) {
         this.removeChildrenFromSelection(node);
+        // Clear assignedActions and hasAccess for all children so their actions are not visible
+        const clearChildActions = (n: TreeNode) => {
+          if (n.data) {
+            n.data.assignedActions = [];
+            n.data.hasAccess = false;
+          }
+          if (n.children?.length) {
+            n.children.forEach(clearChildActions);
+          }
+        };
+        node.children.forEach(clearChildActions);
       }
       // If child is selected, remove parent from selection
       this.removeParentFromSelection(node);
+
+      // --- NEW LOGIC: If all siblings are selected, select parent and unselect all siblings ---
+      if (node.parent && node.parent.children) {
+        const parent = node.parent;
+        const siblings = parent.children ?? [];
+        const allSiblingsSelected = siblings.length > 0 && siblings.every(child => this.selectedNodes.find(n => n.key === child.key));
+        if (allSiblingsSelected && parent && parent.key !== undefined) {
+          // Select parent
+          if (!this.selectedNodes.find(n => n.key === parent.key)) {
+            this.selectedNodes = [...this.selectedNodes, parent];
+            if (parent.data) parent.data.hasAccess = true;
+          }
+          // Unselect all siblings (children)
+          siblings.forEach(child => {
+            this.selectedNodes = this.selectedNodes.filter(n => n.key !== child.key);
+            if (child.data) {
+              child.data.hasAccess = false;
+              child.data.assignedActions = [];
+            }
+          });
+        }
+      }
     } else {
       // Remove the node from selection
       this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
