@@ -340,7 +340,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         order: match?.order ?? index,
         width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
-        nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? []
+        nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
+        isDate: match?.isDate ?? false // ensure isDate is included
       };
     });
   }
@@ -665,6 +666,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     const newSettings: ColumnSetting[] = columnState.map((state, index) => {
       const colDef = this.columnDefs.find(c => c.field === state.colId);
+      // Try to preserve isDate from previous columnSettings if present
+      const prevSetting = this.columnSettings.find(s => s.field === state.colId);
       return {
         field: state.colId,
         headerName: colDef?.headerName || state.colId,
@@ -672,9 +675,9 @@ export class MasterListComponent implements OnInit, OnChanges {
         order: index,
         width: state.width ?? null,
         isNested: (colDef as any)?.['isNested'] ?? false,
-        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? []
+        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
+        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false // preserve isDate if present
       };
-
     });
     console.log('📝 Saving column settings including width:', newSettings);
 
@@ -868,6 +871,7 @@ export class MasterListComponent implements OnInit, OnChanges {
               editable: false,
               width: setting.width ?? undefined,
               minWidth,
+            
               headerComponent: 'sortAlwaysHeader',
               ...(showCheckboxes && {
                 checkboxSelection: true,
