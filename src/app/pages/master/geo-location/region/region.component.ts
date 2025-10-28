@@ -8,7 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-region',

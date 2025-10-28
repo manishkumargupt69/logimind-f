@@ -50,6 +50,7 @@
                   [id]="field.name" [name]="field.name"
                   [showIcon]="true"
                   [placeholder]="field.placeholder"
+                  [dateFormat]="'dd-M-yy'"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonlyInput]="mode === 'dispatch' ? field.name !== 'dispatchDate' : (mode === 'receive' ? field.name !== 'receiveDate' : false) || (mode === 'receive' && field.name === 'dispatchDate')"
