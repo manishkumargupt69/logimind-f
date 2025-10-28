@@ -4883,6 +4883,9 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'BranchStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                responseTransform: (response: any) => {
+                  return response.data?.data?.filter((status: any) => status.codeValue !== 'Close');
+                },  
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }

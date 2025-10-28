@@ -154,6 +154,9 @@ export class SubZoneComponent implements OnDestroy {
           case 'suburb':
             geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
             break;
+          case 'zone':
+            geoIds = selected.geo.map((g: any) => g.zoneId || g.id).filter(Boolean);
+            break;
           case 'postalcode':
           case 'postal code':
             geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
