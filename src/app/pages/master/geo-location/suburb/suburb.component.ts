@@ -133,9 +133,7 @@ export class SuburbComponent implements OnDestroy {
     // Fetch all postal code areas and map suburb codes to IDs
     this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
       const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
-      console.log('allAreas:', allAreas);
       const codeToIdMap = new Map<string, string>();
-      console.log(codeToIdMap, 'codeToIdMap');
       allAreas.forEach((area: any) => {
         if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
       });
