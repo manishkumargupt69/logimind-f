@@ -100,4 +100,10 @@ export const ITEM_ROUTES: Routes = [
         data: { breadcrumb: ' OnHand Inventory' },
         component: OnHandComponent
     },
+    {
+        path: 'onhand/onhand-form',
+        data: { breadcrumb: 'onHand Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]

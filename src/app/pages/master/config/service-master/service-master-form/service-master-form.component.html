@@ -39,6 +39,7 @@
 				inputId="service"
 				[appendTo]="'body'"
 				[filter]="true"
+				(onFilter)="onServiceDropdownTypeahead($event)"
 				class="w-full">
 			</p-dropdown>
 		</div>

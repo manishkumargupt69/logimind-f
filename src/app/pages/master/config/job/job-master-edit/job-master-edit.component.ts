@@ -1,4 +1,3 @@
-// ...existing code...
 import { Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -6,7 +5,8 @@ import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,30 +14,75 @@ import { ActivatedRoute, Router } from '@angular/router';
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
-    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule],
+    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule],
     templateUrl: './job-master-edit.component.html',
     styleUrl: './job-master-edit.component.scss'
 })
 export class JobMasterEditComponent implements OnInit {
+
+    private commonFunctionService = inject(CommonFunctionService);
+
     initialState: any;
     errorMessage: string = '';
     isMobile = false;
     serviceOptions: any[] = [];
-    selectedService: any = null;
     subServiceOptions: any[] = [];
-    selectedSubService: any = null;
     quickCodeOptions: any[] = [];
-    selectedQuickCode: any = null;
-    jobDescription: string = '';
     jobId: string = '';
+    editForm!: FormGroup;
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
+    // Typeahead handler for the service dropdown
+    onServiceDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = environment.baseUrl + 'service/search-service';
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true } })
+            .subscribe((response: any) => {
+                this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
+                    id: item.id,
+                    codeValue: item.serviceName?.codeValue || '',
+                    SubService: item.SubService || [],
+                    ...item
+                }));
+            });
+    }
 
+    // Typeahead handler for the sub-service dropdown
+    onSubServiceDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const selectedServiceId = this.editForm.get('service')?.value;
+        if (!selectedServiceId) return;
+        const endpoint = environment.baseUrl + 'subService/search-subService';
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId } })
+            .subscribe((response: any) => {
+                this.subServiceOptions = (response?.data?.data || []).map((item: any) => ({
+                    id: item.id,
+                    name: item.name || item.codeValue || '',
+                    ...item
+                }));
+            });
+    }
+
+    // Typeahead handler for the quick code dropdown
+    onQuickCodeDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = environment.baseUrl + 'quick/search-generalCode';
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' } })
+            .subscribe((response: any) => {
+                this.quickCodeOptions = response?.data?.data || [];
+            });
+    }
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
+        this.editForm = new FormGroup({
+            service: new FormControl(null),
+            subService: new FormControl(null),
+            quickCode: new FormControl(null),
+            jobDescription: new FormControl('')
+        });
         this.loadServiceOptions();
         this.loadQuickCodeOptions();
         // Use navigation state for edit data, like ServiceMaster
@@ -48,22 +93,26 @@ export class JobMasterEditComponent implements OnInit {
             this.jobId = state.row.id;
             // Patch values after serviceOptions are loaded
             setTimeout(() => {
-                this.selectedService = state.row.subService?.serviceMaster?.id;
+                this.editForm.patchValue({
+                    service: state.row.subService?.serviceMaster?.id ?? null,
+                    subService: state.row.subService?.id ?? null,
+                    quickCode: state.row.jobName?.id ?? null,
+                    jobDescription: state.row.instructions ?? ''
+                });
                 this.onServiceChange(false);
-                this.selectedSubService = state.row.subService?.id;
-                this.selectedQuickCode = state.row.jobName?.id;
-                this.jobDescription = state.row.instructions;
             }, 0);
         }
     }
 
     resetForm() {
         if (this.initialState) {
-            this.selectedService = this.initialState.subService?.serviceMaster?.id;
+            this.editForm.patchValue({
+                service: this.initialState.subService?.serviceMaster?.id ?? null,
+                subService: this.initialState.subService?.id ?? null,
+                quickCode: this.initialState.jobName?.id ?? null,
+                jobDescription: this.initialState.instructions ?? ''
+            });
             this.onServiceChange(false);
-            this.selectedSubService = this.initialState.subService?.id;
-            this.selectedQuickCode = this.initialState.jobName?.id;
-            this.jobDescription = this.initialState.instructions;
         }
     }
 
@@ -84,22 +133,25 @@ export class JobMasterEditComponent implements OnInit {
             // Patch values after serviceOptions are loaded
             const state = window.history.state;
             if (state && state.row) {
-                this.selectedService = state.row.subService?.serviceMaster?.id;
+                this.editForm.patchValue({
+                    service: state.row.subService?.serviceMaster?.id ?? null,
+                    subService: state.row.subService?.id ?? null
+                });
                 this.onServiceChange(false);
-                this.selectedSubService = state.row.subService?.id;
             }
         });
     }
 
     onServiceChange(clearSubService = false) {
-        const selected = this.serviceOptions.find(s => s.id === this.selectedService);
+        const selectedServiceId = this.editForm.get('service')?.value;
+        const selected = this.serviceOptions.find(s => s.id === selectedServiceId);
         this.subServiceOptions = selected?.SubService?.map((sub: any) => ({
             id: sub.id,
             name: sub.name || sub.codeValue || '',
             ...sub
         })) || [];
         if (clearSubService) {
-            this.selectedSubService = null;
+            this.editForm.get('subService')?.setValue(null);
         }
     }
 
@@ -114,16 +166,19 @@ export class JobMasterEditComponent implements OnInit {
     // No loadJobDetails needed; data comes from navigation state
 
     saveJob() {
-        if (!this.selectedService || !this.selectedSubService || !this.selectedQuickCode || !this.jobDescription) {
+        const service = this.editForm.get('service')?.value;
+        const subService = this.editForm.get('subService')?.value;
+        const quickCode = this.editForm.get('quickCode')?.value;
+        const jobDescription = this.editForm.get('jobDescription')?.value;
+        if (!service || !subService || !quickCode || !jobDescription) {
             this.errorMessage = 'All fields are required.';
             return;
         }
         const url = environment.baseUrl + 'job/update-job/' + this.jobId;
         const payload = {
-            // serviceId: this.selectedService,
-            subServiceId: this.selectedSubService,
-            quickCodeId: this.selectedQuickCode,
-            instructions: this.jobDescription
+            subServiceId: subService,
+            quickCodeId: quickCode,
+            instructions: jobDescription
         };
         this.http.put(url, payload).subscribe({
             next: () => {

@@ -11,6 +11,7 @@ import { ConfigService } from '../../config.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Router } from '@angular/router';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
@@ -22,6 +23,22 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   styleUrl: './service-master-form.component.scss'
 })
 export class ServiceMasterFormComponent implements OnInit {
+  private commonFunctionService = inject(CommonFunctionService);
+  // Typeahead handler for the service dropdown
+  onServiceDropdownTypeahead(event: any) {
+    console.log('Typeahead event:', event);
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + 'service/search-service';
+    // Filter on the nested property for codeValue
+    const filterKey = 'serviceName.codeValue';
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, filterKey).subscribe((response: any) => {
+      this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
+        id: s.id,
+        serviceName: s.serviceName,
+        SubService: s.SubService || []
+      }));
+    });
+  }
   isMobile = false;
   showDeleteDialog: boolean = false;
   deleteTarget: any = null;
