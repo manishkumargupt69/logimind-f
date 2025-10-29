@@ -2165,7 +2165,7 @@ private setInstructionValidators(): void {
   const  payload ={
       "page": 1,
       "limit": 50,
-       sortBy: 'nameCode',
+       sortBy: 'materialName',
        sortOrder: 'asc',
       "select": {
         "materialCode": true,
@@ -2260,7 +2260,7 @@ loadServingBranchOptions(): void {
     const payload = {
   "page": 1,
   "limit": 50,
-   sortBy: 'serviceName',
+   sortBy: 'serviceName.codeValue',
        sortOrder: 'asc',
   "select": {
     "id": true,
