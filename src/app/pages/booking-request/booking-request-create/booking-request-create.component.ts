@@ -2177,7 +2177,7 @@ private setInstructionValidators(): void {
   const  payload ={
       "page": 1,
       "limit": 50,
-       sortBy: 'codeValue',
+       sortBy: 'materialName',
        sortOrder: 'asc',
       "select": {
         "materialCode": true,
@@ -2270,7 +2270,7 @@ private setInstructionValidators(): void {
     const payload = {
   "page": 1,
   "limit": 50,
-   sortBy: 'codeValue',
+   sortBy: 'serviceName.codeValue',
        sortOrder: 'asc',
   "select": {
     "id": true,
