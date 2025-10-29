@@ -21,7 +21,7 @@ export class CommonFunctionService {
    * @param extraPayload Any extra payload to send (optional)
    * @returns Observable<any[]>
    */
-  typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = 'optionLabel', extraPayload: any = {}): any {
+  typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = '', extraPayload: any = {}): any {
     // Always allow API call if search is empty (to show all options)
     // Otherwise, only allow API call for 2+ characters
     if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
@@ -44,7 +44,7 @@ export class CommonFunctionService {
    * @param debounceMs Debounce time in ms (default 300)
    * @returns (search$: Observable<string>) => Observable<any[]>
    */
-  debouncedTypeaheadDropdown(endpoint: string, optionLabel: string = 'serviceName.codeValue', extraPayload: any = {}, debounceMs = 10000) {
+  debouncedTypeaheadDropdown(endpoint: string, optionLabel: string = '', extraPayload: any = {}, debounceMs = 10000) {
     return (search$: Observable<string>) =>
       search$.pipe(
         debounceTime(debounceMs),
