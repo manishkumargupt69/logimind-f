@@ -1,3 +1,4 @@
+
 import { Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -23,20 +24,47 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   styleUrl: './service-master-form.component.scss'
 })
 export class ServiceMasterFormComponent implements OnInit {
+  public isEditMode = false;
   private commonFunctionService = inject(CommonFunctionService);
+  // Centralized API endpoints
+  endpoints = {
+    searchService: 'service/search-service',
+    quickCode: 'quick/search-generalCode',
+    addSubService: 'subService/add-subService',
+    updateSubService: 'subService/update-subService',
+    deleteSubService: 'subService/delete-subService',
+    addService: 'service/add-service',
+  };
   // Typeahead handler for the service dropdown
   onServiceDropdownTypeahead(event: any) {
-    console.log('Typeahead event:', event);
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + 'service/search-service';
-    // Filter on the nested property for codeValue
+    const endpoint = environment.baseUrl + this.endpoints.searchService;
+    // Add sortBy and sortOrder for dropdown
     const filterKey = 'serviceName.codeValue';
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, filterKey).subscribe((response: any) => {
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      filterKey,
+      { sortBy: 'serviceName.codeValue', sortOrder: 'asc', include: { serviceName: true, SubService: true } }
+    ).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
         serviceName: s.serviceName,
         SubService: s.SubService || []
       }));
+    });
+  }
+
+  onQuickCodeDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filter: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.quickCodeOptions = response?.data?.data || [];
     });
   }
   isMobile = false;
@@ -111,6 +139,7 @@ export class ServiceMasterFormComponent implements OnInit {
       // Set the dropdown selection if serviceMasterId is present
       if (formData.serviceMasterId) {
         this.model.serviceId = formData.serviceMasterId;
+        this.isEditMode = true;
         console.log('[ServiceMasterForm] serviceId set from serviceMasterId:', this.model.serviceId);
         // Do NOT call onServiceChange here; call it after options are loaded
       }
@@ -137,8 +166,8 @@ export class ServiceMasterFormComponent implements OnInit {
 
   loadServiceOptions() {
     // Use real API base URL from environment
-    const url = environment.baseUrl + 'service/search-service';
-    const payload = { include: { serviceName: true, SubService: true } };
+    const url = environment.baseUrl + this.endpoints.searchService;
+    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
@@ -188,9 +217,16 @@ export class ServiceMasterFormComponent implements OnInit {
       this.utilityService.openSnackBar('Please enter a name for the subservice.');
       return;
     }
+    // Check for duplicate name (case-insensitive, trimmed) in other rows
+    const nameToCheck = sub.name.trim().toLowerCase();
+    const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
+    if (isDuplicate) {
+      this.utilityService.openSnackBar('Duplicate subservice name is not allowed.');
+      return;
+    }
     if (!sub.id) {
       // New subservice, call API
-      const url = environment.baseUrl + 'subService/add-subService';
+      const url = environment.baseUrl + this.endpoints.addSubService;
       const payload = {
         name: sub.name,
         description: sub.description,
@@ -206,7 +242,7 @@ export class ServiceMasterFormComponent implements OnInit {
       });
     } else {
       // Existing subservice, call update API
-      const url = environment.baseUrl + `subService/update-subService/${sub.id}`;
+      const url = environment.baseUrl + `${this.endpoints.updateSubService}/${sub.id}`;
       const payload = {
         name: sub.name,
         description: sub.description,
@@ -242,7 +278,7 @@ export class ServiceMasterFormComponent implements OnInit {
       }
     };
     if (sub.id) {
-      const url = environment.baseUrl + `subService/delete-subService/${sub.id}`;
+      const url = environment.baseUrl + `${this.endpoints.deleteSubService}/${sub.id}`;
       this.http.delete(url).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
         updateTabularFromField();
@@ -300,15 +336,15 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   loadQuickCodeOptions() {
-    const url = environment.baseUrl + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'ServiceName' } };
+    const url = environment.baseUrl + this.endpoints.quickCode;
+    const payload = { filters: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
     });
   }
 
   saveNewService() {
-    const url = environment.baseUrl + 'service/add-service';
+    const url = environment.baseUrl + this.endpoints.addService;
     const payload = {
       serviceNameId: this.selectedQuickCode,
       description: this.newServiceDescription

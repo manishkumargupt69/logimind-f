@@ -1,3 +1,4 @@
+// ...existing code...
 import { Component, OnInit } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -19,16 +20,22 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
     imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule],
 })
 export class ServiceEditComponent implements OnInit {
+    // Centralized API endpoints as a class property
+    endpoints = {
+        quickCode: 'quick/search-generalCode',
+        updateService: 'config/update-service',
+        // Add more endpoints here as needed
+    };
     private typeaheadTimeout: any;
 
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}quick/search-generalCode`;
+        const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
             'codeValue',
-            { filters: { codeType: 'ServiceName', isActive: true } }
+            { filters: { codeType: 'ServiceName', isActive: true }, sortBy: 'codeValue', sortOrder: 'asc' }
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.services = arr.map((s: any) => ({
@@ -64,8 +71,8 @@ export class ServiceEditComponent implements OnInit {
         });
 
         // Direct API call to quick/search-generalCode for ServiceName
-        const payload = { filters: { codeType: 'ServiceName', isActive: true } };
-        this.http.post(`${environment.baseUrl}quick/search-generalCode`, payload).subscribe((res: any) => {
+        const payload = { filters: { codeType: 'ServiceName', isActive: true }, sortBy: 'codeValue', sortOrder: 'asc' };
+        this.http.post(`${environment.baseUrl}${this.endpoints.quickCode}`, payload).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.services = arr.map((s: any) => ({
                 id: s.id,
@@ -115,6 +122,8 @@ export class ServiceEditComponent implements OnInit {
                 serviceNameId: this.editForm.value.serviceNameId,
                 description: this.editForm.value.description
             };
+            // Example usage of endpoints.updateService if you want to use it here
+            // const endpoint = `${environment.baseUrl}${endpoints.updateService}`;
             this.configService.updateService(id, data).subscribe({
                 next: () => {
                     this.updateSuccess = true;

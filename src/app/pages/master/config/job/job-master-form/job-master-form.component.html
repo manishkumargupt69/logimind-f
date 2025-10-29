@@ -144,12 +144,12 @@
 			</div>
 		</div>
 		<div style="position: relative; height: 0;">
-			<!-- Desktop button -->
-			<button *ngIf="!isMobile" pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()" style="position: absolute; top: -32px; right: 0;"></button>
-			<!-- Mobile button -->
-			<button *ngIf="isMobile" pButton type="button" icon="pi pi-plus" (click)="openAddJobDialog()"
-				style="position: absolute; top: -32px; right: 0; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
-			</button>
+		   <!-- Desktop button -->
+		   <button *ngIf="!isMobile && !isEditMode" pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-sm" (click)="openAddJobDialog()" style="position: absolute; top: -32px; right: 0;"></button>
+		    <!-- Mobile button -->
+		    <button *ngIf="isMobile && !isEditMode" pButton type="button" icon="pi pi-plus" (click)="openAddJobDialog()"
+			    style="position: absolute; top: -32px; right: 0; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
+		    </button>
 		</div>
 		 <!-- Desktop layout -->
 		 <div *ngIf="!isMobile" class="form-group row" style="display: flex; gap: 1.5rem; width: 100%; margin: 0;">
@@ -165,7 +165,8 @@
 										[appendTo]="'body'"
 										[filter]="true"
 										(onChange)="onMainServiceChange()"
-										(onFilter)="onMainServiceDropdownTypeahead($event)">
+										(onFilter)="onMainServiceDropdownTypeahead($event)"
+										[disabled]="isEditMode">
 									</p-dropdown>
 				</div>
 				<div style="flex: 1; min-width: 200px;">
@@ -180,7 +181,8 @@
 										[appendTo]="'body'"
 										[filter]="true"
 										(onChange)="onMainSubServiceChange()"
-										(onFilter)="onMainSubServiceDropdownTypeahead($event)">
+										(onFilter)="onMainSubServiceDropdownTypeahead($event)"
+										[disabled]="isEditMode">
 									</p-dropdown>
 				</div>
 				<div style="flex: 1; min-width: 200px;">
@@ -195,7 +197,8 @@
 										[appendTo]="'body'"
 										[filter]="true"
 										(onChange)="onJobChange()"
-										(onFilter)="onMainJobDropdownTypeahead($event)">
+										(onFilter)="onMainJobDropdownTypeahead($event)"
+										[disabled]="isEditMode">
 									</p-dropdown>
 				</div>
 		 </div>
@@ -296,11 +299,11 @@
 					<td>
 						<div class="flex gap-2">
 							<ng-container *ngIf="task.editing; else taskActionBtns">
-								<button pButton type="button" icon="pi pi-check" class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only" (click)="saveJobRoleEdit(task, i)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
-								<button pButton type="button" icon="pi pi-times" class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only" (click)="cancelJobRoleEdit(task, i)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+								<button pButton type="button" icon="pi pi-check" class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only" (click)="saveJobRoleEdit(task)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+								<button pButton type="button" icon="pi pi-times" class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only" (click)="cancelJobRoleEdit(task)" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-container>
 							<ng-template #taskActionBtns>
-								<button pButton type="button" icon="pi pi-pencil" class="p-button-sm p-button-info p-button-outlined p-button-rounded" (click)="editJobRoleRow(task, i)" pTooltip="Edit" tooltipPosition="top" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+								<button pButton type="button" icon="pi pi-pencil" class="p-button-sm p-button-info p-button-outlined p-button-rounded" (click)="editJobRoleRow(task)" pTooltip="Edit" tooltipPosition="top" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 								<button pButton type="button" icon="pi pi-trash" class="p-button-sm p-button-danger p-button-outlined p-button-rounded" (click)="confirmDeleteJobRole(task, i)" pTooltip="Delete" tooltipPosition="top" style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-template>
 						</div>
@@ -308,6 +311,6 @@
 				</tr>
 			</ng-template>
 		</p-table>
-		<button pButton type="button" label="Add Job Role" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
+	<button pButton type="button" label="Add Job Role" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
 	</div>
 </form>

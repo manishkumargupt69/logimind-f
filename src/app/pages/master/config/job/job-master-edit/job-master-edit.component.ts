@@ -20,6 +20,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class JobMasterEditComponent implements OnInit {
 
+    // Centralized API endpoints as a class property
+    endpoints = {
+        searchService: 'service/search-service',
+        searchSubService: 'subService/search-subService',
+        quickCode: 'quick/search-generalCode',
+        updateJob: 'job/update-job',
+    };
+
     private commonFunctionService = inject(CommonFunctionService);
 
     initialState: any;
@@ -37,7 +45,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the service dropdown
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = environment.baseUrl + 'service/search-service';
+        const endpoint = environment.baseUrl + this.endpoints.searchService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true } })
             .subscribe((response: any) => {
                 this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -54,7 +62,7 @@ export class JobMasterEditComponent implements OnInit {
         const searchTerm = event?.filter ?? '';
         const selectedServiceId = this.editForm.get('service')?.value;
         if (!selectedServiceId) return;
-        const endpoint = environment.baseUrl + 'subService/search-subService';
+        const endpoint = environment.baseUrl + this.endpoints.searchSubService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId } })
             .subscribe((response: any) => {
                 this.subServiceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -68,7 +76,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the quick code dropdown
     onQuickCodeDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = environment.baseUrl + 'quick/search-generalCode';
+        const endpoint = environment.baseUrl + this.endpoints.quickCode;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' } })
             .subscribe((response: any) => {
                 this.quickCodeOptions = response?.data?.data || [];
@@ -121,7 +129,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadServiceOptions() {
-        const url = environment.baseUrl + 'service/search-service';
+        const url = environment.baseUrl + this.endpoints.searchService;
         const payload = { include: { serviceName: true, SubService: true } };
         this.http.post(url, payload).subscribe((response: any) => {
             this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -156,7 +164,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadQuickCodeOptions() {
-        const url = environment.baseUrl + 'quick/search-generalCode';
+        const url = environment.baseUrl + this.endpoints.quickCode;
         const payload = { filters: { codeType: 'JobMaster' } };
         this.http.post(url, payload).subscribe((response: any) => {
             this.quickCodeOptions = response?.data?.data || [];
@@ -174,7 +182,7 @@ export class JobMasterEditComponent implements OnInit {
             this.errorMessage = 'All fields are required.';
             return;
         }
-        const url = environment.baseUrl + 'job/update-job/' + this.jobId;
+        const url = environment.baseUrl + this.endpoints.updateJob + '/' + this.jobId;
         const payload = {
             subServiceId: subService,
             quickCodeId: quickCode,

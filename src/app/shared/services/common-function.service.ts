@@ -21,9 +21,16 @@ export class CommonFunctionService {
    * @param extraPayload Any extra payload to send (optional)
    * @returns Observable<any[]>
    */
-  typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = 'serviceName.codeValue', extraPayload: any = {}): any {
-    // Merge filters with any existing filters in extraPayload
-    const searchFilter = searchTerm ? { [optionLabel]: { contains: searchTerm } } : {};
+  typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = 'optionLabel', extraPayload: any = {}): any {
+    // Always allow API call if search is empty (to show all options)
+    // Otherwise, only allow API call for 2+ characters
+    if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
+      return of([]); // Don't call API for single letter
+    }
+    let searchFilter = {};
+    if (searchTerm && searchTerm.length >= 2) {
+      searchFilter = { [optionLabel]: { contains: searchTerm } };
+    }
     const mergedFilters = { ...(extraPayload.filters || {}), ...searchFilter };
     const payload = { ...extraPayload, filters: mergedFilters };
     return this.httpClient.post(endpoint, payload);
