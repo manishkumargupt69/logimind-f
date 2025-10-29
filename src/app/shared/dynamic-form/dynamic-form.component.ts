@@ -128,7 +128,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
       // Use the optionLabel field as the filter key
       const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-      const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+      const filterObj = searchTerm ? { filters: { [filterKey]: { contains: searchTerm } } } : {};
       const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}), ...filterObj } };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
         this.fieldOptions[field.name] = options;
@@ -139,7 +139,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (parentValue) {
         // Use the optionLabel field as the filter key for dependent as well
         const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-        const filterObj = searchTerm ? { filter: { [filterKey]: { contains: searchTerm } } } : {};
+        const filterObj = searchTerm ? { filters: { [filterKey]: { contains: searchTerm } } } : {};
         // Optionally, you can extend this to pass filterObj to dependent API if needed
         // For now, still filter client-side if API doesn't support search
         this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)

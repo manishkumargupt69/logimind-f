@@ -10,52 +10,57 @@
       <span class="text-base font-semibold tracking-wide">Edit Job</span>
     </div>
   </div>
-  <div class="form-group">
-    <div class="form-field">
-      <label for="service">Service</label>
-      <p-dropdown
-        [options]="serviceOptions"
-        [(ngModel)]="selectedService"
-        optionLabel="codeValue"
-        optionValue="id"
-        placeholder="Select Service"
-        inputId="service"
-        [appendTo]="'body'"
-        [filter]="true"
-        (onChange)="onServiceChange(true)">
-      </p-dropdown>
+  <form [formGroup]="editForm">
+    <div class="form-group">
+      <div class="form-field">
+        <label for="service">Service</label>
+        <p-dropdown
+          [options]="serviceOptions"
+          formControlName="service"
+          optionLabel="codeValue"
+          optionValue="id"
+          placeholder="Select Service"
+          inputId="service"
+          [appendTo]="'body'"
+          [filter]="true"
+          (onChange)="onServiceChange(true)"
+          (onFilter)="onServiceDropdownTypeahead($event)">
+        </p-dropdown>
+      </div>
+      <div class="form-field">
+        <label for="subService">Sub Service</label>
+        <p-dropdown
+          [options]="subServiceOptions"
+          formControlName="subService"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select Sub Service"
+          inputId="subService"
+          [appendTo]="'body'"
+          [filter]="true"
+          (onFilter)="onSubServiceDropdownTypeahead($event)">
+        </p-dropdown>
+      </div>
+      <div class="form-field">
+        <label for="quickCode">Job Name</label>
+        <p-dropdown
+          [options]="quickCodeOptions"
+          formControlName="quickCode"
+          optionLabel="codeValue"
+          optionValue="id"
+          placeholder="Select Job Name"
+          inputId="quickCode"
+          [appendTo]="'body'"
+          [filter]="true"
+          (onFilter)="onQuickCodeDropdownTypeahead($event)">
+        </p-dropdown>
+      </div>
+      <div class="form-field">
+        <label for="instructions">Instructions</label>
+        <input pInputText formControlName="jobDescription" id="instructions" placeholder="Enter instructions" />
+      </div>
     </div>
-    <div class="form-field">
-      <label for="subService">Sub Service</label>
-      <p-dropdown
-        [options]="subServiceOptions"
-        [(ngModel)]="selectedSubService"
-        optionLabel="name"
-        optionValue="id"
-        placeholder="Select Sub Service"
-        inputId="subService"
-        [appendTo]="'body'"
-        [filter]="true">
-      </p-dropdown>
-    </div>
-    <div class="form-field">
-      <label for="quickCode">Job Name</label>
-      <p-dropdown
-        [options]="quickCodeOptions"
-        [(ngModel)]="selectedQuickCode"
-        optionLabel="codeValue"
-        optionValue="id"
-        placeholder="Select Job Name"
-        inputId="quickCode"
-        [appendTo]="'body'"
-        [filter]="true">
-      </p-dropdown>
-    </div>
-    <div class="form-field">
-      <label for="instructions">Instructions</label>
-      <input pInputText [(ngModel)]="jobDescription" id="instructions" placeholder="Enter instructions" />
-    </div>
-  </div>
+  </form>
   <div class="form-actions mt-8 flex justify-between items-center">
     <div class="flex gap-2">
   <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-primary" (click)="cancelEdit()"></button>

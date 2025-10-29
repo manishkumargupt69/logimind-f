@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import CryptoJS from 'crypto-js';
 import { environment } from 'src/environment/environment';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { debounceTime, switchMap, distinctUntilChanged } from 'rxjs/operators';
 import { RoleManagementService } from './role-management.service';
 
 @Injectable({
@@ -10,6 +11,52 @@ import { RoleManagementService } from './role-management.service';
 })
 export class CommonFunctionService {
   constructor(private httpClient: HttpClient,) { }
+
+  /**
+   * Generic typeahead for dropdowns. Fetches filtered options from an endpoint as user types.
+   * By default, for service dropdowns, filters on 'serviceName.codeValue'.
+   * @param endpoint API endpoint URL (string)
+   * @param searchTerm The search/filter string
+   * @param optionLabel The field to filter on (default: 'serviceName.codeValue')
+   * @param extraPayload Any extra payload to send (optional)
+   * @returns Observable<any[]>
+   */
+  typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = '', extraPayload: any = {}): any {
+    // Always allow API call if search is empty (to show all options)
+    // Otherwise, only allow API call for 2+ characters
+    if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
+      return of([]); // Don't call API for single letter
+    }
+    let searchFilter = {};
+    if (searchTerm && searchTerm.length >= 2) {
+      searchFilter = { [optionLabel]: { contains: searchTerm } };
+    }
+    const mergedFilters = { ...(extraPayload.filters || {}), ...searchFilter };
+    const payload = { ...extraPayload, filters: mergedFilters };
+    return this.httpClient.post(endpoint, payload);
+  }
+
+  /**
+   * Debounced typeahead for dropdowns. Emits options after user stops typing for debounceMs.
+   * @param endpoint API endpoint URL
+   * @param optionLabel Field to filter on
+   * @param extraPayload Any extra payload to send
+   * @param debounceMs Debounce time in ms (default 300)
+   * @returns (search$: Observable<string>) => Observable<any[]>
+   */
+  debouncedTypeaheadDropdown(endpoint: string, optionLabel: string = '', extraPayload: any = {}, debounceMs = 10000) {
+    return (search$: Observable<string>) =>
+      search$.pipe(
+        debounceTime(debounceMs),
+        distinctUntilChanged(),
+        switchMap(searchTerm => {
+          const searchFilter = searchTerm ? { [optionLabel]: { contains: searchTerm } } : {};
+          const mergedFilters = { ...(extraPayload.filters || {}), ...searchFilter };
+          const payload = { ...extraPayload, filters: mergedFilters };
+          return this.httpClient.post(endpoint, payload);
+        })
+      );
+  }
   regexForEmail: string = '[A-Za-z0-9._-]{1,}@[A-Za-z0-9.-]{2,}([.]{1}[A-Za-z0-9.-]{2,}|[.]{1}[A-Za-z0-9.-]{2,}[.]{1}[A-Za-z0-9.-]{2,})'
   private roleManagementService = inject(RoleManagementService);
 

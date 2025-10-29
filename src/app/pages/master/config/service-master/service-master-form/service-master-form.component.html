@@ -16,15 +16,14 @@
 	<!-- Add button below header at right -->
 	<div class="relative w-full" style="height: 0;">
 		<!-- Desktop button -->
-		<button *ngIf="!isMobile" pButton type="button" label="Add Service" icon="pi pi-plus" class="p-button-sm" (click)="openAddServiceDialog()"
-			style="position: absolute; top: -26px; right: 0px;">
-		</button>
-		<!-- Mobile button -->
-		<button *ngIf="isMobile" pButton type="button" icon="pi pi-plus" (click)="openAddServiceDialog()"
-			style="position: absolute; top: -32px; right: 0px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
-		</button>
+	 <button *ngIf="!isMobile && !isEditMode" pButton type="button" label="Add Service" icon="pi pi-plus" class="p-button-sm" (click)="openAddServiceDialog()"
+		 style="position: absolute; top: -26px; right: 0px;">
+	 </button>
+	 <!-- Mobile button -->
+	 <button *ngIf="isMobile && !isEditMode" pButton type="button" icon="pi pi-plus" (click)="openAddServiceDialog()"
+		 style="position: absolute; top: -32px; right: 0px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
+	 </button>
 	</div>
-	<!-- Field below header and add button -->
 	<!-- Field below header and add button -->
 	<div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
 		<div class="form-field w-full">
@@ -39,6 +38,8 @@
 				inputId="service"
 				[appendTo]="'body'"
 				[filter]="true"
+				(onFilter)="onServiceDropdownTypeahead($event)"
+				[disabled]="isEditMode"
 				class="w-full">
 			</p-dropdown>
 		</div>
@@ -118,6 +119,7 @@
 						placeholder="Select Service"
 						inputId="quickCode"
 						[filter]="true"
+						(onFilter)="onQuickCodeDropdownTypeahead($event)"
 						class="w-full">
 					</p-dropdown>
 				</div>
@@ -134,6 +136,7 @@
 					placeholder="Select Service"
 					inputId="quickCode"
 					[filter]="true"
+					(onFilter)="onQuickCodeDropdownTypeahead($event)"
 					class="w-full">
 				</p-dropdown>
 			</div>

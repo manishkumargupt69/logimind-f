@@ -1,3 +1,4 @@
+
 import { Output, EventEmitter, inject } from '@angular/core';
 
 import { Component, Input, OnInit } from '@angular/core';
@@ -8,25 +9,152 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { ItemService } from '../item.service';
 import { OrgService } from '../../org/org.service';
 import { NetworkService } from '../../network/network.service';
 import { MasterService } from '../../master.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule],
     templateUrl: './stock-transfer-form.component.html',
     styleUrls: ['./stock-transfer-form.component.scss']
 
 })
 
 export class StockTransferFormComponent implements OnInit {
+
+    // Centralized API endpoints as a class property
+    endpoints = {
+        locationSearch: 'location/search',
+        quickCode: 'quick/search-generalCode',
+        itemSearch: 'item/search',
+    };
+
+
+    // Typeahead filter for all dropdowns (main and tabular)
+    onDropdownFilter(fieldOrColName: string, filter: string, rowIdx?: number) {
+        let optionLabel = 'codeValue';
+        let extraPayload: any = {};
+        let endpoint = '';
+        // Only call API if filter is empty (show all) or 2+ chars (search)
+        if (filter && filter.length > 0 && filter.length < 2) {
+            this.optionsMap[fieldOrColName] = [];
+            return;
+        }
+        switch (fieldOrColName) {
+            case 'fromLocationId':
+            case 'toLocationId':
+                // Location dropdowns
+                endpoint = `${environment.baseUrl}${this.endpoints.locationSearch}`;
+                optionLabel = 'branchName';
+                extraPayload = { filters: { branchName: { contains: filter } }, sortBy: 'branchName', sortOrder: 'asc' };
+                this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc', filters: { branchName: { contains: filter } } }).subscribe((res: any) => {
+                    const locations = (res?.data?.data || []);
+                    this.optionsMap[fieldOrColName] = locations;
+                });
+                return;
+            case 'statusId':
+                endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+                extraPayload = { filters: { codeType: 'Status', codeValue: { contains: filter } } };
+                break;
+            case 'uomId':
+                endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+                extraPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'UOM', codeValue: { contains: filter } } };
+                break;
+            case 'stockStatusId':
+                // Stock Status dropdown (paged, like itemName)
+                endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+                optionLabel = 'codeValue';
+                this.commonFunctionService.typeaheadDropdown(
+                    endpoint,
+                    filter,
+                    optionLabel,
+                    { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'StockStatus', codeValue: { contains: filter } }, page: 1, limit: 100 }
+                ).subscribe((res: any) => {
+                    this.optionsMap['stockStatusId'] = res?.data?.data || [];
+                });
+                return;
+            case 'itemName':
+                // Item dropdown (tabular)
+                endpoint = `${environment.baseUrl}${this.endpoints.itemSearch}`;
+                optionLabel = 'itemName';
+                this.itemService.getItem({
+                    page: 1,
+                    limit: 100,
+                    sortBy: 'itemName',
+                    sortOrder: 'asc',
+                    filters: { itemName: { contains: filter } },
+                    include: {
+                        itemGroup: { select: { itemGroupName: true } },
+                        itemSubGroup: { select: { itemSubGroupName: true } },
+                        uom: { select: { codeValue: true } },
+                    }
+                }).subscribe((res: any) => {
+                    this.optionsMap['itemId'] = (res?.data?.data || []).map((item: any) => ({
+                        ...item,
+                        displayLabel: `${item.itemCode} (${item.itemName})`
+                    }));
+                });
+                return;
+            default:
+                endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+                extraPayload = { filters: { [optionLabel]: { contains: filter } } };
+                break;
+        }
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            filter,
+            optionLabel,
+            extraPayload
+        ).subscribe((res: any) => {
+            this.optionsMap[fieldOrColName] = res?.data?.data || [];
+        });
+    }
+    form: FormGroup;
+
+    get lines(): FormArray {
+        return this.form.get('lines') as FormArray;
+    }
+
+    // Add new tabular row with placeholders (Reactive Forms)
+    addTabularRow() {
+        const incompleteRowIndex = this.getFirstIncompleteTabularRowIndex();
+        if (incompleteRowIndex !== -1) {
+            this.utilityService.openSnackBar(`Please fill all required fields in row #${incompleteRowIndex + 1} before adding a new one.`, 'error');
+            return;
+        }
+        const tabularField = this.fields.find((f: any) => f.name === 'lines');
+        const columns = tabularField?.config?.tabular?.columns || [];
+        const newRow = this.getEmptyTabularRow();
+        // Prevent duplicate itemName (only if itemName is set)
+        if (newRow.itemName) {
+            const exists = this.lines.controls.some((ctrl: any) => ctrl.get('itemName')?.value === newRow.itemName);
+            if (exists) {
+                this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
+                return;
+            }
+        }
+        this.lines.push(this.fb.group(
+            columns.reduce((acc: any, col: any) => {
+                acc[col.name] = new FormControl(newRow[col.name] || (col.type === 'number' ? null : ''));
+                return acc;
+            }, {})
+        ));
+    }
+
+    // Delete tabular row by index (Reactive Forms)
+    deleteTabularRow(idx: number) {
+        if (this.lines.length > 1) {
+            this.lines.removeAt(idx);
+        }
+    }
 
     getItemCodeById(itemId: any): string {
         let item = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemId);
@@ -100,24 +228,6 @@ export class StockTransferFormComponent implements OnInit {
         return row;
     }
 
-    // Add new tabular row with placeholders
-    addTabularRow() {
-        const incompleteRowIndex = this.getFirstIncompleteTabularRowIndex();
-        if (incompleteRowIndex !== -1) {
-            this.utilityService.openSnackBar(`Please fill all required fields in row #${incompleteRowIndex + 1} before adding a new one.`, 'error');
-            return;
-        }
-        const newRow = this.getEmptyTabularRow();
-        // Prevent duplicate itemName (only if itemName is set)
-        if (newRow.itemName) {
-            const exists = this.model.lines.some((row: any) => row.itemName === newRow.itemName);
-            if (exists) {
-                this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
-                return;
-            }
-        }
-        this.model.lines.push(newRow);
-    }
     @Output() close = new EventEmitter<void>();
     private utilityService = inject(UtilityService);
 
@@ -179,9 +289,38 @@ export class StockTransferFormComponent implements OnInit {
         private orgService: OrgService,
         private networkService: NetworkService,
         private masterService: MasterService,
-    ) { }
+        private commonFunctionService: CommonFunctionService,
+        private fb: FormBuilder
+    ) {
+        // Initialize form with empty group; will be built in ngOnInit
+        this.form = this.fb.group({});
+    }
 
     async ngOnInit() {
+        // Build form controls for all main fields (non-tabular)
+        const group: any = {};
+        for (const field of this.fields) {
+            if (field.config.type !== 'tabular') {
+                let defaultValue = this.model[field.name] || '';
+                if (field.name === 'statusId') {
+                    defaultValue = 'Created';
+                }
+                group[field.name] = new FormControl(defaultValue, field.config.validations?.required ? Validators.required : undefined);
+            }
+        }
+        // Tabular/lines as FormArray of FormGroups
+        const tabularField = this.fields.find((f: any) => f.name === 'lines');
+        const columns = tabularField?.config?.tabular?.columns || [];
+        const initialRows = Array.isArray(this.model.lines) && this.model.lines.length > 0 ? this.model.lines : [this.getEmptyTabularRow()];
+        group['lines'] = this.fb.array(
+            initialRows.map((row: any) => this.fb.group(
+                columns.reduce((acc: any, col: any) => {
+                    acc[col.name] = new FormControl(row[col.name] || (col.type === 'number' ? null : ''));
+                    return acc;
+                }, {})
+            ))
+        );
+        this.form = this.fb.group(group);
         // Debug UOM mapping for tabular rows
         if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
             const waitForUomOptions = () => {
@@ -295,8 +434,13 @@ export class StockTransferFormComponent implements OnInit {
             this.optionsMap['fromLocationId'] = locations;
             this.optionsMap['toLocationId'] = locations;
         });
-        // Load Status
-        this.masterService.getOptions('quick/search-generalCode', { filters: { codeType: 'Status' } }).subscribe(res => {
+        // Load Status (using CommonFunctionService typeaheadDropdown)
+        this.commonFunctionService.typeaheadDropdown(
+            `${environment.baseUrl}quick/search-generalCode`,
+            '',
+            'codeValue',
+            { filters: { codeType: 'Status' } }
+        ).subscribe((res: any) => {
             this.optionsMap['statusId'] = res?.data?.data || [];
         });
         // Load Item Code with group and subgroup
@@ -325,37 +469,47 @@ export class StockTransferFormComponent implements OnInit {
         this.orgService.getItemSubGroup({ page: 1, limit: 100 }).subscribe(res => {
             this.optionsMap['itemSubGroupName'] = res?.data?.data || [];
         });
-        // Load UOM
-        this.masterService.getOptions('quick/search-generalCode', { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'UOM' } }).subscribe(res => {
+        // Load UOM (using CommonFunctionService typeaheadDropdown)
+        this.commonFunctionService.typeaheadDropdown(
+            `${environment.baseUrl}quick/search-generalCode`,
+            '',
+            'codeValue',
+            { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'UOM' } }
+        ).subscribe((res: any) => {
             this.optionsMap['uomId'] = res?.data?.data || [];
         });
-        // Load Stock Status
-        this.masterService.getOptions('quick/search-generalCode', { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'StockStatus' } }).subscribe(res => {
+        // Load Stock Status (paged, like itemName)
+        this.commonFunctionService.typeaheadDropdown(
+            `${environment.baseUrl}quick/search-generalCode`,
+            '',
+            'codeValue',
+            { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'StockStatus' }, page: 1, limit: 100 }
+        ).subscribe((res: any) => {
             this.optionsMap['stockStatusId'] = res?.data?.data || [];
         });
         // Wait a short time for all requests (or use forkJoin for strictness)
         setTimeout(() => { this.loading = false; }, 600);
     }
 
-    // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row
+    // When user selects an item (by name or code), autofill itemId, itemName, itemGroupId, and itemSubGroupId in the row (Reactive Forms)
     onItemSelect(row: any, selectedId: any, by: 'itemName' | 'itemId' = 'itemId') {
+        const formRow = row as FormGroup;
         // Prevent duplicate itemName selection
-        const selectedItemDebug = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
-        const duplicate = this.model.lines.some((r: any) => r !== row && r.itemName === selectedId);
+        const duplicate = this.lines.controls.some((r: any) => r !== formRow && r.get('itemName')?.value === selectedId);
         if (duplicate) {
             this.utilityService.openSnackBar('Duplicate item not allowed.', 'error');
-            row.itemName = '';
+            formRow.get('itemName')?.setValue('');
             return;
         }
         const selectedItem = this.optionsMap['itemId']?.find((item: any) => item.id === selectedId);
         if (selectedItem) {
-            row['itemId'] = selectedItem.itemCode || selectedItem.code || selectedItem.id;
-            row['itemName'] = selectedItem.id; // keep dropdown binding in sync
-            row['itemGroupName'] = selectedItem.itemGroupName || selectedItem.itemGroup?.itemGroupName || selectedItem.itemGroupCode || selectedItem.itemGroup?.itemGroupCode || selectedItem.itemGroupId || selectedItem.itemGroup?.id;
-            row['itemSubGroupName'] = selectedItem.itemSubGroupName || selectedItem.itemSubGroup?.itemSubGroupName || selectedItem.itemSubGroupId || selectedItem.itemSubGroup?.id;
-            // Autofill UOM from item API response
-            // Autofill UOM with codeValue (not id)
-            row['uomId'] = selectedItem.uom?.codeValue || selectedItem.uomId || selectedItem.uom || '';
+            formRow.patchValue({
+                itemId: selectedItem.itemCode || selectedItem.code || selectedItem.id,
+                itemName: selectedItem.id, // keep dropdown binding in sync
+                itemGroupName: selectedItem.itemGroupName || selectedItem.itemGroup?.itemGroupName || selectedItem.itemGroupCode || selectedItem.itemGroup?.itemGroupCode || selectedItem.itemGroupId || selectedItem.itemGroup?.id,
+                itemSubGroupName: selectedItem.itemSubGroupName || selectedItem.itemSubGroup?.itemSubGroupName || selectedItem.itemSubGroupId || selectedItem.itemSubGroup?.id,
+                uomId: selectedItem.uom?.codeValue || selectedItem.uomId || selectedItem.uom || ''
+            });
         }
     }
 
@@ -558,10 +712,4 @@ export class StockTransferFormComponent implements OnInit {
         }
     }
 
-    // Delete tabular row by index
-    deleteTabularRow(idx: number) {
-        if (Array.isArray(this.model.lines)) {
-            this.model.lines.splice(idx, 1);
-        }
-    }
 }
