@@ -66,6 +66,7 @@ import {
   ISTN_RECEIVE_ENDPOINTS,
   STORE_ENDPOINTS,
   WORK_ENGINE_ENDPOINTS,
+  BAY_TRANSFER_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS
 } from '../../apiEndPoint';
 import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
@@ -119,7 +120,7 @@ export class MasterApiService {
       'user': USER_ENDPOINTS,
       'transport-route': TRANSPORT_ROUTE_ENDPOINTS,
       'service-network': SERVICE_NETWORK_ENDPOINTS,
-      'location': LOCATION_ENDPOINTS,
+      'branch': LOCATION_ENDPOINTS,
       'ship-point': SHIP_POINT_ENDPOINTS,
       'customer': CUSTOMER_ENDPOINTS,
       'vendor': VENDOR_ENDPOINTS,
@@ -152,6 +153,7 @@ export class MasterApiService {
       'istnReceive': ISTN_RECEIVE_ENDPOINTS,
       'store': STORE_ENDPOINTS,
       'workEngine': WORK_ENGINE_ENDPOINTS,
+      'baytransfer': BAY_TRANSFER_ENDPOINTS,
       'onHand': ON_HAND_INVENTORY_ENDPOINTS
     };
 

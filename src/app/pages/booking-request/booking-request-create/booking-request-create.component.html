@@ -99,7 +99,7 @@
                 <p-datepicker 
                   id="brDateTime" 
                   formControlName="brDateTime"
-                  dateFormat="dd/mm/yy"
+                  dateFormat="dd-M-yy"
                   placeholder="System Date"
                   class="w-full"
                   readonly
@@ -257,7 +257,7 @@
                   <p-datepicker 
                     id="pickupDateTime" 
                     formControlName="pickupDateTime"
-                    dateFormat="dd/mm/yy"
+                    dateFormat="dd-M-yy"
                     placeholder="PickUp Date"
                     class="w-full"
                     [minDate]="isEditMode ? null : today"
@@ -278,7 +278,7 @@
                   <p-datepicker 
                     id="edd" 
                     formControlName="edd"
-                    dateFormat="dd/mm/yy"
+                    dateFormat="dd-M-yy"
                     [minDate]="isEditMode ? null : today"
                     placeholder="System Calculated"
                     class="w-full"
@@ -298,7 +298,7 @@
                   <p-datepicker 
                     id="rdd" 
                     formControlName="rdd"
-                    dateFormat="dd/mm/yy"
+                    dateFormat="dd-M-yy"
                     placeholder="Select RDD (Cannot be earlier than EDD)"
                     class="w-full"
                     [minDate]="isEditMode ? null : today"
@@ -839,7 +839,7 @@
                       </label>
                       <p-datepicker 
                         formControlName="invoiceDate"
-                        dateFormat="dd/mm/yy"
+                        dateFormat="dd-M-yy"
                         placeholder="Select Invoice Date"
                         class="w-full"
                         [minDate]="isEditMode ? null : today"
@@ -893,7 +893,7 @@
                       </label>
                       <p-datepicker 
                         formControlName="expiryDate"
-                        dateFormat="dd/mm/yy"
+                        dateFormat="dd-M-yy"
                         placeholder="Select Expiry Date"
                         class="w-full"
                         [minDate]="isEditMode ? null : today"
@@ -946,10 +946,10 @@
                   <ng-template pTemplate="body" let-invoice let-i="rowIndex">
                     <tr>
                       <td>{{ invoice.get('invoiceNumber')?.value }}</td>
-                      <td>{{ invoice.get('invoiceDate')?.value | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</td>
                       <td>{{ invoice.get('value')?.value | number:'1.2-2' }}</td>
                       <td>{{ invoice.get('eWaybill')?.value }}</td>
-                      <td>{{ invoice.get('expiryDate')?.value | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ invoice.get('expiryDate')?.value | date:'dd-M-yyyy' }}</td>
                       <td>
                         <button 
                           pButton 
@@ -1475,15 +1475,15 @@
                   </div>
                   <div class="summary-item">
                        <span class="label">Pickup Date:</span>
-                       <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd/MM/yyyy' }}</span>
+                       <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd-M-yyyy' }}</span>
                   </div>
                   <div class="summary-item">
                        <span class="label">RDD:</span>
-                       <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd/MM/yyyy' }}</span>
+                       <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd-M-yyyy' }}</span>
                   </div>
                   <div class="summary-item">
                        <span class="label">EDD:</span>
-                       <span class="value">{{ bookingForm.get('edd')?.value | date:'dd/MM/yyyy' }}</span>
+                       <span class="value">{{ bookingForm.get('edd')?.value | date:'dd-M-yyyy' }}</span>
                   </div>
                     </div>
                   </div>
@@ -1633,7 +1633,7 @@
                          </div>
                          <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index" [class.even]="i % 2 === 0">
                            <span>{{ invoice.get('invoiceNumber')?.value }}</span>
-                           <span>{{ invoice.get('invoiceDate')?.value | date:'dd/MM/yyyy' }}</span>
+                           <span>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</span>
                            <span>{{ invoice.get('value')?.value | currency:'INR' }}</span>
                            <span>{{ invoice.get('eWaybill')?.value }}</span>
                          </div>

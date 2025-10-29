@@ -4,6 +4,7 @@ import { PurchaserequisitionComponent } from "./purchaserequisition/purchaserequ
 import { MasterFormComponent } from "@/shared/master-form.component";
 import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 import { RfqComponent } from "./rfq/rfq.component";
+import { PoComponent } from "./po/po.component";
 
 export const PURCHASING_PROCESS_ROUTES: Routes = [
     {
@@ -29,6 +30,17 @@ export const PURCHASING_PROCESS_ROUTES: Routes = [
             {
                 path: 'rfq/rfq-form',
                 data: { breadcrumb: 'RFQ Form' },
+                component: MasterFormComponent,
+                canActivate: [FormAccessGuard]
+            },
+            {
+                path: 'po',
+                data: { breadcrumb: 'PO' },
+                component: PoComponent
+            },
+            {
+                path: 'po/po-form',
+                data: { breadcrumb: 'PO Form' },
                 component: MasterFormComponent,
                 canActivate: [FormAccessGuard]
             },
