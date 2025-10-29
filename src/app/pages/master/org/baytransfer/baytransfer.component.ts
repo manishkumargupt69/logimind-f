@@ -101,7 +101,10 @@ export class BaytransferComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include:{
-        branch: {select: {branchCode: true}}
+        branch: {select: {branchCode: true ,branchName:true }},
+        bayLocationStatus: {select: {codeValue: true}},
+        type: {select: {codeValue: true}},
+ 
       }
     };
     this.orgService.getBaytransfer(apiPayload).subscribe(response => {

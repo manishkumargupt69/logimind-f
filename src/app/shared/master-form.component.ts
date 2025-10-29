@@ -179,7 +179,7 @@ export class MasterFormComponent {
       'account': '/master/finance/account',
       'store': '/master/party/store',
       'workEngine': '/master/org/work-engine',
-      'baytransfer': '/master/org/baytransfer'
+      'baytransfer': '/master/org/bayMaster'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
