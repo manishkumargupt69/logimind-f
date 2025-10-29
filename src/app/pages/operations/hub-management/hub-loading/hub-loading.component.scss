@@ -1,3 +1,166 @@
+
+.compact-damage-info {
+	font-size: 0.98rem !important;
+	padding: 0.3rem 0.7rem !important;
+	min-height: unset !important;
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+.prev-damage-inline-btn {
+	margin-left: auto !important;
+	margin-right: 0 !important;
+	height: 2rem !important;
+	font-size: 0.97rem !important;
+	padding: 0 1.1rem !important;
+	box-shadow: none !important;
+}
+.damage-dialog-actions {
+	justify-content: flex-end !important;
+	width: 100% !important;
+}
+// Highlighted action button for damage dialog
+.highlight-action-btn {
+	background: linear-gradient(90deg, #667eea 0%, #764ba2 100%) !important;
+	color: #fff !important;
+	border: none !important;
+	font-weight: 600;
+	box-shadow: 0 2px 8px #667eea22;
+	border-radius: 6px;
+	transition: background 0.2s, box-shadow 0.2s;
+}
+.highlight-action-btn:hover, .highlight-action-btn:focus {
+	background: linear-gradient(90deg, #5a67d8 0%, #6b21a8 100%) !important;
+	color: #fff !important;
+	box-shadow: 0 4px 16px #764ba244;
+}
+.damage-dialog-actions {
+	justify-content: flex-end !important;
+}
+// --- Compact Damage Info and Form Fields ---
+.compact-damage-info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1.2rem;
+	font-size: 1.02rem;
+	background: #e0e7ff;
+	border-radius: 7px;
+	padding: 0.5rem 1rem;
+	margin-bottom: 1.2rem;
+	box-shadow: 0 1px 4px #667eea11;
+}
+.damage-info-divider {
+	color: #764ba2;
+	font-weight: 700;
+	margin: 0 0.5rem;
+	font-size: 1.1rem;
+}
+.compact-form-field {
+	padding: 0.5rem 0.7rem !important;
+	min-height: 0 !important;
+	background: #f8f9fa;
+}
+.compact-form-field label {
+	font-size: 0.98rem;
+	margin-bottom: 0.2rem;
+}
+.compact-form-field .p-inputtextarea {
+	font-size: 1rem;
+	min-height: 36px;
+	max-height: 80px;
+	padding: 0.3rem 0.5rem;
+}
+// --- Damage Dialog & Previous Damages Table Modern Styles ---
+.damage-dialog-content {
+	padding: 1.5rem 2rem 1rem 2rem !important;
+	background: #f4f6fa;
+	border-radius: 18px;
+	min-width: 400px;
+}
+.damage-info {
+	margin-bottom: 2rem;
+	font-size: 1.15rem;
+	color: #3a3a4a;
+	background: linear-gradient(90deg, #e0e7ff 0%, #f8fafc 100%);
+	border-radius: 10px;
+	padding: 1rem 1.5rem;
+	box-shadow: 0 2px 8px #667eea11;
+}
+.damage-form-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2rem;
+	margin-bottom: 2.2rem;
+}
+.damage-form-grid .form-field {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 4px #667eea0a;
+	padding: 1.2rem 1rem 1rem 1rem;
+	min-width: 220px;
+	flex: 1 1 220px;
+}
+.prev-damage-header {
+	margin: 2rem 0 0.5rem 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.prev-damage-table-wrapper {
+	margin-bottom: 1.5rem;
+	background: #f8fafc;
+	border-radius: 12px;
+	box-shadow: 0 2px 12px #667eea11;
+	padding: 1.2rem 0.5rem 0.5rem 0.5rem;
+}
+.prev-damage-table.modern-table {
+	width: 100%;
+	border-radius: 10px;
+	overflow: hidden;
+	font-family: 'Segoe UI', Arial, sans-serif;
+	background: #f8fafc;
+}
+.prev-damage-table.modern-table th {
+	background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+	color: #fff;
+	font-weight: 700;
+	font-size: 1.05rem;
+	border: none;
+	letter-spacing: 0.5px;
+	padding: 0.75rem 0.5rem;
+}
+.prev-damage-table.modern-table td {
+	background: #fff;
+	font-size: 1rem;
+	border-bottom: 1px solid #e2e8f0;
+	padding: 0.7rem 0.5rem;
+	transition: background 0.2s;
+}
+.prev-damage-table.modern-table tbody tr:nth-child(even) td {
+	background: #f4f6fb;
+}
+.prev-damage-table.modern-table tbody tr:hover td {
+	background: #e6eaff;
+}
+.damage-dialog-actions {
+	margin-top: 2.2rem !important;
+	gap: 1.5rem !important;
+}
+@media (max-width: 900px) {
+	.damage-dialog-content {
+		padding: 0.5rem 0.5rem 0.5rem 0.5rem !important;
+		min-width: 0;
+	}
+	.damage-form-grid {
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.prev-damage-table-wrapper {
+		padding: 0.5rem 0.2rem 0.2rem 0.2rem;
+	}
+}
 @media (max-width: 700px) {
 	.hub-header-content {
 		flex-direction: column;
@@ -338,11 +501,17 @@ form {
 .form-field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.3rem;
 	background: #f8f9fa;
-	border-radius: 8px;
-	padding: 1rem;
+	border-radius: 7px;
+	padding: 0.45rem 0.7rem 0.45rem 0.7rem;
 	border: 1px solid #e2e8f0;
+	font-size: 0.97rem;
+}
+
+.form-field label {
+	font-size: 0.97rem;
+	margin-bottom: 0.1rem;
 }
 
 .scan-section {
