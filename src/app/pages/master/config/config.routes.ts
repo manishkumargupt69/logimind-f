@@ -101,7 +101,7 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'access-management/access-management-form',
         data: { breadcrumb: 'Access-Management Form' },
-        component: MasterFormComponent,
+        component: AccessManagementComponent,
         canActivate: [FormAccessGuard]
     },
     {
@@ -112,7 +112,7 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'access-management-table/access-management-table-form',
         data: { breadcrumb: 'Access-Management-Table Form' },
-        component: MasterFormComponent,
+        component: AccessManagementComponent,
         canActivate: [FormAccessGuard]
     },
     {

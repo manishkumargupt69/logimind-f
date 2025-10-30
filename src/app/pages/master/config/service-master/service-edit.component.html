@@ -25,6 +25,7 @@
           placeholder="Select a service"
           class="w-full"
           (onChange)="onServiceChange($event)"
+          (onFilter)="onServiceDropdownTypeahead($event)"
           [appendTo]="'body'"
         ></p-dropdown>
       </div>
