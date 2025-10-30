@@ -1,4 +1,6 @@
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Component, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, FormBuilder, ReactiveFormsModule, FormArray } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
@@ -16,24 +18,139 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
 @Component({
   selector: 'app-job-master-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule],
   templateUrl: './job-master-form.component.html',
   styleUrl: './job-master-form.component.scss'
 })
 export class JobMasterFormComponent implements OnInit {
-  editJobRoleRow(task: any): void {
-    task.editing = true;
+  // Centralized API endpoints as a class property
+  endpoints = {
+    searchService: 'service/search-service',
+    searchSubService: 'subService/search-subService',
+    searchJob: 'job/search-job',
+    addJob: 'job/add-job',
+    quickCode: 'quick/search-generalCode',
+    addTask: 'task/add-task',
+    updateTask: 'task/update-task',
+    deleteTask: 'task/delete-task',
+  };
+  // Disable Add Job Role if any row is editing or last row is empty
+  get disableAddJobRole(): boolean {
+    const tasks = this.model.taskMaster || [];
+    if (!Array.isArray(tasks) || tasks.length === 0) return false;
+    // If any row is editing
+    if (tasks.some((t: any) => t.editing)) return true;
+    // If last row is empty (name, title, or description is empty)
+    const last = tasks[tasks.length - 1];
+    if (!last.name || !last.title || !last.description) return true;
+    return false;
   }
-  cancelJobRoleEdit(task: any): void {
-    if (!task.id) {
-      // Remove if it's a new unsaved row
-      this.model.taskMaster = this.model.taskMaster.filter((t: any) => t !== task);
-    } else {
-      task.editing = false;
+  private commonFunctionService = inject(CommonFunctionService);
+
+  // Typeahead handler for the service dropdown
+  onMainServiceDropdownTypeahead(event: any) {
+    console.log('Job form typeahead event:', event);
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + this.endpoints.searchService;
+    // Use codeValue for filtering, add sortBy/sortOrder for dropdown
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'serviceName.codeValue',
+      { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
+        id: item.id,
+        codeValue: item.serviceName?.codeValue || '',
+        SubService: item.SubService || [],
+        ...item
+      }));
+    });
+  }
+  // Typeahead handler for the sub-service dropdown (main and popup)
+  onMainSubServiceDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const selectedServiceId = this.mainForm.get('mainSelectedService')?.value;
+    if (!selectedServiceId) return;
+    const endpoint = environment.baseUrl + this.endpoints.searchSubService;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'name',
+      { filter: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.mainSubServiceOptions = (response?.data?.data || []).map((item: any) => ({
+        id: item.id,
+        name: item.name || item.codeValue || '',
+        ...item
+      }));
+    });
+  }
+
+  // Typeahead handler for the job dropdown (main)
+  onMainJobDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const selectedSubServiceId = this.mainForm.get('mainSelectedSubService')?.value;
+    if (!selectedSubServiceId) return;
+    const endpoint = environment.baseUrl + this.endpoints.searchJob;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'jobName.codeValue',
+      { filter: { subServiceId: selectedSubServiceId }, include: { TaskMaster: true, jobName: true }, sortBy: 'jobName.codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.mainJobOptions = response?.data?.data || [];
+    });
+  }
+
+  // Typeahead handler for the sub-service dropdown in popup
+  onPopupSubServiceDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const selectedServiceId = this.popupForm.get('popupSelectedService')?.value;
+    if (!selectedServiceId) return;
+    const endpoint = environment.baseUrl + this.endpoints.searchSubService;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'name',
+      { filter: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.popupSubServiceOptions = (response?.data?.data || []).map((item: any) => ({
+        id: item.id,
+        name: item.name || item.codeValue || '',
+        ...item
+      }));
+    });
+  }
+
+  // Typeahead handler for the quick code dropdown in popup
+  onQuickCodeDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filter: { codeType: 'JobMaster' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.quickCodeOptions = response?.data?.data || [];
+    });
+  }
+  openAddJobDialog(): void {
+    this.showAddJobDialog = true;
+    this.errorMessage = '';
+    if (this.popupForm) {
+      this.popupForm.reset();
     }
+    this.popupSubServiceOptions = [];
+    this.loadQuickCodeOptions();
   }
+  // --- Reactive Form Controls ---
+  popupForm!: FormGroup;
+  mainForm!: FormGroup;
+  addJobRoleForm!: FormGroup;
   deleteJobRole(task: any, index: number): void {
-    this.http.delete(environment.baseUrl + 'task/delete-task/' + task.id).subscribe({
+    this.http.delete(environment.baseUrl + this.endpoints.deleteTask + '/' + task.id).subscribe({
       next: (res: any) => {
         if (Array.isArray(this.model.taskMaster)) {
           this.model.taskMaster.splice(index, 1);
@@ -72,35 +189,104 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   addNewJobRoleRow() {
-    // Add a new editable row to the taskMaster array
-    if (!Array.isArray(this.model.taskMaster)) {
-      this.model.taskMaster = [];
+    // Validation: Only add new row if previous row is filled and not editing
+    const tasks = this.model.taskMaster || [];
+    if (Array.isArray(tasks) && tasks.length > 0) {
+      const last = tasks[tasks.length - 1];
+      if (last.editing || !last.name || !last.title || !last.description) {
+        this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
+        return;
+      }
+      // Check for duplicate name (case-insensitive, trimmed)
+      const nameToCheck = last.name?.trim().toLowerCase();
+      if (nameToCheck && tasks.slice(0, -1).some((t: any) => (t.name?.trim().toLowerCase() === nameToCheck))) {
+        this.utilityService.openSnackBar('Duplicate task name is not allowed.');
+        return;
+      }
     }
+    if (!Array.isArray(this.model.taskMaster)) this.model.taskMaster = [];
     this.model.taskMaster.push({
+      id: null,
       name: '',
       title: '',
       description: '',
-      sequence: '',
+      sequence: this.model.taskMaster.length + 1,
       madatory: false,
       editing: true
     });
   }
+
+  editJobRoleRow(task: any) {
+    this.model.taskMaster.forEach((t: any) => t.editing = false);
+    task.editing = true;
+  }
+
+  saveJobRoleEdit(task: any) {
+    if (!task.name || !task.title || !task.description) {
+      this.utilityService.openSnackBar('Please fill all fields before saving.');
+      return;
+    }
+    // Check for duplicate name (case-insensitive, trimmed) in other rows
+    const nameToCheck = task.name.trim().toLowerCase();
+    const isDuplicate = (this.model.taskMaster || []).some((t: any) => t !== task && t.name && t.name.trim().toLowerCase() === nameToCheck);
+    if (isDuplicate) {
+      this.utilityService.openSnackBar('Duplicate task name is not allowed.');
+      return;
+    }
+    const payload = {
+      name: task.name,
+      title: task.title,
+      description: task.description,
+      sequence: task.sequence,
+      madatory: !!task.madatory,
+      jobMasterId: this.model.jobId
+    };
+    if (!task.id) {
+      // New row, call add-task
+      this.http.post(environment.baseUrl + this.endpoints.addTask, payload).subscribe({
+        next: (res: any) => {
+          if (res?.data?.id) {
+            task.id = res.data.id;
+          }
+          task.editing = false;
+          this.utilityService.openSnackBar('Task added successfully');
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message || 'Failed to add task.');
+        }
+      });
+    } else {
+      // Existing row, call update-task
+      this.http.put(environment.baseUrl + this.endpoints.updateTask + '/' + task.id, payload).subscribe({
+        next: () => {
+          task.editing = false;
+          this.utilityService.openSnackBar('Task updated successfully');
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err?.error?.message || 'Failed to update task.');
+        }
+      });
+    }
+  }
+
+  cancelJobRoleEdit(task: any) {
+    if (!task.id) {
+      // Remove if it's a new row
+      const idx = this.model.taskMaster.indexOf(task);
+      if (idx > -1) this.model.taskMaster.splice(idx, 1);
+    } else {
+      task.editing = false;
+    }
+  }
   // --- Class properties ---
+  isEditMode: boolean = false; // Indicates if the form is in edit mode (prefilled with data)
   // (already declared at top)
   mainFormErrorMessage: string = '';
   errorMessage: string = '';
   showAddJobDialog: boolean = false;
   quickCodeOptions: any[] = [];
-  selectedQuickCode: any = null;
-  newJobDescription: string = '';
-  selectedJobRoles: any[] = [];
-  editingJobRole: any = null;
   optionsMap: { [key: string]: any[] } = { jobId: [], jobRoles: [] };
   serviceOptions: any[] = [];
-  selectedService: any = null;
-  subServiceOptions: any[] = [];
-  selectedSubService: any = null;
-  // (already declared at top)
   // (already declared at top)
   private router = inject(Router);
   private utilityService = inject(UtilityService);
@@ -116,46 +302,18 @@ export class JobMasterFormComponent implements OnInit {
   // Prefill data holder
   prefillData: any = null;
 
-  // Popup-specific fields
-  popupSelectedService: any = null;
+  // Popup-specific fields (now in popupForm)
   popupSubServiceOptions: any[] = [];
-  popupSelectedSubService: any = null;
-  popupSelectedQuickCode: any = null;
-  popupNewJobDescription: string = '';
-
-  // Main form-specific fields
-  mainSelectedService: any = null;
+  // Main form-specific fields (now in mainForm)
   mainSubServiceOptions: any[] = [];
-  mainSelectedSubService: any = null;
   mainJobOptions: any[] = [];
-
-  openAddJobDialog() {
-    this.showAddJobDialog = true;
-    this.loadQuickCodeOptions();
-    // Reset popup fields
-    this.popupSelectedService = null;
-    this.popupSubServiceOptions = [];
-    this.popupSelectedSubService = null;
-    this.popupSelectedQuickCode = null;
-    this.popupNewJobDescription = '';
-  }
-
-  closeAddJobDialog() {
-    this.showAddJobDialog = false;
-    this.errorMessage = '';
-    this.popupSelectedService = null;
-    this.popupSubServiceOptions = [];
-    this.popupSelectedSubService = null;
-    this.popupSelectedQuickCode = null;
-    this.popupNewJobDescription = '';
-  }
 
   // Example: Load service/sub-service options (replace with real API calls)
 
   // Loads service options and, if prefillData is present, triggers the full prefill chain
   loadServiceOptions(callback?: () => void) {
-    const url = environment.baseUrl + 'service/search-service';
-    const payload = { include: { serviceName: true, SubService: true } };
+    const url = environment.baseUrl + this.endpoints.searchService;
+    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
@@ -190,6 +348,7 @@ export class JobMasterFormComponent implements OnInit {
 
   // Prefill all dropdowns and the task table after async option loading
   prefillDropdownsAndTable() {
+    this.isEditMode = true; // Set edit mode to true when pre-filling
     const data = this.prefillData;
     if (!data) return;
     // Prefill by setting Service first, then Sub Service, then Job, using nested objects from the API response
@@ -212,22 +371,33 @@ export class JobMasterFormComponent implements OnInit {
     // 1. Set Service first
     if (serviceId) {
       const svcOpt = this.serviceOptions.find(opt => String(opt.id) === String(serviceId));
-      this.mainSelectedService = svcOpt ? svcOpt.id : serviceId;
+      this.mainForm.get('mainSelectedService')?.setValue(svcOpt ? svcOpt.id : serviceId);
       this.onMainServiceChange(() => {
         // 2. Set Sub Service after Service options are loaded
         if (subServiceId) {
           const subOpt = this.mainSubServiceOptions.find(opt => String(opt.id) === String(subServiceId));
-          this.mainSelectedSubService = subOpt ? subOpt.id : subServiceId;
+          this.mainForm.get('mainSelectedSubService')?.setValue(subOpt ? subOpt.id : subServiceId);
           this.onMainSubServiceChange(() => {
             // 3. Set Job after Sub Service options are loaded
             if (jobId) {
               const jobOpt = this.mainJobOptions.find(opt => String(opt.id) === String(jobId));
+              // Set the form control value directly so the dropdown is prefilled
+              this.mainForm.get('jobId')?.setValue(jobOpt ? jobOpt.id : jobId);
               this.model.jobId = jobOpt ? jobOpt.id : jobId;
-              // Instead of calling onJobChange (which may cause duplicates), set all tasks for the job directly
+              // Clear and repopulate model.taskMaster as plain array
+              this.model.taskMaster = [];
               if (jobObj && Array.isArray(jobObj.TaskMaster)) {
-                this.model.taskMaster = jobObj.TaskMaster.map((task: any) => ({ ...task }));
-              } else {
-                this.model.taskMaster = [];
+                jobObj.TaskMaster.forEach((task: any, idx: number) => {
+                  this.model.taskMaster.push({
+                    id: task.id || null,
+                    name: task.name || '',
+                    title: task.title || '',
+                    description: task.description || '',
+                    sequence: task.sequence != null ? task.sequence : idx + 1,
+                    madatory: !!task.madatory,
+                    editing: false
+                  });
+                });
               }
             }
             this.prefillData = null;
@@ -239,13 +409,13 @@ export class JobMasterFormComponent implements OnInit {
 
   // Modified onMainServiceChange to accept callback for async prefill
   onMainServiceChange(callback?: () => void) {
-    const selected = this.serviceOptions.find(s => s.id === this.mainSelectedService);
+    const selected = this.serviceOptions.find(s => s.id === this.mainForm.get('mainSelectedService')?.value);
     this.mainSubServiceOptions = selected?.SubService?.map((sub: any) => ({
       id: sub.id,
       name: sub.name || sub.codeValue || '',
       ...sub
     })) || [];
-    this.mainSelectedSubService = null;
+    this.mainForm.get('mainSelectedSubService')?.setValue(null);
     this.mainJobOptions = [];
     this.model.jobId = null;
     if (callback) callback();
@@ -253,19 +423,21 @@ export class JobMasterFormComponent implements OnInit {
 
   // Modified onMainSubServiceChange to accept callback for async prefill
   onMainSubServiceChange(callback?: () => void) {
-    if (!this.mainSelectedSubService) {
+    if (!this.mainForm.get('mainSelectedSubService')?.value) {
       this.mainJobOptions = [];
       this.model.jobId = null;
       if (callback) callback();
       return;
     }
-    const url = environment.baseUrl + 'job/search-job';
+    const url = environment.baseUrl + this.endpoints.searchJob;
     const payload = {
       include: {
         TaskMaster: true,
         jobName: true
       },
-      filters: { subServiceId: this.mainSelectedSubService },
+      filters: { subServiceId: this.mainForm.get('mainSelectedSubService')?.value },
+      sortBy: 'jobName.codeValue',
+      sortOrder: 'asc'
     };
     this.http.post(url, payload).subscribe((res: any) => {
       this.mainJobOptions = res?.data?.data || [];
@@ -273,44 +445,43 @@ export class JobMasterFormComponent implements OnInit {
       if (callback) callback();
     });
   }
-
+  closeAddJobDialog() {
+    this.showAddJobDialog = false;
+    this.errorMessage = '';
+    this.popupForm.reset();
+    this.popupSubServiceOptions = [];
+  }
   onServiceChange() {
-    const selected = this.serviceOptions.find(s => s.id === this.selectedService);
-    this.subServiceOptions = selected?.SubService?.map((sub: any) => ({
-      id: sub.id,
-      name: sub.name || sub.codeValue || '',
-      ...sub
-    })) || [];
-    this.selectedSubService = null;
+    // Not needed with reactive forms
   }
 
   onPopupServiceChange() {
-    const selected = this.serviceOptions.find(s => s.id === this.popupSelectedService);
+    const selected = this.serviceOptions.find(s => s.id === this.popupForm.get('popupSelectedService')?.value);
     this.popupSubServiceOptions = selected?.SubService?.map((sub: any) => ({
       id: sub.id,
       name: sub.name || sub.codeValue || '',
       ...sub
     })) || [];
-    this.popupSelectedSubService = null;
+    this.popupForm.get('popupSelectedSubService')?.setValue(null);
   }
 
   // Main form service change
 
 
   loadQuickCodeOptions() {
-    const url = environment.baseUrl + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'JobMaster' } };
+    const url = environment.baseUrl + this.endpoints.quickCode;
+    const payload = { filters: { codeType: 'JobMaster' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
     });
   }
 
   saveNewJob() {
-    const url = environment.baseUrl + 'job/add-job';
+    const url = environment.baseUrl + this.endpoints.addJob;
     const payload = {
-      subServiceId: this.popupSelectedSubService,
-      quickCodeId: this.popupSelectedQuickCode,
-      instructions: this.popupNewJobDescription
+      subServiceId: this.popupForm.get('popupSelectedSubService')?.value,
+      quickCodeId: this.popupForm.get('popupSelectedQuickCode')?.value,
+      instructions: this.popupForm.get('popupNewJobDescription')?.value
     };
     this.http.post(url, payload).subscribe({
       next: () => {
@@ -327,22 +498,25 @@ export class JobMasterFormComponent implements OnInit {
   model: any = { jobId: '', jobRoles: [] };
 
   onJobChange(): void {
-    const jobOptions = this.optionsMap && this.optionsMap['jobId'] ? this.optionsMap['jobId'] : [];
+    // Sync model.jobId with the form control value
+    this.model.jobId = this.mainForm.get('jobId')?.value;
+    const jobOptions = this.mainJobOptions || [];
     const selected = jobOptions.find((j: any) => j.id === this.model?.jobId);
-    // Only set if not already showing all tasks for this job (prevents duplicates)
+    // Clear the FormArray
+    // Clear and repopulate model.taskMaster as plain array
+    this.model.taskMaster = [];
     if (selected && Array.isArray(selected.TaskMaster)) {
-      // Compare current taskMaster IDs to avoid duplicates
-      const currentIds = (this.model.taskMaster || []).map((t: any) => t.id).filter((id: any) => id != null);
-      const newTasks = selected.TaskMaster.filter((task: any) => !currentIds.includes(task.id));
-      // If current is empty or not matching, replace; else, add only new
-      if (!this.model.taskMaster || this.model.taskMaster.length === 0 || newTasks.length === selected.TaskMaster.length) {
-        this.model.taskMaster = selected.TaskMaster.map((task: any) => ({ ...task }));
-      } else {
-        // Add only new tasks (should not happen in normal flow)
-        this.model.taskMaster = [...this.model.taskMaster, ...newTasks.map((task: any) => ({ ...task }))];
-      }
-    } else {
-      this.model.taskMaster = [];
+      selected.TaskMaster.forEach((task: any, idx: number) => {
+        this.model.taskMaster.push({
+          id: task.id || null,
+          name: task.name || '',
+          title: task.title || '',
+          description: task.description || '',
+          sequence: task.sequence != null ? task.sequence : idx + 1,
+          madatory: !!task.madatory,
+          editing: false
+        });
+      });
     }
   }
   loading: boolean = true;
@@ -353,6 +527,23 @@ export class JobMasterFormComponent implements OnInit {
   ngOnInit(): void {
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
+    // --- Reactive Forms Setup ---
+    this.popupForm = new FormGroup({
+      popupSelectedService: new FormControl(null),
+      popupSelectedSubService: new FormControl(null),
+      popupSelectedQuickCode: new FormControl(null),
+      popupNewJobDescription: new FormControl('')
+    });
+    this.mainForm = new FormGroup({
+      mainSelectedService: new FormControl(null),
+      mainSelectedSubService: new FormControl(null),
+      jobId: new FormControl(null),
+      taskMaster: new FormArray([])
+    });
+    this.addJobRoleForm = new FormGroup({
+      selectedQuickCode: new FormControl(null),
+      newJobDescription: new FormControl('')
+    });
     // Store formData for later prefill if needed
     const formData = this.navigationDataService.getData();
     this._pendingFormData = formData;
@@ -435,8 +626,8 @@ export class JobMasterFormComponent implements OnInit {
             };
           } else {
             // If not found, fallback to clearing dropdowns
-            this.mainSelectedService = null;
-            this.mainSelectedSubService = null;
+            this.mainForm.get('mainSelectedService')?.setValue(null);
+            this.mainForm.get('mainSelectedSubService')?.setValue(null);
             this.model.jobId = null;
             this.mainJobOptions = [];
             this.mainSubServiceOptions = [];
@@ -444,8 +635,8 @@ export class JobMasterFormComponent implements OnInit {
           }
         } else {
           // No jobMasterId, fallback to clearing dropdowns
-          this.mainSelectedService = null;
-          this.mainSelectedSubService = null;
+          this.mainForm.get('mainSelectedService')?.setValue(null);
+          this.mainForm.get('mainSelectedSubService')?.setValue(null);
           this.model.jobId = null;
           this.mainJobOptions = [];
           this.mainSubServiceOptions = [];
@@ -454,8 +645,8 @@ export class JobMasterFormComponent implements OnInit {
       } else {
         // ADD: No prefill, keep form empty
         this.model = { jobId: '', jobRoles: [], taskMaster: [] };
-        this.mainSelectedService = null;
-        this.mainSelectedSubService = null;
+        this.mainForm.get('mainSelectedService')?.setValue(null);
+        this.mainForm.get('mainSelectedSubService')?.setValue(null);
         this.model.jobId = null;
         this.mainJobOptions = [];
         this.mainSubServiceOptions = [];
@@ -464,8 +655,7 @@ export class JobMasterFormComponent implements OnInit {
     } else {
       // ADD: No prefill, keep form empty
       this.model = { jobId: '', jobRoles: [], taskMaster: [] };
-      this.mainSelectedService = null;
-      this.mainSelectedSubService = null;
+      // Already handled by form controls above
       this.model.jobId = null;
       this.mainJobOptions = [];
       this.mainSubServiceOptions = [];
@@ -481,6 +671,8 @@ export class JobMasterFormComponent implements OnInit {
     const payload = {
       page: 1,
       limit: 50,
+      sortBy: 'jobName.codeValue',
+      sortOrder: 'asc',
       select: {
         id: true,
         instructions: true,
@@ -508,7 +700,7 @@ export class JobMasterFormComponent implements OnInit {
         }
       }
     };
-    this.http.post(environment.baseUrl + 'job/search-job', payload).subscribe((res: any) => {
+    this.http.post(environment.baseUrl + this.endpoints.searchJob, payload).subscribe((res: any) => {
       // Store the full job objects as returned by the API
       this.optionsMap['jobId'] = (res?.data?.data || []).map((job: any) => ({ ...job }));
       // Debug: log the first job object to verify structure
@@ -522,44 +714,4 @@ export class JobMasterFormComponent implements OnInit {
     this.router.navigate(['/master/config/job']);
   }
 
-  saveJobRoleEdit(task: any): void {
-    // Validate required fields
-    if (!task.name || !task.title || !task.description || !task.sequence) {
-      this.utilityService.openSnackBar('All fields are mandatory. Please fill in all fields before saving.');
-      return;
-    }
-    task.editing = false;
-    const payload = {
-      name: task.name,
-      title: task.title,
-      description: task.description,
-      sequence: parseInt(task.sequence, 10),
-      madatory: !!task.madatory,
-      jobMasterId: this.model.jobId
-    };
-    if (!task.id) {
-      // New row, call add-task
-      this.http.post(environment.baseUrl + 'task/add-task', payload).subscribe({
-        next: (res: any) => {
-          if (res?.data?.id) {
-            task.id = res.data.id;
-          }
-          this.utilityService.showSnackBar('Task added successfully');
-        },
-        error: (err) => {
-          this.errorMessage = err?.error?.message || 'Failed to add task.';
-        }
-      });
-    } else {
-      // Existing row, call update-task
-      this.http.put(environment.baseUrl + 'task/update-task/' + task.id, payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSnackBar('Task updated successfully');
-        },
-        error: (err) => {
-          this.errorMessage = err?.error?.message || 'Failed to update task.';
-        }
-      });
-    }
-  }
 }
