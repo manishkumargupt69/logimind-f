@@ -588,9 +588,9 @@ export const WORK_ENGINE_ENDPOINTS = {
     GET_DETAIL: 'WorkEngine/details-WorkEngine'
 };
 export const BAY_TRANSFER_ENDPOINTS = {
-    ADD: 'baytransfer/add-baytransfer',
-    GET_ALL: 'baytransfer/search-baytransfer',
-    UPDATE: 'baytransfer/update-baytransfer',
-    DELETE: 'baytransfer/delete-baytransfer',
-    GET_DETAIL: 'baytransfer/details-baytransfer'
+    ADD: 'bayMaster/add-bayMaster',
+    GET_ALL: 'bayMaster/search-bayMaster',
+    UPDATE: 'bayMaster/update-bayMaster',
+    DELETE: 'bayMaster/delete-bayMaster',
+    GET_DETAIL: 'bayMaster/details-bayMaster'
 };

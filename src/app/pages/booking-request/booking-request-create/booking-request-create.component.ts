@@ -2078,8 +2078,9 @@ private setInstructionValidators(): void {
     const payload = {
       "page": 1,
       "limit": 50,
-      "sortBy": "createdAt",
-      "sortOrder": "desc",
+       sortBy: 'nameCode',
+       sortOrder: 'asc',
+    
       "include": { "country": true },
       "select": { "id": true, "name": true, "code": true }
     };
@@ -2103,7 +2104,8 @@ private setInstructionValidators(): void {
   private loadConsignorConsigneeOptions(): void {
     
     // Load consignors - using original structure
-    const consignorPayload = { filters: { type: "CONSIGNOR" } };
+    const consignorPayload = {  sortBy: 'nameCode',
+       sortOrder: 'asc',filters: { type: "CONSIGNOR" } };
     this.configService.getConsignorConsignee(consignorPayload).subscribe({
       next: (response: any) => {
         this.consignorOptions = response?.data?.data?.map((item: any) => ({
@@ -2119,7 +2121,8 @@ private setInstructionValidators(): void {
     });
 
     // Load consignees - using original structure
-    const consigneePayload = { filters: { type: "CONSIGNEE" } };
+    const consigneePayload = {  sortBy: 'nameCode',
+       sortOrder: 'asc',filters: { type: "CONSIGNEE" } };
     this.configService.getConsignorConsignee(consigneePayload).subscribe({
       next: (response: any) => {
         this.consigneeOptions = response?.data?.data?.map((item: any) => ({
@@ -2174,6 +2177,8 @@ private setInstructionValidators(): void {
   const  payload ={
       "page": 1,
       "limit": 50,
+       sortBy: 'materialName',
+       sortOrder: 'asc',
       "select": {
         "materialCode": true,
         "materialName": true,
@@ -2251,7 +2256,8 @@ private setInstructionValidators(): void {
   }
 
   loadGHUOptions(): void {
-    const payload = { "page": 1, "limit": 100 };
+    const payload = { "page": 1, "limit": 100 , sortBy: 'nameCode',
+       sortOrder: 'asc'};
     this.loadPaginatedOptions(
       () => this.masterDataService.getGHUs(payload),
       this.ghuOptions,
@@ -2264,6 +2270,8 @@ private setInstructionValidators(): void {
     const payload = {
   "page": 1,
   "limit": 50,
+   sortBy: 'serviceName.codeValue',
+       sortOrder: 'asc',
   "select": {
     "id": true,
     "serviceCode": true,
@@ -2478,6 +2486,8 @@ private setInstructionValidators(): void {
     const payload = {
       "page": 1,
       "limit": 100,
+       sortBy: 'codeValue',
+       sortOrder: 'asc',
       "filters": { "customerId": customerId }
     };
     
@@ -2504,7 +2514,10 @@ private setInstructionValidators(): void {
   loadTransportServiceTypeOptions(): void {
     
     // Load TransportServiceType
-    const transportPayload = { filters: { codeType: 'TransportServiceType' } };
+    const transportPayload = {
+       sortBy: 'codeValue',
+       sortOrder: 'asc',
+       filters: { codeType: 'TransportServiceType' } };
     this.masterDataService.getQuickCode(transportPayload).subscribe({
       next: (response: any) => {
         this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
@@ -2517,7 +2530,8 @@ private setInstructionValidators(): void {
       }
     });
     // Load booking Status
-    const bookingRequestPayload = { filters: { codeType: 'BookingStatus' } };
+    const bookingRequestPayload = { sortBy: 'codeValue',
+       sortOrder: 'asc', filters: { codeType: 'BookingStatus' } };
     this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
       next: (response: any) => {
         this.bookingStatusOptions = response?.data?.data?.map((item: any) => ({
@@ -2536,7 +2550,8 @@ private setInstructionValidators(): void {
       }
     });
     // Load Risk Cover
-    const riskCoverPayload = { filters: { codeType: 'RiskCover' } };
+    const riskCoverPayload = { sortBy: 'codeValue',
+       sortOrder: 'asc', filters: { codeType: 'RiskCover' } };
     this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
       next: (response: any) => {
         this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
@@ -2550,7 +2565,8 @@ private setInstructionValidators(): void {
     });
 
     // Load transportSubServiceId
-    const subServicePayload = { filters: { codeType: 'transportSubServiceId' } };
+    const subServicePayload = {  sortBy: 'codeValue',
+       sortOrder: 'asc',filters: { codeType: 'transportSubServiceId' } };
     this.masterDataService.getQuickCode(subServicePayload).subscribe({
       next: (response: any) => {
         this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
@@ -2564,7 +2580,8 @@ private setInstructionValidators(): void {
     });
 
     // Load UOMId
-    const UOMIdPayload = { filters: { codeType: 'UOM' } };
+    const UOMIdPayload = { sortBy: 'codeValue',
+       sortOrder: 'asc', filters: { codeType: 'UOM' } };
     this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
       next: (response: any) => {
         this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
@@ -2579,7 +2596,8 @@ private setInstructionValidators(): void {
     });
 
     // Load ChargeType
-    const chargeTypePayload = { filters: { codeType: 'ChargeType' } };
+    const chargeTypePayload = {  sortBy: 'codeValue',
+       sortOrder: 'asc',filters: { codeType: 'ChargeType' } };
     this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
       next: (response: any) => {
         this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
@@ -2594,7 +2612,9 @@ private setInstructionValidators(): void {
     });
 
     // Load TaxRate
-    const taxRatePayload = { filters: { codeType: 'TaxRate' } };
+    const taxRatePayload = { sortBy: 'codeValue',
+       sortOrder: 'asc',
+        filters: { codeType: 'TaxRate' } };
     this.masterDataService.getQuickCode(taxRatePayload).subscribe({
       next: (response: any) => {
         this.taxRateOptions = response?.data?.data?.map((item: any) => ({
@@ -2845,7 +2865,9 @@ private setInstructionValidators(): void {
       return;
     }
 
-    const payload = { filters: { postalCodeId } };
+    const payload = {
+       sortBy: 'codeValue',
+       sortOrder: 'asc', filters: { postalCodeId } };
     
     // Make the API call directly to handle the callback properly
     this.masterDataService.getLocationBranch(payload).subscribe({

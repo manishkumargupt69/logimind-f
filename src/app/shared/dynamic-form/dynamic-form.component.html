@@ -187,6 +187,8 @@
         [placeholder]="field?.placeholder"
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
+        [dateFormat]="'dd-M-yy'"
+
         [disabled]="field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
         [style]="{ minWidth: '16rem', width: '20rem' }"
@@ -389,6 +391,7 @@
                       [formControlName]="column.name"
                       [placeholder]="column.placeholder || column.label"
                       [minDate]="column.config?.minDate"
+                      [dateFormat]="'dd-M-yy'"
                       [maxDate]="column.config?.maxDate"
                       [disabled]="column.config?.editable === false"
                       [ngClass]="getResponsiveColClass(column)"

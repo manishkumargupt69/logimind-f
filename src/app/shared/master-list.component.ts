@@ -340,7 +340,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         order: match?.order ?? index,
         width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
-        nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? []
+        nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
+        isDate: match?.isDate ?? false // ensure isDate is included
       };
     });
   }
@@ -665,6 +666,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     const newSettings: ColumnSetting[] = columnState.map((state, index) => {
       const colDef = this.columnDefs.find(c => c.field === state.colId);
+      // Try to preserve isDate from previous columnSettings if present
+      const prevSetting = this.columnSettings.find(s => s.field === state.colId);
       return {
         field: state.colId,
         headerName: colDef?.headerName || state.colId,
@@ -672,9 +675,9 @@ export class MasterListComponent implements OnInit, OnChanges {
         order: index,
         width: state.width ?? null,
         isNested: (colDef as any)?.['isNested'] ?? false,
-        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? []
+        nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
+        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false // preserve isDate if present
       };
-
     });
     console.log('📝 Saving column settings including width:', newSettings);
 
@@ -818,7 +821,8 @@ export class MasterListComponent implements OnInit, OnChanges {
             sortable: s.sortable ?? true,
             filter: s.filter ?? true,
             isNested: s.isNested ?? false,
-            nestedHeaders: s.nestedHeaders ?? []
+            nestedHeaders: s.nestedHeaders ?? [],
+            isDate: s.isDate ?? false // propagate isDate if present
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
@@ -844,6 +848,19 @@ export class MasterListComponent implements OnInit, OnChanges {
                   : '';
               };
             }
+            // Inject valueFormatter for isDate columns
+            if (setting.isDate) {
+              valueFormatter = (params: any) => {
+                if (!params.value) return '';
+                const date = new Date(params.value);
+                if (isNaN(date.getTime())) return params.value;
+                // Format as dd-MMM-yy with uppercase month (e.g., 30-AUG-22)
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = date.toLocaleString('en-US', { month: 'short' });
+                const year = date.getFullYear().toString().slice(-2);
+                return `${day}-${month}-${year}`;
+              };
+            }
 
             return {
               field: setting.field,
@@ -854,6 +871,7 @@ export class MasterListComponent implements OnInit, OnChanges {
               editable: false,
               width: setting.width ?? undefined,
               minWidth,
+            
               headerComponent: 'sortAlwaysHeader',
               ...(showCheckboxes && {
                 checkboxSelection: true,

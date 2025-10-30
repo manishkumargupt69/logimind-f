@@ -19,15 +19,15 @@
     </div>
 
     <!-- Tree Structure -->
-    <div class="col-span-12 md:col-span-8 mt-6" *ngIf="treeStructure?.length">
+  <div class="col-span-12 md:col-span-6 mt-6" *ngIf="treeStructure?.length">
       <p-tree
-        
         [value]="treeStructure"
         selectionMode="checkbox"
         [(selection)]="selectedNodes"
         [propagateSelectionUp]="false"
         [propagateSelectionDown]="false"
         class="w-full"
+  [style]="{ 'max-width': '500px', 'min-width': '300px' }"
         (onNodeSelect)="onNodeSelect($event)"
         (onNodeUnselect)="onNodeUnselect($event)"
         (click)="onTreeClick($event)"
@@ -42,11 +42,12 @@
                  <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">(Parent Selected)</span>
             </div>
             <div
-            *ngIf="node?.data?.availableActions?.length && !isParentSelected(node) && !hasSelectedChildren(node)"
+            *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
             class="min-w-[300px] max-w-sm"
             (click)="$event.stopPropagation()"
           >
             <p-multiSelect
+              #actionDropdown
               [options]="getActionOptions(node.data.availableActions)"
               [(ngModel)]="node.data.assignedActions"
               [ngModelOptions]="{ standalone: true }"
@@ -54,6 +55,7 @@
               placeholder="Actions"
               class="w-full"
               [appendTo]="'body'"
+              (onChange)="actionDropdown.hide()"
             ></p-multiSelect>
           </div>
           </div>

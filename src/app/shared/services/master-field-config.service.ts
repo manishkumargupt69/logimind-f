@@ -1490,7 +1490,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations:{
+                validations: {
                   required: true
                 },
                 errorMessages: {
@@ -1709,7 +1709,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations:{
+                validations: {
                   required: true
                 },
                 errorMessages: {
@@ -8080,7 +8080,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'select',
                 editable: true,
-                validations:{
+                validations: {
                   required: true
                 },
                 errorMessages: {
@@ -14442,7 +14442,231 @@ export class MasterFieldConfigService {
           ]
         }
       ]
+    } if (master === 'onHand') {
+      return [
+        {
+          group: 'Item Information',
+          fields: [
+            {
+              name: 'itemCode',
+              label: 'Item Code',
+              colClass: 'col-span-3',
+
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: {
+                  required: 'Item code is required'
+                }
+              },
+              linkKey: 'itemCode',
+              placeholder: 'Select item code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'item/search-item',
+                optionLabel: 'itemCode',
+                optionValue: 'itemCode'
+              }
+            },
+            {
+              name: 'itemId',
+              label: 'Item id',
+              colClass: 'col-span-3',
+              type: 'text',
+              placeholder: 'Auto-filled from item code',
+              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'id', // The key from the selected object to use
+              hidden: true, // Hide this field from UI
+              config: {
+                editable: false
+              }
+            },
+
+            {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: {
+                  required: 'Item group is required'
+                }
+              },
+              placeholder: 'Select item group',
+              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'itemGroupId',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                payload: {},
+                optionLabel: 'itemGroupCode',
+                optionValue: 'itemGroupCode'
+              }
+            },
+            {
+              name: 'itemSubGroupId',
+              label: 'Item Sub Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: {
+                  required: 'Item sub group is required'
+                }
+              },
+              placeholder: 'Select item sub group',
+              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'itemSubGroupId',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemSubGroup/search-itemSubGroup',
+                payload: {},
+                optionLabel: 'itemSubGroupCode',
+                optionValue: 'itemSubGroupCode'
+              }
+            },
+            {
+              name: 'itemId',
+              label: 'Item ID',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false // read-only
+              },
+              hidden: 'true',
+              placeholder: 'Auto-generated Item ID',
+              showWhen: { field: 'itemId', isSet: true }
+            },
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select UOM',
+              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'uomId',
+              options: {
+                type: 'dynamic',
+                payload: {
+                  filters: { codeType: 'UOM' }
+                },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
+            },
+            {
+              name: 'locationId',
+              label: 'Location',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: false
+              },
+              errorMessages: {
+                required: 'Location is required'
+              },
+              placeholder: 'Select Location',
+              options: {
+                payload: { page: 1, limit: 50 },
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'branchCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'stockQty',
+              label: 'Stock Quantity',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true
+              },
+              placeholder: 'Enter Stock Quantity',
+              validations: {
+                required: true,
+                min: 0,
+                pattern: '^[0-9]+(\\.[0-9]{1,2})?$'
+              },
+              errorMessages: {
+                required: 'Stock quantity is required',
+                min: 'Stock quantity cannot be negative',
+                pattern: 'Stock quantity must be a valid number with up to two decimal places'
+              }
+            },
+
+            {
+              name: 'inventoryStatusId',
+              label: 'Inventory Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Inventory status is required'
+              },
+              placeholder: 'Select Inventory Status',
+              options: {
+                payload: {
+                  filters: { codeType: 'InventoryStatus' }
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'stockStatusId',
+              label: 'Stock Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Stock status is required'
+              },
+              placeholder: 'Select Stock Status',
+              options: {
+                payload: {
+                  filters: { codeType: 'StockStatus' }
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ]
     }
+
 
     // Add more master configs as needed
     return [];

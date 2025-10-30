@@ -1,3 +1,4 @@
+  
 
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -20,6 +21,10 @@ interface Consignment {
   destination: string;
   damaged?: boolean;
   damageRemarks?: string;
+  damageType?: string;
+  damageLocation?: string;
+  damagePhotoUrl?: string;
+  previousDamages?: Array<{ type: string; remarks: string; location: string; photoUrl?: string }>;
 }
 
 @Component({
@@ -40,34 +45,82 @@ interface Consignment {
   styleUrls: ['./hub-loading.component.scss']
 })
 export class HubLoadingComponent implements OnInit {
+  showPrevDamageTable = false;
+  // Show previous damages dialog for a consignment
+  showPrevDamageListForConsignment(consignment: any) {
+    this.loadPreviousDamagesForConsignment(consignment);
+    this.showPrevDamageList = true;
+  }
+showScanActionDialog: boolean = false;
+  scanActionConsignment: Consignment | null = null;
+
+
   showDamageDialog = false;
-  damageDialogConsignments: Consignment[] = [];
+  showPrevDamageList = false;
   damageRemarkInput = '';
+  damageTypeInput = '';
+  damageLocationInput = '';
+  damagePhotoFile: File | null = null;
+  damagePhotoUrl: string | null = null;
   editingConsignment: Consignment | null = null;
-  showSelectAllWarning = false;
-  // Log changes to weight/volume for demo
-  onWeightChange(row: Consignment) {
-    console.log('Weight changed:', row);
+  // Demo static previous damages per consignment
+  allPreviousDamages: { [key: string]: Array<{ type: string; remarks: string; location: string; photoUrl?: string }> } = {
+    'PKG001': [
+      { type: 'Torn Label', remarks: 'Label partially torn, barcode visible', location: 'Top', photoUrl: 'assets/demo/damage1.jpg' },
+      { type: 'Wet', remarks: 'Package wet at bottom, contents dry', location: 'Bottom', photoUrl: 'assets/demo/damage2.jpg' }
+    ],
+    'PKG002': [
+      { type: 'Crushed Corner', remarks: 'Box corner crushed, minor dent', location: 'Front Left', photoUrl: 'assets/demo/damage3.jpg' }
+    ],
+    'PKG011': [
+      { type: 'Seal Broken', remarks: 'Seal broken, contents checked', location: 'Back', photoUrl: 'assets/demo/damage4.jpg' },
+      { type: 'Wet', remarks: 'Minor water marks', location: 'Side', photoUrl: 'assets/demo/damage2.jpg' }
+    ],
+    // Default demo data for any consignment
+    'DEFAULT': [
+      { type: 'Box Tear', remarks: 'Tear on side, tape applied', location: 'Side', photoUrl: 'assets/demo/damage1.jpg' },
+      { type: 'Dented', remarks: 'Corner dented, no content loss', location: 'Corner', photoUrl: 'assets/demo/damage3.jpg' }
+    ]
+  };
+
+  previousDamages: Array<{ type: string; remarks: string; location: string; photoUrl?: string }> = [];
+  damageTypeOptions = [
+    { label: 'Full Damage', value: 'Full Damage' },
+    { label: 'Partial Damage', value: 'Partial Damage' },
+    { label: 'Minor Damage', value: 'Minor Damage' }
+  ];
+
+  // Call this when opening the damage dialog for a consignment
+  showDamageDialogForConsignment(consignment: any) {
+    this.editingConsignment = consignment;
+    this.showDamageDialog = true;
+    this.loadPreviousDamagesForConsignment(consignment);
   }
-  onVolumeChange(row: Consignment) {
-    console.log('Volume changed:', row);
+
+  // Loads static previous damages for the selected consignment
+  loadPreviousDamagesForConsignment(consignment: any) {
+    const key = consignment?.packageNumber || consignment?.ghuOrCn;
+    this.previousDamages = this.allPreviousDamages[key] || this.allPreviousDamages['DEFAULT'] || [];
+    // For demo: always show data if nothing found
+    if (!this.previousDamages || this.previousDamages.length === 0) {
+      this.previousDamages = this.allPreviousDamages['DEFAULT'];
+    }
   }
+  search = { ghuOrCn: '', packageNumber: '', destination: '' };
+  filteredEligibleConsignments: Consignment[] = [];
+  selectedConsignments: Consignment[] = [];
+  scannedConsignments: Consignment[] = [];
+  eligibleConsignments: Consignment[] = [];
   hubLoadingForm!: FormGroup;
+  damageDialogConsignments: Consignment[] = [];
   tripOptions = [
     { label: 'Trip 001', value: '001' },
     { label: 'Trip 002', value: '002' }
   ];
-  // scanInput is now part of the form
-  eligibleConsignments: Consignment[] = [];
-  selectedConsignments: Consignment[] = [];
-  scannedConsignments: Consignment[] = [];
   get totalWeight(): number {
-    console.log('Calculating total weight');
     return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.weight || 0), 0);
   }
-
   get totalVolume(): number {
-    console.log('Calculating total volume');
     return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.volume || 0), 0);
   }
   constructor(private fb: FormBuilder) {}
@@ -85,8 +138,8 @@ export class HubLoadingComponent implements OnInit {
       transportMode: [''],
       scanInput: ['']
     });
-    // Static data
-    this.eligibleConsignments = [
+  // Static data
+  this.eligibleConsignments = [
       {
         packageType: 'GHU',
         ghuOrCn: 'GHU789',
@@ -160,7 +213,9 @@ export class HubLoadingComponent implements OnInit {
         destination: 'Metro'
       }
     ];
-    this.scannedConsignments = [];
+  this.scannedConsignments = [];
+  this.filteredEligibleConsignments = [...this.eligibleConsignments];
+  this.selectedConsignments = [];
   }
 
   onScan() {
@@ -176,67 +231,161 @@ export class HubLoadingComponent implements OnInit {
       this.hubLoadingForm.get('scanInput')?.setValue('');
       return;
     }
-    const consignment = this.eligibleConsignments.splice(idx, 1)[0];
-    this.scannedConsignments.push({ ...consignment, damaged: false });
+    // Select the consignment in the table, let user choose Scan or Mark Damage
+    const consignment = this.eligibleConsignments[idx];
+    this.selectedConsignments = [consignment];
     this.hubLoadingForm.get('scanInput')?.setValue('');
+    // Optionally, scroll to the selected row (UI polish, not required for core logic)
+  }
+
+
+  cancelScanActionDialog() {
+    this.showScanActionDialog = false;
+    this.scanActionConsignment = null;
+  }
+
+  onScanFromScanDialog() {
+    if (!this.scanActionConsignment) return;
+    const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === this.scanActionConsignment!.packageNumber);
+    if (idx !== -1) {
+      const consignment = this.eligibleConsignments.splice(idx, 1)[0];
+      this.scannedConsignments.push({ ...consignment, damaged: false });
+      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
+    }
+    this.cancelScanActionDialog();
+  }
+
+  onMarkDamageFromScan() {
+    if (!this.scanActionConsignment) return;
+    this.editingConsignment = this.scanActionConsignment;
+    this.damageTypeInput = '';
+    this.damageRemarkInput = '';
+    this.damageLocationInput = '';
+    this.damagePhotoFile = null;
+    this.damagePhotoUrl = null;
+    this.previousDamages = this.editingConsignment.previousDamages || [];
+    this.showDamageDialog = true;
+    this.showScanActionDialog = false;
+    this.scanActionConsignment = null;
+  }
+
+  onScanSelected(rows: Consignment[] | Consignment) {
+    // Support both single and multi-select
+    let toScan: Consignment[] = [];
+    if (Array.isArray(rows)) {
+      toScan = rows;
+    } else if (rows) {
+      toScan = [rows];
+    }
+    toScan.forEach(row => {
+      const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === row.packageNumber);
+      if (idx !== -1) {
+        const consignment = this.eligibleConsignments.splice(idx, 1)[0];
+        this.scannedConsignments.push({ ...consignment, damaged: false });
+      }
+    });
+    this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
+    this.selectedConsignments = [];
+  }
+
+  onMarkDamageSelected(rows: Consignment[] | Consignment) {
+    // Only allow if exactly one selected
+    let row: Consignment | null = null;
+    if (Array.isArray(rows)) {
+      if (rows.length !== 1) return;
+      row = rows[0];
+    } else {
+      row = rows;
+    }
+    if (!row) return;
+    this.editingConsignment = row;
+    this.damageTypeInput = '';
+    this.damageRemarkInput = '';
+    this.damageLocationInput = '';
+    this.damagePhotoFile = null;
+    this.damagePhotoUrl = null;
+    this.previousDamages = row.previousDamages || [];
+    this.showDamageDialog = true;
+  }
+
+  onDamagePhotoUpload(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.damagePhotoFile = file;
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.damagePhotoUrl = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
   }
    // Auto-calc total weight and volume from scanned consignments
 
-  onMarkDamage() {
-    // Gather all selected consignments (from eligible and scanned)
-    const allSelected = [
-      ...this.eligibleConsignments.filter(c => this.selectedConsignments.includes(c)),
-      ...this.scannedConsignments.filter(c => this.selectedConsignments.includes(c))
-    ];
-    // If any already damaged with remarks, show dialog to update/add more
-    const alreadyDamaged = allSelected.filter(c => c.damaged && c.damageRemarks);
-    if (alreadyDamaged.length > 0) {
-      this.damageDialogConsignments = alreadyDamaged;
-      this.editingConsignment = alreadyDamaged[0];
-      this.damageRemarkInput = alreadyDamaged[0].damageRemarks || '';
-      this.showDamageDialog = true;
-    } else {
-      // Otherwise, prompt for new remarks for each selected
-      allSelected.forEach(c => {
-        c.damaged = true;
-        c.damageRemarks = '';
-      });
-      if (allSelected.length > 0) {
-        this.damageDialogConsignments = allSelected;
-        this.editingConsignment = allSelected[0];
-        this.damageRemarkInput = '';
-        this.showDamageDialog = true;
-      }
-    }
-}
-  // Called when user saves damage remarks in dialog
   saveDamageRemark() {
     if (this.editingConsignment) {
+      // Save to previous damages
+      const newDamage = {
+        type: this.damageTypeInput,
+        remarks: this.damageRemarkInput,
+        location: this.damageLocationInput,
+        photoUrl: this.damagePhotoUrl || ''
+      };
+      if (this.editingConsignment) {
+        if (!this.editingConsignment.previousDamages) {
+          this.editingConsignment.previousDamages = [];
+        }
+        this.editingConsignment.previousDamages.push(newDamage);
+      }
+      // Set current damage info
       this.editingConsignment.damaged = true;
+      this.editingConsignment.damageType = this.damageTypeInput;
       this.editingConsignment.damageRemarks = this.damageRemarkInput;
-    }
-    // Move to next consignment in dialog, or close
-    const idx = this.damageDialogConsignments.indexOf(this.editingConsignment!);
-    if (idx < this.damageDialogConsignments.length - 1) {
-      this.editingConsignment = this.damageDialogConsignments[idx + 1];
-      this.damageRemarkInput = this.editingConsignment.damageRemarks || '';
-    } else {
+      this.editingConsignment.damageLocation = this.damageLocationInput;
+      this.editingConsignment.damagePhotoUrl = this.damagePhotoUrl || '';
+      // Move to scanned list
+      const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
+      if (idx !== -1) {
+        const consignment = this.eligibleConsignments.splice(idx, 1)[0];
+        this.scannedConsignments.push({ ...consignment, ...this.editingConsignment });
+      }
+      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
       this.showDamageDialog = false;
       this.editingConsignment = null;
       this.damageRemarkInput = '';
-      this.damageDialogConsignments = [];
+      this.damageTypeInput = '';
+      this.damageLocationInput = '';
+      this.damagePhotoFile = null;
+      this.damagePhotoUrl = null;
     }
   }
-  // Called when user cancels damage dialog
   cancelDamageDialog() {
     this.showDamageDialog = false;
     this.editingConsignment = null;
     this.damageRemarkInput = '';
-    this.damageDialogConsignments = [];
+    this.damageTypeInput = '';
+    this.damageLocationInput = '';
+    this.damagePhotoFile = null;
+    this.damagePhotoUrl = null;
   }
 
   getRowClass(row:any) {
-    return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
+  return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
+  }
+
+  onSearchChange() {
+    this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
+  this.selectedConsignments = [];
+  }
+
+  filterConsignment(c: Consignment): boolean {
+    const ghuOrCn = this.search.ghuOrCn.trim().toLowerCase();
+    const packageNumber = this.search.packageNumber.trim().toLowerCase();
+    const destination = this.search.destination.trim().toLowerCase();
+    return (
+      (!ghuOrCn || c.ghuOrCn.toLowerCase().includes(ghuOrCn)) &&
+      (!packageNumber || c.packageNumber.toLowerCase().includes(packageNumber)) &&
+      (!destination || c.destination.toLowerCase().includes(destination))
+    );
   }
 
   onSelectAll() {
