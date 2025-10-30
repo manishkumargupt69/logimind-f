@@ -124,34 +124,53 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    */
   onDropdownTypeahead(event: any, field: any) {
     const searchTerm = event?.filter ?? '';
-    // Only trigger for dynamic type fields
+    // If searchTerm is empty, show all options (no filter)
+    if (searchTerm.length === 0) {
+      if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
+        const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}) } };
+        this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
+          this.fieldOptions[field.name] = options;
+        });
+      } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
+        const parentValue = this.form.get(field.options.parentField)?.value;
+        if (parentValue) {
+          this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+            .subscribe((options: any[]) => {
+              this.fieldOptions[field.name] = options;
+            });
+        }
+      } else if (field?.name) {
+        this.fieldOptions[field.name] = [];
+      }
+      return;
+    }
+    // If only one character, do not hit API, just clear options
+    if (searchTerm.length === 1) {
+      if (field?.name) {
+        this.fieldOptions[field.name] = [];
+      }
+      return;
+    }
+
+    // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
-      // Use the optionLabel field as the filter key
       const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-      const filterObj = searchTerm ? { filters: { [filterKey]: { contains: searchTerm } } } : {};
+      const filterObj = { filters: { [filterKey]: { contains: searchTerm } } };
       const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}), ...filterObj } };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
         this.fieldOptions[field.name] = options;
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
-      // For dependent fields, use parent value and search term
       const parentValue = this.form.get(field.options.parentField)?.value;
       if (parentValue) {
-        // Use the optionLabel field as the filter key for dependent as well
         const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-        const filterObj = searchTerm ? { filters: { [filterKey]: { contains: searchTerm } } } : {};
-        // Optionally, you can extend this to pass filterObj to dependent API if needed
-        // For now, still filter client-side if API doesn't support search
+        const filterObj = { filters: { [filterKey]: { contains: searchTerm } } };
         this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
           .subscribe((options: any[]) => {
-            if (searchTerm) {
-              this.fieldOptions[field.name] = options.filter((opt: any) => {
-                const label = filterKey;
-                return (opt[label] || '').toLowerCase().includes(searchTerm.toLowerCase());
-              });
-            } else {
-              this.fieldOptions[field.name] = options;
-            }
+            this.fieldOptions[field.name] = options.filter((opt: any) => {
+              const label = filterKey;
+              return (opt[label] || '').toLowerCase().includes(searchTerm.toLowerCase());
+            });
           });
       }
     }
@@ -2370,31 +2389,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       // Setup internal synchronization between fields within tabular forms
 
-    // --- Fix: After patching initial values, trigger dependent options loading and multi-select autofill ---
-    // This ensures dependent and multi-select fields show correct display values on update/edit
-    setTimeout(() => {
-      const fieldsToProcess = this.fields?.[0]?.group
-        ? this.flattenGroupedFields(this.fields, true)
-        : this.fields;
+      // --- Fix: After patching initial values, trigger dependent options loading and multi-select autofill ---
+      // This ensures dependent and multi-select fields show correct display values on update/edit
+      setTimeout(() => {
+        const fieldsToProcess = this.fields?.[0]?.group
+          ? this.flattenGroupedFields(this.fields, true)
+          : this.fields;
 
-      fieldsToProcess?.forEach(field => {
-        // For dependent fields, trigger loading of options using parent value
-        if (field.options?.type === 'dependent') {
-          const parentField = field.options.parentField;
-          const parentValue = this.form.get(parentField)?.value;
-          if (parentValue) {
-            this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+        fieldsToProcess?.forEach(field => {
+          // For dependent fields, trigger loading of options using parent value
+          if (field.options?.type === 'dependent') {
+            const parentField = field.options.parentField;
+            const parentValue = this.form.get(parentField)?.value;
+            if (parentValue) {
+              this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+            }
           }
-        }
-        // For multi-selects, patch value after options are loaded
-        if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
-          // Wait for options to be loaded (simulate async)
-          setTimeout(() => {
-            this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
-          }, 200);
-        }
-      });
-    }, 300);
+          // For multi-selects, patch value after options are loaded
+          if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
+            // Wait for options to be loaded (simulate async)
+            setTimeout(() => {
+              this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
+            }, 200);
+          }
+        });
+      }, 300);
       this.setupTabularFormInternalSync();
     }
   }

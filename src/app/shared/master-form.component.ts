@@ -180,7 +180,7 @@ export class MasterFormComponent {
       'store': '/master/party/store',
       'workEngine': '/master/org/work-engine',
       'baytransfer': '/master/org/bayMaster',
-      'onHand': '/master/item/onhand'
+      'onHand': '/master/item/onhand-inventory'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

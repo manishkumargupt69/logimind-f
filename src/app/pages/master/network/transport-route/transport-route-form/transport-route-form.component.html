@@ -32,6 +32,7 @@
           placeholder="Select Geo Type"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onGeoTypeDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('GeoType')?.touched && form.get('GeoType')?.invalid" class="error">Required</div>
@@ -47,6 +48,7 @@
           placeholder="Select From Geo Name"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onFromGeoNameDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('fromGeoName')?.touched && form.get('fromGeoName')?.invalid" class="error">Required</div>
@@ -65,6 +67,7 @@
           placeholder="Select To Geo Name"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onToGeoNameDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="error">Required</div>

@@ -426,6 +426,8 @@ export class JobMasterFormComponent implements OnInit {
     if (!this.mainForm.get('mainSelectedSubService')?.value) {
       this.mainJobOptions = [];
       this.model.jobId = null;
+      this.mainForm.get('jobId')?.setValue(null);
+      this.model.taskMaster = [];
       if (callback) callback();
       return;
     }
@@ -441,7 +443,12 @@ export class JobMasterFormComponent implements OnInit {
     };
     this.http.post(url, payload).subscribe((res: any) => {
       this.mainJobOptions = res?.data?.data || [];
-      this.model.jobId = null;
+      // Only prefill job in edit mode
+      if (!this.isEditMode) {
+        this.model.jobId = null;
+        this.mainForm.get('jobId')?.setValue(null);
+        this.model.taskMaster = [];
+      }
       if (callback) callback();
     });
   }
