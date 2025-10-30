@@ -1,0 +1,99 @@
+<form [formGroup]="bayTransferForm" class="bay-transfer-form">
+
+  <div class="bay-header">
+    <div class="bay-header-content">
+          <div class="header-left">
+        <app-back-button 
+          [label]="''"
+          [icon]="'pi pi-arrow-left'"
+          [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
+          [backPath]="'operations/hub-management/bay-transfer'"
+          [tooltip]="'Back to Bay Transfer List'">
+        </app-back-button>
+      </div>
+      <div class="bay-title-section">
+        <div class="bay-main-title">
+          <i class="pi pi-share-alt"></i>
+          <span>Bay Transfer</span>
+        </div>
+        <div class="bay-subtitle">Select bay locations and assign consignments</div>
+      </div>
+    </div>
+  </div>
+  <div class="form-grid bay-form-grid-responsive">
+  <div class="form-field bay-form-field-responsive">
+    <label style="margin-bottom: 0.18rem; display: block;">Branch Name</label>
+    <p-dropdown
+      [options]="branchOptions"
+      formControlName="branchId"
+      [style]="{width: '100%'}"
+      [showClear]="false"
+      [placeholder]="'Select Branch'"
+      optionLabel="label"
+      [ngStyle]="{'font-size':'1.01rem'}"
+    ></p-dropdown>
+  </div>
+ 
+  </div>
+  <div class="form-group bay-form-group-responsive">
+    <label>Bay Location Selection</label>
+  <div class="bay-grid bay-grid-wide multi-height bay-grid-responsive">
+      <div class="bay-row header">
+        <span class="row-label header-label"></span>
+        <span *ngFor="let col of columns" class="col-label header-label">{{col}}</span>
+      </div>
+  <div class="bay-row bay-row-responsive" *ngFor="let row of rows">
+        <span class="row-label header-label">{{row}}</span>
+        <span *ngFor="let col of columns" class="bay-cell-multi">
+      <div class="mini-cell-stack mini-cell-stack-responsive">
+            <button type="button" *ngFor="let h of heights"
+              [ngClass]="['height-' + h, isMiniCellSelected(row, col, h) ? 'selected' : '']"
+              (click)="toggleMiniCell(row, col, h)"
+              (dblclick)="handleMiniCellDblClick(row, col, h)">
+              H{{h}}
+            </button>
+          </div>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem;">
+    <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-secondary" (click)="resetSelectedLocations()" [disabled]="selectedLocations.length === 0"></button>
+  <button pButton type="button" label="Save" icon="pi pi-save" class="p-button-primary" (click)="saveBayTransfer()" [disabled]="selectedLocations.length === 0 || bayTransferForm.invalid || (isEditMode && !hasNewLocations)"></button>
+  </div>
+  </form>
+
+  <p-dialog header="Edit Location Details" [(visible)]="showLocationPopup" [modal]="true" [closable]="false" [style]="{width: '350px'}">
+    <div *ngIf="editLocationData">
+      <div class="form-field bay-form-field-responsive" style="margin-bottom: 0.5rem;">
+        <label style="display: block; font-weight: 600;">Selected Location</label>
+        <div style="display: flex; gap: 1rem;">
+          <span><b>Row:</b> {{editLocationData.row}}</span>
+          <span><b>Column:</b> {{editLocationData.column}}</span>
+          <span><b>Height:</b> {{editLocationData.height}}</span>
+        </div>
+      </div>
+      <div class="form-field bay-form-field-responsive">
+        <label style="margin-bottom: 0.18rem; display: block;" for="locationType">Location Type</label>
+        <p-dropdown
+          id="locationType"
+          [options]="locationTypes"
+          [(ngModel)]="editLocationData.typeId"
+          [ngModelOptions]="{standalone: true}"
+          optionLabel="label"
+          optionValue="value"
+          [style]="{width: '100%'}"
+          [ngStyle]="{'font-size':'1.01rem'}"
+          placeholder="Select Type">
+        </p-dropdown>
+      </div>
+      <div class="form-field bay-form-field-responsive">
+        <label style="margin-bottom: 0.18rem; display: block;" for="volume">Volume</label>
+        <input id="volume" type="number" pInputText [(ngModel)]="popupVolume" [ngModelOptions]="{standalone: true}" min="0" style="width: 100%; font-size: 1.01rem;" />
+      </div>
+      <div class="p-dialog-footer" style="display: flex; justify-content: flex-end; gap: 1rem;">
+        <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="onPopupCancel()"></button>
+        <button pButton type="button" label="Save Changes" class="p-button-primary" (click)="onPopupSave()"></button>
+      </div>
+    </div>
+  </p-dialog>

@@ -1,17 +1,18 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { OrgService } from '../org.service';
+import { OrgService } from '../../../master/org/org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { HubManagementService } from '../hub.service';
 
 @Component({
-  selector: 'app-baytransfer',
+  selector: 'app-bay-transfer-list',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
@@ -19,12 +20,12 @@ import { RoleManagementService } from '@/shared/services/role-management.service
   styleUrl: './baytransfer.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class BaytransferComponent implements OnDestroy {
+export class BayTransferListComponent implements OnDestroy {
 
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private orgService = inject(OrgService);
+  private hubService = inject(HubManagementService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -59,7 +60,7 @@ export class BaytransferComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.orgService.getBaytransfer(payload);
+  exportFn = (payload: any) => this.hubService.getBaytransfer(payload);
 
   constructor(private route: ActivatedRoute) { }
 
@@ -107,7 +108,7 @@ export class BaytransferComponent implements OnDestroy {
  
       }
     };
-    this.orgService.getBaytransfer(apiPayload).subscribe(response => {
+    this.hubService.getBaytransfer(apiPayload).subscribe((response:any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -123,20 +124,6 @@ export class BaytransferComponent implements OnDestroy {
     });
   }
 
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
-      info: {
-        master: 'baytransfer',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
-  }
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
@@ -157,12 +144,12 @@ export class BaytransferComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.orgService?.deleteBaytransfer(idArray)?.subscribe({
+        this.hubService?.deleteBaytransfer(idArray)?.subscribe({
           next: () => {
             this.utilityService?.openSnackBar('Bay transfer(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
-          error: (err) => {
+          error: (err:any) => {
             console.error('Delete API error:', err);
             this.utilityService.openSnackBar(err?.error?.message || 'Error deleting bay transfer(s).');
           },
@@ -170,7 +157,24 @@ export class BaytransferComponent implements OnDestroy {
       },
     });
   }
-
+ async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
+      info: {
+        master: 'baytransfer',
+        initialValue: selected,
+        returnUrl: this.router.url
+      },
+        queryParams: { 
+        mode: 'edit', 
+        id: selected.id 
+      } 
+    });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

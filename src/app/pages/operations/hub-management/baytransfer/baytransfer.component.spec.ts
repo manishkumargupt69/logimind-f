@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BaytransferComponent } from './baytransfer.component';
+import { BayTransferListComponent } from './baytransfer.component';
 
 describe('BaytransferComponent', () => {
-  let component: BaytransferComponent;
-  let fixture: ComponentFixture<BaytransferComponent>;
+  let component: BayTransferListComponent;
+  let fixture: ComponentFixture<BayTransferListComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BaytransferComponent]
+      imports: [BayTransferListComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BaytransferComponent);
+    fixture = TestBed.createComponent(BayTransferListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
