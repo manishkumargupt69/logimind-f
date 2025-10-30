@@ -17,6 +17,7 @@ import { UtilityService } from '../layout/service/utility.service';
       [submitLabel]="submitLabel"
       [returnUrl]="returnUrl"
       [master]="master"
+      [isAddMode]="isAddMode"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
     ></app-dynamic-form>
@@ -28,6 +29,7 @@ export class MasterFormComponent {
   submitLabel = 'Save';
   returnUrl: string = '/dashboards';
   master: string = '';
+  isAddMode: boolean = true;
   private isSubmitting = false;
 
   constructor(
@@ -46,8 +48,9 @@ export class MasterFormComponent {
       this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || {};
       this.returnUrl = nav.extras.info['returnUrl'] || '/dashboards';
-      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
-      this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
+  const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
+  this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
+  this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
     } else {
       // Handle direct URL access - extract master from URL path
       const urlSegments = this.router.url.split('/');
@@ -67,7 +70,8 @@ export class MasterFormComponent {
         this.master = urlSegments[masterIndex];
         this.fields = this.configService.getFields(this.master) || [];
         this.initialValue = {};
-        this.submitLabel = `Add ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
+  this.isAddMode = true;
+  this.submitLabel = `Add ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
         // For direct access, try to construct a reasonable return URL
         this.returnUrl = '/' + urlSegments.slice(0, masterIndex + 1).join('/');
       } else {

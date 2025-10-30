@@ -3916,7 +3916,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
                   required: 'Preferred vendor is required'
@@ -12428,12 +12428,26 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select item group',
+                      linkKey: 'itemGroup',
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         optionLabel: 'itemGroupCode',
                         optionValue: 'id',
                         payload: { sortBy: 'itemGroupCode', sortOrder: 'asc' }
+                      }
+                    },
+                    {
+                      name: 'itemGroup',
+                      label: 'Item Group Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item group',
+                      linkedTo: 'itemGroup', // should match the itemGroupId dropdown field name
+                      linkedField: 'itemGroupName',
+                      hidden: false,
+                      config: {
+                        editable: false
                       }
                     },
                     {
@@ -12880,6 +12894,7 @@ export class MasterFieldConfigService {
                       name: 'vendorId',
                       label: 'Vendor',
                       colClass: 'col-span-3',
+                      unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -12987,20 +13002,13 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter email address'
                     },
                     {
-                      name: 'rfqSentDate',
-                      label: 'RFQ Sent Date',
-                      colClass: 'col-span-3',
-                      type: 'date',
-                      minDate: new Date(),
-                      validations: { required: true },
-                      errorMessages: { required: 'RFQ Sent Date is required' },
-                      placeholder: 'Enter date'
-                    },
-                    {
                       name: 'statusId',
                       label: 'Status',
                       type: 'select',
                       validations: { required: false },
+                      hidden: false,
+                      showInEdit: true,
+                      showInAdd: false,
                       options: {
                         type: 'dynamic',
                         endpoint: 'quick/search-generalCode',

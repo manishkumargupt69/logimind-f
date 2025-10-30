@@ -8,6 +8,9 @@ import { PR_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
   providedIn: 'root'
 })
 export class PurchasingprocessService {
+  sendToVendor(rfqId: string, payload: { vendorIds: string[] }): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${RFQ_ENDPOINTS['SEND_VENDOR']}/${rfqId}`, payload);
+  }
   constructor(private http: HttpClient) { }
   // Prerequisition Requisition
   getPurchaseRequisition(payload: any): Observable<any> {

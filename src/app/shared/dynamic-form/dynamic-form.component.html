@@ -289,7 +289,7 @@
 
   <div class="grid grid-cols-12 gap-6">
           <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
-            <div *ngIf="!column?.hidden" class="form-field" [ngClass]="getResponsiveColClass(column)">
+            <div *ngIf="isTabularColumnVisible(column)" class="form-field" [ngClass]="getResponsiveColClass(column)">
                 <label [for]="column?.name" class="form-label">
                 {{ column?.label }}
                 <span *ngIf="isRequired(column)" class="required-mark">*</span>
@@ -558,7 +558,7 @@
                <button 
                  type="button"
                   pButton
-                  *ngIf="!field?.config?.hideEditButton"
+                  *ngIf="!field?.config?.hideEditButton && !item.sentToVendor"
                   icon="pi pi-pencil"
                   class="p-button-sm p-button-outlined p-button-info"
                   (click)="onTabularEdit(item, i, field?.name)"
@@ -569,10 +569,21 @@
                 type="button"
                   pButton
                   icon="pi pi-trash"
+                  *ngIf ="!field?.config?.hideDeleteButton && !item.sentToVendor"
                   class="p-button-sm p-button-outlined p-button-danger"
                   (click)="onTabularDelete(item, i, field.name)"
                   pTooltip="Delete"
                   tooltipPosition="top"
+                ></button>
+                <!-- Send to Vendor Button: Only for RFQ/rfqSupplier in edit mode -->
+                <button
+                  *ngIf="master === 'rfq' && field.name === 'rfqSupplier'"
+                  type="button"
+                  pButton
+                  label="Send to Vendor"
+                  class="p-button-warning p-button-sm"
+                  [disabled]="isAddMode || item.sentToVendor"
+                  (click)="onSendToVendor(item)"
                 ></button>
               </div>
             </td>
@@ -609,6 +620,7 @@
       </div>
 
      <p-button
+        *ngIf="!hideUpdateRfqButton"
         type="submit"
         [label]="submitLabel"
         [disabled]="!isFormValidForSubmission()"

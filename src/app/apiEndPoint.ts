@@ -512,7 +512,8 @@ export const RFQ_ENDPOINTS = {
     ADD: 'rfq/add-rfq',
     UPDATE: 'rfq/update-rfq',
     DELETE: 'rfq/delete-rfq',
-    GET_DETAIL: 'rfq/details-rfq'
+    GET_DETAIL: 'rfq/details-rfq',
+    SEND_VENDOR: 'rfq/sendVendor'
 };
 export const ACCOUNT_HEAD_ENDPOINTS = {
     GET_ALL: 'accountHead/search-account-head',

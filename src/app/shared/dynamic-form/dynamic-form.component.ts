@@ -1,5 +1,3 @@
-
-
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -25,6 +23,7 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '../services/master-field-config.service';
 import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
+import { PurchasingprocessService } from '@/pages/procurement/purchasingprocess/purchasingprocess.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -119,6 +118,48 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  // Returns true if a tabular column should be visible in the current mode
+  isTabularColumnVisible(column: any): boolean {
+    if (column?.hidden) return false;
+    if (this.isAddMode && column?.showInAdd === false) return false;
+    if (!this.isAddMode && column?.showInEdit === false) return false;
+    return true;
+  }
+  hideUpdateRfqButton = false;
+  sendToVendorDisabled = false;
+  sentToVendorMap: { [key: string]: boolean } = {};
+
+  /**
+   * Handler for Send to Vendor button click in tabular row
+   * Calls API directly (no event emission)
+   */
+  private purchasingprocessService = inject(PurchasingprocessService);
+  onSendToVendor(item: any) {
+    this.sendToVendorDisabled = true;
+    this.hideUpdateRfqButton = true;
+    const rfqId = item?.RFQId || item?.rfqId || item?.id;
+    const vendorId = item?.vendorId || item?.vendor?.id || item?.vendorID;
+    if (!rfqId || !vendorId) {
+      this.utilityService.openSnackBar('Missing RFQ or Vendor ID.');
+      this.sendToVendorDisabled = false;
+      return;
+    }
+    const payload = { vendorIds: [vendorId] };
+    console.log('Send to Vendor payload:', payload);
+    this.purchasingprocessService.sendToVendor(rfqId, payload).subscribe({
+      next: () => {
+        // Mark as sent
+        item.sentToVendor = true;
+        this.sentToVendorMap[vendorId] = true;
+        this.utilityService.openSnackBar('Sent to vendor successfully.');
+        this.sendToVendorDisabled = false;
+      },
+      error: () => {
+        this.utilityService.openSnackBar('Failed to send to vendor.');
+        this.sendToVendorDisabled = false;
+      }
+    });
+  }
   /**
    * Typeahead handler for select/multi-select dropdowns. Fetches options from API as user types.
    */
