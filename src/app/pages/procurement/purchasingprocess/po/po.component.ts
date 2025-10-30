@@ -30,10 +30,13 @@ export class PoComponent {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  selectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAddRfq = true;
+  enableAddRfq = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -75,7 +78,6 @@ export class PoComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
@@ -88,6 +90,7 @@ export class PoComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showAddRfq = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -98,6 +101,23 @@ export class PoComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        branch: {select: {branchCode: true}},
+        deliveryStore: {select: {storeName: true}},
+        vendor: {select: {code: true}},
+        itemNature: {select: {codeValue: true}},
+        itemGroup: {select: {itemGroupCode: true}},
+        itemSubGroup: {select: {itemSubGroupCode: true}},
+        paymentTerm: {select: {name: true}},
+        paymentMode: {select: {codeValue: true}},
+        deliveryMode: {select: {codeValue: true}},
+        poStatus: {select: {codeValue: true}},
+        poPaymentStatus: {select: {codeValue: true}},
+        PODetails: {
+          include: {
+            lineStatus: {select: {codeValue: true}}
+        }
+      }}
     };
     this.process_Service.getPo(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

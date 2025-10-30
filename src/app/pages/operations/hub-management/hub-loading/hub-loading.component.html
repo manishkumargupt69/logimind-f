@@ -126,174 +126,105 @@
         <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
             <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
               <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-              <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." style="width: 180px; min-width: 0;" />
+              <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." style="width: 180px; min-width: 0;" (ngModelChange)="onScanInputChange($event)" />
               <button pButton type="button" icon="pi pi-search" label="Find &amp; Select" (click)="onScan()"></button>
             </div>
-            <button pButton type="button" label="Scan" icon="pi pi-check" class="p-button-success" style="min-width: 120px;" (click)="onScanSelected(selectedConsignments)" [disabled]="!selectedConsignments || selectedConsignments.length === 0"></button>
-            <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" style="min-width: 140px;" (click)="onMarkDamageSelected(selectedConsignments)" [disabled]="!selectedConsignments || selectedConsignments.length !== 1"></button>
+            <button pButton type="button" label="Scan" icon="pi pi-check" class="p-button-success" style="min-width: 120px;" (click)="onScanSelected(selectedConsignments)" [disabled]="!selectedConsignments || selectedConsignments.length !== filteredEligibleConsignments.length"></button>
+            <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" style="min-width: 140px;"
+              (click)="onMarkDamageLatest()"
+              [disabled]="!latestScannedConsignment"></button>
           </div>
     <div class="consignment-flex-row" style="display: flex; gap: 2rem; width: 100%; align-items: flex-start;">
-      <ng-container *ngIf="filteredEligibleConsignments.length > 0 && scannedConsignments.length > 0; else singleList">
-        <div class="consignment-list eligible" style="flex: 1 1 0; min-width: 0;">
-          <h3>Eligible Consignments</h3>
-       
-          <p-table [value]="filteredEligibleConsignments" selectionMode="multiple" [(selection)]="selectedConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-            <ng-template pTemplate="header">
-              <tr>
-                <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-                <th>Package Type</th>
-                <th>GHU#/CN#</th>
-                <th>Package#</th>
-                <th># of Packages</th>
-                <th>Wt</th>
-                <th>Vol</th>
-                <th>Destination</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
-              <tr [ngClass]="getRowClass(row)">
-                <td>
-                  <p-tableCheckbox [value]="row"></p-tableCheckbox>
-                </td>
-                <td>{{row.packageType}}</td>
-                <td>{{row.ghuOrCn}}</td>
-                <td>{{row.packageNumber}}</td>
-                <td>{{row.packageCount}}</td>
-                <td>
-                  <input pInputText type="number" [(ngModel)]="row.weight" [ngModelOptions]="{standalone: true}" style="width: 60px;" />
-                </td>
-                <td>
-                  <input pInputText type="number" [(ngModel)]="row.volume" [ngModelOptions]="{standalone: true}" style="width: 60px;" />
-                </td>
-                <td>{{row.destination}}</td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-        <div class="consignment-list scanned" style="flex: 1 1 0; min-width: 0;">
-          <h3 style="margin-bottom: 0.75rem;">Scanned Consignments</h3>
-          <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-            <ng-template pTemplate="header">
-              <tr>
-                <th>Package Type</th>
-                <th>GHU#/CN#</th>
-                <th># of Packages</th>
-                <th>Wt</th>
-                <th>Vol</th>
-                <th>Destination</th>
-                <th>Damaged</th>
-                <th>Damage Type</th>
-                <th>Remarks</th>
-                <th>Location</th>
-                <th>Photo</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row>
-              <tr>
-                <td>{{row.packageType}}</td>
-                <td>{{row.ghuOrCn}}</td>
-                <td>{{row.packageCount}}</td>
-                <td>{{row.weight}}</td>
-                <td>{{row.volume}}</td>
-                <td>{{row.destination}}</td>
-                <td>{{row.damaged ? 'Yes' : 'No'}}</td>
-                <td>
-                  <ng-container *ngIf="row.damaged; else noDamage">{{row.damageType}}</ng-container>
-                  <ng-template #noDamage>-</ng-template>
-                </td>
-                <td>
-                  <ng-container *ngIf="row.damaged; else noDamage">{{row.damageRemarks}}</ng-container>
-                  <ng-template #noDamage>-</ng-template>
-                </td>
-                <td>
-                  <ng-container *ngIf="row.damaged; else noDamage">{{row.damageLocation}}</ng-container>
-                  <ng-template #noDamage>-</ng-template>
-                </td>
-                <td>
-                  <ng-container *ngIf="row.damaged && row.damagePhotoUrl; else noDamage"> <img [src]="row.damagePhotoUrl" alt="photo" width="40"> </ng-container>
-                  <ng-template #noDamage>-</ng-template>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-      </ng-container>
-      <ng-template #singleList>
-        <div *ngIf="filteredEligibleConsignments.length > 0" class="consignment-list eligible" style="flex: 1 1 0; min-width: 0;">
-          <h3>Eligible Consignments</h3>
-       
-          <p-table [value]="filteredEligibleConsignments" selectionMode="multiple" [(selection)]="selectedConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-            <ng-template pTemplate="header">
-              <tr>
-                <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-                <th>Package Type</th>
-                <th>GHU#/CN#</th>
-                <th>Package#</th>
-                <th># of Packages</th>
-                <th>Wt</th>
-                <th>Vol</th>
-                <th>Destination</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
-              <tr [ngClass]="getRowClass(row)">
-                <td>
-                  <p-tableCheckbox [value]="row"></p-tableCheckbox>
-                </td>
-                <td>{{row.packageType}}</td>
-                <td>{{row.ghuOrCn}}</td>
-                <td>{{row.packageNumber}}</td>
-                <td>{{row.packageCount}}</td>
-                <td>
-                  <input pInputText type="number" [(ngModel)]="row.weight" [ngModelOptions]="{standalone: true}" style="width: 60px;" />
-                </td>
-                <td>
-                  <input pInputText type="number" [(ngModel)]="row.volume" [ngModelOptions]="{standalone: true}" style="width: 60px;" />
-                </td>
-                <td>{{row.destination}}</td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-        <div *ngIf="filteredEligibleConsignments.length === 0 && scannedConsignments.length > 0" class="consignment-list scanned" style="flex: 1 1 0; min-width: 0;">
-          <h3 style="margin-bottom: 0.75rem;">Scanned Consignments</h3>
-          <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-            <ng-template pTemplate="header">
-              <tr>
-                <th>Package Type</th>
-                <th>GHU#/CN#</th>
-                <th># of Packages</th>
-                <th>Wt</th>
-                <th>Vol</th>
-                <th>Destination</th>
-                <th>Damaged</th>
-                <th>Damage Type</th>
-                <th>Remarks</th>
-                <th>Location</th>
-                <th>Photo</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row>
-              <tr>
-                <td>{{row.packageType}}</td>
-                <td>{{row.ghuOrCn}}</td>
-                <td>{{row.packageCount}}</td>
-                <td>{{row.weight}}</td>
-                <td>{{row.volume}}</td>
-                <td>{{row.destination}}</td>
-                <td>{{row.damaged ? 'Yes' : 'No'}}</td>
-                <td>{{row.damageType || '-'}}</td>
-                <td>{{row.damageRemarks || '-'}}</td>
-                <td>{{row.damageLocation || '-'}}</td>
-                <td><img *ngIf="row.damagePhotoUrl" [src]="row.damagePhotoUrl" alt="photo" width="40"></td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-      </ng-template>
+      <div class="consignment-list eligible" style="flex: 1 1 0; min-width: 0;">
+        <h3>Eligible Consignments</h3>
+        <p-table [value]="filteredEligibleConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+          [selection]="selectedConsignments" (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+              <th>Package Type</th>
+              <th>GHU#/CN#</th>
+              <th>Package#</th>
+              <th># of Packages</th>
+              <th>Wt</th>
+              <th>Vol</th>
+              <th>Destination</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+            <tr [ngClass]="getRowClass(row)">
+              <td></td>
+              <td>{{row.packageType}}</td>
+              <td>{{row.ghuOrCn}}</td>
+              <td>{{row.packageNumber}}</td>
+              <td>{{row.packageCount}}</td>
+              <td>{{row.weight}}</td>
+              <td>{{row.volume}}</td>
+              <td>{{row.destination}}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="8" style="text-align:center; color:#888;">No eligible consignments</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="consignment-list scanned" style="flex: 1 1 0; min-width: 0;">
+        <h3 style="margin-bottom: 0.75rem;">Scanned Consignments</h3>
+        <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Package Type</th>
+              <th>GHU#/CN#</th>
+              <th># of Packages</th>
+              <th>Wt</th>
+              <th>Vol</th>
+              <th>Destination</th>
+              <th>Damaged</th>
+              <th>Damage Type</th>
+              <th>Remarks</th>
+              <th>Location</th>
+              <th>Photo</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>{{row.packageType}}</td>
+              <td>{{row.ghuOrCn}}</td>
+              <td>{{row.packageCount}}</td>
+              <td>{{row.weight}}</td>
+              <td>{{row.volume}}</td>
+              <td>{{row.destination}}</td>
+              <td>{{row.damaged ? 'Yes' : 'No'}}</td>
+              <td>
+                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageType}}</ng-container>
+                <ng-template #noDamage>-</ng-template>
+              </td>
+              <td>
+                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageRemarks}}</ng-container>
+                <ng-template #noDamage>-</ng-template>
+              </td>
+              <td>
+                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageLocation}}</ng-container>
+                <ng-template #noDamage>-</ng-template>
+              </td>
+              <td>
+                <ng-container *ngIf="row.damaged && row.damagePhotoUrl; else noDamage"> <img [src]="row.damagePhotoUrl" alt="photo" width="40"> </ng-container>
+                <ng-template #noDamage>-</ng-template>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="11" style="text-align:center; color:#888;">No scanned consignments</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
     </div>
     <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
-      <button pButton type="submit" label="Receive" icon="pi pi-save" class="p-button-primary"></button>
+      <button pButton type="submit" label="Load" icon="pi pi-save" class="p-button-primary"></button>
     </div>
   </form>
 </div>
