@@ -594,3 +594,10 @@ export const BAY_TRANSFER_ENDPOINTS = {
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
 };
+export const PO_ENDPOINTS = {
+    GET_ALL: 'po/search-po',
+    ADD: 'po/add-po',
+    UPDATE: 'po/update-po',
+    DELETE: 'po/delete-po',
+    GET_DETAIL: 'po/details-po'
+};

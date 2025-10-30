@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { PR_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
+import { PO_ENDPOINTS, PR_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -68,13 +68,13 @@ export class PurchasingprocessService {
 
   // Po API
   getPo(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${RFQ_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrl}${PO_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deletePo(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${RFQ_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrl}${PO_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -83,13 +83,13 @@ export class PurchasingprocessService {
 
   updatePo(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${RFQ_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrl}${PO_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addPo(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${RFQ_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrl}${PO_ENDPOINTS['ADD']}`, data
     );
   }
 }
