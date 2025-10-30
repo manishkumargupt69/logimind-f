@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { max } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -1893,6 +1894,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Code Type',
+              transformType: 'capitalize',
               specialCase: '_-'
             },
             {
@@ -1911,8 +1913,10 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Code Value',
+              transformType: 'capitalize',
               specialCase: '_-'
-            }, {
+            }, 
+            {
               name: 'moduleName',
               label: 'Module Name',
               colClass: 'col-span-3',
@@ -1946,6 +1950,7 @@ export class MasterFieldConfigService {
                   pattern: 'Description cannot contain numbers'
                 }
               },
+              transformType: 'capitalize',
               placeholder: 'Enter Description'
             }
           ]
@@ -2073,6 +2078,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. HINDI',
+              transformType: 'capitalize'
             },
             {
               name: 'code',
@@ -2107,6 +2113,7 @@ export class MasterFieldConfigService {
                   required: 'Native name is required'
                 }
               },
+              transformType: 'capitalize',
               placeholder: 'e.g. हिन्दी'
             }
           ]
@@ -2135,6 +2142,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Process Name',
+              transformType: 'capitalize'
             },
             {
               name: 'subProcess',
@@ -2152,7 +2160,8 @@ export class MasterFieldConfigService {
                   pattern: 'Sub process can only contain letters and spaces'
                 }
               },
-              placeholder: 'Enter Sub Process'
+              placeholder: 'Enter Sub Process',
+              transformType: 'capitalize'
             },
             {
               name: 'parameterName',
@@ -2170,7 +2179,8 @@ export class MasterFieldConfigService {
                   pattern: 'Parameter name can only contain letters and spaces'
                 }
               },
-              placeholder: 'Enter Parameter Name'
+              placeholder: 'Enter Parameter Name',
+              transformType: 'capitalize'
             },
             {
               name: 'parameterValue',
@@ -2211,6 +2221,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Impact',
+              transformType: 'capitalize'
             },
             {
               name: 'remark',
@@ -2228,7 +2239,8 @@ export class MasterFieldConfigService {
                   pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
                 }
               },
-              placeholder: 'Remark'
+              placeholder: 'Remark',
+              transformType: 'capitalize'
             }
           ]
         },
@@ -2257,6 +2269,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Level',
+              transformType: 'capitalize'
             },
             {
               name: 'parameterName',
@@ -2275,6 +2288,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Parameter Name',
+              transformType: 'capitalize'
             },
             {
               name: 'parameterValue',
@@ -2313,6 +2327,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Impact',
+              transformType: 'capitalize'
             },
             {
               name: 'remark',
@@ -2330,7 +2345,8 @@ export class MasterFieldConfigService {
                   pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
                 }
               },
-              placeholder: 'Enter Remark'
+              placeholder: 'Enter Remark',
+              transformType: 'capitalize'
             }
           ]
         },
@@ -2705,9 +2721,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. Microwave Oven',
-              specialCase: "-./#&, ()'"
-
-
+              specialCase: "-./#&, ()'",
+              transformType: 'capitalize'
             },
             {
               name: 'articleDescription',
@@ -2726,7 +2741,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-              transformType: 'none',
+              transformType: 'capitalize',
               specialCase: "-./#&, ()'"
 
             },
@@ -3001,7 +3016,8 @@ export class MasterFieldConfigService {
                   pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
                 }
               },
-              specialCase: ".,-"
+              specialCase: ".,-",
+              transformType: 'capitalize'
             },
             {
               name: 'skills',
@@ -3916,7 +3932,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
                   required: 'Preferred vendor is required'
@@ -4582,7 +4598,8 @@ export class MasterFieldConfigService {
               required: 'Customer GHU code is required',
               pattern: 'Customer GHU code must contain only uppercase letters and numbers'
             }
-          }
+          },
+          transformType: 'capitalize'
         },
         {
           name: 'customerGHUDescription',
@@ -4600,7 +4617,8 @@ export class MasterFieldConfigService {
               required: 'Customer GHU description is required',
               pattern: 'It only contain letters, spaces, dots, commas, and hyphens'
             }
-          }
+          },
+          transformType: 'capitalize'
         },
         {
           name: 'status',
@@ -5012,7 +5030,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
-              specialCase: "-./#&, ()'"
+              specialCase: "-./#&, ()'",
+              transformType: 'capitalize'
             },
             {
               name: 'branchAddress2',
@@ -6362,7 +6381,7 @@ export class MasterFieldConfigService {
               required: 'Contract version is required',
             }
           },
-          transformType: 'none',
+          transformType: 'uppercaseWithNumbers',
           specialCase: '.,-',
           placeholder: 'e.g. v1.0, 2023-release'
         },
@@ -6381,7 +6400,8 @@ export class MasterFieldConfigService {
               pattern: 'Contract Description cannot contain numbers'
             }
           },
-          placeholder: 'Contract Description'
+          placeholder: 'Contract Description',
+          transformType: 'capitalize'
         },
         {
           name: 'customerProjectName',
@@ -6399,7 +6419,7 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Customer Project Name',
-          transformType: 'none'
+          transformType: 'capitalize'
         },
         {
           name: 'rfpNumber',
@@ -7542,7 +7562,8 @@ export class MasterFieldConfigService {
                 editable: true
               },
               placeholder: 'e.g. Ravi Kumar',
-              showWhen: { field: 'panVerified', value: true }
+              showWhen: { field: 'panVerified', value: true },
+              transformType: 'capitalize'
             },
             {
               name: 'panNo',
@@ -7675,6 +7696,7 @@ export class MasterFieldConfigService {
                 editable: true
               },
               placeholder: 'e.g. Contractor/Professional',
+              transformType: 'capitalize',
               showWhen: {
                 field: 'tdsExempted',
                 value: false
@@ -7963,7 +7985,8 @@ export class MasterFieldConfigService {
                   pattern: 'Description can only contain letters and spaces'
                 }
               },
-              placeholder: 'Description'
+              placeholder: 'Description',
+              transformType: 'capitalize'
             }
           ]
         },
@@ -8053,7 +8076,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'none',
+              transformType: 'capitalize',
               placeholder: 'Name'
             },
             {
@@ -8071,7 +8094,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 12 Main St, Apt 4C',
-              specialCase: `./-',;:`
+              specialCase: `./-',;:`,
+              transformType: 'Capitalize'
             },
             {
               name: 'stateId',
@@ -8346,7 +8370,8 @@ export class MasterFieldConfigService {
                   pattern: 'Only letters, numbers are  allowed'
                 }
               },
-              placeholder: 'Optional description'
+              placeholder: 'Optional description',
+              transformType: 'capitalize'
             }
           ]
         }
@@ -8434,7 +8459,8 @@ export class MasterFieldConfigService {
                   pattern: 'Only letters, numbers, commas, periods, and hyphens allowed'
                 }
               },
-              placeholder: 'e.g. Lightweight Gold sheet'
+              placeholder: 'e.g. Lightweight Gold sheet',
+              transformType: 'capitalize'
             }
           ]
         }
@@ -9173,26 +9199,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Total days'
             },
-            // {
-            //   name: 'status',
-            //   label: 'Status',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'select',
-            //     editable: true,
-            //     validations: { required: true },
-            //     errorMessages: { required: 'Status is required' }
-            //   },
-            //   placeholder: 'Select status',
-            //   options: {
-            //     type: 'dynamic',
-            //     endpoint: 'quick/search-generalCode',
-            //     payload: { filters: { codeType: 'Status' } },
-            //     optionLabel: 'codeValue',
-            //     optionValue: 'id'
-            //   }
-            // },
-
             {
               name: 'via',
               label: 'Via Stops',
@@ -9882,7 +9888,8 @@ export class MasterFieldConfigService {
               label: 'Customer Ledger',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'e.g. Ledger-ASHISH-001'
+              placeholder: 'e.g. Ledger-ASHISH-001',
+              transformType: 'capitalize'
             },
 
             {
@@ -9934,7 +9941,8 @@ export class MasterFieldConfigService {
                   required: true,
                 },
               },
-              placeholder: 'e.g. Rahul Sharma'
+              placeholder: 'e.g. Rahul Sharma',
+              transformType: 'capitalize'
             },
             {
               name: 'role',
@@ -9947,7 +9955,8 @@ export class MasterFieldConfigService {
                   required: true,
                 },
               },
-              placeholder: 'e.g. Manager'
+              placeholder: 'e.g. Manager',
+              transformType: 'capitalize'
             },
             {
               name: 'contactEmail',
@@ -9983,7 +9992,8 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid phone number'
                 }
               },
-              placeholder: 'e.g. 9876543210'
+              placeholder: 'e.g. 9876543210',
+              transformType: 'numbers-only',
             }
           ]
         },
@@ -10433,6 +10443,7 @@ export class MasterFieldConfigService {
                 },
               },
               placeholder: 'Enter Description',
+              transformType: 'capitalize'
             },
           ],
         },
@@ -10585,7 +10596,8 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210)'
                 }
               },
-              placeholder: 'Enter Mobile Number'
+              placeholder: 'Enter Mobile Number',
+              transformType: 'numbers-only'
             },
             {
               name: 'alternateContact1',
@@ -10601,7 +10613,8 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid contact number (e.g. 9876543210)'
                 }
               },
-              placeholder: 'Enter Alternate Contact Number'
+              placeholder: 'Enter Alternate Contact Number',
+              transformType: 'numbers-only'
             },
             {
               name: 'alternateContact2',
@@ -10617,7 +10630,8 @@ export class MasterFieldConfigService {
                   pattern: 'Enter a valid contact number (e.g. 9876543210)'
                 }
               },
-              placeholder: 'Enter Alternate Contact Number'
+              placeholder: 'Enter Alternate Contact Number',
+              transformType: 'numbers-only'
             }
           ]
         },
@@ -10717,6 +10731,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter License Authority',
               specialCase: ',',
+              transformType: 'uppercaseWithNumbers',
               showWhen: { field: 'licenseVerified', value: true }
             },
             {
@@ -11552,7 +11567,8 @@ export class MasterFieldConfigService {
                 validations: { pattern: '^[A-Za-z\\s]+$' },
                 errorMessages: { pattern: 'Name can only contain letters and spaces' }
               },
-              placeholder: 'e.g. John Doe'
+              placeholder: 'e.g. John Doe',
+              transformType: 'capitalize'
             },
             {
               name: 'capacityRcTon',
@@ -11682,14 +11698,16 @@ export class MasterFieldConfigService {
               label: 'Make',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'e.g. Toyota'
+              placeholder: 'e.g. Toyota',
+              transformType: 'capitalize'
             },
             {
               name: 'modelNumber',
               label: 'Model Number',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'e.g. Camry'
+              placeholder: 'e.g. Camry',
+              transformType: 'capitalize'
             },
             {
               name: 'yearOfManufacturing',
@@ -11701,7 +11719,8 @@ export class MasterFieldConfigService {
                 validations: { pattern: '^(19|20)\\d{2}$' },
                 errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
               },
-              placeholder: 'e.g. 2022'
+              placeholder: 'e.g. 2022',
+              transformType: 'numbers-only'
             },
             {
               name: 'chassisNumber',
@@ -11713,14 +11732,16 @@ export class MasterFieldConfigService {
                 validations: { required: true },
                 errorMessages: { required: 'Chassis number is required' }
               },
-              placeholder: 'Enter Chassis Number'
+              placeholder: 'Enter Chassis Number',
+              transformType: 'uppercaseWithNumbers'
             },
             {
               name: 'engineNumber',
               label: 'Engine Number',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'Enter Engine Number'
+              placeholder: 'Enter Engine Number',
+              transformType: 'uppercaseWithNumbers'
             },
             {
               name: 'emissionStandard',
@@ -11734,14 +11755,16 @@ export class MasterFieldConfigService {
               label: 'Dealer Name',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'Enter Dealer Name'
+              placeholder: 'Enter Dealer Name',
+              transformType: 'capitalize'
             },
             {
               name: 'dealerType',
               label: 'Dealer Type',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
-              placeholder: 'Enter Dealer Type'
+              placeholder: 'Enter Dealer Type',
+              transformType: 'capitalize'
             },
             {
               name: 'purchaseDate',
@@ -12018,7 +12041,8 @@ export class MasterFieldConfigService {
                   maxLength: 'Description cannot exceed 500 characters'
                 }
               },
-              placeholder: 'Description of the instruction'
+              placeholder: 'Description of the instruction',
+              transformType: 'capitalize'
             }
           ]
         },
@@ -12090,7 +12114,8 @@ export class MasterFieldConfigService {
                   maxLength: 'Description cannot exceed 500 characters'
                 }
               },
-              placeholder: 'Description of the Item Group'
+              placeholder: 'Description of the Item Group',
+              transformType: 'capitalize'
             }
           ]
         },
@@ -12277,7 +12302,8 @@ export class MasterFieldConfigService {
                   maxLength: 'Description cannot exceed 250 characters'
                 }
               },
-              placeholder: 'Enter Department Description'
+              placeholder: 'Enter Department Description',
+              transformType: 'capitalize'
             }
           ]
         }
@@ -12428,12 +12454,26 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select item group',
+                      linkKey: 'itemGroup',
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
                         optionLabel: 'itemGroupCode',
                         optionValue: 'id',
                         payload: { sortBy: 'itemGroupCode', sortOrder: 'asc' }
+                      }
+                    },
+                    {
+                      name: 'itemGroup',
+                      label: 'Item Group Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item group',
+                      linkedTo: 'itemGroup', // should match the itemGroupId dropdown field name
+                      linkedField: 'itemGroupName',
+                      hidden: false,
+                      config: {
+                        editable: false
                       }
                     },
                     {
@@ -12880,6 +12920,7 @@ export class MasterFieldConfigService {
                       name: 'vendorId',
                       label: 'Vendor',
                       colClass: 'col-span-3',
+                      unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -12987,20 +13028,13 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter email address'
                     },
                     {
-                      name: 'rfqSentDate',
-                      label: 'RFQ Sent Date',
-                      colClass: 'col-span-3',
-                      type: 'date',
-                      minDate: new Date(),
-                      validations: { required: true },
-                      errorMessages: { required: 'RFQ Sent Date is required' },
-                      placeholder: 'Enter date'
-                    },
-                    {
                       name: 'statusId',
                       label: 'Status',
                       type: 'select',
                       validations: { required: false },
+                      hidden: false,
+                      showInEdit: true,
+                      showInAdd: false,
                       options: {
                         type: 'dynamic',
                         endpoint: 'quick/search-generalCode',
@@ -14114,6 +14148,44 @@ export class MasterFieldConfigService {
               showWhen: { field: 'rfqCode', isSet: true }
             },
             {
+              name: 'poNumber',
+              label: 'PO Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  max: 99999
+                },
+                errorMessages: {
+                  required: 'PO number is required',
+                  min: 'PO number must be a positive number',
+                  max: 'PO number cannot exceed 99999'
+                }
+              },
+              placeholder: 'e.g. 0001',
+              transformType: 'numbers-only'
+            },
+            {
+              name: 'poDate',
+              label: 'PO Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'PO Date is required'
+                }
+              },
+              placeholder: 'PO Date'
+            },
+            {
               name: 'branchId',
               label: 'Branch',
               colClass: 'col-span-3',
@@ -14160,6 +14232,85 @@ export class MasterFieldConfigService {
               },
             },
             {
+              name: 'vendorId',
+              label: 'Vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Vendor selection is required'
+                }
+              },
+              linkKey: 'vendor',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: { sortBy: 'code', sortOrder: 'asc' },
+                optionLabel: 'code',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vendor'
+            },
+            {
+              name: 'vendorCode',
+              label: 'Vendor Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              transformType: 'capitalize',
+              linkedTo: 'vendor',     // Reference the linkKey from vendorId field
+              linkedField: 'code', // The field from selected object to fill this field
+              hidden: false,
+              placeholder: 'Auto-filled from vendor',
+            },
+            {
+              name: 'vendoraddress',
+              label: 'Vendor Address',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              transformType: 'capitalize',
+              linkedTo: 'vendor',
+              linkedField: 'address1',
+              hidden: false,
+              placeholder: 'Auto-filled from vendor',
+            },
+            {
+              name: 'itemNatureId',
+              label: 'Item Nature',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Item nature is required'
+              },
+              placeholder: 'Select Item Nature',
+              options: {
+                payload: {
+                  filters: { codeType: 'Item Nature' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'itemGroupId',
               label: 'Item Group',
               colClass: 'col-span-3',
@@ -14178,7 +14329,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 optionLabel: 'itemGroupName',
-                optionValue: 'id'
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'itemGroupName', sortOrder: 'asc'
+                }
               }
             },
             {
@@ -14202,29 +14356,14 @@ export class MasterFieldConfigService {
                 payload: {
                   include: {
                     itemGroup: true
-                  }
+                  },
+                  sortBy: 'itemSubGroupName',
+                  sortOrder: 'asc'
                 },
                 optionLabel: 'itemSubGroupName',
                 optionValue: 'id',
                 parentField: 'itemGroupId'
               }
-            },
-            {
-              name: 'poDate',
-              label: 'PO Date',
-              colClass: 'col-span-3',
-              config: {
-                type: 'date',
-                editable: true,
-                minDate: new Date(),
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'PO Date is required'
-                }
-              },
-              placeholder: 'PO Date'
             },
             {
               name: 'expectedDeliveryDate',
@@ -14276,11 +14415,14 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Payment Term',
               options: {
+                payload: {
+                 sortBy: 'name', sortOrder: 'asc' 
+                },
                 type: 'dynamic',
                 endpoint: 'paymentTerm/search-paymentTerm',
                 optionLabel: 'name',
                 optionValue: 'id'
-              },
+              }
             },
             {
               name: 'poAmount',
@@ -14306,42 +14448,112 @@ export class MasterFieldConfigService {
               specialCase: '.'
             },
             {
-              name: 'paymentMode',
+              name: 'paymentModeId',
               label: 'Payment Mode',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
-                editable: true,
+                type: 'select',
+                editable: true
               },
-              placeholder: 'Enter Payment Mode',
               validations: {
-                required: true,
-                pattern: '^[A-Za-z\\s]+$'
+                required: true
               },
               errorMessages: {
-                required: 'Payment Mode is required',
-                pattern: 'Payment Mode cannot contain numbers or special characters'
+                required: 'Payment mode is required'
               },
-              transformType: 'capitalize'
+              placeholder: 'Select Payment Mode',
+              options: {
+                payload: {
+                  filters: { codeType: 'Payment Mode' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
-              name: 'deliveryMode',
+              name: 'deliveryModeId',
               label: 'Delivery Mode',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
-                editable: true,
+                type: 'select',
+                editable: true
               },
-              placeholder: 'Enter Delivery Mode',
               validations: {
-                required: true,
-                pattern: '^[A-Za-z\\s]+$'
+                required: true
               },
               errorMessages: {
-                required: 'Delivery Mode is required',
-                pattern: 'Delivery Mode cannot contain numbers or special characters'
+                required: 'Delivery mode is required'
               },
-              transformType: 'capitalize'
+              placeholder: 'Select Delivery Mode',
+              options: {
+                payload: {
+                  filters: { codeType: 'Delivery Mode' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'poStatusId',
+              label: 'PO Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'PO Status is required'
+              },
+              placeholder: 'Select PO Status',
+              options: {
+                payload: {
+                  filters: { codeType: 'Status' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'poPaymentStatusId',
+              label: 'PO Payment Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'PO Payment Status is required'
+              },
+              placeholder: 'Select PO Payment Status',
+              options: {
+                payload: {
+                  filters: { codeType: 'PO Payment Status' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'remarks',
@@ -14357,8 +14569,191 @@ export class MasterFieldConfigService {
               },
               errorMessages: {
                 maxLength: 'Remarks cannot exceed 500 characters'
+              },
+              placeholder: 'Enter Remarks',
+              transformType: 'capitalize'
+            },
+            {
+              name: 'PODetails',
+              label: 'PO Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one purchase order details is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'srNumber',
+                      label: 'Sr. No.',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'IGST cannot be negative', max: 'IGST cannot exceed 100%' } },
+                      placeholder: 'Enter Sr No'
+                    },
+                    {
+                      name: 'itemId',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Item code is required' }
+                      },
+                      placeholder: 'Select an item code',
+                      linkKey: 'item',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'item/search-item',
+                        payload: { include: { uom: { select: { codeValue: true } } }, sortBy: 'itemCode', sortOrder: 'asc' },
+                        optionLabel: 'itemCode',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'itemCode',
+                      label: 'Item Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: false },
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'itemCode'
+                    },
+                    {
+                      name: 'itemName',
+                      label: 'Item Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: false },
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'itemName'
+                    },
+                    {
+                      name: 'Uom',
+                      label: 'UOM',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: false },
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'uom.codeValue'
+                    },
+                    {
+                      name: 'hsnCode',
+                      label: 'HSN Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: true, validations: { required: true }, errorMessages: { required: 'HSN Code is required' } },
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'hsnSacCode'
+                    },
+                    {
+                      name: 'orderedQuantity',
+                      label: 'Ordered Quantity',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { required: true, min: 1 }, errorMessages: { required: 'Ordered quantity is required', min: 'Quantity must be at least 1' } },
+                      placeholder: 'Enter ordered quantity'
+                    },
+                    {
+                      name: 'make',
+                      label: 'Make',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: true },
+                      placeholder: 'Enter make'
+                    },
+                    {
+                      name: 'unitRate',
+                      label: 'Unit Rate',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { required: true, min: 0 }, errorMessages: { required: 'Unit rate is required', min: 'Unit rate cannot be negative' } },
+                      placeholder: 'Enter unit rate'
+                    },
+                    {
+                      name: 'amountWithoutTax',
+                      label: 'Amount Without Tax',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 10000000 }, errorMessages: { min: 'Amount cannot be negative', max: 'Amount cannot exceed 1cr' } },
+                      placeholder: 'Enter Amount Without Tax'
+                    },
+                    {
+                      name: 'igst',
+                      label: 'IGST (%)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'IGST cannot be negative', max: 'IGST cannot exceed 100%' } },
+                      placeholder: 'Enter IGST'
+                    },
+                    {
+                      name: 'cgst',
+                      label: 'CGST (%)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'CGST cannot be negative', max: 'CGST cannot exceed 100%' } },
+                      placeholder: 'Enter CGST'
+                    },
+                    {
+                      name: 'sgst',
+                      label: 'SGST (%)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'SGST cannot be negative', max: 'SGST cannot exceed 100%' } },
+                      placeholder: 'Enter SGST'
+                    },
+                    {
+                      name: 'totalAmount',
+                      label: 'Total Amount',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'IGST cannot be negative', max: 'IGST cannot exceed 100%' } },
+                      placeholder: 'Enter Total Amount'
+                    },
+                    {
+                      name: 'lineStatusId',
+                      label: 'Status',
+                      type: 'select',
+                      validations: { required: false },
+                      hidden: false,
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Status'
+                    },
+                    {
+                      name: 'receivedQuantity',
+                      label: 'Received Quantity',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'Received quantity cannot be negative' } },
+                      placeholder: 'Enter received quantity'
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
               }
-            }
+            },
           ]
         }
       ]
