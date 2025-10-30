@@ -1,4 +1,5 @@
 
+
 import { Output, EventEmitter, inject } from '@angular/core';
 
 import { Component, Input, OnInit } from '@angular/core';
@@ -9,7 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormControl, Validators, FormArray, ValidatorFn, AbstractControl } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { ItemService } from '../item.service';
@@ -29,6 +30,84 @@ import { UtilityService } from '@/layout/service/utility.service';
 })
 
 export class StockTransferFormComponent implements OnInit {
+    onReset() {
+        // Reset the main form
+        this.form.reset();
+        // Reset tabular rows to a single empty row
+        const linesArray = this.form.get('lines') as FormArray;
+        while (linesArray.length > 0) {
+            linesArray.removeAt(0);
+        }
+        linesArray.push(this.fb.group(
+            this.fields.find(f => f.name === 'lines')?.config?.tabular?.columns.reduce((acc: any, col: any) => {
+                acc[col.name] = new FormControl(col.type === 'number' ? null : '');
+                return acc;
+            }, {})
+        ));
+        // Reset model to default values
+        this.model = {};
+        // If you want to keep some default values (like statusId), set them here
+        this.form.get('statusId')?.setValue('Created');
+        // Mark form as pristine and untouched
+        this.form.markAsPristine();
+        this.form.markAsUntouched();
+    }
+    // Helper method for receive date error in template
+    hasReceiveDateError(): boolean {
+        return this.form.errors && this.form.errors['receiveDateBeforeDispatch'];
+    }
+    // Helper method for dispatched quantity error in template
+    hasDispatchedQtyError(rowIdx: number): boolean {
+        return this.form.errors && this.form.errors['dispatchedQtyExceeds'] && this.form.errors['dispatchedQtyExceeds'].includes(rowIdx);
+    }
+    // Error messages for custom validations (now read from form errors)
+    get customErrors(): string[] {
+        if (!this.form) return [];
+        const errors = this.form.errors;
+        if (!errors) return [];
+        let result: string[] = [];
+        if (errors['dispatchDateBeforeTransfer']) {
+            result.push('Dispatch date cannot be before Stock Transfer date.');
+        }
+        if (errors['receiveDateBeforeDispatch']) {
+            result.push('Receive date cannot be before Dispatch date.');
+        }
+        if (errors['dispatchedQtyExceeds']) {
+            for (const idx of errors['dispatchedQtyExceeds']) {
+                result.push(`Row ${idx + 1}: Dispatched quantity cannot be more than requested quantity.`);
+            }
+        }
+        return result;
+    }
+    // Call this method to set the model from backend response
+    setModelFromBackend(response: any) {
+        this.model = response;
+        console.log('DEBUG: this.model.lines after backend assignment:', JSON.stringify(this.model.lines, null, 2));
+    }
+    // Custom validation error for date logic
+    dateValidationError: string = '';
+    getUomDisplayValue(row: any): string {
+        // row can be a FormGroup, AbstractControl, or plain object
+        // Try to get uom from form control first
+        let uomObj = row.get && row.get('uom') ? row.get('uom').value : undefined;
+        if (uomObj && typeof uomObj === 'object' && uomObj.codeValue) {
+            return uomObj.codeValue;
+        }
+        if (uomObj && typeof uomObj === 'string') {
+            return uomObj;
+        }
+        // Try to get uomId (codeValue)
+        let uomId = row.get && row.get('uomId') ? row.get('uomId').value : undefined;
+        if (uomId) return uomId;
+        // If row is a plain object, check uom and uomId directly
+        if (row.uom && typeof row.uom === 'string') {
+            return row.uom;
+        }
+        if (row.uomId && typeof row.uomId === 'string') {
+            return row.uomId;
+        }
+        return '';
+    }
 
     // Centralized API endpoints as a class property
     endpoints = {
@@ -168,6 +247,139 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     isFormValidForSubmission(): boolean {
+        // this.customErrors = [];
+        // Print all required fields and their values
+        console.log('--- Required Fields Check ---');
+        for (const field of this.fields) {
+            if (field.config?.validations?.required && field.config.type !== 'tabular') {
+                const value = this.model[field.name];
+                console.log(`Field: ${field.name}, Value:`, value);
+            }
+        }
+        // Print required tabular fields for each row
+        const tabularFieldRequired = this.fields.find(f => f.config?.type === 'tabular');
+        let rows: any[] = [];
+        if (tabularFieldRequired) {
+            // Use form.getRawValue() for tabular rows so disabled fields are included
+            const rawForm = this.form.getRawValue();
+            rows = Array.isArray(rawForm[tabularFieldRequired.name]) ? rawForm[tabularFieldRequired.name] : [];
+            rows.forEach((row: any, idx: number) => {
+                const itemId = row['itemId'];
+                const requestedQty = row['requestedQty'];
+                const dispatchedQty = row['dispatchedQty'];
+                const receivedQty = row['receivedQty'];
+                const stockStatusId = row['stockStatusId'];
+                console.log(`Row ${idx} - itemId:`, itemId, 'requestedQty:', requestedQty, 'dispatchedQty:', dispatchedQty, 'receivedQty:', receivedQty, 'stockStatusId:', stockStatusId);
+            });
+        }
+        console.log('--- End Required Fields Check ---');
+
+
+        // ...existing validation logic...
+        // Custom: Dispatch date must not be before stock transfer date
+        const stockTransferDate = this.form.get('stockTransferDate')?.value;
+        const dispatchDate = this.form.get('dispatchDate')?.value;
+        if (dispatchDate && stockTransferDate && new Date(dispatchDate) < new Date(stockTransferDate)) {
+            this.customErrors.push('Dispatch date cannot be before Stock Transfer date.');
+            return false;
+        }
+
+        // Custom: Dispatched quantity must not be more than requested quantity
+        const tabularFieldCustom = this.fields.find(f => f.config?.type === 'tabular');
+        let customRows: any[] = [];
+        let receivedQtyExceeds: number[] = [];
+        if (tabularFieldCustom) {
+            customRows = Array.isArray(this.form.value[tabularFieldCustom.name]) ? this.form.value[tabularFieldCustom.name] : [];
+            customRows.forEach((row: any, idx: number) => {
+                const requestedQty = row['requestedQty'];
+                const dispatchedQty = row['dispatchedQty'];
+                const receivedQty = row['receivedQty'];
+                // Dispatched quantity check
+                if (dispatchedQty !== undefined && requestedQty !== undefined && dispatchedQty > requestedQty) {
+                    this.customErrors.push(`Row ${idx + 1}: Dispatched quantity cannot be more than requested quantity.`);
+                }
+                // Received quantity check (only in receive mode)
+                if (this.mode === 'receive' && receivedQty !== undefined && dispatchedQty !== undefined && receivedQty > dispatchedQty) {
+                    receivedQtyExceeds.push(idx);
+                }
+            });
+            if (this.customErrors.length > 0) {
+                return false;
+            }
+            if (receivedQtyExceeds.length > 0) {
+                this.form.setErrors({ ...(this.form.errors || {}), receivedQtyExceeds });
+                return false;
+            }
+        }
+
+
+        // Validate fromLocationId and toLocationId are not the same
+        if (this.model.fromLocationId && this.model.toLocationId && this.model.fromLocationId === this.model.toLocationId) {
+            console.log('isFormValidForSubmission() result: false (fromLocationId and toLocationId are the same)');
+            return false;
+        }
+        // Check tabular rows: only require relevant quantity field based on mode
+        if (tabularFieldRequired) {
+            for (const row of rows) {
+                const itemId = row['itemId'];
+                const requestedQty = row['requestedQty'];
+                const dispatchedQty = row['dispatchedQty'];
+                const receivedQty = row['receivedQty'];
+                const stockStatusId = row['stockStatusId'];
+                const itemIdFilled = itemId !== undefined && itemId !== null && itemId !== '';
+                let qtyFilled = true;
+                let stockStatusFilled = stockStatusId !== undefined && stockStatusId !== null && stockStatusId !== '';
+                let qtyNotZero = true;
+                if (this.mode === 'add') {
+                    qtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+                    qtyNotZero = requestedQty !== 0;
+                } else if (this.mode === 'dispatch') {
+                    qtyFilled = dispatchedQty !== undefined && dispatchedQty !== null && dispatchedQty !== '';
+                    qtyNotZero = dispatchedQty !== 0;
+                } else if (this.mode === 'receive') {
+                    qtyFilled = receivedQty !== undefined && receivedQty !== null && receivedQty !== '';
+                    qtyNotZero = receivedQty !== 0;
+                }
+                if (!itemIdFilled || !qtyFilled || !stockStatusFilled || !qtyNotZero) {
+                    console.log('isFormValidForSubmission() result: false (tabular row missing required field)');
+                    return false;
+                }
+            }
+        }
+        console.log('isFormValidForSubmission() result: true');
+        return true;
+        // Print all required fields and their values
+        console.log('--- Required Fields Check ---');
+        for (const field of this.fields) {
+            if (field.config?.validations?.required && field.config.type !== 'tabular') {
+                const value = this.model[field.name];
+                console.log(`Field: ${field.name}, Value:`, value);
+            }
+        }
+
+        // Debug: print itemName for each row
+        const tabularFieldDebug = this.fields.find(f => f.config?.type === 'tabular');
+        if (tabularFieldDebug) {
+            const rowsDebug: any[] = Array.isArray(this.model[tabularFieldDebug.name]) ? this.model[tabularFieldDebug.name] : [];
+            rowsDebug.forEach((row: any, idx: number) => {
+                console.log(`Row ${idx} itemName:`, row['itemName']);
+            });
+        }
+        // Debug: print form and model state
+        console.log('Form valid:', this.form.valid);
+        console.log('Form errors:', this.form.errors);
+        console.log('Model:', this.model);
+        console.log('Form value:', this.form.value);
+        console.log('Date validation error:', this.dateValidationError);
+        if (!this.form.valid) {
+            console.log('Submit disabled because form is invalid.');
+        }
+        if (this.form.errors) {
+            console.log('Form group errors:', this.form.errors);
+        }
+        if (this.dateValidationError) {
+            console.log('Submit disabled because of date validation error:', this.dateValidationError);
+        }
         // Check all main form fields with required validation
         for (const field of this.fields) {
             if (field.config?.validations?.required && field.config.type !== 'tabular') {
@@ -186,12 +398,13 @@ export class StockTransferFormComponent implements OnInit {
         if (tabularField) {
             const rows = Array.isArray(this.model[tabularField.name]) ? this.model[tabularField.name] : [];
             for (const row of rows) {
-                const itemName = row['itemName'];
+                // Accept itemId as the required field for validation
+                const itemId = row['itemId'];
                 const requestedQty = row['requestedQty'];
                 const dispatchedQty = row['dispatchedQty'];
                 const receivedQty = row['receivedQty'];
                 const stockStatusId = row['stockStatusId'];
-                const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
+                const itemIdFilled = itemId !== undefined && itemId !== null && itemId !== '';
                 let qtyFilled = true;
                 let stockStatusFilled = stockStatusId !== undefined && stockStatusId !== null && stockStatusId !== '';
                 let qtyNotZero = true;
@@ -205,12 +418,21 @@ export class StockTransferFormComponent implements OnInit {
                     qtyFilled = receivedQty !== undefined && receivedQty !== null && receivedQty !== '';
                     qtyNotZero = receivedQty !== 0;
                 }
-                if (!itemNameFilled || !qtyFilled || !stockStatusFilled || !qtyNotZero) {
+                if (!itemIdFilled || !qtyFilled || !stockStatusFilled || !qtyNotZero) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    // Helper to show custom errors in template
+    // Helper methods for error display
+    hasReceivedQtyError(rowIdx: number): boolean {
+        return this.form.errors && this.form.errors['receivedQtyExceeds'] && this.form.errors['receivedQtyExceeds'].includes(rowIdx);
+    }
+    get hasCustomErrors(): boolean {
+        return this.customErrors.length > 0;
     }
     // Helper to create an empty tabular row with all select fields set to ''
     getEmptyTabularRow(): any {
@@ -297,6 +519,113 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     async ngOnInit() {
+        console.log('DEBUG: ngOnInit called, setting up valueChanges subscription');
+        // Add custom validator to the form after building it
+        const customValidator: ValidatorFn = (control: AbstractControl) => {
+            const errors: any = {};
+            const stockTransferDate = control.get('stockTransferDate')?.value;
+            const dispatchDate = control.get('dispatchDate')?.value;
+            const receiveDate = control.get('receiveDate')?.value;
+
+            // Helper to compare only date part (ignoring time)
+            function toYMD(date: any): string | null {
+                if (!date) return null;
+                const d = new Date(date);
+                if (isNaN(d.getTime())) return null;
+                return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+            }
+
+            const stockYMD = toYMD(stockTransferDate);
+            const dispatchYMD = toYMD(dispatchDate);
+            const receiveYMD = toYMD(receiveDate);
+
+            if (dispatchYMD && stockYMD && dispatchYMD < stockYMD) {
+                errors['dispatchDateBeforeTransfer'] = true;
+            }
+            if (receiveYMD && dispatchYMD && receiveYMD < dispatchYMD) {
+                errors['receiveDateBeforeDispatch'] = true;
+            }
+            // Dispatched quantity must not be more than requested quantity
+            const lines = control.get('lines')?.value || [];
+            const exceededRows: number[] = [];
+            lines.forEach((row: any, idx: number) => {
+                const requestedQty = row['requestedQty'];
+                const dispatchedQty = row['dispatchedQty'];
+                if (dispatchedQty !== undefined && requestedQty !== undefined && dispatchedQty > requestedQty) {
+                    exceededRows.push(idx);
+                }
+            });
+            if (exceededRows.length > 0) {
+                errors['dispatchedQtyExceeds'] = exceededRows;
+            }
+            return Object.keys(errors).length > 0 ? errors : null;
+        };
+        // ...existing code...
+        // Debug: print lines before building the form
+        console.log('DEBUG: this.model.lines before form build:', JSON.stringify(this.model.lines, null, 2));
+        // Preprocess lines: ensure every row has itemId set from itemId, itemCode, or code
+        if (Array.isArray(this.model.lines)) {
+            this.model.lines = this.model.lines.map((row: any) => {
+                if (!row.itemId && (row.itemCode || row.code)) {
+                    return { ...row, itemId: row.itemCode || row.code };
+                }
+                return row;
+            });
+        }
+        // Patch itemId into form controls for each row in dispatch mode
+        if (this.mode === 'dispatch' && Array.isArray(this.model.lines)) {
+            const linesArray = this.form.get('lines') as FormArray;
+            for (let i = 0; i < this.model.lines.length; i++) {
+                const row = this.model.lines[i];
+                if (row.itemId && linesArray && linesArray.at(i) && linesArray.at(i).get('itemId')) {
+                    linesArray.at(i).get('itemId')?.setValue(row.itemId, { emitEvent: false });
+                }
+            }
+        }
+        // Patch stockStatusId into form controls for each row in receive/dispatch mode
+        if ((this.mode === 'receive' || this.mode === 'dispatch') && Array.isArray(this.model.lines)) {
+            const linesArray = this.form.get('lines') as FormArray;
+            for (let i = 0; i < this.model.lines.length; i++) {
+                const row = this.model.lines[i];
+                if (row.stockStatusId && linesArray && linesArray.at(i) && linesArray.at(i).get('stockStatusId')) {
+                    linesArray.at(i).get('stockStatusId')?.setValue(row.stockStatusId, { emitEvent: false });
+                }
+            }
+        }
+        // Patch itemId into form controls for each row in receive mode
+        if (this.mode === 'receive' && Array.isArray(this.model.lines)) {
+            const linesArray = this.form.get('lines') as FormArray;
+            for (let i = 0; i < this.model.lines.length; i++) {
+                const row = this.model.lines[i];
+                if (row.itemId && linesArray && linesArray.at(i) && linesArray.at(i).get('itemId')) {
+                    linesArray.at(i).get('itemId')?.setValue(row.itemId, { emitEvent: false });
+                }
+            }
+        }
+        // ...existing code to build and set up the form...
+
+        // Add custom date validation AFTER form is fully built and validators are set
+        this.form.valueChanges.subscribe(() => {
+            this.dateValidationError = '';
+            const stockTransferDateRaw = this.form.get('stockTransferDate')?.value;
+            const dispatchDateRaw = this.form.get('dispatchDate')?.value;
+            const receiveDateRaw = this.form.get('receiveDate')?.value;
+            const stockTransferDate = stockTransferDateRaw ? new Date(stockTransferDateRaw) : null;
+            const dispatchDate = dispatchDateRaw ? new Date(dispatchDateRaw) : null;
+            const receiveDate = receiveDateRaw ? new Date(receiveDateRaw) : null;
+            console.log('DEBUG: stockTransferDateRaw:', stockTransferDateRaw, 'Parsed:', stockTransferDate);
+            console.log('DEBUG: dispatchDateRaw:', dispatchDateRaw, 'Parsed:', dispatchDate);
+            console.log('DEBUG: receiveDateRaw:', receiveDateRaw, 'Parsed:', receiveDate);
+            if (dispatchDate && stockTransferDate && dispatchDate < stockTransferDate) {
+                this.dateValidationError = 'Dispatch date cannot be before Stock Transfer date.';
+                this.form.setErrors({ date: true });
+            } else if (receiveDate && dispatchDate && receiveDate < dispatchDate) {
+                this.dateValidationError = 'Receive date cannot be before Dispatch date.';
+                this.form.setErrors({ date: true });
+            } else {
+                this.form.setErrors(null);
+            }
+        });
         // Build form controls for all main fields (non-tabular)
         const group: any = {};
         for (const field of this.fields) {
@@ -305,7 +634,14 @@ export class StockTransferFormComponent implements OnInit {
                 if (field.name === 'statusId') {
                     defaultValue = 'Created';
                 }
-                group[field.name] = new FormControl(defaultValue, field.config.validations?.required ? Validators.required : undefined);
+                let isDisabled = false;
+                if (this.mode === 'dispatch' && field.name === 'stockTransferDate') {
+                    isDisabled = true;
+                }
+                if (this.mode === 'receive' && (field.name === 'stockTransferDate' || field.name === 'dispatchDate')) {
+                    isDisabled = true;
+                }
+                group[field.name] = new FormControl({ value: defaultValue, disabled: isDisabled }, field.config.validations?.required ? Validators.required : undefined);
             }
         }
         // Tabular/lines as FormArray of FormGroups
@@ -313,19 +649,91 @@ export class StockTransferFormComponent implements OnInit {
         const columns = tabularField?.config?.tabular?.columns || [];
         const initialRows = Array.isArray(this.model.lines) && this.model.lines.length > 0 ? this.model.lines : [this.getEmptyTabularRow()];
         group['lines'] = this.fb.array(
-            initialRows.map((row: any) => this.fb.group(
-                columns.reduce((acc: any, col: any) => {
-                    acc[col.name] = new FormControl(row[col.name] || (col.type === 'number' ? null : ''));
-                    return acc;
-                }, {})
-            ))
+            initialRows.map((row: any) => {
+                // Always set uomId from uom string if present and uomId is not set
+                if ((!row.uomId || row.uomId === '') && row.uom && typeof row.uom === 'string') {
+                    row.uomId = row.uom;
+                }
+                // Ensure itemId is always the UUID from the model (never fallback to code)
+                let itemIdValue = row.itemId || '';
+                // Always set itemName form control value in dispatch/receive mode
+                let itemNameValue = row.itemName;
+                if ((this.mode === 'dispatch' || this.mode === 'receive') && !itemNameValue && itemIdValue) {
+                    // Try to find the item by itemId in optionsMap['itemId']
+                    const foundItem = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemIdValue);
+                    if (foundItem) {
+                        itemNameValue = foundItem.id;
+                    } else {
+                        itemNameValue = itemIdValue;
+                    }
+                }
+                let uomIdValue = '';
+                if (row.uom && typeof row.uom === 'object' && row.uom.codeValue) {
+                    uomIdValue = row.uom.codeValue;
+                } else if (row.uomId) {
+                    uomIdValue = row.uomId;
+                } else if (row.uom && typeof row.uom === 'string') {
+                    uomIdValue = row.uom;
+                }
+                // Always include id and istnId as hidden controls
+                const groupRow = this.fb.group({
+                    id: new FormControl(row.id || ''),
+                    istnId: new FormControl(row.istnId || ''),
+                    ...columns.reduce((acc: any, col: any) => {
+                        if (col.name === 'uomId') {
+                            acc[col.name] = new FormControl({ value: uomIdValue, disabled: false });
+                        } else if (col.name === 'itemName') {
+                            acc[col.name] = new FormControl({ value: itemNameValue || '', disabled: (this.mode === 'dispatch' || this.mode === 'receive') });
+                        } else if (col.name === 'itemId') {
+                            // Never disable itemId so its value is always included in the form value
+                            acc[col.name] = new FormControl({ value: itemIdValue, disabled: false });
+                        } else if (col.name === 'receivedQty') {
+                            acc[col.name] = new FormControl({ value: row[col.name] || null, disabled: (this.mode === 'dispatch') });
+                        } else if (col.name === 'stockStatusId') {
+                            acc[col.name] = new FormControl({ value: row[col.name] || '', disabled: (this.mode === 'dispatch' || this.mode === 'receive') });
+                        } else {
+                            acc[col.name] = new FormControl(row[col.name] !== undefined ? row[col.name] : (col.type === 'number' ? null : ''));
+                        }
+                        return acc;
+                    }, {})
+                });
+                // Patch the form control immediately for uomId
+                if (uomIdValue && groupRow.get('uomId')) {
+                    groupRow.get('uomId')?.setValue(uomIdValue, { emitEvent: false });
+                }
+                // Patch the form control immediately for itemName
+                if (itemNameValue && groupRow.get('itemName')) {
+                    groupRow.get('itemName')?.setValue(itemNameValue, { emitEvent: false });
+                }
+                // Patch the form control immediately for itemId
+                if (itemIdValue && groupRow.get('itemId')) {
+                    groupRow.get('itemId')?.setValue(itemIdValue, { emitEvent: false });
+                }
+                // Patch the form control immediately for stockStatusId
+                if ((this.mode === 'dispatch' || this.mode === 'receive') && groupRow.get('stockStatusId')) {
+                    // Set the value explicitly before disabling to ensure it is present
+                    const stockStatusValue = row['stockStatusId'] || '';
+                    groupRow.get('stockStatusId')?.setValue(stockStatusValue, { emitEvent: false });
+                    groupRow.get('stockStatusId')?.disable({ emitEvent: false });
+                }
+                return groupRow;
+            })
         );
         this.form = this.fb.group(group);
+        this.form.setValidators(customValidator);
+        this.form.updateValueAndValidity();
+
+        // Keep model in sync with form
+        this.form.valueChanges.subscribe(val => {
+            this.model = { ...this.model, ...val };
+        });
         // Debug UOM mapping for tabular rows
         if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
             const waitForUomOptions = () => {
                 if (this.optionsMap['uomId'] && this.optionsMap['uomId'].length) {
-                    for (const row of this.model.lines) {
+                    const linesArray = this.form.get('lines') as FormArray;
+                    for (let i = 0; i < this.model.lines.length; i++) {
+                        const row = this.model.lines[i];
                         let found = undefined;
                         if (row.uomId) {
                             found = this.optionsMap['uomId'].find((u: any) => u.id === row.uomId || u.codeValue === row.uomId);
@@ -334,6 +742,10 @@ export class StockTransferFormComponent implements OnInit {
                         }
                         if (found) {
                             row.uomId = found.codeValue;
+                            // Patch the FormArray control as well
+                            if (linesArray && linesArray.at(i) && linesArray.at(i).get('uomId')) {
+                                linesArray.at(i).get('uomId')?.setValue(found.codeValue, { emitEvent: false });
+                            }
                         }
                     }
                 } else {
@@ -428,6 +840,11 @@ export class StockTransferFormComponent implements OnInit {
                 return row;
             });
         }
+        // Patch the form with updated model values to ensure prefill works for stockTransferDate and UOM
+        if (this.form && this.form.patchValue) {
+            this.form.patchValue(this.model);
+            this.form.updateValueAndValidity();
+        }
         // Load From/To Location
         this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc' }).subscribe(res => {
             const locations = (res?.data?.data || []);
@@ -477,6 +894,29 @@ export class StockTransferFormComponent implements OnInit {
             { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'UOM' } }
         ).subscribe((res: any) => {
             this.optionsMap['uomId'] = res?.data?.data || [];
+            // After UOM options are loaded, re-map UOM for lines and patch both the model and the form controls
+            if ((this.mode === 'dispatch' || this.mode === 'receive') && Array.isArray(this.model.lines)) {
+                const linesArray = this.form.get('lines') as FormArray;
+                for (let i = 0; i < this.model.lines.length; i++) {
+                    const row = this.model.lines[i];
+                    let found = undefined;
+                    if (row.uomId) {
+                        found = this.optionsMap['uomId'].find((u: any) => u.id === row.uomId || u.codeValue === row.uomId);
+                    } else if (row.uom) {
+                        found = this.optionsMap['uomId'].find((u: any) => u.codeValue === row.uom || u.label === row.uom || u.name === row.uom);
+                    }
+                    if (found) {
+                        row.uomId = found.codeValue;
+                        // Patch the FormArray control as well
+                        if (linesArray && linesArray.at(i) && linesArray.at(i).get('uomId')) {
+                            linesArray.at(i).get('uomId')?.setValue(found.codeValue, { emitEvent: false });
+                        }
+                    }
+                }
+                if (this.form && this.form.patchValue) {
+                    this.form.patchValue(this.model);
+                }
+            }
         });
         // Load Stock Status (paged, like itemName)
         this.commonFunctionService.typeaheadDropdown(
@@ -585,16 +1025,27 @@ export class StockTransferFormComponent implements OnInit {
 
     onSubmit(form: any) {
         if (form.valid) {
-            // Remove empty tabular rows
-            const lines = Array.isArray(this.model.lines)
-                ? this.model.lines.filter((row: Record<string, any>) => Object.values(row).some(v => v !== undefined && v !== null && v !== ''))
+            // Use form.getRawValue() for lines so disabled fields (like stockStatusId) are included
+            const rawForm = this.form.getRawValue();
+            const lines = Array.isArray(rawForm.lines)
+                ? rawForm.lines.filter((row: Record<string, any>) => Object.values(row).some(v => v !== undefined && v !== null && v !== ''))
                 : [];
+
+            // Populate itemName in each row using itemId lookup
+            lines.forEach((row: any) => {
+                if (!row.itemName && row.itemId && this.optionsMap['itemId']) {
+                    const found = this.optionsMap['itemId'].find((itm: any) => itm.id === row.itemId || itm.itemCode === row.itemId);
+                    if (found) {
+                        row.itemName = found.itemName;
+                    }
+                }
+            });
 
             // Manual validation for required table fields and quantity rules
             let tableError = false;
             let errorMsg = '';
             for (const row of lines) {
-                if (!row.itemName || row.requestedQty === undefined || row.requestedQty === null || row.requestedQty === '') {
+                if ((!row.itemName && !row.itemId) || row.requestedQty === undefined || row.requestedQty === null || row.requestedQty === '') {
                     tableError = true;
                     errorMsg = 'Please fill Item Name and Requested Quantity for all rows.';
                     break;
@@ -629,12 +1080,35 @@ export class StockTransferFormComponent implements OnInit {
             };
             // Transform lines to backend format
             const linesPayload = lines.map((row: any) => {
-                const item = this.optionsMap['itemId']?.find((itm: any) => itm.id === row.itemName);
+                // Always resolve itemId as UUID (for both dispatch and receive)
+                let itemUuid = row.itemId;
+                let itemCode = '';
+                let itemGroupName = row.itemGroupName || '';
+                let itemSubGroupName = row.itemSubGroupName || '';
+                // If itemId is not a UUID, look up by code
+                if (typeof itemUuid === 'string' && itemUuid.length <= 10) {
+                    const found = this.optionsMap['itemId']?.find((itm: any) => itm.itemCode === itemUuid || itm.code === itemUuid);
+                    if (found) {
+                        itemUuid = found.id;
+                        itemCode = found.itemCode || found.code || '';
+                        itemGroupName = found.itemGroup?.itemGroupName || found.itemGroupName || '';
+                        itemSubGroupName = found.itemSubGroup?.itemSubGroupName || found.itemSubGroupName || '';
+                    }
+                } else {
+                    const found = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemUuid);
+                    if (found) {
+                        itemCode = found.itemCode || found.code || '';
+                        itemGroupName = found.itemGroup?.itemGroupName || found.itemGroupName || '';
+                        itemSubGroupName = found.itemSubGroup?.itemSubGroupName || found.itemSubGroupName || '';
+                    }
+                }
                 const baseLine = {
-                    itemId: item?.id || row.itemId || '',
-                    itemCode: item?.itemCode || item?.code || '',
-                    itemGroupName: item?.itemGroup?.itemGroupName || item?.itemGroupName || '',
-                    itemSubGroupName: item?.itemSubGroup?.itemSubGroupName || item?.itemSubGroupName || '',
+                    id: row.id,
+                    istnId: row.istnId,
+                    itemId: itemUuid || '',
+                    itemCode: itemCode,
+                    itemGroupName: itemGroupName,
+                    itemSubGroupName: itemSubGroupName,
                     requestedQty: row.requestedQty,
                     dispatchedQty: row.dispatchedQty,
                     receivedQty: row.receivedQty,
@@ -642,10 +1116,6 @@ export class StockTransferFormComponent implements OnInit {
                     uom: row.uomId, // This will now be codeValue, not id
                     remarks: row.remarks
                 };
-                // Only send id and istnId for dispatch and receive
-                if (this.mode === 'dispatch' || this.mode === 'receive') {
-                    return { ...baseLine, id: row.id, istnId: row.istnId };
-                }
                 return baseLine;
             });
             let payload: any;

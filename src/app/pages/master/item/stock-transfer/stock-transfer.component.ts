@@ -153,6 +153,22 @@ export class StockTransferComponent implements OnDestroy {
     console.log('onEdit row.id:', row.id);
     // Ensure item list is loaded before showing form
     const formComponent = (window as any).stockTransferFormComponentRef;
+    const ensureMapping = (row: any, itemOptions: any[]) => {
+      return (row.lines || []).map((line: any) => {
+        let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
+        return {
+          ...line,
+          itemName: item?.id || line.itemId || '',
+          itemId: item?.id || line.itemId || '', // Always use UUID
+          itemGroupName: line.itemGroupName,
+          itemSubGroupName: line.itemSubGroupName,
+          itemGroupId: line.itemGroup?.id || line.itemGroupId,
+          itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+          stockStatusId: line.stockStatus?.id || line.stockStatusId,
+          uomId: line.uom?.id || line.uomId
+        };
+      });
+    };
     if (formComponent && formComponent.optionsMap && (!formComponent.optionsMap['itemId'] || formComponent.optionsMap['itemId'].length === 0)) {
       formComponent.itemService.getItem({
         page: 1,
@@ -163,43 +179,14 @@ export class StockTransferComponent implements OnDestroy {
         }
       }).subscribe((res: any) => {
         formComponent.optionsMap['itemId'] = res?.data?.data || [];
-        // Now show the form
-        const mappedLines = (row.lines || []).map((line: any) => {
-          // Find item by code or id
-          const itemOptions = formComponent.optionsMap['itemId'] || [];
-          let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-          return {
-            ...line,
-            itemName: item?.id || line.itemId || '',
-            itemId: line.itemCode || line.itemId || '',
-            itemGroupId: line.itemGroup?.id || line.itemGroupId,
-            itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-            stockStatusId: line.stockStatus?.id || line.stockStatusId,
-            uomId: line.uom?.id || line.uomId
-          };
-        });
+        const mappedLines = ensureMapping(row, formComponent.optionsMap['itemId']);
         this.formMode = 'edit';
         this.selectedRow = { ...row, id: row.id, lines: mappedLines };
         this.showStockForm = true;
       });
     } else {
-      // Map dropdown fields in lines to id for PrimeNG prefill
-      const formComponent = (window as any).stockTransferFormComponentRef;
       const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-      const mappedLines = (row.lines || []).map((line: any) => {
-        let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-        return {
-          ...line,
-          itemName: item?.id || line.itemId || '',
-          itemId: line.itemCode || line.itemId || '',
-          itemGroupName: line.itemGroupName,
-          itemSubGroupName: line.itemSubGroupName,
-          itemGroupId: line.itemGroup?.id || line.itemGroupId,
-          itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-          stockStatusId: line.stockStatus?.id || line.stockStatusId,
-          uomId: line.uom?.id || line.uomId
-        };
-      });
+      const mappedLines = ensureMapping(row, itemOptions);
       this.formMode = 'edit';
       this.selectedRow = { ...row, id: row.id, lines: mappedLines };
       this.showStockForm = true;
@@ -209,7 +196,6 @@ export class StockTransferComponent implements OnDestroy {
   onDispatch() {
     if (!this.selectedRow) return;
     console.log('onDispatch selectedRow.id:', this.selectedRow.id);
-    // Map dropdown fields in lines to id for PrimeNG prefill
     const formComponent = (window as any).stockTransferFormComponentRef;
     const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
     const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
@@ -217,7 +203,7 @@ export class StockTransferComponent implements OnDestroy {
       return {
         ...line,
         itemName: item?.id || line.itemId || '',
-        itemId: line.itemCode || line.itemId || '',
+        itemId: item?.id || line.itemId || '', // Always use UUID
         itemGroupId: line.itemGroup?.id || line.itemGroupId,
         itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
         stockStatusId: line.stockStatus?.id || line.stockStatusId,
@@ -232,7 +218,6 @@ export class StockTransferComponent implements OnDestroy {
   onReceive() {
     if (!this.selectedRow) return;
     console.log('onReceive selectedRow.id:', this.selectedRow.id);
-    // Map dropdown fields in lines to id for PrimeNG prefill
     const formComponent = (window as any).stockTransferFormComponentRef;
     const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
     const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
@@ -240,7 +225,7 @@ export class StockTransferComponent implements OnDestroy {
       return {
         ...line,
         itemName: item?.id || line.itemId || '',
-        itemId: line.itemCode || line.itemId || '',
+        itemId: item?.id || line.itemId || '', // Always use UUID
         itemGroupId: line.itemGroup?.id || line.itemGroupId,
         itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
         stockStatusId: line.stockStatus?.id || line.stockStatusId,
