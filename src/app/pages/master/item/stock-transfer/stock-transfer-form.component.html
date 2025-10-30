@@ -1,5 +1,5 @@
 <ng-container *ngIf="!loading">
-<form #stockForm="ngForm" (ngSubmit)="onSubmit(stockForm)" autocomplete="off" class="form-container">
+<form [formGroup]="form" (ngSubmit)="onSubmit(form)" autocomplete="off" class="form-container">
 
   <div class="w-full max-w-full box-border px-2">
     <div class="mb-4 flex items-center gap-4">
@@ -31,26 +31,26 @@
               </label>
               <p-dropdown *ngIf="field.config.type === 'select'"
                 [options]="optionsMap[field.name]"
-                [(ngModel)]="model[field.name]"
+                [formControlName]="field.name"
                 [optionLabel]="field.config.optionLabel || 'label'"
                 [optionValue]="field.config.optionValue || 'id'"
                 [placeholder]="field.placeholder"
                 [id]="field.name" [name]="field.name"
                 [showClear]="true"
                 [filter]="true"
+                (onFilter)="onDropdownFilter(field.name, $event.filter)"
                 [required]="field.config.validations?.required"
                 [style]="{ minHeight: '2.5rem', width: '100%' }"
                 [readonly]="(mode === 'dispatch' && field.name !== 'dispatchDate') || (mode === 'receive' && field.name !== 'receiveDate')"
-                [ngClass]="{'border-red-500': (field.name === 'fromLocationId' || field.name === 'toLocationId') && model.fromLocationId === model.toLocationId}"
+                [ngClass]="{'border-red-500': (field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value === form.get('toLocationId')?.value}"
               ></p-dropdown>
-              <div *ngIf="(field.name === 'fromLocationId' || field.name === 'toLocationId') && model.fromLocationId && model.toLocationId && model.fromLocationId === model.toLocationId" class="text-red-500 text-xs mt-1">From and To Location cannot be the same</div>
+              <div *ngIf="(field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value && form.get('toLocationId')?.value && form.get('fromLocationId')?.value === form.get('toLocationId')?.value" class="text-red-500 text-xs mt-1">From and To Location cannot be the same</div>
               <div *ngIf="field.config.type === 'date'" class="w-full">
                 <p-calendar
-                  [(ngModel)]="model[field.name]"
+                  [formControlName]="field.name"
                   [id]="field.name" [name]="field.name"
                   [showIcon]="true"
-                  [placeholder]="field.placeholder"
-                  [dateFormat]="'dd-M-yy'"
+                  [placeholder]="field.placeholder" [dateFormat]="'dd-M-yy'"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonlyInput]="mode === 'dispatch' ? field.name !== 'dispatchDate' : (mode === 'receive' ? field.name !== 'receiveDate' : false) || (mode === 'receive' && field.name === 'dispatchDate')"
@@ -60,20 +60,21 @@
               <ng-container *ngIf="field.config.type === 'text'">
                 <textarea *ngIf="field.name === 'reason' || field.name === 'remarks'"
                   pInputTextarea [autoResize]="true" rows="2" [id]="field.name" [name]="field.name"
-                  [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+                  [formControlName]="field.name"
+                  [placeholder]="field.placeholder"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonly]="mode === 'receive'">
                 </textarea>
                 <ng-container *ngIf="field.name !== 'reason' && field.name !== 'remarks'">
                   <input *ngIf="field.name !== 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
-                    [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+                    [formControlName]="field.name"
+                    [placeholder]="field.placeholder"
                     [required]="field.config.validations?.required"
                     [style]="{ minHeight: '2.5rem', width: '100%' }"
-                    [readonly]="mode === 'receive' && field.name !== 'receiveDate'"
-                    #fieldRef="ngModel" />
+                    [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
                   <input *ngIf="field.name === 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
-                    [value]="model.statusId"
+                    [value]="form.get('statusId')?.value"
                     [readonly]="true"
                     [disabled]="true"
                     [style]="{ minHeight: '2.5rem', width: '100%' }" />
@@ -81,15 +82,11 @@
               </ng-container>
               <ng-container *ngIf="field.config.type === 'number'">
                 <input pInputNumber mode="decimal" [id]="field.name" [name]="field.name"
-                  [(ngModel)]="model[field.name]" [placeholder]="field.placeholder"
+                  [formControlName]="field.name"
+                  [placeholder]="field.placeholder"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
-                  [readonly]="mode === 'receive' && field.name !== 'receiveDate'"
-                  #fieldRefNum="ngModel" />
-                <div *ngIf="fieldRefNum.invalid && (fieldRefNum.touched || stockForm.submitted)" class="text-red-500 text-xs mt-1">
-                  <span *ngIf="fieldRefNum.errors && fieldRefNum.errors['required']">This field is required.</span>
-                  <!-- Add more error messages as needed -->
-                </div>
+                  [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
               </ng-container>
             </div>
           </ng-container>
@@ -122,9 +119,8 @@
                 <th style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">Button</th>
               </tr>
             </thead>
-            <tbody>
-              <tr *ngFor="let row of model[field.name]; let rowIdx = index">
-                <ng-container *ngFor="let col of field.config.tabular.columns">
+            <tbody formArrayName="lines">
+<tr *ngFor="let row of lines.controls; let rowIdx = index" [formGroupName]="rowIdx">                <ng-container *ngFor="let col of field.config.tabular.columns">
                   <ng-container *ngIf="col.name === 'button'">
                     <td style="border:1px solid #e0e0e0; padding:4px 8px; text-align:center;">
                       <button type="button" class="p-button p-button-danger p-button-sm" (click)="deleteTabularRow(rowIdx)">
@@ -140,94 +136,93 @@
                       <!-- Item Name Dropdown -->
                       <p-dropdown *ngIf="col.type === 'select' && col.name === 'itemName'"
                         [options]="optionsMap['itemId']"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [optionLabel]="'displayLabel'"
                         [optionValue]="col.optionValue || 'id'"
                         [placeholder]="col.placeholder"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
+                        (onFilter)="onDropdownFilter(col.name, $event.filter, rowIdx)"
                         [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
-                        (onChange)="onItemSelect(row, $event.value, 'itemName')"
-                        [disabled]="mode === 'dispatch'">
+                        (onChange)="onItemSelect(row , $event.value, 'itemName')"                        [disabled]="mode === 'dispatch'">
                       </p-dropdown>
                       <!-- Item Code Display: show item code in dispatch/update/receive -->
                       <ng-container *ngIf="col.type === 'select' && col.name === 'itemId'">
                         <span *ngIf="mode !== 'add'">
-                          {{ getItemCodeById(row['itemId']) }}
+                          {{ getItemCodeById(row.get('itemId')?.value) }}
                         </span>
                         <p-dropdown *ngIf="mode === 'add'"
                           [options]="optionsMap[col.name]"
-                          [(ngModel)]="row[col.name]"
+                          [formControlName]="col.name"
                           [optionLabel]="col.optionLabel || 'label'"
                           [optionValue]="col.optionValue || 'id'"
                           [placeholder]="col.placeholder"
                           [name]="field.name + '_' + col.name + '_' + rowIdx"
                           [showClear]="true"
                           [filter]="true"
+                          (onFilter)="onDropdownFilter(col.name, $event.filter, rowIdx)"
                           [appendTo]="'body'"
                           [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
                           [style]="{ minHeight: '2.5rem', width: '100%' }"
-                          (onChange)="onItemSelect(row, $event.value, 'itemId')"
-                          [disabled]="true">
+                          (onChange)="onItemSelect(row , $event.value, 'itemId')"                          [disabled]="true">
                         </p-dropdown>
                       </ng-container>
                       <!-- Other Dropdowns -->
                       <input *ngIf="col.name === 'uomId'" pInputText type="text"
-                        [value]="row['uomId'] || row['uom'] || ''"
+                        [value]="row.get('uomId')?.value || row.get('uom')?.value || ''"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName' && col.name !== 'uomId'"
                         [options]="optionsMap[col.name]"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [optionLabel]="col.optionLabel || 'label'"
                         [optionValue]="col.optionValue || 'id'"
                         [placeholder]="col.placeholder"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
+                        (onFilter)="onDropdownFilter(col.name, $event.filter, rowIdx)"
                         [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId'">
                       </p-dropdown>
-                      
-               
-       <p-inputNumber *ngIf="col.type === 'number'"
-                        [(ngModel)]="row[col.name]"
+                      <p-inputNumber *ngIf="col.type === 'number'"
+                        [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [min]="col.validations?.min"
                         [max]="col.validations?.max"
                         [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
                         mode="decimal"
-                        [ngClass]="{'border-red-500': row[col.name] === 0}"
-                      ></p-inputNumber>
-                    <div *ngIf="row[col.name] === 0" class="text-red-500 text-xs mt-1">Quantity cannot be zero</div>
+                        [ngClass]="{'border-red-500': row.get(col.name)?.value === 0}">
+                      </p-inputNumber>
+                      <div *ngIf="row.get(col.name)?.value === 0" class="text-red-500 text-xs mt-1">Quantity cannot be zero</div>
                       <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemGroupName'" pInputText type="text"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemSubGroupName'" pInputText type="text"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name !== 'itemId' && col.name !== 'itemGroupName' && col.name !== 'itemSubGroupName'" pInputText type="text"
-                        [(ngModel)]="row[col.name]"
+                        [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [placeholder]="col.placeholder"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"

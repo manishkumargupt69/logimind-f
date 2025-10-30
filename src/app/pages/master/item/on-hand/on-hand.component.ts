@@ -128,6 +128,15 @@ export class OnHandComponent implements OnDestroy {
     });
   }
 
+  addData() {
+    this.router.navigate(['/master/item/onhand/onhand-form'], {
+      info: {
+        master: 'onHand',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
 
   async editData(row: any) {
     if (!row) {
