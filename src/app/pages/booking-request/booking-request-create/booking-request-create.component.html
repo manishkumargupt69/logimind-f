@@ -366,6 +366,7 @@
                   <p-select 
                     id="customerContractId" 
                     [options]="customerContractOptions" 
+                    readonly
                     formControlName="customerContractId"
                     placeholder="Select Customer Contract"
                     class="w-full"
@@ -399,6 +400,7 @@
                   </label>
                   <p-select 
                     id="servingBranchId" 
+                    readonly
                     [options]="servingBranchOptions" 
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
