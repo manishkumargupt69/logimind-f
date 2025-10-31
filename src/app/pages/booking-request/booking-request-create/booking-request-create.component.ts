@@ -2866,7 +2866,7 @@ private setInstructionValidators(): void {
     }
 
     const payload = {
-       sortBy: 'codeValue',
+       sortBy: 'branchCode',
        sortOrder: 'asc', filters: { postalCodeId } };
     
     // Make the API call directly to handle the callback properly
