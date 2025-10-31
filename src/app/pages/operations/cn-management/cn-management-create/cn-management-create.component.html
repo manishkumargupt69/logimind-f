@@ -376,9 +376,10 @@
                   <p-select 
                   id="customerContractId" 
                   [options]="customerContractId" 
+                   [readonly]="true"
                   formControlName="customerContractId"
                   placeholder="Select Customer Contract"
-                    class="w-full"
+                    class="w-full readonly-field"
                  
                   optionLabel="label"
                   optionValue="value"
@@ -424,9 +425,10 @@
                   <p-select 
                     id="servingBranchId" 
                     [options]="servingBranchOptions" 
+                       [readonly]="true"
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
-                    class="w-full"
+                    class="w-full readonly-field"
                  
                     optionLabel="label"
                     optionValue="value"
@@ -442,9 +444,10 @@
                   <p-select 
                   id="deliveryBranchId" 
                   [options]="deliveryBranchOptions" 
+                                      [readonly]="true"
                   formControlName="deliveryBranchId"
                   placeholder="Select Delivery Branch"
-                    class="w-full"
+                    class="w-full readonly-field"
                   optionLabel="label"
                   optionValue="value"
                   ></p-select>
