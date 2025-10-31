@@ -288,7 +288,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       UOMId: ['', [Validators.required]],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
-      taxValue: [null, [Validators.required, Validators.min(1)]],
+      taxValue: [null, [Validators.required, Validators.min(0)]],
       totalAmount: [null, [Validators.required, Validators.min(1)]]
     });
   this.tempShipmentForm = this.fb.group({
@@ -1235,7 +1235,7 @@ isFieldVisible(fieldKey: string): boolean {
       chargeTypeId: [], chargeRate: [, Validators.min(1)],
       chargeable: [, Validators.min(1)], UOMId: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
-      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
+      taxValue: [, Validators.min(1)], totalAmount: [, Validators.min(1)]
     };
     this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
   }
@@ -1791,17 +1791,65 @@ private setInstructionValidators(): void {
         });
     }
   }
-
+// Utility to recursively clean null/empty/undefined from objects/arrays
+ cleanDeep(obj: any, isFieldVisible: (key: string) => boolean): any {
+  if (Array.isArray(obj)) {
+    return obj
+      .map(item => this.cleanDeep(item, isFieldVisible))
+      .filter(item =>
+        item !== null &&
+        item !== undefined &&
+        !(typeof item === 'string' && item.trim() === '') &&
+        !(Array.isArray(item) && item.length === 0) &&
+        (typeof item !== 'object' || Object.keys(item).length > 0)
+      );
+  } else if (obj && typeof obj === 'object') {
+    return Object.keys(obj).reduce((acc, key) => {
+      const value = this.cleanDeep(obj[key], isFieldVisible);
+      if (
+        value !== null &&
+        value !== undefined &&
+        !(typeof value === 'string' && value.trim() === '') &&
+        !(Array.isArray(value) && value.length === 0) &&
+        (typeof value !== 'object' || Object.keys(value).length > 0) &&
+        isFieldVisible(key)
+      ) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {} as any);
+  }
+  return obj;
+}
   private submitcn(): void {
-    const formValue = this.cnForm.value;
+    
+     const formValue = this.cnForm.value;
+    // Recursively convert all Date objects in formValue to ISO strings before cleaning
+    function convertDates(obj: any): any {
+      if (Array.isArray(obj)) {
+        return obj.map(convertDates);
+      } else if (obj && typeof obj === 'object') {
+        const newObj: any = {};
+        for (const key of Object.keys(obj)) {
+          const val = obj[key];
+          if (val instanceof Date) {
+            newObj[key] = val.toISOString();
+          } else {
+            newObj[key] = convertDates(val);
+          }
+        }
+        return newObj;
+      }
+      return obj;
+    }
+    const formValueWithDates = convertDates(formValue);
 
 
 
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
-    (formValue.documents || []).forEach((doc: any, idx: number) => {
-      const docVal = doc.value ? doc.value : doc;
+ (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {      const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
@@ -1817,25 +1865,10 @@ private setInstructionValidators(): void {
       }
     });
 
-
-  // Remove documents from payload since files/filesMeta already carry the info
-
-    const { documents, ...payloadRest } = formValue;
+   // Remove documents from payload since files/filesMeta already carry the info
+    const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
-    const payload = Object.keys(payloadRest).reduce((acc, key) => {
-      const value = payloadRest[key];
-      if (
-        value !== null &&
-        value !== undefined &&
-        !(typeof value === 'string' && value.trim() === '') &&
-        !(Array.isArray(value) && value.length === 0) &&
-        this.isFieldVisible(key)
-      ) {
-        acc[key] = value;
-      }
-      return acc;
-    }, {} as any);
-
+    const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
 
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
