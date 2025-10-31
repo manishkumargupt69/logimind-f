@@ -80,8 +80,8 @@ export class JobMasterFormComponent implements OnInit {
       { filter: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.mainSubServiceOptions = (response?.data?.data || []).map((item: any) => ({
-        id: item.id,
-        name: item.name || item.codeValue || '',
+        id: item?.id,
+        name: item?.name || item?.codeValue || '',
         ...item
       }));
     });
@@ -126,7 +126,7 @@ export class JobMasterFormComponent implements OnInit {
   // Typeahead handler for the quick code dropdown in popup
   onQuickCodeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    const endpoint = environment.baseUrl + this.endpoints?.quickCode;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -190,7 +190,7 @@ export class JobMasterFormComponent implements OnInit {
 
   addNewJobRoleRow() {
     // Validation: Only add new row if previous row is filled and not editing
-    const tasks = this.model.taskMaster || [];
+    const tasks = this.model?.taskMaster || [];
     if (Array.isArray(tasks) && tasks.length > 0) {
       const last = tasks[tasks.length - 1];
       if (last.editing || !last.name || !last.title || !last.description) {
@@ -426,6 +426,8 @@ export class JobMasterFormComponent implements OnInit {
     if (!this.mainForm.get('mainSelectedSubService')?.value) {
       this.mainJobOptions = [];
       this.model.jobId = null;
+      this.mainForm.get('jobId')?.setValue(null);
+      this.model.taskMaster = [];
       if (callback) callback();
       return;
     }
@@ -441,7 +443,12 @@ export class JobMasterFormComponent implements OnInit {
     };
     this.http.post(url, payload).subscribe((res: any) => {
       this.mainJobOptions = res?.data?.data || [];
-      this.model.jobId = null;
+      // Only prefill job in edit mode
+      if (!this.isEditMode) {
+        this.model.jobId = null;
+        this.mainForm.get('jobId')?.setValue(null);
+        this.model.taskMaster = [];
+      }
       if (callback) callback();
     });
   }
@@ -495,14 +502,13 @@ export class JobMasterFormComponent implements OnInit {
     });
   }
 
-  model: any = { jobId: '', jobRoles: [] };
+  model: any = { jobId: '', jobRoles: [], taskMaster: [] };
 
   onJobChange(): void {
-    // Sync model.jobId with the form control value
-    this.model.jobId = this.mainForm.get('jobId')?.value;
+    // Sync model.jobId with the form control value, fallback to empty string
+    this.model.jobId = this.mainForm.get('jobId')?.value || '';
     const jobOptions = this.mainJobOptions || [];
     const selected = jobOptions.find((j: any) => j.id === this.model?.jobId);
-    // Clear the FormArray
     // Clear and repopulate model.taskMaster as plain array
     this.model.taskMaster = [];
     if (selected && Array.isArray(selected.TaskMaster)) {
@@ -599,28 +605,28 @@ export class JobMasterFormComponent implements OnInit {
         // Try to prefill dropdowns if jobMasterId is present
         if (formData.jobMasterId) {
           // Find job in optionsMap if already loaded
-          const job = (this.optionsMap['jobId'] || []).find(j => j.id === formData.jobMasterId);
+          const job = (this.optionsMap['jobId'] || []).find(j => j.id === formData?.jobMasterId);
           if (job) {
             this.prefillData = {
               jobName: { id: job.id },
               subService: job.subService ? { id: job.subService.id, serviceMaster: job.subService.serviceMaster } : undefined,
               TaskMaster: [
                 {
-                  id: formData.id,
-                  name: formData.name,
-                  title: formData.title,
-                  description: formData.description,
-                  sequence: formData.sequence,
-                  madatory: formData.madatory,
-                  jobMasterId: formData.jobMasterId,
-                  isActive: formData.isActive,
-                  clientId: formData.clientId,
-                  createdAt: formData.createdAt,
-                  updateAt: formData.updateAt,
-                  createdBy: formData.createdBy,
-                  createdById: formData.createdById,
-                  createdByRole: formData.createdByRole,
-                  updateBy: formData.updateBy
+                  id: formData?.id,
+                  name: formData?.name,
+                  title: formData?.title,
+                  description: formData?.description,
+                  sequence: formData?.sequence,
+                  madatory: formData?.madatory,
+                  jobMasterId: formData?.jobMasterId,
+                  isActive: formData?.isActive,
+                  clientId: formData?.clientId,
+                  createdAt: formData?.createdAt,
+                  updateAt: formData?.updateAt,
+                  createdBy: formData?.createdBy,
+                  createdById: formData?.createdById,
+                  createdByRole: formData?.createdByRole,
+                  updateBy: formData?.updateBy
                 }
               ]
             };
