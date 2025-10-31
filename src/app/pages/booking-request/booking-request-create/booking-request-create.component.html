@@ -366,13 +366,13 @@
                   <p-select 
                     id="customerContractId" 
                     [options]="customerContractOptions" 
-                    readonly
+                    [readonly]="true"
                     formControlName="customerContractId"
                     placeholder="Select Customer Contract"
-                    class="w-full"
-                 [showClear]="true"
-                  optionLabel="label"
-                  optionValue="value"
+                    class="w-full readonly-field"
+                    [showClear]="true"
+                    optionLabel="label"
+                    optionValue="value"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
                     Customer Contract is required
@@ -400,12 +400,12 @@
                   </label>
                   <p-select 
                     id="servingBranchId" 
-                    readonly
+                    [readonly]="true"
                     [options]="servingBranchOptions" 
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
-                    class="w-full"
-                 [showClear]="true"
+                    class="w-full readonly-field"
+                    [showClear]="true"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -420,13 +420,14 @@
                   </label>
                   <p-select 
                     id="deliveryBranchId" 
+                    [readonly]="true"
                     [options]="deliveryBranchOptions" 
                     formControlName="deliveryBranchId"
                     placeholder="Select Delivery Branch"
-                    class="w-full"
+                    class="w-full readonly-field"
                     optionLabel="label"
                     optionValue="value"
-                  [showClear]="true"
+                    [showClear]="true"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                     Delivery Branch is required
