@@ -1378,18 +1378,36 @@ private setInstructionValidators(): void {
   this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
-  editShipmentDetail(index: number): void {
-    this.editArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, index, 'Shipment');
-    this.editingShipmentIndex = index;
-    // Parse dimensions string and populate individual dimension fields
-    const dimensionsString = this.tempShipmentForm.get('dimensions')?.value;
-    if (dimensionsString) {
-      this.parseDimensionsString(dimensionsString);
-    } else {
-      this.dimensions = { length: 1, width: 1, height: 1 };
+   editShipmentDetail(index: number): void {
+    // Patch all fields including isHazardous explicitly to ensure correct prefilling
+    const shipment = this.shipmentDetailsArray.at(index);
+    if (shipment) {
+      const values = shipment.value;
+      this.tempShipmentForm.patchValue({
+        ghuid: values.ghuid ?? '',
+        ghuDescription: values.ghuDescription ?? '',
+        ghuSrNo: values.ghuSrNo ?? '',
+        ghuName: values.ghuName ?? '',
+        ghuCode: values.ghuCode ?? '',
+        quantity: values.quantity ?? 1,
+        weight: values.weight ?? null,
+        dimensions: values.dimensions ?? '',
+        volume: values.volume ?? null,
+        materialId: values.materialId ?? '',
+        goodsValue: values.goodsValue ?? null,
+        hsnCode: values.hsnCode ?? '',
+        isHazardous: values.isHazardous ?? false
+      });
+      this.editingShipmentIndex = index;
+      // Parse dimensions string and populate individual dimension fields
+      const dimensionsString = values.dimensions;
+      if (dimensionsString) {
+        this.parseDimensionsString(dimensionsString);
+      } else {
+        this.dimensions = { length: 1, width: 1, height: 1 };
+      }
     }
   }
-
   saveShipmentDetail(): void {
 
     // Mark all controls as touched to trigger validation
@@ -1402,7 +1420,7 @@ private setInstructionValidators(): void {
       return;
     }
   // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous']
+  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous','goodsValue','hsnCode'];
       if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
         this.showErrorMessage('Duplicate goods entry not allowed.');
         return;
@@ -1860,6 +1878,9 @@ private setInstructionValidators(): void {
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
+        console.log(formValueWithDates.documents, 'formValueWithDates.documents');
+
+
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
       const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
@@ -1886,6 +1907,7 @@ private setInstructionValidators(): void {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
+    console.log('filesTosend', filesToSend);
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
@@ -1920,7 +1942,8 @@ private setInstructionValidators(): void {
   
 
     if (this.isEditMode && this.bookingId) {
-    
+          console.log(formData, 'formData to be sent for update');
+
       this.bookingService.updateBooking(this.bookingId, formData).subscribe({
         next: (response) => {
           if (response) {
@@ -2520,7 +2543,7 @@ private setInstructionValidators(): void {
     const payload = {
       "page": 1,
       "limit": 100,
-       sortBy: 'codeValue',
+       sortBy: 'nameCode',
        sortOrder: 'asc',
       "filters": { "customerId": customerId }
     };
@@ -3115,22 +3138,25 @@ private setInstructionValidators(): void {
   console.log('Current dimensions:', this.dimensions);
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
-    // Calculate volume
+    // Calculate volume and round to 3 decimals
     const volume = this.getCalculatedVolume();
+    const roundedVolume = this.roundToDecimals(volume, 3);
     const dimensionsString = this.getDimensionsString();
     // Update the temp form controls
     this.tempShipmentForm.patchValue({
       dimensions: dimensionsString,
-      volume: volume
+      volume: roundedVolume
     });
     // Also update local dimensions object for debugging
     // Update the hidden form control
     this.updateDimensionsFormControl();
-  console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
+    console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
   }
 
   getCalculatedVolume(): number {
-    return this.dimensions.length * this.dimensions.width * this.dimensions.height;
+  // Always return rounded to 3 decimals for consistency
+  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+  return this.roundToDecimals(volume, 3);
   }
 
   getDimensionsString(): string {
