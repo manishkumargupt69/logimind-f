@@ -1,3 +1,4 @@
+import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { Component, OnInit, ChangeDetectorRef, Input, Output, EventEmitter, } from '@angular/core';
 import { Router } from '@angular/router';
 import { debounceTime } from 'rxjs/operators';
@@ -29,6 +30,7 @@ import { ButtonModule } from 'primeng/button';
 })
 
 export class TransportRouteFormComponent implements OnInit {
+  private typeaheadTimeout: any;
   @Input() model: any = null;
   @Input() mode: 'add' | 'edit' = 'add';
   @Output() close = new EventEmitter<void>();
@@ -267,9 +269,69 @@ export class TransportRouteFormComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private networkService: NetworkService,
     private router: Router,
-    private _utilityService: UtilityService
+    private _utilityService: UtilityService,
+    private commonFunctionService: CommonFunctionService
   ) {
     this.utilityService = _utilityService;
+  }
+  // Centralized API endpoints as a class property
+  endpoints = {
+    quickCode: 'quick/search-generalCode',
+    getLocation: 'public/getLocation',
+    getKilometer: 'public/getKilometer',
+    transportMode: 'quick/search-generalCode',
+    // Add more endpoints here as needed
+  };
+
+  // Typeahead and sorting for Geo Type dropdown
+  onGeoTypeDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.geoTypeOptions = arr.map((s: any) => ({ label: s.codeValue, value: s.id }));
+    });
+  }
+
+  // Typeahead and sorting for From Geo Name dropdown
+  onFromGeoNameDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const geoTypeId = this.form.get('geoType')?.value;
+    const geoTypeLabel = this.geoTypeOptions.find((g: any) => g.value === geoTypeId)?.label;
+    if (!geoTypeLabel || !this.geoTypeEndpoints[geoTypeLabel]) return;
+    const config = this.geoTypeEndpoints[geoTypeLabel];
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrl + config.endpoint,
+      searchTerm,
+      config.optionValue,
+      { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
+    });
+  }
+
+  // Typeahead and sorting for To Geo Name dropdown
+  onToGeoNameDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const geoTypeId = this.form.get('geoType')?.value;
+    const geoTypeLabel = this.geoTypeOptions.find((g: any) => g.value === geoTypeId)?.label;
+    if (!geoTypeLabel || !this.geoTypeEndpoints[geoTypeLabel]) return;
+    const config = this.geoTypeEndpoints[geoTypeLabel];
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrl + config.endpoint,
+      searchTerm,
+      config.optionValue,
+      { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
+    });
   }
 
   ngOnInit() {
@@ -515,8 +577,11 @@ export class TransportRouteFormComponent implements OnInit {
       triggerKilometerApi();
     });
 
-    // Fetch geoType options from API
-    this.http.post<any>(environment.baseUrl + 'quick/search-generalCode', { filters: { codeType: 'Geo' } }).subscribe((res: any) => {
+    // Fetch geoType options from API with sorting
+    this.http.post<any>(
+      environment.baseUrl + 'quick/search-generalCode',
+      { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
         this.geoTypeOptions = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
         // Now patch form in edit mode
@@ -560,8 +625,11 @@ export class TransportRouteFormComponent implements OnInit {
       }
     });
 
-    // Fetch transport modes from API
-    this.http.post<any>(environment.baseUrl + 'quick/search-generalCode', { filters: { codeType: 'transportModeId' } }).subscribe((res: any) => {
+    // Fetch transport modes from API with sorting
+    this.http.post<any>(
+      environment.baseUrl + 'quick/search-generalCode',
+      { filters: { codeType: 'transportModeId' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
         this.transportModes = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
         this.cdr.markForCheck();
@@ -574,7 +642,10 @@ export class TransportRouteFormComponent implements OnInit {
       const selectedGeoType = this.geoTypeOptions.find((opt: { label: string; value: string }) => opt.value === geoTypeId)?.label;
       if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
         const config = this.geoTypeEndpoints[selectedGeoType];
-        this.http.post<any>(environment.baseUrl + config.endpoint, config.payload).subscribe((res: any) => {
+        this.http.post<any>(
+          environment.baseUrl + config.endpoint,
+          { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
+        ).subscribe((res: any) => {
           if (res && res.data && Array.isArray(res.data.data)) {
             this.fromGeoNameOptions = res.data.data.map((item: any) => ({
               label: config.optionLabel(item),
