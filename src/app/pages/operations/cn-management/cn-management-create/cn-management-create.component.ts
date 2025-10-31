@@ -2874,7 +2874,7 @@ loadServingBranchOptions(): void {
       return;
     }
 
-    const payload = { sortBy: 'codeValue',
+    const payload = { sortBy: 'branchCode',
        sortOrder: 'asc',
      filters: { postalCodeId } };
     
