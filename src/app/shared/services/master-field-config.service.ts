@@ -1915,7 +1915,7 @@ export class MasterFieldConfigService {
               placeholder: 'Code Value',
               transformType: 'capitalize',
               specialCase: '_-'
-            }, 
+            },
             {
               name: 'moduleName',
               label: 'Module Name',
@@ -4198,11 +4198,11 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
             },
             errorMessages: {
               required: 'Name is required',
-              pattern: 'Name must be and contain valid characters only'
+              pattern: 'Name must be contain valid characters only'
             }
           },
           transformType: 'capitalize'
@@ -4218,7 +4218,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
             },
             errorMessages: {
               required: 'Description is required',
@@ -4406,7 +4406,7 @@ export class MasterFieldConfigService {
               required: 'External height is required',
               pattern: 'External height must be a valid number',
               min: 'External height cannot be negative',
-              max: 'External height cannot exceed 10,000'
+              max: 'External height cannot exceedd'
             }
           },
           specialCase: '.'
@@ -4547,7 +4547,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'status',
+          name: 'statusId',
           label: 'Status',
           colClass: 'col-span-3',
           config: {
@@ -14416,7 +14416,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Payment Term',
               options: {
                 payload: {
-                 sortBy: 'name', sortOrder: 'asc' 
+                  sortBy: 'name', sortOrder: 'asc'
                 },
                 type: 'dynamic',
                 endpoint: 'paymentTerm/search-paymentTerm',
