@@ -243,7 +243,7 @@ export class StockTransferFormComponent implements OnInit {
         return item && item.itemCode ? item.itemCode : (item && item.code ? item.code : itemId);
     }
     get submitLabel() {
-    return this.mode === 'add' ? 'Add' : 'Submit';
+        return this.mode === 'add' ? 'Add' : 'Submit';
     }
 
     isFormValidForSubmission(): boolean {
