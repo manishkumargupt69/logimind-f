@@ -236,14 +236,14 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     getItemCodeById(itemId: any): string {
-        let item = this.optionsMap['itemId']?.find((itm: any) => itm.id === itemId);
-        if (!item) {
-            item = this.optionsMap['itemId']?.find((itm: any) => itm.itemCode === itemId || itm.code === itemId);
+        let item = this.optionsMap && this.optionsMap['itemId'] ? this.optionsMap['itemId'].find((itm: any) => itm.id === itemId) : null;
+        if (!item && this.optionsMap && this.optionsMap['itemId']) {
+            item = this.optionsMap['itemId'].find((itm: any) => itm.itemCode === itemId || itm.code === itemId);
         }
-        return item?.itemCode || item?.code || itemId;
+        return item && item.itemCode ? item.itemCode : (item && item.code ? item.code : itemId);
     }
     get submitLabel() {
-        return this.mode === 'add' ? 'Add' : 'Submit';
+    return this.mode === 'add' ? 'Add' : 'Submit';
     }
 
     isFormValidForSubmission(): boolean {
@@ -957,7 +957,7 @@ export class StockTransferFormComponent implements OnInit {
         if (!row) return false;
         for (const col of columns) {
             if (col.type === 'select' || col.type === 'text' || col.type === 'number') {
-                if (!row[col.name] && row[col.name] !== 0) return false;
+                if (row[col.name] !== undefined && row[col.name] !== null ? (row[col.name] === '' && row[col.name] !== 0) : true) return false;
             }
         }
         return true;
@@ -965,12 +965,12 @@ export class StockTransferFormComponent implements OnInit {
 
     canAddTabularRow(): boolean {
         // Check all rows for completeness
-        const lines = Array.isArray(this.model.lines) ? this.model.lines : [];
+        const lines = Array.isArray(this.model && this.model.lines) ? this.model.lines : [];
         for (const row of lines) {
-            const itemName = row['itemName'];
-            const requestedQty = row['requestedQty'];
-            const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
-            const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+            const itemName = row && row['itemName'] !== undefined && row['itemName'] !== null ? row['itemName'] : '';
+            const requestedQty = row && row['requestedQty'] !== undefined && row['requestedQty'] !== null ? row['requestedQty'] : '';
+            const itemNameFilled = itemName !== '';
+            const requestedQtyFilled = requestedQty !== '';
             if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
                 return false;
             }
@@ -979,13 +979,13 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     getFirstIncompleteTabularRowIndex(): number {
-        const lines = Array.isArray(this.model.lines) ? this.model.lines : [];
+        const lines = Array.isArray(this.model && this.model.lines) ? this.model.lines : [];
         for (let i = 0; i < lines.length; i++) {
             const row = lines[i];
-            const itemName = row['itemName'];
-            const requestedQty = row['requestedQty'];
-            const itemNameFilled = itemName !== undefined && itemName !== null && itemName !== '';
-            const requestedQtyFilled = requestedQty !== undefined && requestedQty !== null && requestedQty !== '';
+            const itemName = row && row['itemName'] !== undefined && row['itemName'] !== null ? row['itemName'] : '';
+            const requestedQty = row && row['requestedQty'] !== undefined && row['requestedQty'] !== null ? row['requestedQty'] : '';
+            const itemNameFilled = itemName !== '';
+            const requestedQtyFilled = requestedQty !== '';
             // Block if either field is filled but not both, or both are empty
             if ((itemNameFilled || requestedQtyFilled) && !(itemNameFilled && requestedQtyFilled)) {
                 return i;
