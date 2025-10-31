@@ -462,7 +462,7 @@ export class StockTransferFormComponent implements OnInit {
         { name: 'toLocationId', label: 'To Location', config: { type: 'select', validations: { required: true }, optionLabel: (item: any) => `${item.branchCode} (${item.branchName})`, optionValue: 'id' }, placeholder: 'Select to location' },
         { name: 'statusId', label: 'Status', config: { type: 'text', validations: { required: true }, editable: false }, placeholder: 'Enter status' },
         { name: 'stockTransferDate', label: 'Stock Transfer Date', config: { type: 'date', validations: { required: true } }, placeholder: 'Select date' },
-        { name: 'dispatchDate', label: 'Dispatch Date', config: { type: 'date' }, placeholder: 'Select date' },
+        { name: 'dispatchDate', label: 'Dispatch Date *', config: { type: 'date' }, placeholder: 'Select date' },
         { name: 'receiveDate', label: 'Receive Date', config: { type: 'date' }, placeholder: 'Select date' },
         { name: 'reason', label: 'Reason', config: { type: 'text', validations: { required: false } }, placeholder: 'Enter reason for transfer' },
         { name: 'remarks', label: 'Remarks', config: { type: 'text' }, placeholder: 'Enter any remarks' },
@@ -630,7 +630,7 @@ export class StockTransferFormComponent implements OnInit {
         const group: any = {};
         for (const field of this.fields) {
             if (field.config.type !== 'tabular') {
-                let defaultValue = this.model[field.name] || '';
+                let defaultValue = (this.model && this.model[field.name] !== undefined && this.model[field.name] !== null) ? this.model[field.name] : '';
                 if (field.name === 'statusId') {
                     defaultValue = 'Created';
                 }
@@ -641,7 +641,7 @@ export class StockTransferFormComponent implements OnInit {
                 if (this.mode === 'receive' && (field.name === 'stockTransferDate' || field.name === 'dispatchDate')) {
                     isDisabled = true;
                 }
-                group[field.name] = new FormControl({ value: defaultValue, disabled: isDisabled }, field.config.validations?.required ? Validators.required : undefined);
+                group[field.name] = new FormControl({ value: defaultValue, disabled: isDisabled }, field.config?.validations?.required ? Validators.required : undefined);
             }
         }
         // Tabular/lines as FormArray of FormGroups

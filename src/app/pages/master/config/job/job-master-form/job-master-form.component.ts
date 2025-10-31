@@ -502,14 +502,13 @@ export class JobMasterFormComponent implements OnInit {
     });
   }
 
-  model: any = { jobId: '', jobRoles: [] };
+  model: any = { jobId: '', jobRoles: [], taskMaster: [] };
 
   onJobChange(): void {
-    // Sync model.jobId with the form control value
-    this.model.jobId = this.mainForm.get('jobId')?.value;
+    // Sync model.jobId with the form control value, fallback to empty string
+    this.model.jobId = this.mainForm.get('jobId')?.value || '';
     const jobOptions = this.mainJobOptions || [];
     const selected = jobOptions.find((j: any) => j.id === this.model?.jobId);
-    // Clear the FormArray
     // Clear and repopulate model.taskMaster as plain array
     this.model.taskMaster = [];
     if (selected && Array.isArray(selected.TaskMaster)) {

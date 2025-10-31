@@ -276,26 +276,26 @@
 						<ng-container *ngIf="task.editing; else viewTaskName">
 							<input pInputText [(ngModel)]="task.name" [ngModelOptions]="{standalone: true}" placeholder="Name" name="name{{i}}" />
 						</ng-container>
-						<ng-template #viewTaskName>{{ task.name }}</ng-template>
-					</td>
+						<ng-template #viewTaskName>{{ task?.name ? task.name : 'N/A' }}</ng-template>
+						</td>
 					<td>
 						<ng-container *ngIf="task.editing; else viewTaskTitle">
 							<input pInputText [(ngModel)]="task.title" [ngModelOptions]="{standalone: true}" placeholder="Title" name="title{{i}}" />
 						</ng-container>
-						<ng-template #viewTaskTitle>{{ task.title }}</ng-template>
-					</td>
+						<ng-template #viewTaskTitle>{{ task?.title ? task.title : 'N/A' }}</ng-template>
+						</td>
 					<td>
 						<ng-container *ngIf="task.editing; else viewTaskDesc">
 							<input pInputText [(ngModel)]="task.description" [ngModelOptions]="{standalone: true}" placeholder="Description" name="desc{{i}}" />
 						</ng-container>
-						<ng-template #viewTaskDesc>{{ task.description }}</ng-template>
-					</td>
+						<ng-template #viewTaskDesc>{{ task?.description ? task.description : 'N/A' }}</ng-template>
+						</td>
 					<td>
 						<ng-container *ngIf="task.editing; else viewTaskSeq">
 							<input pInputText [(ngModel)]="task.sequence" [ngModelOptions]="{standalone: true}" placeholder="Sequence" name="seq{{i}}" />
 						</ng-container>
-						<ng-template #viewTaskSeq>{{ task.sequence }}</ng-template>
-					</td>
+						<ng-template #viewTaskSeq>{{ task?.sequence != null ? task.sequence : 'N/A' }}</ng-template>
+						</td>
 					<td>
 						<div class="flex gap-2">
 							<ng-container *ngIf="task.editing; else taskActionBtns">

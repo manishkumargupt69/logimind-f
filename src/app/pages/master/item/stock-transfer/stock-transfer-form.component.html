@@ -26,8 +26,8 @@
               (mode === 'receive' && (field.name === 'reason' || field.name === 'remarks')))">
             <div class="form-field w-full">
               <label [for]="field.name">
-                {{ field.label }}
-                <span *ngIf="field.config.validations?.required">*</span>
+                {{ field.label || 'N/A' }}
+                <span *ngIf="field.config?.validations?.required">*</span>
               </label>
               <p-dropdown *ngIf="field.config.type === 'select'"
                 [options]="optionsMap[field.name]"
@@ -79,7 +79,7 @@
                 <ng-container *ngIf="field.name !== 'reason' && field.name !== 'remarks'">
                   <input *ngIf="field.name !== 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
                     [formControlName]="field.name"
-                    [placeholder]="field.placeholder"
+                    [placeholder]="field.placeholder || ''"
                     [required]="field.config.validations?.required"
                     [style]="{ minHeight: '2.5rem', width: '100%' }"
                     [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
@@ -93,7 +93,7 @@
               <ng-container *ngIf="field.config.type === 'number'">
                 <input pInputNumber mode="decimal" [id]="field.name" [name]="field.name"
                   [formControlName]="field.name"
-                  [placeholder]="field.placeholder"
+                    [placeholder]="field.placeholder || ''"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
@@ -149,7 +149,7 @@
                         [formControlName]="col.name"
                         [optionLabel]="'displayLabel'"
                         [optionValue]="col.optionValue || 'id'"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
@@ -169,7 +169,7 @@
                           [formControlName]="col.name"
                           [optionLabel]="col.optionLabel || 'label'"
                           [optionValue]="col.optionValue || 'id'"
-                          [placeholder]="col.placeholder"
+                          [placeholder]="col.placeholder || ''"
                           [name]="field.name + '_' + col.name + '_' + rowIdx"
                           [showClear]="true"
                           [filter]="true"
@@ -184,7 +184,7 @@
                       <input *ngIf="col.name === 'uomId'" pInputText type="text"
                         [value]="getUomDisplayValue(row)"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName' && col.name !== 'uomId'"
@@ -192,7 +192,7 @@
                         [formControlName]="col.name"
                         [optionLabel]="col.optionLabel || 'label'"
                         [optionValue]="col.optionValue || 'id'"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
@@ -205,7 +205,7 @@
                       <p-inputNumber *ngIf="col.type === 'number'"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [min]="col.validations?.min"
                         [max]="col.validations?.max"
                         [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
@@ -224,13 +224,13 @@
                       <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemGroupName'" pInputText type="text"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemSubGroupName'" pInputText type="text"
