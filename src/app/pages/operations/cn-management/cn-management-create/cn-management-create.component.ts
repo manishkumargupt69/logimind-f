@@ -946,6 +946,7 @@ isFieldVisible(fieldKey: string): boolean {
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
   this.uploadedFiles = files;
+  console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
   this.updateDocumentsArray();
   }
 
@@ -995,6 +996,7 @@ isFieldVisible(fieldKey: string): boolean {
       });
       documentsArray.push(documentGroup);
     });
+    console.log('updateDocumentsArray - documentsArray:', documentsArray.value);
   }
 
   private initializeForm(): void {
@@ -1867,27 +1869,41 @@ private setInstructionValidators(): void {
     const formValueWithDates = convertDates(formValue);
 
     // Prepare documents metadata array for JSON payload
+    console.log('submitcn - uploadedFiles:', this.uploadedFiles);
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
-        console.log(formValueWithDates.documents, 'formValueWithDates.documents');
-
+    console.log('submitcn - formValueWithDates.documents:', formValueWithDates.documents);
+    console.log('submitcn - documentsArray:', this.documentsArray.value);
 
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
       const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
+      // Detailed debug logs for file extraction
+      console.log('docVal:', docVal);
+      console.log('fileUpload:', fileUpload);
+      console.log('fileUpload.originalFile:', fileUpload?.originalFile);
+      console.log('typeof fileUpload.originalFile:', typeof fileUpload?.originalFile);
+      console.log('fileUpload.originalFile instanceof File:', fileUpload?.originalFile instanceof File);
+      console.log('fileUpload.originalFile.name:', fileUpload?.originalFile?.name);
+      console.log('fileUpload.originalFile.size:', fileUpload?.originalFile?.size);
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
-        } else if (fileUpload.originalFile && (fileUpload.originalFile instanceof File || fileUpload.originalFile instanceof Blob)) {
-          realFile = fileUpload.originalFile;
+        } else if (fileUpload.originalFile) {
+          // Accept any object with name and size as a File (robust check)
+          const f = fileUpload.originalFile;
+          if ((typeof f === 'object') && f.name && f.size) {
+            realFile = f;
+          }
         }
       }
       if (realFile) {
         filesToSend.push({ file: realFile, name: docVal.documentName || `document_${idx}`, meta });
       }
     });
+    console.log('submitcn - filesToSend:', filesToSend);
 
     // Remove documents from payload since files/filesMeta already carry the info
     const { documents, ...payloadRest } = formValueWithDates;
