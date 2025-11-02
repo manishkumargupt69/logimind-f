@@ -1850,6 +1850,10 @@ private setInstructionValidators(): void {
     const formValue = this.cnForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
+      // If it's a File or Blob, return as-is (do not copy/clone)
+      if (obj instanceof File || obj instanceof Blob) {
+        return obj;
+      }
       if (Array.isArray(obj)) {
         return obj.map(convertDates);
       } else if (obj && typeof obj === 'object') {
@@ -1869,25 +1873,16 @@ private setInstructionValidators(): void {
     const formValueWithDates = convertDates(formValue);
 
     // Prepare documents metadata array for JSON payload
-    console.log('submitcn - uploadedFiles:', this.uploadedFiles);
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
-    console.log('submitcn - formValueWithDates.documents:', formValueWithDates.documents);
-    console.log('submitcn - documentsArray:', this.documentsArray.value);
+ 
 
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
       const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
-      // Detailed debug logs for file extraction
-      console.log('docVal:', docVal);
-      console.log('fileUpload:', fileUpload);
-      console.log('fileUpload.originalFile:', fileUpload?.originalFile);
-      console.log('typeof fileUpload.originalFile:', typeof fileUpload?.originalFile);
-      console.log('fileUpload.originalFile instanceof File:', fileUpload?.originalFile instanceof File);
-      console.log('fileUpload.originalFile.name:', fileUpload?.originalFile?.name);
-      console.log('fileUpload.originalFile.size:', fileUpload?.originalFile?.size);
+ 
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
@@ -1903,7 +1898,6 @@ private setInstructionValidators(): void {
         filesToSend.push({ file: realFile, name: docVal.documentName || `document_${idx}`, meta });
       }
     });
-    console.log('submitcn - filesToSend:', filesToSend);
 
     // Remove documents from payload since files/filesMeta already carry the info
     const { documents, ...payloadRest } = formValueWithDates;
@@ -1914,7 +1908,6 @@ private setInstructionValidators(): void {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-    console.log('filesTosend', filesToSend);
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
@@ -1923,7 +1916,6 @@ private setInstructionValidators(): void {
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
-   console.log(formValue.documents ,'formValue.documents')
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
     let retainedDocuments: any[] = [];
@@ -1944,12 +1936,10 @@ private setInstructionValidators(): void {
       retained: retainedDocuments
     };
     formData.append('filesInfo', JSON.stringify(filesInfo));
-    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
 
   
 
     if (this.isEditMode && this.bookingId) {
-      console.log(formData, 'formData to be sent for update');
       // Update existing booking (FormData)
       this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
