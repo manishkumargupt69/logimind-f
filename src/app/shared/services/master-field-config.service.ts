@@ -1915,7 +1915,7 @@ export class MasterFieldConfigService {
               placeholder: 'Code Value',
               transformType: 'capitalize',
               specialCase: '_-'
-            }, 
+            },
             {
               name: 'moduleName',
               label: 'Module Name',
@@ -4198,11 +4198,11 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
             },
             errorMessages: {
               required: 'Name is required',
-              pattern: 'Name must be and contain valid characters only'
+              pattern: 'Name must be contain valid characters only'
             }
           },
           transformType: 'capitalize'
@@ -4218,7 +4218,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
+              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
             },
             errorMessages: {
               required: 'Description is required',
@@ -4406,7 +4406,7 @@ export class MasterFieldConfigService {
               required: 'External height is required',
               pattern: 'External height must be a valid number',
               min: 'External height cannot be negative',
-              max: 'External height cannot exceed 10,000'
+              max: 'External height cannot exceedd'
             }
           },
           specialCase: '.'
@@ -4547,7 +4547,7 @@ export class MasterFieldConfigService {
           }
         },
         {
-          name: 'status',
+          name: 'statusId',
           label: 'Status',
           colClass: 'col-span-3',
           config: {
@@ -14416,7 +14416,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Payment Term',
               options: {
                 payload: {
-                 sortBy: 'name', sortOrder: 'asc' 
+                  sortBy: 'name', sortOrder: 'asc'
                 },
                 type: 'dynamic',
                 endpoint: 'paymentTerm/search-paymentTerm',
@@ -14835,6 +14835,19 @@ export class MasterFieldConfigService {
           group: 'Item Information',
           fields: [
             {
+              name: 'itemId',
+              label: 'Item id',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+              },
+              placeholder: 'Auto-filled from item code',
+              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              linkedField: 'id', // The key from the selected object to use
+              hide: true, // Hide this field from UI
+
+            },
+            {
               name: 'itemCode',
               label: 'Item Code',
               colClass: 'col-span-3',
@@ -14852,31 +14865,20 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'item/search-item',
+                payload: { "include": { "itemGroup": true, "itemSubGroup": true, "uom": true }, sortBy: 'itemCode', sortOrder: 'asc' },
                 optionLabel: 'itemCode',
                 optionValue: 'itemCode'
               }
             },
-            {
-              name: 'itemId',
-              label: 'Item id',
-              colClass: 'col-span-3',
-              type: 'text',
-              placeholder: 'Auto-filled from item code',
-              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'id', // The key from the selected object to use
-              hidden: true, // Hide this field from UI
-              config: {
-                editable: false
-              }
-            },
+
 
             {
-              name: 'itemGroupId',
+              name: 'itemGroupName',
               label: 'Item Group',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
-                editable: true,
+                type: 'text',
+                editable: false,
                 validations: { required: true },
                 errorMessages: {
                   required: 'Item group is required'
@@ -14884,21 +14886,15 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select item group',
               linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'itemGroupId',
-              options: {
-                type: 'dynamic',
-                endpoint: 'itemGroup/search-itemGroup',
-                payload: {},
-                optionLabel: 'itemGroupCode',
-                optionValue: 'itemGroupCode'
-              }
+              linkedField: 'itemGroup.itemGroupName',
+
             },
             {
-              name: 'itemSubGroupId',
+              name: 'itemSubGroupName',
               label: 'Item Sub Group',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: { required: true },
                 errorMessages: {
@@ -14907,33 +14903,16 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select item sub group',
               linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'itemSubGroupId',
-              options: {
-                type: 'dynamic',
-                endpoint: 'itemSubGroup/search-itemSubGroup',
-                payload: {},
-                optionLabel: 'itemSubGroupCode',
-                optionValue: 'itemSubGroupCode'
-              }
+              linkedField: 'itemSubGroup.itemSubGroupName',
+
             },
+
             {
-              name: 'itemId',
-              label: 'Item ID',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false // read-only
-              },
-              hidden: 'true',
-              placeholder: 'Auto-generated Item ID',
-              showWhen: { field: 'itemId', isSet: true }
-            },
-            {
-              name: 'uomId',
+              name: 'uom',
               label: 'UOM',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true
@@ -14944,16 +14923,8 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select UOM',
               linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'uomId',
-              options: {
-                type: 'dynamic',
-                payload: {
-                  filters: { codeType: 'UOM' }
-                },
-                endpoint: 'quick/search-generalCode',
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              }
+              linkedField: 'uom.codeValue',
+
             },
             {
               name: 'locationId',
@@ -14964,14 +14935,17 @@ export class MasterFieldConfigService {
                 editable: true
               },
               validations: {
-                required: false
+                required: true
               },
               errorMessages: {
                 required: 'Location is required'
               },
               placeholder: 'Select Location',
               options: {
-                payload: { page: 1, limit: 50 },
+                payload: {
+                  sortBy: 'branchCode',
+                  sortOrder: 'asc'
+                },
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 optionLabel: 'branchCode',
@@ -15016,7 +14990,9 @@ export class MasterFieldConfigService {
               placeholder: 'Select Inventory Status',
               options: {
                 payload: {
-                  filters: { codeType: 'InventoryStatus' }
+                  filters: { codeType: 'InventoryStatus' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
                 },
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
@@ -15041,7 +15017,9 @@ export class MasterFieldConfigService {
               placeholder: 'Select Stock Status',
               options: {
                 payload: {
-                  filters: { codeType: 'StockStatus' }
+                  filters: { codeType: 'StockStatus' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
                 },
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',

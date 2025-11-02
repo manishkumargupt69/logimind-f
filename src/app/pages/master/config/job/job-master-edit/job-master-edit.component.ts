@@ -98,14 +98,14 @@ export class JobMasterEditComponent implements OnInit {
         if (state && state.row) {
             // Store initial state for reset
             this.initialState = JSON.parse(JSON.stringify(state.row));
-            this.jobId = state.row.id;
+            this.jobId = state.row.id || '';
             // Patch values after serviceOptions are loaded
             setTimeout(() => {
                 this.editForm.patchValue({
-                    service: state.row.subService?.serviceMaster?.id ?? null,
-                    subService: state.row.subService?.id ?? null,
-                    quickCode: state.row.jobName?.id ?? null,
-                    jobDescription: state.row.instructions ?? ''
+                    service: state.row.subService && state.row.subService.serviceMaster ? state.row.subService.serviceMaster.id : null,
+                    subService: state.row.subService ? state.row.subService.id : null,
+                    quickCode: state.row.jobName ? state.row.jobName.id : null,
+                    jobDescription: state.row.instructions || ''
                 });
                 this.onServiceChange(false);
             }, 0);
@@ -115,10 +115,10 @@ export class JobMasterEditComponent implements OnInit {
     resetForm() {
         if (this.initialState) {
             this.editForm.patchValue({
-                service: this.initialState.subService?.serviceMaster?.id ?? null,
-                subService: this.initialState.subService?.id ?? null,
-                quickCode: this.initialState.jobName?.id ?? null,
-                jobDescription: this.initialState.instructions ?? ''
+                service: this.initialState.subService && this.initialState.subService.serviceMaster ? this.initialState.subService.serviceMaster.id : null,
+                subService: this.initialState.subService ? this.initialState.subService.id : null,
+                quickCode: this.initialState.jobName ? this.initialState.jobName.id : null,
+                jobDescription: this.initialState.instructions || ''
             });
             this.onServiceChange(false);
         }

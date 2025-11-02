@@ -22,7 +22,7 @@
     <div class="form-grid">
      
       <div class="form-section">
-        <label for="geoType">Geo Type *</label>
+  <label for="geoType">Geo Type *</label>
         <p-dropdown
           id="geoType"
           formControlName="geoType"
@@ -32,12 +32,13 @@
           placeholder="Select Geo Type"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onGeoTypeDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('GeoType')?.touched && form.get('GeoType')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
-        <label for="fromGeoName">From *</label>
+  <label for="fromGeoName">From *</label>
         <p-dropdown
           id="fromGeoName"
           formControlName="fromGeoName"
@@ -47,6 +48,7 @@
           placeholder="Select From Geo Name"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onFromGeoNameDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('fromGeoName')?.touched && form.get('fromGeoName')?.invalid" class="error">Required</div>
@@ -55,7 +57,7 @@
         </div>
       </div>
       <div class="form-section">
-        <label for="toGeoName">To *</label>
+  <label for="toGeoName">To *</label>
         <p-dropdown
           id="toGeoName"
           formControlName="toGeoName"
@@ -65,12 +67,13 @@
           placeholder="Select To Geo Name"
           [appendTo]="'body'"
           [filter]="true"
+          (onFilter)="onToGeoNameDropdownTypeahead($event)"
           class="w-full"
         ></p-dropdown>
         <div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
-        <label for="transportMode">Transport Mode *</label>
+  <label for="transportMode">Transport Mode *</label>
         <p-dropdown id="transportMode" formControlName="transportMode" [options]="transportModes" placeholder="Select Mode" class="w-full" />
         <div *ngIf="form.get('transportMode')?.touched && form.get('transportMode')?.invalid" class="error">Required</div>
       </div>
@@ -79,19 +82,19 @@
     <div class="form-grid">
       
       <div class="form-section">
-        <label for="fromLatitude">From Latitude</label>
+  <label for="fromLatitude">From Latitude</label>
         <p-inputNumber id="fromLatitude" formControlName="fromLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="From Latitude will be auto filled" class="w-full" />
       </div>
       <div class="form-section">
-        <label for="fromLongitude">From Longitude</label>
+  <label for="fromLongitude">From Longitude</label>
         <p-inputNumber id="fromLongitude" formControlName="fromLongitude" [readonly]="true" [min]="-180" [max]="180" placeholder="From Longitude will be auto filled " class="w-full" />
       </div>
          <div class="form-section">
-        <label for="toLatitude">To Latitude</label>
+  <label for="toLatitude">To Latitude</label>
         <p-inputNumber id="toLatitude" formControlName="toLatitude" [readonly]="true" [min]="-90" [max]="90" placeholder="To Latitude will be auto filled" class="w-full" />
       </div>
       <div class="form-section">
-        <label for="toLongitude">To Longitude</label>
+  <label for="toLongitude">To Longitude</label>
         <p-inputNumber id="toLongitude" formControlName="toLongitude"[readonly]="true" [min]="-180" [max]="180" placeholder="To Longitude will be auto filled" class="w-full" />
       </div>
     </div>
@@ -100,12 +103,12 @@
    
       
       <div class="form-section">
-        <label for="googleKm">Google Distance (km)</label>
+  <label for="googleKm">Google Distance (km)</label>
         <p-inputNumber id="googleKm" formControlName="googleKm" [min]="0" placeholder="Google Km will be auto filled" class="w-full" />
         <div *ngIf="form.get('googleKm')?.touched && form.get('googleKm')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
-        <label for="routeKm">Route Distance (km) *</label>
+  <label for="routeKm">Route Distance (km) *</label>
         <p-inputNumber id="routeKm" formControlName="routeKm" [min]="0" placeholder="Route Km" class="w-full" />
         <div *ngIf="form.get('routeKm')?.touched && form.get('routeKm')?.invalid" class="error">Required</div>
         <div *ngIf="form.errors?.['routeDistanceOutOfRange'] && form.get('routeKm')?.touched" class="error text-red-600 mt-2">
@@ -115,17 +118,17 @@
         </div>
       </div>
       <div class="form-section">
-        <label for="t_days">Google Days</label>
+  <label for="t_days">Google Days</label>
         <p-inputNumber id="t_days" formControlName="t_days" [readonly]="true" [min]="0" placeholder="Days will be auto filled" class="w-full" />
         <div *ngIf="form.get('t_days')?.touched && form.get('t_days')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
-        <label for="t_hrs">Google Hours</label>
+  <label for="t_hrs">Google Hours</label>
         <p-inputNumber id="t_hrs" formControlName="t_hrs" [readonly]="true" [min]="0" placeholder="Hours will be auto filled" class="w-full" />
         <div *ngIf="form.get('t_hrs')?.touched && form.get('t_hrs')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section"> 
-        <label for="user_days">User Days *</label>
+  <label for="user_days">User Days *</label>
         <p-inputNumber id="user_days" formControlName="user_days" [min]="0" placeholder="User Days" class="w-full" />
         <div *ngIf="form.get('user_days')?.touched && form.errors?.['userDaysOutOfRange']" class="error">
           User Days + User Hours is too high.<br>
@@ -149,7 +152,7 @@
         </div>
       </div>
       <div class="form-section" style="grid-column: span 2 / span 2;">
-        <label for="routeName">Route Name </label>
+  <label for="routeName">Route Name</label>
         <input pInputText id="routeName" formControlName="name" [value]="routeNameDisplay" readonly placeholder="Route Name" class="w-full border rounded-md px-3 py-2" style="display:block;width:calc(100% + 200px);max-width:100%;" />
         <div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="error">Required</div>
       </div>

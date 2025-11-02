@@ -60,16 +60,11 @@ export class TransportRouteComponent implements OnDestroy {
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
-      if (params['moduleName'] && params['componentName']) {
-        this.moduleName = params['moduleName'];
-        this.componentName = params['componentName'];
-        // Store in session storage for persistence
+      this.moduleName = params && params['moduleName'] ? params['moduleName'] : (sessionStorage.getItem('currentModule') ? sessionStorage.getItem('currentModule')! : '');
+      this.componentName = params && params['componentName'] ? params['componentName'] : (sessionStorage.getItem('currentComponent') ? sessionStorage.getItem('currentComponent')! : '');
+      if (params && params['moduleName'] && params['componentName']) {
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
-      } else {
-        // If no query params, try to get from session storage
-        this.moduleName = sessionStorage.getItem('currentModule') || '';
-        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
     this.getData(this.lastPayload);
@@ -81,26 +76,26 @@ export class TransportRouteComponent implements OnDestroy {
     this.getData(this.lastPayload);
   }
   setToolbarPermissions() {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName) || [];
+    this.showView = permissions.includes('read') ? true : false;
+    this.showAdd = permissions.includes('write') ? true : false;
+    this.showEdit = permissions.includes('write') ? true : false;
+    this.showDelete = permissions.includes('delete') ? true : false;
   }
 
   getData(payload: any) {
     const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      page: payload && payload.page ? payload.page : 1,
+      limit: payload && payload.limit ? payload.limit : 10,
+      ...(payload && payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload && payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload && payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload && payload.filters ? { filters: payload.filters } : {})
     };
 
     this.networkService.getTransportRoute(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+      this.rowData = response && response.data && response.data.data ? response.data.data : [];
+      this.totalItems = response && response.data && response.data.totalRecords ? response.data.totalRecords : 0;
     });
   }
 
@@ -134,12 +129,8 @@ export class TransportRouteComponent implements OnDestroy {
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
+      ? item.map((row: any) => (row && row.id ? row.id : row)).filter((id: any) => !!id)
+      : (typeof item === 'string' ? [item] : (item && typeof item === 'object' && item.id ? [item.id] : []));
 
     if (idArray.length === 0) {
       this.utilityService.openSnackBar('Please select at least one transport route to delete.');
@@ -167,29 +158,29 @@ export class TransportRouteComponent implements OnDestroy {
 
   transformPayload(value: any) {
     return {
-      name: value.name || '',  // Route name
-      from: value.fromGeoName || '',  // Starting point (e.g., Delhi)
-      fromGeoType: value.fromGeoType || '', // Added fromGeoType
+      name: value && value.name ? value.name : '',  // Route name
+      from: value && value.fromGeoName ? value.fromGeoName : '',  // Starting point (e.g., Delhi)
+      fromGeoType: value && value.fromGeoType ? value.fromGeoType : '', // Added fromGeoType
       fromGoogleLoc: {
-        latitude: parseFloat(value.fromGoogleLocLatitude) || 0,  // Ensure latitude is a number
-        longitude: parseFloat(value.fromGoogleLocLongitude) || 0  // Ensure longitude is a number
+        latitude: value && value.fromGoogleLocLatitude ? parseFloat(value.fromGoogleLocLatitude) : 0,  // Ensure latitude is a number
+        longitude: value && value.fromGoogleLocLongitude ? parseFloat(value.fromGoogleLocLongitude) : 0  // Ensure longitude is a number
       },
-      to: value.toGeoName || '',  // Destination (e.g., Mumbai)
-      toGeoType: value.toGeoType || '', // Added toGeoType
+      to: value && value.toGeoName ? value.toGeoName : '',  // Destination (e.g., Mumbai)
+      toGeoType: value && value.toGeoType ? value.toGeoType : '', // Added toGeoType
       toGoogleLoc: {
-        latitude: parseFloat(value.toGoogleLocLatitude) || 0,  // Ensure latitude is a number
-        longitude: parseFloat(value.toGoogleLocLongitude) || 0  // Ensure longitude is a number
+        latitude: value && value.toGoogleLocLatitude ? parseFloat(value.toGoogleLocLatitude) : 0,  // Ensure latitude is a number
+        longitude: value && value.toGoogleLocLongitude ? parseFloat(value.toGoogleLocLongitude) : 0  // Ensure longitude is a number
       },
-      transportMode: value.transportModeId || '',  // Mode of transport (e.g., Road)
-      googleKm: parseFloat(value.googleKm) || 0,  // Google distance, ensure it’s a number
-      routeKm: parseFloat(value.routeKm) || 0,  // Ensure routeKm is a float, fix this!
-      t_hrs: parseInt(value.t_hrs) || 0,  // Travel hours, ensure it’s an integer
-      t_days: parseInt(value.t_days) || 0,  // Travel days, ensure it’s an integer
-      status: value.status || 'active',  // Status (e.g., active)
-      via: value.via ? value.via.map((via: any) => ({
-        from: via.from || '',
-        to: via.to || '',
-        kilometers: parseFloat(via.kilometers) || 0  // Ensure kilometers is a number
+      transportMode: value && value.transportModeId ? value.transportModeId : '',  // Mode of transport (e.g., Road)
+      googleKm: value && value.googleKm ? parseFloat(value.googleKm) : 0,  // Google distance, ensure it’s a number
+      routeKm: value && value.routeKm ? parseFloat(value.routeKm) : 0,  // Ensure routeKm is a float, fix this!
+      t_hrs: value && value.t_hrs ? parseInt(value.t_hrs) : 0,  // Travel hours, ensure it’s an integer
+      t_days: value && value.t_days ? parseInt(value.t_days) : 0,  // Travel days, ensure it’s an integer
+      status: value && value.status ? value.status : 'active',  // Status (e.g., active)
+      via: value && value.via ? value.via.map((via: any) => ({
+        from: via && via.from ? via.from : '',
+        to: via && via.to ? via.to : '',
+        kilometers: via && via.kilometers ? parseFloat(via.kilometers) : 0  // Ensure kilometers is a number
       })) : []  // Array of via points (e.g., from Delhi to Vadodara)
     };
   }
