@@ -32,9 +32,74 @@ export class BayTransferFormComponent implements OnInit {
   showTypeDialog = false;
   bayTransferForm: FormGroup;
   branchOptions: Array<{ label: string; value: string }> = [];
-  rows: string[] = Array.from({ length: 10 }, (_, i) => String.fromCharCode(65 + i)); // A-J
-  columns: number[] = Array.from({ length: 10 }, (_, i) => i + 1); // 1-10
-  heights: number[] = [1, 2, 3];
+  // Full possible ranges
+  allRows: string[] = Array.from({ length: 10 }, (_, i) => String.fromCharCode(65 + i)); // A-J
+  allColumns: number[] = Array.from({ length: 10 }, (_, i) => i + 1); // 1-10
+  allHeights: number[] = [1, 2, 3];
+
+  // Dynamic ranges for display
+  get rows(): string[] {
+    const from = this.bayTransferForm.get('rowFrom')?.value;
+    const to = this.bayTransferForm.get('rowTo')?.value;
+    if (!from || !to) return [];
+    const fromIdx = this.allRows.indexOf(from);
+    const toIdx = this.allRows.indexOf(to);
+    if (fromIdx === -1 || toIdx === -1) return [];
+    return this.allRows.slice(Math.min(fromIdx, toIdx), Math.max(fromIdx, toIdx) + 1);
+  }
+  get columns(): number[] {
+    const from = this.bayTransferForm.get('columnFrom')?.value;
+    const to = this.bayTransferForm.get('columnTo')?.value;
+    if (!from || !to) return [];
+    return this.allColumns.slice(Math.min(from, to) - 1, Math.max(from, to));
+  }
+  get heights(): number[] {
+    const from = this.bayTransferForm.get('heightFrom')?.value;
+    const to = this.bayTransferForm.get('heightTo')?.value;
+    if (!from || !to) return [];
+    return this.allHeights.slice(Math.min(from, to) - 1, Math.max(from, to));
+  }
+  ngAfterViewInit(): void {
+    // Listen for changes to range fields and auto-select locations
+    const controls = this.bayTransferForm.controls;
+    ['rowFrom','rowTo','columnFrom','columnTo','heightFrom','heightTo'].forEach(field => {
+      controls[field].valueChanges.subscribe(() => {
+        this.updateSelectedLocationsFromRange();
+      });
+    });
+  }
+
+  updateSelectedLocationsFromRange() {
+    // Only in add mode
+    if (this.isEditMode) return;
+    const rows = this.rows;
+    const columns = this.columns;
+    const heights = this.heights;
+    if (!rows.length || !columns.length || !heights.length) {
+      this.selectedLocations = [];
+      this.locationTypesArray.clear();
+      return;
+    }
+    const newLocations: SelectedLocation[] = [];
+    for (const row of rows) {
+      for (const col of columns) {
+        for (const h of heights) {
+          newLocations.push({ row, column: col, height: h, typeId: 'Regular' });
+        }
+      }
+    }
+    this.selectedLocations = newLocations;
+    this.locationTypesArray.clear();
+    this.selectedLocations.forEach((loc, idx) => {
+      const control = new FormControl(loc.typeId);
+      control.valueChanges.subscribe(val => {
+        if (this.selectedLocations[idx]) {
+          this.selectedLocations[idx].typeId = (val ?? 'Regular') as LocationType;
+        }
+      });
+      this.locationTypesArray.push(control);
+    });
+  }
   locationTypes = [
     { label: 'Regular', value: 'Regular' },
     { label: 'Short', value: 'Short' },
@@ -58,6 +123,12 @@ export class BayTransferFormComponent implements OnInit {
   ) {
     this.bayTransferForm = this.fb.group({
       branchId: ['', Validators.required],
+      rowFrom: ['', Validators.required],
+      rowTo: ['', Validators.required],
+      columnFrom: [1, [Validators.required, Validators.min(1)]],
+      columnTo: [10, [Validators.required, Validators.min(1)]],
+      heightFrom: [1, [Validators.required, Validators.min(1)]],
+      heightTo: [3, [Validators.required, Validators.min(1)]],
       locationTypesArray: this.locationTypesArray
     });
   }
@@ -131,6 +202,8 @@ export class BayTransferFormComponent implements OnInit {
     );
   }
   toggleMiniCell(row: string, column: number, height: number) {
+    // In add mode, disable manual selection; only allow in edit mode
+    if (!this.isEditMode) return;
     const idx = this.selectedLocations.findIndex(
       l => l.row === row && l.column === column && l.height === height
     );
@@ -179,16 +252,28 @@ export class BayTransferFormComponent implements OnInit {
 
   saveBayTransfer() {
     if (this.bayTransferForm.valid && this.selectedLocations.length > 0) {
-      const branchId = this.bayTransferForm.value.branchId.value;
+      const form = this.bayTransferForm.value;
+      const branchId = form.branchId.value;
       // Always call add API, even in edit mode
-      const locations = this.selectedLocations.map(loc => ({
+      const BayMasterDetail = this.selectedLocations.map(loc => ({
         row: loc.row,
         column: loc.column,
         height: loc.height,
         bayCode: `BAY-${loc.row}-${loc.column}-${loc.height}`,
-        locationName: `${loc.row}-${loc.column}-${loc.height}`
+        locationName: `${loc.row}-${loc.column}-${loc.height}`,
+         "capacityVolume": 0
       }));
-      const payload = { branchId, locations };
+      const payload = {
+        branchId,
+        rowFrom: form.rowFrom,
+        rowTo: form.rowTo,
+        columnFrom: form.columnFrom,
+        columnTo: form.columnTo,
+        heightFrom: form.heightFrom,
+        heightTo: form.heightTo,
+        BayMasterDetail,
+       
+      };
       this.hubService.addBaytransfer(payload).subscribe({
         next: (res) => {
           // handle success (show toast, reset form, etc)

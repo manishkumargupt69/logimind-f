@@ -946,6 +946,7 @@ isFieldVisible(fieldKey: string): boolean {
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
   this.uploadedFiles = files;
+  console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
   this.updateDocumentsArray();
   }
 
@@ -995,6 +996,7 @@ isFieldVisible(fieldKey: string): boolean {
       });
       documentsArray.push(documentGroup);
     });
+    console.log('updateDocumentsArray - documentsArray:', documentsArray.value);
   }
 
   private initializeForm(): void {
@@ -1848,6 +1850,10 @@ private setInstructionValidators(): void {
     const formValue = this.cnForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
+      // If it's a File or Blob, return as-is (do not copy/clone)
+      if (obj instanceof File || obj instanceof Blob) {
+        return obj;
+      }
       if (Array.isArray(obj)) {
         return obj.map(convertDates);
       } else if (obj && typeof obj === 'object') {
@@ -1869,19 +1875,23 @@ private setInstructionValidators(): void {
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
-        console.log(formValueWithDates.documents, 'formValueWithDates.documents');
-
+ 
 
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
       const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
+ 
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
-        } else if (fileUpload.originalFile && (fileUpload.originalFile instanceof File || fileUpload.originalFile instanceof Blob)) {
-          realFile = fileUpload.originalFile;
+        } else if (fileUpload.originalFile) {
+          // Accept any object with name and size as a File (robust check)
+          const f = fileUpload.originalFile;
+          if ((typeof f === 'object') && f.name && f.size) {
+            realFile = f;
+          }
         }
       }
       if (realFile) {
@@ -1898,7 +1908,6 @@ private setInstructionValidators(): void {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-    console.log('filesTosend', filesToSend);
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
@@ -1907,7 +1916,6 @@ private setInstructionValidators(): void {
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
-   console.log(formValue.documents ,'formValue.documents')
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
     let retainedDocuments: any[] = [];
@@ -1928,12 +1936,10 @@ private setInstructionValidators(): void {
       retained: retainedDocuments
     };
     formData.append('filesInfo', JSON.stringify(filesInfo));
-    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
 
   
 
     if (this.isEditMode && this.bookingId) {
-      console.log(formData, 'formData to be sent for update');
       // Update existing booking (FormData)
       this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
