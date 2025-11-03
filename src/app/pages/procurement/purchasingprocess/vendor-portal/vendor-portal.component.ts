@@ -1,0 +1,209 @@
+import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmationService } from 'primeng/api';
+import { DropdownModule } from 'primeng/dropdown';
+import { PurchasingprocessService } from '../purchasingprocess.service';
+import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { Subject } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { FormsModule } from '@angular/forms';
+import { TableModule } from 'primeng/table';
+import { UomService } from '@/shared/services/uom.service';
+
+@Component({
+  selector: 'app-vendor-portal',
+  standalone: true,
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule, DropdownModule, DialogModule, FormsModule, TableModule],
+  templateUrl: './vendor-portal.component.html',
+  styleUrl: './vendor-portal.component.scss',
+  encapsulation: ViewEncapsulation.None
+})
+
+export class VendorPortalComponent {
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private process_Service = inject(PurchasingprocessService);
+  private uomService = inject(UomService);
+  private formEvents = inject(MasterFormEventsService);
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
+
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  selectedRows: any[] = [];
+  columnDefs = []
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+  exportFn = (payload: any) => this.process_Service.getVendorPortal(payload);
+
+  ngOnInit(): void {
+    // Always initialize the form group and controls here
+    this.responseForm = new FormGroup({
+      rfqNumber: new FormControl(''),
+      rfqDate: new FormControl(''),
+      rfqStatus: new FormControl(''),
+      remarks: new FormControl(''),
+      interested: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    });
+    this.getData(this.lastPayload);
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      "vendorId": "ff0a0b22-3e84-4fb2-977a-88cf977039d6",
+      include: {
+        rfq: true
+      }
+    };
+    this.process_Service.getVendorPortal(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  showResponseDialog = false;
+  private cdr = inject(ChangeDetectorRef);
+  responseForm!: FormGroup;
+  responseRow: any = null;
+
+  itemsTableData: any[] = [];
+  showItemsTable = false;
+
+  uomOptions: any[] = [];
+
+  // Helper to reset items table state
+  private resetItemsTable() {
+    this.itemsTableData = [];
+    this.showItemsTable = false;
+  }
+
+  // Check if all table rows have uom, enteredPrice, and remarks filled
+  isTableValid(): boolean {
+    if (!this.showItemsTable || !(Array.isArray(this.itemsTableData) && this.itemsTableData.length)) return false;
+    return this.itemsTableData.every((item: any) =>
+      !!item.uom && item.enteredPrice !== undefined && item.enteredPrice !== null && item.remarks && item.remarks.trim() !== ''
+    );
+  }
+
+  // Listen to row selection from master-list
+  onSelectionChange(selected: any) {
+    this.selectedRows = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+  }
+
+  // Open dialog and autofill form on Response button click
+  onResponse() {
+    if (!this.selectedRows || this.selectedRows.length === 0) return;
+    // Always reset table data and hide table when opening dialog
+    this.resetItemsTable();
+    const row = Array.isArray(this.selectedRows) ? this.selectedRows[0] : this.selectedRows;
+    this.responseRow = row;
+    this.responseForm.patchValue({
+      rfqNumber: row.rfqNumber ?? '',
+      rfqDate: row.rfqDate ?? '',
+      rfqStatus: row.rfqStatus ?? '',
+      remarks: row.remarks ?? '',
+      interested: '', // Do not autofill, user must select
+    });
+    Object.values(this.responseForm.controls).forEach(ctrl => ctrl.updateValueAndValidity());
+    this.showResponseDialog = true;
+    this.cdr.detectChanges();
+  }
+
+  onCloseResponseDialog() {
+    this.showResponseDialog = false;
+  }
+
+  onSubmitResponse() {
+    if (this.responseForm.invalid) return;
+    const formValue = this.responseForm.getRawValue();
+    const rfqId = this.responseRow?.rfqId;
+    if (!rfqId) {
+      this.utilityService.openSnackBar('RFQ ID not found!');
+      return;
+    }
+    const items = this.itemsTableData.map(item => {
+      const { uomId, ...rest } = item;
+      return rest;
+    });
+    const payload = {
+      ...this.responseRow,
+      ...formValue,
+      vendorId: 'ff0a0b22-3e84-4fb2-977a-88cf977039d6',
+      items
+    };
+    this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
+      next: (res) => {
+        this.utilityService.openSnackBar('Response submitted!');
+        this.showResponseDialog = false;
+        this.getData(this.lastPayload);
+        this.router.navigate(['procurement/purchasingprocess/vendor-portal']);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar('Failed to submit response!');
+      }
+    });
+  }
+
+  onInterestedChange(value: boolean) {
+    if (value === true && this.responseRow?.rfqId) {
+      const rfqId = this.responseRow.rfqId;
+      const vendorId = 'ff0a0b22-3e84-4fb2-977a-88cf977039d6';
+      this.process_Service.getVendorPortalRfqDetails(rfqId, vendorId).subscribe({
+        next: (res: any) => {
+          if (res?.data?.items) {
+            this.itemsTableData = res.data.items.map((item: any) => ({
+              ...item,
+              uom: null // User must select UOM (codeValue), do not autofill
+            }));
+            this.showItemsTable = true;
+          }
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar('Failed to fetch RFQ details!');
+          this.showItemsTable = false;
+        }
+      });
+      this.uomService.getUomOptions().subscribe(res => {
+        this.uomOptions = Array.isArray(res?.data) ? res.data : (res?.data?.data || []);
+      });
+    } else {
+      this.resetItemsTable();
+    }
+  }
+}

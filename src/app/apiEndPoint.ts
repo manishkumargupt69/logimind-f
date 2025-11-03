@@ -601,3 +601,13 @@ export const PO_ENDPOINTS = {
     DELETE: 'po/delete-po',
     GET_DETAIL: 'po/details-po'
 };
+export const VENDOR_PORTAL_ENDPOINTS = {
+    GET_ALL: 'vendorPortal/list-rfq'
+};
+export const GSRN_ENDPOINTS = {
+    GET_ALL: 'gsrn/search-gsrn',
+    ADD: 'gsrn/add-gsrn',
+    UPDATE: 'gsrn/update-gsrn',
+    DELETE: 'gsrn/delete-gsrn',
+    GET_DETAIL: 'gsrn/details-gsrn'
+};
