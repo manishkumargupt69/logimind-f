@@ -229,9 +229,9 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Dimension properties
   dimensions = {
-    length: 0,
-    width: 0,
-    height: 0
+    length: 1,
+    width: 1,
+    height: 1
   };
 
   
@@ -322,9 +322,6 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     });
   }
 isFieldVisible(fieldKey: string): boolean {
-    // Remove duplicate getFormValue declaration (keep only one)
-
-   
     const config = this.fieldVisibilityConfig.find((f: any) => f.key === fieldKey);
     if (!config) return true;
     if (config.visible === false) return false;
@@ -442,7 +439,8 @@ isFieldVisible(fieldKey: string): boolean {
     const evals = keys.map(key => {
       const allowedValues = (config.condition as any)[key];
       const formValue = getFormValue(key);
-      return allowedValues.includes(formValue);
+      const labelValue = getLabel(key, formValue);
+      return allowedValues.includes(labelValue) || allowedValues.includes(formValue);
     });
     const op = config.operator || 'AND';
     if (op === 'OR') {
@@ -947,8 +945,9 @@ isFieldVisible(fieldKey: string): boolean {
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-    this.uploadedFiles = files;
-    this.updateDocumentsArray();
+  this.uploadedFiles = files;
+  console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
+  this.updateDocumentsArray();
   }
 
   onFilePreview(file: UploadedFile) {
@@ -984,12 +983,10 @@ isFieldVisible(fieldKey: string): boolean {
 
 
   private updateDocumentsArray() {
-    // Convert uploaded files to document form array format
+    // Convert uploaded files to document form array format (match BR logic)
     const documentsArray = this.cnForm.get('documents') as FormArray;
     documentsArray.clear();
-
     this.uploadedFiles.forEach(file => {
-      // If file itself is a File, use it; otherwise, fallback to the original value
       let fileObj = file instanceof File ? file : file;
       const documentGroup = this.fb.group({
         documentNumber: [file.documentNumber || file.name],
@@ -999,6 +996,7 @@ isFieldVisible(fieldKey: string): boolean {
       });
       documentsArray.push(documentGroup);
     });
+    console.log('updateDocumentsArray - documentsArray:', documentsArray.value);
   }
 
   private initializeForm(): void {
@@ -1218,6 +1216,13 @@ isFieldVisible(fieldKey: string): boolean {
     // taxRate can be 0 or more, but must not be null/undefined
     if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
       this.showErrorMessage('Tax Rate is required.');
+          return;
+
+    }
+    // If taxValue is auto-calculated and present, do not show required error
+    if (this.tempChargeForm.get('taxValue')?.value === null || this.tempChargeForm.get('taxValue')?.value === undefined) {
+
+      this.showErrorMessage('Tax Value is required.');
       return;
     }
     if (this.tempChargeForm.invalid) {
@@ -1235,7 +1240,7 @@ isFieldVisible(fieldKey: string): boolean {
       chargeTypeId: [], chargeRate: [, Validators.min(1)],
       chargeable: [, Validators.min(1)], UOMId: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
-      taxValue: [, Validators.min(1)], totalAmount: [, Validators.min(1)]
+      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
     };
     this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
   }
@@ -1246,6 +1251,7 @@ isFieldVisible(fieldKey: string): boolean {
 
   removeCharge(index: number): void {
     this.removeArrayItem(this.ChargeArray, index, 1);
+     this.displayChargeArray = this.ChargeArray.value;
   }
 
    // Instruction management - Refactored to use common functions
@@ -1359,20 +1365,39 @@ private setInstructionValidators(): void {
     this.dimensions = { length: 1, width: 1, height: 1 };
      // Auto-calculate volume from dimensions
   const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
-    this.tempShipmentForm.patchValue({ dimensions: '', volume: null });
+    this.tempShipmentForm.patchValue({ dimensions: '', volume});
   // Show the add goods form (UI logic)
   this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
   editShipmentDetail(index: number): void {
-    this.editArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, index, 'Shipment');
-    this.editingShipmentIndex = index;
-    // Parse dimensions string and populate individual dimension fields
-    const dimensionsString = this.tempShipmentForm.get('dimensions')?.value;
-    if (dimensionsString) {
-      this.parseDimensionsString(dimensionsString);
-    } else {
-      this.dimensions = { length: 1, width: 1, height: 1 };
+    // Patch all fields including isHazardous explicitly to ensure correct prefilling
+    const shipment = this.shipmentDetailsArray.at(index);
+    if (shipment) {
+      const values = shipment.value;
+      this.tempShipmentForm.patchValue({
+        ghuid: values.ghuid ?? '',
+        ghuDescription: values.ghuDescription ?? '',
+        ghuSrNo: values.ghuSrNo ?? '',
+        ghuName: values.ghuName ?? '',
+        ghuCode: values.ghuCode ?? '',
+        quantity: values.quantity ?? 1,
+        weight: values.weight ?? null,
+        dimensions: values.dimensions ?? '',
+        volume: values.volume ?? null,
+        materialId: values.materialId ?? '',
+        goodsValue: values.goodsValue ?? null,
+        hsnCode: values.hsnCode ?? '',
+        isHazardous: values.isHazardous ?? false
+      });
+      this.editingShipmentIndex = index;
+      // Parse dimensions string and populate individual dimension fields
+      const dimensionsString = values.dimensions;
+      if (dimensionsString) {
+        this.parseDimensionsString(dimensionsString);
+      } else {
+        this.dimensions = { length: 1, width: 1, height: 1 };
+      }
     }
   }
 
@@ -1388,7 +1413,7 @@ private setInstructionValidators(): void {
       return;
     }
   // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous']
+  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous','goodsValue','hsnCode'];
       if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
         this.showErrorMessage('Duplicate goods entry not allowed.');
         return;
@@ -1822,10 +1847,13 @@ private setInstructionValidators(): void {
   return obj;
 }
   private submitcn(): void {
-    
-     const formValue = this.cnForm.value;
+    const formValue = this.cnForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
+      // If it's a File or Blob, return as-is (do not copy/clone)
+      if (obj instanceof File || obj instanceof Blob) {
+        return obj;
+      }
       if (Array.isArray(obj)) {
         return obj.map(convertDates);
       } else if (obj && typeof obj === 'object') {
@@ -1844,20 +1872,26 @@ private setInstructionValidators(): void {
     }
     const formValueWithDates = convertDates(formValue);
 
-
-
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
- (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {      const docVal = doc.value ? doc.value : doc;
+ 
+
+    (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
+      const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
+ 
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
-        } else if (fileUpload.originalFile && (fileUpload.originalFile instanceof File || fileUpload.originalFile instanceof Blob)) {
-          realFile = fileUpload.originalFile;
+        } else if (fileUpload.originalFile) {
+          // Accept any object with name and size as a File (robust check)
+          const f = fileUpload.originalFile;
+          if ((typeof f === 'object') && f.name && f.size) {
+            realFile = f;
+          }
         }
       }
       if (realFile) {
@@ -1865,10 +1899,11 @@ private setInstructionValidators(): void {
       }
     });
 
-   // Remove documents from payload since files/filesMeta already carry the info
+    // Remove documents from payload since files/filesMeta already carry the info
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
+
 
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
@@ -1881,7 +1916,6 @@ private setInstructionValidators(): void {
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
-   console.log(formValue.documents ,'formValue.documents')
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
     let retainedDocuments: any[] = [];
@@ -1902,7 +1936,8 @@ private setInstructionValidators(): void {
       retained: retainedDocuments
     };
     formData.append('filesInfo', JSON.stringify(filesInfo));
-    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
+
+  
 
     if (this.isEditMode && this.bookingId) {
       // Update existing booking (FormData)
@@ -3116,27 +3151,31 @@ loadServingBranchOptions(): void {
     }
   }
 
-  // Dimension calculation methods
+ // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
+  console.log('Dimension change:', dimension, 'value:', event.target.value);
+  console.log('Current dimensions:', this.dimensions);
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
-    
-    // Calculate volume
+    // Calculate volume and round to 3 decimals
     const volume = this.getCalculatedVolume();
+    const roundedVolume = this.roundToDecimals(volume, 3);
     const dimensionsString = this.getDimensionsString();
-    
     // Update the temp form controls
     this.tempShipmentForm.patchValue({
       dimensions: dimensionsString,
-      volume: volume
+      volume: roundedVolume
     });
-    
+    // Also update local dimensions object for debugging
     // Update the hidden form control
     this.updateDimensionsFormControl();
+    console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
   }
 
-  getCalculatedVolume(): number {
-    return this.dimensions.length * this.dimensions.width * this.dimensions.height;
+ getCalculatedVolume(): number {
+  // Always return rounded to 3 decimals for consistency
+  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+  return this.roundToDecimals(volume, 3);
   }
 
   getDimensionsString(): string {
