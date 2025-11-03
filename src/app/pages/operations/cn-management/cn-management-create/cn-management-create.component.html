@@ -144,7 +144,7 @@
                 <label for="transportServiceTypeId">
                   Transportation Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
-                                    <p-select 
+                                      <p-select 
                   id="transportServiceTypeId" 
                   [options]="transportServiceTypeOptions" 
                   formControlName="transportServiceTypeId"
@@ -153,7 +153,7 @@
                   optionLabel="label"
                   optionValue="value"
                   [filter]="'true'"
-                  (onFilter)="onServiceTypeDropdownTypeahead($event)"
+                  (onFilter)="onTransportServiceTypeTypeahead($event)"
                     ></p-select>
                 <div class="error-message" *ngIf="cnForm.get('transportServiceTypeId')?.invalid && cnForm.get('transportServiceTypeId')?.touched">
                   Transportation Service Type is required
@@ -234,7 +234,7 @@
                     optionLabel="label"
                     optionValue="value"
                     [filter]="true"
-                  (onFilter)="onConsignorDropdownTypeahead($event)">
+                  (onFilter)="onConsigneeDropdownTypeahead($event)">
                  </p-select>
                   <div class="error-message" *ngIf="cnForm.get('consigneeId')?.invalid && cnForm.get('consigneeId')?.touched">
                     Consignee Name is required

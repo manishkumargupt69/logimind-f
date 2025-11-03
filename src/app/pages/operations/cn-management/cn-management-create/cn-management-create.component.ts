@@ -1075,6 +1075,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Customer options will be loaded from API
     this.loadCustomerOptions();
     this.loadServiceTypeOptions();
+
+    // Use typeahead API for TransportServiceType on load
+    this.loadTransportServiceTypeOptions();
     this.loadGcTypeOptions();
     this.loadTaxRateOptions();
     this.loadChargeTypeOptions();
@@ -1083,7 +1086,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadRiskCoverOptions();
     this.loadCnStatusOptions();
 
-    // this.loadTransportServiceTypeOptions();
+    this.loadTransportServiceTypeOptions();
     // this.loadConsignorConsigneeOptions();
     this.loadConsignorOptions();
     this.loadConsigneeOptions();
@@ -2481,7 +2484,33 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Typeahead handler for TransportServiceType
+  onTransportServiceTypeTypeahead(event: any): void {
+    this.loadTransportServiceTypeOptions(event?.filter ?? '');
+  }
 
+  // Centralized loader for TransportServiceType with typeahead and common service
+  private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Adjust if needed
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'TransportServiceType' }
+    };
+    if (searchTerm) {
+      payload.filters.codeValue = { contains: searchTerm };
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.transportServiceTypeOptions = [];
+      });
+  }
 
 
   // loadGHUOptions(): void {
@@ -2642,19 +2671,14 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', payload)
       .subscribe((response: any) => {
         this.serviceJobsData = response?.data?.data || [];
-        this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
-          value: this.getFieldValue(item, 'id'),
-          data: item
-        }));
-        // Also assign to BookingServiceOptions for the multiselect
+        // Do NOT assign to transportServiceTypeOptions here anymore
         this.BookingServiceOptions = (response?.data?.data || []).map((item: any) => ({
           label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
           value: this.getFieldValue(item, 'id'),
           data: item
         }));
       }, (error: any) => {
-        this.transportServiceTypeOptions = [];
+        // Do nothing for transportServiceTypeOptions here
       });
   }
   onGHUChange(event: any): void {
