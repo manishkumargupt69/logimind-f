@@ -135,8 +135,7 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Get branch options
-    this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc' }).subscribe(res => {
+    this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc', include: { branchType: true }, filters: { 'branchType.codeValue': 'Hub' } }).subscribe(res => {
       this.branchOptions = res.data.data.map((b: any) => ({ label: b.branchCode, value: b.id }));
     });
    this.route.queryParams.subscribe(params => {
