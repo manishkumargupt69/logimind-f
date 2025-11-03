@@ -33,7 +33,7 @@ export class BayTransferListComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '', filters: {} };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -94,19 +94,17 @@ export class BayTransferListComponent implements OnDestroy {
   }
 
   getData(payload: any) {
+    const selectedBranchId = localStorage.getItem('selectBranchId'); // This is the id
+    // Always send branchId and type: 'HUB' in filters
+    const baseFilters = { branchId: selectedBranchId}
+    const mergedFilters = { ...baseFilters, ...(payload.filters || {}) };
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include:{
-        branch: {select: {branchCode: true ,branchName:true }},
-        bayLocationStatus: {select: {codeValue: true}},
-        type: {select: {codeValue: true}},
- 
-      }
+      filters: mergedFilters
     };
     this.hubService.getBaytransfer(apiPayload).subscribe((response:any) => {
       this.rowData = response?.data?.data || [];

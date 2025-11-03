@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { HubManagementService } from '../hub.service';
 import { HttpClient } from '@angular/common/http';
@@ -11,6 +10,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { NetworkService } from '@/pages/master/network/network.service';
+import { ActivatedRoute } from '@angular/router';
 
 
 export type LocationType = 'Regular' | 'Short' | 'Excess';
@@ -113,13 +113,14 @@ export class BayTransferFormComponent implements OnInit {
   editLocationData: any = null;
   showLocationPopup = false;
   popupLocationIdx: number = -1;
-  popupVolume: number | null = null;
-
+  capacityVolume: number | null = null;
+  bayId: string | null = null;
   constructor(
     private fb: FormBuilder,
     private hubService: HubManagementService,
     private http: HttpClient,
-    private networkService: NetworkService
+    private networkService: NetworkService,
+      private route: ActivatedRoute,
   ) {
     this.bayTransferForm = this.fb.group({
       branchId: ['', Validators.required],
@@ -138,42 +139,45 @@ export class BayTransferFormComponent implements OnInit {
     this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc' }).subscribe(res => {
       this.branchOptions = res.data.data.map((b: any) => ({ label: b.branchCode, value: b.id }));
     });
-
-    // Detect edit mode by checking for id in route (pseudo, replace with actual route logic)
-    const url = window.location.href;
-    const match = url.match(/id=([^&]+)/);
-    if (match && match[1]) {
+   this.route.queryParams.subscribe(params => {
+      if (params['mode'] === 'edit' && params['id']) {
+        this.isEditMode = true;
+        this.bayId = params['id'];
+        console.log("Bay ID:", this.bayId);
+      }
+    });
+  
+    if (this.bayId) {
       this.isEditMode = true;
-      const id = match[1];
-      this.hubService.getBaytransferDetail(id).subscribe((res: any) => {
+    
+      this.hubService.getBaytransferDetail(this.bayId ,{}).subscribe((res: any) => {
         // Patch form and pre-select locations
-        if (res && res.data) {
-          this.bayTransferForm.patchValue({ branchId: { label: res.data.branchCode, value: res.data.branchId } });
-          if (Array.isArray(res.data.locations)) {
-            this.originalLocations = res.data.locations.map((loc: any) => ({
-              row: loc.row,
-              column: loc.column,
-              height: loc.height,
-              typeId: loc.type || 'Regular',
-              volume: loc.volume || null
-            }));
-            this.selectedLocations = this.originalLocations.map(loc => ({
-              row: loc.row,
-              column: loc.column,
-              height: loc.height,
-              typeId: loc.type || 'Regular'
-            }));
-            this.locationTypesArray.clear();
-            this.selectedLocations.forEach((loc, idx) => {
-              const control = new FormControl(loc.typeId);
-              control.valueChanges.subscribe(val => {
-                if (this.selectedLocations[idx]) {
-                  this.selectedLocations[idx].typeId = (val ?? 'Regular') as LocationType;
-                }
-              });
-              this.locationTypesArray.push(control);
-            });
+        if (res && res.data.data) {
+          const detailData = res.data.data;
+          // Find branch label from branchOptions
+          let branchLabel = '';
+          if (detailData.branchId && this.branchOptions && this.branchOptions.length) {
+            const branchObj = this.branchOptions.find(b => b.value === detailData.branchId);
+            branchLabel = branchObj ? branchObj.label : '';
           }
+          this.bayTransferForm.patchValue({
+            branchId: { label: branchLabel, value: detailData.branchId },
+            rowFrom: detailData.rowFrom || '',
+            rowTo: detailData.rowTo || '',
+            columnFrom: detailData.columnFrom || 1,
+            columnTo: detailData.columnTo || 1,
+            heightFrom: detailData.heightFrom || 1,
+            heightTo: detailData.heightTo || 1
+          });
+          // Disable all form fields in edit mode
+          Object.keys(this.bayTransferForm.controls).forEach(key => {
+            this.bayTransferForm.get(key)?.disable();
+          });
+          // Select all grid locations based on the patched range fields
+          setTimeout(() => this.updateSelectedLocationsFromRangeEdit(), 0);
+
+  // Select all grid locations in edit mode based on the current range fields
+
         }
       });
     }
@@ -181,14 +185,16 @@ export class BayTransferFormComponent implements OnInit {
 
   // Double-click handler for original locations
   onMiniCellDblClick(row: string, column: number, height: number) {
+    console.log('Double-clicked cell:', row, column, height);
     if (!this.isEditMode) return;
-    // Find if this is an original location
+    // Allow dialog for any selected cell in edit mode
     const idx = this.selectedLocations.findIndex(l => l.row === row && l.column === column && l.height === height);
-    const origIdx = this.originalLocations.findIndex(l => l.row === row && l.column === column && l.height === height);
-    if (idx > -1 && origIdx > -1) {
+    if (idx > -1) {
       this.popupLocationIdx = idx;
       this.editLocationData = { ...this.selectedLocations[idx] };
-      this.popupVolume = this.originalLocations[origIdx].volume || null;
+      // Try to get capacity if available in originalLocations, else null
+      const origIdx = this.originalLocations.findIndex(l => l.row === row && l.column === column && l.height === height);
+      this.capacityVolume = origIdx > -1 ? (this.originalLocations[origIdx].capacityVolume || null) : null;
       this.showLocationPopup = true;
     }
   }
@@ -248,7 +254,39 @@ export class BayTransferFormComponent implements OnInit {
     this.selectedLocations = [];
     this.locationTypesArray.clear();
   }
+
   // Remove closeTypeDialog and confirmSubmit for create mode
+
+  // Select all grid locations in edit mode based on the current range fields
+  updateSelectedLocationsFromRangeEdit() {
+    const rows = this.rows;
+    const columns = this.columns;
+    const heights = this.heights;
+    if (!rows.length || !columns.length || !heights.length) {
+      this.selectedLocations = [];
+      this.locationTypesArray.clear();
+      return;
+    }
+    const newLocations: SelectedLocation[] = [];
+    for (const row of rows) {
+      for (const col of columns) {
+        for (const h of heights) {
+          newLocations.push({ row, column: col, height: h, typeId: 'Regular' });
+        }
+      }
+    }
+    this.selectedLocations = newLocations;
+    this.locationTypesArray.clear();
+    this.selectedLocations.forEach((loc, idx) => {
+      const control = new FormControl(loc.typeId);
+      control.valueChanges.subscribe(val => {
+        if (this.selectedLocations[idx]) {
+          this.selectedLocations[idx].typeId = (val ?? 'Regular') as LocationType;
+        }
+      });
+      this.locationTypesArray.push(control);
+    });
+  }
 
   saveBayTransfer() {
     if (this.bayTransferForm.valid && this.selectedLocations.length > 0) {
@@ -285,19 +323,12 @@ export class BayTransferFormComponent implements OnInit {
     }
   }
 
-  // Helper to get edit id from url
-  getEditIdFromUrl(): string | null {
-    const url = window.location.href;
-    const match = url.match(/id=([^&]+)/);
-    return match && match[1] ? match[1] : null;
-  }
-
   // Popup handlers
   onPopupCancel() {
     this.showLocationPopup = false;
     this.editLocationData = null;
     this.popupLocationIdx = -1;
-    this.popupVolume = null;
+    this.capacityVolume = null;
   }
 
   onPopupSave() {
@@ -307,21 +338,30 @@ export class BayTransferFormComponent implements OnInit {
       const origIdx = this.originalLocations.findIndex(l => l.row === this.editLocationData.row && l.column === this.editLocationData.column && l.height === this.editLocationData.height);
       if (origIdx > -1) {
         this.originalLocations[origIdx].typeId = this.editLocationData.typeId;
-        this.originalLocations[origIdx].volume = this.popupVolume;
+        this.originalLocations[origIdx].capacityVolume = this.capacityVolume;
       }
       // Prepare only the single edited location for update
       const loc = this.editLocationData;
+      const form = this.bayTransferForm.getRawValue();
+      const branchId = (form.branchId && typeof form.branchId === 'object' && 'value' in form.branchId)
+        ? form.branchId.value
+        : form.branchId;
       const payload = {
-        id: this.getEditIdFromUrl(),
-        branchId: this.bayTransferForm.value.branchId.value,
-        locations: [{
+        id: this.bayId,
+        branchId,
+        rowFrom: form.rowFrom,
+        rowTo: form.rowTo,
+        columnFrom: form.columnFrom,
+        columnTo: form.columnTo,
+        heightFrom: form.heightFrom,
+        heightTo: form.heightTo,
+        BayMasterDetail: [{
+          bayCode: `BAY-${loc.row}-${loc.column}-${loc.height}`,
           row: loc.row,
           column: loc.column,
           height: loc.height,
-          bayCode: `BAY-${loc.row}-${loc.column}-${loc.height}`,
           locationName: `${loc.row}-${loc.column}-${loc.height}`,
-          typeId: loc.typeId,
-          volume: this.popupVolume
+          capacityVolume: this.capacityVolume || 0
         }]
       };
       this.hubService.updateBaytransfer(payload).subscribe({
@@ -336,11 +376,8 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   handleMiniCellDblClick(row: string, col: number, h: number) {
-    if (
-      this.isEditMode &&
-      this.isMiniCellSelected(row, col, h) &&
-      this.originalLocations.some(l => l.row === row && l.column === col && l.height === h)
-    ) {
+    console.log('Double-clicked cell:', row, col, h);
+    if (this.isEditMode && this.isMiniCellSelected(row, col, h)) {
       this.onMiniCellDblClick(row, col, h);
     }
   }
