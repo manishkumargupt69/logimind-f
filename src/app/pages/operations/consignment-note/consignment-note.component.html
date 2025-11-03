@@ -22,6 +22,8 @@
     [componentName]="componentName"
     (add)="addData()"
     (edit)="editData($event)"
-    (delete)="confirmDelete($event)">
+    (delete)="confirmDelete($event)"
+     [showConfirmCn]="true"
+  (confirmCn)="confirmCn($event)">
   </app-master-list>
 </div>

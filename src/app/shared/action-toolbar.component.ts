@@ -26,6 +26,7 @@ import { TooltipModule } from 'primeng/tooltip';
         </button>
         <button *ngIf="showRetry" pButton icon="pi pi-refresh" class="icon-only-button bg-red-500 hover:bg-red-600 text-white rounded-lg px-5 py-2 transition-all" pTooltip="Retry" tooltipPosition="top" [disabled]="!enableRetry" (click)="retry.emit()"></button>
         <button *ngIf="showConfirmBr" pButton icon="pi pi-check-circle" label="Confirm BR" class="icon-only-button bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="'Confirm selected booking request'" tooltipPosition="top" [disabled]="!enableConfirmBr" (click)="confirmBr.emit()"></button>
+        <button *ngIf="showConfirmCn" pButton icon="pi pi-check-circle" label="Confirm CN" class="icon-only-button bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="'Confirm selected CN request'" tooltipPosition="top" [disabled]="!enableConfirmCn" (click)="confirmCn.emit()"></button>
       </div>
 <div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
   <ng-container *ngIf="!isMobile; else mobileAddRfq">
@@ -85,6 +86,8 @@ export class ActionToolbarComponent {
   @Input() showCustomize = true;
   @Input() showConfirmBr = false;
   @Input() enableConfirmBr = false;
+  @Input() showConfirmCn = false;
+  @Input() enableConfirmCn = false;
   @Input() showAddRfq = false;
   @Input() enableAddRfq = false;
 
@@ -110,7 +113,9 @@ export class ActionToolbarComponent {
   @Output() edit = new EventEmitter<void>();
   @Output() delete = new EventEmitter<void>();
   @Output() customize = new EventEmitter<void>();
+
   @Output() confirmBr = new EventEmitter<void>();
+  @Output() confirmCn = new EventEmitter<void>();
 
   @Output() addRfq = new EventEmitter<void>();
 
