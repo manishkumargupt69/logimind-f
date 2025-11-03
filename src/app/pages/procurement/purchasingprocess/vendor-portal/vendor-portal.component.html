@@ -16,18 +16,19 @@
 (selectionChange)="onSelectionChange($event)"></app-master-list>
 <p-confirmDialog></p-confirmDialog>
 <p-dialog header="RFQ Response" [(visible)]="showResponseDialog" [modal]="true"
-  [style]="{width: '900px', minWidth: '500px', maxWidth: '98vw'}"
+  [style]="{width: '900px', minWidth: '800px', maxWidth: '98vw'}"
   [closable]="true" (onHide)="onCloseResponseDialog()">
 	<form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
 		   <div class="form-grid">
 			   <div class="form-row">
 				   <div class="p-field">
 					   <label for="interested">Interested</label>
-					   <p-dropdown id="interested" [options]="[{label: 'No', value: false},{label: 'Yes', value: true}]"
-						   formControlName="interested" placeholder="Select interest"
-						   (onChange)="onInterestedChange($event.value)"
-						   style="width: 220px; min-width: 180px; margin-top: 4px; vertical-align: middle;"
-					   ></p-dropdown>
+					<p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
+						formControlName="interested" placeholder="Select interest"
+						(onChange)="onInterestedChange($event.value)"
+						appendTo="body"
+						[ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
+					></p-dropdown>
 				   </div>
 			   </div>
 		   </div>
@@ -50,18 +51,18 @@
 							   <td>{{row.itemDescription}}</td>
 							   <td>{{row.quantity}}</td>
 							   <td>
-								   <p-dropdown
-									   [options]="uomOptions"
-									   [(ngModel)]="itemsTableData[i].uom"
-									   [ngModelOptions]="{standalone: true}"
-									   optionLabel="codeValue"
-									   optionValue="codeValue"
-									   placeholder="Select UOM"
-									   [showClear]="true"
-									   [autoDisplayFirst]="false"
-									   appendTo="body"
-									   style="width: 140px; min-width: 120px; margin: 0 auto; vertical-align: middle;"
-								   ></p-dropdown>
+								<p-dropdown
+									[options]="uomOptions"
+									[(ngModel)]="itemsTableData[i].uom"
+									[ngModelOptions]="{standalone: true}"
+									optionLabel="codeValue"
+									optionValue="codeValue"
+									placeholder="Select UOM"
+									[showClear]="true"
+									[autoDisplayFirst]="false"
+									appendTo="body"
+									[ngStyle]="{width: '140px', minWidth: '120px', margin: '0 auto', verticalAlign: 'middle'}"
+								></p-dropdown>
 							   </td>
 							   <td>
 								   <input pInputText type="number" [(ngModel)]="itemsTableData[i].enteredPrice" [ngModelOptions]="{standalone: true}"
