@@ -175,7 +175,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
         const parentValue = this.form.get(field.options.parentField)?.value;
         if (parentValue) {
-          this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+          // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
+          let parentFilterKey = field.options.parentField;
+          if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
+            parentFilterKey = 'codeType';
+          }
+          let payload = { ...(field.options.payload || {}) };
+          payload.filters = payload.filters || {};
+          payload.filters[parentFilterKey] = { equals: parentValue };
+          const optionsConfig = { ...field.options, payload };
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -207,7 +216,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
         let payload = { ...(field.options.payload || {}) };
         payload.filters = payload.filters || {};
-        // Special case for 'Module Name' and 'Component Name' in 'component' master
+        // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
         let parentFilterKey = field.options.parentField;
         if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
           parentFilterKey = 'codeType';
