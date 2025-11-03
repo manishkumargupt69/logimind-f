@@ -26,7 +26,6 @@
 					<p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
 						formControlName="interested" placeholder="Select interest"
 						(onChange)="onInterestedChange($event.value)"
-						appendTo="body"
 						[ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
 					></p-dropdown>
 				   </div>
@@ -83,8 +82,8 @@
 				   </p-table>
 			   </div>
 		   </div>
-		   <!-- Submit button always visible after interested is selected -->
-		   <div *ngIf="responseForm.get('interested')?.value !== '' && responseForm.get('interested')?.value !== null" style="display: flex; justify-content: left; width: 100%; margin-top: 1.5rem;">
+		   <!-- Submit button always visible, just disabled when not valid -->
+		   <div style="display: flex; justify-content: left; width: 100%; margin-top: 1.5rem;">
 			   <button pButton type="submit" label="Submit" class="p-button-sm p-button-primary"
 				   [disabled]="responseForm.get('interested')?.invalid || (responseForm.get('interested')?.value === true && !isTableValid())"
 				   style="min-width: 120px;">Submit</button>
