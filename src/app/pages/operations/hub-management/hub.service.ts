@@ -32,24 +32,27 @@ export class HubManagementService {
     );
   }
 
-  getBaytransferDetail(id: any): Observable<{ status: string; data: any }> {
+  getBaytransferDetail(id: string,payload:any): Observable<{ status: string; data: any }> {
     // Return static data for edit functionality check
-    return new Observable(observer => {
-      setTimeout(() => {
-        observer.next({
-          status: 'success',
-          data: {
-            branchId: 'branch123',
-            branchCode: 'BR001',
-            locations: [
-              { row: 'A', column: 1, height: 1, type: 'Regular', volume: 10 },
-              { row: 'B', column: 2, height: 2, type: 'Short', volume: 5 }
-            ]
-          }
-        });
-        observer.complete();
-      }, 500);
-    });
+    // return new Observable(observer => {
+    //   setTimeout(() => {
+    //     observer.next({
+    //       status: 'success',
+    //       data: {
+    //         branchId: 'branch123',
+    //         branchCode: 'BR001',
+    //         locations: [
+    //           { row: 'A', column: 1, height: 1, type: 'Regular', volume: 10 },
+    //           { row: 'B', column: 2, height: 2, type: 'Short', volume: 5 }
+    //         ]
+    //       }
+    //     });
+    //     observer.complete();
+    //   }, 500);
+    // });
+   return this.http.post<{ status: string; data: any }>(
+     `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
+   );
   }
   updateBaytransfer(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
