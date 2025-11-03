@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { PO_ENDPOINTS, PR_ENDPOINTS, RFQ_ENDPOINTS } from '@/apiEndPoint';
+import { GSRN_ENDPOINTS, PO_ENDPOINTS, PR_ENDPOINTS, RFQ_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -91,5 +91,46 @@ export class PurchasingprocessService {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${PO_ENDPOINTS['ADD']}`, data
     );
+  }
+
+  getVendorPortal(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  getVendorPortalRfqDetails(rfqId: string, vendorId: string) {
+  // Example: /vendorPortal/details-rfq/{rfqId}?vendorId=xxx
+  return this.http.get(`${environment.baseUrl}vendorPortal/details-rfq/${rfqId}?vendorId=${vendorId}`);
+  }
+
+  //gsrn api
+  getGsrn(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${GSRN_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteGsrn(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${GSRN_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateGsrn(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${GSRN_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addGsrn(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${GSRN_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  vendorShowInterest(rfqId: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
+    // Use PUT and include environment.baseUrl for consistency
+    return this.http.put(`${environment.baseUrl}rfq/VendorShowInterest/${rfqId}`, payload);
   }
 }
