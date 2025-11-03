@@ -22,7 +22,7 @@
 		   <div class="form-grid">
 			   <div class="form-row">
 				   <div class="p-field">
-					   <label for="interested">Interested</label>
+					   <label for="interested">Interested <span style="color: red">*</span></label>
 					<p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
 						formControlName="interested" placeholder="Select interest"
 						(onChange)="onInterestedChange($event.value)"
@@ -39,9 +39,9 @@
 							   <th>Item Code</th>
 							   <th>Description</th>
 							   <th>Quantity</th>
-							   <th>UOM</th>
-							   <th>Entered Price</th>
-							   <th>Remarks</th>
+							<th>UOM <span style="color: red">*</span></th>
+							<th>Entered Price <span style="color: red">*</span></th>
+							<th>Remarks <span style="color: red">*</span></th>
 						   </tr>
 					   </ng-template>
 					   <ng-template pTemplate="body" let-row let-i="rowIndex">
@@ -64,18 +64,17 @@
 								></p-dropdown>
 							   </td>
 							   <td>
-								   <input pInputText type="number" [(ngModel)]="itemsTableData[i].enteredPrice" [ngModelOptions]="{standalone: true}"
-									   style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
-									   placeholder="Enter price"
-									   [attr.max]="row.maxPrice"
-									   min="0"
-								   />
+								<input pInputText type="number" [(ngModel)]="itemsTableData[i].enteredPrice" [ngModelOptions]="{standalone: true}"
+									style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
+									placeholder="Enter price"
+									min="0" max="99999999"
+								/>
 								   <div *ngIf="row.enteredPrice > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div>
 							   </td>
 							   <td>
-								   <input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
-									   style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
-									   placeholder="Enter remarks" />
+								<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
+									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
+									placeholder="Enter remarks" />
 							   </td>
 						   </tr>
 					   </ng-template>
