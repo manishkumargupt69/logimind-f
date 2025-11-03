@@ -1857,6 +1857,10 @@ private setInstructionValidators(): void {
     const formValue = this.bookingForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
+           // If it's a File or Blob, return as-is (do not copy/clone)
+      if (obj instanceof File || obj instanceof Blob) {
+        return obj;
+      }
       if (Array.isArray(obj)) {
         return obj.map(convertDates);
       } else if (obj && typeof obj === 'object') {
@@ -1886,11 +1890,16 @@ private setInstructionValidators(): void {
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
+    
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
-        } else if (fileUpload.originalFile && (fileUpload.originalFile instanceof File || fileUpload.originalFile instanceof Blob)) {
-          realFile = fileUpload.originalFile;
+          } else if (fileUpload.originalFile) {
+          // Accept any object with name and size as a File (robust check)
+          const f = fileUpload.originalFile;
+          if ((typeof f === 'object') && f.name && f.size) {
+            realFile = f;
+          }
         }
       }
       if (realFile) {
