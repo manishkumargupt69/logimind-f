@@ -171,7 +171,8 @@ export const GN = {
     GET_ALL: `gc/search-gc`,
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
-    GET_DETAIL: `gc/details-gc`
+    GET_DETAIL: `gc/details-gc`,
+    CONFIRM: `gc/confirm`
 
 };
 export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {

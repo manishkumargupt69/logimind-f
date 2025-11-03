@@ -26,8 +26,8 @@
               (mode === 'receive' && (field.name === 'reason' || field.name === 'remarks')))">
             <div class="form-field w-full">
               <label [for]="field.name">
-                {{ field.label }}
-                <span *ngIf="field.config.validations?.required">*</span>
+                {{ field.label || 'N/A' }}
+                <span *ngIf="field.config?.validations?.required">*</span>
               </label>
               <p-dropdown *ngIf="field.config.type === 'select'"
                 [options]="optionsMap[field.name]"
@@ -45,17 +45,27 @@
                 [ngClass]="{'border-red-500': (field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value === form.get('toLocationId')?.value}"
               ></p-dropdown>
               <div *ngIf="(field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value && form.get('toLocationId')?.value && form.get('fromLocationId')?.value === form.get('toLocationId')?.value" class="text-red-500 text-xs mt-1">From and To Location cannot be the same</div>
+            
               <div *ngIf="field.config.type === 'date'" class="w-full">
                 <p-calendar
                   [formControlName]="field.name"
                   [id]="field.name" [name]="field.name"
                   [showIcon]="true"
+                  [appendTo]="'body'"
                   [placeholder]="field.placeholder" [dateFormat]="'dd-M-yy'"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonlyInput]="mode === 'dispatch' ? field.name !== 'dispatchDate' : (mode === 'receive' ? field.name !== 'receiveDate' : false) || (mode === 'receive' && field.name === 'dispatchDate')"
                   [disabled]="(mode === 'dispatch' && field.name === 'stockTransferDate') || (mode === 'receive' && (field.name === 'stockTransferDate' || field.name === 'dispatchDate'))"
                 ></p-calendar>
+                  <!-- Dispatch date before stock transfer date error -->
+              <div *ngIf="field.name === 'dispatchDate' && customErrors.includes('Dispatch date cannot be before Stock Transfer date.')" class="text-red-500 text-xs mt-1">
+                Dispatch date cannot be before Stock Transfer date.
+              </div>
+              <!-- Receive date before dispatch date error -->
+              <div *ngIf="field.name === 'receiveDate' && hasReceiveDateError()" class="text-red-500 text-xs mt-1">
+                Receive date cannot be before Dispatch date.
+              </div>
               </div>
               <ng-container *ngIf="field.config.type === 'text'">
                 <textarea *ngIf="field.name === 'reason' || field.name === 'remarks'"
@@ -69,7 +79,7 @@
                 <ng-container *ngIf="field.name !== 'reason' && field.name !== 'remarks'">
                   <input *ngIf="field.name !== 'statusId'" pInputText type="text" [id]="field.name" [name]="field.name"
                     [formControlName]="field.name"
-                    [placeholder]="field.placeholder"
+                    [placeholder]="field.placeholder || ''"
                     [required]="field.config.validations?.required"
                     [style]="{ minHeight: '2.5rem', width: '100%' }"
                     [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
@@ -83,7 +93,7 @@
               <ng-container *ngIf="field.config.type === 'number'">
                 <input pInputNumber mode="decimal" [id]="field.name" [name]="field.name"
                   [formControlName]="field.name"
-                  [placeholder]="field.placeholder"
+                    [placeholder]="field.placeholder || ''"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
                   [readonly]="mode === 'receive' && field.name !== 'receiveDate'" />
@@ -105,13 +115,13 @@
           <table style="width:100%; border-collapse:collapse; table-layout:auto;">
             <colgroup>
               <ng-container *ngFor="let col of field.config.tabular.columns">
-                <col *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))" style="min-width:140px; max-width:140px; width:140px;" />
+                <col *ngIf="col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))" style="min-width:140px; max-width:140px; width:140px;" />
               </ng-container>
             </colgroup>
             <thead>
               <tr>
                 <ng-container *ngFor="let col of field.config.tabular.columns">
-                  <th *ngIf="col.name !== 'button' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                  <th *ngIf="col.name !== 'button' && col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
                     style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">
                     {{ col.label }}
                   </th>
@@ -131,7 +141,7 @@
                   <ng-container *ngIf="col.name !== 'button'">
                     <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
                     </ng-container>
-                    <td *ngIf="!((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                    <td *ngIf="col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
                       style="border:1px solid #e0e0e0; padding:4px 8px;">
                       <!-- Item Name Dropdown -->
                       <p-dropdown *ngIf="col.type === 'select' && col.name === 'itemName'"
@@ -139,7 +149,7 @@
                         [formControlName]="col.name"
                         [optionLabel]="'displayLabel'"
                         [optionValue]="col.optionValue || 'id'"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
@@ -159,7 +169,7 @@
                           [formControlName]="col.name"
                           [optionLabel]="col.optionLabel || 'label'"
                           [optionValue]="col.optionValue || 'id'"
-                          [placeholder]="col.placeholder"
+                          [placeholder]="col.placeholder || ''"
                           [name]="field.name + '_' + col.name + '_' + rowIdx"
                           [showClear]="true"
                           [filter]="true"
@@ -172,9 +182,9 @@
                       </ng-container>
                       <!-- Other Dropdowns -->
                       <input *ngIf="col.name === 'uomId'" pInputText type="text"
-                        [value]="row.get('uomId')?.value || row.get('uom')?.value || ''"
+                        [value]="getUomDisplayValue(row)"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <p-dropdown *ngIf="col.type === 'select' && col.name !== 'itemId' && col.name !== 'itemName' && col.name !== 'uomId'"
@@ -182,7 +192,7 @@
                         [formControlName]="col.name"
                         [optionLabel]="col.optionLabel || 'label'"
                         [optionValue]="col.optionValue || 'id'"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
                         [showClear]="true"
                         [filter]="true"
@@ -190,12 +200,12 @@
                         [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
-                        [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId'">
+                        [disabled]="col.name === 'itemGroupId' || col.name === 'itemSubGroupId' || (col.name === 'stockStatusId' && (mode === 'dispatch' || mode === 'receive'))">
                       </p-dropdown>
                       <p-inputNumber *ngIf="col.type === 'number'"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [min]="col.validations?.min"
                         [max]="col.validations?.max"
                         [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
@@ -203,16 +213,24 @@
                         [ngClass]="{'border-red-500': row.get(col.name)?.value === 0}">
                       </p-inputNumber>
                       <div *ngIf="row.get(col.name)?.value === 0" class="text-red-500 text-xs mt-1">Quantity cannot be zero</div>
+                      <!-- Dispatched quantity exceeds requested quantity error -->
+                      <div *ngIf="col.name === 'dispatchedQty' && hasDispatchedQtyError(rowIdx)" class="text-red-500 text-xs mt-1">
+                        Dispatched quantity cannot be more than requested quantity.
+                      </div>
+                      <!-- Received quantity exceeds dispatched quantity error -->
+                      <div *ngIf="col.name === 'receivedQty' && hasReceivedQtyError(rowIdx)" class="text-red-500 text-xs mt-1">
+                        Received quantity cannot be more than dispatched quantity.
+                      </div>
                       <input *ngIf="col.type === 'text' && col.name === 'itemId'" pInputText type="text"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemGroupName'" pInputText type="text"
                         [formControlName]="col.name"
                         [name]="field.name + '_' + col.name + '_' + rowIdx"
-                        [placeholder]="col.placeholder"
+                        [placeholder]="col.placeholder || ''"
                         [style]="{ minHeight: '2.5rem', width: '100%' }"
                         readonly />
                       <input *ngIf="col.type === 'text' && col.name === 'itemSubGroupName'" pInputText type="text"
@@ -249,14 +267,31 @@
 
   <!-- Form Actions -->
   <div class="form-actions">
-    <p-button
-      type="submit"
-      [label]="submitLabel"
-      [disabled]="!isFormValidForSubmission()"
-      icon="pi pi-check"
-      class="p-button-primary"
-    ></p-button>
-    <button type="button" class="btn btn-cancel" (click)="onCancel()">Cancel</button>
+    <div class="flex justify-between items-center w-full">
+      <div class="flex gap-2">
+        <p-button
+          type="button"
+          label="Cancel"
+          icon="pi pi-times"
+          class="p-button-outlined"
+          (onClick)="onCancel()"
+        ></p-button>
+        <p-button
+          type="button"
+          label="Reset"
+          icon="pi pi-refresh"
+          class="p-button-outlined"
+          (onClick)="onReset()"
+        ></p-button>
+      </div>
+      <p-button
+        type="submit"
+        [label]="submitLabel"
+        [disabled]="!isFormValidForSubmission()"
+        icon="pi pi-check"
+        class="p-button-primary"
+      ></p-button>
+    </div>
   </div>
   </form>
 </ng-container>

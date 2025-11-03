@@ -376,9 +376,10 @@
                   <p-select 
                   id="customerContractId" 
                   [options]="customerContractId" 
+                   [readonly]="true"
                   formControlName="customerContractId"
                   placeholder="Select Customer Contract"
-                    class="w-full"
+                    class="w-full readonly-field"
                  
                   optionLabel="label"
                   optionValue="value"
@@ -424,9 +425,10 @@
                   <p-select 
                     id="servingBranchId" 
                     [options]="servingBranchOptions" 
+                       [readonly]="true"
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
-                    class="w-full"
+                    class="w-full readonly-field"
                  
                     optionLabel="label"
                     optionValue="value"
@@ -442,9 +444,10 @@
                   <p-select 
                   id="deliveryBranchId" 
                   [options]="deliveryBranchOptions" 
+                                      [readonly]="true"
                   formControlName="deliveryBranchId"
                   placeholder="Select Delivery Branch"
-                    class="w-full"
+                    class="w-full readonly-field"
                   optionLabel="label"
                   optionValue="value"
                   ></p-select>
@@ -574,6 +577,8 @@
                   formControlName="quantity"
                   placeholder="Enter Quantity"
                   class="w-full"
+                    step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                 />
                       <div class="error-message" *ngIf="tempShipmentForm.get('quantity')?.invalid && tempShipmentForm.get('quantity')?.touched">
                         Quantity is required
@@ -1053,6 +1058,8 @@
                         formControlName="chargeRate"
                         placeholder="Enter Charge Rate"
                         class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                       />
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeRate')?.invalid && tempChargeForm.get('chargeRate')?.touched">
                         Charge Rate is required
@@ -1104,6 +1111,8 @@
                         formControlName="chargeValue"
                         placeholder="Enter Charge Value"
                         class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                       />
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeValue')?.invalid && tempChargeForm.get('chargeValue')?.touched">
                         Charge Value is required
@@ -1138,6 +1147,8 @@
                         formControlName="taxValue"
                         placeholder="Enter Tax Value"
                         class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
                       />
                       <div class="error-message" *ngIf="tempChargeForm.get('taxValue')?.invalid && tempChargeForm.get('taxValue')?.touched">
                         Tax Value is required

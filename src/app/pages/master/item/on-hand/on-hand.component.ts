@@ -144,9 +144,9 @@ export class OnHandComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/on-hand/on-hand/on-hand-form'], {
+    this.router.navigate(['/master/item/onhand/onhand-form'], {
       info: {
-        master: 'onHandInventory',
+        master: 'onHand',
         initialValue: selected,
         returnUrl: this.router.url
       }

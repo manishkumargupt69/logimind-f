@@ -104,6 +104,9 @@ ModuleRegistry.registerModules([]);
       [showResponse]="showResponse"
       [enableResponse]="enableResponse"
       (response)="response.emit()"
+      [showConfirmCn]="showConfirmCn"
+      [enableConfirmCn]="enableConfirmCn"
+      (confirmCn)="confirmCn.emit(selectedRow)"
     ></app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -275,8 +278,10 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() moduleName!: string;
   @Input() componentName!: string;
   @Input() showConfirmBr = false;
+  @Input() showConfirmCn = false;
 
   @Output() confirmBr = new EventEmitter<void>();
+  @Output() confirmCn = new EventEmitter<void>();
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -1013,6 +1018,12 @@ export class MasterListComponent implements OnInit, OnChanges {
     return !!this.selectedRow;
   }
   get enableConfirmBr() {
+    if (Array.isArray(this.selectedRow)) {
+      return this.selectedRow.length === 1;
+    }
+    return !!this.selectedRow;
+  }
+  get enableConfirmCn() {
     if (Array.isArray(this.selectedRow)) {
       return this.selectedRow.length === 1;
     }

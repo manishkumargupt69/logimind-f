@@ -1,3 +1,7 @@
+// Fix paginator dropdown overlay being clipped by card
+.subservice-card {
+  overflow: visible !important;
+}
 .service-master-form {
   max-width: 90%;
   width: 100%;

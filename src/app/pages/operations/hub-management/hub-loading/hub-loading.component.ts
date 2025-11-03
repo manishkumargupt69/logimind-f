@@ -1,4 +1,4 @@
-  
+
 
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -45,6 +45,14 @@ interface Consignment {
   styleUrls: ['./hub-loading.component.scss']
 })
 export class HubLoadingComponent implements OnInit {
+  // Handles select all/deselect all from header checkbox in eligible consignment table
+  onSelectAllEligible(event: any) {
+    if (event && event.checked) {
+      this.selectedConsignments = [...(this.filteredEligibleConsignments || [])];
+    } else {
+      this.selectedConsignments = [];
+    }
+  }
   showPrevDamageTable = false;
   // Show previous damages dialog for a consignment
   showPrevDamageListForConsignment(consignment: any) {
@@ -110,6 +118,7 @@ showScanActionDialog: boolean = false;
   filteredEligibleConsignments: Consignment[] = [];
   selectedConsignments: Consignment[] = [];
   scannedConsignments: Consignment[] = [];
+  latestScannedConsignment: Consignment | null = null;
   eligibleConsignments: Consignment[] = [];
   hubLoadingForm!: FormGroup;
   damageDialogConsignments: Consignment[] = [];
@@ -320,7 +329,10 @@ showScanActionDialog: boolean = false;
     }
   }
    // Auto-calc total weight and volume from scanned consignments
-
+  compareConsignments(a: any, b: any): boolean {
+    if (!a || !b) return false;
+    return (a.packageNumber || a.ghuOrCn) === (b.packageNumber || b.ghuOrCn);
+  }
   saveDamageRemark() {
     if (this.editingConsignment) {
       // Save to previous damages
@@ -330,25 +342,21 @@ showScanActionDialog: boolean = false;
         location: this.damageLocationInput,
         photoUrl: this.damagePhotoUrl || ''
       };
-      if (this.editingConsignment) {
-        if (!this.editingConsignment.previousDamages) {
-          this.editingConsignment.previousDamages = [];
-        }
-        this.editingConsignment.previousDamages.push(newDamage);
+      if (!this.editingConsignment.previousDamages) {
+        this.editingConsignment.previousDamages = [];
       }
+      this.editingConsignment.previousDamages.push(newDamage);
       // Set current damage info
       this.editingConsignment.damaged = true;
       this.editingConsignment.damageType = this.damageTypeInput;
       this.editingConsignment.damageRemarks = this.damageRemarkInput;
       this.editingConsignment.damageLocation = this.damageLocationInput;
       this.editingConsignment.damagePhotoUrl = this.damagePhotoUrl || '';
-      // Move to scanned list
-      const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
+      // Only update in scannedConsignments (do not move)
+      const idx = this.scannedConsignments.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
       if (idx !== -1) {
-        const consignment = this.eligibleConsignments.splice(idx, 1)[0];
-        this.scannedConsignments.push({ ...consignment, ...this.editingConsignment });
+        this.scannedConsignments[idx] = { ...this.scannedConsignments[idx], ...this.editingConsignment };
       }
-      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
       this.showDamageDialog = false;
       this.editingConsignment = null;
       this.damageRemarkInput = '';
@@ -367,7 +375,12 @@ showScanActionDialog: boolean = false;
     this.damagePhotoFile = null;
     this.damagePhotoUrl = null;
   }
-
+  // Called when Mark Damage is clicked for the latest scanned consignment
+  onMarkDamageLatest() {
+    if (this.latestScannedConsignment) {
+      this.showDamageDialogForConsignment(this.latestScannedConsignment);
+    }
+  }
   getRowClass(row:any) {
   return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
   }
@@ -407,7 +420,29 @@ showScanActionDialog: boolean = false;
       }
     }
   }
-
+  // Auto-move consignment to scanned list when user types in scan input
+  onScanInputChange(value: any) {
+    const code = (value || '').trim();
+    if (!code) {
+      this.latestScannedConsignment = null;
+      return;
+    }
+    // Find in eligibleConsignments
+    const idx = this.eligibleConsignments.findIndex((c: Consignment) =>
+      c.ghuOrCn.toLowerCase() === code.toLowerCase() ||
+      c.packageNumber.toLowerCase() === code.toLowerCase()
+    );
+    if (idx !== -1) {
+      const consignment = this.eligibleConsignments.splice(idx, 1)[0];
+      if (consignment) {
+        this.scannedConsignments.push({ ...consignment, damaged: false });
+        this.filteredEligibleConsignments = this.eligibleConsignments.filter((c: Consignment) => this.filterConsignment(c));
+        this.selectedConsignments = [];
+        this.latestScannedConsignment = consignment;
+        // Do NOT clear scan input
+      }
+    }
+  }
   onFormSubmit() {
     // Save logic here
     alert('Hub Loading saved!');

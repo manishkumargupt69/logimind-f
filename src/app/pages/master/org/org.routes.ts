@@ -17,8 +17,8 @@ import { ItemSubGroupComponent } from "./item-sub-group/item-sub-group.component
 import { DepartmentComponent } from "./department/department.component";
 import { WorkEngineComponent } from "./work-engine/work-engine.component";
 import { WorkEngineFormComponent } from "./work-engine/work-engine-form/work-engine-form.component";
-import { BayTransferComponent } from "@/pages/operations/hub-management/bay-transfer/bay-transfer.component";
-import { BaytransferComponent } from "./baytransfer/baytransfer.component";
+import { BayTransferListComponent } from "@/pages/operations/hub-management/baytransfer/baytransfer.component";
+import { BayTransferFormComponent } from "@/pages/operations/hub-management/baytransfer/bay-transfer-form.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -167,12 +167,12 @@ export const ORG_ROUTES: Routes = [
     {
         path: 'baytransfer',
         data: { breadcrumb: 'Bay Transfer' },
-        component: BaytransferComponent
+        component: BayTransferListComponent
     },
     {
         path: 'baytransfer/baytransfer-form',
         data: { breadcrumb: 'Bay Transfer Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
+        component: BayTransferFormComponent,
+       
     },
 ]
