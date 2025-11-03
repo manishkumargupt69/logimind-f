@@ -12394,10 +12394,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
+                  required: 'Remarks are required',
                   pattern: 'Remarks must contain only letters and spaces'
                 }
               },
