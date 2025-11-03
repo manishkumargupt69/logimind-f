@@ -104,6 +104,12 @@ ModuleRegistry.registerModules([]);
       [showConfirmBr]="showConfirmBr"
       [enableConfirmBr]="enableConfirmBr"
       (confirmBr)="confirmBr.emit(selectedRow)"
+      [showResponse]="showResponse"
+      [enableResponse]="enableResponse"
+      (response)="response.emit()"
+      [showConfirmCn]="showConfirmCn"
+      [enableConfirmCn]="enableConfirmCn"
+      (confirmCn)="confirmCn.emit(selectedRow)"
     ></app-action-toolbar>
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
@@ -196,6 +202,15 @@ ModuleRegistry.registerModules([]);
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
+  @Input() showResponse = false;
+  @Input() get enableResponse() {
+    return this._enableResponse;
+  }
+  set enableResponse(val: boolean) {
+    this._enableResponse = val;
+  }
+  @Output() response = new EventEmitter<void>();
+  private _enableResponse = false;
 
   get enableDispatch() {
     if (this.tableKey === 'STOCK-TRANSFER') {
@@ -266,8 +281,10 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() moduleName!: string;
   @Input() componentName!: string;
   @Input() showConfirmBr = false;
+  @Input() showConfirmCn = false;
 
   @Output() confirmBr = new EventEmitter<void>();
+  @Output() confirmCn = new EventEmitter<void>();
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -547,6 +564,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   onRowClicked(event: any) {
     this.selectedRow = event.data;
     this._enableAddRfq = !!this.selectedRow;
+    this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
     console.log('🖱️ Row clicked event:', event);
     console.log('📌 Data from clicked row (event.data):', event.data);
@@ -564,6 +582,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.selectedRow = null;
     }
     this._enableAddRfq = selectedRows && selectedRows.length > 0;
+    this._enableResponse = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
   }
 
@@ -1044,6 +1063,12 @@ export class MasterListComponent implements OnInit, OnChanges {
     return !!this.selectedRow;
   }
   get enableConfirmBr() {
+    if (Array.isArray(this.selectedRow)) {
+      return this.selectedRow.length === 1;
+    }
+    return !!this.selectedRow;
+  }
+  get enableConfirmCn() {
     if (Array.isArray(this.selectedRow)) {
       return this.selectedRow.length === 1;
     }

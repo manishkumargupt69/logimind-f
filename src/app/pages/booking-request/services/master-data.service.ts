@@ -115,7 +115,9 @@ export class MasterDataService {
   getConsignorConsignees(searchParams?: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
-
+  confirmCn(id: string): Observable<any> {
+    return this.http.put<any>(`${environment.baseUrl}${GN.CONFIRM}/${id}`, {});
+  }
 
 
   // GHU APIs

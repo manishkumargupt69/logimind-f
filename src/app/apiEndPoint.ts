@@ -171,7 +171,8 @@ export const GN = {
     GET_ALL: `gc/search-gc`,
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
-    GET_DETAIL: `gc/details-gc`
+    GET_DETAIL: `gc/details-gc`,
+    CONFIRM: `gc/confirm`
 
 };
 export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
@@ -600,4 +601,14 @@ export const PO_ENDPOINTS = {
     UPDATE: 'po/update-po',
     DELETE: 'po/delete-po',
     GET_DETAIL: 'po/details-po'
+};
+export const VENDOR_PORTAL_ENDPOINTS = {
+    GET_ALL: 'vendorPortal/list-rfq'
+};
+export const GSRN_ENDPOINTS = {
+    GET_ALL: 'gsrn/search-gsrn',
+    ADD: 'gsrn/add-gsrn',
+    UPDATE: 'gsrn/update-gsrn',
+    DELETE: 'gsrn/delete-gsrn',
+    GET_DETAIL: 'gsrn/details-gsrn'
 };

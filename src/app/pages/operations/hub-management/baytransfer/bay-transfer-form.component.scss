@@ -1,3 +1,107 @@
+// Excel-like grid styles
+.bay-excel-grid {
+  display: inline-block;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.excel-row {
+  display: flex;
+}
+.excel-header-row {
+  font-weight: bold;
+  background: #f7f7f7;
+}
+.excel-cell {
+  border: 1px solid #bdbdbd;
+  min-width: 48px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.excel-header {
+  background: #f1f8e9;
+  font-weight: bold;
+}
+.excel-corner {
+  background: #f1f8e9;
+  border-right: 1px solid #bdbdbd;
+  border-bottom: 1px solid #bdbdbd;
+  min-width: 48px;
+  min-height: 40px;
+}
+.excel-cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 2px;
+}
+// Height color coding for up to 6 heights
+.height-btn {
+  background: #f5faff;
+  color: #222;
+}
+.height-1 { background: #e3f2fd !important; color: #1565c0 !important; }
+.height-2 { background: #e8f5e9 !important; color: #2e7d32 !important; }
+.height-3 { background: #fff3e0 !important; color: #ef6c00 !important; }
+.height-4 { background: #f3e5f5 !important; color: #6a1b9a !important; }
+.height-5 { background: #fce4ec !important; color: #ad1457 !important; }
+.height-6 { background: #ede7f6 !important; color: #4527a0 !important; }
+.selected {
+  background: #1976d2 !important;
+  color: #fff !important;
+  border-color: #1976d2 !important;
+}
+// Height color coding for up to 6 heights
+.height-btn {
+  margin: 1px 0;
+  min-width: 32px;
+  min-height: 28px;
+  border-radius: 4px;
+  border: 1px solid #bbb;
+  background: #f5faff;
+  font-size: 13px;
+  color: #222;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.height-1 { background: #e3f2fd; color: #1565c0; }
+.height-2 { background: #e8f5e9; color: #2e7d32; }
+.height-3 { background: #fff3e0; color: #ef6c00; }
+.height-4 { background: #f3e5f5; color: #6a1b9a; }
+.height-5 { background: #fce4ec; color: #ad1457; }
+.height-6 { background: #ede7f6; color: #4527a0; }
+.selected {
+  background: #1976d2 !important;
+  color: #fff !important;
+  border-color: #1976d2 !important;
+}
+// Bay grid button style (restore original look)
+.bay-btn {
+  margin: 1px 0;
+  min-width: 32px;
+  min-height: 28px;
+  border-radius: 4px;
+  border: 1px solid #bbb;
+  background: #f5faff;
+  font-size: 13px;
+  color: #222;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.selected {
+  background: #1976d2 !important;
+  color: #fff !important;
+  border-color: #1976d2 !important;
+}
+// Highlight selected bay cell button
+.selected {
+  background: #1976d2 !important;
+  color: #fff !important;
+  border-color: #1976d2 !important;
+}
 .popup-scrollable-content {
   max-height: 60vh;
   overflow-y: auto;
