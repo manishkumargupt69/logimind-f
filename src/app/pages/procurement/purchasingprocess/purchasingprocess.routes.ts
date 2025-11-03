@@ -5,6 +5,8 @@ import { MasterFormComponent } from "@/shared/master-form.component";
 import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 import { RfqComponent } from "./rfq/rfq.component";
 import { PoComponent } from "./po/po.component";
+import { VendorPortalComponent } from "./vendor-portal/vendor-portal.component";
+import { GsrnComponent } from "./gsrn/gsrn.component";
 
 export const PURCHASING_PROCESS_ROUTES: Routes = [
     {
@@ -44,6 +46,22 @@ export const PURCHASING_PROCESS_ROUTES: Routes = [
                 component: MasterFormComponent,
                 canActivate: [FormAccessGuard]
             },
+            {
+                path: 'gsrn',
+                data: { breadcrumb: 'GSRN' },
+                component: GsrnComponent
+            },
+            {
+                path: 'gsrn/gsrn-form',
+                data: { breadcrumb: 'GSRN Form' },
+                component: MasterFormComponent,
+                canActivate: [FormAccessGuard]
+            },
+            {
+                path: 'vendor-portal',
+                data: { breadcrumb: 'Vendor Portal' },
+                component: VendorPortalComponent
+            }
         ]
     }
 ];
