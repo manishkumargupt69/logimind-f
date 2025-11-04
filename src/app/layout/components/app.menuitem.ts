@@ -157,9 +157,15 @@ export class AppMenuitem implements OnInit, OnDestroy {
         this.menuSourceSubscription = this.layoutService.menuSource$.subscribe((value) => {
             Promise.resolve(null).then(() => {
                 if (value.routeEvent) {
-                    this.active = value.key === this.key || value.key.startsWith(this.key + '-') ? true : false;
+                    const shouldBeActive = value.key === this.key || value.key.startsWith(this.key + '-');
+                    if (shouldBeActive !== this.active) {
+                    }
+                    this.active = shouldBeActive;
                 } else {
-                    if (value.key !== this.key && !value.key.startsWith(this.key + '-')) {
+                    const shouldBeInactive = value.key !== this.key && !value.key.startsWith(this.key + '-');
+                    if (shouldBeInactive && this.active) {
+                    }
+                    if (shouldBeInactive) {
                         this.active = false;
                     }
                 }

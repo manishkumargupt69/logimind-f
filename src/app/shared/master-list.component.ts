@@ -1,3 +1,4 @@
+import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 
 
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
@@ -36,7 +37,9 @@ ModuleRegistry.registerModules([]);
     CommonModule,
     ExportButtonsComponent,
     NgIf,
-    DialogModule
+    DialogModule,
+    // Required for dynamic ag-Grid filter usage; not directly referenced in template
+    CustomDropdownFilterComponent
   ],
   template: `
 <div
@@ -379,8 +382,8 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.defaultColDef = {
       ...this.defaultColDef,
       resizable: !this.isReadOnlySettings,
-      sortable: true,
-      filter: true
+      sortable: true
+      // filter: true removed to allow custom filterFramework to show
     };
 
     this.gridOptions = {
@@ -529,9 +532,15 @@ export class MasterListComponent implements OnInit, OnChanges {
     const parsed: any = {};
     for (const field in model) {
       const f = model[field];
+      // Handle custom dropdown filter for any column with { value }
+      if (f && typeof f === 'object' && 'value' in f) {
+        if (f.value) {
+          parsed[field] = { equals: f.value };
+        }
+        continue;
+      }
       if (f.operator) {
         const conditions = f.conditions.map((cond: any) => {
-          if (cond.type === 'blank') return { blank: true };
           if (cond.type === 'notBlank') return { blank: false };
           return { [cond.type]: cond.filter };
         });
@@ -841,10 +850,15 @@ export class MasterListComponent implements OnInit, OnChanges {
             filter: s.filter ?? true,
             isNested: s.isNested ?? false,
             nestedHeaders: s.nestedHeaders ?? [],
-            isDate: s.isDate ?? false // propagate isDate if present
+            isDate: s.isDate ?? false, // propagate isDate if present
+            filterType: s.filterType, // propagate filterType from API
+            filterValues: s.filterValues // propagate filterValues from API
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
+            // Log the setting before filter assignment
+            console.log('[ColDef Mapping][Setting]', setting);
+            // ...existing code...
             const isFirstColumn = index === 0;
             const headerTextLength = (setting.headerName || setting.field || '').length;
             const approxCharWidth = 8;
@@ -881,16 +895,35 @@ export class MasterListComponent implements OnInit, OnChanges {
               };
             }
 
-            return {
+            // Attach custom dropdown filter if specified in API (fully generic)
+            let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
+            let filterComponent = undefined;
+            let filterParams = undefined;
+            if (
+              setting.filter === 'customFilter' &&
+              setting.filterType === 'dropdown' &&
+              Array.isArray(setting.filterValues)
+            ) {
+              filterComponent = CustomDropdownFilterComponent;
+              filterParams = { filterValues: setting.filterValues };
+              filter = undefined;
+            } else if (setting.filter === 'customFilter') {
+              // Warn if customFilter is present but filterType or filterValues are missing
+              console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
+            }
+
+            const colDef = {
               field: setting.field,
               headerName: setting.headerName,
               hide: !setting.visible,
               sortable: setting.sortable,
-              filter: setting.filter,
+              ...(filter !== undefined ? { filter } : {}),
+              ...(filterComponent ? { filter: filterComponent } : {}),
+              ...(filterParams ? { filterParams } : {}),
               editable: false,
               width: setting.width ?? undefined,
               minWidth,
-            
+
               headerComponent: 'sortAlwaysHeader',
               ...(showCheckboxes && {
                 checkboxSelection: true,
@@ -898,8 +931,8 @@ export class MasterListComponent implements OnInit, OnChanges {
               }),
               ...(setting.isNested && {
                 cellRenderer: () => {
-                  return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc;
-                           border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"> View </button>`;
+                  return `<button style=\"padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc;\
+                            border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;\"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
@@ -907,7 +940,19 @@ export class MasterListComponent implements OnInit, OnChanges {
               }),
               ...(valueFormatter && { valueFormatter }),
             };
+            // Debug log for filter assignment
+            console.log('[ColDef Mapping]', {
+              field: colDef.field,
+              filter: colDef.filter,
+              filterParams: colDef.filterParams,
+              filterType: setting.filterType,
+              filterValues: setting.filterValues
+            });
+            return colDef;
           });
+
+          // Log all columnDefs for inspection
+          console.log('[All columnDefs after mapping]', this.columnDefs);
 
           this.finishInit();
         } else {

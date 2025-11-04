@@ -1,10 +1,12 @@
-import { Component, ElementRef, inject, ViewChild, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
 import { RoleManagementService, Component as RoleComponent } from '@/shared/services/role-management.service';
 import { ContextService } from '@/shared/services/context.service';
+import { LayoutService } from '@/layout/service/layout.service';
+import { getSidebarMenuTree } from './print-sidebar-menu';
 
 @Component({
     selector: 'app-menu, [app-menu]',
@@ -18,6 +20,56 @@ import { ContextService } from '@/shared/services/context.service';
     </ul>`
 })
 export class AppMenu implements OnInit {
+    // Programmatically expand a menu item and all its parents by label path
+    public expandMenuByLabelPath(labels: string[]): void {
+        // Find the index path to the menu item by breadcrumb label path
+        const indexPath: number[] = [];
+        let lastMatchedItem: MenuItem | null = null;
+        function findIndexPath(items: MenuItem[] | undefined, labels: string[], parentIndexes: number[]): boolean {
+            if (!items || labels.length === 0) return false;
+            for (let idx = 0; idx < items.length; idx++) {
+                const item = items[idx];
+                if (item.label === labels[0]) {
+                    const currentIndexes = [...parentIndexes, idx];
+                    lastMatchedItem = item;
+                    if (labels.length === 1) {
+                        indexPath.push(...currentIndexes);
+                        return true;
+                    }
+                    if (item.items && findIndexPath(item.items, labels.slice(1), currentIndexes)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        // Reset all actives first
+        const resetActive = (items: MenuItem[] | undefined) => {
+            if (!items) return;
+            for (const item of items) {
+                (item as any).active = false;
+                if (item.items) resetActive(item.items);
+            }
+        };
+        const menuRoot = this.model[0]?.items || [];
+        resetActive(menuRoot);
+        findIndexPath(menuRoot, labels, []);
+        // Reset menu state before expanding new path
+        if (this.layoutService && this.layoutService.reset) {
+            this.layoutService.reset();
+        }
+        // Emit menu state change events for each parent and the active item in the path
+        // Prepend 0 to match the root key structure
+        const fullIndexPath = [0, ...indexPath];
+        for (let i = 0; i < fullIndexPath.length; i++) {
+            const key = fullIndexPath.slice(0, i + 1).join('-');
+            if (this.layoutService && this.layoutService.onMenuStateChange) {
+                this.layoutService.onMenuStateChange({ key, routeEvent: true });
+            }
+        }
+        if (!lastMatchedItem) {
+        }
+    }
     el: ElementRef = inject(ElementRef);
     @ViewChild('menuContainer') menuContainer!: ElementRef;
 
@@ -25,12 +77,13 @@ export class AppMenu implements OnInit {
 
     constructor(
         private roleManagementService: RoleManagementService,
-        private contextService: ContextService
-    ) {}
+        private contextService: ContextService,
+        public layoutService: LayoutService
+    ) { }
 
     ngOnInit() {
         this.buildMenu();
-        
+
         // Rebuild menu when access control changes
         this.roleManagementService.accessControl$.subscribe(() => {
             this.buildMenu();
@@ -40,6 +93,9 @@ export class AppMenu implements OnInit {
         this.roleManagementService.currentRole$.subscribe(() => {
             this.buildMenu();
         });
+
+        // Print sidebar menu structure for debugging
+        const sidebarTree = getSidebarMenuTree(this.roleManagementService, this.contextService);
     }
 
     // Public method to manually rebuild menu (for testing)
@@ -49,7 +105,7 @@ export class AppMenu implements OnInit {
 
     private buildMenu() {
         const menuItems = this.generateAllMenus();
-        
+
         this.model = [
             {
                 label: '',
@@ -57,7 +113,7 @@ export class AppMenu implements OnInit {
                 items: menuItems
             }
         ];
-        
+
         this.logMenuStructure(this.model, 0);
     }
 
@@ -75,10 +131,10 @@ export class AppMenu implements OnInit {
         if (!roleObject || !roleObject.roleComponent || !Array.isArray(roleObject.roleComponent)) {
             return [];
         }
-        
-        
+
+
         const allMenuItems: MenuItem[] = [];
-        
+
         // Process modules for the current active role only
         roleObject.roleComponent.forEach((module: RoleComponent) => {
             if (module?.children && Array.isArray(module?.children)) {
@@ -88,7 +144,7 @@ export class AppMenu implements OnInit {
                 }
             }
         });
-        
+
         return allMenuItems;
     }
 
@@ -96,7 +152,7 @@ export class AppMenu implements OnInit {
         if (!module?.componentName) {
             return null;
         }
-        
+
         const moduleMenuItems: MenuItem[] = [];
 
         // Generate menu items for each sub-module
@@ -132,12 +188,12 @@ export class AppMenu implements OnInit {
         if (!subModule?.componentName) {
             return null;
         }
-                
+
         // Check if this sub-module has children
         const hasChildren = subModule?.children && Array.isArray(subModule?.children) && subModule.children.length > 0;
         // Check if this sub-module has a route
         const hasRoute = subModule?.routeLink && subModule.routeLink !== null;
-        
+
         if (hasChildren) {
             // Sub-module has children - make it a container
             const menuItem: MenuItem = {
@@ -211,12 +267,12 @@ export class AppMenu implements OnInit {
         if (!component?.componentName) {
             return null;
         }
-            
+
         // Check if this component has children (Sub-Components)
         const hasChildren = component?.children && Array.isArray(component?.children) && component.children.length > 0;
         // Check if this component has a route
         const hasRoute = component?.routeLink && component.routeLink !== null;
-        
+
         if (hasChildren) {
             // Component has children (Sub-Components) - make it a container
             const menuItem: MenuItem = {
@@ -290,10 +346,10 @@ export class AppMenu implements OnInit {
         if (!subComponent?.componentName) {
             return null;
         }
-        
+
         // Sub-components are the leaf nodes - make them clickable if they have a route
-        const routePath = (subComponent?.routeLink && subComponent.routeLink !== null) 
-            ? subComponent.routeLink 
+        const routePath = (subComponent?.routeLink && subComponent.routeLink !== null)
+            ? subComponent.routeLink
             : '/dashboards/analytics';
 
         return {

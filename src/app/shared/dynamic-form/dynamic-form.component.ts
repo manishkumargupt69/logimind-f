@@ -175,7 +175,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
         const parentValue = this.form.get(field.options.parentField)?.value;
         if (parentValue) {
-          this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+          // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
+          let parentFilterKey = field.options.parentField;
+          if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
+            parentFilterKey = 'codeType';
+          }
+          let payload = { ...(field.options.payload || {}) };
+          payload.filters = payload.filters || {};
+          payload.filters[parentFilterKey] = { equals: parentValue };
+          const optionsConfig = { ...field.options, payload };
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -205,13 +214,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const parentValue = this.form.get(field.options.parentField)?.value;
       if (parentValue) {
         const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-        const filterObj = { filters: { [filterKey]: { contains: searchTerm } } };
-        this.dynamicOptionsService.getDependentOptions(field.options, parentValue, field.options.parentField)
+        let payload = { ...(field.options.payload || {}) };
+        payload.filters = payload.filters || {};
+        // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
+        let parentFilterKey = field.options.parentField;
+        if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
+          parentFilterKey = 'codeType';
+        }
+        payload.filters[parentFilterKey] = { equals: parentValue };
+        payload.filters[filterKey] = { contains: searchTerm };
+        const optionsConfig = { ...field.options, payload };
+        this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
           .subscribe((options: any[]) => {
-            this.fieldOptions[field.name] = options.filter((opt: any) => {
-              const label = filterKey;
-              return (opt[label] || '').toLowerCase().includes(searchTerm.toLowerCase());
-            });
+            this.fieldOptions[field.name] = options;
           });
       }
     }
