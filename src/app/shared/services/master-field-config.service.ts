@@ -12492,17 +12492,17 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
-                      linkKey: 'item',
+                      linkKey: 'item Name',
                       options: {
                         type: 'dependent',
                         parentField: 'itemGroupId',
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
-                          sortBy: 'itemCode',
+                          sortBy: 'itemName',
                           sortOrder: 'asc'
                         },
-                        optionLabel: 'itemCode',
+                        optionLabel: 'itemName',
                         optionValue: 'id'
                       },
                     },
@@ -12802,7 +12802,7 @@ export class MasterFieldConfigService {
                           required: 'Item name is required'
                         }
                       },
-                      placeholder: 'Select an item code',
+                      placeholder: 'Select an item name',
                       linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
@@ -12818,7 +12818,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'itemCode',
-                      label: 'Item Name',
+                      label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
