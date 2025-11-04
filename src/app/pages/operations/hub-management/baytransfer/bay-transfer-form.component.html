@@ -61,7 +61,9 @@
   <div class="form-group bay-form-group-responsive">
     <label>Bay Location Selection</label>
     <ng-container *ngIf="bayTransferForm.get('rowFrom')?.value && bayTransferForm.get('rowTo')?.value && bayTransferForm.get('columnFrom')?.value && bayTransferForm.get('columnTo')?.value && bayTransferForm.get('heightFrom')?.value && bayTransferForm.get('heightTo')?.value">
-      <div class="bay-excel-grid">
+      <div style="overflow-x: auto; max-width: 100%;">
+        <div style="max-height: 480px; overflow-y: auto;">
+          <div class="bay-excel-grid">
         <div class="excel-row excel-header-row">
           <div class="excel-cell excel-corner"></div>
           <div *ngFor="let col of columns" class="excel-cell excel-header">
@@ -101,6 +103,8 @@
                    </span>
                  </button>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>

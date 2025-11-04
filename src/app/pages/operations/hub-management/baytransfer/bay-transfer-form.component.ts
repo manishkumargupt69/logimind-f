@@ -34,8 +34,7 @@ export class BayTransferFormComponent implements OnInit {
   branchOptions: Array<{ label: string; value: string }> = [];
   // Full possible ranges
   allRows: string[] = Array.from({ length: 10 }, (_, i) => String.fromCharCode(65 + i)); // A-J
-  allColumns: number[] = Array.from({ length: 10 }, (_, i) => i + 1); // 1-10
-  allHeights: number[] = [1, 2, 3];
+  // Remove allColumns and allHeights, make columns and heights dynamic
 
   // Dynamic ranges for display
   get rows(): string[] {
@@ -48,16 +47,20 @@ export class BayTransferFormComponent implements OnInit {
     return this.allRows.slice(Math.min(fromIdx, toIdx), Math.max(fromIdx, toIdx) + 1);
   }
   get columns(): number[] {
-    const from = this.bayTransferForm.get('columnFrom')?.value;
-    const to = this.bayTransferForm.get('columnTo')?.value;
+    const from = Number(this.bayTransferForm.get('columnFrom')?.value);
+    const to = Number(this.bayTransferForm.get('columnTo')?.value);
     if (!from || !to) return [];
-    return this.allColumns.slice(Math.min(from, to) - 1, Math.max(from, to));
+    const min = Math.min(from, to);
+    const max = Math.max(from, to);
+    return Array.from({ length: max - min + 1 }, (_, i) => min + i);
   }
   get heights(): number[] {
-    const from = this.bayTransferForm.get('heightFrom')?.value;
-    const to = this.bayTransferForm.get('heightTo')?.value;
+    const from = Number(this.bayTransferForm.get('heightFrom')?.value);
+    const to = Number(this.bayTransferForm.get('heightTo')?.value);
     if (!from || !to) return [];
-    return this.allHeights.slice(Math.min(from, to) - 1, Math.max(from, to));
+    const min = Math.min(from, to);
+    const max = Math.max(from, to);
+    return Array.from({ length: max - min + 1 }, (_, i) => min + i);
   }
   ngAfterViewInit(): void {
     // Listen for changes to range fields and auto-select locations
