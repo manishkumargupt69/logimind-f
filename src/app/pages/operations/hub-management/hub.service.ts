@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_TRANSFER_ENDPOINTS, HUB_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +25,6 @@ export class HubManagementService {
     );
   }
 
-
   addBaytransfer(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['ADD']}`, data
@@ -33,23 +32,6 @@ export class HubManagementService {
   }
 
   getBaytransferDetail(id: string,payload:any): Observable<{ status: string; data: any }> {
-    // Return static data for edit functionality check
-    // return new Observable(observer => {
-    //   setTimeout(() => {
-    //     observer.next({
-    //       status: 'success',
-    //       data: {
-    //         branchId: 'branch123',
-    //         branchCode: 'BR001',
-    //         locations: [
-    //           { row: 'A', column: 1, height: 1, type: 'Regular', volume: 10 },
-    //           { row: 'B', column: 2, height: 2, type: 'Short', volume: 5 }
-    //         ]
-    //       }
-    //     });
-    //     observer.complete();
-    //   }, 500);
-    // });
    return this.http.post<{ status: string; data: any }>(
      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
    );
@@ -61,5 +43,8 @@ export class HubManagementService {
   }
 
 
-  // Add more methods for other hub-related APIs as needed
+  //  hub-Loading inventory 
+   geteligibleCnList(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${HUB_INVENTORY_ENDPOINTS['GET_ALL']}`, payload);
+  }
 }
