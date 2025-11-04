@@ -179,7 +179,13 @@ export class VendorPortalComponent {
       }
     });
   }
+setAllUomValue: any = null;
 
+onSetAllUom(uom: any) {
+  if (uom) {
+    this.itemsTableData.forEach(item => item.uom = uom);
+  }
+}
   onInterestedChange(value: boolean) {
     if (value === true && this.responseRow?.rfqId) {
       const rfqId = this.responseRow.rfqId;

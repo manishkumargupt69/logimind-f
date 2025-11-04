@@ -18,6 +18,7 @@ const routes: Routes = [
   },
   {
     path: 'create',
+   
     loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
   },
   {
