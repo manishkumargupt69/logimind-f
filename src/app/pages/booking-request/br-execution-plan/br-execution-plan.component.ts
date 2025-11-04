@@ -118,8 +118,32 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-    
+     "include": {
+    "serviceName": {
+      "select": { "codeValue": true }
+    },
+    "BookingService": {
+      "include": {
+        "bookingRequest": {
+          "select": {
+            "bookingNo": true,
+            "customerName": true,
+            "transportServiceType": {
+              "select": { "codeValue": true }
+            },
+            "consignor": {
+              "select": { "name": true, "address": true }
+            },
+            "consignee": {
+              "select": { "name": true, "address": true }
+            }
+          }
+        }
+      }
+    }
+  }
     };
+
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
