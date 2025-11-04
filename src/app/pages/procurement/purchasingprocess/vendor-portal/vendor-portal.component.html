@@ -15,25 +15,44 @@
 (response)="onResponse()" (payloadChange)="onTablePayload($event)"
 (selectionChange)="onSelectionChange($event)"></app-master-list>
 <p-confirmDialog></p-confirmDialog>
-<p-dialog header="RFQ Response" [(visible)]="showResponseDialog" [modal]="true"
-  [style]="{width: '900px', minWidth: '800px', maxWidth: '98vw'}"
-  [closable]="true" (onHide)="onCloseResponseDialog()">
+<p-dialog header="Vendor Response" [(visible)]="showResponseDialog" [modal]="true"
+	[style]="{width: '900px', minWidth: '800px', maxWidth: '98vw', height: '500px', minHeight: '400px'}"
+	[closable]="true" (onHide)="onCloseResponseDialog()">
 	<form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
 		   <div class="form-grid">
-			   <div class="form-row">
-				   <div class="p-field">
-					   <label for="interested">Interested <span style="color: red">*</span></label>
-					<p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
-						formControlName="interested" placeholder="Select interest"
-						(onChange)="onInterestedChange($event.value)"
-						[ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
-					></p-dropdown>
+			   <div class="form-row" style="display: flex; align-items: flex-end; gap: 2rem;">
+				   <div class="p-field" style="margin-bottom: 0;">
+					   <label for="interested">Interested</label>
+					   <p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
+						   formControlName="interested" placeholder="Select interest"
+						   (onChange)="onInterestedChange($event.value)"
+						   [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
+					   ></p-dropdown>
 				   </div>
+				   <ng-container *ngIf="showItemsTable">
+					 <div class="p-field" style="margin-bottom: 0;">
+					   <label for="setAllUom" style="font-weight: 500;">Set All UOM</label>
+					   <p-dropdown
+						 id="setAllUom"
+						 [options]="uomOptions"
+						 [(ngModel)]="setAllUomValue"
+						 [ngModelOptions]="{standalone: true}"
+						 optionLabel="codeValue"
+						 optionValue="codeValue"
+						 placeholder="Select UOM for all"
+						 [showClear]="true"
+						 [autoDisplayFirst]="false"
+						 appendTo="body"
+						 [style]="{width: '180px', minWidth: '120px'}"
+						 (onChange)="onSetAllUom($event.value)"
+					   ></p-dropdown>
+					 </div>
+				   </ng-container>
 			   </div>
 		   </div>
-		   <div *ngIf="showItemsTable" style="margin-top: 1.5rem; overflow-x: auto;">
-			   <div style="min-width: 800px;">
-				   <p-table [value]="itemsTableData" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+				 <div *ngIf="showItemsTable" style="margin-top: 1.5rem; overflow-x: auto;">
+					 <div style="min-width: 800px; max-height: 320px; overflow-y: auto;">
+									 <p-table [value]="itemsTableData" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
 					   <ng-template pTemplate="header">
 						   <tr>
 							   <th>Item Code</th>

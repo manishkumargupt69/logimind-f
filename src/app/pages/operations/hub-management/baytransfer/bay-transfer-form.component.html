@@ -61,32 +61,50 @@
   <div class="form-group bay-form-group-responsive">
     <label>Bay Location Selection</label>
     <ng-container *ngIf="bayTransferForm.get('rowFrom')?.value && bayTransferForm.get('rowTo')?.value && bayTransferForm.get('columnFrom')?.value && bayTransferForm.get('columnTo')?.value && bayTransferForm.get('heightFrom')?.value && bayTransferForm.get('heightTo')?.value">
-      <div class="bay-excel-grid">
+      <div style="overflow-x: auto; max-width: 100%;">
+        <div style="max-height: 480px; overflow-y: auto;">
+          <div class="bay-excel-grid">
         <div class="excel-row excel-header-row">
           <div class="excel-cell excel-corner"></div>
-          <div *ngFor="let col of columns" class="excel-cell excel-header">{{col}}</div>
+          <div *ngFor="let col of columns" class="excel-cell excel-header">
+            <span style="font-size: 15px; font-weight: 700; color: #1976d2; letter-spacing: 1px;">{{col}}</span>
+          </div>
         </div>
         <div *ngFor="let row of rows" class="excel-row">
-          <div class="excel-cell excel-header">{{row}}</div>
+          <div class="excel-cell excel-header">
+            <span style="font-size: 15px; font-weight: 700; color: #1976d2; letter-spacing: 1px;">{{row}}</span>
+          </div>
           <div *ngFor="let col of columns" class="excel-cell">
             <div class="excel-cell-stack">
-              <button type="button" *ngFor="let h of heights"
-                [ngClass]="['height-btn', 'height-' + h, isMiniCellSelected(row, col, h) ? 'selected' : '']"
-                [attr.disabled]="!isEditMode ? true : null"
-                (click)="isEditMode && toggleMiniCell(row, col, h)"
-                (dblclick)="isEditMode && handleMiniCellDblClick(row, col, h)"
-                [ngStyle]="{
-                  'margin': '2px 0',
-                  'min-width': '32px',
-                  'min-height': '24px',
-                  'border-radius': '4px',
-                  'border': '1px solid #bbb',
-                  'font-size': '13px',
-                  'cursor': isEditMode ? 'pointer' : 'default',
-                  'width': '40px'
-                }"
-              >H{{h}}</button>
+                 <button type="button" *ngFor="let h of heights"
+                   [ngClass]="['height-btn', 'height-' + h, isMiniCellSelected(row, col, h) ? 'selected' : '']"
+                   [attr.disabled]="!isEditMode ? true : null"
+                   (click)="isEditMode && toggleMiniCell(row, col, h)"
+                   (dblclick)="isEditMode ? handleMiniCellDblClick(row, col, h) : null"
+                   [ngStyle]="{
+                     'margin': '8px 0',
+                     'min-width': '48px',
+                     'min-height': '48px',
+                     'border-radius': '8px',
+                     'border': '2px solid #bbb',
+                     'font-size': '15px',
+                     'cursor': isEditMode ? 'pointer' : 'default',
+                     'width': '56px',
+                     'display': 'flex',
+                     'align-items': 'center',
+                     'justify-content': 'center',
+                     'gap': '6px'
+                   }"
+                   (mousedown)="$event.preventDefault()"
+                 >
+                   <span style="display: flex; align-items: center; gap: 4px;">
+                     <i class="pi pi-box" style="font-size: 1.1em; color: inherit;"></i>
+                     H{{h}}
+                   </span>
+                 </button>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -124,7 +142,7 @@
       </div>
       <div class="form-field bay-form-field-responsive">
         <label style="margin-bottom: 0.18rem; display: block;" for="volume">Volume</label>
-        <input id="volume" type="number" pInputText [(ngModel)]="popupVolume" [ngModelOptions]="{standalone: true}" min="0" style="width: 100%; font-size: 1.01rem;" />
+        <input id="volume" type="number" pInputText [(ngModel)]="capacityVolume" [ngModelOptions]="{standalone: true}" min="0" style="width: 100%; font-size: 1.01rem;" />
       </div>
       <div class="p-dialog-footer" style="display: flex; justify-content: flex-end; gap: 1rem;">
         <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="onPopupCancel()"></button>

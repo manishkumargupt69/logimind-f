@@ -595,6 +595,10 @@ export const BAY_TRANSFER_ENDPOINTS = {
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
 };
+export const HUB_INVENTORY_ENDPOINTS = {
+    GET_ALL: 'hubCNInv/search-HubCNInv',
+    GET_DETAIL: 'hubCNInv/details-HubCNInv'
+};
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',
     ADD: 'po/add-po',

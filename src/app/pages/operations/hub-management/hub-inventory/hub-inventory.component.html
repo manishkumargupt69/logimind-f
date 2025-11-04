@@ -1,91 +1,37 @@
 
 
-<div class="p-card">
-  <div class="hub-header">
-    <div class="hub-header-content">
-      <div class="hub-title-section">
-        <h2 class="hub-main-title">
-          <i class="pi pi-database"></i>
-          <span>Hub Inventory</span>
-        </h2>
-        <div class="hub-subtitle">Search and manage your inventory records</div>
-      </div>
-    </div>
-  </div>
-  <form>
-    <div class="form-grid">
-      <ng-container *ngFor="let field of searchFields; let i = index">
-        <div class="form-field">
-          <label [for]="'search_' + field.key">{{ field.label }}</label>
-          <ng-container [ngSwitch]="field.type">
-            <input *ngSwitchCase="'text'"
-                   pInputText
-                   [(ngModel)]="search[field.key]"
-                   [placeholder]="'Enter ' + field.label.toLowerCase()"
-                   [name]="'search_' + field.key"
-                   [id]="'search_' + field.key"
-                   class="w-full" />
-            <p-dropdown *ngSwitchCase="'dropdown'"
-                       [options]="field.options"
-                       [(ngModel)]="search[field.key]"
-                       [placeholder]="'Select ' + field.label.toLowerCase()"
-                       optionLabel="label"
-                       optionValue="value"
-                       [name]="'search_' + field.key"
-                       [id]="'search_' + field.key"
-                       class="w-full" />
-            <p-calendar *ngSwitchCase="'date'"
-                       [(ngModel)]="search[field.key]"
-                       [showIcon]="true"
-                       dateFormat="dd-M-yy"
-                       [placeholder]="'Select ' + field.label.toLowerCase()"
-                       [name]="'search_' + field.key"
-                       [id]="'search_' + field.key"
-                       class="w-full" />
-          </ng-container>
-        </div>
-      </ng-container>
-    </div>
-  </form>
-  <div class="table-section">
-    <p-card styleClass="table-card">
-      <div class="table-header">
-        <span>Inventory List</span>
-      </div>
-      <div class="table-body" style="overflow-x:auto;">
-        <div style="min-width:900px; max-height: 500px; overflow-y: auto;">
-          <p-table
-            [value]="filteredInventory"
-            [paginator]="true"
-            [rows]="10"
-            [rowsPerPageOptions]="[5,10,20]"
-            [responsiveLayout]="'scroll'"
-            class="p-datatable-striped p-datatable-gridlines p-datatable-sm"
-          >
-            <ng-template pTemplate="header">
-              <tr>
-                <th *ngFor="let field of searchFields">{{ field.label }}</th>
-                <th>Action</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row>
-              <tr>
-                <td *ngFor="let field of searchFields">{{ row[field.key] }}</td>
-                <td>
-                  <button pButton type="button" icon="pi pi-eye" class="p-button-rounded p-button-text p-button-info" title="View"></button>
-                  <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-warning" title="Edit"></button>
-                </td>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="emptymessage">
-              <tr>
-                <td [attr.colspan]="searchFields.length + 1" class="text-center">No inventory found.</td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-      </div>
-    </p-card>
-  </div>
+<div class="booking-request-list-container">
+ 
+<p-confirmDialog></p-confirmDialog>
+
+
+  <app-master-list
+    [tableKey]="'BOOKING-REQUEST'"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [totalItems]="totalItems"
+    [page]="lastPayload.page"
+    [limit]="lastPayload.limit"
+  
+    [showActionToolbar]="false"
+    [showGlobalSearch]="true"
+    [showExportButtons]="true"
+    [showPagination]="true"
+    [exportFn]="exportFn"
+    (payloadChange)="onTablePayload($event)"
+    [showAdd]="false"
+    [showEdit]="false"
+    [showDelete]="false"
+    [showView]="true"
+ 
+    [moduleName]="moduleName"
+    [componentName]="componentName"
+  >
+  </app-master-list>
 </div>
+
+
+
 

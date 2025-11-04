@@ -10,6 +10,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { HubManagementService } from '../hub.service';
 
 interface Consignment {
   packageType: string;
@@ -132,7 +133,7 @@ showScanActionDialog: boolean = false;
   get totalVolume(): number {
     return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.volume || 0), 0);
   }
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder ,private hubService: HubManagementService) {}
 
   ngOnInit(): void {
     this.damageDialogConsignments = [];
@@ -147,86 +148,101 @@ showScanActionDialog: boolean = false;
       transportMode: [''],
       scanInput: ['']
     });
+    this.eligibleConsigmentList();
   // Static data
-  this.eligibleConsignments = [
-      {
-        packageType: 'GHU',
-        ghuOrCn: 'GHU789',
-        packageNumber: 'PKG010',
-        packageCount: 3,
-        weight: 12,
-        volume: 6,
-        destination: 'VisMin'
-      },
-      {
-        packageType: 'CN',
-        ghuOrCn: 'CN321',
-        packageNumber: 'PKG011',
-        packageCount: 2,
-        weight: 8,
-        volume: 4,
-        destination: 'NCR'
-      },
-      {
-        packageType: 'GHU',
-        ghuOrCn: 'GHU123',
-        packageNumber: 'PKG012',
-        packageCount: 1,
-        weight: 5,
-        volume: 2,
-        destination: 'South'
-      },
-      {
-        packageType: 'CN',
-        ghuOrCn: 'CN654',
-        packageNumber: 'PKG013',
-        packageCount: 4,
-        weight: 16,
-        volume: 8,
-        destination: 'North'
-      },
-      {
-        packageType: 'GHU',
-        ghuOrCn: 'GHU456',
-        packageNumber: 'PKG014',
-        packageCount: 2,
-        weight: 10,
-        volume: 5,
-        destination: 'East'
-      },
-      {
-        packageType: 'CN',
-        ghuOrCn: 'CN987',
-        packageNumber: 'PKG015',
-        packageCount: 5,
-        weight: 20,
-        volume: 10,
-        destination: 'West'
-      },
-      {
-        packageType: 'GHU',
-        ghuOrCn: 'GHU999',
-        packageNumber: 'PKG016',
-        packageCount: 2,
-        weight: 7,
-        volume: 3,
-        destination: 'Central'
-      },
-      {
-        packageType: 'CN',
-        ghuOrCn: 'CN888',
-        packageNumber: 'PKG017',
-        packageCount: 3,
-        weight: 9,
-        volume: 4,
-        destination: 'Metro'
-      }
-    ];
+  // this.eligibleConsignments = [
+  //     {
+  //       packageType: 'GHU',
+  //       ghuOrCn: 'GHU789',
+  //       packageNumber: 'PKG010',
+  //       packageCount: 3,
+  //       weight: 12,
+  //       volume: 6,
+  //       destination: 'VisMin'
+  //     },
+  //     {
+  //       packageType: 'CN',
+  //       ghuOrCn: 'CN321',
+  //       packageNumber: 'PKG011',
+  //       packageCount: 2,
+  //       weight: 8,
+  //       volume: 4,
+  //       destination: 'NCR'
+  //     },
+  //     {
+  //       packageType: 'GHU',
+  //       ghuOrCn: 'GHU123',
+  //       packageNumber: 'PKG012',
+  //       packageCount: 1,
+  //       weight: 5,
+  //       volume: 2,
+  //       destination: 'South'
+  //     },
+  //     {
+  //       packageType: 'CN',
+  //       ghuOrCn: 'CN654',
+  //       packageNumber: 'PKG013',
+  //       packageCount: 4,
+  //       weight: 16,
+  //       volume: 8,
+  //       destination: 'North'
+  //     },
+  //     {
+  //       packageType: 'GHU',
+  //       ghuOrCn: 'GHU456',
+  //       packageNumber: 'PKG014',
+  //       packageCount: 2,
+  //       weight: 10,
+  //       volume: 5,
+  //       destination: 'East'
+  //     },
+  //     {
+  //       packageType: 'CN',
+  //       ghuOrCn: 'CN987',
+  //       packageNumber: 'PKG015',
+  //       packageCount: 5,
+  //       weight: 20,
+  //       volume: 10,
+  //       destination: 'West'
+  //     },
+  //     {
+  //       packageType: 'GHU',
+  //       ghuOrCn: 'GHU999',
+  //       packageNumber: 'PKG016',
+  //       packageCount: 2,
+  //       weight: 7,
+  //       volume: 3,
+  //       destination: 'Central'
+  //     },
+  //     {
+  //       packageType: 'CN',
+  //       ghuOrCn: 'CN888',
+  //       packageNumber: 'PKG017',
+  //       packageCount: 3,
+  //       weight: 9,
+  //       volume: 4,
+  //       destination: 'Metro'
+  //     }
+  //   ];
   this.scannedConsignments = [];
   this.filteredEligibleConsignments = [...this.eligibleConsignments];
   this.selectedConsignments = [];
   }
-
+  eligibleConsigmentList() {
+  this.hubService.geteligibleCnList({ page: 1, limit: 1000 }).subscribe((response: any) => {
+    let data = response.data.data;
+    if (Array.isArray(data)) {
+      this.eligibleConsignments = data;
+    } else if (data && typeof data === 'object') {
+      this.eligibleConsignments = [data];
+    } else {
+      this.eligibleConsignments = [];
+    }
+    this.filteredEligibleConsignments = [...this.eligibleConsignments];
+    console.log('Eligible Consignments:', this.eligibleConsignments);
+    console.log('Filtered Eligible Consignments:', this.filteredEligibleConsignments);
+  });
+}
   onScan() {
     // Scan by GHU/CN/Package# (ghuOrCn or packageNumber)
     const code = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
