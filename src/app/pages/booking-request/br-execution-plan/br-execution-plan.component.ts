@@ -118,8 +118,11 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-    
+      include: {
+        serviceName: { select: { codeValue: true } }
+      }
     };
+
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
