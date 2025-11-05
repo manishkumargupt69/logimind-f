@@ -118,7 +118,7 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-     "select": {
+    "select": {
     "bookingNo": true,
     "servingBranch":{"select":{"branchName":true,"branchCode":true}},
     "deliveryBranch":{"select":{"branchName":true,"branchCode":true}},
@@ -147,6 +147,7 @@ export class BrExecutionPlanComponent {
                 "description": true,
                 "JobMaster": {
                   "select": {
+                    "status":true,
                     "jobCode": true,
                     "jobName": {
                       "select": {
@@ -175,6 +176,7 @@ export class BrExecutionPlanComponent {
     }
   }
 };
+
 
 
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
