@@ -29,3 +29,42 @@
 (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
+<p-dialog header="Create Purchase Order" [(visible)]="showPoDialog" [modal]="true" [style]="{width: '600px', minWidth: '400px', maxWidth: '98vw'}">
+  <div class="po-dialog-content">
+    <h3 class="po-title">Create Purchase Order</h3>
+    <div *ngFor="let item of staticItems; let i = index" class="po-item-block">
+      <div class="po-item-header">
+        <span class="po-item-code">{{item.itemCode}}</span>
+        <span class="po-item-desc">{{item.itemDescription}}</span>
+        <span class="po-item-qty">Qty: {{item.quantity}}</span>
+      </div>
+      <table class="po-vendor-table">
+        <thead>
+          <tr>
+            <th>Vendor</th>
+            <th>Price</th>
+            <th>UOM</th>
+            <th>Remarks</th>
+            <th>Select</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let vendor of item.vendors">
+            <td>{{vendor.vendorName}}</td>
+            <td>{{vendor.price}}</td>
+            <td>{{vendor.uom}}</td>
+            <td>{{vendor.remarks}}</td>
+            <td>
+              <input type="radio" name="vendorSelect{{i}}" [value]="vendor" [(ngModel)]="selectedVendors[item.itemId]" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="!item.vendors.length" class="po-no-vendors">No vendor responses available for this item.</div>
+    </div>
+    <div class="po-dialog-actions">
+      <button class="po-btn po-btn-cancel" (click)="showPoDialog=false">Cancel</button>
+      <button class="po-btn po-btn-save" [disabled]="!isSelectionValid()" (click)="savePoSelection()">Save</button>
+    </div>
+  </div>
+</p-dialog>
