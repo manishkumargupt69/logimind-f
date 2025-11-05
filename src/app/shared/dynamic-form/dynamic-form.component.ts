@@ -208,7 +208,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
-      // Merge static payload filters with search term filter
+      // ...existing code...
       const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
       const basePayload = field.options.payload || {};
       const mergedFilters = {
@@ -237,20 +237,52 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         parentValue = this.form.get(field.options.parentField)?.value;
       }
       if (parentValue) {
-        const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-        let payload = { ...(field.options.payload || {}) };
-        payload.filters = payload.filters || {};
-        let parentFilterKey = field.options.parentField;
-        if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
-          parentFilterKey = 'codeType';
+        // Hardcode payload for parentId in component master
+        if (field.name === 'parentId' && this.master === 'component') {
+          // Use the correct componentType value from config for typeahead
+          let payload: any = {};
+          const dynamicEndpoints = field.options.dynamicEndpoints || {};
+          const endpointConfig = dynamicEndpoints[parentValue];
+          if (endpointConfig && endpointConfig.payload) {
+            // Use the hardcoded value from config, not the selected value
+            const configComponentType = endpointConfig.payload.filters?.componentType?.equals || parentValue;
+            payload.filters = {
+              componentType: { equals: configComponentType }
+            };
+            if (searchTerm && searchTerm.length > 1) {
+              payload.filters.componentName = { contains: searchTerm };
+            }
+            // Add sortBy and sortOrder if present in endpointConfig.payload
+            if (endpointConfig.payload.sortBy) payload.sortBy = endpointConfig.payload.sortBy;
+            if (endpointConfig.payload.sortOrder) payload.sortOrder = endpointConfig.payload.sortOrder;
+          }
+          const optionsConfig = {
+            endpoint: endpointConfig?.endpoint || field.options.endpoint,
+            optionLabel: endpointConfig?.optionLabel || field.options.optionLabel,
+            optionValue: endpointConfig?.optionValue || field.options.optionValue,
+            payload
+          };
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+            .subscribe((options: any[]) => {
+              this.fieldOptions[field.name] = options;
+            });
+        } else {
+          // ...existing code for other dependent fields...
+          const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+          let payload = { ...(field.options.payload || {}) };
+          payload.filters = payload.filters || {};
+          let parentFilterKey = field.options.parentField;
+          if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
+            parentFilterKey = 'codeType';
+          }
+          payload.filters[parentFilterKey] = { equals: parentValue };
+          payload.filters[filterKey] = { contains: searchTerm };
+          const optionsConfig = { ...field.options, payload };
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+            .subscribe((options: any[]) => {
+              this.fieldOptions[field.name] = options;
+            });
         }
-        payload.filters[parentFilterKey] = { equals: parentValue };
-        payload.filters[filterKey] = { contains: searchTerm };
-        const optionsConfig = { ...field.options, payload };
-        this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
-          .subscribe((options: any[]) => {
-            this.fieldOptions[field.name] = options;
-          });
       }
     }
   }
