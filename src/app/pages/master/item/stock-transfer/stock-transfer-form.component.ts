@@ -532,7 +532,10 @@ export class StockTransferFormComponent implements OnInit {
                 if (!date) return null;
                 const d = new Date(date);
                 if (isNaN(d.getTime())) return null;
-                return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+                // Pad month and day to two digits
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${d.getFullYear()}-${month}-${day}`;
             }
 
             const stockYMD = toYMD(stockTransferDate);

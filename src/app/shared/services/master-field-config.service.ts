@@ -11695,7 +11695,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'make',
-              label: 'Make',
+              label: 'Manufacturer',
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. Toyota',
@@ -12394,10 +12394,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
+                  required: 'Remarks are required',
                   pattern: 'Remarks must contain only letters and spaces'
                 }
               },
@@ -12491,17 +12492,17 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
-                      linkKey: 'item',
+                      linkKey: 'item Name',
                       options: {
                         type: 'dependent',
                         parentField: 'itemGroupId',
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
-                          sortBy: 'itemCode',
+                          sortBy: 'itemName',
                           sortOrder: 'asc'
                         },
-                        optionLabel: 'itemCode',
+                        optionLabel: 'itemName',
                         optionValue: 'id'
                       },
                     },
@@ -12789,7 +12790,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'itemId',
                       unique: true,
-                      label: 'Item Code',
+                      label: 'Item Name',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -12798,10 +12799,10 @@ export class MasterFieldConfigService {
                           required: true
                         },
                         errorMessages: {
-                          required: 'Item code is required'
+                          required: 'Item name is required'
                         }
                       },
-                      placeholder: 'Select an item code',
+                      placeholder: 'Select an item name',
                       linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
@@ -12817,7 +12818,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'itemCode',
-                      label: 'Item Name',
+                      label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
@@ -14312,7 +14313,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemGroupId',
-              label: 'Item Group',
+              label: 'Item Group Code',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -14666,11 +14667,11 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'make',
-                      label: 'Make',
+                      label: 'Manufacturer',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: { editable: true },
-                      placeholder: 'Enter make'
+                      placeholder: 'Enter manufacturer'
                     },
                     {
                       name: 'unitRate',

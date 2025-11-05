@@ -26,7 +26,7 @@
           (onChange)="onServiceChange(true)"
           (onFilter)="onServiceDropdownTypeahead($event)">
         </p-dropdown>
-        <div *ngIf="editForm.get('service')?.invalid && editForm.get('service')?.touched" class="error-text">Service is required</div>
+        <div *ngIf="editForm?.get('service')?.invalid && editForm.get('service')?.touched" class="error-text">Service is required</div>
       </div>
       <div class="form-field">
         <label for="subService">Sub Service</label>
@@ -41,7 +41,7 @@
           [filter]="true"
           (onFilter)="onSubServiceDropdownTypeahead($event)">
         </p-dropdown>
-        <div *ngIf="editForm.get('subService')?.invalid && editForm.get('subService')?.touched" class="error-text">Sub Service is required</div>
+        <div *ngIf="editForm?.get('subService')?.invalid && editForm.get('subService')?.touched" class="error-text">Sub Service is required</div>
       </div>
       <div class="form-field">
         <label for="quickCode">Job Name</label>
@@ -56,12 +56,12 @@
           [filter]="true"
           (onFilter)="onQuickCodeDropdownTypeahead($event)">
         </p-dropdown>
-        <div *ngIf="editForm.get('quickCode')?.invalid && editForm.get('quickCode')?.touched" class="error-text">Job Name is required</div>
+        <div *ngIf="editForm?.get('quickCode')?.invalid && editForm.get('quickCode')?.touched" class="error-text">Job Name is required</div>
       </div>
       <div class="form-field">
   <label for="instructions">Instructions</label>
   <input pInputText formControlName="jobDescription" id="instructions" placeholder="Enter instructions" />
-  <div *ngIf="editForm.get('jobDescription')?.invalid && editForm.get('jobDescription')?.touched" class="error-text">Instructions are required</div>
+  <div *ngIf="editForm?.get('jobDescription')?.invalid && editForm.get('jobDescription')?.touched" class="error-text">Instructions are required</div>
       </div>
     </div>
   </form>
