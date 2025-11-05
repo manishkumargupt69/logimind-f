@@ -102,7 +102,7 @@ export class BayTransferListComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include:{
-        branch: {select: {branchCode: true ,branchName:true }},
+        branch: {select: {nameCode:true }},
         bayLocationStatus: {select: {codeValue: true}},
         type: {select: {codeValue: true}},
  

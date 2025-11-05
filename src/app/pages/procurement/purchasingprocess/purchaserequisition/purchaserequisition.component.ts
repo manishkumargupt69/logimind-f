@@ -106,13 +106,13 @@ export class PurchaserequisitionComponent {
         priority: { select: { codeValue: true } },
         requiredBranch: {
           select: {
-            branchCode: true
+            nameCode: true
           }
         }, 
         prDetails: {
           include: {
-            item: { select: { itemGroup: { select: { itemGroupCode: true } }, itemCode: true } },
-            preferredVendor: { select: { code: true } }
+            item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+            preferredVendor: { select: { nameCode: true } }
           }
         }
       }

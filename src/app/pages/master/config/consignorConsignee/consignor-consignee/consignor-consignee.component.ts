@@ -101,9 +101,9 @@ export class ConsignorConsigneeComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        Customer: { select: { name: true } },
-        city: { select: { name: true } },
-        state: { select: { name: true } },
+        Customer: { select: { nameCode: true } },
+        city: { select: { nameCode: true } },
+        state: { select: { nameCode: true } },
         postalCode: { select: { code: true } }
 
       }

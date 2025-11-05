@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
-import { max } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
-
   getFields(master: string) {
     if (master === 'country') {
       return [
@@ -693,10 +691,10 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
@@ -856,10 +854,10 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
@@ -1019,10 +1017,10 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'id',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
@@ -3179,11 +3177,11 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         payload: {
-                          sortBy: 'itemCode',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
                         endpoint: 'item/search-item',        // <-- update to your actual endpoint
-                        optionLabel: 'itemCode',             // <-- label shown in dropdown
+                        optionLabel: 'nameCode',             // <-- label shown in dropdown
                         optionValue: 'id'              // <-- value submitted (can be 'id' if needed)
                       },
 
@@ -3524,10 +3522,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'oem/search-oem',
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'name',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               },
@@ -3678,10 +3676,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {
-                  sortBy: 'itemGroupName',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'itemGroupName',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -3704,10 +3702,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'itemSubGroup/search-itemSubGroup',
                 payload: {
-                  sortBy: 'itemSubGroupName',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'itemSubGroupName',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
@@ -3943,10 +3941,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
                 payload: {
-                  sortBy: 'code',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id'         // Or 'vendorId' if that matches better
               }
             },
@@ -4687,10 +4685,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
-            optionLabel: 'name',
+            optionLabel: 'nameCode',
             optionValue: 'name',
             payload: {
-              sortBy: 'name',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           }
@@ -4713,10 +4711,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
-            optionLabel: 'code',
+            optionLabel: 'nameCode',
             optionValue: 'code',
             payload: {
-              sortBy: 'code',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           }
@@ -4807,11 +4805,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'role/search-role',
-            optionLabel: 'roleName',
             optionValue: 'id',
-            payload: { sortBy: 'roleName', sortOrder: 'asc' }
+            payload: { sortBy: 'nameCode', sortOrder: 'asc' }
           },
-          optionLabel: 'roleName',
+          optionLabel: 'nameCode',
           optionValue: 'id'
         },
         {
@@ -6577,8 +6574,8 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
-            payload: { page: 1, limit: 50, sortBy: 'code', sortOrder: 'asc' },
-            optionLabel: 'code',
+            payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+            optionLabel: 'nameCode',
             optionValue: 'id'
           }
         },
@@ -6860,37 +6857,37 @@ export class MasterFieldConfigService {
                       },
                       'Suburb': {
                         endpoint: 'Suburb/search-Suburb',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Subzone': {
                         endpoint: 'subzone/search-subZone',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Zone': {
                         endpoint: 'zone/search-zone',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Region': {
                         endpoint: 'region/search-region',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
@@ -6995,37 +6992,37 @@ export class MasterFieldConfigService {
                       },
                       'Suburb': {
                         endpoint: 'Suburb/search-Suburb',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Subzone': {
                         endpoint: 'subzone/search-subZone',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Zone': {
                         endpoint: 'zone/search-zone',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
                       'Region': {
                         endpoint: 'region/search-region',
-                        optionLabel: 'name',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
                         payload: {
-                          sortBy: 'name',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
@@ -8055,8 +8052,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
-                payload: { page: 1, limit: 50, sortBy: 'code', sortOrder: 'asc' },
-                optionLabel: 'code',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -8420,8 +8417,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'instruction/search-instruction',
-                payload: { sortBy: 'code', sortOrder: 'asc' },
-                optionLabel: 'code',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -8554,10 +8551,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchName',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'branchName',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               }
@@ -8858,37 +8855,37 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Region': {
                     endpoint: 'region/search-region',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
@@ -9025,37 +9022,37 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Region': {
                     endpoint: 'region/search-region',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
@@ -9276,37 +9273,37 @@ export class MasterFieldConfigService {
                           },
                           'Suburb': {
                             endpoint: 'Suburb/search-Suburb',
-                            optionLabel: 'name',
+                            optionLabel: 'nameCode',
                             optionValue: 'name',
                             payload: {
-                              sortBy: 'name',
+                              sortBy: 'nameCode',
                               sortOrder: 'asc'
                             }
                           },
                           'Subzone': {
                             endpoint: 'subzone/search-subZone',
-                            optionLabel: 'name',
+                            optionLabel: 'nameCode',
                             optionValue: 'name',
                             payload: {
-                              sortBy: 'name',
+                              sortBy: 'nameCode',
                               sortOrder: 'asc'
                             }
                           },
                           'Zone': {
                             endpoint: 'zone/search-zone',
-                            optionLabel: 'name',
+                            optionLabel: 'nameCode',
                             optionValue: 'name',
                             payload: {
-                              sortBy: 'name',
+                              sortBy: 'nameCode',
                               sortOrder: 'asc'
                             }
                           },
                           'Region': {
                             endpoint: 'region/search-region',
-                            optionLabel: 'name',
+                            optionLabel: 'nameCode',
                             optionValue: 'name',
                             payload: {
-                              sortBy: 'name',
+                              sortBy: 'nameCode',
                               sortOrder: 'asc'
                             }
                           },
@@ -9468,37 +9465,37 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
                   'Region': {
                     endpoint: 'region/search-region',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     },
                   },
@@ -9580,37 +9577,37 @@ export class MasterFieldConfigService {
                   },
                   'Suburb': {
                     endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Subzone': {
                     endpoint: 'subzone/search-subZone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Zone': {
                     endpoint: 'zone/search-zone',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
                   'Region': {
                     endpoint: 'region/search-region',
-                    optionLabel: 'name',
+                    optionLabel: 'nameCode',
                     optionValue: 'name',
                     payload: {
-                      sortBy: 'name',
+                      sortBy: 'nameCode',
                       sortOrder: 'asc'
                     }
                   },
@@ -9852,11 +9849,11 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
                 payload: {
-                  sortBy: 'code',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc',
                   page: 1, limit: 500
                 },
-                optionLabel: 'code',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Customer Code '
@@ -9907,10 +9904,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'branchCode',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               }
@@ -10348,10 +10345,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'location/search-location',
-            optionLabel: 'branchCode',
+            optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
-              sortBy: 'branchCode',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           }
@@ -10399,10 +10396,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'branchCode',
                 payload: {
-                  sortBy: 'branchCode',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               },
@@ -11400,10 +11397,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'vehicle/search-vehicle',
                 payload: {
-                  sortBy: 'vehicleNumber',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'vehicleNumber',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
@@ -12187,10 +12184,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {
-                  sortBy: 'itemGroupName',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'itemGroupName',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Item Group'
@@ -12418,9 +12415,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
               placeholder: 'Select required branch'
             },
@@ -12459,9 +12456,9 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
-                        optionLabel: 'itemGroupCode',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'itemGroupCode', sortOrder: 'asc' }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
                       }
                     },
                     {
@@ -12499,10 +12496,10 @@ export class MasterFieldConfigService {
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
-                          sortBy: 'itemCode',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
-                        optionLabel: 'itemCode',
+                        optionLabel: 'nameCode',
                         optionValue: 'id'
                       },
                     },
@@ -12744,9 +12741,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
-                optionLabel: 'itemGroupCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'itemGroupCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
             },
             {
@@ -12767,9 +12764,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
             },
             {
@@ -12790,7 +12787,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'itemId',
                       unique: true,
-                      label: 'Item Code',
+                      label: 'Item',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -12802,17 +12799,17 @@ export class MasterFieldConfigService {
                           required: 'Item code is required'
                         }
                       },
-                      placeholder: 'Select an item code',
+                      placeholder: 'Select an item',
                       linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } } },
-                          sortBy: 'itemName',
+                          sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
-                        optionLabel: 'itemName',
+                        optionLabel: 'nameCode',
                         optionValue: 'id'
                       },
                     },
@@ -12824,7 +12821,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
                       linkedField: 'itemCode',
-                      hidden: false,
+                      hidden: true,
                       config: {
                         editable: false
                       }
@@ -12937,9 +12934,9 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        optionLabel: 'code',
+                        optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'code', sortOrder: 'asc' }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
                       },
                     },
                     {
@@ -13150,8 +13147,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' },
-                optionLabel: 'branchCode',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -13173,8 +13170,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' },
-                optionLabel: 'branchCode',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -13319,9 +13316,9 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        optionLabel: 'itemCode',
+                        optionLabel: 'nameCode',
                         optionValue: 'itemCode',
-                        payload: { sortBy: 'itemCode', sortOrder: 'asc' }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
                       }
                     },
                     {
@@ -13369,8 +13366,8 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemGroup/search-itemGroup',
-                        payload: { sortBy: 'itemGroupCode', sortOrder: 'asc' },
-                        optionLabel: 'itemGroupCode',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
                     },
@@ -13389,8 +13386,8 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'itemSubGroup/search-itemSubGroup',
-                        payload: { sortBy: 'itemSubGroupCode', sortOrder: 'asc' },
-                        optionLabel: 'itemSubGroupCode',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
                     },
@@ -13771,9 +13768,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {
@@ -13921,9 +13918,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {
@@ -14123,9 +14120,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'role/search-role',
-                optionLabel: 'roleName',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'roleName', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             }
           ]
@@ -14204,9 +14201,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               },
             },
             {
@@ -14250,8 +14247,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                payload: { sortBy: 'code', sortOrder: 'asc' },
-                optionLabel: 'code',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor'
@@ -14329,10 +14326,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
-                optionLabel: 'itemGroupName',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'itemGroupName', sortOrder: 'asc'
+                  sortBy: 'nameCode', sortOrder: 'asc'
                 }
               }
             },
@@ -14358,10 +14355,10 @@ export class MasterFieldConfigService {
                   include: {
                     itemGroup: true
                   },
-                  sortBy: 'itemSubGroupName',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'itemSubGroupName',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 parentField: 'itemGroupId'
               }
@@ -14612,8 +14609,8 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } } }, sortBy: 'itemCode', sortOrder: 'asc' },
-                        optionLabel: 'itemCode',
+                        payload: { include: { uom: { select: { codeValue: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
                     },
@@ -14690,8 +14687,23 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter Amount Without Tax'
                     },
                     {
+                      name: 'taxRate',
+                      label: 'Tax Rate',
+                      type: 'select',
+                      validations: { required: false },
+                      hidden: false,
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'TaxRate' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        optionLabel: 'codeValue',
+                        optionValue: 'codeValue'
+                      },
+                      placeholder: 'Tax Rate'
+                    },
+                    {
                       name: 'igst',
-                      label: 'IGST (%)',
+                      label: 'IGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
                       config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'IGST cannot be negative', max: 'IGST cannot exceed 100%' } },
@@ -14699,7 +14711,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'cgst',
-                      label: 'CGST (%)',
+                      label: 'CGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
                       config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'CGST cannot be negative', max: 'CGST cannot exceed 100%' } },
@@ -14707,7 +14719,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'sgst',
-                      label: 'SGST (%)',
+                      label: 'SGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
                       config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'SGST cannot be negative', max: 'SGST cannot exceed 100%' } },
@@ -14718,7 +14730,7 @@ export class MasterFieldConfigService {
                       label: 'Total Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0, max: 100 }, errorMessages: { min: 'IGST cannot be negative', max: 'IGST cannot exceed 100%' } },
+                      config: { editable: true, validations: { min: 0, max: 10000000 }, errorMessages: { min: 'Total amount cannot be negative', max: 'Total amount cannot exceed 1cr' } },
                       placeholder: 'Enter Total Amount'
                     },
                     {
@@ -14801,8 +14813,8 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                payload: { sortBy: 'branchCode', sortOrder: 'asc' },
-                optionLabel: 'branchCode',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select Branch'
@@ -14866,13 +14878,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'item/search-item',
-                payload: { "include": { "itemGroup": true, "itemSubGroup": true, "uom": true }, sortBy: 'itemCode', sortOrder: 'asc' },
-                optionLabel: 'itemCode',
+                payload: { "include": { "itemGroup": true, "itemSubGroup": true, "uom": true }, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'itemCode'
               }
             },
-
-
             {
               name: 'itemGroupName',
               label: 'Item Group',
@@ -14944,12 +14954,12 @@ export class MasterFieldConfigService {
               placeholder: 'Select Location',
               options: {
                 payload: {
-                  sortBy: 'branchCode',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                optionLabel: 'branchCode',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },

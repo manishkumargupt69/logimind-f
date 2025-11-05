@@ -374,6 +374,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.initializeTabularFields();
+    // Set default status to 'Created' in add mode before building the form
+    if (this.isAddMode && this.fields) {
+      // Support grouped fields
+      const fieldsToProcess = this.fields[0]?.group
+        ? this.flattenGroupedFields(this.fields, true)
+        : this.fields;
+      const statusField = fieldsToProcess.find(f => f.name === 'statusId');
+      const statusOptions = statusField?.options?.options || [];
+      const poStatusField = fieldsToProcess.find(f => f.name === 'poStatusId');
+      const poStatusOptions = poStatusField?.options?.options || [];
+      if (statusField && statusOptions.length > 0) {
+        this.dynamicOptionsService.setDefaultStatusOnAdd(statusField, statusOptions, this.isAddMode);
+      }
+      if (poStatusField && poStatusOptions.length > 0) {
+        this.dynamicOptionsService.setDefaultStatusOnAdd(poStatusField, poStatusOptions, this.isAddMode);
+      }
+    }
     this.buildForm();
     // Always set up sync after both forms are built
     // this.setupTransportRouteFromGeoNameSync();
@@ -985,7 +1002,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (isVisible) {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
-        control.enable({ emitEvent: false });
+        // Prevent statusId from being enabled in add mode only for master === 'rfq'
+        if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+          control.disable({ emitEvent: false });
+        } else {
+          control.enable({ emitEvent: false });
+        }
       } else {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });
@@ -1312,27 +1334,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
         field.options
       ) {
-
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
             this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
               this.fieldOptions[field.name] = options;
+              // Autofill 'Created' for statusId (RFQ) dropdown in add mode only for master === 'rfq'
+              if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+                this.dynamicOptionsService.setDefaultStatusOnAdd(field, options, this.isAddMode);
+                setTimeout(() => {
+                  const control = this.form.get(field.name);
+                  if (control && field.config?.defaultValue) {
+                    control.setValue(field.config.defaultValue, { emitEvent: false });
+                  }
+                });
+              }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
                 const initialValue = this.initialValue[field.name];
-
-                // Handle both array and single value cases
                 const values = Array.isArray(initialValue) ? initialValue : [initialValue];
-
-                // Extract IDs from the initial values
                 const selectedIds = values.map((item: any) => {
                   if (typeof item === 'string') return item;
                   return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
                 }).filter(id => id); // Filter out any undefined values
-
-
                 setTimeout(() => {
                   const control = this.form.get(field.name);
                   if (control) {
@@ -1347,6 +1372,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const control = this.form.get(field.name);
               if (control) {
                 control.setValue(this.initialValue[field.name], { emitEvent: false });
+              }
+            }
+            // Autofill 'Created' for statusId (RFQ) dropdown in add mode if options already present
+            if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode && field.config?.defaultValue || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode && field.config?.defaultValue) {
+              const control = this.form.get(field.name);
+              if (control) {
+                control.setValue(field.config.defaultValue, { emitEvent: false });
               }
             }
           }

@@ -102,7 +102,7 @@ export class AccountComponent {
         accountHead: { select: { headName: true } },
         accountGroup: { select: { groupName: true } },
         accountSubGroup: { select: { subGroupName: true } },
-        branch: { select: { branchName: true } },
+        branch: { select: { nameCode: true } },
         company: { select: { nameCode: true } }
       }
     };

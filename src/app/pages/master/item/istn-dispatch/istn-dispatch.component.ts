@@ -104,18 +104,18 @@ export class IstnDispatchComponent implements OnDestroy {
 
       "include": {
         "fromLocation": {
-          "select": { "branchName": true }
+          "select": { "nameCode": true }
         },
         "toLocation": {
-          "select": { "branchName": true }
+          "select": { "nameCode": true }
         },
         "transferStatus": {
           "select": { "codeValue": true }
         },
         "ISTNDispatchDetail": {
           "include": {
-            "itemGroup": { "select": { "itemGroupName": true } },
-            "itemSubGroup": { "select": { "itemSubGroupName": true } },
+            "itemGroup": { "select": { "nameCode": true } },
+            "itemSubGroup": { "select": { "nameCode": true } },
             "stockStatus": { "select": { "codeValue": true } },
             "uom": { "select": { "codeValue": true } }
 
