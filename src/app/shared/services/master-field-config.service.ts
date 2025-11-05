@@ -1123,7 +1123,7 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -1372,7 +1372,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -1652,7 +1653,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -2381,111 +2383,111 @@ export class MasterFieldConfigService {
                 optionValue: 'codeValue'
               }
             },
-            {
-              name: 'moduleName',
-              label: 'Module Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a Module Type'
-                }
-              },
-              placeholder: 'Select a Module',
-              transformType: 'capitalize',
-              options: {
-                type: 'dependent',
-                parentField: 'componentType',
-                endpoint: 'quick/search-generalCode',
-                // payload: {
-                //   filters: {
-                //     codeType: ''
-                //   }
-                // },
-                payload: {
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              }
-            },
-            {
-              name: 'componentName',
-              label: 'Component Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a Component Name'
-                }
-              },
-              placeholder: 'Select a component',
-              options: {
-                type: 'dependent',
-                parentField: 'componentType',
-                endpoint: 'quick/search-generalCode',
-                // payload: {
-                //   filters: {
-                //     codeType: ''
-                //   }
-                // },
-                payload: {
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue',
-                preserveParentValue: true
-              }
-            },
-            {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-            },
-            {
+            // {
+            //   name: 'moduleName',
+            //   label: 'Module Name',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'select',
+            //     editable: true,
+            //     validations: {
+            //       required: true
+            //     },
+            //     errorMessages: {
+            //       required: 'Please select a Module Type'
+            //     }
+            //   },
+            //   placeholder: 'Select a Module',
+            //   transformType: 'capitalize',
+            //   options: {
+            //     type: 'dependent',
+            //     parentField: 'componentType',
+            //     endpoint: 'quick/search-generalCode',
+            //     // payload: {
+            //     //   filters: {
+            //     //     codeType: ''
+            //     //   }
+            //     // },
+            //     payload: {
+            //       sortBy: 'codeValue',
+            //       sortOrder: 'asc'
+            //     },
+            //     optionLabel: 'codeValue',
+            //     optionValue: 'codeValue'
+            //   }
+            // },
+            // {
+            //   name: 'componentName',
+            //   label: 'Component Name',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'select',
+            //     editable: true,
+            //     validations: {
+            //       required: true
+            //     },
+            //     errorMessages: {
+            //       required: 'Please select a Component Name'
+            //     }
+            //   },
+            //   placeholder: 'Select a component',
+            //   options: {
+            //     type: 'dependent',
+            //     parentField: 'componentType',
+            //     endpoint: 'quick/search-generalCode',
+            //     // payload: {
+            //     //   filters: {
+            //     //     codeType: ''
+            //     //   }
+            //     // },
+            //     payload: {
+            //       sortBy: 'codeValue',
+            //       sortOrder: 'asc'
+            //     },
+            //     optionLabel: 'codeValue',
+            //     optionValue: 'codeValue',
+            //     preserveParentValue: true
+            //   }
+            // },
+            // {
+            //   name: 'description',
+            //   label: 'Description',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'text',
+            //     editable: true,
+            //     validations: {
+            //       required: true,
+            //       pattern: '^[A-Za-z\\s]+$'
+            //     },
+            //     errorMessages: {
+            //       required: 'Description is required',
+            //       pattern: 'Description can only contain letters and spaces'
+            //     }
+            //   },
+            //   placeholder: 'Enter Description',
+            // },
+            // {
 
-              name: 'orderNo',
-              label: 'Order Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^(?:[1-9]|[1-4][0-9]|50)$'
-                },
-                errorMessages: {
-                  required: 'Order Number is required',
-                  pattern: 'Enter a number between 1 and 50'
-                }
-              },
-              placeholder: 'Enter Order Number',
-              transformType: 'number-only'
+            //   name: 'orderNo',
+            //   label: 'Order Number',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'number',
+            //     editable: true,
+            //     validations: {
+            //       required: true,
+            //       pattern: '^(?:[1-9]|[1-4][0-9]|50)$'
+            //     },
+            //     errorMessages: {
+            //       required: 'Order Number is required',
+            //       pattern: 'Enter a number between 1 and 50'
+            //     }
+            //   },
+            //   placeholder: 'Enter Order Number',
+            //   transformType: 'number-only'
 
-            },
+            // },
             {
               name: 'parentId',
               label: 'Parent ID',
@@ -2514,6 +2516,10 @@ export class MasterFieldConfigService {
                     optionLabel: 'componentName',
                     optionValue: 'id',
                     payload: {
+                      filters: {
+                        componentType: { equals: 'Component' },
+                        componentName: { contains: '' }
+                      },
                       sortBy: 'componentName',
                       sortOrder: 'asc'
                     }
@@ -2523,6 +2529,10 @@ export class MasterFieldConfigService {
                     optionLabel: 'componentName',
                     optionValue: 'id',
                     payload: {
+                      filters: {
+                        componentType: { equals: 'Component' },
+                        componentName: { contains: '' }
+                      },
                       sortBy: 'componentName',
                       sortOrder: 'asc'
                     }
@@ -2532,6 +2542,10 @@ export class MasterFieldConfigService {
                     optionLabel: 'componentName',
                     optionValue: 'id',
                     payload: {
+                      filters: {
+                        componentType: { equals: 'Module' },
+                        componentName: { contains: '' }
+                      },
                       sortBy: 'componentName',
                       sortOrder: 'asc'
                     }
@@ -5276,7 +5290,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Contact email is required',
@@ -5682,7 +5697,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Contact email is required',
@@ -6062,7 +6078,8 @@ export class MasterFieldConfigService {
                       unique: true,
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -7377,7 +7394,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -7886,7 +7904,8 @@ export class MasterFieldConfigService {
                       type: 'email',
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -8295,7 +8314,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -9967,7 +9987,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\S+@\\S+\\.\\S+$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email is required',
@@ -13020,7 +13041,8 @@ export class MasterFieldConfigService {
                       type: 'email',
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -13090,7 +13112,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',

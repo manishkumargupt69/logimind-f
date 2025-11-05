@@ -162,7 +162,7 @@ export const ORG_ROUTES: Routes = [
         path: 'work-engine/work-engine-form',
         data: { breadcrumb: 'WorkFlow Engine Form' },
         component: WorkEngineFormComponent,
-        canActivate: [FormAccessGuard]
+        // canActivate: [FormAccessGuard]
     },
     {
         path: 'baytransfer',
