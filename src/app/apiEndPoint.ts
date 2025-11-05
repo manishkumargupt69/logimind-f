@@ -389,7 +389,7 @@ export const PAYMENT_TERMS_ENDPOINTS = {
 export const BOOKING_ENDPOINTS = {
     ADD: 'booking/add-booking',
     GET_ALL: 'booking/search-booking',
-    GET_ALL_BR_EXECUTION_PLAN: 'bookingService/search-bookingService',
+    GET_ALL_BR_EXECUTION_PLAN: 'booking/brExecutionPlan',
     UPDATE: 'booking/update-booking',
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',

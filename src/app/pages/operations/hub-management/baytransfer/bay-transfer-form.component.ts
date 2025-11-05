@@ -10,7 +10,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UtilityService } from '@/layout/service/utility.service';
 
 
 export type LocationType = 'Regular' | 'Short' | 'Excess';
@@ -124,6 +125,8 @@ export class BayTransferFormComponent implements OnInit {
     private http: HttpClient,
     private networkService: NetworkService,
       private route: ActivatedRoute,
+      private utilityService: UtilityService,
+      private router: Router,
   ) {
     this.bayTransferForm = this.fb.group({
       branchId: ['', Validators.required],
@@ -316,10 +319,14 @@ export class BayTransferFormComponent implements OnInit {
       };
       this.hubService.addBaytransfer(payload).subscribe({
         next: (res) => {
-          // handle success (show toast, reset form, etc)
+          if(res) {
+            this.utilityService.openSnackBar('Bay Location saved successfully.');
+            this.router.navigate(['operations/hub-management/bay-transfer']);
+          }
+     
         },
         error: (err) => {
-          // handle error (show error toast, etc)
+          this.utilityService.openSnackBar('Error confirming Bay Location.');
         }
       });
     }
@@ -366,12 +373,13 @@ export class BayTransferFormComponent implements OnInit {
           capacityVolume: this.capacityVolume || 0
         }]
       };
-      this.hubService.updateBaytransfer(payload).subscribe({
+      this.hubService.updateBaytransfer(payload,this.bayId).subscribe({
         next: () => {
           this.onPopupCancel();
+          this.utilityService.openSnackBar('Bay Location updated successfully.');
         },
         error: () => {
-          // Optionally show error toast
+          this.utilityService.openSnackBar('Error updating Bay Location.');
         }
       });
     }
