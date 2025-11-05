@@ -1,0 +1,77 @@
+.po-dialog-content {
+	padding: 1.5rem;
+	background: #fff;
+	border-radius: 8px;
+}
+.po-title {
+	margin-bottom: 1.5rem;
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: #2c3e50;
+}
+.po-item-block {
+	margin-bottom: 2rem;
+	border-bottom: 1px solid #eee;
+	padding-bottom: 1rem;
+}
+.po-item-header {
+	display: flex;
+	gap: 1.5rem;
+	font-size: 1rem;
+	margin-bottom: 0.7rem;
+	color: #34495e;
+}
+.po-item-code {
+	font-weight: 600;
+}
+.po-item-desc {
+	color: #888;
+}
+.po-item-qty {
+	margin-left: auto;
+	color: #888;
+}
+.po-vendor-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 0.5rem;
+}
+.po-vendor-table th, .po-vendor-table td {
+	border: 1px solid #e1e1e1;
+	padding: 0.5rem 0.7rem;
+	text-align: left;
+	font-size: 0.95rem;
+}
+.po-vendor-table th {
+	background: #f7f7f7;
+	font-weight: 500;
+}
+.po-no-vendors {
+	color: #888;
+	margin: 0.7rem 0;
+}
+.po-dialog-actions {
+	text-align: right;
+	margin-top: 2rem;
+}
+.po-btn {
+	padding: 0.5rem 1.2rem;
+	border: none;
+	border-radius: 4px;
+	font-size: 1rem;
+	cursor: pointer;
+	margin-left: 0.7rem;
+}
+.po-btn-cancel {
+	background: #e1e1e1;
+	color: #333;
+}
+.po-btn-save {
+	background: #007ad9;
+	color: #fff;
+}
+.po-btn-save:disabled {
+	background: #b3d3f7;
+	color: #fff;
+	cursor: not-allowed;
+}
