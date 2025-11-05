@@ -102,7 +102,9 @@ export class BayTransferListComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters   } : {}),
-   
+    "include": {
+    "branch": true
+    }
     };
     this.hubService.getBaytransfer(apiPayload).subscribe((response:any) => {
       this.rowData = response?.data?.data || [];
