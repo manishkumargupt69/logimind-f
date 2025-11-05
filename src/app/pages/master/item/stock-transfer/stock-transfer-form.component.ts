@@ -20,7 +20,8 @@ import { NetworkService } from '../../network/network.service';
 import { MasterService } from '../../master.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
@@ -31,6 +32,42 @@ import { UtilityService } from '@/layout/service/utility.service';
 })
 
 export class StockTransferFormComponent implements OnInit {
+    ngOnChanges(changes: any) {
+        if (changes.mode && changes.mode.currentValue) {
+            this.mode = changes.mode.currentValue;
+            console.log('STOCK TRANSFER FORM DEBUG: ngOnChanges mode from @Input:', this.mode);
+        }
+        if (changes.model && changes.model.currentValue) {
+            this.model = changes.model.currentValue;
+            console.log('STOCK TRANSFER FORM DEBUG: ngOnChanges model from @Input:', this.model);
+        }
+    }
+    ngAfterViewInit() {
+        console.log('STOCK FORM DEBUG: mode =', this.mode);
+        this.fields.forEach(field => {
+            const visible = this.isFieldVisible(field.name);
+            console.log('STOCK FORM FIELD:', field.name, 'visible:', visible, 'mode:', this.mode);
+        });
+    }
+
+    isFieldVisible(fieldName: string): boolean {
+        if (this.mode === 'add') {
+            return !(fieldName === 'dispatchDate' || fieldName === 'receiveDate');
+        }
+        if (this.mode === 'dispatch') {
+            return (
+                fieldName === 'dispatchDate' ||
+                fieldName === 'fromLocationId' ||
+                fieldName === 'toLocationId' ||
+                fieldName === 'statusId' ||
+                fieldName === 'stockTransferDate'
+            );
+        }
+        if (this.mode === 'receive') {
+            return !(fieldName === 'reason' || fieldName === 'remarks');
+        }
+        return true;
+    }
 
     constructor(
         private http: HttpClient,
@@ -40,7 +77,10 @@ export class StockTransferFormComponent implements OnInit {
         private masterService: MasterService,
         private commonFunctionService: CommonFunctionService,
         private fb: FormBuilder,
-        private confirmationService: ConfirmationService
+        private confirmationService: ConfirmationService,
+        private route: ActivatedRoute,
+        private router: Router,
+
     ) {
         // Initialize form with empty group; will be built in ngOnInit
         this.form = this.fb.group({});
@@ -481,7 +521,7 @@ export class StockTransferFormComponent implements OnInit {
     private utilityService = inject(UtilityService);
 
     onCancel() {
-        this.close.emit();
+        this.router.navigate(['/master/item/stock-transfer']);
     }
     // Static config for fields and tabular columns
     fields: any[] = [
@@ -529,13 +569,23 @@ export class StockTransferFormComponent implements OnInit {
     };
 
     loading = true;
-    @Input() model: any = {};
-    @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
+    @Input() model: any;
+    @Input() mode!: 'add' | 'edit' | 'dispatch' | 'receive';
 
     // Duplicate constructor removed. Only the constructor at the top of the class remains.
 
     async ngOnInit() {
+        // Only log the mode, never overwrite it
+        console.log('STOCK TRANSFER FORM DEBUG: ngOnInit mode:', this.mode);
+        console.log('STOCK TRANSFER FORM DEBUG: ngOnInit mode:', this.mode);
+        console.log('STOCK TRANSFER FORM DEBUG: ngOnInit fields:', this.fields);
         console.log('DEBUG: ngOnInit called, setting up valueChanges subscription');
+        if (!this.model) {
+            this.model = {};
+        }
+        if (!this.model.lines) {
+            this.model.lines = [];
+        }
         // Add custom validator to the form after building it
         const customValidator: ValidatorFn = (control: AbstractControl) => {
             const errors: any = {};
@@ -1043,6 +1093,8 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     onSubmit(form: any) {
+        console.log('STOCK TRANSFER FORM DEBUG: onSubmit mode:', this.mode);
+        console.log('STOCK TRANSFER FORM DEBUG: onSubmit fields:', this.fields);
         if (form.valid) {
             // Use form.getRawValue() for lines so disabled fields (like stockStatusId) are included
             const rawForm = this.form.getRawValue();

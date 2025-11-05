@@ -1,29 +1,38 @@
 <ng-container *ngIf="!loading">
+
 <form [formGroup]="form" (ngSubmit)="onSubmit(form)" autocomplete="off" class="form-container">
 
   <div class="w-full max-w-full box-border px-2">
     <div class="mb-4 flex items-center gap-4">
-  <button type="button" (click)="onCancel()" style="
-    width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #2563eb;
-    display: flex; align-items: center; justify-content: center; background: white; color: #2563eb;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 1.3rem; cursor: pointer; transition: background 0.2s;">
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M15 10H5" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M8 13L5 10L8 7" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
-  <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-    <span class="text-base font-semibold tracking-wide">
-      Stock Transfer
-    </span>
-  </div>
-</div>
+      <button type="button" (click)="onCancel()" style="
+        width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #2563eb;
+        display: flex; align-items: center; justify-content: center; background: white; color: #2563eb;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 1.3rem; cursor: pointer; transition: background 0.2s;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 10H5" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 13L5 10L8 7" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+        <span class="text-base font-semibold tracking-wide">
+          {{
+            mode === 'edit' ? 'Edit Stock Transfer' :
+            mode === 'dispatch' ? 'Dispatch Stock Transfer' :
+            mode === 'receive' ? 'Receive Stock Transfer' :
+            'Add Stock Transfer'
+          }}
+        </span>
+      </div>
+    </div>
     <div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
         <ng-container *ngFor="let field of fields">
           <ng-container *ngIf="field.config.type !== 'tabular' &&
-            !((mode === 'add' && (field.name === 'dispatchDate' || field.name === 'receiveDate')) ||
-              (mode === 'dispatch' && (field.name === 'receiveDate' || field.name === 'reason' || field.name === 'remarks')) ||
-              (mode === 'receive' && (field.name === 'reason' || field.name === 'remarks')))">
+            !(mode === 'add' && (field.name === 'dispatchDate' || field.name === 'receiveDate')) &&
+            !(mode === 'dispatch' && (field.name !== 'dispatchDate' && field.name !== 'fromLocationId' && field.name !== 'toLocationId' && field.name !== 'statusId' && field.name !== 'stockTransferDate')) &&
+            !(mode === 'receive' && (field.name === 'reason' || field.name === 'remarks'))">
+            <script>
+              console.log('STOCK FORM FIELD:', '{{ field.name }}', 'visible:', true, 'mode:', '{{ mode }}');
+            </script>
             <div class="form-field w-full">
               <label [for]="field.name">
                 {{ field.label || 'N/A' }}
@@ -41,7 +50,8 @@
                 (onFilter)="onDropdownFilter(field.name, $event.filter)"
                 [required]="field.config.validations?.required"
                 [style]="{ minHeight: '2.5rem', width: '100%' }"
-                [readonly]="(mode === 'dispatch' && field.name !== 'dispatchDate') || (mode === 'receive' && field.name !== 'receiveDate')"
+                [readonly]="mode === 'dispatch' && field.name !== 'dispatchDate'"
+                [disabled]="mode === 'dispatch' && field.name !== 'dispatchDate' && field.name !== 'fromLocationId' && field.name !== 'toLocationId' && field.name !== 'statusId' && field.name !== 'stockTransferDate'"
                 [ngClass]="{'border-red-500': (field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value === form.get('toLocationId')?.value}"
               ></p-dropdown>
               <div *ngIf="(field.name === 'fromLocationId' || field.name === 'toLocationId') && form.get('fromLocationId')?.value && form.get('toLocationId')?.value && form.get('fromLocationId')?.value === form.get('toLocationId')?.value" class="text-red-500 text-xs mt-1">From and To Location cannot be the same</div>
@@ -55,8 +65,8 @@
                   [placeholder]="field.placeholder" [dateFormat]="'dd-M-yy'"
                   [required]="field.config.validations?.required"
                   [style]="{ minHeight: '2.5rem', width: '100%' }"
-                  [readonlyInput]="mode === 'dispatch' ? field.name !== 'dispatchDate' : (mode === 'receive' ? field.name !== 'receiveDate' : false) || (mode === 'receive' && field.name === 'dispatchDate')"
-                  [disabled]="(mode === 'dispatch' && field.name === 'stockTransferDate') || (mode === 'receive' && (field.name === 'stockTransferDate' || field.name === 'dispatchDate'))"
+                  [readonlyInput]="mode === 'dispatch' ? field.name !== 'dispatchDate' : false"
+                  [disabled]="mode === 'dispatch' && field.name !== 'dispatchDate' && field.name !== 'stockTransferDate'"
                 ></p-calendar>
                   <!-- Dispatch date before stock transfer date error -->
               <div *ngIf="field.name === 'dispatchDate' && customErrors.includes('Dispatch date cannot be before Stock Transfer date.')" class="text-red-500 text-xs mt-1">
@@ -115,14 +125,14 @@
           <table style="width:100%; border-collapse:collapse; table-layout:auto;">
             <colgroup>
               <ng-container *ngFor="let col of field.config.tabular.columns">
-                <col *ngIf="col.name !== 'itemId' && col.name !== 'button' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))" style="min-width:140px; max-width:140px; width:140px;" />
+                <col *ngIf="col.name !== 'itemId' && col.name !== 'button' && !(mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) && !(mode === 'dispatch' && col.name === 'receivedQty')" style="min-width:140px; max-width:140px; width:140px;" />
                 <col *ngIf="col.name === 'button' && mode !== 'receive' && mode !== 'dispatch'" style="min-width:140px; max-width:140px; width:140px;" />
               </ng-container>
             </colgroup>
             <thead>
               <tr>
                 <ng-container *ngFor="let col of field.config.tabular.columns">
-                  <th *ngIf="col.name !== 'button' && col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                  <th *ngIf="col.name !== 'button' && col.name !== 'itemId' && !(mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) && !(mode === 'dispatch' && col.name === 'receivedQty')"
                     style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">
                     {{ col.label }}
                   </th>
@@ -139,7 +149,7 @@
                   <ng-container *ngIf="col.name !== 'button'">
                     <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
                     </ng-container>
-                    <td *ngIf="col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))"
+                    <td *ngIf="col.name !== 'itemId' && !(mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) && !(mode === 'dispatch' && col.name === 'receivedQty')"
                       style="border:1px solid #e0e0e0; padding:4px 8px;">
                       <!-- Item Name Dropdown -->
                       <p-dropdown *ngIf="col.type === 'select' && col.name === 'itemName'"
@@ -206,7 +216,8 @@
                         [placeholder]="col.placeholder || ''"
                         [min]="col.validations?.min"
                         [max]="col.validations?.max"
-                        [readonly]="(col.name === 'requestedQty' && (mode === 'dispatch' || mode === 'receive')) || (mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
+                        [readonly]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'dispatch' && col.name === 'requestedQty') || (mode === 'dispatch' && col.name === 'receivedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
+                        [disabled]="mode === 'dispatch' && col.name !== 'dispatchedQty'"
                         mode="decimal"
                         [ngClass]="{'border-red-500': row.get(col.name)?.value === 0}">
                       </p-inputNumber>
