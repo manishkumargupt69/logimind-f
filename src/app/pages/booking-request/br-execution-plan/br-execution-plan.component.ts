@@ -118,31 +118,64 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-     "include": {
-    "serviceName": {
-      "select": { "codeValue": true }
+     "select": {
+    "bookingNo": true,
+    "servingBranch":{"select":{"branchName":true,"branchCode":true}},
+    "deliveryBranch":{"select":{"branchName":true,"branchCode":true}},
+    "customerName": true,
+    "customerCode": true,
+    "brStatus": {
+      "select": {
+        "codeValue": true
+      }
     },
     "BookingService": {
-      "include": {
-        "bookingRequest": {
+      "select": {
+        "service": {
           "select": {
-            "bookingNo": true,
-            "customerName": true,
-            "transportServiceType": {
-              "select": { "codeValue": true }
+            "serviceCode": true,
+            "description": true,
+            "serviceName": {
+              "select": {
+                "codeValue": true
+              }
             },
-            "consignor": {
-              "select": { "name": true, "address": true }
-            },
-            "consignee": {
-              "select": { "name": true, "address": true }
+            "SubService": {
+              "select": {
+                "id": true,
+                "name": true,
+                "description": true,
+                "JobMaster": {
+                  "select": {
+                    "jobCode": true,
+                    "jobName": {
+                      "select": {
+                        "codeValue": true
+                      }
+                    },
+                    "instructions": true,
+                    "description": true,
+                    "TaskMaster": {
+                      "select": {
+                        "id": true,
+                        "name": true,
+                        "description": true,
+                        "title": true,
+                        "sequence": true,
+                        "madatory": true
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         }
       }
     }
   }
-    };
+};
+
 
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

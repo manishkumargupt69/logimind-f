@@ -36,9 +36,9 @@ export class HubManagementService {
      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
    );
   }
-  updateBaytransfer(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['UPDATE']}`, data
+  updateBaytransfer(data: any ,id:any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${BAY_TRANSFER_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 

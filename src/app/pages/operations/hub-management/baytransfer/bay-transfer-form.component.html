@@ -59,7 +59,11 @@
     </div>
   </div>
   <div class="form-group bay-form-group-responsive">
-    <label>Bay Location Selection</label>
+    <div  style="display: flex;width: 100%; gap: 1rem;">
+ <label>Bay Location Selection</label>
+    <p class="bay-location-instruction" style="justify-content: end;" *ngIf="isEditMode">*(Double click on a cell to edit its location type and volume.)</p>
+    </div>
+   
     <ng-container *ngIf="bayTransferForm.get('rowFrom')?.value && bayTransferForm.get('rowTo')?.value && bayTransferForm.get('columnFrom')?.value && bayTransferForm.get('columnTo')?.value && bayTransferForm.get('heightFrom')?.value && bayTransferForm.get('heightTo')?.value">
       <div style="overflow-x: auto; max-width: 100%;">
         <div style="max-height: 480px; overflow-y: auto;">
@@ -112,7 +116,7 @@
   </div>
   <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem;">
     <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-secondary" (click)="resetSelectedLocations()" [disabled]="selectedLocations.length === 0"></button>
-  <button pButton type="button" label="Save" icon="pi pi-save" class="p-button-primary" (click)="saveBayTransfer()" [disabled]="selectedLocations.length === 0 || bayTransferForm.invalid || (isEditMode && !hasNewLocations)"></button>
+  <button *ngIf="!isEditMode" pButton type="button" label="Save" icon="pi pi-save" class="p-button-primary" (click)="saveBayTransfer()" [disabled]="selectedLocations.length === 0 || bayTransferForm.invalid || (isEditMode && !hasNewLocations)"></button>
   </div>
   </form>
 
