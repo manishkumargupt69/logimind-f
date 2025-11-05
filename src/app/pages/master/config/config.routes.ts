@@ -91,6 +91,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'job/job-master-edit',
+        data: { breadcrumb: 'Job/Task Master form' },
         component: JobMasterEditComponent
     },
     {
@@ -154,7 +155,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'material/material-form',
-        data: { breadcrumb: 'Material Form' },
+        data: { breadcrumb: 'Material Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -182,14 +183,17 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'service/service-master-form',
+        data: { breadcrumb: 'Service/Sub Service Master Form' },
         component: ServiceMasterFormComponent
     },
     {
         path: 'job/job-master-form',
+        data: { breadcrumb: 'Job/Task  Master Form' },
         component: JobMasterFormComponent
     },
     {
         path: 'service/service-edit',
+        data: { breadcrumb: 'Service/Sub Service Master Form' },
         component: ServiceEditComponent
     }
 

@@ -137,30 +137,30 @@
     <div class="consignment-flex-row" style="display: flex; gap: 2rem; width: 100%; align-items: flex-start;">
       <div class="consignment-list eligible" style="flex: 1 1 0; min-width: 0;">
         <h3>Eligible Consignments</h3>
-        <p-table [value]="filteredEligibleConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+        <p-table [value]="filteredEligibleConsignments" dataKey="id" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
           [selection]="selectedConsignments" (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
           <ng-template pTemplate="header">
             <tr>
               <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-              <th>Package Type</th>
-              <th>GHU#/CN#</th>
-              <th>Package#</th>
-              <th># of Packages</th>
-              <th>Wt</th>
-              <th>Vol</th>
-              <th>Destination</th>
+              <th>Doc Type</th>
+              <th>Doc Number</th>
+              <th>Status</th>
+              <th>Receipt Date</th>
+              <th>Branch ID</th>
+              <th>Next Location</th>
+              <th>Damage</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
             <tr [ngClass]="getRowClass(row)">
               <td></td>
-              <td>{{row.packageType}}</td>
-              <td>{{row.ghuOrCn}}</td>
-              <td>{{row.packageNumber}}</td>
-              <td>{{row.packageCount}}</td>
-              <td>{{row.weight}}</td>
-              <td>{{row.volume}}</td>
-              <td>{{row.destination}}</td>
+              <td>{{row.docType}}</td>
+              <td>{{row.docNumber}}</td>
+              <td>{{row.status}}</td>
+              <td>{{row.receiptDate}}</td>
+              <td>{{row.branchId}}</td>
+              <td>{{row.nextLocationId}}</td>
+              <td>{{row.damage ? 'Yes' : 'No'}}</td>
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
@@ -175,13 +175,13 @@
         <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
-              <th>Package Type</th>
-              <th>GHU#/CN#</th>
-              <th># of Packages</th>
-              <th>Wt</th>
-              <th>Vol</th>
-              <th>Destination</th>
-              <th>Damaged</th>
+              <th>Doc Type</th>
+              <th>Doc Number</th>
+              <th>Status</th>
+              <th>Receipt Date</th>
+              <th>Branch ID</th>
+              <th>Next Location</th>
+              <th>Damage</th>
               <th>Damage Type</th>
               <th>Remarks</th>
               <th>Location</th>
@@ -190,27 +190,27 @@
           </ng-template>
           <ng-template pTemplate="body" let-row>
             <tr>
-              <td>{{row.packageType}}</td>
-              <td>{{row.ghuOrCn}}</td>
-              <td>{{row.packageCount}}</td>
-              <td>{{row.weight}}</td>
-              <td>{{row.volume}}</td>
-              <td>{{row.destination}}</td>
-              <td>{{row.damaged ? 'Yes' : 'No'}}</td>
+              <td>{{row.docType}}</td>
+              <td>{{row.docNumber}}</td>
+              <td>{{row.status}}</td>
+              <td>{{row.receiptDate}}</td>
+              <td>{{row.branchId}}</td>
+              <td>{{row.nextLocationId}}</td>
+              <td>{{row.damage ? 'Yes' : 'No'}}</td>
               <td>
-                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageType}}</ng-container>
+                <ng-container *ngIf="row.damage; else noDamage">{{row.damageType}}</ng-container>
                 <ng-template #noDamage>-</ng-template>
               </td>
               <td>
-                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageRemarks}}</ng-container>
+                <ng-container *ngIf="row.damage; else noDamage">{{row.damageRemarks}}</ng-container>
                 <ng-template #noDamage>-</ng-template>
               </td>
               <td>
-                <ng-container *ngIf="row.damaged; else noDamage">{{row.damageLocation}}</ng-container>
+                <ng-container *ngIf="row.damage; else noDamage">{{row.damageLocation}}</ng-container>
                 <ng-template #noDamage>-</ng-template>
               </td>
               <td>
-                <ng-container *ngIf="row.damaged && row.damagePhotoUrl; else noDamage"> <img [src]="row.damagePhotoUrl" alt="photo" width="40"> </ng-container>
+                <ng-container *ngIf="row.damage && row.damagePhotoUrl; else noDamage"> <img [src]="row.damagePhotoUrl" alt="photo" width="40"> </ng-container>
                 <ng-template #noDamage>-</ng-template>
               </td>
             </tr>

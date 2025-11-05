@@ -1,5 +1,5 @@
 
-import { Component, OnInit, OnDestroy, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, effect, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -11,7 +11,8 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
-
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { environment } from 'src/environment/environment';
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -78,70 +79,81 @@ interface StepItem {
     MessageService
   ]
 })
-export  class CnManagementCreateComponent implements OnInit, OnDestroy {
+export class CnManagementCreateComponent implements OnInit, OnDestroy {
+
+  private commonFunctionService = inject(CommonFunctionService);
+
+  endpoints = {
+    customer: 'customer/search-customer',
+    consignorConsignee: 'consignorConsignee/search-consignorConsignee',
+    service: 'service/search-service',
+    material: 'material/search-material',
+    quickCode: 'quick/search-generalCode',
+    ghu: 'GHU/search-GHU'
+  }
   // Helper: get label from value for a given field (same as booking create)
-   isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any): boolean {
+  isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any): boolean {
     if (!array || !newValue) return false;
     const keyList = Array.isArray(keys) ? keys : [keys];
-      return array.controls.some((control, idx) => {
-    let duplicateField: string | null = null;
-        const isDuplicate = keyList.every(key => {
-          let result;
-          if (key === 'dimensions') {
-            const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-            const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-            result = valA === valB;
-          } else {
-            result = control.get(key)?.value === newValue[key];
-          }
-          if (!result && duplicateField === null) duplicateField = key;
-          return result;
-        });
-        if (isDuplicate) {
-          console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
-          keyList.forEach(key => {
-            let valA = control.get(key)?.value;
-            let valB = newValue[key];
-            if (key === 'dimensions') {
-              valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-              valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-            }
-            console.log(`Field '${key}': existing='${valA}', new='${valB}'`);
-          });
+    return array.controls.some((control, idx) => {
+      let duplicateField: string | null = null;
+      const isDuplicate = keyList.every(key => {
+        let result;
+        if (key === 'dimensions') {
+          const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          result = valA === valB;
+        } else {
+          result = control.get(key)?.value === newValue[key];
         }
-        return isDuplicate;
+        if (!result && duplicateField === null) duplicateField = key;
+        return result;
       });
+      if (isDuplicate) {
+        console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
+        keyList.forEach(key => {
+          let valA = control.get(key)?.value;
+          let valB = newValue[key];
+          if (key === 'dimensions') {
+            valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+            valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          }
+          console.log(`Field '${key}': existing='${valA}', new='${valB}'`);
+        });
+      }
+      return isDuplicate;
+    });
   }
   fieldVisibilityConfig = CN_MANAGEMENT_FORM_VISIBILITY_CONFIG;
 
-   previewedDocumentUrl: string | null = null;
+  previewedDocumentUrl: string | null = null;
   previewType: 'pdf' | 'image' | 'download' | null = null;
   documentsToDelete: string[] = [];
-  
+
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
-  
+
   // Form and step properties
   cnForm!: FormGroup;
   currentStep = 1;
   totalSteps = 8;
   isEditMode = false;
   bookingId: string | null = null;
-  
+
   // Editing properties
   editingInvoiceIndex: number | null = null;
   editingChargeIndex: number | null = null;
   editingShipmentIndex: number | null = null;
   editingInstructionIndex: number | null = null;
   editingDocumentIndex: number | null = null;
-  
+
   // Temporary form groups for editing
   tempInvoiceForm!: FormGroup;
   tempChargeForm!: FormGroup;
   tempShipmentForm!: FormGroup;
   tempInstructionForm!: FormGroup;
   tempDocumentForm!: FormGroup;
-  
+
   // Steps configuration
   steps: StepItem[] = [
     { label: 'Basic Info', command: () => this.goToStep(1) },
@@ -153,9 +165,9 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     { label: 'Service Jobs', command: () => this.goToStep(7) },
     { label: 'Review', command: () => this.goToStep(8) }
   ];
-  
+
   // Dropdown options
-    gcTypeOptions: any[] = [];
+  gcTypeOptions: any[] = [];
   customerTypeOptions: any[] = [];
   cnStatusOptions: any[] = [];
   transportServiceTypeOptions: any[] = [];
@@ -163,7 +175,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
   materialMasterOptions: any[] = [];
   eWaybillOptions: any[] = [];
   servingBranchOptions: any[] = [];
-   deliveryBranchOptions: any[] = [];
+  deliveryBranchOptions: any[] = [];
   selectedBranch: string = '';
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
@@ -181,17 +193,17 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   containsOptions: any[] = [];
-  
+
   // Additional Services Reorder
   selectedBookingService: any[] = [];
   draggedItemIndex: number | null = null;
-  
+
   // Booking Location Display
   bookingLocationDisplay: string = '';
-  
+
   // Service Jobs properties
   serviceJobsData: any[] = [];
-  
+
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
   displayChargeArray: any[] = [];
@@ -234,7 +246,7 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     height: 1
   };
 
-  
+
   // Form arrays
   get ChargeArray(): FormArray {
     return this.cnForm?.get('Charge') as FormArray || this.fb.array([]);
@@ -267,12 +279,12 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     private configService: ConfigService,
     private partyService: PartyService,
     private masterDataService: MasterDataService,
-     private branchCommunicationService: BranchCommunicationService
+    private branchCommunicationService: BranchCommunicationService
   ) { }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
-      this.tempInvoiceForm = this.fb.group({
+    this.tempInvoiceForm = this.fb.group({
       invoiceNumber: ['', [Validators.required]],
       invoiceDate: [null, [Validators.required]],
       value: [null, [Validators.required]],
@@ -291,9 +303,9 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
       taxValue: [null, [Validators.required, Validators.min(0)]],
       totalAmount: [null, [Validators.required, Validators.min(1)]]
     });
-  this.tempShipmentForm = this.fb.group({
+    this.tempShipmentForm = this.fb.group({
       ghuid: ['', [Validators.required]],
-      ghuDescription: ['',[Validators.required]],
+      ghuDescription: ['', [Validators.required]],
       ghuSrNo: [''],
       ghuName: ['', [Validators.required]],
       ghuCode: ['', [Validators.required]],
@@ -308,85 +320,85 @@ export  class CnManagementCreateComponent implements OnInit, OnDestroy {
     });
 
     this.tempInstructionForm = this.fb.group({
-      instructionType: ['', ],
-      instructionName: ['', ],
+      instructionType: ['',],
+      instructionName: ['',],
       description: [''],
       isAutoPopulated: [false]
     });
 
     this.tempDocumentForm = this.fb.group({
-      documentName: ['', ],
-      documentType: ['', ],
-      fileUpload: [null, ],
+      documentName: ['',],
+      documentType: ['',],
+      fileUpload: [null,],
       description: [''],
     });
   }
-isFieldVisible(fieldKey: string): boolean {
+  isFieldVisible(fieldKey: string): boolean {
     const config = this.fieldVisibilityConfig.find((f: any) => f.key === fieldKey);
     if (!config) return true;
     if (config.visible === false) return false;
     if (!config.condition || Object.keys(config.condition).length === 0) {
       return config.visible === undefined || config.visible === true;
     }
-  const getLabel = (field: string, value: any): string => {
-    if (value === null || value === undefined) return '';
-    switch (field) {
-      case 'transportServiceTypeId':
-        return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
-      case 'transportSubServiceId':
-        return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
-      case 'customerId':
-        return this.getLabelFromOptions(value, this.customerOptions);
-      case 'consignorId':
-        return this.getLabelFromOptions(value, this.consignorOptions);
-      case 'consigneeId':
-        return this.getLabelFromOptions(value, this.consigneeOptions);
-      case 'riskCoverId':
-        return this.getLabelFromOptions(value, this.riskCoverOptions);
-      case 'gcTypeId':
-        return this.getLabelFromOptions(value, this.gcTypeOptions);
-      case 'customerContractId':
-        return this.getLabelFromOptions(value, this.customerContractId);
-      case 'bookingBranchId':
-        return this.getLabelFromOptions(value, this.servingBranchOptions);
-      case 'servingBranchId':
-        return this.getLabelFromOptions(value, this.servingBranchOptions);
-      case 'deliveryBranchId':
-        return this.getLabelFromOptions(value, this.deliveryBranchOptions);
-      case 'ghuid':
-        return this.getLabelFromOptions(value, this.ghuOptions);
-      case 'materialId':
-        return this.getLabelFromOptions(value, this.materialMasterOptions);
-      case 'UOMId':
-        return this.getLabelFromOptions(value, this.UOMIdOptions);
-      case 'chargeTypeId':
-        return this.getLabelFromOptions(value, this.chargeTypeOptions);
-      case 'taxRate':
-        return this.getLabelFromOptions(value, this.taxRateOptions);
-      case 'instructionType':
-        return this.getLabelFromOptions(value, this.instructionOptions);
-      case 'isHazardous':
-        return this.getLabelFromOptions(value, this.hazardousOptions);
-      case 'documentType':
-        return this.getLabelFromOptions(value, this.documentTypeOptions);
-      case 'contains':
-        return this.getLabelFromOptions(value, this.containsOptions);
-      default:
-        return value;
-    }
-  };
+    const getLabel = (field: string, value: any): string => {
+      if (value === null || value === undefined) return '';
+      switch (field) {
+        case 'transportServiceTypeId':
+          return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
+        case 'transportSubServiceId':
+          return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
+        case 'customerId':
+          return this.getLabelFromOptions(value, this.customerOptions);
+        case 'consignorId':
+          return this.getLabelFromOptions(value, this.consignorOptions);
+        case 'consigneeId':
+          return this.getLabelFromOptions(value, this.consigneeOptions);
+        case 'riskCoverId':
+          return this.getLabelFromOptions(value, this.riskCoverOptions);
+        case 'gcTypeId':
+          return this.getLabelFromOptions(value, this.gcTypeOptions);
+        case 'customerContractId':
+          return this.getLabelFromOptions(value, this.customerContractId);
+        case 'bookingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'servingBranchId':
+          return this.getLabelFromOptions(value, this.servingBranchOptions);
+        case 'deliveryBranchId':
+          return this.getLabelFromOptions(value, this.deliveryBranchOptions);
+        case 'ghuid':
+          return this.getLabelFromOptions(value, this.ghuOptions);
+        case 'materialId':
+          return this.getLabelFromOptions(value, this.materialMasterOptions);
+        case 'UOMId':
+          return this.getLabelFromOptions(value, this.UOMIdOptions);
+        case 'chargeTypeId':
+          return this.getLabelFromOptions(value, this.chargeTypeOptions);
+        case 'taxRate':
+          return this.getLabelFromOptions(value, this.taxRateOptions);
+        case 'instructionType':
+          return this.getLabelFromOptions(value, this.instructionOptions);
+        case 'isHazardous':
+          return this.getLabelFromOptions(value, this.hazardousOptions);
+        case 'documentType':
+          return this.getLabelFromOptions(value, this.documentTypeOptions);
+        case 'contains':
+          return this.getLabelFromOptions(value, this.containsOptions);
+        default:
+          return value;
+      }
+    };
 
-  // Helper: get value from any form (main or temp)
-  const getFormValue = (key: string): any => {
-    if (this.cnForm && this.cnForm.get(key)) return this.cnForm.get(key)?.value;
-    if (this.tempShipmentForm && this.tempShipmentForm.get(key)) return this.tempShipmentForm.get(key)?.value;
+    // Helper: get value from any form (main or temp)
+    const getFormValue = (key: string): any => {
+      if (this.cnForm && this.cnForm.get(key)) return this.cnForm.get(key)?.value;
+      if (this.tempShipmentForm && this.tempShipmentForm.get(key)) return this.tempShipmentForm.get(key)?.value;
       if (this.tempChargeForm && this.tempChargeForm.get(key)) return this.tempChargeForm.get(key)?.value;
       if (this.tempInvoiceForm && this.tempInvoiceForm.get(key)) return this.tempInvoiceForm.get(key)?.value;
       if (this.tempInstructionForm && this.tempInstructionForm.get(key)) return this.tempInstructionForm.get(key)?.value;
       if (this.tempDocumentForm && this.tempDocumentForm.get(key)) return this.tempDocumentForm.get(key)?.value;
       return undefined;
     };
- 
+
     // Helper: Evaluate nested AND/OR condition group (new structure)
     const evaluateConditionGroup = (group: any): boolean => {
       if (!group || !group.operator || !Array.isArray(group.rules)) return true;
@@ -410,7 +422,7 @@ isFieldVisible(fieldKey: string): boolean {
       return true;
     };
 
-     // Helper: Evaluate a single rule (leaf)
+    // Helper: Evaluate a single rule (leaf)
     const evaluateSingleRule = (rule: any): boolean => {
       const formValue = getFormValue(rule.field);
       const labelValue = getLabel(rule.field, formValue);
@@ -458,20 +470,20 @@ isFieldVisible(fieldKey: string): boolean {
       }
     });
 
-  // Initialize form first
-  this.initializeForm();
-  // Now set booking location from local storage (so form exists for patching)
-      this.setBookingLocationFromStorage();
+    // Initialize form first
+    this.initializeForm();
+    // Now set booking location from local storage (so form exists for patching)
+    this.setBookingLocationFromStorage();
     // Initialize temp forms immediately
     this.initializeTempForms();
-    
+
     // Subscribe to branch changes from topbar
     this.branchCommunicationService.branchChange$
       .pipe(takeUntil(this.destroy$))
       .subscribe(({ branchCode, branchId }) => {
         this.updateBookingLocation(branchCode, branchId);
       });
-        setTimeout(() => {
+    setTimeout(() => {
       this.initializeOptions();
       // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
@@ -485,18 +497,18 @@ isFieldVisible(fieldKey: string): boolean {
         });
       }
     }, 0);
-  
+
   }
 
- private setBookingLocationFromStorage(): void {
+  private setBookingLocationFromStorage(): void {
     try {
       const selectedBranch = localStorage.getItem('selectedBranch'); // This is the code
       const selectedBranchId = localStorage.getItem('selectBranchId'); // This is the id
       if (selectedBranch && selectedBranchId) {
         this.bookingLocationDisplay = selectedBranch;
-         // Always set code for display
+        // Always set code for display
         if (this.cnForm) {
-          this.cnForm.patchValue({ bookingBranchId: selectedBranchId }); 
+          this.cnForm.patchValue({ bookingBranchId: selectedBranchId });
         }
       } else {
         this.bookingLocationDisplay = 'Location not set';
@@ -508,29 +520,31 @@ isFieldVisible(fieldKey: string): boolean {
   }
 
   private updateBookingLocation(branchCode: string, branchId: string): void {
-      try {
-        this.bookingLocationDisplay = branchCode;
-        // Update the form control value
-        if (this.cnForm) {
-          this.cnForm.patchValue({ 
-            bookingBranchId: branchId  // Set the booking branch ID with the branch id
-          });
-        }
-      } catch (error) {
-        console.error('Error updating booking location:', error);
-        this.bookingLocationDisplay = 'Error updating location';
+    try {
+      this.bookingLocationDisplay = branchCode;
+      // Update the form control value
+      if (this.cnForm) {
+        this.cnForm.patchValue({
+          bookingBranchId: branchId  // Set the booking branch ID with the branch id
+        });
       }
+    } catch (error) {
+      console.error('Error updating booking location:', error);
+      this.bookingLocationDisplay = 'Error updating location';
     }
+  }
   private loadBookingForEdit(): void {
     if (!this.bookingId) return;
-    const payload = {include: {
-      Charge: true,
-      instructions: true,
-      shipmentDetails: true,
-      invoice: true,
-      attachments : true,
-      BookingService : { include : { service : true } }
-    },}
+    const payload = {
+      include: {
+        Charge: true,
+        instructions: true,
+        shipmentDetails: true,
+        invoice: true,
+        attachments: true,
+        BookingService: { include: { service: true } }
+      },
+    }
 
     this.cnManagementService.getBookingById(this.bookingId, payload).subscribe({
       next: (response) => {
@@ -578,9 +592,9 @@ isFieldVisible(fieldKey: string): boolean {
 
         // Now load dependent branch options
         setTimeout(() => {
-        if (consignorId) this.loadDeliveryBranchOptions();
+          if (consignorId) this.loadDeliveryBranchOptions();
           if (consigneeId) this.loadServingBranchOptions();
-           if (mockBookingData.customerContractId && customerId) {
+          if (mockBookingData.customerContractId && customerId) {
             this.loadContractOptionsByCustomer(customerId);
             // Wait for contract options to load, then patch the contract value
             setTimeout(() => {
@@ -592,7 +606,7 @@ isFieldVisible(fieldKey: string): boolean {
           }
           // Wait for branch options to load, then patch branch fields
           setTimeout(() => {
-             if (mockBookingData.deliveryBranchId) {
+            if (mockBookingData.deliveryBranchId) {
               const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
               if (deliveryOpt) {
                 this.cnForm.patchValue({ deliveryBranchId: deliveryOpt.value });
@@ -611,7 +625,7 @@ isFieldVisible(fieldKey: string): boolean {
               instructions = [],
               shipmentDetails = [],
               invoice = [],
-                BookingService = [],
+              BookingService = [],
               // if present
               ...simpleFields
             } = mockBookingData || {};
@@ -625,57 +639,57 @@ isFieldVisible(fieldKey: string): boolean {
               { key: 'gcTypeId', options: this.gcTypeOptions },
               { key: 'customerContractId', options: this.customerContractId }
             ];
-              const patchedFields: any = { ...simpleFields };
-              dropdownFields.forEach(field => {
-                let value = (simpleFields as any)[field.key];
-                // For BookingService, use the value from destructure, not simpleFields
-                if (field.key === 'BookingService') {
-                  value = BookingService;
-                }
+            const patchedFields: any = { ...simpleFields };
+            dropdownFields.forEach(field => {
+              let value = (simpleFields as any)[field.key];
+              // For BookingService, use the value from destructure, not simpleFields
+              if (field.key === 'BookingService') {
+                value = BookingService;
+              }
               if (value && Array.isArray(field.options)) {
-                  if (field.key === 'BookingService') {
-                    // BookingService is an array, need to map to option values
-                    let bookingServiceIds: any[] = [];
-                    let bookingServiceOrder: any[] = [];
+                if (field.key === 'BookingService') {
+                  // BookingService is an array, need to map to option values
+                  let bookingServiceIds: any[] = [];
+                  let bookingServiceOrder: any[] = [];
 
-                    if (Array.isArray(value)) {
-                        bookingServiceIds = value.map((item: any) => item.serviceId);
-                      bookingServiceOrder = value.map((item: any) => item.order);
-                    }
-                    const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
-                    // Sort matchedOptions by order from API
-                    matchedOptions.sort((a: any, b: any) => {
-                      const aIdx = bookingServiceIds.indexOf(a.value);
-                      const bIdx = bookingServiceIds.indexOf(b.value);
-                      return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
-                    });
-                    patchedFields[field.key] = matchedOptions.map((opt: any) => opt.value);
-                      this.selectedBookingService = matchedOptions;
-                  } else {
-                    let match: any = field.options.find((opt: any) => (opt.id || opt.value) === value);
-                    if (!match && typeof value === 'object' && value.id) {
-                      match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
-                    }
-                    if (match) {
-                      patchedFields[field.key] = match.value;
-                      if (field.key === 'transportServiceTypeId') {
-                        patchedFields['transportServiceTypeLabel'] = match.label;
-                      }
-                      if (field.key === 'transportSubServiceId') {
-                        patchedFields['transportSubServiceLabel'] = match.label;
-                      }
-                    } else {
-                      patchedFields[field.key] = value;
-                    }
+                  if (Array.isArray(value)) {
+                    bookingServiceIds = value.map((item: any) => item.serviceId);
+                    bookingServiceOrder = value.map((item: any) => item.order);
                   }
+                  const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
+                  // Sort matchedOptions by order from API
+                  matchedOptions.sort((a: any, b: any) => {
+                    const aIdx = bookingServiceIds.indexOf(a.value);
+                    const bIdx = bookingServiceIds.indexOf(b.value);
+                    return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
+                  });
+                  patchedFields[field.key] = matchedOptions.map((opt: any) => opt.value);
+                  this.selectedBookingService = matchedOptions;
+                } else {
+                  let match: any = field.options.find((opt: any) => (opt.id || opt.value) === value);
+                  if (!match && typeof value === 'object' && value.id) {
+                    match = field.options.find((opt: any) => (opt.id || opt.value) === value.id);
+                  }
+                  if (match) {
+                    patchedFields[field.key] = match.value;
+                    if (field.key === 'transportServiceTypeId') {
+                      patchedFields['transportServiceTypeLabel'] = match.label;
+                    }
+                    if (field.key === 'transportSubServiceId') {
+                      patchedFields['transportSubServiceLabel'] = match.label;
+                    }
+                  } else {
+                    patchedFields[field.key] = value;
+                  }
+                }
               }
             });
             // Patch all other fields first
             this.cnForm.patchValue(patchedFields);
-              // Ensure selectedBookingService is set after patching form
-              if (patchedFields['BookingService'] && Array.isArray(patchedFields['BookingService'])) {
-                this.selectedBookingService = this.BookingServiceOptions.filter(opt => patchedFields['BookingService'].includes(opt.value));
-              }
+            // Ensure selectedBookingService is set after patching form
+            if (patchedFields['BookingService'] && Array.isArray(patchedFields['BookingService'])) {
+              this.selectedBookingService = this.BookingServiceOptions.filter(opt => patchedFields['BookingService'].includes(opt.value));
+            }
             // Now patch date fields explicitly (after other fields)
             const dateFields = ['gcDate', 'edd', 'pickupDateTime', 'rdd'];
             const datePatch: any = {};
@@ -705,7 +719,7 @@ isFieldVisible(fieldKey: string): boolean {
               });
             }
 
-         
+
 
             // Patch Charge array
             const chargeArray = this.cnForm.get('Charge') as FormArray;
@@ -762,7 +776,7 @@ isFieldVisible(fieldKey: string): boolean {
             const invoiceArray = this.cnForm.get('invoice') as FormArray;
             invoiceArray.clear();
             (invoice || []).forEach((item: any) => {
-                // Robustly parse 'YYYY-MM-DD HH:mm:ss' as IST
+              // Robustly parse 'YYYY-MM-DD HH:mm:ss' as IST
               function parseISTDate(str: any): Date | null {
                 if (!str) return null;
                 if (str instanceof Date) return str;
@@ -817,21 +831,21 @@ isFieldVisible(fieldKey: string): boolean {
 
 
             this.tempDocumentForm = this.fb.group({
-              documentName: ['', ],
-              documentType: ['', ],
-              fileUpload: [null, ],
+              documentName: ['',],
+              documentType: ['',],
+              fileUpload: [null,],
               description: [''],
             });
           }, 300);
         }, 300);
       },
-     
+
     });
 
 
 
-      }
-  
+  }
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -920,7 +934,7 @@ isFieldVisible(fieldKey: string): boolean {
       // Clear everything
       this.clearDocumentForm();
       this.currentDocumentDetails = null;
-      
+
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
@@ -945,9 +959,9 @@ isFieldVisible(fieldKey: string): boolean {
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-  this.uploadedFiles = files;
-  console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
-  this.updateDocumentsArray();
+    this.uploadedFiles = files;
+    console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
+    this.updateDocumentsArray();
   }
 
   onFilePreview(file: UploadedFile) {
@@ -960,9 +974,9 @@ isFieldVisible(fieldKey: string): boolean {
     console.log('Download file:', file.name);
   }
 
- 
+
   onFileDelete(fileId: string) {
-        console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
+    console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
 
     // Find the file in displayDocumentArray or uploadedFiles
     const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
@@ -1003,48 +1017,48 @@ isFieldVisible(fieldKey: string): boolean {
     try {
       this.cnForm = this.fb.group({
         // Basic Information - in exact sequence as specified
-        customerPRRef: ['', ], // Should be Unique for same customer
-        riskCoverAmount: ['', ], // Risk Cover Amount,
-        remarks: ['', ], // Remarks
+        customerPRRef: ['',], // Should be Unique for same customer
+        riskCoverAmount: ['',], // Risk Cover Amount,
+        remarks: ['',], // Remarks
         gcTypeId: [''], // CN Type
-        gcDate: [new Date(), ], // Default System Date
-        pickupDateTime: [new Date(), ], // Default System Date
+        gcDate: [new Date(),], // Default System Date
+        pickupDateTime: [new Date(),], // Default System Date
         customerCode: [''], // Customer Code/Name
         customerName: [''], // Customer Code/Name
-        customerId: ['', ], // Customer Code/Name
-        transportServiceTypeId: ['', ], // Transportation Service Type
-        transportSubServiceId: ['', ], // Transportation Sub Service Type
-        BookingService: [[], ], // Additional Services - Multiple Selection
-        consignorId: ['', ], // Consignor ID (for API)
-        consignorCode: ['', ], // Consignor Code (for API)
-         consignorName: ['', ], // Consignor Name (display)
-         consignorAddress: ['', ], // Consignor Address
-         consigneeId: ['', ], // Consignee ID (for API)
-         consigneeName: ['', ], // Consignee Name (display)
-         consigneeAddress: ['', ], // Consignee Address
-         consigneeCode: ['', ], // Consignee Code
-         consigneeEmail: ['', ], // Consignee Email
-         consigneeMobile: ['', ], // Consignee Mobile
-        customerContractId: [[], ], // Customer Contract (Display)
+        customerId: ['',], // Customer Code/Name
+        transportServiceTypeId: ['',], // Transportation Service Type
+        transportSubServiceId: ['',], // Transportation Sub Service Type
+        BookingService: [[],], // Additional Services - Multiple Selection
+        consignorId: ['',], // Consignor ID (for API)
+        consignorCode: ['',], // Consignor Code (for API)
+        consignorName: ['',], // Consignor Name (display)
+        consignorAddress: ['',], // Consignor Address
+        consigneeId: ['',], // Consignee ID (for API)
+        consigneeName: ['',], // Consignee Name (display)
+        consigneeAddress: ['',], // Consignee Address
+        consigneeCode: ['',], // Consignee Code
+        consigneeEmail: ['',], // Consignee Email
+        consigneeMobile: ['',], // Consignee Mobile
+        customerContractId: [[],], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
-        servingBranchId: [''], 
+        servingBranchId: [''],
         deliveryBranchId: [''], //
         bookingBranchId: [''], // Will be updated by updateBookingLocation 
-        rdd: ['', ], // RDD (User Enterable, Can't be earlier than EDD)
-        riskCoverId: ['', ], // Risk Cover (Carrier or Customer)
+        rdd: ['',], // RDD (User Enterable, Can't be earlier than EDD)
+        riskCoverId: ['',], // Risk Cover (Carrier or Customer)
         materialId: [''], // Main Product/Material (for API)
         gcStatusId: [''], // CN Status (Display only – Draft)
-        
+
         // Arrays
         Charge: this.fb.array([]),
         instructions: this.fb.array([]),
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
         documents: this.fb.array([]),
-             
+
       });
-      
-      
+
+
       // Arrays start empty - no automatic initialization
     } catch (error) {
       console.error('Error initializing form:', error);
@@ -1053,30 +1067,44 @@ isFieldVisible(fieldKey: string): boolean {
 
   private initializeOptions(): void {
     // Transport service type options
-    
+
 
     // Sub service type options
-    
+
 
     // Customer options will be loaded from API
     this.loadCustomerOptions();
+    this.loadServiceTypeOptions();
+
+    // Use typeahead API for TransportServiceType on load
     this.loadTransportServiceTypeOptions();
-    this.loadConsignorConsigneeOptions();
+    this.loadGcTypeOptions();
+    this.loadTaxRateOptions();
+    this.loadChargeTypeOptions();
+    this.loadUOMIdOptions();
+    this.loadTransportSubServiceIdOptions();
+    this.loadRiskCoverOptions();
+    this.loadCnStatusOptions();
+
+    this.loadTransportServiceTypeOptions();
+    // this.loadConsignorConsigneeOptions();
+    this.loadConsignorOptions();
+    this.loadConsigneeOptions();
     this.loadGHUOptions();
-    this.loadServiveTypeOptions();
+
     this.loadMaterialMasterOptions();
     // Initialize contract options with "Select Customer First" message
     this.customerContractId = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
-  
+
     this.deliveryBranchOptions = [
       { label: 'Select Consignor First', value: '', disabled: true }
     ];
     this.servingBranchOptions = [
       { label: 'Select Consignee First', value: '', disabled: true }
     ];
-  
+
 
 
     // Hazardous options
@@ -1085,7 +1113,7 @@ isFieldVisible(fieldKey: string): boolean {
       { label: 'No', value: false }
     ];
 
-  this.eWaybillOptions = [
+    this.eWaybillOptions = [
       { label: 'EWB123456', value: 'EWB123456' },
       { label: 'EWB123457', value: 'EWB123457' }
     ];
@@ -1121,7 +1149,7 @@ isFieldVisible(fieldKey: string): boolean {
     ];
 
     // Load consignor and consignee options
-   
+
   }
 
   // Document management - removed as it's now handled by invoice array
@@ -1183,7 +1211,7 @@ isFieldVisible(fieldKey: string): boolean {
     });
   }
 
- // Charge management - Refactored to use common functions
+  // Charge management - Refactored to use common functions
   addCharge(): void {
     // When opening add charge, reset form and mark controls as untouched
     this.editingChargeIndex = -1;
@@ -1209,14 +1237,14 @@ isFieldVisible(fieldKey: string): boolean {
     Object.keys(this.tempChargeForm.controls).forEach(key => {
       this.tempChargeForm.get(key)?.markAsTouched();
     });
-    
+
     // Ensure taxValue is auto-calculated before validation
     this.calculateTaxValue();
     // Only rely on Validators.min(1) for all except taxRate
     // taxRate can be 0 or more, but must not be null/undefined
     if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
       this.showErrorMessage('Tax Rate is required.');
-          return;
+      return;
 
     }
     // If taxValue is auto-calculated and present, do not show required error
@@ -1251,10 +1279,10 @@ isFieldVisible(fieldKey: string): boolean {
 
   removeCharge(index: number): void {
     this.removeArrayItem(this.ChargeArray, index, 1);
-     this.displayChargeArray = this.ChargeArray.value;
+    this.displayChargeArray = this.ChargeArray.value;
   }
 
-   // Instruction management - Refactored to use common functions
+  // Instruction management - Refactored to use common functions
   addInstruction(): void {
     const defaultValues = { instructionType: '', instructionName: '', description: '', isAutoPopulated: false };
     this.editingInstructionIndex = -1;
@@ -1303,23 +1331,23 @@ isFieldVisible(fieldKey: string): boolean {
       isAutoPopulated: []
     };
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
-}
-/**
- * Dynamically sets required validators for instructionType and instructionName
- * Only required for manual instructions (isAutoPopulated: false)
- */
-private setInstructionValidators(): void {
-  const isManual = !this.tempInstructionForm.get('isAutoPopulated')?.value;
-  if (isManual) {
-    this.tempInstructionForm.get('instructionType')?.setValidators([Validators.required]);
-    this.tempInstructionForm.get('instructionName')?.setValidators([Validators.required]);
-  } else {
-    this.tempInstructionForm.get('instructionType')?.clearValidators();
-    this.tempInstructionForm.get('instructionName')?.clearValidators();
   }
-  this.tempInstructionForm.get('instructionType')?.updateValueAndValidity();
-  this.tempInstructionForm.get('instructionName')?.updateValueAndValidity();
-}
+  /**
+   * Dynamically sets required validators for instructionType and instructionName
+   * Only required for manual instructions (isAutoPopulated: false)
+   */
+  private setInstructionValidators(): void {
+    const isManual = !this.tempInstructionForm.get('isAutoPopulated')?.value;
+    if (isManual) {
+      this.tempInstructionForm.get('instructionType')?.setValidators([Validators.required]);
+      this.tempInstructionForm.get('instructionName')?.setValidators([Validators.required]);
+    } else {
+      this.tempInstructionForm.get('instructionType')?.clearValidators();
+      this.tempInstructionForm.get('instructionName')?.clearValidators();
+    }
+    this.tempInstructionForm.get('instructionType')?.updateValueAndValidity();
+    this.tempInstructionForm.get('instructionName')?.updateValueAndValidity();
+  }
 
 
   cancelInstructionEdit(): void {
@@ -1337,7 +1365,7 @@ private setInstructionValidators(): void {
       });
       return;
     }
-    
+
     this.removeArrayItem(this.instructionsArray, index, 1);
   }
 
@@ -1363,11 +1391,11 @@ private setInstructionValidators(): void {
     });
     // Reset local dimensions object
     this.dimensions = { length: 1, width: 1, height: 1 };
-     // Auto-calculate volume from dimensions
-  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
-    this.tempShipmentForm.patchValue({ dimensions: '', volume});
-  // Show the add goods form (UI logic)
-  this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    // Auto-calculate volume from dimensions
+    const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+    this.tempShipmentForm.patchValue({ dimensions: '', volume });
+    // Show the add goods form (UI logic)
+    this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
   editShipmentDetail(index: number): void {
@@ -1412,18 +1440,18 @@ private setInstructionValidators(): void {
       this.showErrorMessage('Please fill all required goods fields before saving.');
       return;
     }
-  // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-  const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous','goodsValue','hsnCode'];
-      if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
-        this.showErrorMessage('Duplicate goods entry not allowed.');
-        return;
-      }
+    // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
+    const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous', 'goodsValue', 'hsnCode'];
+    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
+      this.showErrorMessage('Duplicate goods entry not allowed.');
+      return;
+    }
     // Save the goods
     const validators = {
       ghuid: [],
     };
-  this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
-  this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
+    this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
   cancelShipmentEdit(): void {
     this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
@@ -1431,7 +1459,7 @@ private setInstructionValidators(): void {
 
   removeShipmentDetail(index: number): void {
     this.removeArrayItem(this.shipmentDetailsArray, index, 1);
-      this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
 
   }
   // Invoice management - Refactored to use common functions
@@ -1448,7 +1476,7 @@ private setInstructionValidators(): void {
   }
 
 
-    editInvoice(index: number): void {
+  editInvoice(index: number): void {
     // Patch: Ensure invoiceDate and expiryDate are set as Date objects
     const invoiceGroup = this.invoiceArray.at(index);
     const invoiceValue = invoiceGroup.value;
@@ -1467,7 +1495,7 @@ private setInstructionValidators(): void {
     this.editingInvoiceIndex = index;
   }
 
-   saveInvoice(): void {
+  saveInvoice(): void {
     // Mark all controls as touched to trigger validation
     Object.keys(this.tempInvoiceForm.controls).forEach(key => {
       this.tempInvoiceForm.get(key)?.markAsTouched();
@@ -1499,7 +1527,7 @@ private setInstructionValidators(): void {
 
   removeInvoice(index: number): void {
     this.removeArrayItem(this.invoiceArray, index, 1);
-      this.displayInvoiceArray = this.invoiceArray.value;
+    this.displayInvoiceArray = this.invoiceArray.value;
 
   }
 
@@ -1507,7 +1535,7 @@ private setInstructionValidators(): void {
   addDocument(): void {
     this.editingDocumentIndex = -1;
     this.tempDocumentForm.reset();
- 
+
   }
 
   editDocument(index: number): void {
@@ -1523,12 +1551,12 @@ private setInstructionValidators(): void {
   saveDocument(): void {
     if (this.tempDocumentForm.valid) {
       const formData = this.tempDocumentForm.value;
-      
+
       if (this.editingDocumentIndex === -1) {
         // Add new document
         this.documentsArray.push(this.fb.group({
-          documentName: [formData.documentName, ],
-          documentType: [formData.documentType, ],
+          documentName: [formData.documentName,],
+          documentType: [formData.documentType,],
           fileUpload: [formData.fileUpload],
           description: [formData.description],
         }));
@@ -1541,7 +1569,7 @@ private setInstructionValidators(): void {
           description: formData.description
         });
       }
-      
+
       this.cancelDocumentEdit();
     }
   }
@@ -1565,45 +1593,45 @@ private setInstructionValidators(): void {
   onDrop(event: DragEvent, dropIndex: number): void {
     event.preventDefault();
     event.stopPropagation();
-    
+
     // Remove drag-over class from all items
     const allItems = document.querySelectorAll('.service-item');
     allItems.forEach(item => item.classList.remove('drag-over'));
-    
+
     if (this.draggedItemIndex !== null && this.draggedItemIndex !== dropIndex) {
       // Reorder the array
       const services = [...this.selectedBookingService];
       const draggedService = services[this.draggedItemIndex];
-      
+
       // Remove the dragged item
       services.splice(this.draggedItemIndex, 1);
-      
+
       // Adjust drop index if dragging down (since we removed an item above)
       const adjustedDropIndex = this.draggedItemIndex < dropIndex ? dropIndex - 1 : dropIndex;
-      
+
       // Insert at new position
       services.splice(adjustedDropIndex, 0, draggedService);
-      
+
       this.selectedBookingService = services;
-      
+
       // Update the form control with the new order
       const newValues = services.map(service => service.value);
       this.cnForm.patchValue({
         BookingService: newValues
       });
     }
-    
+
     this.draggedItemIndex = null;
   }
 
   // File utility methods
   getFileSize(file: File): string {
     if (!file) return '';
-    
+
     const bytes = file.size;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     if (bytes === 0) return '0 Bytes';
-    
+
     const i = Math.floor(Math.log(bytes) / Math.log(1024));
     return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
   }
@@ -1617,7 +1645,7 @@ private setInstructionValidators(): void {
   previewDocument(document: FormGroup): void {
     this.previewedDocument = document;
     this.documentPreviewVisible = true;
-    
+
     // Load text file content if it's a text file
     const file = document.get('fileUpload')?.value;
     if (file && this.isTextFile(file)) {
@@ -1637,9 +1665,9 @@ private setInstructionValidators(): void {
 
   isTextFile(file: File): boolean {
     return file && (
-      file.type === 'text/plain' || 
-      file.type === 'text/html' || 
-      file.type === 'text/css' || 
+      file.type === 'text/plain' ||
+      file.type === 'text/html' ||
+      file.type === 'text/css' ||
       file.type === 'text/javascript' ||
       file.name.endsWith('.txt') ||
       file.name.endsWith('.html') ||
@@ -1670,10 +1698,10 @@ private setInstructionValidators(): void {
 
 
   getContainsLabel(value: string): string {
-    
+
     const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
     if (materialOption) return materialOption?.label;
-    
+
     return value;
   }
 
@@ -1741,7 +1769,7 @@ private setInstructionValidators(): void {
   private validateCurrentStep(): boolean {
     const currentStepFields = this.getStepFields(this.currentStep);
     let isValid = true;
-    
+
     currentStepFields.forEach(fieldName => {
       const control = this.cnForm.get(fieldName);
       if (control && control.invalid) {
@@ -1749,7 +1777,7 @@ private setInstructionValidators(): void {
         isValid = false;
       }
     });
-    
+
     if (!isValid) {
       this.messageService.add({
         severity: 'error',
@@ -1757,7 +1785,7 @@ private setInstructionValidators(): void {
         detail: 'Please fill all required fields in the current step'
       });
     }
-    
+
     return isValid;
   }
 
@@ -1765,14 +1793,14 @@ private setInstructionValidators(): void {
     for (let step = 1; step < targetStep; step++) {
       const stepFields = this.getStepFields(step);
       let stepValid = true;
-      
+
       stepFields.forEach(fieldName => {
         const control = this.cnForm.get(fieldName);
         if (control && control.invalid) {
           stepValid = false;
         }
       });
-      
+
       if (!stepValid) {
         this.messageService.add({
           severity: 'error',
@@ -1787,13 +1815,13 @@ private setInstructionValidators(): void {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-           1: ['customerPRRef', 'gcDate','gcTypeId', 'customerName', 'customerCode','customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode','consignorName', 'consignorAddress', 'consigneeId', 'consigneeName','consigneeCode','consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer','remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
-          2: ['shipmentDetails'], // Goods info - handled through array
-          3: ['Charge'], // Charges - handled through array
-          4: ['instructions'], // Instructions - handled through array
-          5: ['invoice'], // Invoice - handled through array
-          6: ['documents'], // Documents - handled through array
-          7: [], // Service Jobs - no form validation needed
+      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      2: ['shipmentDetails'], // Goods info - handled through array
+      3: ['Charge'], // Charges - handled through array
+      4: ['instructions'], // Instructions - handled through array
+      5: ['invoice'], // Invoice - handled through array
+      6: ['documents'], // Documents - handled through array
+      7: [], // Service Jobs - no form validation needed
       8: [] // Review step
     };
     return stepFields[step] || [];
@@ -1803,49 +1831,49 @@ private setInstructionValidators(): void {
   onSubmit(): void {
     if (this.cnForm.valid) {
       // Form is complete and valid, submit directly
-          this.submitcn();
-    }  else {
+      this.submitcn();
+    } else {
       // Form is incomplete and user hasn't confirmed
-        this.confirmationService.confirm({
-          message: 'Form is incomplete. Do you want to submit anyway?',
-          header: 'Submit Incomplete Form',
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitcn();
-          }
-        });
+      this.confirmationService.confirm({
+        message: 'Form is incomplete. Do you want to submit anyway?',
+        header: 'Submit Incomplete Form',
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.submitcn();
+        }
+      });
     }
   }
-// Utility to recursively clean null/empty/undefined from objects/arrays
- cleanDeep(obj: any, isFieldVisible: (key: string) => boolean): any {
-  if (Array.isArray(obj)) {
-    return obj
-      .map(item => this.cleanDeep(item, isFieldVisible))
-      .filter(item =>
-        item !== null &&
-        item !== undefined &&
-        !(typeof item === 'string' && item.trim() === '') &&
-        !(Array.isArray(item) && item.length === 0) &&
-        (typeof item !== 'object' || Object.keys(item).length > 0)
-      );
-  } else if (obj && typeof obj === 'object') {
-    return Object.keys(obj).reduce((acc, key) => {
-      const value = this.cleanDeep(obj[key], isFieldVisible);
-      if (
-        value !== null &&
-        value !== undefined &&
-        !(typeof value === 'string' && value.trim() === '') &&
-        !(Array.isArray(value) && value.length === 0) &&
-        (typeof value !== 'object' || Object.keys(value).length > 0) &&
-        isFieldVisible(key)
-      ) {
-        acc[key] = value;
-      }
-      return acc;
-    }, {} as any);
+  // Utility to recursively clean null/empty/undefined from objects/arrays
+  cleanDeep(obj: any, isFieldVisible: (key: string) => boolean): any {
+    if (Array.isArray(obj)) {
+      return obj
+        .map(item => this.cleanDeep(item, isFieldVisible))
+        .filter(item =>
+          item !== null &&
+          item !== undefined &&
+          !(typeof item === 'string' && item.trim() === '') &&
+          !(Array.isArray(item) && item.length === 0) &&
+          (typeof item !== 'object' || Object.keys(item).length > 0)
+        );
+    } else if (obj && typeof obj === 'object') {
+      return Object.keys(obj).reduce((acc, key) => {
+        const value = this.cleanDeep(obj[key], isFieldVisible);
+        if (
+          value !== null &&
+          value !== undefined &&
+          !(typeof value === 'string' && value.trim() === '') &&
+          !(Array.isArray(value) && value.length === 0) &&
+          (typeof value !== 'object' || Object.keys(value).length > 0) &&
+          isFieldVisible(key)
+        ) {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as any);
+    }
+    return obj;
   }
-  return obj;
-}
   private submitcn(): void {
     const formValue = this.cnForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
@@ -1875,14 +1903,14 @@ private setInstructionValidators(): void {
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
- 
+
 
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
       const docVal = doc.value ? doc.value : doc;
       const { fileUpload, ...meta } = docVal;
       documentsMeta.push(meta); // Always include metadata
       let realFile = null;
- 
+
       if (fileUpload) {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
@@ -1937,7 +1965,7 @@ private setInstructionValidators(): void {
     };
     formData.append('filesInfo', JSON.stringify(filesInfo));
 
-  
+
 
     if (this.isEditMode && this.bookingId) {
       // Update existing booking (FormData)
@@ -1956,7 +1984,7 @@ private setInstructionValidators(): void {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail:  'Failed to update CN Management'
+              detail: 'Failed to update CN Management'
             });
           }
         },
@@ -2044,7 +2072,7 @@ private setInstructionValidators(): void {
 
   saveAsDraft(): void {
     const formData = this.cnForm.value;
-    
+
     // Send form data directly without cleaning
     this.cnManagementService.saveAsDraft(formData).subscribe({
       next: (response) => {
@@ -2078,7 +2106,7 @@ private setInstructionValidators(): void {
     const controls = this.cnForm?.controls;
     const totalFields = Object.keys(controls)?.length;
     let completedFields = 0;
-    
+
     Object.keys(controls).forEach(key => {
       const control = controls[key];
       if (control instanceof FormArray) {
@@ -2095,7 +2123,7 @@ private setInstructionValidators(): void {
         completedFields++;
       }
     });
-    
+
     return {
       completed: completedFields,
       total: totalFields,
@@ -2128,69 +2156,170 @@ private setInstructionValidators(): void {
   }
 
   // Load customer options from API
-  private loadCustomerOptions(): void {
-    const payload = {
-      "page": 1,
-      "limit": 50,
-     sortBy: 'nameCode',
-       sortOrder: 'asc',
-      "include": { "country": true },
-      "select": { "id": true, "name": true, "code": true }
+  // private loadCustomerOptions(): void {
+  //   const payload = {
+  //     "page": 1,
+  //     "limit": 50,
+  //     sortBy: 'nameCode',
+  //     sortOrder: 'asc',
+  //     "include": { "country": true },
+  //     "select": { "id": true, "name": true, "code": true }
+  //   };
+
+  //   this.partyService.getCustomer(payload).subscribe({
+  //     next: (response: any) => {
+  //       this.customerOptions = response?.data?.data?.map((item: any) => ({
+  //         label: `${item.code || ''} - ${item.name || ''}`,
+  //         value: item.id,
+  //         data: item
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Error loading customers:', error);
+  //       this.customerOptions = [];
+  //     }
+  //   });
+  // }
+  // Typeahead handler for the customer dropdown
+  onCustomerDropdownTypeahead(event: any): void {
+    this.loadCustomerOptions(event?.filter ?? '');
+  }
+
+  // Centralized function for loading customer options (typeahead or initial)
+  private loadCustomerOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.customer; // Adjust if needed
+    // Only use 'filters' for typeahead, do not send 'filter'
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: { country: true },
+      select: { id: true, name: true, code: true }
     };
-    
-    this.partyService.getCustomer(payload).subscribe({
-      next: (response: any) => {
-        this.customerOptions = response?.data?.data?.map((item: any) => ({
+    if (searchTerm) {
+      payload.filters = { name: { contains: searchTerm } };
+    }
+    // Remove 'filter' if present (defensive, in case of previous code)
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.customerOptions = (response?.data?.data || []).map((item: any) => ({
           label: `${item.code || ''} - ${item.name || ''}`,
           value: item.id,
           data: item
-        })) || [];
-      },
-      error: (error: any) => {
+        }));
+      }, (error: any) => {
         console.error('Error loading customers:', error);
         this.customerOptions = [];
-      }
-    });
+      });
   }
 
   // Load consignor and consignee options from API
-  private loadConsignorConsigneeOptions(): void {
-    
-    // Load consignors - using original structure
-    const consignorPayload = {  sortBy: 'nameCode',
-       sortOrder: 'asc',
-    filters: { type: "CONSIGNOR" } };
-    this.configService.getConsignorConsignee(consignorPayload).subscribe({
-      next: (response: any) => {
-        this.consignorOptions = response?.data?.data?.map((item: any) => ({
-          label: item?.name || item?.contactPerson || 'Unknown',
-          value: item?.id,
-          data: item
-        })) || [];
-      },
-      error: (error: any) => {
-        console.error('Error loading consignors:', error);
-        this.consignorOptions = [];
-      }
-    });
+  // private loadConsignorConsigneeOptions(): void {
 
-    // Load consignees - using original structure
-    const consigneePayload = {  sortBy: 'nameCode',
-       sortOrder: 'asc',
-    filters: { type: "CONSIGNEE" } };
-    this.configService.getConsignorConsignee(consigneePayload).subscribe({
-      next: (response: any) => {
-        this.consigneeOptions = response?.data?.data?.map((item: any) => ({
+  //   // Load consignors - using original structure
+  //   const consignorPayload = {
+  //     sortBy: 'nameCode',
+  //     sortOrder: 'asc',
+  //     filters: { type: "CONSIGNOR" }
+  //   };
+  //   this.configService.getConsignorConsignee(consignorPayload).subscribe({
+  //     next: (response: any) => {
+  //       this.consignorOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item?.name || item?.contactPerson || 'Unknown',
+  //         value: item?.id,
+  //         data: item
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Error loading consignors:', error);
+  //       this.consignorOptions = [];
+  //     }
+  //   });
+
+  //   // Load consignees - using original structure
+  //   const consigneePayload = {
+  //     sortBy: 'nameCode',
+  //     sortOrder: 'asc',
+  //     filters: { type: "CONSIGNEE" }
+  //   };
+  //   this.configService.getConsignorConsignee(consigneePayload).subscribe({
+  //     next: (response: any) => {
+  //       this.consigneeOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item?.name || item?.contactPerson || 'Unknown',
+  //         value: item?.id,
+  //         data: item
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Error loading consignees:', error);
+  //       this.consigneeOptions = [];
+  //     }
+  //   });
+  // }
+  // Typeahead handler for the consignor dropdown
+  onConsignorDropdownTypeahead(event: any): void {
+    this.loadConsignorOptions(event?.filter ?? '');
+  }
+
+  // Typeahead handler for the consignee dropdown
+  onConsigneeDropdownTypeahead(event: any): void {
+    this.loadConsigneeOptions(event?.filter ?? '');
+  }
+
+  // Centralized function for loading consignor options (typeahead or initial)
+  private loadConsignorOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
+    const payload: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { type: 'CONSIGNOR' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, name: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
           label: item?.name || item?.contactPerson || 'Unknown',
           value: item?.id,
           data: item
-        })) || [];
-      },
-      error: (error: any) => {
-        console.error('Error loading consignees:', error);
+        }));
+      }, (error: any) => {
+        this.consignorOptions = [];
+      });
+  }
+
+  // Centralized function for loading consignee options (typeahead or initial)
+  private loadConsigneeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
+    const payload: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { type: 'CONSIGNEE' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, name: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item?.name || item?.contactPerson || 'Unknown',
+          value: item?.id,
+          data: item
+        }));
+      }, (error: any) => {
         this.consigneeOptions = [];
-      }
-    });
+      });
   }
 
   // Handle consignor selection and auto-fill address
@@ -2214,8 +2343,8 @@ private setInstructionValidators(): void {
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
-    
-   if (selectedOption && selectedOption.data) {
+
+    if (selectedOption && selectedOption.data) {
       this.cnForm.patchValue({
         consigneeName: selectedOption.label,
         consigneeId: selectedOption.value,
@@ -2224,58 +2353,104 @@ private setInstructionValidators(): void {
         consigneeEmail: selectedOption.data.email,
         consigneeMobile: selectedOption.data.phone,
       });
-     this.loadServingBranchOptions();
+      this.loadServingBranchOptions();
     }
   }
 
 
-  loadMaterialMasterOptions(): void {
-  const  payload ={
-      "page": 1,
-      "limit": 50,
-       sortBy: 'materialName',
-       sortOrder: 'asc',
-      "select": {
-        "materialCode": true,
-        "materialName": true,
-        "id": true,
-        "hsnCode": true,
-        "remarks": true,
-        "Instruction": {
-          "select": {
-            "instruction": {
-              "select": {
-                "name": true,
-                "code": true,
-                "description": true,
-                "instructionType": {
-                  "select": {
-                    "codeValue": true
+  // loadMaterialMasterOptions(): void {
+  //   const payload = {
+  //     "page": 1,
+  //     "limit": 50,
+  //     sortBy: 'materialName',
+  //     sortOrder: 'asc',
+  //     "select": {
+  //       "materialCode": true,
+  //       "materialName": true,
+  //       "id": true,
+  //       "hsnCode": true,
+  //       "remarks": true,
+  //       "Instruction": {
+  //         "select": {
+  //           "instruction": {
+  //             "select": {
+  //               "name": true,
+  //               "code": true,
+  //               "description": true,
+  //               "instructionType": {
+  //                 "select": {
+  //                   "codeValue": true
+  //                 }
+  //               }
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //   }
+
+  //   this.loadPaginatedOptions(
+  //     () => this.configService.getMaterials(payload),
+  //     this.materialMasterOptions,
+  //     ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
+  //     'id',
+  //     'Error loading materials'
+  //   );
+  // }
+  loadMaterialMasterOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.material; // Adjust endpoint if needed
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'materialName',
+      sortOrder: 'asc',
+      select: {
+        materialCode: true,
+        materialName: true,
+        id: true,
+        hsnCode: true,
+        remarks: true,
+        Instruction: {
+          select: {
+            instruction: {
+              select: {
+                name: true,
+                code: true,
+                description: true,
+                instructionType: {
+                  select: {
+                    codeValue: true
                   }
                 }
               }
             }
-       }
+          }
+        }
       }
-   }
-  }
-        
-    this.loadPaginatedOptions(
-      () => this.configService.getMaterials(payload),
-      this.materialMasterOptions,
-      ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
-      'id',
-      'Error loading materials'
-    );
+    };
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'materialName', payload)
+      .subscribe((response: any) => {
+        this.containsOptions = (response?.data?.data || []).map((item: any) => ({
+          label: `${item.materialName || ''} - ${item.hsnCode || ''}`,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.containsOptions = [];
+      });
   }
 
-loadServingBranchOptions(): void {
+  // Typeahead handler for the material master dropdown
+  onMaterialMasterDropdownTypeahead(event: any): void {
+    this.loadMaterialMasterOptions(event?.filter ?? '');
+  }
+  loadServingBranchOptions(): void {
     const selectedConsigneeId = this.cnForm.get('consigneeId')?.value;
-    
+
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-    
+
     const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
-    
+
     this.loadBranchOptions(
       postalCodeId,
       this.servingBranchOptions,
@@ -2291,11 +2466,11 @@ loadServingBranchOptions(): void {
 
   loadDeliveryBranchOptions(): void {
     const selectedConsignorId = this.cnForm.get('consignorId')?.value;
-    
+
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-    
+
     const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
-    
+
     this.loadBranchOptions(
       postalCodeId,
       this.deliveryBranchOptions,
@@ -2309,80 +2484,203 @@ loadServingBranchOptions(): void {
     );
   }
 
-
- 
-
-  loadGHUOptions(): void {
-    const payload = { "page": 1, "limit": 100 , sortBy: 'nameCode',
-       sortOrder: 'asc'
-    };
-    this.loadPaginatedOptions(
-      () => this.masterDataService.getGHUs(payload),
-      this.ghuOptions,
-      ['name', 'code'], // Using name and code fields
-      'id',
-      'Error loading GHUs'
-    );
+  // Typeahead handler for TransportServiceType
+  onTransportServiceTypeTypeahead(event: any): void {
+    this.loadTransportServiceTypeOptions(event?.filter ?? '');
   }
-  loadServiveTypeOptions(): void {
-    const payload = {
-  "page": 1,
-  "limit": 50,
-   sortBy: 'serviceName.codeValue',
-       sortOrder: 'asc',
-  "select": {
-    "id": true,
-    "serviceCode": true,
-    "description": true,
-    "serviceName": {
-      "select": {
-        "codeValue": true
-      }
-    },
-    "SubService": {
-      "select": {
-        "id": true,
-        "name": true,
-        "description": true,
-        "JobMaster": {
-          "select": {
-            "jobCode": true,
-            "jobName": {
-              "select": {
-                "codeValue": true
-              }
-            },
-            "instructions": true,
-            "description": true,
-            "TaskMaster": {
-              "select": {
-                "id": true,
-                "name": true,
-                "description": true,
-                "title": true,
-                "sequence": true,
-                "madatory": true
+
+  // Centralized loader for TransportServiceType with typeahead and common service
+  private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Adjust if needed
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'TransportServiceType' }
+    };
+    if (searchTerm) {
+      payload.filters.codeValue = { contains: searchTerm };
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.transportServiceTypeOptions = [];
+      });
+  }
+
+
+  // loadGHUOptions(): void {
+  //   const payload = {
+  //     "page": 1, "limit": 100, sortBy: 'nameCode',
+  //     sortOrder: 'asc'
+  //   };
+  //   this.loadPaginatedOptions(
+  //     () => this.masterDataService.getGHUs(payload),
+  //     this.ghuOptions,
+  //     ['name', 'code'], // Using name and code fields
+  //     'id',
+  //     'Error loading GHUs'
+  //   );
+  // }
+  // Typeahead handler for the GHU dropdown
+  onGHUTypeahead(event: any): void {
+    this.loadGHUOptions(event?.filter ?? '');
+  }
+
+  // Centralized function for loading GHU options (typeahead or initial)
+  loadGHUOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.ghu; // Make sure this is defined in your endpoints
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (searchTerm) {
+      payload.filters = { name: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
+          label: `${item.name || ''} - ${item.code || ''}`,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.ghuOptions = [];
+      });
+  }
+  // loadServiceTypeOptions(): void {
+  //   const payload = {
+  //     "page": 1,
+  //     "limit": 50,
+  //     sortBy: 'serviceName.codeValue',
+  //     sortOrder: 'asc',
+  //     "select": {
+  //       "id": true,
+  //       "serviceCode": true,
+  //       "description": true,
+  //       "serviceName": {
+  //         "select": {
+  //           "codeValue": true
+  //         }
+  //       },
+  //       "SubService": {
+  //         "select": {
+  //           "id": true,
+  //           "name": true,
+  //           "description": true,
+  //           "JobMaster": {
+  //             "select": {
+  //               "jobCode": true,
+  //               "jobName": {
+  //                 "select": {
+  //                   "codeValue": true
+  //                 }
+  //               },
+  //               "instructions": true,
+  //               "description": true,
+  //               "TaskMaster": {
+  //                 "select": {
+  //                   "id": true,
+  //                   "name": true,
+  //                   "description": true,
+  //                   "title": true,
+  //                   "sequence": true,
+  //                   "madatory": true
+  //                 }
+  //               }
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //   }
+  //   this.masterDataService.getServiceType(payload).subscribe((response: any) => {
+  //     // Store full service data for service jobs component
+  //     this.serviceJobsData = response?.data?.data || [];
+
+  //     // Map for additional services dropdown - using the correct field structure
+  //     this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
+  //       label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+  //       value: this.getFieldValue(item, 'id'),
+  //       data: item // Store full item data
+  //     }));
+  //   });
+  // }
+  // Typeahead handler for the service type dropdown
+  onServiceTypeDropdownTypeahead(event: any): void {
+    this.loadServiceTypeOptions(event?.filter ?? '');
+  }
+
+  // Centralized function for loading service type options (typeahead or initial)
+  private loadServiceTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.service;
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'serviceName.codeValue',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        serviceCode: true,
+        description: true,
+        serviceName: { select: { codeValue: true } },
+        SubService: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            JobMaster: {
+              select: {
+                jobCode: true,
+                jobName: { select: { codeValue: true } },
+                instructions: true,
+                description: true,
+                TaskMaster: {
+                  select: {
+                    id: true,
+                    name: true,
+                    description: true,
+                    title: true,
+                    sequence: true,
+                    madatory: true
+                  }
+                }
               }
             }
           }
         }
-      }
-    }
-  }
-}
-    this.masterDataService.getServiceType(payload).subscribe((response:any) => {
-      // Store full service data for service jobs component
-      this.serviceJobsData = response?.data?.data || [];
-      
-      // Map for additional services dropdown - using the correct field structure
-      this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
-        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
-        value: this.getFieldValue(item, 'id'),
-        data: item // Store full item data
-      }));
-    });
+      }
+    };
+    // Only add 'filters' if searchTerm is present
+    if (searchTerm) {
+      payload.filters = { serviceName: { codeValue: { contains: searchTerm } } };
+    }
+    // Defensive: remove 'filter' if present
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', payload)
+      .subscribe((response: any) => {
+        this.serviceJobsData = response?.data?.data || [];
+        // Do NOT assign to transportServiceTypeOptions here anymore
+        this.BookingServiceOptions = (response?.data?.data || []).map((item: any) => ({
+          label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+          value: this.getFieldValue(item, 'id'),
+          data: item
+        }));
+      }, (error: any) => {
+        // Do nothing for transportServiceTypeOptions here
+      });
   }
-
   onGHUChange(event: any): void {
     const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption?.label) {
@@ -2391,7 +2689,7 @@ loadServingBranchOptions(): void {
         ghuCode: selectedOption?.data?.code,
         ghuName: selectedOption?.data?.name,
         ghuid: selectedOption?.value,
-       });
+      });
     }
   }
 
@@ -2426,16 +2724,16 @@ loadServingBranchOptions(): void {
       }
     }
   }
- // Clear auto-populated instructions
+  // Clear auto-populated instructions
   private clearAutoPopulatedInstructions(): void {
     const instructionsToRemove: number[] = [];
-    
+
     this.instructionsArray.controls.forEach((control, index) => {
       if (control.get('isAutoPopulated')?.value === true) {
         instructionsToRemove.push(index);
       }
     });
-    
+
     // Remove in reverse order to maintain correct indices
     instructionsToRemove.reverse().forEach(index => {
       this.instructionsArray.removeAt(index);
@@ -2452,7 +2750,7 @@ loadServingBranchOptions(): void {
 
 
 
- 
+
 
   onCustomerChange(event: any): void {
     const selected = event.value;
@@ -2483,7 +2781,7 @@ loadServingBranchOptions(): void {
 
   onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
-    
+
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', index.toString());
@@ -2493,7 +2791,7 @@ loadServingBranchOptions(): void {
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
     }
@@ -2502,10 +2800,10 @@ loadServingBranchOptions(): void {
   onDragEnter(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    
+
     const target = event.currentTarget as HTMLElement;
     const targetIndex = Array.from(target.parentElement?.children || []).indexOf(target);
-    
+
     // Only add drag-over class if it's not the same item being dragged
     if (this.draggedItemIndex !== null && this.draggedItemIndex !== targetIndex) {
       target.classList.add('drag-over');
@@ -2522,17 +2820,17 @@ loadServingBranchOptions(): void {
     // Clean up visual feedback
     const target = event.currentTarget as HTMLElement;
     target.classList.remove('drag-over');
-    
+
     // Remove drag-over class from all items
     const allItems = document.querySelectorAll('.service-item');
     allItems.forEach(item => item.classList.remove('drag-over'));
-    
+
     this.draggedItemIndex = null;
   }
 
   removeService(index: number): void {
     this.selectedBookingService.splice(index, 1);
-    
+
     // Update the form control
     const newValues = this.selectedBookingService.map(service => service.value);
     this.cnForm.patchValue({
@@ -2544,11 +2842,11 @@ loadServingBranchOptions(): void {
     const payload = {
       "page": 1,
       "limit": 100,
-       sortBy: 'nameCode',
-       sortOrder: 'asc',
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
       "filters": { "customerId": customerId }
     };
-    
+
     this.loadDropdownOptions(
       () => this.masterDataService.getContract(payload),
       (response) => {
@@ -2557,244 +2855,456 @@ loadServingBranchOptions(): void {
           value: this.getFieldValue(item, 'id'),
           data: item
         })) || [];
-        
+
         // Always prefill the first value if available
         if (options.length > 0) {
           this.cnForm.patchValue({ customerContractId: options[0].value });
         }
-        
+
         return options;
       },
       this.customerContractId,
       'Error loading contracts'
     );
   }
-  loadTransportServiceTypeOptions(): void {
-    
-    // Load TransportServiceType
-    const transportPayload = {  sortBy: 'codeValue',
-       sortOrder: 'asc',
-    filters: { codeType: 'TransportServiceType' } };
-    this.masterDataService.getQuickCode(transportPayload).subscribe({
-      next: (response: any) => {
-        this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
-        this.transportServiceTypeOptions = [];
-      }
-    });
-    // Load booking Status
-    const cnPayload = {  sortBy: 'codeValue',
-       sortOrder: 'asc',
-    filters: { codeType: 'CNSTATUS' } };
-    this.masterDataService.getQuickCode(cnPayload).subscribe({
-      next: (response: any) => {
-        this.cnStatusOptions = response?.data?.data?.map((item: any) => ({
-          label: item.codeValue  || 'Generated',
-          value: item.id
-        })) || [];
+  // loadTransportServiceTypeOptions(): void {
 
-        // Set default to 'Generated' if not already set
-        const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
-        if (draftOption && !this.cnForm.get('gcStatusId')?.value) {
-          this.cnForm.patchValue({ gcStatusId: draftOption.value });
-        }
-      },
-      error: (error: any) => {
+  //   // Load TransportServiceType
+  //   const transportPayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'TransportServiceType' }
+  //   };
+  //   this.masterDataService.getQuickCode(transportPayload).subscribe({
+  //     next: (response: any) => {
+  //       this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || item.name || 'Unknown',
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       this.transportServiceTypeOptions = [];
+  //     }
+  //   });
+  //   // Load booking Status
+  //   const cnPayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'CNSTATUS' }
+  //   };
+  //   this.masterDataService.getQuickCode(cnPayload).subscribe({
+  //     next: (response: any) => {
+  //       this.cnStatusOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || 'Generated',
+  //         value: item.id
+  //       })) || [];
+
+  //       // Set default to 'Generated' if not already set
+  //       const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
+  //       if (draftOption && !this.cnForm.get('gcStatusId')?.value) {
+  //         this.cnForm.patchValue({ gcStatusId: draftOption.value });
+  //       }
+  //     },
+  //     error: (error: any) => {
+  //       this.cnStatusOptions = [];
+  //     }
+  //   });
+  //   // Load Risk Cover
+  //   const riskCoverPayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'RiskCover' }
+  //   };
+  //   this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
+  //     next: (response: any) => {
+  //       this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue,
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       this.riskCoverOptions = [];
+  //     }
+  //   });
+
+  //   // Load transportSubServiceId
+  //   const subServicePayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'transportSubServiceId' }
+  //   };
+  //   this.masterDataService.getQuickCode(subServicePayload).subscribe({
+  //     next: (response: any) => {
+  //       this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || item.name || 'Unknown',
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       this.transportSubServiceIdOptions = [];
+  //     }
+  //   });
+
+  //   // Load UOMId
+  //   const UOMIdPayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'UOM' }
+  //   };
+  //   this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
+  //     next: (response: any) => {
+  //       this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || item.name || 'Unknown',
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Error loading UOMId:', error);
+  //       this.UOMIdOptions = [];
+  //     }
+  //   });
+
+  //   // Load ChargeType
+  //   const chargeTypePayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'ChargeType' }
+  //   };
+  //   this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
+  //     next: (response: any) => {
+  //       this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || item.name || 'Unknown',
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       console.error('Error loading ChargeType:', error);
+  //       this.chargeTypeOptions = [];
+  //     }
+  //   });
+
+  //   // Load TaxRate
+  //   const taxRatePayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'TaxRate' }
+  //   };
+  //   this.masterDataService.getQuickCode(taxRatePayload).subscribe({
+  //     next: (response: any) => {
+  //       this.taxRateOptions = response?.data?.data?.map((item: any) => ({
+  //         label: `${item.codeValue || 'Unknown'}%`,
+  //         value: parseFloat(item.codeValue || '0')
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       this.taxRateOptions = [];
+  //     }
+  //   });
+  //   // Load GC Type
+  //   const gcTypePayload = {
+  //     sortBy: 'codeValue',
+  //     sortOrder: 'asc',
+  //     filters: { codeType: 'CNTYPE' }
+  //   };
+  //   this.masterDataService.getQuickCode(gcTypePayload).subscribe({
+  //     next: (response: any) => {
+  //       this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
+  //         label: item.codeValue || 'Unknown',
+  //         value: item.id
+  //       })) || [];
+  //     },
+  //     error: (error: any) => {
+  //       this.gcTypeOptions = [];
+  //     }
+  //   });
+  // }
+  // Typeahead handler and loader for CN Status
+  onCnStatusTypeahead(event: any): void {
+    this.loadCnStatusOptions(event?.filter ?? '');
+  }
+  loadCnStatusOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'CNSTATUS' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.cnStatusOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || 'Generated',
+          value: item.id
+        }));
+      }, (error: any) => {
         this.cnStatusOptions = [];
-      }
-    });
-    // Load Risk Cover
-    const riskCoverPayload = {  sortBy: 'codeValue',
-       sortOrder: 'asc',
-    filters: { codeType: 'RiskCover' } };
-    this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
-      next: (response: any) => {
-        this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
+      });
+  }
+
+  // Typeahead handler and loader for Risk Cover
+  onRiskCoverTypeahead(event: any): void {
+    this.loadRiskCoverOptions(event?.filter ?? '');
+  }
+  loadRiskCoverOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'RiskCover' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.riskCoverOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue,
           value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
+        }));
+      }, (error: any) => {
         this.riskCoverOptions = [];
-      }
-    });
+      });
+  }
 
-    // Load transportSubServiceId
-    const subServicePayload = { sortBy: 'codeValue',
-       sortOrder: 'asc',
-     filters: { codeType: 'transportSubServiceId' } };
-    this.masterDataService.getQuickCode(subServicePayload).subscribe({
-      next: (response: any) => {
-        this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
+  // Typeahead handler and loader for Transport Sub Service
+  onTransportSubServiceIdTypeahead(event: any): void {
+    this.loadTransportSubServiceIdOptions(event?.filter ?? '');
+  }
+  loadTransportSubServiceIdOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'transportSubServiceId' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.transportSubServiceIdOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
+        }));
+      }, (error: any) => {
         this.transportSubServiceIdOptions = [];
-      }
-    });
+      });
+  }
 
-    // Load UOMId
-    const UOMIdPayload = { sortBy: 'codeValue',
-       sortOrder: 'asc',
-     filters: { codeType: 'UOM' } };
-    this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
-      next: (response: any) => {
-        this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
+  // Typeahead handler and loader for UOM
+  onUOMIdTypeahead(event: any): void {
+    this.loadUOMIdOptions(event?.filter ?? '');
+  }
+  loadUOMIdOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'UOM' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.UOMIdOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
-        console.error('Error loading UOMId:', error);
+        }));
+      }, (error: any) => {
         this.UOMIdOptions = [];
-      }
-    });
+      });
+  }
 
-    // Load ChargeType
-    const chargeTypePayload = {  sortBy: 'codeValue',
-       sortOrder: 'asc',
-    filters: { codeType: 'ChargeType' } };
-    this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
-      next: (response: any) => {
-        this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
+  // Typeahead handler and loader for Charge Type
+  onChargeTypeTypeahead(event: any): void {
+    this.loadChargeTypeOptions(event?.filter ?? '');
+  }
+  loadChargeTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'ChargeType' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.chargeTypeOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue || item.name || 'Unknown',
           value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
-        console.error('Error loading ChargeType:', error);
+        }));
+      }, (error: any) => {
         this.chargeTypeOptions = [];
-      }
-    });
+      });
+  }
 
-    // Load TaxRate
-    const taxRatePayload = {  sortBy: 'codeValue',
-       sortOrder: 'asc',
-    filters: { codeType: 'TaxRate' } };
-    this.masterDataService.getQuickCode(taxRatePayload).subscribe({
-      next: (response: any) => {
-        this.taxRateOptions = response?.data?.data?.map((item: any) => ({
-          label: `${item.codeValue  || 'Unknown'}%`,
+  // Typeahead handler and loader for Tax Rate
+  onTaxRateTypeahead(event: any): void {
+    this.loadTaxRateOptions(event?.filter ?? '');
+  }
+  loadTaxRateOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'TaxRate' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.taxRateOptions = (response?.data?.data || []).map((item: any) => ({
+          label: `${item.codeValue || 'Unknown'}%`,
           value: parseFloat(item.codeValue || '0')
-        })) || [];
-      },
-      error: (error: any) => {
+        }));
+      }, (error: any) => {
         this.taxRateOptions = [];
-      }
-    });
-    // Load GC Type
-    const gcTypePayload = { sortBy: 'codeValue',
-       sortOrder: 'asc',
-     filters: { codeType: 'CNTYPE' } };
-    this.masterDataService.getQuickCode(gcTypePayload).subscribe({
-      next: (response: any) => {
-        this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
+      });
+  }
+
+  // Typeahead handler and loader for GC Type
+  onGcTypeTypeahead(event: any): void {
+    this.loadGcTypeOptions(event?.filter ?? '');
+  }
+  loadGcTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'CNTYPE' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.gcTypeOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue || 'Unknown',
           value: item.id
-        })) || [];
-      },
-      error: (error: any) => {
+        }));
+      }, (error: any) => {
         this.gcTypeOptions = [];
-      }
+      });
+  }
+
+
+  // Charge calculation methods
+  private addChargeCalculationListeners(): void {
+
+    // Clear existing charge calculation subscriptions first to avoid duplicates
+    this.chargeCalculationDestroy$.next();
+    this.chargeCalculationDestroy$.complete();
+    this.chargeCalculationDestroy$ = new Subject<void>();
+
+    // Add new listeners
+    this.tempChargeForm.get('chargeable')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+      this.calculatechargeValue();
+    });
+
+    this.tempChargeForm.get('chargeRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+      this.calculatechargeValue();
+    });
+
+    this.tempChargeForm.get('chargeValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+      this.calculateTaxValue();
+    });
+
+    this.tempChargeForm.get('taxRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+      this.calculateTaxValue();
+    });
+
+    this.tempChargeForm.get('taxValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
+      this.calculateTotalAmount();
     });
   }
 
-    // Charge calculation methods
-    private addChargeCalculationListeners(): void {
-      
-      // Clear existing charge calculation subscriptions first to avoid duplicates
-      this.chargeCalculationDestroy$.next();
-      this.chargeCalculationDestroy$.complete();
-      this.chargeCalculationDestroy$ = new Subject<void>();
-      
-      // Add new listeners
-      this.tempChargeForm.get('chargeable')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculatechargeValue();
-      });
+  private calculatechargeValue(): void {
+    const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
+    const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
+    const chargeValue = (chargeable * chargeRate) / 100;
 
-      this.tempChargeForm.get('chargeRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculatechargeValue();
-      });
-
-      this.tempChargeForm.get('chargeValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculateTaxValue();
-      });
-
-      this.tempChargeForm.get('taxRate')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculateTaxValue();
-      });
-
-      this.tempChargeForm.get('taxValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
-        this.calculateTotalAmount();
-      });
-    }
-
-   private calculatechargeValue(): void {
-     const chargeable = this.tempChargeForm.get('chargeable')?.value || 0;
-     const chargeRate = this.tempChargeForm.get('chargeRate')?.value || 0;
-     const chargeValue = (chargeable * chargeRate) / 100;
-     
-     this.tempChargeForm.patchValue({
-       chargeValue: chargeValue
-     }, { emitEvent: false });
-   }
+    this.tempChargeForm.patchValue({
+      chargeValue: chargeValue
+    }, { emitEvent: false });
+  }
 
   onTaxRateChange(event: any): void {
     // Explicitly trigger tax calculation when tax rate changes
     this.calculateTaxValue();
   }
 
-   private calculateTaxValue(): void {
-     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
-     const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
-     const taxValue = this.roundToDecimals((chargeValue * taxRate) / 100, 3);
-     
-     
-     this.tempChargeForm.patchValue({
-       taxValue: taxValue
-     }, { emitEvent: false });
-     
-     this.calculateTotalAmount();
-   }
+  private calculateTaxValue(): void {
+    const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+    const taxRate = this.tempChargeForm.get('taxRate')?.value || 0;
+    const taxValue = this.roundToDecimals((chargeValue * taxRate) / 100, 3);
 
-   private calculateTotalAmount(): void {
-     const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
-     const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
-     const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
-     
-     this.tempChargeForm.patchValue({
-       totalAmount: totalAmount
-     }, { emitEvent: false });
-   }
 
-   // Charge summary calculation methods
-   getTotalchargeValue(): number {
-     let total = 0;
-     if (this.ChargeArray && this.ChargeArray.length > 0) {
-       this.ChargeArray.controls.forEach((control: any) => {
-         total += control.get('chargeValue')?.value || 0;
-       });
-     }
-     return total;
-   }
+    this.tempChargeForm.patchValue({
+      taxValue: taxValue
+    }, { emitEvent: false });
 
-   getTotalTaxValue(): number {
-     let total = 0;
-     if (this.ChargeArray && this.ChargeArray.length > 0) {
-       this.ChargeArray.controls.forEach((control: any) => {
-         total += control.get('taxValue')?.value || 0;
-       });
-     }
-     return total;
-   }
+    this.calculateTotalAmount();
+  }
 
-     getTotalChargeAmount(): number {
+  private calculateTotalAmount(): void {
+    const chargeValue = this.tempChargeForm.get('chargeValue')?.value || 0;
+    const taxValue = this.tempChargeForm.get('taxValue')?.value || 0;
+    const totalAmount = this.roundToDecimals(chargeValue + taxValue, 3);
+
+    this.tempChargeForm.patchValue({
+      totalAmount: totalAmount
+    }, { emitEvent: false });
+  }
+
+  // Charge summary calculation methods
+  getTotalchargeValue(): number {
+    let total = 0;
+    if (this.ChargeArray && this.ChargeArray.length > 0) {
+      this.ChargeArray.controls.forEach((control: any) => {
+        total += control.get('chargeValue')?.value || 0;
+      });
+    }
+    return total;
+  }
+
+  getTotalTaxValue(): number {
+    let total = 0;
+    if (this.ChargeArray && this.ChargeArray.length > 0) {
+      this.ChargeArray.controls.forEach((control: any) => {
+        total += control.get('taxValue')?.value || 0;
+      });
+    }
+    return total;
+  }
+
+  getTotalChargeAmount(): number {
     let total = 0;
     if (this.ChargeArray && this.ChargeArray.length > 0) {
       this.ChargeArray.controls.forEach((control: any) => {
@@ -2803,8 +3313,8 @@ loadServingBranchOptions(): void {
     }
     return this.roundToDecimals(total, 3);
   }
-   getSelectedServicesData(): any[] {
-  
+  getSelectedServicesData(): any[] {
+
     // Use the reordered services from drag and drop
     const mapped = this.selectedBookingService.map(selectedService => {
       // Find the full service data from serviceJobsData
@@ -2823,7 +3333,7 @@ loadServingBranchOptions(): void {
   limitDecimalPlaces(event: any, decimalPlaces: number = 3): void {
     const value = event.target.value;
     const regex = new RegExp(`^\\d*\\.?\\d{0,${decimalPlaces}}$`);
-    
+
     if (!regex.test(value)) {
       // If input doesn't match pattern, revert to previous valid value
       event.target.value = event.target.getAttribute('data-prev-value') || '';
@@ -2834,7 +3344,7 @@ loadServingBranchOptions(): void {
   }
 
   // ==================== COMMON API LOADING FUNCTIONS ====================
-  
+
   /**
    * Generic function to load dropdown options from API
    * @param apiCall - The API call function
@@ -2853,13 +3363,13 @@ loadServingBranchOptions(): void {
         targetArray.length = 0; // Clear existing options
         const mappedOptions = mappingFunction(response);
         targetArray.push(...mappedOptions);
-        
+
         // Update contains options if this is for article or material master
-        if ( targetArray === this.materialMasterOptions) {
+        if (targetArray === this.materialMasterOptions) {
           this.containsOptions = [...targetArray];
         }
       },
-      error: (error:any) => {
+      error: (error: any) => {
         console.error(errorMessage, error);
         targetArray.length = 0; // Clear on error
       }
@@ -2906,11 +3416,11 @@ loadServingBranchOptions(): void {
    */
   private getFieldValue(item: any, fieldPath: string): string {
     if (!item || !fieldPath) return '';
-    
+
     // Handle nested field paths (e.g., 'serviceName.codeValue')
     const fields = fieldPath.split('.');
     let value = item;
-    
+
     for (const field of fields) {
       if (value && typeof value === 'object' && field in value) {
         value = value[field];
@@ -2918,34 +3428,36 @@ loadServingBranchOptions(): void {
         return '';
       }
     }
-    
+
     return value ? String(value) : '';
   }
 
- /**
-   * Load branch options based on postal code
-   * @param postalCodeId - The postal code ID
-   * @param targetArray - The array to store the options
-   * @param placeholderMessage - Message to show when no postal code selected
-   * @param autoSelectCallback - Callback function to auto-select the first value
-   */
+  /**
+    * Load branch options based on postal code
+    * @param postalCodeId - The postal code ID
+    * @param targetArray - The array to store the options
+    * @param placeholderMessage - Message to show when no postal code selected
+    * @param autoSelectCallback - Callback function to auto-select the first value
+    */
   private loadBranchOptions(
     postalCodeId: string | null,
     targetArray: any[],
     placeholderMessage: string,
     autoSelectCallback?: () => void
   ): void {
-    
+
     if (!postalCodeId) {
       targetArray.length = 0;
       targetArray.push({ label: placeholderMessage, value: '', disabled: true });
       return;
     }
 
-    const payload = { sortBy: 'branchCode',
-       sortOrder: 'asc',
-     filters: { postalCodeId } };
-    
+    const payload = {
+      sortBy: 'branchCode',
+      sortOrder: 'asc',
+      filters: { postalCodeId }
+    };
+
     // Make the API call directly to handle the callback properly
     this.masterDataService.getLocationBranch(payload).subscribe({
       next: (response: any) => {
@@ -2953,11 +3465,11 @@ loadServingBranchOptions(): void {
           label: `${this.getFieldValue(item, 'branchName')} - ${this.getFieldValue(item, 'branchCode')}`,
           value: this.getFieldValue(item, 'id')
         })) || [];
-        
+
         // Clear and update the target array
         targetArray.length = 0;
         targetArray.push(...options);
-        
+
         // Call callback after options are loaded
         if (options.length > 0 && autoSelectCallback) {
           autoSelectCallback();
@@ -2970,7 +3482,7 @@ loadServingBranchOptions(): void {
     });
   }
   // ==================== COMMON FORM ARRAY MANAGEMENT ====================
-  
+
   /**
    * Generic method to add items to form arrays
    * @param formGroup - The temporary form group
@@ -3003,10 +3515,10 @@ loadServingBranchOptions(): void {
   ): void {
     const control = array.at(editingIndex);
     const currentValues = this.getFormGroupValues(control);
-    
+
     // Create a deep copy of the values to avoid direct binding
     const copiedValues = JSON.parse(JSON.stringify(currentValues));
-    
+
     formGroup.patchValue(copiedValues);
   }
 
@@ -3063,29 +3575,29 @@ loadServingBranchOptions(): void {
         // Update existing item
         const control = array.at(editingIndex);
         control.patchValue(formGroup.value);
-        
+
         // Update display array
         this.updateDisplayArray(array, editingIndex, formGroup.value);
       } else {
         // Add new item
         const newGroup = this.createFormGroup(formGroup?.value, validators);
         array.push(newGroup);
-        
+
         // Update display array
         this.updateDisplayArray(array, array?.length - 1, formGroup?.value);
-        
+
         // Update instructions display array if this is an instruction
         if (array === this.instructionsArray) {
           this.updateInstructionsDisplayArray();
         }
       }
-      
+
       // Reset the form
       formGroup?.reset();
-      
+
       // Reset the appropriate editing index
       (this as any)[editingIndexProperty] = null;
-      
+
       this.showSuccessMessage(`${itemName} saved successfully!`);
     } else {
       this.showErrorMessage('Please fill all required fields');
@@ -3108,7 +3620,7 @@ loadServingBranchOptions(): void {
   }
 
   // ==================== COMMON VALIDATION FUNCTIONS ====================
-  
+
   /**
    * Generic method to check if a field is required
    * @param formGroup - The form group to check
@@ -3118,12 +3630,12 @@ loadServingBranchOptions(): void {
   private isFieldRequiredGeneric(formGroup: FormGroup, fieldName: string): boolean {
     const control = formGroup.get(fieldName);
     if (!control) return false;
-    
+
     const validators = control.validator;
     if (validators) {
       return control.hasValidator(Validators.required);
     }
-    
+
     return false;
   }
 
@@ -3151,10 +3663,10 @@ loadServingBranchOptions(): void {
     }
   }
 
- // Dimension calculation methods
+  // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
-  console.log('Dimension change:', dimension, 'value:', event.target.value);
-  console.log('Current dimensions:', this.dimensions);
+    console.log('Dimension change:', dimension, 'value:', event.target.value);
+    console.log('Current dimensions:', this.dimensions);
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
     // Calculate volume and round to 3 decimals
@@ -3172,10 +3684,10 @@ loadServingBranchOptions(): void {
     console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
   }
 
- getCalculatedVolume(): number {
-  // Always return rounded to 3 decimals for consistency
-  const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
-  return this.roundToDecimals(volume, 3);
+  getCalculatedVolume(): number {
+    // Always return rounded to 3 decimals for consistency
+    const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+    return this.roundToDecimals(volume, 3);
   }
 
   getDimensionsString(): string {

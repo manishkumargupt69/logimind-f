@@ -1,9 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeoServiceService } from '../../geo-location/geo-service.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-access-management',
@@ -11,7 +13,20 @@ import { QuickCodeService } from '../../quickCode/quick-code.service';
   imports: [CommonModule, FormsModule, DropdownModule],
   template: `
     <div class="container">
-      <h2>Table Access</h2>
+      <!-- Header row with back button and title -->
+      <div class="flex items-center gap-4 mb-4">
+        <button type="button"
+          (click)="goBack()"
+          class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
+          style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
+          <i class="pi pi-arrow-left text-xl text-blue-700"></i>
+        </button>
+        <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+          <span class="text-base font-semibold tracking-wide">
+            Table Access
+          </span>
+        </div>
+      </div>
       <form (ngSubmit)="onSave()" #accessForm="ngForm" novalidate>
           <div class="mandatory-note">
                All three fields are mandatory to fill.
@@ -147,23 +162,53 @@ import { QuickCodeService } from '../../quickCode/quick-code.service';
         </button>
       </form>
 
-      <!-- Alert messages -->
-      <div *ngIf="alertMessage" [class]="alertClass" class="alert-msg">
-        {{ alertMessage }}
-      </div>
     </div>
   `,
   styles: [`
     /* container and general styles */
     .container {
+      /* Remove stacking context to allow snackbar to overlay */
+      position: static !important;
+      z-index: auto !important;
       margin-left: 0px;
-       margin: 30px auto;   
+      margin: 30px auto;   
       max-width: 900px;
       padding: 30px 40px;
       background: #fff;
       border-radius: 8px;
       box-shadow: 0 2px 15px rgb(0 0 0 / 0.1);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Ensure snackbar is always visible above header */
+    ::ng-deep .mat-snack-bar-container.snackbar-success,
+    ::ng-deep .mat-snack-bar-container.snackbar-error,
+    ::ng-deep .mat-snack-bar-container.snackbar-light {
+      z-index: 9999 !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translateX(-50%) !important;
+      min-width: 300px !important;
+      max-width: 80vw !important;
+      pointer-events: all !important;
+      display: block !important;
+    }
+    /* Optional: style for success/error */
+    ::ng-deep .mat-snack-bar-container.snackbar-success {
+      background: #43a047 !important;
+      color: #fff !important;
+    }
+    ::ng-deep .mat-snack-bar-container.snackbar-error {
+      background: #e53935 !important;
+      color: #fff !important;
+    }
+    ::ng-deep .mat-snack-bar-container.snackbar-light {
+      background: #fff !important;
+      color: #333 !important;
+      border: 1px solid #ccc;
     }
 
     h2 {
@@ -300,22 +345,7 @@ import { QuickCodeService } from '../../quickCode/quick-code.service';
       margin-top: 6px;
     }
 
-    .alert-msg {
-      margin-top: 24px;
-      padding: 14px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 1rem;
-      text-align: center;
-    }
-    .alert-success {
-      background-color: #2ecc71;
-      color: white;
-    }
-    .alert-error {
-      background-color: #e74c3c;
-      color: white;
-    }
+   
 h2 {
   text-align: center;
   margin-bottom: 24px;
@@ -373,16 +403,21 @@ export class AccessManagementComponent implements OnInit {
 
   columnsError = false;
 
-  alertMessage = '';
-  alertClass = '';
+  // Removed alertMessage and alertClass, using snackbar instead
 
   userRoleDisplay = 'Users'; // <-- Default label for user section
 
   private quickCodeService = inject(QuickCodeService);
   private geoService = inject(GeoServiceService);
+  private utilityService = inject(UtilityService);
+  private router = inject(Router);
+
+  goBack() {
+    this.router.navigate(['/master/config/access-management-table']);
+  }
 
   ngOnInit(): void {
-    
+
     const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
     const user = loginInfo?.userData;
 
@@ -437,8 +472,7 @@ export class AccessManagementComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingTables = false;
-        this.showAlert('Failed to load tables.', 'error');
-        console.error('❌ Failed to load tables:', err);
+        this.utilityService.openSnackBar('Failed to load tables.', 'error');
       }
     });
   }
@@ -494,8 +528,7 @@ export class AccessManagementComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingUsers = false;
-        this.showAlert('Failed to load users.', 'error');
-        console.error('❌ Failed to load users:', err);
+        this.utilityService.openSnackBar('Failed to load users.', 'Close', 'snackbar-error');
       }
     });
   }
@@ -528,85 +561,66 @@ export class AccessManagementComponent implements OnInit {
     }
   }
 
-  // onTableChange() {
-  //   if (!this.selectedTable) {
-  //     this.columns = [];
-  //     return;
-  //   }
-
-  //   this.columnsError = false;
-  //   this.loadingColumns = true;
-  //   this.columns = [];
-
-  //   this.geoService.getEffectiveSettingByTableName({ tableName: this.selectedTable }).subscribe({
-  //     next: (res: any) => {
-  //       this.loadingColumns = false;
-  //       const settings = res?.data?.settings || [];
-
-  //       this.columns = settings.map((col: any) => ({
-  //         ...col,
-  //         selected: false
-  //       }));
-  //     },
-  //     error: (err: any) => {
-  //       this.loadingColumns = false;
-  //       this.showAlert('Failed to load columns.', 'error');
-  //       console.error('❌ Failed to load columns:', err);
-  //     }
-  //   });
-  // }
-onTableChange() {
-  if (!this.selectedTable || !this.selectedUser) {
-    this.columns = [];
-    return;
-  }
-
-  this.columnsError = false;
-  this.loadingColumns = true;
-  this.columns = [];
-
-  const payload = {
-    tableName: this.selectedTable,
-    targetUserId: this.selectedUser
-  };
-
-  this.geoService.getEffectiveSettingByTableName(payload).subscribe({
-    next: (res: any) => {
-      this.loadingColumns = false;
-      const settings = res?.data?.settings || [];
-
-      console.log('🟡 Selected Table:', this.selectedTable);
-      console.log('🟡 Selected User:', this.selectedUser);
-      console.log('🟢 API response columns:', settings);
-
-      this.columns = settings.map((col: any) => ({
-        field: col.field,
-        headerName: col.headerName || col.name || col.field,
-        selected: false
-      }));
-
-      console.log('🧩 Final mapped columns:', this.columns);
-    },
-    error: (err: any) => {
-      this.loadingColumns = false;
-      this.showAlert('Failed to load columns.', 'error');
-      console.error('❌ Failed to load columns:', err);
+  onTableChange() {
+    if (!this.selectedTable || !this.selectedUser) {
+      this.columns = [];
+      return;
     }
-  });
-}
+
+    this.columnsError = false;
+    this.loadingColumns = true;
+    this.columns = [];
+
+    // Step 1: Get admin's columns for the table
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+    const adminPayload = { tableName: this.selectedTable || '', targetUserId: currentUser.id };
+    this.geoService.getEffectiveSettingByTableName(adminPayload).subscribe({
+      next: (adminRes: any) => {
+        const adminSettings = adminRes?.data?.settings || [];
+
+        // Step 2: Get selected user's columns for the table
+        const userPayload = { tableName: this.selectedTable || '', targetUserId: this.selectedUser };
+        this.geoService.getEffectiveSettingByTableName(userPayload).subscribe({
+          next: (userRes: any) => {
+            this.loadingColumns = false;
+            const userSettings = userRes?.data?.settings || [];
+            const userFields = userSettings.map((col: any) => col.field);
+            const adminFields = adminSettings.map((col: any) => col.field);
 
 
-onUserOrTableChanged() {
-  console.log('🧪 User changed:', this.selectedUser);
-  console.log('🧪 Table changed:', this.selectedTable);
-
-  if (this.selectedUser && this.selectedTable) {
-    console.log('✅ Both selected. Calling onTableChange...');
-    this.onTableChange();
-  } else {
-    console.log('⛔ Missing user or table. Skipping column load.');
+            // Only show admin's columns, tick those the user already has
+            this.columns = adminSettings.map((col: any) => {
+              const isPrefilled = userFields.includes(col.field);
+              if (isPrefilled) {
+              }
+              return {
+                ...col,
+                selected: isPrefilled
+              };
+            });
+          },
+          error: (err: any) => {
+            this.loadingColumns = false;
+            this.utilityService.openSnackBar('Failed to load user columns.', 'error');
+          }
+        });
+      },
+      error: (err: any) => {
+        this.loadingColumns = false;
+        this.utilityService.openSnackBar('Failed to load admin columns.', 'error');
+      }
+    });
   }
-}
+
+
+  onUserOrTableChanged() {
+
+    if (this.selectedUser && this.selectedTable) {
+      this.onTableChange();
+    } else {
+    }
+  }
 
 
 
@@ -618,69 +632,72 @@ onUserOrTableChanged() {
     return this.columns.some(col => col.selected);
   }
 
-onSave() {
-  this.columnsError = !this.hasSelectedColumns();
+  onSave() {
+    this.columnsError = !this.hasSelectedColumns();
 
-  if (!this.selectedTable || !this.selectedUser || this.columnsError) {
-    this.showAlert('Please fill all mandatory fields and select at least one column.', 'error');
-    return;
-  }
-
-  const selectedColumns = this.columns.filter(col => col.selected);
-
-  const payload = {
-    tableName: this.selectedTable,
-    settings: selectedColumns,
-    targetUserId: this.selectedUser
-  };
-
-  this.loadingSave = true;
-  this.geoService.saveTableSetting(payload).subscribe({
-    next: (res: any) => {
-      this.loadingSave = false;
-      this.showAlert(res.message, 'success');
-
-      // Reset all fields after success
-      this.selectedTable = null;
-      this.tableFilter = '';
-      this.tableFilterTouched = false;
-
-      this.selectedUser = null;
-      this.userFilter = '';
-      this.userFilterTouched = false;
-
-      this.columns = [];
-      this.columnsError = false;
-    },
-    error: (err: any) => {
-      this.loadingSave = false;
-      this.showAlert('Failed to save settings. Please try again.', 'error');
-      console.error('❌ Save failed:', err);
+    if (!this.selectedTable || !this.selectedUser || this.columnsError) {
+      this.utilityService.openSnackBar('Please fill all mandatory fields and select at least one column.', 'error');
+      return;
     }
-  });
-}
 
-  showAlert(message: string, type: 'success' | 'error') {
-    this.alertMessage = message;
-    this.alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+    // Send the full column object for selected columns, matching the API structure
+    const selectedColumns = this.columns
+      .filter(col => col.selected)
+      .map(col => {
+        // Remove 'selected' property and keep all others
+        const { selected, ...rest } = col;
+        return rest;
+      });
 
-    setTimeout(() => {
-      this.alertMessage = '';
-      this.alertClass = '';
-    }, 4500);
+    const payload = {
+      tableName: this.selectedTable,
+      settings: selectedColumns,
+      targetUserId: this.selectedUser
+    };
+
+    this.loadingSave = true;
+    this.geoService.saveTableSetting(payload).subscribe({
+      next: (res: any) => {
+        this.loadingSave = false;
+        this.utilityService.openSnackBar(res.message, 'success');
+
+        // Reset all fields after success
+        this.selectedTable = null;
+        this.tableFilter = '';
+        this.tableFilterTouched = false;
+
+        this.selectedUser = null;
+        this.userFilter = '';
+        this.userFilterTouched = false;
+
+        this.columns = [];
+        this.columnsError = false;
+
+        // Redirect to main component after a short delay so snackbar is visible
+        setTimeout(() => {
+          this.goBack();
+        },);
+      },
+      error: (err: any) => {
+        this.loadingSave = false;
+        // this.utilityService.openSnackBar('Failed to save settings. Please try again.', 'error');
+
+      }
+    });
   }
-  // Check if all columns are selected
-areAllColumnsSelected(): boolean {
-  return this.columns.length > 0 && this.columns.every(col => col.selected);
-}
 
-// Toggle select/deselect all columns
-toggleSelectAllColumns(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const checked = input.checked;
-  this.columns.forEach(col => (col.selected = checked));
-  this.validateColumns();
-}
+
+  // Check if all columns are selected
+  areAllColumnsSelected(): boolean {
+    return this.columns.length > 0 && this.columns.every(col => col.selected);
+  }
+  // Toggle select/deselect all columns
+  toggleSelectAllColumns(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const checked = input.checked;
+    this.columns.forEach(col => (col.selected = checked));
+    this.validateColumns();
+  }
 
 
 }
