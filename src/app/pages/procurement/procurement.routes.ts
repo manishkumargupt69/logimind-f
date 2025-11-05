@@ -9,7 +9,7 @@ export const PROCUREMENT_ROUTES: Routes = [
         children: [
           {
             path: 'purchasingprocess',
-            data: { breadcrumb: 'Purchasing Process' },
+         
             loadChildren: () => import('./purchasingprocess/purchasingprocess.routes').then(p => p.PURCHASING_PROCESS_ROUTES)
           },
         ]

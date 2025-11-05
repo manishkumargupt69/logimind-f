@@ -1,12 +1,17 @@
-import { Component } from '@angular/core';
+import { LayoutService } from '@/layout/service/layout.service';
+import { Component, Input, AfterViewInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { RippleModule } from 'primeng/ripple';
 import { ButtonModule } from 'primeng/button';
+import { AppMenu } from './app.menu';
+import { getSidebarMenuTree } from './print-sidebar-menu';
+import { findBreadcrumbPath, BreadcrumbTarget } from './find-breadcrumb-path';
 
-interface Breadcrumb {
+
+export interface Breadcrumb {
     label: string;
     url?: string;
 }
@@ -19,10 +24,13 @@ interface Breadcrumb {
         <nav class="layout-breadcrumb">
             <ol>
                 <li><i class="pi pi-home"></i></li>
-                <ng-template ngFor let-item let-last="last" [ngForOf]="breadcrumbs$ | async">
+                <ng-template ngFor let-item let-i="index" let-last="last" [ngForOf]="breadcrumbs$ | async">
                     <li><i class="pi pi-angle-right"></i></li>
                     <li>
-                        <span>{{ item.label }}</span>
+                        <a *ngIf="item.url; else notClickable" [routerLink]="item.url" (click)="onBreadcrumbClick(item, $event)">{{ item.label }}</a>
+                        <ng-template #notClickable>
+                            <span class="breadcrumb-non-link" (click)="onBreadcrumbClick(item, $event)" style="cursor:pointer;">{{ item.label }}</span>
+                        </ng-template>
                     </li>
                 </ng-template>
             </ol>
@@ -37,35 +45,158 @@ interface Breadcrumb {
         class: 'layout-breadcrumb-container'
     }
 })
-export class AppBreadcrumb {
+export class AppBreadcrumb implements AfterViewInit {
+    layoutService = inject(LayoutService);
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
 
     readonly breadcrumbs$ = this._breadcrumbs$.asObservable();
 
-    constructor(private router: Router) {
-        this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
-            const root = this.router.routerState.snapshot.root;
-            const breadcrumbs: Breadcrumb[] = [];
-            this.addBreadcrumb(root, [], breadcrumbs);
+    @Input() appMenu!: AppMenu;
+    sidebarMenuTree: any[] = [];
 
-            this._breadcrumbs$.next(breadcrumbs);
+    constructor(private router: Router) {
+        // Wait for menu to be available in ngAfterViewInit
+    }
+
+    ngAfterViewInit() {
+        // Get sidebar menu structure from AppMenu
+        setTimeout(() => {
+            if (!this.appMenu) return;
+            this.sidebarMenuTree = this.appMenu.model[0]?.items || [];
+            this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+                this.updateBreadcrumbs();
+            });
+            this.updateBreadcrumbs();
         });
     }
 
-    private addBreadcrumb(route: ActivatedRouteSnapshot, parentUrl: string[], breadcrumbs: Breadcrumb[]) {
-        const routeUrl = parentUrl.concat(route.url.map((url) => url.path));
-        const breadcrumb = route.data['breadcrumb'];
-        const parentBreadcrumb = route.parent && route.parent.data ? route.parent.data['breadcrumb'] : null;
+    private updateBreadcrumbs() {
+        const url = this.router.url.split('?')[0].split('#')[0];
 
-        if (breadcrumb && breadcrumb !== parentBreadcrumb) {
-            breadcrumbs.push({
-                label: route.data['breadcrumb'],
-                url: '/' + routeUrl.join('/')
-            });
+        // Recursively search the menu tree for the deepest match by routeLink or componentName
+        function findPath(menu: any[], matcher: (item: any) => boolean, path: any[] = []): any[] | null {
+            for (const item of menu) {
+                const newPath = [...path, item];
+                if (matcher(item)) {
+                    return newPath;
+                }
+                if (item.items) {
+                    const childPath = findPath(item.items, matcher, newPath);
+                    if (childPath) return childPath;
+                }
+            }
+            return null;
         }
 
-        if (route.firstChild) {
-            this.addBreadcrumb(route.firstChild, routeUrl, breadcrumbs);
+        // Match by routeLink (if present) or by componentName (case-insensitive, spaces and dashes ignored)
+        const matcher = (item: any) => {
+            if (item.routerLink && Array.isArray(item.routerLink)) {
+                const joined = item.routerLink.join('/').replace(/\/+/g, '/');
+                if (url.endsWith(joined)) return true;
+            }
+            if (item.componentName) {
+                const cleanComponent = (item.componentName + '').replace(/[-\s]/g, '').toLowerCase();
+                const cleanUrl = url.split('/').pop()?.replace(/[-\s]/g, '').toLowerCase();
+                if (cleanComponent && cleanUrl && cleanComponent === cleanUrl) return true;
+            }
+            return false;
+        };
+        let breadcrumbPath = findPath(this.sidebarMenuTree, matcher) || [];
+        let breadcrumbs: Breadcrumb[] = breadcrumbPath.map(item => ({
+            label: item.label || '',
+            url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
+        }));
+
+        // If on a form route, extract the first word (parent) and build the menu path up to that parent
+        const currentRoute = this.router.routerState.snapshot.root;
+        let formBreadcrumb: Breadcrumb | null = null;
+        let parentLabel: string | null = null;
+        let parentPath: any[] | null = null;
+        // Helper to normalize labels (remove spaces/dashes, lowercase)
+        function normalizeLabel(label: string): string {
+            return label.replace(/[-\s]/g, '').toLowerCase();
+        }
+        function findFormBreadcrumb(node: ActivatedRouteSnapshot, parentUrlAcc: string = '', parentLabelAcc: string = ''): void {
+            const segments = node.url.map(s => s.path);
+            const thisUrl = segments.length ? parentUrlAcc + '/' + segments.join('/') : parentUrlAcc;
+            if (node.data && node.data['breadcrumb']) {
+                if (/form/i.test(node.data['breadcrumb'])) {
+                    formBreadcrumb = { label: node.data['breadcrumb'], url: thisUrl };
+                    // Extract all words except 'Form' as parent label (handles multi-word parents)
+                    const words = node.data['breadcrumb'].split(' ');
+                    parentLabel = words.filter((w: string) => w.toLowerCase() !== 'form').join(' ');
+                }
+            }
+            node.children.forEach(child => findFormBreadcrumb(child, thisUrl, node.data && node.data['breadcrumb'] ? node.data['breadcrumb'] : parentLabelAcc));
+        }
+        findFormBreadcrumb(currentRoute);
+
+        // If we are on a form and parentLabel is found, build menu path up to parent (full ancestor path)
+        if (formBreadcrumb && parentLabel) {
+            // Find full menu path for parentLabel (deepest match, normalized)
+            parentPath = findPath(this.sidebarMenuTree, (item: any) => {
+                const menuLabel = item.label || '';
+                return normalizeLabel(menuLabel) === normalizeLabel(parentLabel!);
+            }) || [];
+            const parentBreadcrumbs: Breadcrumb[] = parentPath.map(item => ({
+                label: item.label || '',
+                url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
+            }));
+            // Show full path: menu up to parent (all ancestors), then form
+            breadcrumbs = [...parentBreadcrumbs, formBreadcrumb];
+        }
+
+        // Remove duplicates (by label)
+        const seen = new Set();
+        breadcrumbs = breadcrumbs.filter(b => {
+            if (seen.has(b.label)) return false;
+            seen.add(b.label);
+            return true;
+        });
+        this._breadcrumbs$.next(breadcrumbs);
+    }
+
+    // Walks the activated route tree from root to leaf, collecting nodes and their url segments
+    private collectBreadcrumbNodesAndSegments(root: ActivatedRouteSnapshot) {
+        const breadcrumbNodes: { node: ActivatedRouteSnapshot, segments: string[] }[] = [];
+        const urlSegments: string[] = [];
+        let current: ActivatedRouteSnapshot | null = root;
+        while (current) {
+            const segments = current.url ? current.url.map(s => s.path) : [];
+            breadcrumbNodes.push({ node: current, segments });
+            urlSegments.push(...segments);
+            current = current.firstChild;
+        }
+        return { breadcrumbNodes, urlSegments };
+    }
+
+    // No longer need addBreadcrumb or buildFullPath
+
+    // Handle breadcrumb click
+    onBreadcrumbClick(item: Breadcrumb, event: MouseEvent) {
+        // Expand sidebar menu for the path up to the last menu item (not the form itself)
+        if (this.appMenu) {
+            const breadcrumbs = this._breadcrumbs$.value || [];
+            // If the last breadcrumb is a form (not in the menu), use the path up to the previous breadcrumb
+            let labels = breadcrumbs.map(b => b.label);
+            if (breadcrumbs.length > 1 && labels[labels.length - 1].toLowerCase().includes('form')) {
+                labels = labels.slice(0, -1);
+            }
+            this.appMenu.expandMenuByLabelPath(labels);
+            // Ensure sidebar is open
+            if (this.layoutService) {
+                const isDesktop = this.layoutService.isDesktop();
+                this.layoutService.layoutState.update((val) => ({
+                    ...val,
+                    sidebarActive: true,
+                    staticMenuDesktopInactive: isDesktop ? false : val.staticMenuDesktopInactive,
+                    staticMenuMobileActive: !isDesktop ? true : val.staticMenuMobileActive
+                }));
+            }
+        }
+        // Only prevent default if there is no URL (non-clickable container)
+        if (!item.url) {
+            event.preventDefault();
         }
     }
 }

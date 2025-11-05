@@ -12,11 +12,13 @@ export interface ColumnSetting {
   visible: boolean;
   order?: number;
   sortable?: boolean;
-  filter?: boolean;
+  filter?: boolean | string;
+  filterType?: string;
+  filterValues?: string[];
   width?: number | null;
   isNested?: boolean;
   nestedHeaders?: { field: string; headerName: string }[];
-  isDate?: boolean; // <-- Add isDate property
+  isDate?: boolean;
 }
 
 @Component({
