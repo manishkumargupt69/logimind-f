@@ -115,7 +115,8 @@
           <table style="width:100%; border-collapse:collapse; table-layout:auto;">
             <colgroup>
               <ng-container *ngFor="let col of field.config.tabular.columns">
-                <col *ngIf="col.name !== 'itemId' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))" style="min-width:140px; max-width:140px; width:140px;" />
+                <col *ngIf="col.name !== 'itemId' && col.name !== 'button' && !((mode === 'add' && (col.name === 'dispatchedQty' || col.name === 'receivedQty')) || (mode === 'dispatch' && col.name === 'receivedQty'))" style="min-width:140px; max-width:140px; width:140px;" />
+                <col *ngIf="col.name === 'button' && mode !== 'receive' && mode !== 'dispatch'" style="min-width:140px; max-width:140px; width:140px;" />
               </ng-container>
             </colgroup>
             <thead>
@@ -126,18 +127,15 @@
                     {{ col.label }}
                   </th>
                 </ng-container>
-                <th style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">Button</th>
-              </tr>
+<th *ngIf="mode !== 'receive' && mode !== 'dispatch'" style="background:#3b82f6; color:#fff; font-weight:600; border:1px solid #e0e0e0; padding:4px 8px;">Button</th>              </tr>
             </thead>
             <tbody formArrayName="lines">
 <tr *ngFor="let row of lines.controls; let rowIdx = index" [formGroupName]="rowIdx">                <ng-container *ngFor="let col of field.config.tabular.columns">
-                  <ng-container *ngIf="col.name === 'button'">
-                    <td style="border:1px solid #e0e0e0; padding:4px 8px; text-align:center;">
-                      <button type="button" class="p-button p-button-danger p-button-sm" (click)="deleteTabularRow(rowIdx)">
-                        <i class="pi pi-trash"></i> Delete
-                      </button>
-                    </td>
-                  </ng-container>
+                  <td *ngIf="col.name === 'button' && mode !== 'receive' && mode !== 'dispatch'" style="border:1px solid #e0e0e0; padding:4px 8px; text-align:center;">
+  <button type="button" class="p-button p-button-danger p-button-sm" (click)="deleteTabularRow(rowIdx)">
+    <i class="pi pi-trash"></i> Delete
+  </button>
+</td>
                   <ng-container *ngIf="col.name !== 'button'">
                     <ng-container *ngIf="col.name === 'itemId' && mode !== 'add'">
                     </ng-container>
@@ -284,13 +282,17 @@
           (onClick)="onReset()"
         ></p-button>
       </div>
-      <p-button
-        type="submit"
-        [label]="submitLabel"
-        [disabled]="!isFormValidForSubmission()"
-        icon="pi pi-check"
-        class="p-button-primary"
-      ></p-button>
+      <div class="flex justify-end w-full">
+        <p-button
+          type="button"
+          [label]="submitLabel"
+          [disabled]="!isFormValidForSubmission()"
+          icon="pi pi-check"
+          class="p-button-primary"
+          (onClick)="confirmSubmit()"
+        ></p-button>
+        <p-confirmDialog></p-confirmDialog>
+      </div>
     </div>
   </div>
   </form>

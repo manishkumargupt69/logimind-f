@@ -1,7 +1,7 @@
 
 
 import { Output, EventEmitter, inject } from '@angular/core';
-
+import { ConfirmationService } from 'primeng/api';
 import { Component, Input, OnInit } from '@angular/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormControl, Validators, FormArray, ValidatorFn, AbstractControl } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -23,13 +24,39 @@ import { UtilityService } from '@/layout/service/utility.service';
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, ConfirmDialogModule],
     templateUrl: './stock-transfer-form.component.html',
-    styleUrls: ['./stock-transfer-form.component.scss']
-
+    styleUrls: ['./stock-transfer-form.component.scss'],
+    providers: [ConfirmationService]
 })
 
 export class StockTransferFormComponent implements OnInit {
+
+    constructor(
+        private http: HttpClient,
+        public itemService: ItemService,
+        private orgService: OrgService,
+        private networkService: NetworkService,
+        private masterService: MasterService,
+        private commonFunctionService: CommonFunctionService,
+        private fb: FormBuilder,
+        private confirmationService: ConfirmationService
+    ) {
+        // Initialize form with empty group; will be built in ngOnInit
+        this.form = this.fb.group({});
+    }
+
+    confirmSubmit() {
+        this.confirmationService.confirm({
+            message: 'Are you sure you want to submit?',
+            header: 'Confirm Submission',
+            icon: 'pi pi-exclamation-triangle',
+            accept: () => {
+                this.onSubmit(this.form);
+            }
+        });
+    }
+
     onReset() {
         // Reset the main form
         this.form.reset();
@@ -505,18 +532,7 @@ export class StockTransferFormComponent implements OnInit {
     @Input() model: any = {};
     @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
 
-    constructor(
-        private http: HttpClient,
-        public itemService: ItemService,
-        private orgService: OrgService,
-        private networkService: NetworkService,
-        private masterService: MasterService,
-        private commonFunctionService: CommonFunctionService,
-        private fb: FormBuilder
-    ) {
-        // Initialize form with empty group; will be built in ngOnInit
-        this.form = this.fb.group({});
-    }
+    // Duplicate constructor removed. Only the constructor at the top of the class remains.
 
     async ngOnInit() {
         console.log('DEBUG: ngOnInit called, setting up valueChanges subscription');

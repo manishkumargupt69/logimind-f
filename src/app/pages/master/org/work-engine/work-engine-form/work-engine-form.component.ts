@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -20,6 +21,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 })
 
 export class WorkEngineFormComponent implements OnInit {
+  private location = inject(Location);
   @Input() model: any = { details: [] };
   @Input() mode: 'add' | 'edit' = 'add';
   @Output() close = new EventEmitter<void>();
@@ -56,6 +58,17 @@ export class WorkEngineFormComponent implements OnInit {
 
 
   ngOnInit(): void {
+    // Prefill model and mode from router state if available
+    const state = this.location.getState() as any;
+    console.log('Location state:', state);
+    if (state && state.initialValue) {
+      console.log('Prefilling model with:', state.initialValue);
+      this.model = state.initialValue;
+      this.mode = 'edit';
+    } else {
+      console.log('No initialValue found in location state.');
+    }
+    console.log('Model after ngOnInit:', this.model);
     // Always ensure details is an array
     if (!this.model.details) {
       this.model.details = [];
@@ -141,6 +154,9 @@ export class WorkEngineFormComponent implements OnInit {
     this.http.post<any>(url, {}).subscribe({
       next: (res) => {
         this.departmentOptions = res?.data?.data || [];
+        console.log('Loaded departmentOptions:', this.departmentOptions);
+        console.log('Details departmentId values:', this.model.details.map((row: any) => row.departmentId));
+
       },
       error: () => {
         this.departmentOptions = [];

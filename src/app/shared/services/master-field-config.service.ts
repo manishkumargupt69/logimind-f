@@ -1123,7 +1123,7 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -1372,7 +1372,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -1652,7 +1653,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -5276,7 +5278,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Contact email is required',
@@ -5682,7 +5685,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Contact email is required',
@@ -6062,7 +6066,8 @@ export class MasterFieldConfigService {
                       unique: true,
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -7377,7 +7382,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -7886,7 +7892,8 @@ export class MasterFieldConfigService {
                       type: 'email',
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -8295,7 +8302,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',
@@ -9967,7 +9975,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\S+@\\S+\\.\\S+$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email is required',
@@ -13020,7 +13029,8 @@ export class MasterFieldConfigService {
                       type: 'email',
                       validations: {
                         required: true,
-                        pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                       },
                       errorMessages: {
                         required: 'Email is required',
@@ -13090,7 +13100,8 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
                 },
                 errorMessages: {
                   required: 'Email address is required',

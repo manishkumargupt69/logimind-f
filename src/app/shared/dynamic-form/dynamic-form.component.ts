@@ -118,6 +118,10 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  // Helper to attach tabular field name to column for typeahead
+  addTabularFieldName(column: any, fieldName: string) {
+    return { ...column, _tabularFieldName: fieldName };
+  }
   // Returns true if a tabular column should be visible in the current mode
   isTabularColumnVisible(column: any): boolean {
     if (column?.hidden) return false;
@@ -204,19 +208,38 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
+      // Merge static payload filters with search term filter
       const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-      const filterObj = { filters: { [filterKey]: { contains: searchTerm } } };
-      const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}), ...filterObj } };
+      const basePayload = field.options.payload || {};
+      const mergedFilters = {
+        ...(basePayload.filters || {}),
+        [filterKey]: { contains: searchTerm }
+      };
+      const optionsConfig = {
+        ...field.options,
+        payload: {
+          ...basePayload,
+          filters: mergedFilters
+        }
+      };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
         this.fieldOptions[field.name] = options;
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
-      const parentValue = this.form.get(field.options.parentField)?.value;
+      // Check if this is a tabular field (column)
+      let parentValue;
+      if (field._tabularFieldName) {
+        // Get parent value from tabular form
+        const tabularForm = this.tabularForms[field._tabularFieldName];
+        parentValue = tabularForm?.get(field.options.parentField)?.value;
+      } else {
+        // Get parent value from main form
+        parentValue = this.form.get(field.options.parentField)?.value;
+      }
       if (parentValue) {
         const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
         let payload = { ...(field.options.payload || {}) };
         payload.filters = payload.filters || {};
-        // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
         let parentFilterKey = field.options.parentField;
         if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
           parentFilterKey = 'codeType';

@@ -137,9 +137,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
   }
 
   async addData() {
-    this.formMode = 'add';
-    this.selectedRow = { details: [] };
-    this.showWorkEngineForm = true;
+    this.router.navigate(['/master/org/work-engine/work-engine-form']);
   }
 
   async editData(row: any) {
@@ -148,23 +146,23 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    // Map details to table row structure if needed
     let details = Array.isArray(selected.details) ? selected.details : [];
-    // If details come from API as WorkEngineLevel or similar, map them
     if (!details.length && Array.isArray(selected.WorkEngineLevel)) {
-      details = selected.WorkEngineLevel.map((lvl: any) => {
-        return {
-          departmentId: lvl.departmentId || lvl.department?.id || null,
-          levelId: lvl.levelId || lvl.level?.id || null,
-          from: lvl.fromValue ?? lvl.from ?? null,
-          to: lvl.toValue ?? lvl.to ?? null,
-          roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
-        };
-      });
+      details = selected.WorkEngineLevel.map((lvl: any) => ({
+        departmentId: lvl.departmentId || lvl.department?.id || null,
+        levelId: lvl.levelId || lvl.level?.id || null,
+        from: lvl.fromValue ?? lvl.from ?? null,
+        to: lvl.toValue ?? lvl.to ?? null,
+        roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
+      }));
     }
-    this.formMode = 'edit';
-    this.selectedRow = { ...selected, details };
-    this.showWorkEngineForm = true;
+    const initialValue = { ...selected, details };
+    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
+      state: {
+        initialValue,
+        returnUrl: this.router.url
+      }
+    });
   }
 
   confirmDelete(item: string | any | any[]) {
