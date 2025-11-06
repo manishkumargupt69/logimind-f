@@ -157,7 +157,7 @@ export class VendorPortalComponent {
       this.utilityService.openSnackBar('RFQ ID not found!');
       return;
     }
-    const items = this.itemsTableData.map(item => {
+    const responseParty = this.itemsTableData.map(item => {
       const { uomId, ...rest } = item;
       return rest;
     });
@@ -165,7 +165,7 @@ export class VendorPortalComponent {
       ...this.responseRow,
       ...formValue,
       vendorId: 'ff0a0b22-3e84-4fb2-977a-88cf977039d6',
-      items
+      responseParty
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
       next: (res) => {

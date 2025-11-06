@@ -29,8 +29,8 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showAddRfq" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" (click)="addRfq.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add RFQ
         </button>
-        <button *ngIf="showAddPo" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add PO" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> Add PO
+        <button *ngIf="showAddPo" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="RFQ Response" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> RFQ Response
         </button>
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response

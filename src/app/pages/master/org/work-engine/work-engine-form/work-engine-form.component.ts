@@ -1,8 +1,10 @@
+
 import { Component, inject, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -14,101 +16,130 @@ import { UtilityService } from '@/layout/service/utility.service';
 @Component({
   selector: 'app-work-engine-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, MultiSelectModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, DropdownModule, CalendarModule, MultiSelectModule, ButtonModule],
   templateUrl: './work-engine-form.component.html',
   styleUrl: './work-engine-form.component.scss'
 })
 
 export class WorkEngineFormComponent implements OnInit {
-  @Input() model: any = { details: [] };
+  private location = inject(Location);
   @Input() mode: 'add' | 'edit' = 'add';
   @Output() close = new EventEmitter<void>();
 
-
-
-  constructor(
-    private router: Router,
-    private http: HttpClient,
-    private commonFunctionService: CommonFunctionService,
-    private utilityService: UtilityService
-  ) { }
-
-
-
-  validateDates() {
-    // Use a custom error message for this form
-    this.dateError = this.commonFunctionService.validateDateRange(
-      this.model.fromDate,
-      this.model.toDate,
-      'To date can’t be Befor From date.'
-    );
-  }
-
-
-
+  form: FormGroup;
   documentTypeOptions: any[] = [];
   departmentOptions: any[] = [];
   levelOptions: any[] = [];
   roleOptions: any[] = [];
   submitted = false;
-
   dateError: string | null = null;
 
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private http: HttpClient,
+    private commonFunctionService: CommonFunctionService,
+    private utilityService: UtilityService
+  ) {
+    this.form = this.fb.group({
+      id: [null],
+      documentTypeId: [null, Validators.required],
+      fromDate: [null, Validators.required],
+      toDate: [null, Validators.required],
+      details: this.fb.array([])
+    });
+  }
+
+  validateDates() {
+    // Use a custom error message for this form
+    const fromDate = this.form.get('fromDate')?.value;
+    const toDate = this.form.get('toDate')?.value;
+    this.dateError = this.commonFunctionService.validateDateRange(
+      fromDate,
+      toDate,
+      'To date can’t be Befor From date.'
+    );
+  }
+
+  get details(): FormArray {
+    return this.form.get('details') as FormArray;
+  }
 
   ngOnInit(): void {
-    // Always ensure details is an array
-    if (!this.model.details) {
-      this.model.details = [];
+    // Prefill from router state if available
+    const state = this.location.getState() as any;
+    if (state && state.initialValue) {
+      this.mode = 'edit';
+      this.form.patchValue({
+        id: state.initialValue.id ?? null,
+        documentTypeId: state.initialValue.documentTypeId,
+        fromDate: state.initialValue.fromDate,
+        toDate: state.initialValue.toDate
+      });
+      if (state.initialValue.details && Array.isArray(state.initialValue.details)) {
+        state.initialValue.details.forEach((row: any) => {
+          this.details.push(this.fb.group({
+            departmentId: [row.departmentId, Validators.required],
+            levelId: [row.levelId, Validators.required],
+            from: [row.from, Validators.required],
+            to: [row.to, Validators.required],
+            roleIds: [row.roleIds || [], Validators.required],
+            error: [null],
+            levelError: [null]
+          }));
+        });
+      }
+    }
+    // Always show 3 rows in the table, filling with empty rows if needed
+    while (this.details.length < 3) {
+      this.addDetailRow();
     }
     this.loadDocumentTypeOptions();
     this.loadDepartmentOptions();
     this.loadLevelOptions();
     this.loadRoleOptions();
-    // Always show 3 rows in the table, filling with empty rows if needed
-    while (this.model.details.length < 3) {
-      this.addDetailRow();
-    }
+
+    // No custom typeahead subscriptions; use dropdown filter event and commonFunctionService.typeaheadDropdown as in service master form.
   }
 
   onReset() {
-    this.model.fromDate = null;
-    this.model.toDate = null;
-    this.model.documentTypeId = null;
-    this.model.details = [];
-    this.submitted = false;
+    this.form.reset();
+    while (this.details.length > 0) {
+      this.details.removeAt(0);
+    }
     for (let i = 0; i < 3; i++) {
       this.addDetailRow();
     }
+    this.submitted = false;
   }
 
   addWorkEngine() {
     this.submitted = true;
     // Date validation: From Date must not be after To Date
-    this.dateError = this.commonFunctionService.validateDateRange(
-      this.model.fromDate,
-      this.model.toDate,
-      'From date can’t be after To date.'
-    );
+    this.validateDates();
     if (this.dateError) return;
 
     // Transform form model to required payload structure
-    const payload = {
-      id: this.model.id,
-      documentTypeId: this.model.documentTypeId,
-      fromDate: this.model.fromDate ? new Date(this.model.fromDate).toISOString() : null,
-      toDate: this.model.toDate ? new Date(this.model.toDate).toISOString() : null,
-      levels: (this.model.details || []).map((row: any) => ({
+    const formValue = this.form.value;
+    const payload: any = {
+      documentTypeId: formValue.documentTypeId,
+      fromDate: formValue.fromDate ? new Date(formValue.fromDate).toISOString() : null,
+      toDate: formValue.toDate ? new Date(formValue.toDate).toISOString() : null,
+      levels: (formValue.details || []).map((row: any) => ({
         levelId: row.levelId,
-        level: row.level, // Add this line to include the 'level' property
+        level: row.level, // If you have a 'level' property
         departmentId: row.departmentId,
         fromValue: row.from,
         toValue: row.to,
         roles: row.roleIds
       }))
     };
-
+    // If editing, add id
+    if (this.mode === 'edit' && formValue.id) {
+      payload.id = formValue.id;
+    }
     const isEdit = this.mode === 'edit';
-    let url = environment.baseUrl + (isEdit ? 'WorkEngine/update-WorkEngine/' + (this.model.id || '') : 'WorkEngine/add-WorkEngine/');
+    let url = environment.baseUrl + (isEdit ? 'WorkEngine/update-WorkEngine/' + (formValue.id || '') : 'WorkEngine/add-WorkEngine/');
     const httpCall = isEdit ? this.http.put<any>(url, payload) : this.http.post<any>(url, payload);
     httpCall.subscribe({
       next: (res: any) => {
@@ -125,7 +156,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   loadDocumentTypeOptions() {
     const url = environment.baseUrl + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'DocumentType' } };
+    const payload = { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.documentTypeOptions = res?.data?.data || [];
@@ -138,9 +169,12 @@ export class WorkEngineFormComponent implements OnInit {
 
   loadDepartmentOptions() {
     const url = environment.baseUrl + 'department/search-department';
-    this.http.post<any>(url, {}).subscribe({
+    const payload = { sortBy: 'name', sortOrder: 'asc' };
+    this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.departmentOptions = res?.data?.data || [];
+        // console.log('Loaded departmentOptions:', this.departmentOptions);
+        // console.log('Details departmentId values:', this.details.controls.map((ctrl: any) => ctrl.value.departmentId));
       },
       error: () => {
         this.departmentOptions = [];
@@ -150,7 +184,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   loadLevelOptions() {
     const url = environment.baseUrl + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'level' } };
+    const payload = { filters: { codeType: 'level' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.levelOptions = res?.data?.data || [];
@@ -163,7 +197,8 @@ export class WorkEngineFormComponent implements OnInit {
 
   loadRoleOptions() {
     const url = environment.baseUrl + 'role/search-role';
-    this.http.post<any>(url, {}).subscribe({
+    const payload = { sortBy: 'roleName', sortOrder: 'asc' };
+    this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.roleOptions = res?.data?.data || [];
       },
@@ -174,74 +209,85 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   addDetailRow() {
-    if (this.model.details.length >= 3) {
+    if (this.details.length >= 3) {
       return;
     }
     let fromValue = null;
-    if (this.model.details.length === 0) {
+    if (this.details.length === 0) {
       fromValue = 1;
     } else {
-      const prev = this.model.details[this.model.details.length - 1];
+      const prev = this.details.at(this.details.length - 1).value;
       fromValue = (prev && prev.to != null && !isNaN(prev.to)) ? (Number(prev.to) + 1) : null;
     }
-    this.model.details.push({ departmentId: null, levelId: null, from: fromValue, to: null, roleIds: [] });
+    this.details.push(this.fb.group({
+      departmentId: [null, Validators.required],
+      levelId: [null, Validators.required],
+      from: [fromValue, Validators.required],
+      to: [null, Validators.required],
+      roleIds: [[], Validators.required],
+      error: [null],
+      levelError: [null]
+    }));
   }
 
   onToChange(index: number) {
     // Validate current row: to must be strictly greater than from (not equal or less)
-    const row = this.model.details[index];
+    const rowCtrl = this.details.at(index);
+    const row = rowCtrl.value;
     if (row.from != null && row.to != null && Number(row.to) <= Number(row.from)) {
-      row.to = null;
-      row.error = 'To value must be greater than From value (not equal or less).';
+      rowCtrl.patchValue({ to: null, error: 'To value must be greater than From value (not equal or less).' });
       return;
     } else {
-      row.error = null;
+      rowCtrl.patchValue({ error: null });
     }
     // When a 'to' value changes, update the next row's 'from' value
-    if (index < this.model.details.length - 1) {
-      const nextRow = this.model.details[index + 1];
-      const currentTo = this.model.details[index].to;
-      nextRow.from = (currentTo != null && !isNaN(currentTo)) ? (Number(currentTo) + 1) : null;
+    if (index < this.details.length - 1) {
+      const nextRowCtrl = this.details.at(index + 1);
+      const currentTo = row.to;
+      nextRowCtrl.patchValue({
+        from: (currentTo != null && !isNaN(currentTo)) ? (Number(currentTo) + 1) : null
+      });
       // Validate next row: next.to must be strictly greater than next.from
+      const nextRow = nextRowCtrl.value;
       if (nextRow.from != null && nextRow.to != null && Number(nextRow.to) <= Number(nextRow.from)) {
-        nextRow.error = 'To value must be greater than From value (not equal or less).';
+        nextRowCtrl.patchValue({ error: 'To value must be greater than From value (not equal or less).' });
       } else {
-        nextRow.error = null;
+        nextRowCtrl.patchValue({ error: null });
       }
     }
   }
 
   onFromChange(index: number) {
     // Validate current row: from <= to
-    const row = this.model.details[index];
+    const rowCtrl = this.details.at(index);
+    const row = rowCtrl.value;
     if (row.from != null && row.to != null && Number(row.from) > Number(row.to)) {
-      row.from = null;
-      row.error = 'From value must be less than or equal to To value.';
+      rowCtrl.patchValue({ from: null, error: 'From value must be less than or equal to To value.' });
       return;
     } else {
-      row.error = null;
+      rowCtrl.patchValue({ error: null });
     }
     // Validate previous row: previous.to < current.from
     if (index > 0) {
-      const prevRow = this.model.details[index - 1];
+      const prevRowCtrl = this.details.at(index - 1);
+      const prevRow = prevRowCtrl.value;
       if (prevRow.to != null && row.from != null && Number(row.from) !== Number(prevRow.to) + 1) {
-        row.from = Number(prevRow.to) + 1;
-        row.error = 'From value must be previous To + 1.';
+        rowCtrl.patchValue({ from: Number(prevRow.to) + 1, error: 'From value must be previous To + 1.' });
       }
     }
   }
 
   removeDetailRow(index: number) {
-    this.model.details.splice(index, 1);
+    this.details.removeAt(index);
   }
 
   onBack() {
-    this.close.emit();
+    this.router.navigate(['/master/org/work-engine']);
   }
 
   onLevelChange(index: number) {
     // Validate that levels are in strict order (l1, l2, l3) and max 3 rows
-    if (!this.levelOptions || !this.model.details) return;
+    if (!this.levelOptions || !this.details) return;
     // Helper to extract the numeric part from codeValue (e.g., l1 => 1)
     const getLevelNumber = (levelId: any) => {
       const level = this.levelOptions.find((opt: any) => opt.id === levelId);
@@ -251,43 +297,91 @@ export class WorkEngineFormComponent implements OnInit {
     };
     let lastLevelNum = null;
     let errorSet = false;
-    for (let i = 0; i < this.model.details.length; i++) {
-      const row = this.model.details[i];
+    for (let i = 0; i < this.details.length; i++) {
+      const rowCtrl = this.details.at(i);
+      const row = rowCtrl.value;
       const levelNum = getLevelNumber(row.levelId);
       if (levelNum == null) {
-        row.levelError = null;
+        rowCtrl.patchValue({ levelError: null });
         continue;
       }
       if (i === 0 && levelNum !== 1) {
-        row.levelError = 'First level must be l1.';
+        rowCtrl.patchValue({ levelError: 'First level must be l1.' });
         errorSet = true;
       } else if (lastLevelNum !== null && levelNum !== lastLevelNum + 1) {
-        row.levelError = `Level must be l${lastLevelNum + 1}.`;
+        rowCtrl.patchValue({ levelError: `Level must be l${lastLevelNum + 1}.` });
         errorSet = true;
       } else {
-        row.levelError = null;
+        rowCtrl.patchValue({ levelError: null });
       }
       lastLevelNum = levelNum;
     }
     // Prevent more than 3 levels
-    if (this.model.details.length > 3) {
-      for (let i = 3; i < this.model.details.length; i++) {
-        this.model.details[i].levelError = 'No more than 3 levels allowed.';
+    if (this.details.length > 3) {
+      for (let i = 3; i < this.details.length; i++) {
+        this.details.at(i).patchValue({ levelError: 'No more than 3 levels allowed.' });
       }
     }
     return !errorSet;
   }
+  onDocumentTypeDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + 'quick/search-generalCode';
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filter: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.documentTypeOptions = response?.data?.data || [];
+    });
+  }
 
+  onDepartmentDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + 'department/search-department';
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'name',
+      { sortBy: 'name', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.departmentOptions = response?.data?.data || [];
+    });
+  }
+
+  onLevelDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + 'quick/search-generalCode';
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filter: { codeType: 'level' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.levelOptions = response?.data?.data || [];
+    });
+  }
+
+  onRoleDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + 'role/search-role';
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'roleName',
+      { sortBy: 'roleName', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.roleOptions = response?.data?.data || [];
+    });
+  }
   isFormValid(): boolean {
-    // Check top-level required fields
-    if (!this.model.documentTypeId || !this.model.fromDate || !this.model.toDate) return false;
-    if (this.dateError) return false;
-    // Check details rows
-    if (!this.model.details || this.model.details.length === 0) return false;
-    for (const row of this.model.details) {
-      if (!row.departmentId || !row.levelId || !row.from || !row.to || !row.roleIds || row.roleIds.length === 0) return false;
+    if (this.form.invalid || this.dateError) return false;
+    for (let i = 0; i < this.details.length; i++) {
+      const row = this.details.at(i).value;
       if (row.error || row.levelError) return false;
     }
     return true;
   }
+
 }
