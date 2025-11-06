@@ -16,7 +16,9 @@ export class PurchasingprocessService {
   getPurchaseRequisition(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${PR_ENDPOINTS['GET_ALL']}`, payload);
   }
-
+saveVendorResponse( data: any): Observable<any> {
+    return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${PO_ENDPOINTS['ADD']}`, data);
+  }
   deletePurchaseRequisition(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
