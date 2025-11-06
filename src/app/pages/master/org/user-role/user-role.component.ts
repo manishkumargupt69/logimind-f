@@ -104,7 +104,7 @@ export class UserRoleComponent implements OnDestroy {
         user: {
           select: { name: true }
         }, role: {
-          select: { roleName: true }
+          select: { nameCode: true }
         }
       }
     };

@@ -61,30 +61,28 @@ export const ITEM_ROUTES: Routes = [
     {
         path: 'stock-transfer',
         data: { breadcrumb: 'Stock Transfer' },
-        component: StockTransferComponent,
-        children: [
-            {
-                path: 'edit',
-                component: StockTransferFormComponent,
-                data: { breadcrumb: 'Edit' }
-            },
-            {
-                path: 'dispatch',
-                component: StockTransferFormComponent,
-                data: { breadcrumb: 'Dispatch' }
-            },
-            {
-                path: 'receive',
-                component: StockTransferFormComponent,
-                data: { breadcrumb: 'Receive' }
-            },
-            {
-                path: 'stock-transfer-form',
-                component: StockTransferFormComponent,
-                data: { breadcrumb: 'Stock Transfer Form' }
-                // canActivate: [FormAccessGuard] // Add if needed
-            }
-        ]
+        component: StockTransferComponent
+    },
+    {
+        path: 'stock transfer/stock-transfer-edit',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-dispatch',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-receive',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-form',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+        // canActivate: [FormAccessGuard] // Add if needed
     },
     {
         path: 'istn-dispatch',

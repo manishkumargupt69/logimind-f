@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { Select } from 'primeng/select';
 
 @Component({
   selector: 'app-item-sub-group',
@@ -95,7 +96,7 @@ export class ItemSubGroupComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       "include": {
-        "itemGroup": true
+        "itemGroup": { Select: { nameCode: true } }
       }
     };
 

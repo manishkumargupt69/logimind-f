@@ -101,7 +101,7 @@ export class MaterialComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
 
-      include: { Instruction: { include: { instruction: true } } }
+      include: { Instruction: { include: { nameCode: true } } }
 
 
     };
