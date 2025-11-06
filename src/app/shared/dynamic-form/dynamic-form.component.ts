@@ -791,9 +791,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       ? this.flattenGroupedFields(this.fields)
       : this.fields;
 
+    // Filter out fields with excludeFromPayload: true
+    const excludeFields = fieldsToProcess.filter(f => f.excludeFromPayload).map(f => f.name);
+
     // Transform main form values based on field config dynamically
     const transformedMainFormValue = Object.entries(rawMainFormValue).reduce((acc, [key, value]) => {
       const field = fieldsToProcess?.find(f => f.name === key);
+      if (excludeFields.includes(key)) {
+        return acc; // skip this field in the final payload
+      }
       const fieldType = field?.config?.type;
 
       const isEmpty = value === null || value === undefined || value === '';
@@ -1082,6 +1088,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });
         control.disable({ emitEvent: false });
+      }
+      // --- NEW: Load dynamic options if field just became visible ---
+      if (isVisible && (field.config?.type === 'select' || field.config?.type === 'multi-select') && field.options && field.options.type === 'dynamic') {
+        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+          this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            this.fieldOptions[field.name] = options;
+          });
+        }
       }
 
       control.updateValueAndValidity({ emitEvent: false });
@@ -2827,21 +2841,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
 
-    // Total cost calculation
-    const qtyControl = form.get('qty');
-    const estimatedCostControl = form.get('estimatedCost');
-    const totalEstimatedCostControl = form.get('totalAmount');
-    if (qtyControl && estimatedCostControl && totalEstimatedCostControl) {
-      const updateTotalEstimatedCost = () => {
-        const qty = Number(qtyControl.value) || 0;
-        const estimatedCost = Number(estimatedCostControl.value) || 0;
-        const total = qty * estimatedCost;
-        totalEstimatedCostControl.setValue(total, { emitEvent: false });
-      };
-      qtyControl.valueChanges.subscribe(updateTotalEstimatedCost);
-      estimatedCostControl.valueChanges.subscribe(updateTotalEstimatedCost);
-      // Initial calculation
-      updateTotalEstimatedCost();
+    // PO Details: Auto-calculate amountWithoutTax = orderedQuantity * unitRate
+    if (fieldName === 'PODetails') {
+      const orderedQuantityControl = form.get('orderedQuantity');
+      const unitRateControl = form.get('unitRate');
+      const amountWithoutTaxControl = form.get('amountWithoutTax');
+      if (orderedQuantityControl && unitRateControl && amountWithoutTaxControl) {
+        const updateAmountWithoutTax = () => {
+          const qty = Number(orderedQuantityControl.value) || 0;
+          const rate = Number(unitRateControl.value) || 0;
+          const amt = qty * rate;
+          amountWithoutTaxControl.setValue(amt, { emitEvent: false });
+        };
+        orderedQuantityControl.valueChanges.subscribe(updateAmountWithoutTax);
+        unitRateControl.valueChanges.subscribe(updateAmountWithoutTax);
+        // Initial calculation
+        updateAmountWithoutTax();
+      }
     }
     return form;
   }
@@ -2864,6 +2880,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Immediately add new row to tabularFieldData
     this.tabularFieldData[fieldName].push({ ...defaultValues });
+
+    // Auto-generate srNumber for PO Details
+    if (fieldName === 'PODetails') {
+      this.updateSrNumbersForDetails();
+    }
+    if (fieldName === 'gsrnDetails') {
+      this.updateSrNumbersForDetails();
+    }
 
     // Enable/disable tabular controls based on config.editable
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
@@ -3036,6 +3060,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         ];
       }
 
+      // Auto-generate srNumber for PO Details
+      if (fieldName === 'PODetails') {
+        this.updateSrNumbersForDetails();
+      }
+      if (fieldName === 'gsrnDetails') {
+        this.updateSrNumbersForDetails();
+      }
+
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
@@ -3146,6 +3178,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         } else {
           // Default: delete only the selected row
           this.tabularFieldData[fieldName].splice(index, 1);
+          // Auto-generate srNumber for PO Details
+          if (fieldName === 'PODetails') {
+            this.updateSrNumbersForDetails();
+          }
+          if (fieldName === 'gsrnDetails') {
+            this.updateSrNumbersForDetails();
+          }
         }
 
         // Synchronize FormArray with tabular data
@@ -3156,6 +3195,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.triggerValidationUpdate();
       }
     });
+  }
+  // Helper to auto-generate srNumber for PO Details
+  private updateSrNumbersForDetails(): void {
+    const rows = this.tabularFieldData['PODetails'];
+    const gsrnRows = this.tabularFieldData['gsrnDetails'];
+    if (Array.isArray(rows)) {
+      rows.forEach((row, idx) => {
+        row.srNumber = idx + 1;
+      });
+    }
+    if (Array.isArray(gsrnRows)) {
+      gsrnRows.forEach((row, idx) => {
+        row.srNo = idx + 1;
+      });
+    }
   }
 
   // Trigger change detection for validation updates
