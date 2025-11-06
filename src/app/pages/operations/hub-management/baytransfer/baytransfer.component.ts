@@ -94,19 +94,17 @@ export class BayTransferListComponent implements OnDestroy {
   }
 
   getData(payload: any) {
+   
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include:{
-        branch: {select: {nameCode:true }},
-        bayLocationStatus: {select: {codeValue: true}},
-        type: {select: {codeValue: true}},
- 
-      }
+      ...(payload.filters ? { filters: payload.filters   } : {}),
+    "include": {
+    "branch": true
+    }
     };
     this.hubService.getBaytransfer(apiPayload).subscribe((response:any) => {
       this.rowData = response?.data?.data || [];

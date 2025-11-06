@@ -13,102 +13,102 @@ import { VehicleComponent } from "./vehicle/vehicle.component";
 import { StoreComponent } from "./store/store.component";
 
 export const PARTY_ROUTES: Routes = [
-    { 
-        path: 'customer', 
-        data: { breadcrumb: 'Customer' }, 
+    {
+        path: 'customer',
+        data: { breadcrumb: 'Customer' },
         component: CustomerComponent
     },
-    { 
-        path: 'customer/customer-form', 
-        data: { breadcrumb: 'Customer Form' }, 
+    {
+        path: 'customer/customer-form',
+        data: { breadcrumb: 'Customer Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'vendor', 
-        data: { breadcrumb: 'Vendor' }, 
+    {
+        path: 'vendor',
+        data: { breadcrumb: 'Vendor' },
         component: VendorComponent
     },
-    { 
-        path: 'vendor/vendor-form', 
-        data: { breadcrumb: 'Vendor Form' }, 
+    {
+        path: 'vendor/vendor-form',
+        data: { breadcrumb: 'Vendor Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'customer-contract', 
-        data: { breadcrumb: 'Customer Contract' }, 
+    {
+        path: 'customer-contract',
+        data: { breadcrumb: 'Customer Contract' },
         component: CustomerContractComponent
     },
-    { 
-        path: 'customer-contract/customer-contract-form', 
-        data: { breadcrumb: 'Customer-Contract Form' }, 
+    {
+        path: 'customer-contract/customer-contract-form',
+        data: { breadcrumb: 'Customer-Contract Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-      { 
-        path: 'billing-party', 
-        data: { breadcrumb: 'Billing Party' }, 
+    {
+        path: 'billing-party',
+        data: { breadcrumb: 'Billing Party' },
         component: BillingPartyComponent
     },
-    { 
-        path: 'billing-party/billing-party-form', 
-        data: { breadcrumb: 'billing-party Form' }, 
+    {
+        path: 'billing-party/billing-party-form',
+        data: { breadcrumb: 'billing-party Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-         { 
-        path: 'paymentTerm', 
-        data: { breadcrumb: 'Payment Term' }, 
+    {
+        path: 'paymentTerm',
+        data: { breadcrumb: 'Payment Term' },
         component: PaymentTermsComponent
     },
-    { 
-        path: 'PaymentTerm/PaymentTerm-party-form', 
-        data: { breadcrumb: 'PaymentTerm Form' }, 
+    {
+        path: 'PaymentTerm/PaymentTerm-party-form',
+        data: { breadcrumb: 'PaymentTerm Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'vehicle-type', 
-        data: { breadcrumb: 'Vehicle Type' }, 
+    {
+        path: 'vehicle-type',
+        data: { breadcrumb: 'Vehicle Type' },
         component: VehicleTypeComponent
     },
-    { 
-        path: 'vehicle-type/vehicle-type-form', 
-        data: { breadcrumb: 'Vehicle Type Form' }, 
+    {
+        path: 'vehicle-type/vehicle-type-form',
+        data: { breadcrumb: 'Vehicle Type Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'driver', 
-        data: { breadcrumb: 'Driver' }, 
+    {
+        path: 'driver',
+        data: { breadcrumb: 'Driver' },
         component: DriverComponent
     },
-    { 
-        path: 'driver/driver-form', 
-        data: { breadcrumb: 'Driver Form' }, 
+    {
+        path: 'driver/driver-form',
+        data: { breadcrumb: 'Driver Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'vehicle', 
-        data: { breadcrumb: 'Vehicle' }, 
+    {
+        path: 'vehicle',
+        data: { breadcrumb: 'Vehicle' },
         component: VehicleComponent
     },
-    { 
-        path: 'vehicle/vehicle-form', 
-        data: { breadcrumb: 'Vehicle Form' }, 
+    {
+        path: 'vehicle/vehicle-form',
+        data: { breadcrumb: 'Vehicle Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-    { 
-        path: 'store', 
-        data: { breadcrumb: 'Store' }, 
+    {
+        path: 'store',
+        data: { breadcrumb: 'Store' },
         component: StoreComponent
     },
-    { 
-        path: 'store/store-form', 
-        data: { breadcrumb: 'Store Form' }, 
+    {
+        path: 'store/store-form',
+        data: { breadcrumb: 'Store Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

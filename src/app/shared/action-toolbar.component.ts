@@ -8,7 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
   standalone: true,
   imports: [ButtonModule, TooltipModule, NgIf, NgClass, NgStyle],
   template: `
-  <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '7.5rem'} : {gap: '0.5rem'}">
+  <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '.5rem'} : {gap: '0.5rem'}">
       <div class="flex gap-2">
         <button *ngIf="showAdd" pButton icon="pi pi-plus" class="icon-only-button bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
         <button *ngIf="showView" pButton icon="pi pi-eye" class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" [pTooltip]="showViewLabel" tooltipPosition="top" [disabled]="!enableView" (click)="view.emit()"></button>
@@ -29,8 +29,8 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showAddRfq" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" (click)="addRfq.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add RFQ
         </button>
-        <button *ngIf="showAddPo" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add PO" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> Add PO
+        <button *ngIf="showAddPo" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="RFQ Response" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> RFQ Response
         </button>
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
@@ -39,10 +39,14 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showConfirmCn" pButton icon="pi pi-check-circle" label="Confirm CN" class="icon-only-button bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 transition-all" [pTooltip]="'Confirm selected CN request'" tooltipPosition="top" [disabled]="!enableConfirmCn" (click)="confirmCn.emit()"></button>
       </div>
 
-  <div class="flex ml-auto" [ngClass]="{'gap-5 pl-8': !isMobile}" [ngStyle]="isMobile ? {'padding-left': '0.5rem', 'gap': '0.5rem'} : {}">
+  <div class="flex" [ngClass]="{'gap-2': !isMobile}" [ngStyle]="isMobile ? {'gap': '0.5rem'} : {}">
         <ng-container *ngIf="!isMobile; else mobileBtns">
-          <button *ngIf="showDispatch" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#e53935'" [style.color]="'#fff'" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">Dispatch</button>
-          <button *ngIf="showReceive" pButton class="rounded-lg px-7 py-2 font-bold transition-all" [style.background]="'#43a047'" [style.color]="'#fff'" style="min-width:120px;" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()">Receive</button>
+          <button *ngIf="showDispatch" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">
+            <i class="pi pi-send" style="margin-right: 8px;"></i> Dispatch
+          </button>
+          <button *ngIf="showReceive" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()">
+            <i class="pi pi-inbox" style="margin-right: 8px;"></i> Receive
+          </button>
         </ng-container>
         <ng-template #mobileBtns>
           <button *ngIf="showDispatch" pButton icon="pi pi-send" class="icon-only-button rounded-lg px-5 py-2 transition-all" [style.background]="'#e53935'" [style.color]="'#fff'" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()"></button>

@@ -389,7 +389,7 @@ export const PAYMENT_TERMS_ENDPOINTS = {
 export const BOOKING_ENDPOINTS = {
     ADD: 'booking/add-booking',
     GET_ALL: 'booking/search-booking',
-    GET_ALL_BR_EXECUTION_PLAN: 'bookingService/search-bookingService',
+    GET_ALL_BR_EXECUTION_PLAN: 'booking/brExecutionPlan',
     UPDATE: 'booking/update-booking',
     DELETE: 'booking/delete-booking',
     GET_DETAIL: 'booking/details-booking',
@@ -594,6 +594,10 @@ export const BAY_TRANSFER_ENDPOINTS = {
     UPDATE: 'bayMaster/update-bayMaster',
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
+};
+export const HUB_INVENTORY_ENDPOINTS = {
+    GET_ALL: 'hubCNInv/search-HubCNInv',
+    GET_DETAIL: 'hubCNInv/details-HubCNInv'
 };
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',

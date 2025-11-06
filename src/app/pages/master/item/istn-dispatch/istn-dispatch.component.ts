@@ -102,6 +102,8 @@ export class IstnDispatchComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
 
 
+
+
       "include": {
         "fromLocation": {
           "select": { "nameCode": true }
@@ -109,22 +111,21 @@ export class IstnDispatchComponent implements OnDestroy {
         "toLocation": {
           "select": { "nameCode": true }
         },
-        "transferStatus": {
+        "status": {
           "select": { "codeValue": true }
         },
-        "ISTNDispatchDetail": {
+        "lines": {
           "include": {
-            "itemGroup": { "select": { "nameCode": true } },
-            "itemSubGroup": { "select": { "nameCode": true } },
             "stockStatus": { "select": { "codeValue": true } },
-            "uom": { "select": { "codeValue": true } }
-
+            "item": { "select": { "nameCode": true } }
           }
+
         }
+
       }
     };
 
-    this.itemService.getIStnDispatchList(apiPayload).subscribe(response => {
+    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

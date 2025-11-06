@@ -110,6 +110,8 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [filter]="true"
+                    (onFilter)="onGcTypeTypeahead($event)"
                 ></p-select>
                 <div class="error-message" *ngIf="cnForm.get('gcTypeId')?.invalid && cnForm.get('gcTypeId')?.touched">
                   CN Type is required
@@ -130,6 +132,8 @@
                     (onChange)="onCustomerChange($event)"
                     optionLabel="label"
                     optionValue="value"
+                    [filter]="true"
+                    (onFilter)="onCustomerDropdownTypeahead($event)"
                   ></p-select>
                   <div class="error-message" *ngIf="cnForm.get('customerId')?.invalid && cnForm.get('customerId')?.touched">
                     Customer Name is required
@@ -140,14 +144,16 @@
                 <label for="transportServiceTypeId">
                   Transportation Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
-                                    <p-select 
+                                      <p-select 
                   id="transportServiceTypeId" 
                   [options]="transportServiceTypeOptions" 
                   formControlName="transportServiceTypeId"
                   placeholder="Select Service Type (FTL, PTL etc.)"
-                      class="w-full"
+                 class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [filter]="'true'"
+                  (onFilter)="onTransportServiceTypeTypeahead($event)"
                     ></p-select>
                 <div class="error-message" *ngIf="cnForm.get('transportServiceTypeId')?.invalid && cnForm.get('transportServiceTypeId')?.touched">
                   Transportation Service Type is required
@@ -166,6 +172,8 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [filter]="'true'"
+                  (onFilter)="onTransportSubServiceIdTypeahead($event)"
                 ></p-select>
                 <div class="error-message" *ngIf="cnForm.get('transportSubServiceId')?.invalid && cnForm.get('transportSubServiceId')?.touched">
                   Transportation Sub Service Type is required
@@ -187,7 +195,9 @@
                   (onChange)="onConsignorChange($event)"
                   optionLabel="label"
                   optionValue="label"
-                ></p-select>
+                  [filter]="true"
+                  (onFilter)="onConsignorDropdownTypeahead($event)">
+                </p-select>
                 <div class="error-message" *ngIf="cnForm.get('consignorName')?.invalid && cnForm.get('consignorName')?.touched">
                   Consignor Name is required
                 </div>
@@ -223,7 +233,9 @@
                     (onChange)="onConsigneeChange($event)"
                     optionLabel="label"
                     optionValue="value"
-                  ></p-select>
+                    [filter]="true"
+                  (onFilter)="onConsigneeDropdownTypeahead($event)">
+                 </p-select>
                   <div class="error-message" *ngIf="cnForm.get('consigneeId')?.invalid && cnForm.get('consigneeId')?.touched">
                     Consignee Name is required
                   </div>
@@ -322,6 +334,8 @@
                     class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                  [filter] = "'true'"
+                  (onFilter)="onRiskCoverTypeahead($event)"
                   ></p-select>
                 <div class="error-message" *ngIf="cnForm.get('riskCoverId')?.invalid && cnForm.get('riskCoverId')?.touched">
                   Risk Cover is required
@@ -468,6 +482,8 @@
                     class="w-full"
                   [showClear]="true"
                   (onChange)="onBookingServiceChange($event)"
+                  [filter]="true"
+                  (onFilter)="onServiceTypeDropdownTypeahead($event)"
                 ></p-multiselect>
                 <div class="error-message" *ngIf="cnForm.get('BookingService')?.invalid && cnForm.get('BookingService')?.touched">
                   Additional Services are required
@@ -544,6 +560,8 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
+                   [filter] = "'true'"
+                  (onFilter)="onGHUTypeahead($event)"
                 ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('ghuid')?.invalid && tempShipmentForm.get('ghuid')?.touched">
                         GHU is required
@@ -689,6 +707,8 @@
                         (onChange)="onContainsChange($event)"
                         optionLabel="label"
                         optionValue="value"
+                        filter="'true'"
+                        (onFilter)="onMaterialMasterDropdownTypeahead($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempShipmentForm.get('materialId')?.invalid && tempShipmentForm.get('materialId')?.touched">
                         contains are required
@@ -1042,6 +1062,8 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onChargeTypeTypeahead($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeTypeId')?.invalid && tempChargeForm.get('chargeTypeId')?.touched">
                         Charge Type is required
@@ -1095,6 +1117,8 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        [filter]="true"
+                         (onFilter)="onUOMIdTypeahead($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('UOMId')?.invalid && tempChargeForm.get('UOMId')?.touched">
                         UOMId is required
@@ -1131,6 +1155,8 @@
                         (onChange)="onTaxRateChange($event)"
                         optionLabel="label"
                         optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onTaxRateTypeahead($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
                         Tax Rate is required

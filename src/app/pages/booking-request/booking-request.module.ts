@@ -18,6 +18,7 @@ const routes: Routes = [
   },
   {
     path: 'create',
+    data: { breadcrumb: 'Booking Request Form' },
     loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
   },
   {

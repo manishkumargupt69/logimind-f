@@ -11,6 +11,7 @@ import { IstnDispatchComponent } from "./istn-dispatch/istn-dispatch.component";
 import { IstnReceiveComponent } from "./istn-receive/istn-receive.component";
 import { InventoryTransactionComponent } from "./inventory-transaction/inventory-transaction.component";
 import { OnHandComponent } from "./on-hand/on-hand.component";
+import { StockTransferFormComponent } from "./stock-transfer/stock-transfer-form.component";
 
 export const ITEM_ROUTES: Routes = [
     {
@@ -63,10 +64,25 @@ export const ITEM_ROUTES: Routes = [
         component: StockTransferComponent
     },
     {
-        path: 'stock-transfer/stock-transfer-form',
-        data: { breadcrumb: 'Stock Transfer Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
+        path: 'stock transfer/stock-transfer-edit',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-dispatch',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-receive',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+    },
+    {
+        path: 'stock transfer/stock-transfer-form',
+        component: StockTransferFormComponent,
+        data: { breadcrumb: 'Stock Transfer Form' }
+        // canActivate: [FormAccessGuard] // Add if needed
     },
     {
         path: 'istn-dispatch',

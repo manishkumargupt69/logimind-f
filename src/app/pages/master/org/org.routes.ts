@@ -50,7 +50,7 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'role/role-form',
-        data: { breadcrumb: 'Role Form' },
+        data: { breadcrumb: 'Role Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -78,12 +78,12 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'component',
-        data: { breadcrumb: 'Component' },
+        data: { breadcrumb: 'Menu Master' },
         component: ComponentComponent
     },
     {
         path: 'component/component-form',
-        data: { breadcrumb: 'Component Form' },
+        data: { breadcrumb: 'Menu Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -105,7 +105,7 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'user-branch/user-branch-form',
-        data: { breadcrumb: 'User Branch Form' },
+        data: { breadcrumb: 'User Branch Map Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -162,7 +162,7 @@ export const ORG_ROUTES: Routes = [
         path: 'work-engine/work-engine-form',
         data: { breadcrumb: 'WorkFlow Engine Form' },
         component: WorkEngineFormComponent,
-        canActivate: [FormAccessGuard]
+        // canActivate: [FormAccessGuard]
     },
     {
         path: 'baytransfer',
@@ -173,6 +173,6 @@ export const ORG_ROUTES: Routes = [
         path: 'baytransfer/baytransfer-form',
         data: { breadcrumb: 'Bay Transfer Form' },
         component: BayTransferFormComponent,
-       
+
     },
 ]

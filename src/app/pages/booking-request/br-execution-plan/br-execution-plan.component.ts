@@ -118,8 +118,67 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-    
-    };
+    "select": {
+    "bookingNo": true,
+    "servingBranch":{"select":{"branchName":true,"branchCode":true}},
+    "deliveryBranch":{"select":{"branchName":true,"branchCode":true}},
+    "customerName": true,
+    "customerCode": true,
+    "brStatus": {
+      "select": {
+        "codeValue": true
+      }
+    },
+    "BookingService": {
+      "select": {
+        "service": {
+          "select": {
+            "serviceCode": true,
+            "description": true,
+            "serviceName": {
+              "select": {
+                "codeValue": true
+              }
+            },
+            "SubService": {
+              "select": {
+                "id": true,
+                "name": true,
+                "description": true,
+                "JobMaster": {
+                  "select": {
+                    "status":true,
+                    "jobCode": true,
+                    "jobName": {
+                      "select": {
+                        "codeValue": true
+                      }
+                    },
+                    "instructions": true,
+                    "description": true,
+                    "TaskMaster": {
+                      "select": {
+                        "id": true,
+                        "name": true,
+                        "description": true,
+                        "title": true,
+                        "sequence": true,
+                        "madatory": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+
+
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
