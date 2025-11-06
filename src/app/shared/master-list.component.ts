@@ -38,8 +38,7 @@ ModuleRegistry.registerModules([]);
     ExportButtonsComponent,
     NgIf,
     DialogModule,
-    // Required for dynamic ag-Grid filter usage; not directly referenced in template
-    CustomDropdownFilterComponent
+  // ...existing code...
   ],
   template: `
 <div

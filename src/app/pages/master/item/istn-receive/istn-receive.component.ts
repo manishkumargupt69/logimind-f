@@ -103,6 +103,9 @@ export class IstnReceiveComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
 
+
+
+
       "include": {
         "fromLocation": {
           "select": { "branchName": true }
@@ -113,19 +116,18 @@ export class IstnReceiveComponent implements OnDestroy {
         "status": {
           "select": { "codeValue": true }
         },
-        "ISTNReceivedDetail": {
+        "lines": {
           "include": {
-            "itemGroup": { "select": { "itemGroupName": true } },
-            "itemSubGroup": { "select": { "itemSubGroupName": true } },
             "stockStatus": { "select": { "codeValue": true } },
-            "uom": { "select": { "codeValue": true } }
+            "item": { "select": { "itemName": true } }
           }
-        }
-      }
 
+        }
+
+      }
     };
 
-    this.itemService.getIStnReceiveList(apiPayload).subscribe((response) => {
+    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

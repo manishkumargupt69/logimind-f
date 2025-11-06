@@ -1,4 +1,5 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -23,6 +24,10 @@ import { StockTransferFormComponent } from './stock-transfer-form.component';
   encapsulation: ViewEncapsulation.None
 })
 export class StockTransferComponent implements OnDestroy {
+  logFormMode(mode: any) {
+    console.log('DEBUG: StockTransferComponent formMode passed to child:', mode);
+    return true;
+  }
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -32,6 +37,7 @@ export class StockTransferComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private cdRef = inject(ChangeDetectorRef);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -142,6 +148,7 @@ export class StockTransferComponent implements OnDestroy {
     this.formMode = 'add';
     this.selectedRow = null;
     this.showStockForm = true;
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form']);
   }
 
 
@@ -190,12 +197,13 @@ export class StockTransferComponent implements OnDestroy {
       this.formMode = 'edit';
       this.selectedRow = { ...row, id: row.id, lines: mappedLines };
       this.showStockForm = true;
+      this.router.navigate(['/master/item/stock transfer/stock-transfer-edit']);
     }
   }
 
   onDispatch() {
     if (!this.selectedRow) return;
-    console.log('onDispatch selectedRow.id:', this.selectedRow.id);
+    console.log('onDispatch selectedRow:', this.selectedRow);
     const formComponent = (window as any).stockTransferFormComponentRef;
     const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
     const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
@@ -213,6 +221,9 @@ export class StockTransferComponent implements OnDestroy {
     this.formMode = 'dispatch';
     this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
     this.showStockForm = true;
+    this.cdRef.detectChanges();
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-dispatch'], { state: { mode: 'dispatch', selectedRow: this.selectedRow } });
+
   }
 
   onReceive() {
@@ -235,6 +246,7 @@ export class StockTransferComponent implements OnDestroy {
     this.formMode = 'receive';
     this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
     this.showStockForm = true;
+    this.router.navigate(['/master/item/stock transfer//stock-transfer-receive']);
   }
 
   /**
