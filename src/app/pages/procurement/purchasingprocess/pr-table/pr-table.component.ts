@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { environment } from 'src/environment/environment';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
+import { ProcurementService } from '../../procurement.service';
 
 @Component({
   selector: 'app-pr-table',
@@ -20,7 +20,7 @@ export class PrTableComponent {
 
   prRow: any = null;
 
-  constructor(private router: Router, private purchasingService: PurchasingprocessService) {
+  constructor(private router: Router, private purchasingService: ProcurementService) {
     // Try to get navigation state data
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state || (window.history.state && window.history.state) || {};
@@ -67,7 +67,7 @@ export class PrTableComponent {
     this.purchasingService.addRfq(payload).subscribe({
       next: (res: any) => {
         this.utilityService.openSnackBar('RFQ created successfully!');
-        this.router.navigate(['/procurement/purchasingprocess/purchaserequisition']);
+        this.router.navigate(['/procurement/purchaserequisition']);
       },
       error: (err: any) => {
         // this.utilityService.openSnackBar('Failed to create RFQ.');
