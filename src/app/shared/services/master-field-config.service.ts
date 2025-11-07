@@ -13824,28 +13824,25 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'companyId',
-              label: 'Companies',
+              name: 'tallyAccountName',
+              label: 'Tally Account Name',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
-                  required: true
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Please select at least one company'
+                  required: 'Tally account name is required',
+                  pattern: 'Tally account name cannot contain numbers or special characters'
                 }
               },
-              placeholder: 'Select Companies',
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              }
+              transformType: 'capitalize',
+              placeholder: 'Enter Tally Account Name'
             },
+
             {
               name: 'accountName',
               label: 'Account Name',
@@ -13902,27 +13899,32 @@ export class MasterFieldConfigService {
                   pattern: 'Account ledger must be an alphabetic value'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'alphanumeric',
               placeholder: 'Enter Account Ledger'
             },
+
             {
-              name: 'tallyAccountName',
-              label: 'Tally Account Name',
+              name: 'companyId',
+              label: 'Companies',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Tally account name is required',
-                  pattern: 'Tally account name cannot contain numbers or special characters'
+                  required: 'Please select at least one company'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Tally Account Name'
+              placeholder: 'Select Companies',
+              options: {
+                type: 'dynamic',
+                endpoint: 'company/search-company',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+              }
             },
           ]
         }
