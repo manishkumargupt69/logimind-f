@@ -188,7 +188,6 @@ bookingStatusOptions:any[] = [];
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected?.id, 'row');
      this.bookingService.confirmBooking(selected?.id).subscribe(response => {
       if(response && response['status'] === 'success'){
         this.utilityService.openSnackBar('Booking confirmed successfully.');
@@ -205,7 +204,6 @@ bookingStatusOptions:any[] = [];
     this.serviceJobsDialogVisible = false;
   }
   confirmDelete(ids: string | string[]) {
-    console.log(ids,'idsssss')
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {

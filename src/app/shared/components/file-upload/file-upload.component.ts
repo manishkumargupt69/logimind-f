@@ -130,7 +130,6 @@ export class FileUploadComponent implements OnInit, OnDestroy {
       }
       // Set dummy size if missing
       const fileSize = file.size && file.size > 0 ? file.size : 1;
-      console.log('Mapping existing file:', file, 'Inferred type:', inferredType);
       return {
         id: file.id || this.generateId(),
         name: file.name || file.documentName || file.documentNumber || 'Document',
