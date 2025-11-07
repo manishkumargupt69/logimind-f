@@ -5394,7 +5394,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'Enter Credit Note Series'
+              placeholder: 'Enter Credit Note Series',
+              specialCase: '-'
             },
             {
               name: 'debitNoteSeries',
@@ -5413,7 +5414,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'Enter Debit Note Series'
+              placeholder: 'Enter Debit Note Series',
+              specialCase: '-'
             },
             {
               name: 'crdrFormat',
