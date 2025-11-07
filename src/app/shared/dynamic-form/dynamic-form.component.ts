@@ -2959,7 +2959,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     });
+      const qtyControl = form.get('qty');
+      const unitRateControl = form.get('estimatedCost');
+      const amountControl = form.get('totalAmount');
+      if (qtyControl && unitRateControl && amountControl) {
+        const updateAmount = () => {
+          const qty = Number(qtyControl.value) || 0;
+          const rate = Number(unitRateControl.value) || 0;
+          const amt = qty * rate;
+          amountControl.setValue(amt, { emitEvent: false });
+        };
+        qtyControl.valueChanges.subscribe(updateAmount);
+        unitRateControl.valueChanges.subscribe(updateAmount);
 
+        updateAmount();
+    }
     // PO Details: Auto-calculate amountWithoutTax = orderedQuantity * unitRate
     if (fieldName === 'PODetails') {
       const orderedQuantityControl = form.get('orderedQuantity');
