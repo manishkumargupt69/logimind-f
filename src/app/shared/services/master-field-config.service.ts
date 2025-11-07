@@ -7366,7 +7366,16 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor Status'
-            }
+            },
+               {
+              name: 'isErpIdCreated',
+              label: 'Is ERP Id Created',
+              colClass: 'col-span-6',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
           ]
         },
         {

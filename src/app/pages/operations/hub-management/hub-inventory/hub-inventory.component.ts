@@ -114,7 +114,7 @@ selectedRow: any = null;
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-    
+      include: { branch: true }
     };
     this.hubService.geteligibleCnList(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
