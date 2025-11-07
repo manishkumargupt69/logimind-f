@@ -95,8 +95,8 @@ export class ItemsComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         oem: { select: { nameCode: true } },
