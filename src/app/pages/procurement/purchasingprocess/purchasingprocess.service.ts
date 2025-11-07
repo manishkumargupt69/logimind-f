@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { GSRN_ENDPOINTS, PO_ENDPOINTS, PR_ENDPOINTS, RFQ_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS } from '@/apiEndPoint';
+import { APPROVAL_ENDPOINTS, GSRN_ENDPOINTS, PO_ENDPOINTS, PR_ENDPOINTS, RFQ_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +16,7 @@ export class PurchasingprocessService {
   getPurchaseRequisition(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${PR_ENDPOINTS['GET_ALL']}`, payload);
   }
-saveVendorResponse( data: any): Observable<any> {
+  saveVendorResponse(data: any): Observable<any> {
     return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${PO_ENDPOINTS['ADD']}`, data);
   }
   deletePurchaseRequisition(ids: string[]): Observable<{ status: string; data: any }> {
@@ -100,8 +100,8 @@ saveVendorResponse( data: any): Observable<any> {
   }
 
   getVendorPortalRfqDetails(rfqId: string, vendorId: string) {
-  // Example: /vendorPortal/details-rfq/{rfqId}?vendorId=xxx
-  return this.http.get(`${environment.baseUrl}vendorPortal/details-rfq/${rfqId}?vendorId=${vendorId}`);
+    // Example: /vendorPortal/details-rfq/{rfqId}?vendorId=xxx
+    return this.http.get(`${environment.baseUrl}vendorPortal/details-rfq/${rfqId}?vendorId=${vendorId}`);
   }
 
   //gsrn api
@@ -134,5 +134,13 @@ saveVendorResponse( data: any): Observable<any> {
   vendorShowInterest(rfqId: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
     // Use PUT and include environment.baseUrl for consistency
     return this.http.put(`${environment.baseUrl}rfq/VendorShowInterest/${rfqId}`, payload);
+  }
+
+  // approval
+  getApprovalList(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${APPROVAL_ENDPOINTS.GET_ALL}`, payload);
+  }
+  approveById(id: string): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.APPROVE}${id}`, {});
   }
 }
