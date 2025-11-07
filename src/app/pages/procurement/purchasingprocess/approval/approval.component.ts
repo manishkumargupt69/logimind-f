@@ -21,16 +21,20 @@ import { PurchasingprocessService } from '../purchasingprocess.service';
 export class ApprovalComponent implements OnInit, OnDestroy {
 
   showAddApproval = true;
-  enableAddApproval = false;
   selectedRow: any = null;
+
+  get enableAddApproval() {
+    const selected = this.selectedRow;
+    if (Array.isArray(selected)) {
+      return selected.length === 1 && selected[0]?.status?.toUpperCase() !== 'APPROVED';
+    } else if (selected) {
+      return selected.status?.toUpperCase() !== 'APPROVED';
+    }
+    return false;
+  }
   // Called when row selection changes in master-list
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
-    if (Array.isArray(selected)) {
-      this.enableAddApproval = selected.length === 1;
-    } else {
-      this.enableAddApproval = !!selected;
-    }
   }
 
   onAddApproval() {
