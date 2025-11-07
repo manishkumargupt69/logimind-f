@@ -125,7 +125,6 @@ export class LanguageComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/config/language/language-form'], {
       info: {
         master: 'language',

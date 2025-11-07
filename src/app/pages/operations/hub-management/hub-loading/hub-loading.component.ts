@@ -222,9 +222,6 @@ showScanActionDialog: boolean = false;
     this.scannedConsignments = scanned;
     this.filteredEligibleConsignments = [...this.eligibleConsignments];
     this.selectedConsignments = [];
-    console.log('Eligible Consignments:', this.eligibleConsignments);
-    console.log('Scanned Consignments:', this.scannedConsignments);
-    console.log('Filtered Eligible Consignments:', this.filteredEligibleConsignments);
   });
 }
   onScan() {

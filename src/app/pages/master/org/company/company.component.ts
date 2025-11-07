@@ -127,7 +127,6 @@ export class CompanyComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/org/company/company-form'], {
       info: {
         master: 'company',

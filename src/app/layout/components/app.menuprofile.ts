@@ -106,7 +106,6 @@ export class AppMenuProfile implements OnDestroy {
         if (this.commonService.profileUserData$) {
             this.commonService.profileUserData$.subscribe(userData => {
                 if (userData) {
-                    console.log(userData, 'userdata')
                     this.userData = userData;
                 }
             });

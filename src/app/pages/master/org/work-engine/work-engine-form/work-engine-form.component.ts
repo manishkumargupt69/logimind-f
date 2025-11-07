@@ -173,8 +173,6 @@ export class WorkEngineFormComponent implements OnInit {
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.departmentOptions = res?.data?.data || [];
-        // console.log('Loaded departmentOptions:', this.departmentOptions);
-        // console.log('Details departmentId values:', this.details.controls.map((ctrl: any) => ctrl.value.departmentId));
       },
       error: () => {
         this.departmentOptions = [];

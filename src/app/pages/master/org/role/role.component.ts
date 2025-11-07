@@ -123,7 +123,6 @@ export class RoleComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/org/role/role-form'], {
       info: {
         master: 'role',

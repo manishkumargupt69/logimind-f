@@ -12502,7 +12502,6 @@ export class MasterFieldConfigService {
                       name: 'itemGroupId',
                       label: 'Item Group',
                       colClass: 'col-span-3',
-                      unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -12540,6 +12539,7 @@ export class MasterFieldConfigService {
                       name: 'itemCode',
                       label: 'Item',
                       colClass: 'col-span-3',
+                      unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -12626,13 +12626,13 @@ export class MasterFieldConfigService {
                       errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)', min: 'Estimated cost must be at least 1' },
                       placeholder: 'Enter Estimated Cost'
                     },
-                    // {
-                    //   name: 'totalAmount',
-                    //   label: 'Total Estimated Cost',
-                    //   type: 'number',
-                    //   config: { editable: false },
-                    //   placeholder: 'Auto-calculated'
-                    // },
+                    {
+                      name: 'totalAmount',
+                      label: 'Total Estimated Cost',
+                      type: 'number',
+                      config: { editable: false },
+                      placeholder: 'Auto-calculated'
+                    },
                     {
                       name: 'specifications',
                       label: 'Specification',
