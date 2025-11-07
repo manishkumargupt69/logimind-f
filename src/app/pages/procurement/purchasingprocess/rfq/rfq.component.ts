@@ -184,7 +184,6 @@ export class RfqComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
       info: {
         master: 'rfq',
@@ -226,7 +225,7 @@ export class RfqComponent {
   }
 
     showPoDialog = false;
-  vendorResponse: { [itemId: string]: any[] } = {};
+    vendorResponse: { [itemId: string]: any[] } = {};
     selectedVendors: { [itemId: string]: any } = {};
     vendorData:any[] = [];
     selectedItems: { [itemId: string]: boolean } = {}; // Track checked items
@@ -238,7 +237,6 @@ export class RfqComponent {
       }
       const rfqId = this.selectedRows[0]?.id;
       this.selectedRfq = this.rowData.find(rfq => rfq.id === rfqId) || null;
-      console.log('selectedRfq:', this.selectedRfq);
       // --- DEMO STATIC VENDOR & ITEM DATA ---
       if (this.selectedRfq) {
         // Static item list for demo
@@ -507,8 +505,8 @@ export class RfqComponent {
       // Build top-level PO payload
       const payload = {
         poNumber:'6526627',
-        poDate: new Date().toISOString().slice(0, 10),
-        poStatusId:"",
+        poDate: new Date().toISOString(),
+        // poStatusId:"",
         branchId: localStorage.getItem('selectBranchId'),
         vendorId: selectedSupplier.vendorId,
         vendorCode: selectedSupplier.vendorCode,
@@ -519,13 +517,12 @@ export class RfqComponent {
         remarks: '', // Set as needed
         PODetails
       };
-      console.log('PO Payload:', payload);
       this.showPoDialog = false;
       this.process_Service.saveVendorResponse(payload).subscribe((response:any) => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+        if(response){
+          this.utilityService.openSnackBar('Response saved successfully.');
+        }
     });
-      this.utilityService.openSnackBar('Response saved successfully.');
     }
   onSelectionChange(selectedRow: any) {
     this.selectedRows = selectedRow ? [selectedRow] : [];
