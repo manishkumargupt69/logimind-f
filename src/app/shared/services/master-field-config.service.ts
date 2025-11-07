@@ -12541,7 +12541,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Select an item code',
-                      linkKey: 'item Name',
+                      linkKey: 'item',
                       options: {
                         type: 'dependent',
                         parentField: 'itemGroupId',
