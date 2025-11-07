@@ -101,6 +101,19 @@ export class GsrnComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        gsrnDetails: {
+          include: {
+            item: { select: { nameCode: true } },
+            itemStatus: { select: { codeValue: true } }
+          }
+        },
+        vendor: {select: {nameCode: true}},
+        itemNature: {select: {codeValue: true}},
+        branch: {select: {nameCode: true}},
+        store: {select: {storeName: true}},
+        gsrnBasis: {select: {codeValue: true}}
+      }
     };
     this.process_Service.getGsrn(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

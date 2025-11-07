@@ -107,13 +107,13 @@ export class OnHandComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       "include": {
         "location": {
-          "select": { "branchName": true }
+          "select": { "nameCode": true }
         },
         "stockStatus": {
           "select": { "codeValue": true }
         },
         "item": {
-          "select": { "itemName": true }
+          "select": { "nameCode": true }
         },
         "inventoryStatus": {
           "select": { "codeValue": true }

@@ -29,40 +29,98 @@
 (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
-<p-dialog header="Create Purchase Order" [(visible)]="showPoDialog" [modal]="true" [style]="{width: '600px', minWidth: '400px', maxWidth: '98vw'}">
-  <div class="po-dialog-content">
-    <h3 class="po-title">Create Purchase Order</h3>
-    <div *ngFor="let item of staticItems; let i = index" class="po-item-block">
-      <div class="po-item-header">
-        <span class="po-item-code">{{item.itemCode}}</span>
-        <span class="po-item-desc">{{item.itemDescription}}</span>
-        <span class="po-item-qty">Qty: {{item.quantity}}</span>
-      </div>
-      <table class="po-vendor-table">
-        <thead>
-          <tr>
-            <th>Vendor</th>
-            <th>Price</th>
-            <th>UOM</th>
-            <th>Remarks</th>
-            <th>Select</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let vendor of item.vendors">
-            <td>{{vendor.vendorName}}</td>
-            <td>{{vendor.price}}</td>
-            <td>{{vendor.uom}}</td>
-            <td>{{vendor.remarks}}</td>
-            <td>
-              <input type="radio" name="vendorSelect{{i}}" [value]="vendor" [(ngModel)]="selectedVendors[item.itemId]" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div *ngIf="!item.vendors.length" class="po-no-vendors">No vendor responses available for this item.</div>
+<p-dialog  [(visible)]="showPoDialog" [modal]="true" [style]="{width: '1200px', minWidth: '800px', maxWidth: '98vw'}" [maximizable]="true">
+  <div class="po-dialog-content" style="padding-top:0.5rem;">
+  <div class="po-header-bar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px 10px 0 0; padding: 0.4rem 1.5rem 0.4rem 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem;">
+      <i class="pi pi-shopping-cart" style="font-size:1.5rem; color:#ffd700;"></i>
+      <span style="font-size:1.25rem; font-weight:700; letter-spacing:0.5px;">Create Purchase Order</span>
     </div>
-    <div class="po-dialog-actions">
+    <div class="po-rfq-info" style="margin-bottom: 1.1rem; background: #f4f7fa; border: 1px solid #e0e6ed; border-radius: 0 0 10px 10px; padding: 1.1rem 2rem 1rem 2rem; display: flex; flex-wrap: wrap; gap: 2.2rem; align-items: flex-start; box-shadow: 0 2px 8px #0001;">
+      <div style="min-width:180px; margin-bottom:0.5rem;">
+        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">RFQ No:</span>
+        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.rfqNumber}}</span>
+      </div>
+      <div style="min-width:180px; margin-bottom:0.5rem;">
+        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">RFQ Code:</span>
+        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.rfqCode}}</span>
+      </div>
+      <div style="min-width:180px; margin-bottom:0.5rem;">
+        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Department:</span>
+        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.department?.code}}</span>
+      </div>
+      <div style="min-width:180px; margin-bottom:0.5rem;">
+        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Item Group:</span>
+        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.itemGroup?.itemGroupCode}}</span>
+      </div>
+      <div style="min-width:200px; margin-bottom:0.5rem;">
+        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Delivery Location:</span>
+        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.deliveryLocation?.branchCode}}</span>
+      </div>
+    
+    </div>
+    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.rfqSupplier?.length; else noData">
+      <div style="margin-bottom: 0.5rem; color: #d32f2f; font-size: 0.98em; font-weight: 500;">
+        * Please select item(s) first, then select vendor. Vendor selection will be applied to all selected items.
+      </div>
+  <div style="overflow-x:auto; max-width:100vw; max-height:70vh; overflow-y:auto;">
+  <table class="po-vendor-table" style="min-width:1115px; width:auto; table-layout:auto;">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Item Code</th>
+              <th>Description</th>
+              <th>Qty</th>
+              <th>UOM</th>
+              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+                <th style="min-width:180px; text-align:center;">
+                  {{supplier.vendorName || supplier.vendor?.name || '-'}}<br>
+                  <span style="font-size:12px; color:#888;">{{supplier.vendorCode || supplier.vendor?.code}}</span>
+                </th>
+              </ng-container>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of selectedRfq.rfqItem; let i = index">
+              <td>
+                <input type="checkbox"
+                  [(ngModel)]="selectedItems[item.itemId]"
+                  (change)="onItemCheckboxChange(item)"
+                  style="width:1.3em; height:1.3em; accent-color:#1976d2; margin-right:0.2em;"
+                />
+              </td>
+              <td>{{item.itemCode}}</td>
+              <td>{{item.itemDescription}}</td>
+              <td>{{item.quantity}}</td>
+              <td>{{item.uom}}</td>
+              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+                <td style="text-align:center; min-width:180px; padding:0.5rem;">
+                  <div style="background:#f8f9fa; border-radius:10px; box-shadow:0 1px 4px #0001; padding:0.7rem 0.7rem; margin-bottom:0.1rem; display:flex; flex-direction:row; align-items:center; min-height:70px; justify-content:center; gap:1.1em;">
+                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
+                      ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
+                    </span>
+                    <label style="display:flex; align-items:center; cursor:pointer; gap:0.6em; background:#fff; border-radius:5px; box-shadow:0 1px 4px #b6c6e633; padding:0.13em 0.5em; border:1px solid #e3eafd; margin:0;">
+                      <input type="radio"
+                        name="vendorSelect{{i}}"
+                        [value]="supplier"
+                        [(ngModel)]="selectedVendors[item.itemId]"
+                        [disabled]="shouldDisableVendorRadio(item, supplier)"
+                        (change)="isFirstCheckedItem(item) ? onVendorSelectForFirstItem(supplier, item) : null"
+                        style="width:1.7em; height:1.7em; cursor:pointer; accent-color:#1976d2; box-shadow:0 1px 4px #1976d233;"
+                      />
+                      <span style="font-size:1.05em; color:#1976d2; font-weight:600; user-select:none;">Select</span>
+                    </label>
+                  </div>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <ng-template #noData>
+      <div class="po-no-vendors">No items or suppliers found for this RFQ.</div>
+    </ng-template>
+    <div class="po-dialog-actions" style="margin-top:2rem;">
       <button class="po-btn po-btn-cancel" (click)="showPoDialog=false">Cancel</button>
       <button class="po-btn po-btn-save" [disabled]="!isSelectionValid()" (click)="savePoSelection()">Save</button>
     </div>

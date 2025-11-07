@@ -24,6 +24,7 @@ import { MasterFieldConfigService } from '../services/master-field-config.servic
 import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
 import { PurchasingprocessService } from '@/pages/procurement/purchasingprocess/purchasingprocess.service';
+import { OrgService } from '@/pages/master/org/org.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -149,7 +150,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return;
     }
     const payload = { vendorIds: [vendorId] };
-    console.log('Send to Vendor payload:', payload);
     this.purchasingprocessService.sendToVendor(rfqId, payload).subscribe({
       next: () => {
         // Mark as sent
@@ -237,20 +237,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         parentValue = this.form.get(field.options.parentField)?.value;
       }
       if (parentValue) {
-        // Hardcode payload for parentId in component master
-        if (field.name === 'parentId' && this.master === 'component') {
-          // Use the correct componentType value from config for typeahead
+        // Hardcode payload for parentId and moduleName in component master
+        if (this.master === 'component' && (field.name === 'parentId' || field.name === 'moduleName')) {
           let payload: any = {};
           const dynamicEndpoints = field.options.dynamicEndpoints || {};
           const endpointConfig = dynamicEndpoints[parentValue];
           if (endpointConfig && endpointConfig.payload) {
-            // Use the hardcoded value from config, not the selected value
-            const configComponentType = endpointConfig.payload.filters?.componentType?.equals || parentValue;
-            payload.filters = {
-              componentType: { equals: configComponentType }
-            };
-            if (searchTerm && searchTerm.length > 1) {
-              payload.filters.componentName = { contains: searchTerm };
+            // For parentId: filter by componentType, value from config; search by componentName
+            // For moduleName: filter by codeType, value from config; search by codeValue
+            if (field.name === 'parentId') {
+              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
+              payload.filters = {
+                componentType: { equals: configComponentType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.componentName = { contains: searchTerm };
+              }
+            } else if (field.name === 'moduleName') {
+              const configCodeType = endpointConfig.payload.filters?.codeType?.equals;
+              payload.filters = {
+                codeType: { equals: configCodeType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.codeValue = { contains: searchTerm };
+              }
             }
             // Add sortBy and sortOrder if present in endpointConfig.payload
             if (endpointConfig.payload.sortBy) payload.sortBy = endpointConfig.payload.sortBy;
@@ -438,13 +448,162 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private fb: FormBuilder,
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    private orgService: OrgService
   ) {
+  }
+  // --- GST Calculation State Cache ---
+  private _gstListenerControls = new Set<any>();
+  private _branchStateId: string | null = null;
+  private _companyStateId: string | null = null;
+  /**
+   * Call this after tabular forms are initialized (in ngOnInit and ngOnChanges)
+   * Sets up GST calculation logic for PO Details tabular form
+   */
+  private setupPODetailsGSTCalculation() {
+    const poDetailsField = this.tabularFields?.find(f => f.name === 'PODetails');
+    if (!poDetailsField) return;
+    const tabularForm = this.tabularForms['PODetails'];
+    if (!tabularForm) return;
+
+    // Listen to changes in amountWithoutTax, taxRate, and main form branchId
+    const relevantFields = ['amountWithoutTax', 'taxRate'];
+    relevantFields.forEach(fieldName => {
+      const control = tabularForm?.get(fieldName);
+      if (control && !this._gstListenerControls?.has(control)) {
+        control.valueChanges.subscribe(() => {
+          this.handlePODetailsGSTCalculation();
+        });
+        this._gstListenerControls.add(control);
+      }
+    });
+    // Listen to branchId changes in main form
+    const branchControl = this.form.get('branchId');
+    if (branchControl && !this._gstListenerControls.has(branchControl)) {
+      branchControl.valueChanges.subscribe(() => {
+        this._branchStateId = null; // force refetch
+        this.handlePODetailsGSTCalculation();
+      });
+      this._gstListenerControls.add(branchControl);
+    }
+    // Listen to taxRate changes in tabular form
+    const taxRateControl = tabularForm.get('taxRate');
+    if (taxRateControl && !this._gstListenerControls.has(taxRateControl)) {
+      taxRateControl.valueChanges.subscribe(() => {
+        this.handlePODetailsGSTCalculation();
+      });
+      this._gstListenerControls.add(taxRateControl);
+    }
+  }
+
+  /**
+   * Main handler for GST calculation logic for PO Details tabular form
+   */
+  private async handlePODetailsGSTCalculation() {
+    // Only run for PO Details tabular form
+    const tabularForm = this.tabularForms['PODetails'];
+    if (!tabularForm) return;
+    // Get values
+    const amountWithoutTax = parseFloat(tabularForm.get('amountWithoutTax')?.value) || 0;
+    let taxRateRaw = tabularForm.get('taxRate')?.value;
+    // taxRate from dropdown is string, parse to float
+    let taxRate = 0;
+    if (typeof taxRateRaw === 'string') {
+      taxRate = parseFloat(taxRateRaw);
+    } else if (typeof taxRateRaw === 'number') {
+      taxRate = taxRateRaw;
+    } else {
+      taxRate = 0;
+    }
+    if (isNaN(taxRate)) taxRate = 0;
+
+    // Get branch stateId (from API if not cached)
+    let branchId = this.form.get('branchId')?.value;
+    if (!branchId) return;
+    if (!this._branchStateId && branchId) {
+      // Call location/search-location API to get stateId for branch
+      const payload = { filters: { id: { equals: branchId } } };
+      try {
+        const res: any = await this.dynamicOptionsService.getOptions({
+          type: 'dynamic',
+          endpoint: 'location/search-location',
+          payload
+        }).toPromise();
+        this._branchStateId = res && res[0]?.stateId ? res[0].stateId : null;
+      } catch (e) {
+        this._branchStateId = null;
+      }
+    }
+
+    // Get companyId from localStorage
+    let companyId = null;
+    try {
+      companyId = localStorage.getItem('selectCompanyId');
+    } catch (e) {}
+    if (!companyId) return;
+    if (!this._companyStateId && companyId) {
+      // Call company API to get stateId for company
+      const payload = { filters: { id: { equals: companyId } } };
+      try {
+        const res: any = await this.orgService.getCompany(payload).toPromise();
+        // Correct extraction based on API response
+        this._companyStateId = res?.data?.data?.[0]?.stateId ?? null;
+      } catch (e) {
+        this._companyStateId = null;
+      }
+    }
+
+    // If either stateId is missing, do not proceed
+    if (!this._branchStateId || !this._companyStateId) {
+      return;
+    }
+
+    // GST Calculation logic
+    let igst = 0, cgst = 0, sgst = 0, totalAmount = 0;
+    if (this._branchStateId === this._companyStateId) {
+      // IGST only
+      igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
+      cgst = 0;
+      sgst = 0;
+      totalAmount = +(amountWithoutTax + igst).toFixed(2);
+    } else {
+      // CGST + SGST
+      igst = 0;
+      cgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
+      sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
+      totalAmount = +(amountWithoutTax + cgst + sgst).toFixed(2);
+    }
+    // Patch values into tabular form
+    tabularForm.patchValue({
+      igst,
+      cgst,
+      sgst,
+      totalAmount
+    }, { emitEvent: false });
   }
 
   ngOnInit() {
     this.initializeTabularFields();
+    // Set default status to 'Created' in add mode before building the form
+    if (this.isAddMode && this.fields) {
+      // Support grouped fields
+      const fieldsToProcess = this.fields[0]?.group
+        ? this.flattenGroupedFields(this.fields, true)
+        : this.fields;
+      const statusField = fieldsToProcess.find(f => f.name === 'statusId');
+      const statusOptions = statusField?.options?.options || [];
+      const poStatusField = fieldsToProcess.find(f => f.name === 'poStatusId');
+      const poStatusOptions = poStatusField?.options?.options || [];
+      if (statusField && statusOptions.length > 0) {
+        this.dynamicOptionsService.setDefaultStatusOnAdd(statusField, statusOptions, this.isAddMode);
+      }
+      if (poStatusField && poStatusOptions.length > 0) {
+        this.dynamicOptionsService.setDefaultStatusOnAdd(poStatusField, poStatusOptions, this.isAddMode);
+      }
+    }
     this.buildForm();
+    // Setup GST calculation for PO Details
+    setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     // Always set up sync after both forms are built
     // this.setupTransportRouteFromGeoNameSync();
     this.loadDynamicOptions();
@@ -502,6 +661,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if ((changes['fields'] || changes['initialValue']) && this.master) {
       this.initializeTabularFields();
       this.buildForm();
+      setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
       this.setupGeoAutoFill();
@@ -1055,7 +1215,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (isVisible) {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
-        control.enable({ emitEvent: false });
+        // Prevent statusId from being enabled in add mode only for master === 'rfq'
+        if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+          control.disable({ emitEvent: false });
+        } else {
+          control.enable({ emitEvent: false });
+        }
       } else {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });
@@ -1382,27 +1547,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         (field.config?.type === 'select' || field.config?.type === 'multi-select') &&
         field.options
       ) {
-
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
             this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
               this.fieldOptions[field.name] = options;
+              // Autofill 'Created' for statusId (RFQ) dropdown in add mode only for master === 'rfq'
+              if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+                this.dynamicOptionsService.setDefaultStatusOnAdd(field, options, this.isAddMode);
+                setTimeout(() => {
+                  const control = this.form.get(field.name);
+                  if (control && field.config?.defaultValue) {
+                    control.setValue(field.config.defaultValue, { emitEvent: false });
+                  }
+                });
+              }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
                 const initialValue = this.initialValue[field.name];
-
-                // Handle both array and single value cases
                 const values = Array.isArray(initialValue) ? initialValue : [initialValue];
-
-                // Extract IDs from the initial values
                 const selectedIds = values.map((item: any) => {
                   if (typeof item === 'string') return item;
                   return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
                 }).filter(id => id); // Filter out any undefined values
-
-
                 setTimeout(() => {
                   const control = this.form.get(field.name);
                   if (control) {
@@ -1417,6 +1585,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const control = this.form.get(field.name);
               if (control) {
                 control.setValue(this.initialValue[field.name], { emitEvent: false });
+              }
+            }
+            // Autofill 'Created' for statusId (RFQ) dropdown in add mode if options already present
+            if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode && field.config?.defaultValue || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode && field.config?.defaultValue) {
+              const control = this.form.get(field.name);
+              if (control) {
+                control.setValue(field.config.defaultValue, { emitEvent: false });
               }
             }
           }
@@ -2795,21 +2970,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     });
 
-    // Total cost calculation
-    const qtyControl = form.get('qty');
-    const estimatedCostControl = form.get('estimatedCost');
-    const totalEstimatedCostControl = form.get('totalAmount');
-    if (qtyControl && estimatedCostControl && totalEstimatedCostControl) {
-      const updateTotalEstimatedCost = () => {
-        const qty = Number(qtyControl.value) || 0;
-        const estimatedCost = Number(estimatedCostControl.value) || 0;
-        const total = qty * estimatedCost;
-        totalEstimatedCostControl.setValue(total, { emitEvent: false });
-      };
-      qtyControl.valueChanges.subscribe(updateTotalEstimatedCost);
-      estimatedCostControl.valueChanges.subscribe(updateTotalEstimatedCost);
-      // Initial calculation
-      updateTotalEstimatedCost();
+    // PO Details: Auto-calculate amountWithoutTax = orderedQuantity * unitRate
+    if (fieldName === 'PODetails') {
+      const orderedQuantityControl = form.get('orderedQuantity');
+      const unitRateControl = form.get('unitRate');
+      const amountWithoutTaxControl = form.get('amountWithoutTax');
+      if (orderedQuantityControl && unitRateControl && amountWithoutTaxControl) {
+        const updateAmountWithoutTax = () => {
+          const qty = Number(orderedQuantityControl.value) || 0;
+          const rate = Number(unitRateControl.value) || 0;
+          const amt = qty * rate;
+          amountWithoutTaxControl.setValue(amt, { emitEvent: false });
+        };
+        orderedQuantityControl.valueChanges.subscribe(updateAmountWithoutTax);
+        unitRateControl.valueChanges.subscribe(updateAmountWithoutTax);
+        // Initial calculation
+        updateAmountWithoutTax();
+      }
     }
     return form;
   }
@@ -2832,6 +3009,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Immediately add new row to tabularFieldData
     this.tabularFieldData[fieldName].push({ ...defaultValues });
+
+    // Auto-generate srNumber for PO Details
+    if (fieldName === 'PODetails') {
+      this.updateSrNumbersForPODetails();
+    }
 
     // Enable/disable tabular controls based on config.editable
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
@@ -3004,6 +3186,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         ];
       }
 
+      // Auto-generate srNumber for PO Details
+      if (fieldName === 'PODetails') {
+        this.updateSrNumbersForPODetails();
+      }
+
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
@@ -3114,6 +3301,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         } else {
           // Default: delete only the selected row
           this.tabularFieldData[fieldName].splice(index, 1);
+          // Auto-generate srNumber for PO Details
+          if (fieldName === 'PODetails') {
+            this.updateSrNumbersForPODetails();
+          }
         }
 
         // Synchronize FormArray with tabular data
@@ -3124,6 +3315,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.triggerValidationUpdate();
       }
     });
+  }
+  // Helper to auto-generate srNumber for PO Details
+  private updateSrNumbersForPODetails(): void {
+    const rows = this.tabularFieldData['PODetails'];
+    if (Array.isArray(rows)) {
+      rows.forEach((row, idx) => {
+        row.srNumber = idx + 1;
+      });
+    }
   }
 
   // Trigger change detection for validation updates
