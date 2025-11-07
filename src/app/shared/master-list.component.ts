@@ -1,3 +1,4 @@
+
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 
 
@@ -38,7 +39,7 @@ ModuleRegistry.registerModules([]);
     ExportButtonsComponent,
     NgIf,
     DialogModule,
-  // ...existing code...
+    // ...existing code...
   ],
   template: `
 <div
@@ -61,6 +62,7 @@ ModuleRegistry.registerModules([]);
       margin-bottom: 0px;
     "
   >
+
     <app-action-toolbar
       *ngIf="showActionToolbar"
       [showAdd]="showAdd"
@@ -79,12 +81,15 @@ ModuleRegistry.registerModules([]);
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
-  [showAddRfq]="showAddRfq"
-  [enableAddRfq]="enableAddRfq"
-  (addRfq)="addRfq.emit()"
-  [showAddPo]="showAddPo"
-  [enableAddPo]="enableAddPo"
-  (addPo)="addPo.emit()"
+      [showAddRfq]="showAddRfq"
+      [enableAddRfq]="enableAddRfq"
+      (addRfq)="addRfq.emit()"
+      [showAddPo]="showAddPo"
+      [enableAddPo]="enableAddPo"
+      (addPo)="addPo.emit()"
+      [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
+      [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
+      (addApproval)="addApproval.emit()"
       [showDispatch]="tableKey === 'STOCK-TRANSFER'"
       [showReceive]="tableKey === 'STOCK-TRANSFER' "
       [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
@@ -110,6 +115,7 @@ ModuleRegistry.registerModules([]);
       [enableConfirmCn]="enableConfirmCn"
       (confirmCn)="confirmCn.emit(selectedRow)"
     ></app-action-toolbar>
+
 
     <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
   </div>
@@ -281,7 +287,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() componentName!: string;
   @Input() showConfirmBr = false;
   @Input() showConfirmCn = false;
-
+  @Input() showAddApproval = false;
+  @Input() enableAddApproval = false;
+  @Output() addApproval = new EventEmitter<void>();
   @Output() confirmBr = new EventEmitter<void>();
   @Output() confirmCn = new EventEmitter<void>();
   @Output() edit = new EventEmitter<any>();

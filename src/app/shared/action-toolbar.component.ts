@@ -32,6 +32,10 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showAddPo" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="RFQ Response" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> RFQ Response
         </button>
+        <button *ngIf="showAddApproval" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Approval" tooltipPosition="top" [disabled]="!enableAddApproval" (click)="addApproval.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> Approve
+        </button>
+
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
         </button>
@@ -91,6 +95,10 @@ export class ActionToolbarComponent {
   @Input() enableDispatch = true;
   @Input() enableReceive = true;
 
+  @Input() showAddApproval = false;
+  @Input() enableAddApproval = false;
+  @Output() addApproval = new EventEmitter<void>();
+
   @Input() enableAdd = false;
   @Input() enableView = true;
   @Input() enableEdit = false;
@@ -102,6 +110,7 @@ export class ActionToolbarComponent {
   @Output() retry = new EventEmitter<void>();
   @Input() showClearFilters = true;
   @Input() enableClearFilters = true;
+
 
   @Output() add = new EventEmitter<void>();
   @Output() view = new EventEmitter<void>();

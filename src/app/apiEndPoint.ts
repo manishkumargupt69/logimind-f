@@ -616,3 +616,7 @@ export const GSRN_ENDPOINTS = {
     DELETE: 'gsrn/delete-gsrn',
     GET_DETAIL: 'gsrn/details-gsrn'
 };
+export const APPROVAL_ENDPOINTS = {
+    GET_ALL: 'approval/search-approval',
+    APPROVE: 'approval/approve/'
+}
