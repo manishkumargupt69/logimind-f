@@ -105,7 +105,7 @@ export class UserBranchComponent implements OnDestroy {
       include: {
         user: { select: { name: true } },
         company: { select: { nameCode: true } },
-        branch: { select: { branchName: true } }
+        branch: { select: { nameCode: true } }
       }
     };
     this.orgService.getUserBranch(apiPayload).subscribe(response => {

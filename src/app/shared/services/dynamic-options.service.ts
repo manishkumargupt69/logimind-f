@@ -57,7 +57,24 @@ export class DynamicOptionsService {
         })
       );
   }
-
+  /**
+   * Sets default status value to 'Created' for specific fields in add mode.
+   * @param field - The field config object
+   * @param options - The dropdown options array
+   * @param isAddMode - Boolean indicating add mode
+   */
+  public setDefaultStatusOnAdd(field: any, options: any[], isAddMode: boolean) {
+    if (!field || !options || !isAddMode) return;
+    // Try multiple property names for 'Created' option
+    const createdOption = options.find(opt =>
+      opt.codeValue === 'Created' || opt.label === 'Created' || opt.name === 'Created' || opt.value === 'Created'
+    );
+    if (createdOption) {
+      field.config = field.config || {};
+      // Use id, value, or code as needed
+      field.config.defaultValue = createdOption.id || createdOption.value || createdOption.code || 'Created';
+    }
+  }
 
   getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
     if (!fieldOptions || !filterValue) return of([]);

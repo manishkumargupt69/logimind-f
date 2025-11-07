@@ -106,10 +106,10 @@ export class IstnDispatchComponent implements OnDestroy {
 
       "include": {
         "fromLocation": {
-          "select": { "branchName": true }
+          "select": { "nameCode": true }
         },
         "toLocation": {
-          "select": { "branchName": true }
+          "select": { "nameCode": true }
         },
         "status": {
           "select": { "codeValue": true }
@@ -117,7 +117,7 @@ export class IstnDispatchComponent implements OnDestroy {
         "lines": {
           "include": {
             "stockStatus": { "select": { "codeValue": true } },
-            "item": { "select": { "itemName": true } }
+            "item": { "select": { "nameCode": true } }
           }
 
         }

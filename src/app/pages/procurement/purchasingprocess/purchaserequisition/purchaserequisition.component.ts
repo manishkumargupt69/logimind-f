@@ -101,40 +101,18 @@ export class PurchaserequisitionComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-
-      "include": {
-        "department": {
-          "select": {
-            "code": true
+      include: {
+        department: { select: { code: true } },
+        priority: { select: { codeValue: true } },
+        requiredBranch: {
+          select: {
+            nameCode: true
           }
         },
-        "priority": {
-          "select": {
-            "codeValue": true
-          }
-        },
-        "requiredBranch": {
-          "select": {
-            "nameCode": true
-          }
-        },
-        "prDetails": {
-          "include": {
-            "item": {
-              "select": {
-                "itemGroup": {
-                  "select": {
-                    "nameCode": true
-                  }
-                },
-                "nameCode": true
-              }
-            },
-            "preferredVendor": {
-              "select": {
-                "nameCode": true
-              }
-            }
+        prDetails: {
+          include: {
+            item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+            preferredVendor: { select: { nameCode: true } }
           }
         }
       }
