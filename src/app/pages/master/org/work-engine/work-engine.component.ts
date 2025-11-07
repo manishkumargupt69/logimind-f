@@ -24,7 +24,7 @@ import { OrgService } from '../org.service'; // Ensure this includes workEngine 
   selector: 'app-work-engine',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, WorkEngineFormComponent, FormsModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, FormsModule],
   templateUrl: './work-engine.component.html',
   styleUrls: ['./work-engine.component.scss'],
   encapsulation: ViewEncapsulation.None
