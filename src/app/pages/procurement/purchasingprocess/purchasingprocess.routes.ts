@@ -7,12 +7,19 @@ import { RfqComponent } from "./rfq/rfq.component";
 import { PoComponent } from "./po/po.component";
 import { VendorPortalComponent } from "./vendor-portal/vendor-portal.component";
 import { GsrnComponent } from "./gsrn/gsrn.component";
+import { PrTableComponent } from "./pr-table/pr-table.component";
+import { ApprovalComponent } from "./approval/approval.component";
 
 export const PURCHASING_PROCESS_ROUTES: Routes = [
     {
         path: '',
         component: PurchasingprocessComponent,
         children: [
+            {
+                path: 'approval',
+                data: { breadcrumb: ' approval' },
+                component: ApprovalComponent
+            },
             {
                 path: 'purchaserequisition',
                 data: { breadcrumb: 'Purchase Requisition' },
@@ -61,7 +68,13 @@ export const PURCHASING_PROCESS_ROUTES: Routes = [
                 path: 'vendor-portal',
                 data: { breadcrumb: 'Vendor Portal' },
                 component: VendorPortalComponent
-            }
+            },
+            {
+                path: 'prTable',
+                data: { breadcrumb: 'Rfq Table Form' },
+                component: PrTableComponent
+            },
+
         ]
     }
 ];

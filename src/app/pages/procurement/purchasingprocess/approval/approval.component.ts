@@ -1,0 +1,175 @@
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { Subject } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { PurchasingprocessService } from '../purchasingprocess.service';
+
+@Component({
+  selector: 'app-approval',
+  standalone: true,
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
+  templateUrl: './approval.component.html',
+  styleUrl: './approval.component.scss',
+  encapsulation: ViewEncapsulation.None
+})
+export class ApprovalComponent implements OnInit, OnDestroy {
+
+  showAddApproval = true;
+  enableAddApproval = false;
+  selectedRow: any = null;
+  // Called when row selection changes in master-list
+  onSelectionChange(selected: any) {
+    this.selectedRow = selected;
+    if (Array.isArray(selected)) {
+      this.enableAddApproval = selected.length === 1;
+    } else {
+      this.enableAddApproval = !!selected;
+    }
+  }
+
+  onAddApproval() {
+    let id = '';
+    if (Array.isArray(this.selectedRow)) {
+      if (this.selectedRow.length !== 1) {
+        this.utilityService.openSnackBar('Please select exactly one row to approve.');
+        return;
+      }
+      id = this.selectedRow[0]?.id;
+    } else {
+      id = this.selectedRow?.id;
+    }
+    if (!id) {
+      this.utilityService.openSnackBar('No row selected for approval.');
+      return;
+    }
+    this.process_Service.approveById(id).subscribe({
+      next: (response) => {
+        if (response?.status === 'error') {
+          this.utilityService.openSnackBar(response?.message || 'Approval failed.');
+        } else {
+          this.utilityService.openSnackBar(response?.message || 'Approved successfully.');
+          this.getData(this.lastPayload);
+        }
+      },
+      error: (err) => {
+        const msg = err?.error?.message || 'Approval failed.';
+        this.utilityService.openSnackBar(msg);
+      }
+    });
+  }
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private process_Service = inject(PurchasingprocessService);
+
+  private formEvents = inject(MasterFormEventsService);
+  private roleManagementService = inject(RoleManagementService);
+  private route = inject(ActivatedRoute);
+  private destroy$ = new Subject<void>();
+
+  // Table & Data Properties
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
+  // Permission & UI Controls
+  showView = false;
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+
+  moduleName = '';
+  componentName = '';
+  columnDefs: any[] = [];
+
+  defaultColDef = {
+    resizable: true,
+    editable: false,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  exportFn = (payload: any) => this.process_Service.getApprovalList(payload);
+
+  ngOnInit(): void {
+    // Get module/component context (for role-based permissions)
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(
+      this.moduleName,
+      this.componentName
+    );
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
+
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        department: true,
+        documentType: true
+      }
+    };
+
+    this.process_Service.getApprovalList(apiPayload).subscribe({
+      next: (response) => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      },
+      error: () => {
+        this.utilityService.openSnackBar('Error fetching approval data.');
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

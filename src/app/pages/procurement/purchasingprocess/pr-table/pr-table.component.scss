@@ -1,0 +1,16 @@
+// Copied from stock-transfer-form.component.scss for button consistency
+.btn {
+	padding: 8px 14px;
+	border: none;
+	border-radius: 5px;
+	cursor: pointer;
+	font-size: 14px;
+	transition: background-color 0.3s ease;
+}
+
+.btn-add-row {
+	margin-top: 10px;
+	background-color: #2196f3;
+	color: white;
+	align-self: flex-start;
+}
