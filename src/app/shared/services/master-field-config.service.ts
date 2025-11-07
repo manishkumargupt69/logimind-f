@@ -13892,7 +13892,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
@@ -13900,7 +13900,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'alphanumeric',
-              placeholder: 'Enter Account Ledger'
+              placeholder: 'Enter Account Ledger',
+              specialCase: '-'
             },
 
             {
