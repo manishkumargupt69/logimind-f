@@ -7,7 +7,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { PurchasingprocessService } from '../purchasingprocess.service';
+import { ProcurementService } from '../../procurement.service';
 
 @Component({
   selector: 'app-approval',
@@ -70,7 +70,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
+  private process_Service = inject(ProcurementService);
 
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
