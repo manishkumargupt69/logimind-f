@@ -1,28 +1,28 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
-  selector: 'app-po',
+  selector: 'app-gsrn',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './po.component.html',
-  styleUrl: './po.component.scss',
+  templateUrl: './gsrn.component.html',
+  styleUrl: './gsrn.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class PoComponent {
+export class GsrnComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
+  private process_Service = inject(ProcurementService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -58,7 +58,7 @@ export class PoComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getPo(payload);
+  exportFn = (payload: any) => this.process_Service.getGsrn(payload);
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -102,33 +102,29 @@ export class PoComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        branch: {select: {nameCode: true}},
-        deliveryStore: {select: {storeName: true}},
+        gsrnDetails: {
+          include: {
+            item: { select: { nameCode: true } },
+            itemStatus: { select: { codeValue: true } }
+          }
+        },
         vendor: {select: {nameCode: true}},
         itemNature: {select: {codeValue: true}},
-        itemGroup: {select: {nameCode: true}},
-        itemSubGroup: {select: {nameCode: true}},
-        paymentTerm: {select: {name: true}},
-        paymentMode: {select: {codeValue: true}},
-        deliveryMode: {select: {codeValue: true}},
-        poStatus: {select: {codeValue: true}},
-        poPaymentStatus: {select: {codeValue: true}},
-        PODetails: {
-          include: {
-            lineStatus: {select: {codeValue: true}}
-        }
-      }}
+        branch: {select: {nameCode: true}},
+        store: {select: {storeName: true}},
+        gsrnBasis: {select: {codeValue: true}}
+      }
     };
-    this.process_Service.getPo(apiPayload).subscribe(response => {
+    this.process_Service.getGsrn(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
+    this.router.navigate(['/procurement/gsrn/gsrn-form'], {
       info: {
-        master: 'po',
+        master: 'gsrn',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -142,9 +138,9 @@ export class PoComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
+     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
       info: {
-        master: 'po',
+        master: 'gsrn',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -155,22 +151,22 @@ export class PoComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one po to delete.');
+      this.utilityService.openSnackBar('Please select at least one gsrn to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} po(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} gsrn(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.process_Service.deletePo(idArray).subscribe({
+        this.process_Service.deleteGsrn(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('PO(s) deleted successfully.');
+            this.utilityService.openSnackBar('GSRN(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting po(s).');
+            this.utilityService.openSnackBar('Error deleting gsrn(s).');
           }
         });
       },
@@ -181,4 +177,5 @@ export class PoComponent {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }
