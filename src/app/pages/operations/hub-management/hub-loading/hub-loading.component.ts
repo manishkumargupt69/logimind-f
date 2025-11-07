@@ -16,6 +16,7 @@ interface Consignment {
   packageType: string;
   ghuOrCn: string;
   packageNumber: string;
+  docNumber: string; // Added for search and display
   packageCount: number;
   weight: number;
   volume: number;
@@ -25,7 +26,7 @@ interface Consignment {
   damageType?: string;
   damageLocation?: string;
   damagePhotoUrl?: string;
-  previousDamages?: Array<{ type: string; remarks: string; location: string; photoUrl?: string }>;
+  previousDamages?: Array<{ type: string; remarks: string; photoUrl?: string }>;
 }
 
 @Component({
@@ -68,7 +69,6 @@ showScanActionDialog: boolean = false;
   showPrevDamageList = false;
   damageRemarkInput = '';
   damageTypeInput = '';
-  damageLocationInput = '';
   damagePhotoFile: File | null = null;
   damagePhotoUrl: string | null = null;
   editingConsignment: Consignment | null = null;
@@ -92,7 +92,7 @@ showScanActionDialog: boolean = false;
     ]
   };
 
-  previousDamages: Array<{ type: string; remarks: string; location: string; photoUrl?: string }> = [];
+  previousDamages: Array<{ type: string; remarks: string; photoUrl?: string }> = [];
   damageTypeOptions = [
     { label: 'Full Damage', value: 'Full Damage' },
     { label: 'Partial Damage', value: 'Partial Damage' },
@@ -149,118 +149,106 @@ showScanActionDialog: boolean = false;
       scanInput: ['']
     });
     this.eligibleConsigmentList();
-  // Static data
-  // this.eligibleConsignments = [
-  //     {
-  //       packageType: 'GHU',
-  //       ghuOrCn: 'GHU789',
-  //       packageNumber: 'PKG010',
-  //       packageCount: 3,
-  //       weight: 12,
-  //       volume: 6,
-  //       destination: 'VisMin'
-  //     },
-  //     {
-  //       packageType: 'CN',
-  //       ghuOrCn: 'CN321',
-  //       packageNumber: 'PKG011',
-  //       packageCount: 2,
-  //       weight: 8,
-  //       volume: 4,
-  //       destination: 'NCR'
-  //     },
-  //     {
-  //       packageType: 'GHU',
-  //       ghuOrCn: 'GHU123',
-  //       packageNumber: 'PKG012',
-  //       packageCount: 1,
-  //       weight: 5,
-  //       volume: 2,
-  //       destination: 'South'
-  //     },
-  //     {
-  //       packageType: 'CN',
-  //       ghuOrCn: 'CN654',
-  //       packageNumber: 'PKG013',
-  //       packageCount: 4,
-  //       weight: 16,
-  //       volume: 8,
-  //       destination: 'North'
-  //     },
-  //     {
-  //       packageType: 'GHU',
-  //       ghuOrCn: 'GHU456',
-  //       packageNumber: 'PKG014',
-  //       packageCount: 2,
-  //       weight: 10,
-  //       volume: 5,
-  //       destination: 'East'
-  //     },
-  //     {
-  //       packageType: 'CN',
-  //       ghuOrCn: 'CN987',
-  //       packageNumber: 'PKG015',
-  //       packageCount: 5,
-  //       weight: 20,
-  //       volume: 10,
-  //       destination: 'West'
-  //     },
-  //     {
-  //       packageType: 'GHU',
-  //       ghuOrCn: 'GHU999',
-  //       packageNumber: 'PKG016',
-  //       packageCount: 2,
-  //       weight: 7,
-  //       volume: 3,
-  //       destination: 'Central'
-  //     },
-  //     {
-  //       packageType: 'CN',
-  //       ghuOrCn: 'CN888',
-  //       packageNumber: 'PKG017',
-  //       packageCount: 3,
-  //       weight: 9,
-  //       volume: 4,
-  //       destination: 'Metro'
-  //     }
-  //   ];
+ 
   this.scannedConsignments = [];
   this.filteredEligibleConsignments = [...this.eligibleConsignments];
   this.selectedConsignments = [];
   }
   eligibleConsigmentList() {
-  this.hubService.geteligibleCnList({ page: 1, limit: 1000 }).subscribe((response: any) => {
+  this.hubService.geteligibleCnList({ page: 1, limit: 1000 , include: {  transactions: true ,branch:true, nextLocation:true} }).subscribe((response: any) => {
     let data = response.data.data;
+    let list: any[] = [];
     if (Array.isArray(data)) {
-      this.eligibleConsignments = data;
+      list = data;
     } else if (data && typeof data === 'object') {
-      this.eligibleConsignments = [data];
-    } else {
-      this.eligibleConsignments = [];
+      list = [data];
     }
+    // Map and flatten for UI
+    // For GC, flatten each transaction as a separate consignment row
+    const eligible: any[] = [];
+    const scanned: any[] = [];
+    list.forEach((item: any) => {
+      if (item.docType === 'GC' && Array.isArray(item.transactions) && item.transactions.length > 0) {
+        item.transactions.forEach((tx: any) => {
+          const cons = {
+            ...item,
+            packageNumber: tx.packageNumber,
+            weight: tx.weight,
+            volume: tx.volume,
+            damage: tx.damage,
+            damageRemarks: tx.damageRemarks,
+            activityType: tx.activityType,
+            scan: tx.scan,
+            remarks: tx.remarks,
+            damageType: tx.damageType,
+            damageLocation: tx.damageLocation,
+            damagePhotoUrl: tx.damagePhotoUrl,
+            transactionId: tx.id,
+            docNumber: item.docNumber || '',
+            branchName: item.branch?.branchName || '',
+            nextLocationName: item.nextLocation?.branchName || '',
+            transactions: undefined
+          };
+          if (tx.scan) {
+            scanned.push(cons);
+          } else {
+            eligible.push(cons);
+          }
+        });
+      } else {
+        const cons = {
+          ...item,
+          docNumber: item.docNumber || '',
+          branchName: item.branch?.branchName || '',
+          nextLocationName: item.nextLocation?.branchName || ''
+        };
+        if (item.scan) {
+          scanned.push(cons);
+        } else {
+          eligible.push(cons);
+        }
+      }
+    });
+    this.eligibleConsignments = eligible;
+    this.scannedConsignments = scanned;
     this.filteredEligibleConsignments = [...this.eligibleConsignments];
+    this.selectedConsignments = [];
     console.log('Eligible Consignments:', this.eligibleConsignments);
+    console.log('Scanned Consignments:', this.scannedConsignments);
     console.log('Filtered Eligible Consignments:', this.filteredEligibleConsignments);
   });
 }
   onScan() {
-    // Scan by GHU/CN/Package# (ghuOrCn or packageNumber)
+    // Scan by GHU/CN/Package# (ghuOrCn or packageNumber only)
     const code = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
     if (!code) return;
-    const idx = this.eligibleConsignments.findIndex(c =>
-      c.ghuOrCn.toLowerCase() === code.toLowerCase() ||
-      c.packageNumber.toLowerCase() === code.toLowerCase()
-    );
+    const idx = this.eligibleConsignments.findIndex(c => {
+      const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
+      const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
+      const searchCode = code.toLowerCase();
+      return ghuOrCn === searchCode || packageNumber === searchCode;
+    });
     if (idx === -1) {
       alert('Consignment not found or already scanned.');
       this.hubLoadingForm.get('scanInput')?.setValue('');
       return;
     }
-    // Select the consignment in the table, let user choose Scan or Mark Damage
+    // Before moving to scanned, call scanEligibleList API
     const consignment = this.eligibleConsignments[idx];
-    this.selectedConsignments = [consignment];
-    this.hubLoadingForm.get('scanInput')?.setValue('');
-    // Optionally, scroll to the selected row (UI polish, not required for core logic)
+    const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
+    this.hubService.scanEligibleList(payload).subscribe({
+      next: (res: any) => {
+        // On success, move to scanned (preserve previous scanned)
+        this.scannedConsignments = [...this.scannedConsignments, consignment];
+        this.eligibleConsignments.splice(idx, 1);
+        this.filteredEligibleConsignments = [...this.eligibleConsignments];
+        this.selectedConsignments = [];
+        this.hubLoadingForm.get('scanInput')?.setValue('');
+      },
+      error: (err: any) => {
+        alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
+      }
+    });
   }
 
 
@@ -285,7 +273,6 @@ showScanActionDialog: boolean = false;
     this.editingConsignment = this.scanActionConsignment;
     this.damageTypeInput = '';
     this.damageRemarkInput = '';
-    this.damageLocationInput = '';
     this.damagePhotoFile = null;
     this.damagePhotoUrl = null;
     this.previousDamages = this.editingConsignment.previousDamages || [];
@@ -326,7 +313,6 @@ showScanActionDialog: boolean = false;
     this.editingConsignment = row;
     this.damageTypeInput = '';
     this.damageRemarkInput = '';
-    this.damageLocationInput = '';
     this.damagePhotoFile = null;
     this.damagePhotoUrl = null;
     this.previousDamages = row.previousDamages || [];
@@ -355,7 +341,6 @@ showScanActionDialog: boolean = false;
       const newDamage = {
         type: this.damageTypeInput,
         remarks: this.damageRemarkInput,
-        location: this.damageLocationInput,
         photoUrl: this.damagePhotoUrl || ''
       };
       if (!this.editingConsignment.previousDamages) {
@@ -366,7 +351,6 @@ showScanActionDialog: boolean = false;
       this.editingConsignment.damaged = true;
       this.editingConsignment.damageType = this.damageTypeInput;
       this.editingConsignment.damageRemarks = this.damageRemarkInput;
-      this.editingConsignment.damageLocation = this.damageLocationInput;
       this.editingConsignment.damagePhotoUrl = this.damagePhotoUrl || '';
       // Only update in scannedConsignments (do not move)
       const idx = this.scannedConsignments.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
@@ -377,7 +361,6 @@ showScanActionDialog: boolean = false;
       this.editingConsignment = null;
       this.damageRemarkInput = '';
       this.damageTypeInput = '';
-      this.damageLocationInput = '';
       this.damagePhotoFile = null;
       this.damagePhotoUrl = null;
     }
@@ -387,7 +370,6 @@ showScanActionDialog: boolean = false;
     this.editingConsignment = null;
     this.damageRemarkInput = '';
     this.damageTypeInput = '';
-    this.damageLocationInput = '';
     this.damagePhotoFile = null;
     this.damagePhotoUrl = null;
   }
@@ -426,6 +408,7 @@ showScanActionDialog: boolean = false;
           packageType: consignment.packageType,
           ghuOrCn: consignment.ghuOrCn,
           packageNumber: consignment.packageNumber,
+          docNumber: consignment.docNumber,
           packageCount: consignment.packageCount,
           weight: consignment.weight,
           volume: consignment.volume,
@@ -443,20 +426,29 @@ showScanActionDialog: boolean = false;
       this.latestScannedConsignment = null;
       return;
     }
-    // Find in eligibleConsignments
-    const idx = this.eligibleConsignments.findIndex((c: Consignment) =>
-      c.ghuOrCn.toLowerCase() === code.toLowerCase() ||
-      c.packageNumber.toLowerCase() === code.toLowerCase()
-    );
+    // Find in eligibleConsignments by ghuOrCn or packageNumber only
+    const idx = this.eligibleConsignments.findIndex((c: Consignment) => {
+      const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
+      const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
+      const searchCode = code.toLowerCase();
+      return ghuOrCn === searchCode || packageNumber === searchCode;
+    });
     if (idx !== -1) {
-      const consignment = this.eligibleConsignments.splice(idx, 1)[0];
-      if (consignment) {
-        this.scannedConsignments.push({ ...consignment, damaged: false });
-        this.filteredEligibleConsignments = this.eligibleConsignments.filter((c: Consignment) => this.filterConsignment(c));
-        this.selectedConsignments = [];
-        this.latestScannedConsignment = consignment;
-        // Do NOT clear scan input
-      }
+      const consignment = this.eligibleConsignments[idx];
+      const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
+      this.hubService.scanEligibleList(payload).subscribe({
+        next: (res: any) => {
+          // On success, move to scanned (preserve previous scanned)
+          this.scannedConsignments = [...this.scannedConsignments, consignment];
+          this.eligibleConsignments.splice(idx, 1);
+          this.filteredEligibleConsignments = [...this.eligibleConsignments];
+          this.selectedConsignments = [];
+          this.latestScannedConsignment = consignment;
+        },
+        error: (err: any) => {
+          alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
+        }
+      });
     }
   }
   onFormSubmit() {

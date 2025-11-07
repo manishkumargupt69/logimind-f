@@ -47,4 +47,11 @@ export class HubManagementService {
    geteligibleCnList(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${HUB_INVENTORY_ENDPOINTS['GET_ALL']}`, payload);
   }
+   scanEligibleList(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${HUB_INVENTORY_ENDPOINTS['SCAN']}`, payload);
+  }
+
+   markDamage(id: string, payload: FormData): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${HUB_INVENTORY_ENDPOINTS['DAMAGE']}/${id}`, payload);
+  }
 }
