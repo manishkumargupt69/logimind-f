@@ -12172,7 +12172,7 @@ export class MasterFieldConfigService {
           group: 'Additional Information',
           fields: [
             {
-              name: 'department',
+              name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
               config: {
@@ -12189,7 +12189,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'department/search-department', // ✅ replace with your actual API endpoint
                 payload: {
-                  sortBy: 'name', // or 'departmentName' depending on your backend schema
+                  sortBy: 'nameCode', // or 'departmentName' depending on your backend schema
                   sortOrder: 'asc'
                 },
                 optionLabel: 'nameCode', // ✅ what the user sees in the dropdown
