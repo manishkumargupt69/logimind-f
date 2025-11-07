@@ -122,7 +122,6 @@ export class CusGHUMapComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/ghu/cus-ghu-map/cus-ghu-map-form'], {
       info: {
         master: 'cusGhuMap',
@@ -151,7 +150,6 @@ export class CusGHUMapComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting cus ghu map IDs:', idArray);
         this.ghuService.deleteCusGHUMap(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('Customer ghu mapping(s) deleted successfully');

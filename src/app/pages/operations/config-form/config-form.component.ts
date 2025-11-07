@@ -74,7 +74,6 @@ returnUrl: string = '/operations/config-list';
     const navState = this.initialConfig || history.state?.initialConfig;
     this.isEditMode = !!(navState && navState.key);
     if (navState && navState.key) {
-      console.log('Prefill config:', navState);
       this.patchForm(navState);
     } else {
       this.addField();

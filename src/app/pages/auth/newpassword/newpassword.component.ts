@@ -55,7 +55,6 @@ export class NewPassword {
         if (!mobile) {
             const loginData :any = JSON.parse(localStorage.getItem('loginInfo')!);
             if (loginData) {
-                console.log(mobile,'mobile',loginData)
                 try {
                    mobile = loginData?.userData?.mobile;
                     // adjust key as per your structure

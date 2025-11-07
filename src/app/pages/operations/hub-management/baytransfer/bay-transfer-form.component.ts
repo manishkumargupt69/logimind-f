@@ -148,7 +148,6 @@ export class BayTransferFormComponent implements OnInit {
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bayId = params['id'];
-        console.log("Bay ID:", this.bayId);
       }
     });
   
@@ -190,7 +189,6 @@ export class BayTransferFormComponent implements OnInit {
 
   // Double-click handler for original locations
   onMiniCellDblClick(row: string, column: number, height: number) {
-    console.log('Double-clicked cell:', row, column, height);
     if (!this.isEditMode) return;
     // Allow dialog for any selected cell in edit mode
     const idx = this.selectedLocations.findIndex(l => l.row === row && l.column === column && l.height === height);
@@ -386,7 +384,6 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   handleMiniCellDblClick(row: string, col: number, h: number) {
-    console.log('Double-clicked cell:', row, col, h);
     if (this.isEditMode && this.isMiniCellSelected(row, col, h)) {
       this.onMiniCellDblClick(row, col, h);
     }

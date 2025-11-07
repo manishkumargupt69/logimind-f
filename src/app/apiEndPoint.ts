@@ -599,7 +599,9 @@ export const BAY_TRANSFER_ENDPOINTS = {
 };
 export const HUB_INVENTORY_ENDPOINTS = {
     GET_ALL: 'hubCNInv/search-HubCNInv',
-    GET_DETAIL: 'hubCNInv/details-HubCNInv'
+    GET_DETAIL: 'hubCNInv/details-HubCNInv',
+    SCAN: 'hubCNInv/scan',
+    DAMAGE: 'hubCNInv/damage'
 };
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',
