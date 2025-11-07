@@ -3377,14 +3377,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z0-9]{5,}$'
+                  pattern: '^[A-Z0-9-]{5,}$'
                 },
                 errorMessages: {
                   required: 'Item ID is required',
-                  pattern: 'Item ID must be at least 5 characters and contain only uppercase letters and numbers'
+                  pattern: 'Item ID must be at least 5 characters and contain only uppercase letters, Hyphens  and numbers'
                 }
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '-'
+
             },
             {
               name: 'itemCode',
@@ -3396,14 +3398,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z0-9]+$'
+                  pattern: '^[A-Z0-9-]+$'
                 },
                 errorMessages: {
                   required: 'Item code is required',
-                  pattern: 'Item code must contain only uppercase letters and numbers'
+                  pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                 }
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '-'
 
             },
             {
@@ -13907,7 +13910,7 @@ export class MasterFieldConfigService {
             {
               name: 'companyId',
               label: 'Companies',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: {
                 type: 'select',
                 editable: true,
