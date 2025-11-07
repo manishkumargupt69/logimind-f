@@ -131,7 +131,6 @@ export class ConsignorConsigneeComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/config/consignor-consignee/consignor-consignee-form'], {
       info: {
         master: 'consignor-consignee',

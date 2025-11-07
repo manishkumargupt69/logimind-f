@@ -46,7 +46,6 @@ export class ConfigFormListComponent implements OnInit {
     this.masterDataService.getConfigFormList({}).subscribe({
       next: (data: any) => {
         this.configList = data?.data?.data || [];
-        console.log('configList:', this.configList); // Debug log
       },
       error: () => {
       }

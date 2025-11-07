@@ -61,7 +61,6 @@ export class AuthService {
     
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
       next: (res: any) => {
-        console.log(res?.data)
         localStorage.setItem('ProfileImage', res?.signedUrl);
       },
       error: (err) => {

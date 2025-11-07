@@ -173,15 +173,13 @@ export class CommonFunctionService {
     }
   }
   uploadToCloud(file: any, id: string) {
-    console.log(file, id)
     return this.httpClient.put(`${environment.baseUrl}user/upload/${id}`, file);
   }
   getProfileImage(): string {
     // 1. Check for uploaded profile image
     const uploaded = localStorage?.getItem('ProfileImage');
     if (uploaded) {
-      console.log(uploaded)
-      return uploaded;
+       return uploaded;
     }
 
     return '/images/default-image.png';

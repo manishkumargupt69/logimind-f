@@ -547,7 +547,6 @@ export class AppTopbar {
             loginInfo.userData.defaultRole = newRoleData;
             localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
           }
-          console.log('Role switched successfully:', newRoleData);
           if (this.roleDropdown) this.roleDropdown.hide();
         } else {
           console.error('Failed to switch role:', response);
@@ -820,7 +819,6 @@ export class AppTopbar {
     // 2. Check for login profile image
     const loginDataInfo = localStorage.getItem('loginDataInfo');
     if (loginDataInfo) {
-      console.log(loginDataInfo, 'loginDataInfo');
       try {
         const parsed = JSON.parse(loginDataInfo);
         if (parsed?.userData?.profile) {
@@ -831,7 +829,6 @@ export class AppTopbar {
     }
     const loginInfo = localStorage.getItem('loginInfo');
     if (loginInfo) {
-      console.log(loginInfo, 'loginInfo');
       try {
         const parsed = JSON.parse(loginInfo);
         if (parsed?.userData?.profile) {

@@ -142,8 +142,7 @@ export class PoComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
+     this.router.navigate(['/procurement/purchasingprocess/po/po-form'], {
       info: {
         master: 'po',
         initialValue: selected,

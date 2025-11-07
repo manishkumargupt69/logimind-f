@@ -133,24 +133,17 @@ export class ServiceMasterFormComponent implements OnInit {
   ngOnInit(): void {
     // Prefill form if data is passed via router state
     const formData = this.navigationDataService.getData();
-    console.log('[ServiceMasterForm] Received formData from NavigationDataService:', formData);
     if (formData) {
       this.model = { ...this.model, ...formData };
       // Set the dropdown selection if serviceMasterId is present
       if (formData.serviceMasterId) {
         this.model.serviceId = formData.serviceMasterId;
         this.isEditMode = true;
-        console.log('[ServiceMasterForm] serviceId set from serviceMasterId:', this.model.serviceId);
-        // Do NOT call onServiceChange here; call it after options are loaded
       }
-      console.log('[ServiceMasterForm] Model after merging formData:', this.model);
       // If subServices is present in formData, use it
       if (formData.subServices) {
         this.selectedServiceSubServices = formData.subServices.map((s: any) => ({ ...s }));
-        console.log('[ServiceMasterForm] selectedServiceSubServices set from formData:', this.selectedServiceSubServices);
       }
-    } else {
-      console.log('[ServiceMasterForm] No formData found in NavigationDataService.');
     }
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
