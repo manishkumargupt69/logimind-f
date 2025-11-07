@@ -507,7 +507,10 @@ export class RfqComponent {
 
       // Build top-level PO payload
       const payload = {
+        poNumber:'6526627',
         poDate: new Date().toISOString().slice(0, 10),
+        expectedDeliveryDate: new Date().toISOString().slice(0, 10),
+        actualDeliveryDate: new Date().toISOString().slice(0, 10),
         branchId: localStorage.getItem('selectBranchId'),
         deliveryStoreId: '', // Set as needed
         vendorId: selectedSupplier.vendorId,
