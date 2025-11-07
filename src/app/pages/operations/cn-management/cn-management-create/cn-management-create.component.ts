@@ -118,7 +118,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
             valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
           }
-          console.log(`Field '${key}': existing='${valA}', new='${valB}'`);
         });
       }
       return isDuplicate;
@@ -960,7 +959,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
     this.uploadedFiles = files;
-    console.log('onFilesChange - uploadedFiles:', this.uploadedFiles);
     this.updateDocumentsArray();
   }
 
@@ -976,7 +974,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   onFileDelete(fileId: string) {
-    console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
 
     // Find the file in displayDocumentArray or uploadedFiles
     const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
@@ -1010,7 +1007,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       });
       documentsArray.push(documentGroup);
     });
-    console.log('updateDocumentsArray - documentsArray:', documentsArray.value);
   }
 
   private initializeForm(): void {
@@ -3665,8 +3661,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
-    console.log('Dimension change:', dimension, 'value:', event.target.value);
-    console.log('Current dimensions:', this.dimensions);
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
     // Calculate volume and round to 3 decimals
@@ -3681,7 +3675,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Also update local dimensions object for debugging
     // Update the hidden form control
     this.updateDimensionsFormControl();
-    console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
   }
 
   getCalculatedVolume(): number {

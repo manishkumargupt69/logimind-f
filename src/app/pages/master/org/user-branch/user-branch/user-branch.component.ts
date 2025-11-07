@@ -164,7 +164,6 @@ export class UserBranchComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting user IDs:', idArray);
         this.orgService.deleteUserBranch(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('User Branch(s) deleted successfully');

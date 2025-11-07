@@ -123,7 +123,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
             valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
           }
-          console.log(`Field '${key}': existing='${valA}', new='${valB}'`);
         });
       }
       return isDuplicate;
@@ -990,7 +989,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onFileDelete(fileId: string) {
-    console.log('Deleted file:', fileId, 'documentsToDelete:', this.documentsToDelete);
 
     // Find the file in displayDocumentArray or uploadedFiles
     const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
@@ -1904,7 +1902,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Prepare documents metadata array for JSON payload
     const filesToSend: { file: File | Blob, name: string, meta: any }[] = [];
     const documentsMeta: any[] = [];
-    console.log(formValueWithDates.documents, 'formValueWithDates.documents');
 
 
     (formValueWithDates.documents || []).forEach((doc: any, idx: number) => {
@@ -1938,7 +1935,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-    console.log('filesTosend', filesToSend);
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
       const uniqueId = item.meta.documentNumber;
@@ -1947,7 +1943,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify({ ...item.meta, uniqueId }));
     });
-    console.log(formValue.documents, 'formValue.documents')
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
     let retainedDocuments: any[] = [];
@@ -1968,12 +1963,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       retained: retainedDocuments
     };
     formData.append('filesInfo', JSON.stringify(filesInfo));
-    console.log('filesInfo', filesInfo, 'files', filesToSend, 'formData', formData);
 
 
 
     if (this.isEditMode && this.bookingId) {
-      console.log(formData, 'formData to be sent for update');
 
       this.bookingService.updateBooking(this.bookingId, formData).subscribe({
         next: (response) => {
@@ -2786,7 +2779,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
       }));
-      console.log('BookingServiceOptions loaded:', this.BookingServiceOptions);
     });
   }
 
@@ -3581,8 +3573,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
-    console.log('Dimension change:', dimension, 'value:', event.target.value);
-    console.log('Current dimensions:', this.dimensions);
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
     // Calculate volume and round to 3 decimals
@@ -3597,7 +3587,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Also update local dimensions object for debugging
     // Update the hidden form control
     this.updateDimensionsFormControl();
-    console.log('tempShipmentForm dimensions after change:', this.tempShipmentForm.value.dimensions);
   }
 
   getCalculatedVolume(): number {

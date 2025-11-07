@@ -422,8 +422,6 @@ export class MasterListComponent implements OnInit, OnChanges {
           this.currentUserId = userId.toString();
         }
         this.isOwner = this.currentUserId === this.settingOwnerId;
-
-        console.log('✅ Loaded current user ID from loginInfo:', this.currentUserId);
       } catch (err) {
         console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
       }
@@ -445,7 +443,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['tableKey'] && !changes['tableKey'].firstChange) {
-      console.log('tableKey changed, reloading settings for:', this.tableKey);
 
       this.settingId = null;
       this.hasAppliedSavedSettings = false;
@@ -474,9 +471,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onGridReady(params: any) {
     this.gridApi = params.api;
-
-    console.log('📥 Full rowData passed to ag-grid:', this.rowData);
-
     if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
       this.applySettingsToGrid(this.columnSettings);
       this.hasAppliedSavedSettings = true;
@@ -503,10 +497,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.payloadChange.emit(payload);
   }
   onColumnMoved(event: any) {
-    console.log('📦 Column moved event fired');
-
     if (this.isColumnSettingsOpen || this.isApplyingSettings) {
-      console.log('⏸️ Skipping save: settings dialog is open or settings are being applied');
       return;
     }
 
@@ -515,7 +506,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onColumnResized(event: any) {
     if (event.finished && !this.isColumnSettingsOpen && !this.isApplyingSettings) {
-      console.log('📏 Column resized');
       this.saveColumnSettingsRemote();
     }
   }
@@ -565,9 +555,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     this._enableAddRfq = !!this.selectedRow;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
-    console.log('🖱️ Row clicked event:', event);
-    console.log('📌 Data from clicked row (event.data):', event.data);
-    console.log('📥 Original rowData array:', this.rowData);
   }
 
   onSelectionChanged(event: any) {
@@ -683,7 +670,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       return;
     }
     if (this.isColumnSettingsOpen) {
-      console.log('Skipping save because settings are being applied');
       return;
     }
 
@@ -706,7 +692,6 @@ export class MasterListComponent implements OnInit, OnChanges {
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false // preserve isDate if present
       };
     });
-    console.log('📝 Saving column settings including width:', newSettings);
 
     // 🔍 Compare with previous settings
     const hasAnyDiff = newSettings.some((newSetting, index) => {
@@ -722,7 +707,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     });
 
     if (!hasAnyDiff) {
-      console.log('🛑 No changes in column settings');
       return;
     }
 
@@ -745,7 +729,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     this.geoService.saveTableSetting(payload).subscribe({
       next: (res: any) => {
-        console.log('✅ Settings saved remotely');
         if (res?.data?.id) {
           this.settingId = res.data.id;
         }
@@ -767,7 +750,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   applySettingsToGrid(settings: ColumnSetting[]) {
-    console.log('🔧 Applying settings:', settings);
     this.isApplyingSettings = true;
     const sortedSettings = [...settings].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
@@ -795,7 +777,6 @@ export class MasterListComponent implements OnInit, OnChanges {
         .filter(s => s.width != null)
         .map(s => ({ key: s.field, newWidth: s.width! }));
 
-      console.log('📐 Applying delayed widths:', widthUpdates);
       this.gridApi.setColumnWidths(widthUpdates);
       this.isApplyingSettings = false;
 
@@ -856,8 +837,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
             // Log the setting before filter assignment
-            console.log('[ColDef Mapping][Setting]', setting);
-            // ...existing code...
             const isFirstColumn = index === 0;
             const headerTextLength = (setting.headerName || setting.field || '').length;
             const approxCharWidth = 8;
@@ -939,20 +918,8 @@ export class MasterListComponent implements OnInit, OnChanges {
               }),
               ...(valueFormatter && { valueFormatter }),
             };
-            // Debug log for filter assignment
-            console.log('[ColDef Mapping]', {
-              field: colDef.field,
-              filter: colDef.filter,
-              filterParams: colDef.filterParams,
-              filterType: setting.filterType,
-              filterValues: setting.filterValues
-            });
             return colDef;
           });
-
-          // Log all columnDefs for inspection
-          console.log('[All columnDefs after mapping]', this.columnDefs);
-
           this.finishInit();
         } else {
           this.isReadOnlySettings = false;
@@ -961,7 +928,6 @@ export class MasterListComponent implements OnInit, OnChanges {
         }
       },
       error: (err) => {
-        console.error(`❌ Failed to load effective settings for ${this.tableKey}`, err);
         this.isReadOnlySettings = false;
         this.isOwner = true;
         this.finishInit();
@@ -990,13 +956,10 @@ export class MasterListComponent implements OnInit, OnChanges {
               return `<button style=\"padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;\">${nh.buttonLabel || 'Add'}</button>`;
             },
             onCellClicked: (params: any) => {
-              console.log('[MasterList] Button clicked in nested table. Params.data:', params.data);
               if (!router) {
-                console.error('Angular router instance is required for navigation.');
                 return;
               }
               if (nh.passRowData) {
-                console.log('[MasterList] Navigating with formData (shared service):', params.data, 'to path:', nh.path);
                 this.navigationDataService.setData(params.data);
                 router.navigate([nh.path], {
                   queryParams: {
@@ -1005,7 +968,6 @@ export class MasterListComponent implements OnInit, OnChanges {
                   }
                 });
               } else {
-                console.log('[MasterList] Navigating without formData to path:', nh.path);
                 router.navigate([nh.path], {
                   queryParams: {
                     mode: 'edit',
@@ -1042,7 +1004,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.lastFilterModel = {};
       this.page = 1;
       this.emitPayload();
-      console.log('🧹 All filters cleared');
     }
   }
   emitSelectedIdsForDelete() {

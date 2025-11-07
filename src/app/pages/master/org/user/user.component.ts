@@ -181,7 +181,6 @@ export class UserComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting user IDs:', idArray);
         this.orgService.deleteUser(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('User(s) deleted successfully');

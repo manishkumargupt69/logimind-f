@@ -42,8 +42,7 @@ export class CustomDropdownFilterComponent implements IFilterAngularComp {
             { label: 'All', value: '' },
             ...this.values.map(v => ({ label: v, value: v }))
         ];
-        console.log('[CustomDropdownFilter] agInit called for field:', params.colDef.field, 'with values:', this.values);
-    }
+     }
 
     onDropdownShow(event: any): void {
         setTimeout(() => {
