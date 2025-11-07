@@ -10,7 +10,6 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonModule } from '@angular/common';
-import { WorkEngineFormComponent } from './work-engine-form/work-engine-form.component';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';

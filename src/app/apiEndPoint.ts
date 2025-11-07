@@ -402,7 +402,9 @@ export const CNMANAGEMENT_ENDPOINTS = {
     UPDATE: 'cnManagement/update-cnManagement',
     DELETE: 'cnManagement/delete-cnManagement',
     GET_DETAIL: 'cnManagement/details-cnManagement',
-    GET_BY_ID: 'cnManagement/details-cnManagement'
+    GET_BY_ID: 'cnManagement/details-cnManagement',
+    TRACKING:"cnTracking/search-cnTracking",
+    TRACKING_PACKAGE:"packageTracking/search-packageTracking"
 };
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',

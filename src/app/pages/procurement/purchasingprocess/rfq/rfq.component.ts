@@ -491,7 +491,7 @@ export class RfqComponent {
           srNumber: idx + 1,
           itemId: item.itemId,
           itemCode: item.itemCode,
-          itemName: item.itemDescription || '',
+          itemName: item.itemName || '',
           hsnCode: item.item?.hsnSacCode || '',
           orderedQuantity: item.quantity,
           Uom: item.uom,
@@ -501,19 +501,18 @@ export class RfqComponent {
           cgst: 0,
           sgst: 0,
           totalAmount:  amountWithoutTax, // + igst/cgst/sgst if needed
-          receivedQuantity: item.quantity
         };
       });
 
       // Build top-level PO payload
       const payload = {
+        poNumber:'6526627',
         poDate: new Date().toISOString().slice(0, 10),
+        poStatusId:"",
         branchId: localStorage.getItem('selectBranchId'),
-        deliveryStoreId: '', // Set as needed
         vendorId: selectedSupplier.vendorId,
         vendorCode: selectedSupplier.vendorCode,
         vendoraddress: selectedSupplier.vendorAddress || selectedSupplier.vendor?.address1 || '',
-        itemNatureId: checkedItems[0]?.item?.itemNatureId || '',
         itemGroupId: checkedItems[0]?.item?.itemGroupId || '',
         itemSubGroupId: checkedItems[0]?.item?.itemSubGroupId || '',
         poAmount: poAmount,
