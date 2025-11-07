@@ -98,14 +98,14 @@ export class PostalCodeComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       include: {
-        country: {select: {nameCode: true}},
-        state: {select: {nameCode: true}},
-        city: {select: {name: true}},
+        country: { select: { nameCode: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
         area: true
       },
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
 
     };
