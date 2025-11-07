@@ -96,7 +96,7 @@ export class ItemSubGroupComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       "include": {
-        "itemGroup": { Select: { nameCode: true } }
+        "itemGroup": { select: { nameCode: true } }
       }
     };
 
