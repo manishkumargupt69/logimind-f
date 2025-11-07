@@ -1,0 +1,60 @@
+<div class="card w-full mt-8 p-8">
+  <div class="flex items-center gap-4 mb-6">
+    <app-back-button 
+      [label]="''"
+      [icon]="'pi pi-arrow-left'"
+      [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
+      tooltip="Go Back"
+      backPath="/procurement/purchasingprocess/purchaserequisition"
+    />
+    <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-green-50 border-green-400 text-green-700">
+      <span class="text-base font-semibold tracking-wide">
+        Add RFQ
+      </span>
+    </div>
+  </div>
+  <div class="tabular-table-container">
+    <p-table
+      [value]="tableData"
+      [paginator]="true"
+      [rows]="10"
+      [showCurrentPageReport]="true"
+      responsiveLayout="scroll"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      [rowsPerPageOptions]="[5,10,25,50]"
+      styleClass="p-datatable-sm"
+    >
+      <!-- Header Template -->
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background-color: #3b82f6; color: #fff;">#</th>
+          <th style="background-color: #3b82f6; color: #fff;">Item Code</th>
+          <th style="background-color: #3b82f6; color: #fff;">Item Name</th>
+          <th style="background-color: #3b82f6; color: #fff;">Item Group</th>
+          <th style="background-color: #3b82f6; color: #fff;">UOM</th>
+          <th style="background-color: #3b82f6; color: #fff;">PR Qty</th>
+          <!-- Removed RFQ Qty and Current Qnty columns -->
+          <th style="background-color: #3b82f6; color: #fff;">Action</th>
+        </tr>
+      </ng-template>
+
+      <!-- Body Template -->
+      <ng-template pTemplate="body" let-row let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>{{ row.itemCode }}</td>
+          <td>{{ row.itemName }}</td>
+          <td>{{ row.itemGroup }}</td>
+          <td>{{ row.uom }}</td>
+          <td>{{ row.prQty }}</td>
+          <!-- Removed RFQ Qty and Current Qnty columns -->
+          <td>
+            <button type="button" pButton class="btn btn-add-row" (click)="onConvertToRfq(row)">
+              Convert to RFQ
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

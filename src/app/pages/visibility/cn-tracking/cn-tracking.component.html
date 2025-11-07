@@ -1,0 +1,42 @@
+
+
+<div class="cn-tracking-container">
+  <div class="cn-tracking-header"> CN Tracking</div>
+
+  <div class="search-bar-row">
+    <div class="search-group">
+  <input pInputText id="gcNumberInput" [(ngModel)]="gcNumber" (input)="onGcInput()" placeholder="GC Number" [ngModelOptions]="{standalone: true}" class="search-input" />
+      <button pButton type="button" icon="pi pi-search" class="mini-btn gc-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading" title="Search GC"></button>
+    </div>
+    <div class="search-group">
+  <input pInputText id="packageNumberInput" [(ngModel)]="packageNumber" (input)="onPackageInput()" placeholder="Package Number" [ngModelOptions]="{standalone: true}" class="search-input" />
+      <button pButton type="button" icon="pi pi-search" class="mini-btn package-btn" (click)="onPackageSearch()" [disabled]="!packageNumber || loading" title="Search Package"></button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && trackingTimeline && trackingTimeline.length">
+    <div class="tracking-info-label">
+      <span *ngIf="gcNumber">Tracking for GC Number: <b>{{gcNumber}}</b></span>
+      <span *ngIf="packageNumber">Tracking for Package Number: <b>{{packageNumber}}</b></span>
+    </div>
+    <div class="timeline-clean">
+      <div *ngFor="let track of trackingTimeline; let i = index" class="timeline-clean-item">
+  <div class="timeline-clean-dot" [ngClass]="'color-' + (i % 5)"></div>
+  <div *ngIf="i < trackingTimeline.length - 1" class="timeline-clean-line" [ngClass]="'color-' + (i % 5)"></div>
+  <div class="timeline-clean-card" [ngClass]="'color-' + (i % 5)">
+          <div class="timeline-clean-header">
+            <span class="cn-number">CN: {{track.cnNumber}}</span>
+            <span class="status" [ngClass]="track.status.toLowerCase()">{{track.status}}</span>
+          </div>
+          <div class="timeline-clean-route">
+            <span class="from">{{track.fromBranch?.branchName}}</span>
+            <span class="route-arrow"><i class="pi pi-arrow-right"></i></span>
+            <span class="to">{{track.toLocation?.branchName}}</span>
+          </div>
+          <div class="timestamp">{{track.timeStamp | date:'medium'}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!loading && trackingTimeline && !trackingTimeline.length && searched" class="no-data">No tracking info found.</div>
+</div>

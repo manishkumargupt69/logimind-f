@@ -65,6 +65,11 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('@/pages/procurement/procurement.routes').then(p => p.PROCUREMENT_ROUTES),
                 canLoad: [AuthGuard]
             },
+            {
+                path: 'visibility',
+                data: { breadcrumb: 'Visibility' },
+                loadChildren: () => import('@/pages/visibility/visibility.routes').then(m => m.VISIBILITY_ROUTES)
+        }
         ]
     },
     {

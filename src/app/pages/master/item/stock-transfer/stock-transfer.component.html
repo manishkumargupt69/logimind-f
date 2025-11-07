@@ -37,11 +37,9 @@
 </ng-container>
 
 <ng-container *ngIf="showStockForm">
-  <ng-container *ngIf="logFormMode(formMode)"></ng-container>
   <app-stock-transfer-form
+    [model]="formMode === 'add' ? {} : selectedRow"
     [mode]="formMode"
-    [model]="selectedRow"
-    (close)="onStockFormClose()"
+  (close)="closeStockForm()"
   ></app-stock-transfer-form>
 </ng-container>
-

@@ -10,7 +10,6 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonModule } from '@angular/common';
-import { WorkEngineFormComponent } from './work-engine-form/work-engine-form.component';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
@@ -24,7 +23,7 @@ import { OrgService } from '../org.service'; // Ensure this includes workEngine 
   selector: 'app-work-engine',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, WorkEngineFormComponent, FormsModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, FormsModule],
   templateUrl: './work-engine.component.html',
   styleUrls: ['./work-engine.component.scss'],
   encapsulation: ViewEncapsulation.None

@@ -100,7 +100,7 @@ export class StoreComponent {
       include: {
         status: { select: { codeValue: true } },
         contactPerson: { select: { employeeCode: true } },
-        location: { select: { branchCode: true } }
+        location: { select: { nameCode: true } }
       }
     };
     this.partyService.getStore(apiPayload).subscribe(response => {
