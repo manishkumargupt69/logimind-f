@@ -12176,7 +12176,7 @@ export class MasterFieldConfigService {
               label: 'Department',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true
@@ -12185,9 +12185,19 @@ export class MasterFieldConfigService {
                   required: 'Department is required'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Department'
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department', // ✅ replace with your actual API endpoint
+                payload: {
+                  sortBy: 'name', // or 'departmentName' depending on your backend schema
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode', // ✅ what the user sees in the dropdown
+                optionValue: 'id'    // ✅ what is stored in the form value
+              },
+              placeholder: 'Select Department'
             }
+
           ]
         }
       ];
@@ -12613,7 +12623,7 @@ export class MasterFieldConfigService {
                       label: 'Estimated Cost Per Unit',
                       type: 'number',
                       validations: { required: true, min: 1, pattern: '^[0-9]+(\\.[0-9]{1,2})?$' },
-                      errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)', min: 'Estimated cost must be at least 1'},
+                      errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)', min: 'Estimated cost must be at least 1' },
                       placeholder: 'Enter Estimated Cost'
                     },
                     // {
@@ -12890,7 +12900,7 @@ export class MasterFieldConfigService {
                       label: 'Quantity',
                       colClass: 'col-span-3',
                       type: 'number',
-                      validations: { required: true, min: 1},
+                      validations: { required: true, min: 1 },
                       errorMessages: { required: 'Quantity is required', min: 'Quantity must be at least 1' },
                       placeholder: 'Enter qty'
                     },
