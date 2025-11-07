@@ -224,7 +224,7 @@ export class RfqComponent {
   }
 
     showPoDialog = false;
-  vendorResponse: { [itemId: string]: any[] } = {};
+    vendorResponse: { [itemId: string]: any[] } = {};
     selectedVendors: { [itemId: string]: any } = {};
     vendorData:any[] = [];
     selectedItems: { [itemId: string]: boolean } = {}; // Track checked items
@@ -504,8 +504,8 @@ export class RfqComponent {
       // Build top-level PO payload
       const payload = {
         poNumber:'6526627',
-        poDate: new Date().toISOString().slice(0, 10),
-        poStatusId:"",
+        poDate: new Date().toISOString(),
+        // poStatusId:"",
         branchId: localStorage.getItem('selectBranchId'),
         vendorId: selectedSupplier.vendorId,
         vendorCode: selectedSupplier.vendorCode,
@@ -518,10 +518,10 @@ export class RfqComponent {
       };
       this.showPoDialog = false;
       this.process_Service.saveVendorResponse(payload).subscribe((response:any) => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+        if(response){
+          this.utilityService.openSnackBar('Response saved successfully.');
+        }
     });
-      this.utilityService.openSnackBar('Response saved successfully.');
     }
   onSelectionChange(selectedRow: any) {
     this.selectedRows = selectedRow ? [selectedRow] : [];

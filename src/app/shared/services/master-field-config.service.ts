@@ -2382,111 +2382,147 @@ export class MasterFieldConfigService {
                 optionValue: 'codeValue'
               }
             },
-            // {
-            //   name: 'moduleName',
-            //   label: 'Module Name',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'select',
-            //     editable: true,
-            //     validations: {
-            //       required: true
-            //     },
-            //     errorMessages: {
-            //       required: 'Please select a Module Type'
-            //     }
-            //   },
-            //   placeholder: 'Select a Module',
-            //   transformType: 'capitalize',
-            //   options: {
-            //     type: 'dependent',
-            //     parentField: 'componentType',
-            //     endpoint: 'quick/search-generalCode',
-            //     // payload: {
-            //     //   filters: {
-            //     //     codeType: ''
-            //     //   }
-            //     // },
-            //     payload: {
-            //       sortBy: 'codeValue',
-            //       sortOrder: 'asc'
-            //     },
-            //     optionLabel: 'codeValue',
-            //     optionValue: 'codeValue'
-            //   }
-            // },
-            // {
-            //   name: 'componentName',
-            //   label: 'Component Name',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'select',
-            //     editable: true,
-            //     validations: {
-            //       required: true
-            //     },
-            //     errorMessages: {
-            //       required: 'Please select a Component Name'
-            //     }
-            //   },
-            //   placeholder: 'Select a component',
-            //   options: {
-            //     type: 'dependent',
-            //     parentField: 'componentType',
-            //     endpoint: 'quick/search-generalCode',
-            //     // payload: {
-            //     //   filters: {
-            //     //     codeType: ''
-            //     //   }
-            //     // },
-            //     payload: {
-            //       sortBy: 'codeValue',
-            //       sortOrder: 'asc'
-            //     },
-            //     optionLabel: 'codeValue',
-            //     optionValue: 'codeValue',
-            //     preserveParentValue: true
-            //   }
-            // },
-            // {
-            //   name: 'description',
-            //   label: 'Description',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'text',
-            //     editable: true,
-            //     validations: {
-            //       required: true,
-            //       pattern: '^[A-Za-z\\s]+$'
-            //     },
-            //     errorMessages: {
-            //       required: 'Description is required',
-            //       pattern: 'Description can only contain letters and spaces'
-            //     }
-            //   },
-            //   placeholder: 'Enter Description',
-            // },
-            // {
+            {
+              name: 'moduleName',
+              label: 'Module Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Module Type'
+                }
+              },
+              placeholder: 'Select a Module',
+              transformType: 'capitalize',
+              options: {
+                type: 'dependent',
+                parentField: 'componentType',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue',
+                dynamicEndpoints: {
+                  'Sub-Component': {
+                    endpoint: 'quick/search-generalCode',
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue',
+                    payload: {
+                      filters: {
+                        codeType: { equals: 'Component' },
+                        codeValue: { contains: '' }
+                      },
+                      sortBy: 'codeValue',
+                      sortOrder: 'asc'
+                    }
+                  },
+                  'Component': {
+                    endpoint: 'quick/search-generalCode',
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue',
+                    payload: {
+                      filters: {
+                        codeType: { equals: 'Component' },
+                        codeValue: { contains: '' }
+                      },
+                      sortBy: 'codeValue',
+                      sortOrder: 'asc'
+                    }
+                  },
+                  'Sub-Module': {
+                    endpoint: 'quick/search-generalCode',
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue',
+                    payload: {
+                      filters: {
+                        codeType: { equals: 'Module' },
+                        codeValue: { contains: '' }
+                      },
+                      sortBy: 'codeValue',
+                      sortOrder: 'asc'
+                    }
+                  }
+                }
+              }
+            },
+            {
+              name: 'componentName',
+              label: 'Component Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Component Name'
+                }
+              },
+              placeholder: 'Select a component',
+              options: {
+                type: 'dependent',
+                parentField: 'componentType',
+                endpoint: 'quick/search-generalCode',
+                // payload: {
+                //   filters: {
+                //     codeType: ''
+                //   }
+                // },
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue',
+                preserveParentValue: true
+              }
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+            },
+            {
 
-            //   name: 'orderNo',
-            //   label: 'Order Number',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'number',
-            //     editable: true,
-            //     validations: {
-            //       required: true,
-            //       pattern: '^(?:[1-9]|[1-4][0-9]|50)$'
-            //     },
-            //     errorMessages: {
-            //       required: 'Order Number is required',
-            //       pattern: 'Enter a number between 1 and 50'
-            //     }
-            //   },
-            //   placeholder: 'Enter Order Number',
-            //   transformType: 'number-only'
+              name: 'orderNo',
+              label: 'Order Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^(?:[1-9]|[1-4][0-9]|50)$'
+                },
+                errorMessages: {
+                  required: 'Order Number is required',
+                  pattern: 'Enter a number between 1 and 50'
+                }
+              },
+              placeholder: 'Enter Order Number',
+              transformType: 'number-only'
 
-            // },
+            },
             {
               name: 'parentId',
               label: 'Parent ID',
@@ -5358,7 +5394,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'Enter Credit Note Series'
+              placeholder: 'Enter Credit Note Series',
+              specialCase: '-'
             },
             {
               name: 'debitNoteSeries',
@@ -5377,7 +5414,8 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'Enter Debit Note Series'
+              placeholder: 'Enter Debit Note Series',
+              specialCase: '-'
             },
             {
               name: 'crdrFormat',
@@ -7330,7 +7368,16 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor Status'
-            }
+            },
+               {
+              name: 'isErpIdCreated',
+              label: 'Is ERP Id Created',
+              colClass: 'col-span-6',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
           ]
         },
         {
@@ -12136,11 +12183,11 @@ export class MasterFieldConfigService {
           group: 'Additional Information',
           fields: [
             {
-              name: 'department',
+              name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true
@@ -12149,9 +12196,19 @@ export class MasterFieldConfigService {
                   required: 'Department is required'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Department'
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department', // ✅ replace with your actual API endpoint
+                payload: {
+                  sortBy: 'nameCode', // or 'departmentName' depending on your backend schema
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode', // ✅ what the user sees in the dropdown
+                optionValue: 'id'    // ✅ what is stored in the form value
+              },
+              placeholder: 'Select Department'
             }
+
           ]
         }
       ];
@@ -12201,7 +12258,8 @@ export class MasterFieldConfigService {
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortOrder: 'asc',
+                  include: { department: true }
                 },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
@@ -12226,7 +12284,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalize',
               linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
-              linkedField: 'department', // The field from selected object to fill this field
+              linkedField: 'department.name', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from item group',
             },
@@ -12577,7 +12635,7 @@ export class MasterFieldConfigService {
                       label: 'Estimated Cost Per Unit',
                       type: 'number',
                       validations: { required: true, min: 1, pattern: '^[0-9]+(\\.[0-9]{1,2})?$' },
-                      errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)', min: 'Estimated cost must be at least 1'},
+                      errorMessages: { required: 'Estimated cost is required', pattern: 'Enter a valid amount (up to 2 decimal places)', min: 'Estimated cost must be at least 1' },
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
@@ -12854,7 +12912,7 @@ export class MasterFieldConfigService {
                       label: 'Quantity',
                       colClass: 'col-span-3',
                       type: 'number',
-                      validations: { required: true, min: 1},
+                      validations: { required: true, min: 1 },
                       errorMessages: { required: 'Quantity is required', min: 'Quantity must be at least 1' },
                       placeholder: 'Enter qty'
                     },
@@ -13568,15 +13626,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]{2}[0-9]{2}$'
+                  pattern: '^[A-Z]{3}-[0-9]{3}$'
                 },
                 errorMessages: {
                   required: 'Group code is required',
-                  pattern: 'Group code must be exactly 2 uppercase letters followed by 2 digits (e.g., DL12)'
+                  pattern: 'Group code must be exactly 3 uppercase letters, a hyphen, and 3 digits (e.g., AST-001)'
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'code'
+              placeholder: 'code',
+              specialCase: '-'
             },
             {
               name: 'groupName',
@@ -13774,28 +13833,25 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'companyId',
-              label: 'Companies',
+              name: 'tallyAccountName',
+              label: 'Tally Account Name',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
-                  required: true
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Please select at least one company'
+                  required: 'Tally account name is required',
+                  pattern: 'Tally account name cannot contain numbers or special characters'
                 }
               },
-              placeholder: 'Select Companies',
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              }
+              transformType: 'capitalize',
+              placeholder: 'Enter Tally Account Name'
             },
+
             {
               name: 'accountName',
               label: 'Account Name',
@@ -13824,15 +13880,17 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger name is required',
-                  pattern: 'Account ledger name cannot contain numbers or special characters'
+                  pattern: 'Account ledger name can only contain letters, spaces, and hyphens'
                 }
               },
               transformType: 'capitalize',
-              placeholder: 'Enter Account Ledger Name'
+              placeholder: 'Enter Account Ledger Name',
+              specialCase: '-'
+
             },
             {
               name: 'accountLedger',
@@ -13843,34 +13901,40 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
                   pattern: 'Account ledger must be an alphabetic value'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Account Ledger'
+              transformType: 'alphanumeric',
+              placeholder: 'Enter Account Ledger',
+              specialCase: '-'
             },
+
             {
-              name: 'tallyAccountName',
-              label: 'Tally Account Name',
+              name: 'companyId',
+              label: 'Companies',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Tally account name is required',
-                  pattern: 'Tally account name cannot contain numbers or special characters'
+                  required: 'Please select at least one company'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Tally Account Name'
+              placeholder: 'Select Companies',
+              options: {
+                type: 'dynamic',
+                endpoint: 'company/search-company',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+              }
             },
           ]
         }
@@ -15078,7 +15142,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'poCode',
                 optionValue: 'id'
               },
-              showWhen: {field: 'po', value: 'Yes'},
+              showWhen: { field: 'po', value: 'Yes' },
             },
             {
               name: 'vendorId',

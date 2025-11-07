@@ -7,6 +7,8 @@ import { RfqComponent } from "./rfq/rfq.component";
 import { PoComponent } from "./po/po.component";
 import { GsrnComponent } from "./gsrn/gsrn.component";
 import { VendorPortalComponent } from "./vendor-portal/vendor-portal.component";
+import { ApprovalComponent } from "./purchasingprocess/approval/approval.component";
+import { PrTableComponent } from "./purchasingprocess/pr-table/pr-table.component";
 
 export const PROCUREMENT_ROUTES: Routes = [
   {
@@ -61,7 +63,17 @@ export const PROCUREMENT_ROUTES: Routes = [
         path: 'vendor-portal',
         data: { breadcrumb: 'Vendor Portal' },
         component: VendorPortalComponent
-      }
+      },
+      {
+        path: 'approval',
+        data: { breadcrumb: 'Approval' },
+        component: ApprovalComponent
+      },
+      {
+        path: 'prTable',
+        data: { breadcrumb: 'PR Table Form' },
+        component: PrTableComponent
+      },
     ]
   }
 ]

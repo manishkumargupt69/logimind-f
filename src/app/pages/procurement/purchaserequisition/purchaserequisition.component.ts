@@ -108,7 +108,7 @@ export class PurchaserequisitionComponent {
           select: {
             nameCode: true
           }
-        }, 
+        },
         prDetails: {
           include: {
             item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
@@ -116,6 +116,7 @@ export class PurchaserequisitionComponent {
           }
         }
       }
+
     };
     this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -185,12 +186,9 @@ export class PurchaserequisitionComponent {
       return;
     }
     const selected = this.selectedRows[0];
-    const purchaseRequisitionId = selected.id;
-    const purchaseRequisitionCode = selected.purchaseRequisitionCode;
-    this.router.navigate(['/procurement/rfq/rfq-form'], {
-      info: {
-        master: 'rfq',
-        initialValue: { purchaseRequisitionId, purchaseRequisitionCode },
+    this.router.navigate(['/procurement/prTable'], {
+      state: {
+        prRow: selected,
         returnUrl: this.router.url
       }
     });

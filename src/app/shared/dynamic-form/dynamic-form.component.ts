@@ -237,20 +237,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         parentValue = this.form.get(field.options.parentField)?.value;
       }
       if (parentValue) {
-        // Hardcode payload for parentId in component master
-        if (field.name === 'parentId' && this.master === 'component') {
-          // Use the correct componentType value from config for typeahead
+        // Hardcode payload for parentId and moduleName in component master
+        if (this.master === 'component' && (field.name === 'parentId' || field.name === 'moduleName')) {
           let payload: any = {};
           const dynamicEndpoints = field.options.dynamicEndpoints || {};
           const endpointConfig = dynamicEndpoints[parentValue];
           if (endpointConfig && endpointConfig.payload) {
-            // Use the hardcoded value from config, not the selected value
-            const configComponentType = endpointConfig.payload.filters?.componentType?.equals || parentValue;
-            payload.filters = {
-              componentType: { equals: configComponentType }
-            };
-            if (searchTerm && searchTerm.length > 1) {
-              payload.filters.componentName = { contains: searchTerm };
+            // For parentId: filter by componentType, value from config; search by componentName
+            // For moduleName: filter by codeType, value from config; search by codeValue
+            if (field.name === 'parentId') {
+              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
+              payload.filters = {
+                componentType: { equals: configComponentType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.componentName = { contains: searchTerm };
+              }
+            } else if (field.name === 'moduleName') {
+              const configCodeType = endpointConfig.payload.filters?.codeType?.equals;
+              payload.filters = {
+                codeType: { equals: configCodeType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.codeValue = { contains: searchTerm };
+              }
             }
             // Add sortBy and sortOrder if present in endpointConfig.payload
             if (endpointConfig.payload.sortBy) payload.sortBy = endpointConfig.payload.sortBy;
