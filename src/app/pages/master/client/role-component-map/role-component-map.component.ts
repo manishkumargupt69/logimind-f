@@ -381,10 +381,8 @@ export class RoleComponentMapComponent implements OnInit {
       components
     };
   
-    console.log('Submit Payload:', payload);
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
-      console.log(res)
       this.utilityService.openSnackBar('Role component map saved successfully');
       this.router.navigate(['/dashboards/analytics']);
     });  }
