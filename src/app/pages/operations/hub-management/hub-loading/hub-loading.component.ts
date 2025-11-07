@@ -109,11 +109,20 @@ showScanActionDialog: boolean = false;
   // Loads static previous damages for the selected consignment
   loadPreviousDamagesForConsignment(consignment: any) {
     const key = consignment?.packageNumber || consignment?.ghuOrCn;
-    this.previousDamages = this.allPreviousDamages[key] || this.allPreviousDamages['DEFAULT'] || [];
+    let damages = this.allPreviousDamages[key] || this.allPreviousDamages['DEFAULT'] || [];
+    // Ensure all entries have a 'location' property
+    damages = damages.map(d => ({
+      ...d,
+      location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
+    }));
     // For demo: always show data if nothing found
-    if (!this.previousDamages || this.previousDamages.length === 0) {
-      this.previousDamages = this.allPreviousDamages['DEFAULT'];
+    if (!damages || damages.length === 0) {
+      damages = this.allPreviousDamages['DEFAULT'].map(d => ({
+        ...d,
+        location: d.location !== undefined ? d.location : '-'
+      }));
     }
+    this.previousDamages = damages;
   }
   search = { ghuOrCn: '', packageNumber: '', destination: '' };
   filteredEligibleConsignments: Consignment[] = [];
@@ -315,7 +324,12 @@ showScanActionDialog: boolean = false;
     this.damageRemarkInput = '';
     this.damagePhotoFile = null;
     this.damagePhotoUrl = null;
-    this.previousDamages = row.previousDamages || [];
+    let damages = row.previousDamages || [];
+    damages = damages.map(d => ({
+      ...d,
+      location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
+    }));
+    this.previousDamages = damages;
     this.showDamageDialog = true;
   }
 
