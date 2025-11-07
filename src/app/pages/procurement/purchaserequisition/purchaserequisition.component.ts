@@ -1,28 +1,28 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
-  selector: 'app-gsrn',
+  selector: 'app-purchaserequisition',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './gsrn.component.html',
-  styleUrl: './gsrn.component.scss',
+  templateUrl: './purchaserequisition.component.html',
+  styleUrl: './purchaserequisition.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class GsrnComponent {
+export class PurchaserequisitionComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
+  private process_Service = inject(ProcurementService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -58,7 +58,7 @@ export class GsrnComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getGsrn(payload);
+  exportFn = (payload: any) => this.process_Service.getPurchaseRequisition(payload);
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -102,29 +102,32 @@ export class GsrnComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        gsrnDetails: {
-          include: {
-            item: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } }
+        department: { select: { nameCode: true } },
+        priority: { select: { codeValue: true } },
+        requiredBranch: {
+          select: {
+            nameCode: true
           }
         },
-        vendor: {select: {nameCode: true}},
-        itemNature: {select: {codeValue: true}},
-        branch: {select: {nameCode: true}},
-        store: {select: {storeName: true}},
-        gsrnBasis: {select: {codeValue: true}}
+        prDetails: {
+          include: {
+            item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+            preferredVendor: { select: { nameCode: true } }
+          }
+        }
       }
+
     };
-    this.process_Service.getGsrn(apiPayload).subscribe(response => {
+    this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/procurement/purchasingprocess/gsrn/gsrn-form'], {
+    this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
       info: {
-        master: 'gsrn',
+        master: 'purchaserequisition',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -138,9 +141,9 @@ export class GsrnComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/procurement/purchasingprocess/gsrn/gsrn-form'], {
+    this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
       info: {
-        master: 'gsrn',
+        master: 'purchaserequisition',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -151,22 +154,22 @@ export class GsrnComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one gsrn to delete.');
+      this.utilityService.openSnackBar('Please select at least one purchase requisition to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} gsrn(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} purchase requisition(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.process_Service.deleteGsrn(idArray).subscribe({
+        this.process_Service.deletePurchaseRequisition(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('GSRN(s) deleted successfully.');
+            this.utilityService.openSnackBar('Purchase requisition(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting gsrn(s).');
+            this.utilityService.openSnackBar('Error deleting purchase requisition(s).');
           }
         });
       },
@@ -176,6 +179,23 @@ export class GsrnComponent {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+  onAddRfq() {
+    if (!this.selectedRows || this.selectedRows.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to create RFQ.');
+      return;
+    }
+    const selected = this.selectedRows[0];
+    this.router.navigate(['/procurement/prTable'], {
+      state: {
+        prRow: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+  onSelectionChange(selectedRow: any) {
+    this.selectedRows = selectedRow ? [selectedRow] : [];
+    this.enableAddRfq = this.selectedRows.length === 1;
   }
 
 }

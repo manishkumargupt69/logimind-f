@@ -2,11 +2,10 @@ import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef } fr
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { DropdownModule } from 'primeng/dropdown';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
@@ -15,6 +14,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { UomService } from '@/shared/services/uom.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
   selector: 'app-vendor-portal',
@@ -30,7 +30,7 @@ export class VendorPortalComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
+  private process_Service = inject(ProcurementService);
   private uomService = inject(UomService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
@@ -172,7 +172,7 @@ export class VendorPortalComponent {
         this.utilityService.openSnackBar('Response submitted!');
         this.showResponseDialog = false;
         this.getData(this.lastPayload);
-        this.router.navigate(['procurement/purchasingprocess/vendor-portal']);
+        this.router.navigate(['procurement/vendor-portal']);
       },
       error: (err) => {
         this.utilityService.openSnackBar('Failed to submit response!');
