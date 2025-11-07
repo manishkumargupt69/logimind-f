@@ -17,7 +17,7 @@
                     <th>#</th>
                     <th>Type</th>
                     <th>Remarks</th>
-                    <th>Location</th>
+                    <!-- <th>Location</th> -->
                     <th>Photo</th>
                   </tr>
                 </thead>
@@ -26,7 +26,6 @@
                     <td>{{i+1}}</td>
                     <td>{{d.type}}</td>
                     <td>{{d.remarks}}</td>
-                    <td>{{d.location}}</td>
                     <td><img *ngIf="d.photoUrl" [src]="d.photoUrl" alt="photo" width="48" style="border-radius:6px;box-shadow:0 1px 4px #764ba233;"></td>
                   </tr>
                   <tr *ngIf="previousDamages.length === 0">
