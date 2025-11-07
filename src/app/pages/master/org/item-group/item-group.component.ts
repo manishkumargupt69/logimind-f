@@ -90,9 +90,10 @@ export class ItemGroupComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: { department: true }
     };
 
     this.orgService.getItemGroup(apiPayload).pipe(takeUntil(this.destroy$)).subscribe(response => {
