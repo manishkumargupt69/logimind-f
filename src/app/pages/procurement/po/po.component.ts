@@ -1,30 +1,30 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
-  selector: 'app-purchaserequisition',
+  selector: 'app-po',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './purchaserequisition.component.html',
-  styleUrl: './purchaserequisition.component.scss',
+  templateUrl: './po.component.html',
+  styleUrl: './po.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class PurchaserequisitionComponent {
+export class PoComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
+  private process_Service = inject(ProcurementService)
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -58,7 +58,7 @@ export class PurchaserequisitionComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getPurchaseRequisition(payload);
+  exportFn = (payload: any) => this.process_Service.getPo(payload);
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -102,31 +102,33 @@ export class PurchaserequisitionComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        department: { select: { nameCode: true } },
-        priority: { select: { codeValue: true } },
-        requiredBranch: {
-          select: {
-            nameCode: true
-          }
-        }, 
-        prDetails: {
+        branch: {select: {nameCode: true}},
+        deliveryStore: {select: {storeName: true}},
+        vendor: {select: {nameCode: true}},
+        itemNature: {select: {codeValue: true}},
+        itemGroup: {select: {nameCode: true}},
+        itemSubGroup: {select: {nameCode: true}},
+        paymentTerm: {select: {name: true}},
+        paymentMode: {select: {codeValue: true}},
+        deliveryMode: {select: {codeValue: true}},
+        poStatus: {select: {codeValue: true}},
+        poPaymentStatus: {select: {codeValue: true}},
+        PODetails: {
           include: {
-            item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
-            preferredVendor: { select: { nameCode: true } }
-          }
+            lineStatus: {select: {codeValue: true}}
         }
-      }
+      }}
     };
-    this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
+    this.process_Service.getPo(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/procurement/purchasingprocess/purchaserequisition/purchaserequisition-form'], {
+    this.router.navigate(['/procurement/po/po-form'], {
       info: {
-        master: 'purchaserequisition',
+        master: 'po',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -140,9 +142,9 @@ export class PurchaserequisitionComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/procurement/purchasingprocess/purchaserequisition/purchaserequisition-form'], {
+     this.router.navigate(['/procurement/po/po-form'], {
       info: {
-        master: 'purchaserequisition',
+        master: 'po',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -153,22 +155,22 @@ export class PurchaserequisitionComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one purchase requisition to delete.');
+      this.utilityService.openSnackBar('Please select at least one po to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} purchase requisition(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} po(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.process_Service.deletePurchaseRequisition(idArray).subscribe({
+        this.process_Service.deletePo(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Purchase requisition(s) deleted successfully.');
+            this.utilityService.openSnackBar('PO(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting purchase requisition(s).');
+            this.utilityService.openSnackBar('Error deleting po(s).');
           }
         });
       },
@@ -179,25 +181,4 @@ export class PurchaserequisitionComponent {
     this.destroy$.next();
     this.destroy$.complete();
   }
-  onAddRfq() {
-    if (!this.selectedRows || this.selectedRows.length !== 1) {
-      this.utilityService.openSnackBar('Please select exactly one row to create RFQ.');
-      return;
-    }
-    const selected = this.selectedRows[0];
-    const purchaseRequisitionId = selected.id;
-    const purchaseRequisitionCode = selected.purchaseRequisitionCode;
-    this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
-      info: {
-        master: 'rfq',
-        initialValue: { purchaseRequisitionId, purchaseRequisitionCode },
-        returnUrl: this.router.url
-      }
-    });
-  }
-  onSelectionChange(selectedRow: any) {
-    this.selectedRows = selectedRow ? [selectedRow] : [];
-    this.enableAddRfq = this.selectedRows.length === 1;
-  }
-
 }

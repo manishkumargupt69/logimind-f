@@ -1,19 +1,18 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
-import { PurchasingprocessService } from '../purchasingprocess.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
   selector: 'app-rfq',
@@ -29,7 +28,7 @@ export class RfqComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private process_Service = inject(PurchasingprocessService);
+  private process_Service = inject(ProcurementService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -168,7 +167,7 @@ export class RfqComponent {
   }
 
   async addData() {
-    this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
+    this.router.navigate(['/procurement/rfq/rfq-form'], {
       info: {
         master: 'rfq',
         initialValue: {},
@@ -184,7 +183,7 @@ export class RfqComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/procurement/purchasingprocess/rfq/rfq-form'], {
+    this.router.navigate(['/procurement/rfq/rfq-form'], {
       info: {
         master: 'rfq',
         initialValue: selected,
