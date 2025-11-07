@@ -12247,7 +12247,8 @@ export class MasterFieldConfigService {
                 endpoint: 'itemGroup/search-itemGroup',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortOrder: 'asc',
+                  include: { department: true }
                 },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
@@ -12272,7 +12273,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalize',
               linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
-              linkedField: 'department', // The field from selected object to fill this field
+              linkedField: 'department.name', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from item group',
             },
