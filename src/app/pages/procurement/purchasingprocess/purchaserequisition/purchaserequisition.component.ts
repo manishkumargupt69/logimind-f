@@ -102,7 +102,7 @@ export class PurchaserequisitionComponent {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        department: { select: { code: true } },
+        department: { select: { nameCode: true } },
         priority: { select: { codeValue: true } },
         requiredBranch: {
           select: {
