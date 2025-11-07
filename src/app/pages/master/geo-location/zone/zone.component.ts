@@ -98,9 +98,9 @@ export class ZoneComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       include: {
         geo: {
           include: {
@@ -155,7 +155,7 @@ export class ZoneComponent implements OnDestroy {
             break;
           case 'suburb':
             geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
-            break; 
+            break;
           case 'postalcode':
           case 'postal code':
             geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
