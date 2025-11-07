@@ -16,7 +16,7 @@ import { Subscription } from 'rxjs';
 export class InputTransformDirective implements OnInit, OnDestroy {
   @Input() field: any;
   @Input() specialCase: string = '';
-  
+
   @Input()
   transformType:
     | 'capitalize'
@@ -36,7 +36,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
 
   private controlSub?: Subscription;
 
-  constructor(private el: ElementRef, private ngControl: NgControl) {}
+  constructor(private el: ElementRef, private ngControl: NgControl) { }
 
   ngOnInit() {
     if (this.transformType === 'none' && this.field) {
@@ -61,55 +61,55 @@ export class InputTransformDirective implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.controlSub?.unsubscribe();
   }
-@HostListener('input', ['$event'])
-onInput(event: any) {
-  if (!this.transformType || this.transformType === 'none') return;
+  @HostListener('input', ['$event'])
+  onInput(event: any) {
+    if (!this.transformType || this.transformType === 'none') return;
 
-  const input: HTMLInputElement = event.target;
-  let value = input.value;
+    const input: HTMLInputElement = event.target;
+    let value = input.value;
 
-  const currentValue = this.ngControl.control?.value || '';
-  const readonlyLength: number | null = this.partialReadonlyLength ?? null;
+    const currentValue = this.ngControl.control?.value || '';
+    const readonlyLength: number | null = this.partialReadonlyLength ?? null;
 
-  if (readonlyLength !== null && value.length >= readonlyLength) {
-    const prefix = value.substring(0, readonlyLength);
-    const suffix = value.substring(readonlyLength);
+    if (readonlyLength !== null && value.length >= readonlyLength) {
+      const prefix = value.substring(0, readonlyLength);
+      const suffix = value.substring(readonlyLength);
 
-    const originalPrefix = currentValue.substring(0, readonlyLength);
+      const originalPrefix = currentValue.substring(0, readonlyLength);
 
-    if (prefix !== originalPrefix) {
-      input.value = originalPrefix + suffix;
-      setTimeout(() => {
-        input.setSelectionRange(readonlyLength, readonlyLength);
+      if (prefix !== originalPrefix) {
+        input.value = originalPrefix + suffix;
+        setTimeout(() => {
+          input.setSelectionRange(readonlyLength, readonlyLength);
+        });
+        return;
+      }
+
+      const transformedSuffix = this.applyTransform(suffix, {
+        type: this.transformType,
+        specialCase: this.specialCase
       });
-      return;
+
+      const newValue = prefix + transformedSuffix;
+      input.value = newValue;
+      this.updateFormControl(newValue);
+
+      setTimeout(() => {
+        input.setSelectionRange(newValue.length, newValue.length);
+      });
+    } else {
+      const transformedValue = this.applyTransform(value, {
+        type: this.transformType,
+        specialCase: this.specialCase
+      });
+
+      if (transformedValue !== value) {
+        input.value = transformedValue;
+      }
+
+      this.updateFormControl(input.value);
     }
-
-    const transformedSuffix = this.applyTransform(suffix, {
-      type: this.transformType,
-      specialCase: this.specialCase
-    });
-
-    const newValue = prefix + transformedSuffix;
-    input.value = newValue;
-    this.updateFormControl(newValue);
-
-    setTimeout(() => {
-      input.setSelectionRange(newValue.length, newValue.length);
-    });
-  } else {
-    const transformedValue = this.applyTransform(value, {
-      type: this.transformType,
-      specialCase: this.specialCase
-    });
-
-    if (transformedValue !== value) {
-      input.value = transformedValue;
-    }
-
-    this.updateFormControl(input.value);
   }
-}
 
 
 
@@ -150,19 +150,19 @@ onInput(event: any) {
   }
 
   private applyTransform(
-  value: any,
+    value: any,
     opts: {
       type:
-        | 'capitalize'
-        | 'uppercase'
-        | 'capitalizeWithSlash'
-        | 'numbers-only'
-        | 'letters-only'
-        | 'alphanumeric'
-        | 'uppercaseWithNumbers'
-        | 'capitalWithHyphenAndNumber'
-        | 'number-with-commas'
-        | 'none';
+      | 'capitalize'
+      | 'uppercase'
+      | 'capitalizeWithSlash'
+      | 'numbers-only'
+      | 'letters-only'
+      | 'alphanumeric'
+      | 'uppercaseWithNumbers'
+      | 'capitalWithHyphenAndNumber'
+      | 'number-with-commas'
+      | 'none';
       specialCase?: string;
     }
   ): string {
@@ -180,6 +180,7 @@ onInput(event: any) {
         .join('');
     }
 
+
     let basePattern = '';
     switch (opts.type) {
       case 'numbers-only':
@@ -193,10 +194,13 @@ onInput(event: any) {
         basePattern = `[^A-Za-z0-9${allowedExtras}]`;
         break;
       case 'uppercaseWithNumbers':
-        basePattern = `[^A-Za-z0-9${allowedExtras}]`; // allow letters + numbers
+        basePattern = `[^A-Za-z0-9${allowedExtras}]`;
         break;
       case 'capitalWithHyphenAndNumber':
-        basePattern = `[^A-Za-z0-9\\-]+`; // allow letters, numbers, and hyphens
+        basePattern = `[^A-Za-z0-9\\-]+`;
+        break;
+      case 'capitalize':
+        basePattern = `[^A-Za-z\\s\-${allowedExtras}]`;
         break;
       default:
         basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
@@ -243,7 +247,7 @@ onInput(event: any) {
         }
         break;
 
-      case 'number-with-commas':   
+      case 'number-with-commas':
         const numericValue = value.replace(/,/g, '');
         if (numericValue && !isNaN(Number(numericValue))) {
           value = Number(numericValue).toLocaleString('en-US');
@@ -300,35 +304,35 @@ onInput(event: any) {
     return 'none';
   }
   @HostListener('keydown', ['$event'])
-onKeyDown(event: KeyboardEvent) {
-  if (!this.partialReadonlyLength) return;
+  onKeyDown(event: KeyboardEvent) {
+    if (!this.partialReadonlyLength) return;
 
-  const input = this.el.nativeElement as HTMLInputElement;
-  const selectionStart = input.selectionStart ?? 0;
-  const selectionEnd = input.selectionEnd ?? 0;
+    const input = this.el.nativeElement as HTMLInputElement;
+    const selectionStart = input.selectionStart ?? 0;
+    const selectionEnd = input.selectionEnd ?? 0;
 
-  const prefixLen = this.partialReadonlyLength;
+    const prefixLen = this.partialReadonlyLength;
 
-  // If Backspace pressed
-  if (event.key === 'Backspace') {
-    // Prevent deleting inside or before readonly prefix
-    if (selectionStart <= prefixLen) {
-      event.preventDefault();
-      // Optional: move cursor to prefixLen position if inside prefix
-      input.setSelectionRange(prefixLen, prefixLen);
+    // If Backspace pressed
+    if (event.key === 'Backspace') {
+      // Prevent deleting inside or before readonly prefix
+      if (selectionStart <= prefixLen) {
+        event.preventDefault();
+        // Optional: move cursor to prefixLen position if inside prefix
+        input.setSelectionRange(prefixLen, prefixLen);
+      }
     }
-  }
 
-  // If Delete pressed
-  if (event.key === 'Delete') {
-    // Prevent deleting prefix chars
-    if (selectionStart < prefixLen) {
-      event.preventDefault();
-      input.setSelectionRange(prefixLen, prefixLen);
+    // If Delete pressed
+    if (event.key === 'Delete') {
+      // Prevent deleting prefix chars
+      if (selectionStart < prefixLen) {
+        event.preventDefault();
+        input.setSelectionRange(prefixLen, prefixLen);
+      }
     }
-  }
 
-  // Optional: Also block cursor moving into prefix with arrow keys if needed
-}
+    // Optional: Also block cursor moving into prefix with arrow keys if needed
+  }
 
 }

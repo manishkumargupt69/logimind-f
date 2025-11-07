@@ -56,8 +56,8 @@ export class CountryComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.geoService.getCountry(payload); 
-  constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.geoService.getCountry(payload);
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -94,8 +94,8 @@ export class CountryComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {})
     };
     this.geoService.getCountry(apiPayload).subscribe(response => {
@@ -130,32 +130,32 @@ export class CountryComponent implements OnDestroy {
     });
   }
 
-confirmDelete(ids: string[] | string) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(ids: string[] | string) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one row to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} country(ies)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.geoService.deleteCountry(idArray).subscribe({
-        next: () => {
-          this.getData(this.lastPayload);
-          this.utilityService.openSnackBar('Country(ies) deleted successfully.');
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting country(ies).');
-        }
-      });
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      return;
     }
-  });
-}
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} country(ies)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.geoService.deleteCountry(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Country(ies) deleted successfully.');
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting country(ies).');
+          }
+        });
+      }
+    });
+  }
 
 
 
