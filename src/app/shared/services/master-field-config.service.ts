@@ -13615,15 +13615,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]{2}[0-9]{2}$'
+                  pattern: '^[A-Z]{3}-[0-9]{3}$'
                 },
                 errorMessages: {
                   required: 'Group code is required',
-                  pattern: 'Group code must be exactly 2 uppercase letters followed by 2 digits (e.g., DL12)'
+                  pattern: 'Group code must be exactly 3 uppercase letters, a hyphen, and 3 digits (e.g., AST-001)'
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'code'
+              placeholder: 'code',
+              specialCase: '-'
             },
             {
               name: 'groupName',
@@ -13871,15 +13872,17 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger name is required',
-                  pattern: 'Account ledger name cannot contain numbers or special characters'
+                  pattern: 'Account ledger name can only contain letters, spaces, and hyphens'
                 }
               },
               transformType: 'capitalize',
-              placeholder: 'Enter Account Ledger Name'
+              placeholder: 'Enter Account Ledger Name',
+              specialCase: '-'
+
             },
             {
               name: 'accountLedger',
