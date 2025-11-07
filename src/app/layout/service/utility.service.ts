@@ -6,7 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 })
 export class UtilityService {
   private snackBar = inject(MatSnackBar);
-  constructor() {}
+  constructor() { }
 
   openSnackBar(message: string, actionBtn = 'Close', actionClass?: string) {
     if (!message) {
@@ -15,9 +15,9 @@ export class UtilityService {
       this.showSnackBar(message, actionBtn, actionClass);
     }
   }
-  
+
   showSnackBar(msg: string, action?: any, classRequired?: any): void {
-    const WAITTIME = 3000;
+    const WAITTIME = 10000;
     this.snackBar.open(msg, action, {
       duration: WAITTIME,
       panelClass: [classRequired || 'snackbar-light'],
