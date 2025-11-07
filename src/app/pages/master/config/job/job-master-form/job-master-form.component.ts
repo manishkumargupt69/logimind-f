@@ -49,7 +49,6 @@ export class JobMasterFormComponent implements OnInit {
 
   // Typeahead handler for the service dropdown
   onMainServiceDropdownTypeahead(event: any) {
-    console.log('Job form typeahead event:', event);
     const searchTerm = event?.filter ?? '';
     const endpoint = environment.baseUrl + this.endpoints.searchService;
     // Use codeValue for filtering, add sortBy/sortOrder for dropdown

@@ -7,12 +7,10 @@ export class LoaderService {
   loading$ = this.loadingSubject.asObservable();
 
   show() {
-    console.log('Loader show called');
-    this.loadingSubject.next(true);
+     this.loadingSubject.next(true);
   }
 
   hide() {
-    console.log('Loader hide called');
-    this.loadingSubject.next(false);
+     this.loadingSubject.next(false);
   }
 } 

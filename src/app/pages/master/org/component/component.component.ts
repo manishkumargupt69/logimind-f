@@ -79,14 +79,12 @@ export class ComponentComponent implements OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    console.log(this.moduleName, this.componentName, 'moduleName, componentName');
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
 
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    console.log(this.moduleName, this.componentName, 'moduleName, componentName',permissions);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
@@ -133,7 +131,6 @@ export class ComponentComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/org/component/component-form'], {
       info: {
         master: 'component',
@@ -161,7 +158,6 @@ confirmDelete(item: string | any | any[]) {
     header: 'Delete Confirmation',
     icon: 'pi pi-exclamation-triangle',
     accept: () => {
-      console.log('Deleting component IDs:', idArray);
       this.orgService.deleteComponent(idArray).subscribe({
         next: () => {
           this.utilityService.openSnackBar('Component(s) deleted successfully');

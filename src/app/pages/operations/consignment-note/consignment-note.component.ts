@@ -74,7 +74,6 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
-      console.log(params, 'params');
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
@@ -136,7 +135,6 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected?.id, 'row');
      this.masterDataService.confirmCn(selected?.id).subscribe(response => {
       if(response && response['status'] === 'success'){
         this.utilityService.openSnackBar('CN confirmed successfully.');
@@ -150,7 +148,6 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['operations/cn-management/edit'], {
       info: {
         master: 'CN',

@@ -104,7 +104,6 @@ export class TransportRouteComponent implements OnDestroy {
   formMode: 'add' | 'edit' = 'add';
 
   addData() {
-    console.log('addData called: opening add form');
     this.formMode = 'add';
     this.selectedRow = null;
     this.showForm = true;

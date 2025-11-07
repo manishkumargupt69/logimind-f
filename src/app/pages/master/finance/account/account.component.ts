@@ -129,7 +129,6 @@ export class AccountComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
     this.router.navigate(['/master/finance/account/account-form'], {
       info: {
         master: 'account',

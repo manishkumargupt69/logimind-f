@@ -129,8 +129,7 @@ setToolbarPermissions() {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(selected, 'row');
-    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+     this.router.navigate(['/master/ghu/ghu/ghu-form'], {
       info: {
         master: 'ghu',
         initialValue: selected,
@@ -158,7 +157,6 @@ setToolbarPermissions() {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        console.log('Deleting ghu IDs:', idArray);
         this.ghuService.deleteGHU(idArray).subscribe({
           next: () => {
             this.utilityService.openSnackBar('GHU(s) deleted successfully');
