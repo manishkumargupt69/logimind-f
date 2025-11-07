@@ -246,7 +246,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     isFormValidForSubmission(): boolean {
-        // this.customErrors = [];
+
         // Print all required fields and their values
         for (const field of this.fields) {
             if (field.config?.validations?.required && field.config.type !== 'tabular') {
@@ -269,13 +269,11 @@ export class StockTransferFormComponent implements OnInit {
             });
         }
 
-
-        // ...existing validation logic...
         // Custom: Dispatch date must not be before stock transfer date
         const stockTransferDate = this.form.get('stockTransferDate')?.value;
         const dispatchDate = this.form.get('dispatchDate')?.value;
         if (dispatchDate && stockTransferDate && new Date(dispatchDate) < new Date(stockTransferDate)) {
-            this.customErrors.push('Dispatch date cannot be before Stock Transfer date.');
+            this.form.setErrors({ ...(this.form.errors || {}), dispatchDateBeforeTransfer: true });
             return false;
         }
 
@@ -285,20 +283,22 @@ export class StockTransferFormComponent implements OnInit {
         let receivedQtyExceeds: number[] = [];
         if (tabularFieldCustom) {
             customRows = Array.isArray(this.form.value[tabularFieldCustom.name]) ? this.form.value[tabularFieldCustom.name] : [];
+            let dispatchedQtyExceeds: number[] = [];
             customRows.forEach((row: any, idx: number) => {
                 const requestedQty = row['requestedQty'];
                 const dispatchedQty = row['dispatchedQty'];
                 const receivedQty = row['receivedQty'];
                 // Dispatched quantity check
                 if (dispatchedQty !== undefined && requestedQty !== undefined && dispatchedQty > requestedQty) {
-                    this.customErrors.push(`Row ${idx + 1}: Dispatched quantity cannot be more than requested quantity.`);
+                    dispatchedQtyExceeds.push(idx);
                 }
                 // Received quantity check (only in receive mode)
                 if (this.mode === 'receive' && receivedQty !== undefined && dispatchedQty !== undefined && receivedQty > dispatchedQty) {
                     receivedQtyExceeds.push(idx);
                 }
             });
-            if (this.customErrors.length > 0) {
+            if (dispatchedQtyExceeds.length > 0) {
+                this.form.setErrors({ ...(this.form.errors || {}), dispatchedQtyExceeds });
                 return false;
             }
             if (receivedQtyExceeds.length > 0) {
@@ -512,7 +512,9 @@ export class StockTransferFormComponent implements OnInit {
                 if (!date) return null;
                 const d = new Date(date);
                 if (isNaN(d.getTime())) return null;
-                return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+                const month = (d.getMonth() + 1).toString().padStart(2, '0');
+                const day = d.getDate().toString().padStart(2, '0');
+                return `${d.getFullYear()}-${month}-${day}`;
             }
 
             const stockYMD = toYMD(stockTransferDate);

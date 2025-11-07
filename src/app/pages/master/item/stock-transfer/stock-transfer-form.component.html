@@ -208,6 +208,7 @@
                         [placeholder]="col.placeholder || ''"
                         [min]="col.validations?.min"
                         [max]="col.validations?.max"
+                        [readonly]="((col.name === 'requestedQty') && (mode === 'dispatch' || mode === 'receive')) || (col.name === 'dispatchedQty' && mode === 'receive')"
                         [disabled]="(mode === 'dispatch' && col.name !== 'dispatchedQty') || (mode === 'receive' && col.name !== 'receivedQty')"
                         mode="decimal"
                         [ngClass]="{'border-red-500': row.get(col.name)?.value === 0}">
