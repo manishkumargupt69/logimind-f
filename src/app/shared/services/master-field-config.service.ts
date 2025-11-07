@@ -12491,7 +12491,7 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
-                      name: 'itemId',
+                      name: 'itemCode',
                       label: 'Item',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -12516,17 +12516,17 @@ export class MasterFieldConfigService {
                           sortOrder: 'asc'
                         },
                         optionLabel: 'nameCode',
-                        optionValue: 'id'
+                        optionValue: 'itemCode'
                       },
                     },
                     {
-                      name: 'itemCode',
+                      name: 'itemId',
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'itemCode',
+                      linkedField: 'id',
                       hidden: true,
                       config: {
                         editable: false
