@@ -82,7 +82,6 @@ export class StockTransferFormComponent implements OnInit {
     // Call this method to set the model from backend response
     setModelFromBackend(response: any) {
         this.model = response;
-        console.log('DEBUG: this.model.lines after backend assignment:', JSON.stringify(this.model.lines, null, 2));
     }
     // Custom validation error for date logic
     dateValidationError: string = '';
@@ -249,11 +248,9 @@ export class StockTransferFormComponent implements OnInit {
     isFormValidForSubmission(): boolean {
         // this.customErrors = [];
         // Print all required fields and their values
-        console.log('--- Required Fields Check ---');
         for (const field of this.fields) {
             if (field.config?.validations?.required && field.config.type !== 'tabular') {
                 const value = this.model[field.name];
-                console.log(`Field: ${field.name}, Value:`, value);
             }
         }
         // Print required tabular fields for each row
@@ -269,10 +266,8 @@ export class StockTransferFormComponent implements OnInit {
                 const dispatchedQty = row['dispatchedQty'];
                 const receivedQty = row['receivedQty'];
                 const stockStatusId = row['stockStatusId'];
-                console.log(`Row ${idx} - itemId:`, itemId, 'requestedQty:', requestedQty, 'dispatchedQty:', dispatchedQty, 'receivedQty:', receivedQty, 'stockStatusId:', stockStatusId);
             });
         }
-        console.log('--- End Required Fields Check ---');
 
 
         // ...existing validation logic...
@@ -315,7 +310,6 @@ export class StockTransferFormComponent implements OnInit {
 
         // Validate fromLocationId and toLocationId are not the same
         if (this.model.fromLocationId && this.model.toLocationId && this.model.fromLocationId === this.model.toLocationId) {
-            console.log('isFormValidForSubmission() result: false (fromLocationId and toLocationId are the same)');
             return false;
         }
         // Check tabular rows: only require relevant quantity field based on mode
@@ -341,19 +335,15 @@ export class StockTransferFormComponent implements OnInit {
                     qtyNotZero = receivedQty !== 0;
                 }
                 if (!itemIdFilled || !qtyFilled || !stockStatusFilled || !qtyNotZero) {
-                    console.log('isFormValidForSubmission() result: false (tabular row missing required field)');
                     return false;
                 }
             }
         }
-        console.log('isFormValidForSubmission() result: true');
         return true;
         // Print all required fields and their values
-        console.log('--- Required Fields Check ---');
         for (const field of this.fields) {
             if (field.config?.validations?.required && field.config.type !== 'tabular') {
                 const value = this.model[field.name];
-                console.log(`Field: ${field.name}, Value:`, value);
             }
         }
 
@@ -362,24 +352,9 @@ export class StockTransferFormComponent implements OnInit {
         if (tabularFieldDebug) {
             const rowsDebug: any[] = Array.isArray(this.model[tabularFieldDebug.name]) ? this.model[tabularFieldDebug.name] : [];
             rowsDebug.forEach((row: any, idx: number) => {
-                console.log(`Row ${idx} itemName:`, row['itemName']);
             });
         }
-        // Debug: print form and model state
-        console.log('Form valid:', this.form.valid);
-        console.log('Form errors:', this.form.errors);
-        console.log('Model:', this.model);
-        console.log('Form value:', this.form.value);
-        console.log('Date validation error:', this.dateValidationError);
-        if (!this.form.valid) {
-            console.log('Submit disabled because form is invalid.');
-        }
-        if (this.form.errors) {
-            console.log('Form group errors:', this.form.errors);
-        }
-        if (this.dateValidationError) {
-            console.log('Submit disabled because of date validation error:', this.dateValidationError);
-        }
+
         // Check all main form fields with required validation
         for (const field of this.fields) {
             if (field.config?.validations?.required && field.config.type !== 'tabular') {
@@ -524,7 +499,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     async ngOnInit() {
-        console.log('DEBUG: ngOnInit called, setting up valueChanges subscription');
+
         // Add custom validator to the form after building it
         const customValidator: ValidatorFn = (control: AbstractControl) => {
             const errors: any = {};
@@ -567,7 +542,6 @@ export class StockTransferFormComponent implements OnInit {
         };
         // ...existing code...
         // Debug: print lines before building the form
-        console.log('DEBUG: this.model.lines before form build:', JSON.stringify(this.model.lines, null, 2));
         // Preprocess lines: ensure every row has itemId set from itemId, itemCode, or code
         if (Array.isArray(this.model.lines)) {
             this.model.lines = this.model.lines.map((row: any) => {
@@ -618,9 +592,7 @@ export class StockTransferFormComponent implements OnInit {
             const stockTransferDate = stockTransferDateRaw ? new Date(stockTransferDateRaw) : null;
             const dispatchDate = dispatchDateRaw ? new Date(dispatchDateRaw) : null;
             const receiveDate = receiveDateRaw ? new Date(receiveDateRaw) : null;
-            console.log('DEBUG: stockTransferDateRaw:', stockTransferDateRaw, 'Parsed:', stockTransferDate);
-            console.log('DEBUG: dispatchDateRaw:', dispatchDateRaw, 'Parsed:', dispatchDate);
-            console.log('DEBUG: receiveDateRaw:', receiveDateRaw, 'Parsed:', receiveDate);
+
             if (dispatchDate && stockTransferDate && dispatchDate < stockTransferDate) {
                 this.dateValidationError = 'Dispatch date cannot be before Stock Transfer date.';
                 this.form.setErrors({ date: true });

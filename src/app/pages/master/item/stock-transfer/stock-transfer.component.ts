@@ -150,7 +150,6 @@ export class StockTransferComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    console.log('onEdit row.id:', row.id);
     // Ensure item list is loaded before showing form
     const formComponent = (window as any).stockTransferFormComponentRef;
     const ensureMapping = (row: any, itemOptions: any[]) => {
@@ -195,7 +194,6 @@ export class StockTransferComponent implements OnDestroy {
 
   onDispatch() {
     if (!this.selectedRow) return;
-    console.log('onDispatch selectedRow.id:', this.selectedRow.id);
     const formComponent = (window as any).stockTransferFormComponentRef;
     const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
     const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
@@ -217,7 +215,6 @@ export class StockTransferComponent implements OnDestroy {
 
   onReceive() {
     if (!this.selectedRow) return;
-    console.log('onReceive selectedRow.id:', this.selectedRow.id);
     const formComponent = (window as any).stockTransferFormComponentRef;
     const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
     const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
