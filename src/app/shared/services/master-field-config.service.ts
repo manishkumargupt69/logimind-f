@@ -5196,7 +5196,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
                   required: 'Address is required',
@@ -5205,7 +5205,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
               specialCase: "-./#&, ()'",
-              transformType: 'capitalize'
             },
             {
               name: 'branchAddress2',
