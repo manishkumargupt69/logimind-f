@@ -25,6 +25,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
 import { PurchasingprocessService } from '@/pages/procurement/purchasingprocess/purchasingprocess.service';
 import { OrgService } from '@/pages/master/org/org.service';
+import { CommonFunctionService } from '../services/common-function.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -449,7 +450,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private orgService: OrgService
+    private orgService: OrgService,
+    private commonFunctionService: CommonFunctionService
+
   ) {
   }
   // --- GST Calculation State Cache ---
@@ -539,7 +542,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     let companyId = null;
     try {
       companyId = localStorage.getItem('selectCompanyId');
-    } catch (e) {}
+    } catch (e) { }
     if (!companyId) return;
     if (!this._companyStateId && companyId) {
       // Call company API to get stateId for company
@@ -620,6 +623,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
+    if (
+      (this.form.get('fromDate') && this.form.get('toDate')) ||
+      (this.form.get('startDate') && this.form.get('endDate'))
+    ) {
+      this.form.setValidators(this.dateRangeValidator.bind(this));
+      this.form.updateValueAndValidity();
+    }
     // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
@@ -655,7 +665,36 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
   }
-
+  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const formGroup = control as FormGroup;
+    // Try to find a valid date field pair
+    let from = formGroup.get('fromDate');
+    let to = formGroup.get('toDate');
+    if (!from || !to) {
+      from = formGroup.get('startDate');
+      to = formGroup.get('endDate');
+    }
+    if (from && to) {
+      const error = this.commonFunctionService.validateDateRange(from.value, to.value);
+      if (error) {
+        // Set error on the end date field (toDate or endDate)
+        to.setErrors({ ...(to.errors || {}), endDateBeforeStartDate: true });
+        // Optionally clear error on from field
+        if (from.errors && from.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = from.errors;
+          from.setErrors(Object.keys(rest).length ? rest : null);
+        }
+        return null; // Don't set group error, error is on control
+      } else {
+        // Clear error if valid
+        if (to.errors && to.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = to.errors;
+          to.setErrors(Object.keys(rest).length ? rest : null);
+        }
+      }
+    }
+    return null;
+  }
   ngOnChanges(changes: SimpleChanges) {
 
     if ((changes['fields'] || changes['initialValue']) && this.master) {
@@ -2969,20 +3008,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     });
-      const qtyControl = form.get('qty');
-      const unitRateControl = form.get('estimatedCost');
-      const amountControl = form.get('totalAmount');
-      if (qtyControl && unitRateControl && amountControl) {
-        const updateAmount = () => {
-          const qty = Number(qtyControl.value) || 0;
-          const rate = Number(unitRateControl.value) || 0;
-          const amt = qty * rate;
-          amountControl.setValue(amt, { emitEvent: false });
-        };
-        qtyControl.valueChanges.subscribe(updateAmount);
-        unitRateControl.valueChanges.subscribe(updateAmount);
+    const qtyControl = form.get('qty');
+    const unitRateControl = form.get('estimatedCost');
+    const amountControl = form.get('totalAmount');
+    if (qtyControl && unitRateControl && amountControl) {
+      const updateAmount = () => {
+        const qty = Number(qtyControl.value) || 0;
+        const rate = Number(unitRateControl.value) || 0;
+        const amt = qty * rate;
+        amountControl.setValue(amt, { emitEvent: false });
+      };
+      qtyControl.valueChanges.subscribe(updateAmount);
+      unitRateControl.valueChanges.subscribe(updateAmount);
 
-        updateAmount();
+      updateAmount();
     }
     // PO Details: Auto-calculate amountWithoutTax = orderedQuantity * unitRate
     if (fieldName === 'PODetails') {

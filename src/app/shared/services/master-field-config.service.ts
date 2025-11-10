@@ -2109,13 +2109,15 @@ export class MasterFieldConfigService {
                 required: true,
                 validations: {
                   required: true
+                  // No pattern restriction, allow all scripts/languages
                 },
                 errorMessages: {
                   required: 'Native name is required'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'none',
               placeholder: 'e.g. हिन्दी'
+              // No transformType, allow all scripts/languages
             }
           ]
         }
@@ -2428,7 +2430,7 @@ export class MasterFieldConfigService {
                     optionValue: 'codeValue',
                     payload: {
                       filters: {
-                        codeType: { equals: 'Component' },
+                        codeType: { equals: 'Sub-Module' },
                         codeValue: { contains: '' }
                       },
                       sortBy: 'codeValue',
@@ -2436,6 +2438,19 @@ export class MasterFieldConfigService {
                     }
                   },
                   'Sub-Module': {
+                    endpoint: 'quick/search-generalCode',
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue',
+                    payload: {
+                      filters: {
+                        codeType: { equals: 'Module' },
+                        codeValue: { contains: '' }
+                      },
+                      sortBy: 'codeValue',
+                      sortOrder: 'asc'
+                    }
+                  },
+                  'Module': {
                     endpoint: 'quick/search-generalCode',
                     optionLabel: 'codeValue',
                     optionValue: 'codeValue',
@@ -2565,7 +2580,7 @@ export class MasterFieldConfigService {
                     optionValue: 'id',
                     payload: {
                       filters: {
-                        componentType: { equals: 'Component' },
+                        componentType: { equals: 'Sub-Module' },
                         componentName: { contains: '' }
                       },
                       sortBy: 'componentName',
@@ -15585,6 +15600,201 @@ export class MasterFieldConfigService {
           ]
         }
       ]
+    }
+    if (master === 'trip') {
+      return [
+        {
+          group: 'Trip Information',
+          fields: [
+            {
+              name: 'tripNumber',
+              label: 'Trip Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please enter a trip number'
+                }
+              },
+              placeholder: 'Enter trip number',
+              transformType: 'uppercase',
+              specialCase: '-'
+            },
+            {
+              name: 'fromBranchId',
+              label: 'From Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a source branch'
+                }
+              },
+              placeholder: 'Select from branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'toBranchId',
+              label: 'To Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a destination branch'
+                }
+              },
+              placeholder: 'Select to branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'startDate',
+              label: 'Start Date & Time',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a start date and time'
+                }
+              },
+              placeholder: 'Select start date and time'
+            },
+            {
+              name: 'endDate',
+              label: 'End Date & Time',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select an end date and time'
+                }
+              },
+              placeholder: 'Select end date and time'
+            },
+            {
+              name: 'statusId',
+              label: 'Trip Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a status'
+                }
+              },
+              placeholder: 'Select status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'TripStatus' },
+
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'driverId',
+              label: 'Driver',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a driver'
+                }
+              },
+              placeholder: 'Select driver',
+              options: {
+                type: 'dynamic',
+                endpoint: 'driverMaster/search-driverMaster',
+                payload: {
+
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vehicleId',
+              label: 'Vehicle',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a vehicle'
+                }
+              },
+              placeholder: 'Select vehicle',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ];
     }
 
     // Add more master configs as needed

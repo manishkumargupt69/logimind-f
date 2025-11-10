@@ -188,13 +188,16 @@
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
         [dateFormat]="'dd-M-yy'"
-
         [disabled]="field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
         [style]="{ minWidth: '16rem', width: '20rem' }"
       />
+      <!-- Show custom error for endDate/toDate if endDateBeforeStartDate error is present -->
+      <div *ngIf="(form.get('toDate')?.errors?.['endDateBeforeStartDate'] && form.get('toDate')?.touched) || (form.get('endDate')?.errors?.['endDateBeforeStartDate'] && form.get('endDate')?.touched)" class="text-red-500 text-sm mb-2">
+        End date cannot be before start date.
+      </div>
     </ng-template>
-
+                            
     <ng-template #numberField let-field>
       <input
         pInputText
