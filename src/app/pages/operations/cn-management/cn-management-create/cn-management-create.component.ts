@@ -1689,13 +1689,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   getMaterialMasterLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.materialMasterOptions);
+    return this.getLabelFromOptions(value, this.containsOptions);
   }
 
 
   getContainsLabel(value: string): string {
 
-    const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
+    const materialOption = this.containsOptions?.find(opt => opt.value === value);
     if (materialOption) return materialOption?.label;
 
     return value;
@@ -3079,7 +3079,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'transportSubServiceId' }
+      filters: { codeType: 'TransportSubServiceId' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };

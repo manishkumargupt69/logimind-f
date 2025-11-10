@@ -57,7 +57,7 @@ export class SystemLevelComponent implements OnDestroy {
     }
   };
   exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -96,8 +96,8 @@ export class SystemLevelComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {})
     };
     this.config_Service.getSystemLevel(apiPayload).subscribe(response => {
@@ -123,7 +123,7 @@ export class SystemLevelComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/master/config/system-level/system-level-form'], {
+    this.router.navigate(['/master/config/system-level/system-level-form'], {
       info: {
         master: 'systemLevel',
         initialValue: selected,

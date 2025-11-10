@@ -144,12 +144,11 @@ export class WorkEngineFormComponent implements OnInit {
     httpCall.subscribe({
       next: (res: any) => {
         // Show success snackbar and navigate back
-        this.utilityService.openSnackBar('Work Engine ' + (isEdit ? 'updated' : 'added') + ' successfully');
-        this.onBack();
+        this.utilityService.openSnackBar(res?.message); this.onBack();
       },
       error: (err: any) => {
         // handle error, e.g., show a message
-        this.utilityService.openSnackBar('Failed to ' + (isEdit ? 'update' : 'add') + ' Work Engine');
+        this.utilityService.openSnackBar(err?.error?.message);
       }
     });
   }
