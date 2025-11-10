@@ -1883,20 +1883,19 @@ export class MasterFieldConfigService {
               label: 'Code Type',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
-                validations: {
-                  required: true,
-
-                },
-                errorMessages: {
-                  required: 'Code type is required',
-                  pattern: 'Code type cannot contain numbers'
-                }
+                validations: { required: true },
+                errorMessages: { required: 'Code type is required' }
               },
-              placeholder: 'Code Type',
-              transformType: 'capitalize',
-              specialCase: '_-'
+              options: {
+                type: 'dynamic',
+                endpoint: 'codeType/search-codeType',
+                payload: { sortBy: 'key', sortOrder: 'asc' },
+                optionLabel: 'key',
+                optionValue: 'key'
+              },
+              placeholder: 'Select Code Type'
             },
             {
               name: 'codeValue',
@@ -7369,7 +7368,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Vendor Status'
             },
-               {
+            {
               name: 'isErpIdCreated',
               label: 'Is ERP Id Created',
               colClass: 'col-span-6',
@@ -12496,6 +12495,16 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remarks'
             },
             {
+              name: 'totalAmount',
+              label: 'Total Amount',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: false
+              },
+              placeholder: 'Total Amount'
+            },
+            {
               name: 'prDetails',
               label: 'PR Details',
               colClass: 'col-span-12',
@@ -12639,7 +12648,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
-                      name: 'totalAmount',
+                      name: 'totalEstimatedCost',
                       label: 'Total Estimated Cost',
                       type: 'number',
                       config: { editable: false },
@@ -14360,7 +14369,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Nature',
               options: {
                 payload: {
-                  filters: { codeType: 'Item Nature' },
+                  filters: { codeType: 'ItemNature' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -14746,7 +14755,7 @@ export class MasterFieldConfigService {
                       label: 'Amount Without Tax',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
                       placeholder: 'Enter Amount Without Tax'
                     },
                     {
@@ -14769,7 +14778,7 @@ export class MasterFieldConfigService {
                       label: 'IGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
                       placeholder: 'Enter IGST'
                     },
                     {
@@ -14777,7 +14786,7 @@ export class MasterFieldConfigService {
                       label: 'CGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
                       placeholder: 'Enter CGST'
                     },
                     {
@@ -14785,7 +14794,7 @@ export class MasterFieldConfigService {
                       label: 'SGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
                       placeholder: 'Enter SGST'
                     },
                     {
@@ -14793,7 +14802,7 @@ export class MasterFieldConfigService {
                       label: 'Total Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
                       placeholder: 'Enter Total Amount'
                     },
                     {
@@ -15187,7 +15196,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Nature',
               options: {
                 payload: {
-                  filters: { codeType: 'Item Nature' },
+                  filters: { codeType: 'ItemNature' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
