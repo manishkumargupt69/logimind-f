@@ -23,8 +23,8 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '../services/master-field-config.service';
 import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
-import { PurchasingprocessService } from '@/pages/procurement/purchasingprocess/purchasingprocess.service';
 import { OrgService } from '@/pages/master/org/org.service';
+import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { CommonFunctionService } from '../services/common-function.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
@@ -139,7 +139,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Handler for Send to Vendor button click in tabular row
    * Calls API directly (no event emission)
    */
-  private purchasingprocessService = inject(PurchasingprocessService);
+  private procurementService = inject(ProcurementService);
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
     this.hideUpdateRfqButton = true;
@@ -151,7 +151,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return;
     }
     const payload = { vendorIds: [vendorId] };
-    this.purchasingprocessService.sendToVendor(rfqId, payload).subscribe({
+    this.procurementService.sendToVendor(rfqId, payload).subscribe({
       next: () => {
         // Mark as sent
         item.sentToVendor = true;

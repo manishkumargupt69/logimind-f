@@ -175,8 +175,8 @@ export class MasterFormComponent {
       'itemGroup': '/master/org/item-group',
       'itemSubGroup': '/master/org/item-sub-group',
       'department': '/master/org/department',
-      'purchaserequisition': '/procurement/purchasingprocess/purchaserequisition',
-      'rfq': '/procurement/purchasingprocess/rfq',
+      'purchaserequisition': '/procurement/purchaserequisition',
+      'rfq': '/procurement/rfq',
       'account-head': '/master/finance/account-head',
       'account-group': '/master/finance/account-group',
       'account-sub-group': '/master/finance/account-sub-group',
@@ -185,7 +185,7 @@ export class MasterFormComponent {
       'workEngine': '/master/org/work-engine',
       'baytransfer': '/master/org/bayMaster',
       'onHand': '/master/item/onhand-inventory',
-      'po': '/procurement/purchasingprocess/po',
+      'po': '/procurement/po',
       'trip': '/master/org/trip'
     };
 
