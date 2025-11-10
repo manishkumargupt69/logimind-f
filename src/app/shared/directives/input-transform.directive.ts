@@ -202,6 +202,8 @@ export class InputTransformDirective implements OnInit, OnDestroy {
       case 'capitalize':
         basePattern = `[^A-Za-z\\s\-${allowedExtras}]`;
         break;
+      case 'none':
+        break;
       default:
         basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
         break;

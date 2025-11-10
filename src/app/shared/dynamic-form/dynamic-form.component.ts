@@ -25,6 +25,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
+import { CommonFunctionService } from '../services/common-function.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -431,7 +432,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private orgService: OrgService
+    private orgService: OrgService,
+    private commonFunctionService: CommonFunctionService
+
   ) {
   }
   // --- GST Calculation State Cache ---
@@ -584,6 +587,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
+    if (
+      (this.form.get('fromDate') && this.form.get('toDate')) ||
+      (this.form.get('startDate') && this.form.get('endDate'))
+    ) {
+      this.form.setValidators(this.dateRangeValidator.bind(this));
+      this.form.updateValueAndValidity();
+    }
+    // this.setupTabularLinkFieldHandlers();
+    // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
       const panNo = this.form.get('panNo')?.value;
@@ -609,6 +621,36 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupFieldSync();
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
+  }
+  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const formGroup = control as FormGroup;
+    // Try to find a valid date field pair
+    let from = formGroup.get('fromDate');
+    let to = formGroup.get('toDate');
+    if (!from || !to) {
+      from = formGroup.get('startDate');
+      to = formGroup.get('endDate');
+    }
+    if (from && to) {
+      const error = this.commonFunctionService.validateDateRange(from.value, to.value);
+      if (error) {
+        // Set error on the end date field (toDate or endDate)
+        to.setErrors({ ...(to.errors || {}), endDateBeforeStartDate: true });
+        // Optionally clear error on from field
+        if (from.errors && from.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = from.errors;
+          from.setErrors(Object.keys(rest).length ? rest : null);
+        }
+        return null; // Don't set group error, error is on control
+      } else {
+        // Clear error if valid
+        if (to.errors && to.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = to.errors;
+          to.setErrors(Object.keys(rest).length ? rest : null);
+        }
+      }
+    }
+    return null;
   }
   ngOnChanges(changes: SimpleChanges) {
 
