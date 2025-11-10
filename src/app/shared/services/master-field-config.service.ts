@@ -150,6 +150,25 @@ export class MasterFieldConfigService {
               placeholder: 'e.g., DL for Delhi'
             },
             {
+              name: 'stateCode',
+              label: 'State Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]{2}$'
+                },
+                errorMessages: {
+                  required: 'State code is required',
+                  pattern: 'State code must be exactly 2 digits (e.g., 07)'
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g., 07 for Delhi'
+            },
+            {
               name: 'name',
               label: 'Name',
               colClass: 'col-span-3',
@@ -3498,27 +3517,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'itemId',
-              label: 'Item ID',
-              placeholder: 'e.g., ITEM1',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Z0-9-]{5,}$'
-                },
-                errorMessages: {
-                  required: 'Item ID is required',
-                  pattern: 'Item ID must be at least 5 characters and contain only uppercase letters, Hyphens  and numbers'
-                }
-              },
-              transformType: 'uppercaseWithNumbers',
-              specialCase: '-'
-
-            },
-            {
               name: 'itemCode',
               label: 'Item Code',
               placeholder: 'e.g., ABCD123',
@@ -3859,11 +3857,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
+                optionLabel: 'nameCode',
                 payload: {
                   sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             },
@@ -3883,16 +3881,17 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g., Spare',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'itemSubGroup/search-itemSubGroup',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'itemGroupId',
                 payload: {
                   sortBy: 'nameCode',
                   sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
+                }
               }
-            }
+            },
           ]
         },
         {
@@ -4960,7 +4959,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Product' }, sortBy: 'code', sortOrder: 'asc' },
+            payload: { filters: { codeType: 'Product' }, sortBy: 'codeType', sortOrder: 'asc', page: 1, limit: 50 },
             optionLabel: 'codeValue',
             optionValue: 'id'
           },
@@ -4988,10 +4987,9 @@ export class MasterFieldConfigService {
             type: 'dynamic',
             endpoint: 'role/search-role',
             optionValue: 'id',
+            optionLabel: 'nameCode',
             payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-          },
-          optionLabel: 'nameCode',
-          optionValue: 'id'
+          }
         },
         {
           name: 'userId',
@@ -5011,14 +5009,11 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'user/search-user',
-            optionLabel: 'userId',
+            optionLabel: 'nameCode',
             optionValue: 'id',
-            payload: { sortBy: 'userId', sortOrder: 'asc' }
-          },
-
-          optionValue: 'id'
-        },
-
+            payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+          }
+        }
       ]
     }
     if (master === 'defaultComponent') {
@@ -12351,7 +12346,6 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-
             {
               name: 'itemSubGroupName',
               label: 'Item Sub Group Name',
@@ -13769,7 +13763,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]{3}-[0-9]{3}$'
+                  pattern: '^[A-Za-z0-9-]+$'
                 },
                 errorMessages: {
                   required: 'Group code is required',
