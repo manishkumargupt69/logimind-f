@@ -403,8 +403,8 @@ export const CNMANAGEMENT_ENDPOINTS = {
     DELETE: 'cnManagement/delete-cnManagement',
     GET_DETAIL: 'cnManagement/details-cnManagement',
     GET_BY_ID: 'cnManagement/details-cnManagement',
-    TRACKING:"cnTracking/search-cnTracking",
-    TRACKING_PACKAGE:"packageTracking/search-packageTracking"
+    TRACKING: "cnTracking/search-cnTracking",
+    TRACKING_PACKAGE: "packageTracking/search-packageTracking"
 };
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
@@ -623,4 +623,10 @@ export const GSRN_ENDPOINTS = {
 export const APPROVAL_ENDPOINTS = {
     GET_ALL: 'approval/search-approval',
     APPROVE: 'approval/approve/'
+}
+export const TRIP_ENDPOINTS = {
+    GET_ALL: 'trip/search-trip',
+    ADD: 'trip/add-trip',
+    UPDATE: 'trip/update-trip',
+    DELETE: 'trip/delete-trip'
 }

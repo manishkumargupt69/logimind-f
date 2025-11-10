@@ -69,7 +69,8 @@ import {
   BAY_TRANSFER_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS,
   PO_ENDPOINTS,
-  GSRN_ENDPOINTS
+  GSRN_ENDPOINTS,
+  TRIP_ENDPOINTS
 } from '../../apiEndPoint';
 import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
@@ -158,7 +159,8 @@ export class MasterApiService {
       'baytransfer': BAY_TRANSFER_ENDPOINTS,
       'onHand': ON_HAND_INVENTORY_ENDPOINTS,
       'po': PO_ENDPOINTS,
-      'gsrn': GSRN_ENDPOINTS
+      'gsrn': GSRN_ENDPOINTS,
+      'trip': TRIP_ENDPOINTS
     };
 
     return endpointMap[master] || null;
