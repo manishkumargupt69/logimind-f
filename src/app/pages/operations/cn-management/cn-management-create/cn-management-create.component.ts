@@ -1689,13 +1689,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   getMaterialMasterLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.materialMasterOptions);
+    return this.getLabelFromOptions(value, this.containsOptions);
   }
 
 
   getContainsLabel(value: string): string {
 
-    const materialOption = this.materialMasterOptions?.find(opt => opt.value === value);
+    const materialOption = this.containsOptions?.find(opt => opt.value === value);
     if (materialOption) return materialOption?.label;
 
     return value;
