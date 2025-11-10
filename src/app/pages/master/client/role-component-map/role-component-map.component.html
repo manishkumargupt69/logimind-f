@@ -12,6 +12,8 @@
           optionLabel="roleName"
           optionValue="id"
           placeholder="Select Role"
+          [filter]="true"
+          (onFilter)="onRoleDropdownTypeahead($event)"
           [appendTo]="'body'"
           [style]="{ width: '100%', minHeight: '2.5rem' }"
         ></p-dropdown>
