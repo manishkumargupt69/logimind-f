@@ -25,6 +25,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
+import { CommonFunctionService } from '../services/common-function.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -361,24 +362,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     event.preventDefault();
   }
 
-
-
-  private setupTransportRouteFromGeoNameSync() {
-    if (this.master !== 'transport-route') return;
-    const fromGeoNameControl = this.form.get('fromGeoName');
-    if (fromGeoNameControl) {
-      fromGeoNameControl.valueChanges.subscribe(val => {
-        // Sync logic removed as per request
-      });
-    }
-  }
-  /**
-   * For master 'transport-route', when main form 'fromGeoName' changes,
-   * auto-fill the tabular form's 'fromGeoName' field and log status.
-   */
-  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
-
-  // Removed logic that syncs tabular 'from' field with main form's 'fromGeoName' field
   @Input() fields: any[] = [];
   @Input() initialValue: any = {};
   @Input() submitLabel: string = 'Save';
@@ -449,137 +432,120 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private orgService: OrgService
+    private orgService: OrgService,
+    private commonFunctionService: CommonFunctionService
+
   ) {
   }
   // --- GST Calculation State Cache ---
-  private _gstListenerControls = new Set<any>();
-  private _branchStateId: string | null = null;
-  private _companyStateId: string | null = null;
-  /**
-   * Call this after tabular forms are initialized (in ngOnInit and ngOnChanges)
-   * Sets up GST calculation logic for PO Details tabular form
-   */
+  private _gstListenerControls = new Set<any>();  // Keeps track of which controls already have listeners
+  private _branchStateId: string | null = null;   // Cached branch stateId
+  private _companyStateId: string | null = null;  // Cached company stateId
+  private _lastCompanyId: string | null = null;   // Track last selected company for change detection
+
   private setupPODetailsGSTCalculation() {
     const poDetailsField = this.tabularFields?.find(f => f.name === 'PODetails');
-    if (!poDetailsField) return;
     const tabularForm = this.tabularForms['PODetails'];
-    if (!tabularForm) return;
+    if (!poDetailsField || !tabularForm) return; // Exit if form not found
 
-    // Listen to changes in amountWithoutTax, taxRate, and main form branchId
-    const relevantFields = ['amountWithoutTax', 'taxRate'];
-    relevantFields.forEach(fieldName => {
-      const control = tabularForm?.get(fieldName);
-      if (control && !this._gstListenerControls?.has(control)) {
-        control.valueChanges.subscribe(() => {
-          this.handlePODetailsGSTCalculation();
-        });
+    const subscribeOnce = (control: any, callback: () => void) => {
+      if (control && !this._gstListenerControls.has(control)) {
+        control.valueChanges.subscribe(callback);
         this._gstListenerControls.add(control);
       }
+    };
+
+    ['amountWithoutTax', 'taxRate'].forEach(field =>
+      subscribeOnce(tabularForm.get(field), () => this.handlePODetailsGSTCalculation())
+    );
+
+    subscribeOnce(this.form.get('branchId'), () => {
+      this._branchStateId = null;
+      this.handlePODetailsGSTCalculation();
     });
-    // Listen to branchId changes in main form
-    const branchControl = this.form.get('branchId');
-    if (branchControl && !this._gstListenerControls.has(branchControl)) {
-      branchControl.valueChanges.subscribe(() => {
-        this._branchStateId = null; // force refetch
-        this.handlePODetailsGSTCalculation();
-      });
-      this._gstListenerControls.add(branchControl);
+
+    const qtyCtrl = tabularForm.get('orderedQuantity');
+    const rateCtrl = tabularForm.get('unitRate');
+    const amtCtrl = tabularForm.get('amountWithoutTax');
+
+    if (qtyCtrl && rateCtrl && amtCtrl) {
+      const updateAmt = () => {
+        const qty = +qtyCtrl.value || 0;
+        const rate = +rateCtrl.value || 0;
+        amtCtrl.setValue(qty * rate, { emitEvent: true }); // triggers GST recalculation
+      };
+      subscribeOnce(qtyCtrl, updateAmt);
+      subscribeOnce(rateCtrl, updateAmt);
+      updateAmt(); // Initial amount setup
     }
-    // Listen to taxRate changes in tabular form
-    const taxRateControl = tabularForm.get('taxRate');
-    if (taxRateControl && !this._gstListenerControls.has(taxRateControl)) {
-      taxRateControl.valueChanges.subscribe(() => {
+    this.detectCompanyChangeAndRecalculate();
+  }
+
+  private detectCompanyChangeAndRecalculate() {
+    this._lastCompanyId = localStorage.getItem('selectCompanyId');
+
+    setInterval(async () => {
+      const currentCompanyId = localStorage.getItem('selectCompanyId');
+      if (currentCompanyId && currentCompanyId !== this._lastCompanyId) {
+        this._lastCompanyId = currentCompanyId;
+        this._companyStateId = await this.fetchCompanyStateId(currentCompanyId);
         this.handlePODetailsGSTCalculation();
-      });
-      this._gstListenerControls.add(taxRateControl);
+      }
+    }, 2000); // Check every 2 seconds
+  }
+
+  private async fetchBranchStateId(branchId: string): Promise<string | null> {
+    try {
+      const payload = { filters: { id: { equals: branchId } } };
+      const res: any = await this.dynamicOptionsService.getOptions({
+        type: 'dynamic',
+        endpoint: 'location/search-location',
+        payload
+      }).toPromise();
+      return res?.[0]?.stateId ?? null;
+    } catch {
+      return null;
     }
   }
 
-  /**
-   * Main handler for GST calculation logic for PO Details tabular form
-   */
+  private async fetchCompanyStateId(companyId: string): Promise<string | null> {
+    try {
+      const payload = { filters: { id: { equals: companyId } } };
+      const res: any = await this.orgService.getCompany(payload).toPromise();
+      return res?.data?.data?.[0]?.stateId ?? null;
+    } catch {
+      return null;
+    }
+  }
   private async handlePODetailsGSTCalculation() {
-    // Only run for PO Details tabular form
     const tabularForm = this.tabularForms['PODetails'];
     if (!tabularForm) return;
-    // Get values
-    const amountWithoutTax = parseFloat(tabularForm.get('amountWithoutTax')?.value) || 0;
-    let taxRateRaw = tabularForm.get('taxRate')?.value;
-    // taxRate from dropdown is string, parse to float
-    let taxRate = 0;
-    if (typeof taxRateRaw === 'string') {
-      taxRate = parseFloat(taxRateRaw);
-    } else if (typeof taxRateRaw === 'number') {
-      taxRate = taxRateRaw;
-    } else {
-      taxRate = 0;
-    }
-    if (isNaN(taxRate)) taxRate = 0;
 
-    // Get branch stateId (from API if not cached)
-    let branchId = this.form.get('branchId')?.value;
+    const amountWithoutTax = +tabularForm.get('amountWithoutTax')?.value || 0;
+    const taxRate = parseFloat(tabularForm.get('taxRate')?.value) || 0;
+    const branchId = this.form.get('branchId')?.value;
     if (!branchId) return;
-    if (!this._branchStateId && branchId) {
-      // Call location/search-location API to get stateId for branch
-      const payload = { filters: { id: { equals: branchId } } };
-      try {
-        const res: any = await this.dynamicOptionsService.getOptions({
-          type: 'dynamic',
-          endpoint: 'location/search-location',
-          payload
-        }).toPromise();
-        this._branchStateId = res && res[0]?.stateId ? res[0].stateId : null;
-      } catch (e) {
-        this._branchStateId = null;
-      }
-    }
 
-    // Get companyId from localStorage
-    let companyId = null;
-    try {
-      companyId = localStorage.getItem('selectCompanyId');
-    } catch (e) {}
+    if (!this._branchStateId)
+      this._branchStateId = await this.fetchBranchStateId(branchId);
+
+    const companyId = localStorage.getItem('selectCompanyId');
     if (!companyId) return;
-    if (!this._companyStateId && companyId) {
-      // Call company API to get stateId for company
-      const payload = { filters: { id: { equals: companyId } } };
-      try {
-        const res: any = await this.orgService.getCompany(payload).toPromise();
-        // Correct extraction based on API response
-        this._companyStateId = res?.data?.data?.[0]?.stateId ?? null;
-      } catch (e) {
-        this._companyStateId = null;
-      }
-    }
 
-    // If either stateId is missing, do not proceed
-    if (!this._branchStateId || !this._companyStateId) {
-      return;
-    }
+    if (!this._companyStateId)
+      this._companyStateId = await this.fetchCompanyStateId(companyId);
 
-    // GST Calculation logic
-    let igst = 0, cgst = 0, sgst = 0, totalAmount = 0;
+    if (!this._branchStateId || !this._companyStateId) return;
+
+    // --- GST Calculation ---
+    let igst = 0, cgst = 0, sgst = 0;
     if (this._branchStateId === this._companyStateId) {
-      // IGST only
-      igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
-      cgst = 0;
-      sgst = 0;
-      totalAmount = +(amountWithoutTax + igst).toFixed(2);
+      cgst = sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
     } else {
-      // CGST + SGST
-      igst = 0;
-      cgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
-      sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
-      totalAmount = +(amountWithoutTax + cgst + sgst).toFixed(2);
+      igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
     }
-    // Patch values into tabular form
-    tabularForm.patchValue({
-      igst,
-      cgst,
-      sgst,
-      totalAmount
-    }, { emitEvent: false });
+    const totalAmount = +(amountWithoutTax + igst + cgst + sgst).toFixed(2);
+    tabularForm.patchValue({ igst, cgst, sgst, totalAmount }, { emitEvent: false });
   }
 
   ngOnInit() {
@@ -602,10 +568,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
     this.buildForm();
-    // Setup GST calculation for PO Details
+    setTimeout(() => {
+      this.setupPRDetailsTotalAmountSync();
+      this.updateTotalAmountFromPRDetails();
+    }, 0);
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
-    // Always set up sync after both forms are built
-    // this.setupTransportRouteFromGeoNameSync();
     this.loadDynamicOptions();
     this.setupDependentFields();
     this.setupSyncFields();
@@ -620,6 +587,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
+    if (
+      (this.form.get('fromDate') && this.form.get('toDate')) ||
+      (this.form.get('startDate') && this.form.get('endDate'))
+    ) {
+      this.form.setValidators(this.dateRangeValidator.bind(this));
+      this.form.updateValueAndValidity();
+    }
     // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
@@ -631,31 +605,53 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
       if (!selectedState) return;
-
       const stateCode = selectedState.stateCode || '';
       const panUpper = panNo.toUpperCase();
-
-      // Fixed middle character and suffix (can adjust as needed)
-      // Or pull from existing gst value if needed
-
       const newGst = `${stateCode}${panUpper}`;
 
       if (gstControl?.value !== newGst) {
         gstControl?.setValue(newGst, { emitEvent: false });
       }
     };
-
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.setupSyncFields();
-    this.setupLinkedFieldHandlers(); // renamed from setupTabularLinkFieldHandlers()
-    // this.setupTabularLinkFieldHandlers();
+    this.setupLinkedFieldHandlers();
     this.setupSyncFields();
     this.setupFieldSync();
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
   }
-
+  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const formGroup = control as FormGroup;
+    // Try to find a valid date field pair
+    let from = formGroup.get('fromDate');
+    let to = formGroup.get('toDate');
+    if (!from || !to) {
+      from = formGroup.get('startDate');
+      to = formGroup.get('endDate');
+    }
+    if (from && to) {
+      const error = this.commonFunctionService.validateDateRange(from.value, to.value);
+      if (error) {
+        // Set error on the end date field (toDate or endDate)
+        to.setErrors({ ...(to.errors || {}), endDateBeforeStartDate: true });
+        // Optionally clear error on from field
+        if (from.errors && from.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = from.errors;
+          from.setErrors(Object.keys(rest).length ? rest : null);
+        }
+        return null; // Don't set group error, error is on control
+      } else {
+        // Clear error if valid
+        if (to.errors && to.errors['endDateBeforeStartDate']) {
+          const { endDateBeforeStartDate, ...rest } = to.errors;
+          to.setErrors(Object.keys(rest).length ? rest : null);
+        }
+      }
+    }
+    return null;
+  }
   ngOnChanges(changes: SimpleChanges) {
 
     if ((changes['fields'] || changes['initialValue']) && this.master) {
@@ -667,16 +663,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
-      // this.setupTransportRouteFromGeoNameSync();
     } else if (changes['master'] && this.master) {
-      // If only master changed, still need to set up sync
-      // this.setupTransportRouteFromGeoNameSync();
-
       this.setupFieldSync();
       this.updateDynamicValidators();
-
-      // Always set up sync after form is rebuilt
-      // this.setupTransportRouteFromGeoNameSync();
     }
   }
 
@@ -824,11 +813,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       ]);
       this.form.updateValueAndValidity();
     }
-    // After form is built, always re-setup sync for transport-route
-    if (this.master === 'transport-route') {
-      // this.setupTransportRouteFromGeoNameSync();
-    }
-
     // ✅ Patch initial values again to be sure all controls get correct value
     const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
 
@@ -1987,8 +1971,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
-
-
   getFieldOptions(fieldName: string): any[] {
     return this.fieldOptions[fieldName] || [];
   }
@@ -2872,19 +2854,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.buildTabularForm(fieldName);
   }
 
-  /**
-   * Get default values for tabular form fields
-   * 
-   * Example field configuration for checkbox with default value:
-   * {
-   *   name: 'isActive',
-   *   label: 'Active Status',
-   *   type: 'checkbox',
-   *   config: {
-   *     defaultValue: true  // This will be the default value for the checkbox
-   *   }
-   * }
-   * 
+  /** 
    * @param fieldName - The name of the tabular field
    * @returns Object with default values for each column
    */
@@ -2969,38 +2939,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     });
-      const qtyControl = form.get('qty');
-      const unitRateControl = form.get('estimatedCost');
-      const amountControl = form.get('totalAmount');
-      if (qtyControl && unitRateControl && amountControl) {
-        const updateAmount = () => {
-          const qty = Number(qtyControl.value) || 0;
-          const rate = Number(unitRateControl.value) || 0;
-          const amt = qty * rate;
-          amountControl.setValue(amt, { emitEvent: false });
-        };
-        qtyControl.valueChanges.subscribe(updateAmount);
-        unitRateControl.valueChanges.subscribe(updateAmount);
+    const qtyControl = form.get('qty');
+    const unitRateControl = form.get('estimatedCost');
+    const amountControl = form.get('totalEstimatedCost');
+    if (qtyControl && unitRateControl && amountControl) {
+      const updateAmount = () => {
+        const qty = Number(qtyControl.value) || 0;
+        const rate = Number(unitRateControl.value) || 0;
+        const amt = qty * rate;
+        amountControl.setValue(amt, { emitEvent: false });
+      };
+      qtyControl.valueChanges.subscribe(updateAmount);
+      unitRateControl.valueChanges.subscribe(updateAmount);
 
-        updateAmount();
-    }
-    // PO Details: Auto-calculate amountWithoutTax = orderedQuantity * unitRate
-    if (fieldName === 'PODetails') {
-      const orderedQuantityControl = form.get('orderedQuantity');
-      const unitRateControl = form.get('unitRate');
-      const amountWithoutTaxControl = form.get('amountWithoutTax');
-      if (orderedQuantityControl && unitRateControl && amountWithoutTaxControl) {
-        const updateAmountWithoutTax = () => {
-          const qty = Number(orderedQuantityControl.value) || 0;
-          const rate = Number(unitRateControl.value) || 0;
-          const amt = qty * rate;
-          amountWithoutTaxControl.setValue(amt, { emitEvent: false });
-        };
-        orderedQuantityControl.valueChanges.subscribe(updateAmountWithoutTax);
-        unitRateControl.valueChanges.subscribe(updateAmountWithoutTax);
-        // Initial calculation
-        updateAmountWithoutTax();
-      }
+      updateAmount();
     }
     return form;
   }
@@ -3318,6 +3270,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // Auto-generate srNumber for PO Details
           if (fieldName === 'PODetails') {
             this.updateSrNumbersForPODetails();
+          }
+          if (fieldName === 'prDetails') {
+            this.updateTotalAmountFromPRDetails();
           }
         }
 
@@ -4130,6 +4085,40 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
+  private setupPRDetailsTotalAmountSync(): void {
+    if (this.master !== 'purchaserequisition') return;
+    const prDetailsField = this.tabularFields?.find(f => f.name === 'prDetails');
+    if (!prDetailsField) return;
+    const tabularForm = this.tabularForms['prDetails'];
+    if (!tabularForm) return;
+    this.subscriptions.push(
+      tabularForm.valueChanges.subscribe(() => {
+        this.updateTotalAmountFromPRDetails();
+      })
+    );
+    // Listen to changes in the tabularFieldData array (all rows)
+    Object.defineProperty(this.tabularFieldData, 'prDetails', {
+      set: (value: any[]) => {
+        this._prDetailsData = value;
+        this.updateTotalAmountFromPRDetails();
+      },
+      get: () => this._prDetailsData,
+      configurable: true
+    });
+  }
+  private _prDetailsData: any[] = [];
+  private updateTotalAmountFromPRDetails(): void {
+    if (this.master !== 'purchaserequisition') return;
+    const prDetailsRows = this.tabularFieldData['prDetails'] || [];
+    let total = 0;
+    for (const row of prDetailsRows) {
+      const val = parseFloat(row.totalEstimatedCost);
+      if (!isNaN(val)) total += val;
+    }
+    if (this.form && this.form.get('totalAmount')) {
+      this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
+    }
+  }
 
 }
 function distanceRouteKmValidator(form: AbstractControl): ValidationErrors | null {

@@ -1883,20 +1883,19 @@ export class MasterFieldConfigService {
               label: 'Code Type',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
-                validations: {
-                  required: true,
-
-                },
-                errorMessages: {
-                  required: 'Code type is required',
-                  pattern: 'Code type cannot contain numbers'
-                }
+                validations: { required: true },
+                errorMessages: { required: 'Code type is required' }
               },
-              placeholder: 'Code Type',
-              transformType: 'capitalize',
-              specialCase: '_-'
+              options: {
+                type: 'dynamic',
+                endpoint: 'codeType/search-codeType',
+                payload: { sortBy: 'key', sortOrder: 'asc' },
+                optionLabel: 'key',
+                optionValue: 'key'
+              },
+              placeholder: 'Select Code Type'
             },
             {
               name: 'codeValue',
@@ -2109,13 +2108,15 @@ export class MasterFieldConfigService {
                 required: true,
                 validations: {
                   required: true
+                  // No pattern restriction, allow all scripts/languages
                 },
                 errorMessages: {
                   required: 'Native name is required'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'none',
               placeholder: 'e.g. हिन्दी'
+              // No transformType, allow all scripts/languages
             }
           ]
         }
@@ -2428,7 +2429,7 @@ export class MasterFieldConfigService {
                     optionValue: 'codeValue',
                     payload: {
                       filters: {
-                        codeType: { equals: 'Component' },
+                        codeType: { equals: 'Sub-Module' },
                         codeValue: { contains: '' }
                       },
                       sortBy: 'codeValue',
@@ -2436,6 +2437,19 @@ export class MasterFieldConfigService {
                     }
                   },
                   'Sub-Module': {
+                    endpoint: 'quick/search-generalCode',
+                    optionLabel: 'codeValue',
+                    optionValue: 'codeValue',
+                    payload: {
+                      filters: {
+                        codeType: { equals: 'Module' },
+                        codeValue: { contains: '' }
+                      },
+                      sortBy: 'codeValue',
+                      sortOrder: 'asc'
+                    }
+                  },
+                  'Module': {
                     endpoint: 'quick/search-generalCode',
                     optionLabel: 'codeValue',
                     optionValue: 'codeValue',
@@ -2565,7 +2579,7 @@ export class MasterFieldConfigService {
                     optionValue: 'id',
                     payload: {
                       filters: {
-                        componentType: { equals: 'Component' },
+                        componentType: { equals: 'Sub-Module' },
                         componentName: { contains: '' }
                       },
                       sortBy: 'componentName',
@@ -3377,14 +3391,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z0-9]{5,}$'
+                  pattern: '^[A-Z0-9-]{5,}$'
                 },
                 errorMessages: {
                   required: 'Item ID is required',
-                  pattern: 'Item ID must be at least 5 characters and contain only uppercase letters and numbers'
+                  pattern: 'Item ID must be at least 5 characters and contain only uppercase letters, Hyphens  and numbers'
                 }
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '-'
+
             },
             {
               name: 'itemCode',
@@ -3396,14 +3412,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z0-9]+$'
+                  pattern: '^[A-Z0-9-]+$'
                 },
                 errorMessages: {
                   required: 'Item code is required',
-                  pattern: 'Item code must contain only uppercase letters and numbers'
+                  pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                 }
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '-'
 
             },
             {
@@ -7369,7 +7386,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Vendor Status'
             },
-               {
+            {
               name: 'isErpIdCreated',
               label: 'Is ERP Id Created',
               colClass: 'col-span-6',
@@ -12496,6 +12513,16 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remarks'
             },
             {
+              name: 'totalAmount',
+              label: 'Total Amount',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: false
+              },
+              placeholder: 'Total Amount'
+            },
+            {
               name: 'prDetails',
               label: 'PR Details',
               colClass: 'col-span-12',
@@ -12639,7 +12666,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter Estimated Cost'
                     },
                     {
-                      name: 'totalAmount',
+                      name: 'totalEstimatedCost',
                       label: 'Total Estimated Cost',
                       type: 'number',
                       config: { editable: false },
@@ -13916,7 +13943,7 @@ export class MasterFieldConfigService {
             {
               name: 'companyId',
               label: 'Companies',
-              colClass: 'col-span-3',
+              colClass: 'col-span-6',
               config: {
                 type: 'select',
                 editable: true,
@@ -14360,7 +14387,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Nature',
               options: {
                 payload: {
-                  filters: { codeType: 'Item Nature' },
+                  filters: { codeType: 'ItemNature' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -14746,7 +14773,7 @@ export class MasterFieldConfigService {
                       label: 'Amount Without Tax',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
                       placeholder: 'Enter Amount Without Tax'
                     },
                     {
@@ -14769,7 +14796,7 @@ export class MasterFieldConfigService {
                       label: 'IGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
                       placeholder: 'Enter IGST'
                     },
                     {
@@ -14777,7 +14804,7 @@ export class MasterFieldConfigService {
                       label: 'CGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
                       placeholder: 'Enter CGST'
                     },
                     {
@@ -14785,7 +14812,7 @@ export class MasterFieldConfigService {
                       label: 'SGST Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
                       placeholder: 'Enter SGST'
                     },
                     {
@@ -14793,7 +14820,7 @@ export class MasterFieldConfigService {
                       label: 'Total Amount',
                       colClass: 'col-span-3',
                       type: 'number',
-                      config: { editable: true, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
+                      config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
                       placeholder: 'Enter Total Amount'
                     },
                     {
@@ -15187,7 +15214,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Nature',
               options: {
                 payload: {
-                  filters: { codeType: 'Item Nature' },
+                  filters: { codeType: 'ItemNature' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -15591,6 +15618,201 @@ export class MasterFieldConfigService {
           ]
         }
       ]
+    }
+    if (master === 'trip') {
+      return [
+        {
+          group: 'Trip Information',
+          fields: [
+            {
+              name: 'tripNumber',
+              label: 'Trip Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please enter a trip number'
+                }
+              },
+              placeholder: 'Enter trip number',
+              transformType: 'uppercase',
+              specialCase: '-'
+            },
+            {
+              name: 'fromBranchId',
+              label: 'From Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a source branch'
+                }
+              },
+              placeholder: 'Select from branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'toBranchId',
+              label: 'To Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a destination branch'
+                }
+              },
+              placeholder: 'Select to branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'startDate',
+              label: 'Start Date & Time',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a start date and time'
+                }
+              },
+              placeholder: 'Select start date and time'
+            },
+            {
+              name: 'endDate',
+              label: 'End Date & Time',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select an end date and time'
+                }
+              },
+              placeholder: 'Select end date and time'
+            },
+            {
+              name: 'statusId',
+              label: 'Trip Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a status'
+                }
+              },
+              placeholder: 'Select status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'TripStatus' },
+
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'driverId',
+              label: 'Driver',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a driver'
+                }
+              },
+              placeholder: 'Select driver',
+              options: {
+                type: 'dynamic',
+                endpoint: 'driverMaster/search-driverMaster',
+                payload: {
+
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'name',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vehicleId',
+              label: 'Vehicle',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a vehicle'
+                }
+              },
+              placeholder: 'Select vehicle',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: {
+
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ];
     }
 
     // Add more master configs as needed
