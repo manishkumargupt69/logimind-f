@@ -3079,7 +3079,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'transportSubServiceId' }
+      filters: { codeType: 'TransportSubServiceId' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
