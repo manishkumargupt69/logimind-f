@@ -1,8 +1,10 @@
+import { environment } from 'src/environment/environment';
+
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
-import {  Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
 import { CommonModule, JsonPipe, NgClass, NgIf } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -23,17 +25,21 @@ import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-role-component-map',
-  imports: [  CommonModule, ReactiveFormsModule,TreeModule, FormsModule,   
-     DropdownModule,
-     ButtonModule
+  imports: [CommonModule, ReactiveFormsModule, TreeModule, FormsModule,
+    DropdownModule,
+    ButtonModule
     , ButtonGroupModule,
-    TreeModule,                
-    MultiSelectModule ,NgIf
-    ],
+    TreeModule,
+    MultiSelectModule, NgIf
+  ],
   templateUrl: './role-component-map.component.html',
   styleUrls: ['./role-component-map.component.scss']
 })
+
 export class RoleComponentMapComponent implements OnInit {
+  endpoints = {
+    quickRole: 'role/search-role',
+  };
 
   moduleName = '';
   componentName = '';
@@ -42,8 +48,8 @@ export class RoleComponentMapComponent implements OnInit {
   selectedNodes: any[] = [];
   form!: FormGroup;
 
-  
- 
+
+
   constructor(
     private commonFunctionService: CommonFunctionService,
     private route: ActivatedRoute,
@@ -51,7 +57,7 @@ export class RoleComponentMapComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private utilityService: UtilityService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -84,6 +90,23 @@ export class RoleComponentMapComponent implements OnInit {
   getRoles() {
     this.orgService.getRole().subscribe((res: any) => {
       this.roleOptions = res?.data?.data;
+    });
+  }
+
+  onRoleDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickRole}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'roleName',
+      { sortBy: 'roleName', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.roleOptions = arr.map((r: any) => ({
+        id: r.id,
+        roleName: r.roleName
+      }));
     });
   }
   isParentSelected(node: TreeNode): boolean {
@@ -124,7 +147,7 @@ export class RoleComponentMapComponent implements OnInit {
     // Only allow selection if it's from a checkbox
     if (event && event.node && event.originalEvent) {
       const target = event.originalEvent.target as HTMLElement;
-      
+
       // Check if the click was on a checkbox
       if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
         // Prevent selection of children if parent is already selected
@@ -146,7 +169,7 @@ export class RoleComponentMapComponent implements OnInit {
     // Only allow unselection if it's from a checkbox
     if (event && event.node && event.originalEvent) {
       const target = event.originalEvent.target as HTMLElement;
-      
+
       // Check if the click was on a checkbox
       if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
         // Allow the unselection and handle parent-child relationships manually
@@ -237,7 +260,7 @@ export class RoleComponentMapComponent implements OnInit {
         node.children.forEach(removeChildren);
       }
     };
-    
+
     if (parentNode.children?.length) {
       parentNode.children.forEach(removeChildren);
     }
@@ -262,7 +285,7 @@ export class RoleComponentMapComponent implements OnInit {
         node.children.forEach(addChildren);
       }
     };
-    
+
     if (parentNode.children?.length) {
       parentNode.children.forEach(addChildren);
     }
@@ -271,14 +294,14 @@ export class RoleComponentMapComponent implements OnInit {
   // Prevent tree from handling non-checkbox clicks
   onTreeClick(event: any) {
     const target = event.target as HTMLElement;
-    
+
     // If clicking on anything other than checkbox, prevent the event
     if (!target.closest('.p-checkbox') && !target.classList.contains('p-checkbox')) {
       event.preventDefault();
       event.stopPropagation();
       return false;
     }
-    
+
     return true;
   }
   transformToTreeNodes(data: any[]): TreeNode[] {
@@ -338,7 +361,7 @@ export class RoleComponentMapComponent implements OnInit {
         node.children.forEach(addChildren);
       }
     };
-    
+
     if (parentNode.children?.length) {
       parentNode.children.forEach(addChildren);
     }
@@ -355,12 +378,12 @@ export class RoleComponentMapComponent implements OnInit {
   submitForm() {
     const selectedComponentIds = new Set(this.selectedNodes?.map(n => n.key));
     const components: any[] = [];
-  
+
     const processNode = (nodes: TreeNode[]) => {
       for (let node of nodes) {
         const isSelected = selectedComponentIds.has(node.key);
         const hasChildren = !!node.children?.length;
-  
+
         if (isSelected) {
           // If parent is selected, skip its children to avoid duplicates
           components.push({
@@ -373,19 +396,20 @@ export class RoleComponentMapComponent implements OnInit {
         }
       }
     };
-  
+
     processNode(this.treeStructure);
-  
+
     const payload = {
       roleId: this.form.get('mapcontrole')?.value,
       components
     };
-  
+
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
       this.utilityService.openSnackBar('Role component map saved successfully');
       this.router.navigate(['/dashboards/analytics']);
-    });  }
-  
+    });
+  }
+
 
 }
