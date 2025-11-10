@@ -102,7 +102,7 @@ export class UserRoleComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         user: {
-          select: { name: true }
+          select: { nameCode: true }
         }, role: {
           select: { nameCode: true }
         }
