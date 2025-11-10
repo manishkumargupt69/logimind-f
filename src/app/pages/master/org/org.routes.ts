@@ -19,6 +19,7 @@ import { WorkEngineComponent } from "./work-engine/work-engine.component";
 import { WorkEngineFormComponent } from "./work-engine/work-engine-form/work-engine-form.component";
 import { BayTransferListComponent } from "@/pages/operations/hub-management/baytransfer/baytransfer.component";
 import { BayTransferFormComponent } from "@/pages/operations/hub-management/baytransfer/bay-transfer-form.component";
+import { TripComponent } from "./trip/trip.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -48,9 +49,21 @@ export const ORG_ROUTES: Routes = [
         data: { breadcrumb: 'Role' },
         component: RoleComponent
     },
+
     {
         path: 'role/role-form',
         data: { breadcrumb: 'Role Master Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'trip',
+        data: { breadcrumb: 'Trip' },
+        component: TripComponent
+    },
+    {
+        path: 'trip/trip-form',
+        data: { breadcrumb: 'trip Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
