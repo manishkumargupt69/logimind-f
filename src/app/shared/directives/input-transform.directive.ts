@@ -181,42 +181,35 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     }
 
 
-
     let basePattern = '';
     switch (opts.type) {
       case 'numbers-only':
       case 'number-with-commas':
         basePattern = `[^0-9${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
         break;
       case 'letters-only':
         basePattern = `[^A-Za-z${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
         break;
       case 'alphanumeric':
         basePattern = `[^A-Za-z0-9${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
         break;
       case 'uppercaseWithNumbers':
         basePattern = `[^A-Za-z0-9${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
         break;
       case 'capitalWithHyphenAndNumber':
-        basePattern = `[^A-Za-z0-9\-]+`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
+        basePattern = `[^A-Za-z0-9\\-]+`;
         break;
       case 'capitalize':
-        basePattern = `[^A-Za-z\s\-${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
+        basePattern = `[^A-Za-z\\s\-${allowedExtras}]`;
         break;
       case 'none':
-        // Do not filter anything, allow all Unicode
         break;
       default:
-        basePattern = `[^A-Za-z0-9\s${allowedExtras}]`;
-        value = value.replace(new RegExp(basePattern, 'g'), '');
+        basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
         break;
     }
+
+    value = value.replace(new RegExp(basePattern, 'g'), '');
 
     switch (opts.type) {
       case 'uppercase':
