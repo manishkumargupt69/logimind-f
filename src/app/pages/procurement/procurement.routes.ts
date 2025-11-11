@@ -7,8 +7,8 @@ import { RfqComponent } from "./rfq/rfq.component";
 import { PoComponent } from "./po/po.component";
 import { GsrnComponent } from "./gsrn/gsrn.component";
 import { VendorPortalComponent } from "./vendor-portal/vendor-portal.component";
-import { ApprovalComponent } from "./purchasingprocess/approval/approval.component";
-import { PrTableComponent } from "./purchasingprocess/pr-table/pr-table.component";
+import { ApprovalComponent } from "./approval/approval.component";
+import { PrTableComponent } from "./pr-table/pr-table.component";
 
 export const PROCUREMENT_ROUTES: Routes = [
   {
