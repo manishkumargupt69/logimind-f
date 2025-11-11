@@ -35,6 +35,9 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showAddApproval" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Approval" tooltipPosition="top" [disabled]="!enableAddApproval" (click)="addApproval.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Approve
         </button>
+        <button *ngIf="showAddCodeType" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> Add CodeType
+        </button>
 
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
@@ -61,6 +64,9 @@ import { TooltipModule } from 'primeng/tooltip';
   `
 })
 export class ActionToolbarComponent {
+  @Input() showAddCodeType = false;
+  @Input() enableAddCodeType = false;
+  @Output() addCodeType = new EventEmitter<void>();
   @Input() showResponse = false;
   @Input() enableResponse = false;
   @Output() response = new EventEmitter<void>();

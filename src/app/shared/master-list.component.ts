@@ -87,9 +87,11 @@ ModuleRegistry.registerModules([]);
       [showAddPo]="showAddPo"
       [enableAddPo]="enableAddPo"
       (addPo)="addPo.emit()"
-      [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
-      [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
-      (addApproval)="addApproval.emit()"
+  [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
+  [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
+  (addApproval)="addApproval.emit()"
+  [showAddCodeType]="showAddCodeType"
+  [enableAddCodeType]="showAddCodeType"
       [showDispatch]="tableKey === 'STOCK-TRANSFER'"
       [showReceive]="tableKey === 'STOCK-TRANSFER' "
       [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
@@ -114,6 +116,7 @@ ModuleRegistry.registerModules([]);
       [showConfirmCn]="showConfirmCn"
       [enableConfirmCn]="enableConfirmCn"
       (confirmCn)="confirmCn.emit(selectedRow)"
+      (addCodeType)="addCodeType.emit()"
     ></app-action-toolbar>
 
 
@@ -207,6 +210,13 @@ ModuleRegistry.registerModules([]);
 
 })
 export class MasterListComponent implements OnInit, OnChanges {
+
+  @Output() addCodeType = new EventEmitter<void>();
+
+  // addCodeType() {
+  //   this.addCodeType.emit();
+  // }
+
   @Input() showResponse = false;
   @Input() get enableResponse() {
     return this._enableResponse;
@@ -276,6 +286,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showExportButtons: boolean = true;
   @Input() showPagination: boolean = true;
   @Input() showAdd = true;
+  @Input() showAddCodeType = false;
   @Input() showEdit = true;
   @Input() showDelete = true;
   @Input() showView = true;
