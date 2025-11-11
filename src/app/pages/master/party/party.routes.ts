@@ -20,7 +20,7 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'customer/customer-form',
-        data: { breadcrumb: 'Customer Form' },
+        data: { breadcrumb: 'Customer master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -31,7 +31,7 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'vendor/vendor-form',
-        data: { breadcrumb: 'Vendor Master Form' },
+        data: { breadcrumb: 'Vendor  Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -97,7 +97,7 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'vehicle/vehicle-form',
-        data: { breadcrumb: 'Vehicle Form' },
+        data: { breadcrumb: 'Vehicle master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
