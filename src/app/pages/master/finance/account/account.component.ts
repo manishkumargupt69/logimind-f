@@ -102,8 +102,7 @@ export class AccountComponent {
         accountHead: { select: { headName: true } },
         accountGroup: { select: { groupName: true } },
         accountSubGroup: { select: { subGroupName: true } },
-        branch: { select: { nameCode: true } },
-        company: { select: { nameCode: true } }
+        branch: { select: { nameCode: true } }
       }
     };
     this.finance_Service.getAccount(apiPayload).subscribe(response => {
