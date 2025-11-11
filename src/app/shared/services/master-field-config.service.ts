@@ -7912,23 +7912,6 @@ export class MasterFieldConfigService {
           group: 'Company Details',
           fields: [
             {
-              name: 'companycodeId',
-              label: 'Company',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              },
-              placeholder: 'Select Company Code'
-            },
-            {
               name: 'vendorRatingId',
               label: 'Vendor Rating',
               colClass: 'col-span-3',
@@ -14048,31 +14031,7 @@ export class MasterFieldConfigService {
               transformType: 'alphanumeric',
               placeholder: 'Enter Account Ledger',
               specialCase: '-'
-            },
-
-            {
-              name: 'companyId',
-              label: 'Companies',
-              colClass: 'col-span-6',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select at least one company'
-                }
-              },
-              placeholder: 'Select Companies',
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              }
-            },
+            }
           ]
         }
       ]
