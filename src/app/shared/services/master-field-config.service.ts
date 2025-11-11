@@ -5175,10 +5175,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
                 payload: {
-                  sortBy: 'name',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
@@ -6032,10 +6032,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'userId',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc',
                 }
               },
@@ -6058,10 +6058,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'userId',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               },
@@ -7911,23 +7911,6 @@ export class MasterFieldConfigService {
         {
           group: 'Company Details',
           fields: [
-            {
-              name: 'companycodeId',
-              label: 'Company',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              },
-              placeholder: 'Select Company Code'
-            },
             {
               name: 'vendorRatingId',
               label: 'Vendor Rating',
@@ -10482,10 +10465,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'user/search-user',
-            optionLabel: 'userId',
+            optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
-              sortBy: 'userId',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           },
@@ -10533,8 +10516,9 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select Branches',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'location/search-location',
+            parentField: 'companyId',
             optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
@@ -14037,7 +14021,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s-]+$'
+                  pattern: '^[A-Za-z0-9\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
@@ -14047,31 +14031,7 @@ export class MasterFieldConfigService {
               transformType: 'alphanumeric',
               placeholder: 'Enter Account Ledger',
               specialCase: '-'
-            },
-
-            {
-              name: 'companyId',
-              label: 'Companies',
-              colClass: 'col-span-6',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select at least one company'
-                }
-              },
-              placeholder: 'Select Companies',
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              }
-            },
+            }
           ]
         }
       ]
@@ -14141,9 +14101,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'userId', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {

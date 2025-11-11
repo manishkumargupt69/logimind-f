@@ -107,7 +107,6 @@ export class VendorComponent implements OnDestroy {
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         country: { select: { nameCode: true } },
-        companycode: { select: { nameCode: true } },
         vendorType: { select: { codeValue: true } },
         vendorStatus: { select: { codeValue: true } },
         vendorRating: { select: { codeValue: true } },
