@@ -70,11 +70,20 @@ export class WorkEngineFormComponent implements OnInit {
     const state = this.location.getState() as any;
     if (state && state.initialValue) {
       this.mode = 'edit';
+      // Convert fromDate and toDate to Date objects if they are strings
+      let fromDate = state.initialValue.fromDate;
+      let toDate = state.initialValue.toDate;
+      if (fromDate && typeof fromDate === 'string') {
+        fromDate = new Date(fromDate);
+      }
+      if (toDate && typeof toDate === 'string') {
+        toDate = new Date(toDate);
+      }
       this.form.patchValue({
         id: state.initialValue.id ?? null,
         documentTypeId: state.initialValue.documentTypeId,
-        fromDate: state.initialValue.fromDate,
-        toDate: state.initialValue.toDate
+        fromDate,
+        toDate
       });
       if (state.initialValue.details && Array.isArray(state.initialValue.details)) {
         state.initialValue.details.forEach((row: any) => {

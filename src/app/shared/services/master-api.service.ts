@@ -70,7 +70,8 @@ import {
   ON_HAND_INVENTORY_ENDPOINTS,
   PO_ENDPOINTS,
   GSRN_ENDPOINTS,
-  TRIP_ENDPOINTS
+  TRIP_ENDPOINTS,
+  CODETYPE_ENDPOINTS
 } from '../../apiEndPoint';
 import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
@@ -160,7 +161,8 @@ export class MasterApiService {
       'onHand': ON_HAND_INVENTORY_ENDPOINTS,
       'po': PO_ENDPOINTS,
       'gsrn': GSRN_ENDPOINTS,
-      'trip': TRIP_ENDPOINTS
+      'trip': TRIP_ENDPOINTS,
+      'codeType': CODETYPE_ENDPOINTS
     };
 
     return endpointMap[master] || null;

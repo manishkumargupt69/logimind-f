@@ -10,7 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 @Component({
   selector: 'app-branch',
   standalone: true,
@@ -29,6 +29,7 @@ export class BranchComponent {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -128,6 +129,11 @@ export class BranchComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['master/network/branch/branch-form'], {
       info: {
         master: 'branch',

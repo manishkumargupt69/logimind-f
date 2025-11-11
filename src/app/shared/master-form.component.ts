@@ -67,7 +67,7 @@ export class MasterFormComponent {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip'].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -219,7 +219,8 @@ export class MasterFormComponent {
       'baytransfer': '/master/org/bayMaster',
       'onHand': '/master/item/onhand-inventory',
       'po': '/procurement/po',
-      'trip': '/master/org/trip'
+      'trip': '/master/org/trip',
+      'codeType': '/master/quick-code/quick-code'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
