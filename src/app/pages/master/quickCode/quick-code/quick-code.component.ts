@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { QuickCodeService } from '../quick-code.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-quick-code',
@@ -28,6 +29,7 @@ export class QuickCodeComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -38,6 +40,7 @@ export class QuickCodeComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
+  showAddCodeType = false;
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -89,6 +92,7 @@ export class QuickCodeComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showAddCodeType = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -115,6 +119,15 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
+  async addCodeType() {
+    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+      info: {
+        master: 'codeType',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
 
   async editData(row: any) {
     if (!row) {
@@ -122,6 +135,12 @@ export class QuickCodeComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    // console.log('selected.clientId:', selected?.clientId, 'userClientId:', userClientId);
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
       info: {
         master: 'quickCode',

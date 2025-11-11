@@ -10,6 +10,37 @@ import { RoleManagementService } from './role-management.service';
   providedIn: 'root'
 })
 export class CommonFunctionService {
+  /**
+   * Checks if the given row clientId matches the current user's clientId.
+   * Returns true if allowed to edit, false otherwise.
+   */
+  canEditByClientId(rowClientId: any): boolean {
+    const userClientId = this.getCurrentUserClientId();
+    if (userClientId === null || rowClientId === undefined) return false;
+    return Number(rowClientId) === Number(userClientId);
+  }
+  /**
+   * Returns the current user's clientId from sessionStorage or localStorage, or null if not found/invalid.
+   */
+  getCurrentUserClientId(): number | null {
+    try {
+      const userDataStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+      if (userDataStr) {
+        const userData = JSON.parse(userDataStr);
+        // Try all possible locations
+        return (
+          userData?.clientId ??
+          userData?.data?.clientId ??
+          userData?.data?.userData?.clientId ??
+          userData?.userData?.clientId ??
+          null
+        );
+      }
+    } catch (e) {
+      // Ignore parse errors, return null
+    }
+    return null;
+  }
   constructor(private httpClient: HttpClient,) { }
 
   /**
@@ -179,7 +210,7 @@ export class CommonFunctionService {
     // 1. Check for uploaded profile image
     const uploaded = localStorage?.getItem('ProfileImage');
     if (uploaded) {
-       return uploaded;
+      return uploaded;
     }
 
     return '/images/default-image.png';

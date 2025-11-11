@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-financial-year',
@@ -31,6 +32,7 @@ export class FinancialYearComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -43,7 +45,7 @@ export class FinancialYearComponent implements OnDestroy {
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   columnDefs = [
-   
+
   ];
   defaultColDef = {
     resizable: true,
@@ -64,40 +66,40 @@ export class FinancialYearComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.config_Service.getFinancialYear(payload);
-constructor(private route: ActivatedRoute) {}
+  exportFn = (payload: any) => this.config_Service.getFinancialYear(payload);
+  constructor(private route: ActivatedRoute) { }
 
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
-}
+  }
 
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-  this.showView = permissions.includes('read');
-  this.showAdd = permissions.includes('write');
-  this.showEdit = permissions.includes('write');
-  this.showDelete = permissions.includes('delete');
-}
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   getData(payload: any) {
     const apiPayload = {
@@ -131,6 +133,11 @@ setToolbarPermissions() {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/config/financial-year/financial-year-form'], {
       info: {
         master: 'financialYear',
@@ -140,38 +147,38 @@ setToolbarPermissions() {
     });
   }
 
-confirmDelete(item: string | any | any[]) {
-  const idArray = Array.isArray(item)
-    ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-    : typeof item === 'string'
-    ? [item]
-    : item && typeof item === 'object' && item.id
-    ? [item.id]
-    : [];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one financial year to delete.');
-    return;
-  }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} financial year(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.config_Service.deleteFinancialYear(idArray).subscribe({
-        next: () => {
-          this.utilityService.openSnackBar('Financial year(s) deleted successfully.');
-          this.getData(this.lastPayload);
-        },
-        error: (err) => {
-          console.error('Delete API error:', err);
-          this.utilityService.openSnackBar('Error deleting financial year(s).');
-        }
-      });
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one financial year to delete.');
+      return;
     }
-  });
-}
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} financial year(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.config_Service.deleteFinancialYear(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('Financial year(s) deleted successfully.');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting financial year(s).');
+          }
+        });
+      }
+    });
+  }
 
 
 

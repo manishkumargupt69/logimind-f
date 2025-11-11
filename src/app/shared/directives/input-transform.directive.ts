@@ -27,6 +27,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     | 'alphanumeric'
     | 'uppercaseWithNumbers'
     | 'capitalWithHyphenAndNumber'
+    | 'capitalWithNumber'
     | 'none' = 'none';
 
   /**
@@ -161,6 +162,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
       | 'alphanumeric'
       | 'uppercaseWithNumbers'
       | 'capitalWithHyphenAndNumber'
+      | 'capitalWithNumber'
       | 'number-with-commas'
       | 'none';
       specialCase?: string;
@@ -183,6 +185,16 @@ export class InputTransformDirective implements OnInit, OnDestroy {
 
     let basePattern = '';
     switch (opts.type) {
+      case 'capitalWithNumber':
+        // Capitalize first letter, rest lowercase, allow specialCase chars, then numbers (e.g., Tms-220)
+        const special = allowedExtras ? new RegExp(`[^A-Za-z${allowedExtras}]`, 'g') : /[^A-Za-z]/g;
+        let lettersPart = value.replace(special, '');
+        let numbersPart = value.replace(/[^0-9]/g, '');
+        if (lettersPart.length > 0) {
+          lettersPart = lettersPart.charAt(0).toUpperCase() + lettersPart.slice(1).toLowerCase();
+        }
+        value = lettersPart + numbersPart;
+        break;
       case 'numbers-only':
       case 'number-with-commas':
         basePattern = `[^0-9${allowedExtras}]`;
@@ -268,6 +280,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     | 'alphanumeric'
     | 'capitalizeWithSlash'
     | 'capitalWithHyphenAndNumber'
+    | 'capitalWithNumber'
     | 'none' {
     if (!this.field?.config?.validations?.pattern) {
       return 'none';

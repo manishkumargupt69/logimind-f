@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-user',
@@ -28,7 +29,7 @@ export class UserComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-
+  private commonFunctionService = inject(CommonFunctionService)
 
   rowData: any[] = [];
   moduleName = '';
@@ -145,6 +146,11 @@ export class UserComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     // Map userCompany to companyIds for dynamic form multi-select
     const processed = {
       ...selected,

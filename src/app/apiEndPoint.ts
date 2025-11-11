@@ -630,3 +630,6 @@ export const TRIP_ENDPOINTS = {
     UPDATE: 'trip/update-trip',
     DELETE: 'trip/delete-trip'
 }
+export const CODETYPE_ENDPOINTS = {
+    ADD: 'codeType/add-codeType'
+}
