@@ -186,14 +186,13 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     let basePattern = '';
     switch (opts.type) {
       case 'capitalWithNumber':
-        // Capitalize first letter, rest lowercase, allow specialCase chars, then numbers (e.g., Tms-220)
-        const special = allowedExtras ? new RegExp(`[^A-Za-z${allowedExtras}]`, 'g') : /[^A-Za-z]/g;
-        let lettersPart = value.replace(special, '');
-        let numbersPart = value.replace(/[^0-9]/g, '');
-        if (lettersPart.length > 0) {
-          lettersPart = lettersPart.charAt(0).toUpperCase() + lettersPart.slice(1).toLowerCase();
+        // Capitalize first letter, allow user to control rest, allow specialCase chars and numbers
+        const allowed = allowedExtras ? `A-Za-z0-9${allowedExtras}` : 'A-Za-z0-9';
+        let filtered = value.replace(new RegExp(`[^${allowed}]`, 'g'), '');
+        if (filtered.length > 0) {
+          filtered = filtered.charAt(0).toUpperCase() + filtered.slice(1);
         }
-        value = lettersPart + numbersPart;
+        value = filtered;
         break;
       case 'numbers-only':
       case 'number-with-commas':
