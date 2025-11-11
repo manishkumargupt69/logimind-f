@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-user-role',
@@ -30,7 +31,7 @@ export class UserRoleComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-
+  private commonFunctionService = inject(CommonFunctionService)
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
@@ -130,6 +131,11 @@ export class UserRoleComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/org/user-role/user-role-form'], {
       info: {
         master: 'userRole',

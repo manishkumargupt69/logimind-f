@@ -15924,6 +15924,54 @@ export class MasterFieldConfigService {
       ];
     }
 
+    if (master === 'codeType') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'key',
+              label: 'Code Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]+$'
+                },
+                errorMessages: {
+                  required: 'Type is required',
+                  pattern: 'Type must be exactly 2 uppercase letters'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Type'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Description'
+            }
+
+          ]
+        }
+      ];
+    }
+
     // Add more master configs as needed
     return [];
 

@@ -9,7 +9,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { OrgService } from '../../org.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { Subject, takeUntil } from 'rxjs';
-
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 @Component({
   selector: 'app-user-branch',
   standalone: true,
@@ -29,7 +29,7 @@ export class UserBranchComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-
+  private commonFunctionService = inject(CommonFunctionService)
 
   rowData: any[] = [];
   moduleName = '';
@@ -131,6 +131,11 @@ export class UserBranchComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonFunctionService.getCurrentUserClientId();
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     // Map branchId to branchIds array for multi-select autofill
     const processed = {
       ...selected,
