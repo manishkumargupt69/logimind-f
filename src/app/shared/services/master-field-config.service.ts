@@ -3684,8 +3684,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'capitalWithNumber',
-              specialCase: '-'
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '- '
 
             },
             {
@@ -3803,7 +3803,7 @@ export class MasterFieldConfigService {
                   pattern: 'Used in item code must contain only uppercase letters and numbers',
                 }
               },
-              transformType: 'capitalWithNumber',
+              transformType: 'uppercaseWithNumbers',
               specialCase: '-'
 
             },
@@ -4065,7 +4065,7 @@ export class MasterFieldConfigService {
                   pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'capitalWithNumber',
+              transformType: 'uppercaseWithNumbers',
               specialCase: '-'
             },
             {
@@ -4285,7 +4285,7 @@ export class MasterFieldConfigService {
                   pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
                 }
               },
-              transformType: 'capitalWithNumber',
+              transformType: 'uppercaseWithNumbers',
               specialCase: '-'
             }
           ]
@@ -10049,12 +10049,12 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Customer is required',
-                  pattern: 'Department must be between 2 and 50 characters'
+                  pattern: 'Customer must be between 2 and 50 characters'
                 }
               },
               transformType: 'capitalize',
               linkedTo: 'customer',     // Reference the linkKey from itemGroupId field
-              linkedField: 'name', // The field from selected object to fill this field
+              linkedField: 'id', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from item group',
             },
@@ -10066,7 +10066,6 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. Ledger-ASHISH-001',
               transformType: 'capitalize'
             },
-
             {
               name: 'billingBranchId',
               label: 'Billing Branch',
@@ -11649,20 +11648,21 @@ export class MasterFieldConfigService {
               label: 'Ownership Type',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Ownership Type is required',
-                  pattern: 'Ownership Type can only contain letters and spaces'
-                }
+                validations: { required: true },
+                errorMessages: { required: 'Ownership Type is required' }
               },
-              placeholder: 'Select Ownership Type',
-              transformType: 'capitalize'
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'OwnershipType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Ownership Type'
             },
+
             {
               name: 'ownerName',
               label: 'Owner Name',
@@ -11991,23 +11991,44 @@ export class MasterFieldConfigService {
                       errorMessage: 'Device Type should be 2-30 characters, letters/numbers only.',
                       specialCase: '-'
                     },
+                    // {
+                    //   name: 'gpsVendorCode',
+                    //   label: 'Vendor Code',
+                    //   type: 'text',
+                    //   required: true,
+                    //   pattern: '^[A-Z0-9]{3,10}$',
+                    //   errorMessage: 'Vendor Code should be 3-10 uppercase letters/numbers.'
+                    // },
+                    // {
+                    //   name: 'gpsVendorName',
+                    //   label: 'Vendor Name',
+                    //   type: 'text',
+                    //   required: true,
+                    //   pattern: '^[A-Za-z0-9\\s.&-]{2,50}$',
+                    //   errorMessage: 'Vendor Name should be 2-50 characters, letters/numbers allowed.',
+                    //   specialCase: '-'
+                    // }
                     {
-                      name: 'gpsVendorCode',
-                      label: 'Vendor Code',
-                      type: 'text',
-                      required: true,
-                      pattern: '^[A-Z0-9]{3,10}$',
-                      errorMessage: 'Vendor Code should be 3-10 uppercase letters/numbers.'
-                    },
-                    {
-                      name: 'gpsVendorName',
+                      name: 'endorId',
                       label: 'Vendor Name',
-                      type: 'text',
-                      required: true,
-                      pattern: '^[A-Za-z0-9\\s.&-]{2,50}$',
-                      errorMessage: 'Vendor Name should be 2-50 characters, letters/numbers allowed.',
-                      specialCase: '-'
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Vendor Name is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'vendor/search-vendor',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Vendor Name'
                     }
+
                   ],
                   allowAdd: true,
                   allowEdit: true,
@@ -15904,14 +15925,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]+$'
+
                 },
                 errorMessages: {
                   required: 'Type is required',
                   pattern: 'Type must be exactly 2 uppercase letters'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'capitalize',
               placeholder: 'Type'
             },
             {
