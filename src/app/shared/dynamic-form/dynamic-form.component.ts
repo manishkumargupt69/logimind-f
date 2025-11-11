@@ -120,6 +120,131 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  /**
+   * Auto-fill GST in the gstDetail tabular form (add/edit row form) when main PAN and tabular stateId are set
+   */
+  private setupgstDetailTabularFormGSTAutoFill() {
+    // Only for company master with gstDetail tabular field
+    if (!this.form || !this.tabularForms['gstDetail']) return;
+    const panControl = this.form.get('panNo');
+    const tabularForm = this.tabularForms['gstDetail'];
+    if (!panControl || !tabularForm) return;
+
+    // Helper to get state code from stateId
+    const getStateCode = (stateId: string) => {
+      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+      return stateOpt?.stateCode || '';
+    };
+
+    // Function to update GST in the tabular form
+    const updateTabularGST = () => {
+      const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
+      const stateId = tabularForm.get('stateId')?.value;
+      const gstControl = tabularForm.get('gstNo');
+      if (!pan || pan.length < 10 || !stateId || !gstControl) return;
+      const stateCode = getStateCode(stateId);
+      const newGst = `${stateCode}${pan}`;
+      if (gstControl.value !== newGst) {
+        gstControl.setValue(newGst, { emitEvent: false });
+      }
+    };
+
+    // Listen for PAN and tabular stateId changes
+    panControl.valueChanges.subscribe(() => updateTabularGST());
+    tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
+  }
+  /**
+   * Auto-fill GST in gstDetail tabular rows when main PAN and row stateId are set
+   */
+  private setupgstDetailGSTAutoFill() {
+    // Only for company master with gstDetail tabular field
+    if (!this.form || !this.tabularFieldData['gstDetail']) {
+      console.log('[GST-AUTO] Form or gstDetail not found');
+      return;
+    }
+    const panControl = this.form.get('panNo');
+    if (!panControl) {
+      console.log('[GST-AUTO] PAN control not found');
+      return;
+    }
+
+    // Helper to get state code from stateId
+    const getStateCode = (stateId: string) => {
+      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+      console.log('[GST-AUTO] getStateCode', stateId, stateOpt);
+      return stateOpt?.stateCode || '';
+    };
+
+    // Function to update GST for all rows
+    const updateAllRowsGST = () => {
+      const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
+      console.log('[GST-AUTO] updateAllRowsGST called. PAN:', pan);
+      const rows = this.tabularFieldData['gstDetail'] || [];
+      if (!rows.length) {
+        console.log('[GST-AUTO] No tabular rows found');
+      } else {
+        console.log('[GST-AUTO] Current tabular rows:', JSON.parse(JSON.stringify(rows)));
+      }
+      if (!pan || pan.length < 10) {
+        console.log('[GST-AUTO] PAN missing or too short');
+        return;
+      }
+      rows.forEach((row: any, idx: number) => {
+        const stateId = row.stateId;
+        console.log(`[GST-AUTO] Row ${idx} stateId:`, stateId, 'row:', row);
+        if (stateId) {
+          const stateCode = getStateCode(stateId);
+          const newGst = `${stateCode}${pan}`;
+          console.log(`[GST-AUTO] Row ${idx} new GST:`, newGst);
+          if (row.gstNo !== newGst) {
+            row.gstNo = newGst;
+            console.log(`[GST-AUTO] Row ${idx} GST updated to:`, newGst);
+          }
+        }
+      });
+    };
+
+    // Listen for PAN changes
+    panControl.valueChanges.subscribe(() => {
+      console.log('[GST-AUTO] PAN changed');
+      updateAllRowsGST();
+    });
+
+    // Listen for stateId changes in each row (using polling for new rows)
+    let lastRowCount = 0;
+    setInterval(() => {
+      const rows = this.tabularFieldData['gstDetail'] || [];
+      console.log('[GST-AUTO] Polling rows. Current count:', rows.length, 'Last count:', lastRowCount);
+      if (!rows.length) {
+        console.log('[GST-AUTO] No rows in polling interval');
+      }
+      if (rows.length !== lastRowCount) {
+        // New row(s) added, set up listeners
+        rows.forEach((row: any, idx: number) => {
+          if (!row._gstStateListener) {
+            Object.defineProperty(row, '_gstStateListener', {
+              value: true,
+              enumerable: false
+            });
+            // Use a getter/setter for stateId to react to changes
+            let _stateId = row.stateId;
+            Object.defineProperty(row, 'stateId', {
+              get() { return _stateId; },
+              set(val) {
+                _stateId = val;
+                console.log(`[GST-AUTO] Row ${idx} stateId set to:`, val, 'row:', row);
+                updateAllRowsGST();
+              },
+              configurable: true,
+              enumerable: true
+            });
+            console.log(`[GST-AUTO] Listener set for row ${idx}`, row);
+          }
+        });
+        lastRowCount = rows.length;
+      }
+    }, 500);
+  }
   // Helper to attach tabular field name to column for typeahead
   addTabularFieldName(column: any, fieldName: string) {
     return { ...column, _tabularFieldName: fieldName };
@@ -568,6 +693,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
     this.buildForm();
+    // Setup GST autofill for gstDetail tabular form (add/edit row form)
+    setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
+    // Setup GST autofill for gstDetail tabular rows (company master)
+    setTimeout(() => this.setupgstDetailGSTAutoFill(), 500);
     setTimeout(() => {
       this.setupPRDetailsTotalAmountSync();
       this.updateTotalAmountFromPRDetails();
@@ -3116,12 +3245,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
 
-      // Enhanced duplicate check: if no unique columns, compare all columns
-      const columns = tabularField?.config?.tabular?.columns || [];
-      let compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
-      if (compareKeys.length === 0) {
-        // If no unique columns, compare all columns
-        compareKeys = columns.map((col: any) => col.name);
+      // Hardcoded duplicate check for gstDetail: only check gstNo
+      let compareKeys;
+      if (fieldName === 'gstDetail') {
+        compareKeys = ['gstNo'];
+      } else {
+        // Enhanced duplicate check: if no unique columns, compare all columns
+        const columns = tabularField?.config?.tabular?.columns || [];
+        compareKeys = columns.filter((col: any) => col.unique === true).map((col: any) => col.name);
+        if (compareKeys.length === 0) {
+          // If no unique columns, compare all columns
+          compareKeys = columns.map((col: any) => col.name);
+        }
       }
       // Function to compare two rows for equality (selected fields only)
       const isDuplicate = (rowA: any, rowB: any) => {
@@ -3139,7 +3274,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
       const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
       if (duplicate) {
-        this.utilityService.openSnackBar('Duplicate row data is not allowed.');
+        this.utilityService.openSnackBar('Duplicate GST number is not allowed.');
         return;
       }
 

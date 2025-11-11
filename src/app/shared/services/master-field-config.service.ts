@@ -1833,27 +1833,27 @@ export class MasterFieldConfigService {
               transformType: 'uppercaseWithNumbers',
               placeholder: 'e.g. ABCDE1234F',
             },
-            {
-              name: 'gstNo',
-              label: 'GST No.',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
-                },
-                errorMessages: {
-                  pattern: 'GST must be in format: 22AAAAA0000A1Z5'
-                }
-              },
-              placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercaseWithNumbers',
-              syncConfig: {
-                sourceFields: ['stateId', 'panNo'],
-                prefixBuilder: 'gstPrefix'
-              },
-            },
+            // {
+            //   name: 'gstNo',
+            //   label: 'GST No.',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'text',
+            //     editable: true,
+            //     validations: {
+            //       pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+            //     },
+            //     errorMessages: {
+            //       pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+            //     }
+            //   },
+            //   placeholder: 'e.g. 22AAAAA0000A1Z5',
+            //   transformType: 'uppercaseWithNumbers',
+            //   syncConfig: {
+            //     sourceFields: ['stateId', 'panNo'],
+            //     prefixBuilder: 'gstPrefix'
+            //   },
+            // },
             {
               name: 'tanNo',
               label: 'TAN No.',
@@ -1887,7 +1887,123 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. L12345MH2020PLC123456',
               transformType: 'uppercase'
-            }
+            },
+            {
+              name: 'gstDetail',
+              label: 'GST Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one packing material is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'address1',
+                      label: 'Address',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true,
+                          pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                        },
+                        errorMessages: {
+                          required: 'Address is required',
+                          pattern: 'Address must be 5-100 characters and contain valid characters only'
+                        }
+                      },
+                      placeholder: 'e.g. 123 Main St, Apt 4B',
+                      specialCase: "-./#&, ()'"
+                    },
+                    {
+                      name: 'address2',
+                      label: 'Address 2',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                        },
+                        errorMessages: {
+                          pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                        }
+                      },
+                      placeholder: 'e.g. 12 Main St, Apt 4C',
+                      specialCase: "-./#&, ()'"
+                    },
+                    {
+                      name: 'stateId',
+                      label: 'State Name',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a state'
+                        }
+                      },
+                      placeholder: 'Select a State',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'state/search-state',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        }
+                      }
+                    },
+                    {
+                      name: 'gstNo',
+                      label: 'GST No.',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                        },
+                        errorMessages: {
+                          pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                        }
+                      },
+                      placeholder: 'e.g. 22AAAAA0000A1Z5',
+                      transformType: 'uppercaseWithNumbers',
+                      syncConfig: {
+                        sourceFields: ['stateId', 'panNo'],
+                        prefixBuilder: 'gstPrefix'
+                      },
+                    },
+
+
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
+              }
+            },
+
           ]
         }
       ]
@@ -5080,7 +5196,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
                   required: 'Address is required',
@@ -5089,7 +5205,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
               specialCase: "-./#&, ()'",
-              transformType: 'capitalize'
             },
             {
               name: 'branchAddress2',
