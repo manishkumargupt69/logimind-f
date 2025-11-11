@@ -3684,7 +3684,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
 
             },
             {
@@ -3802,7 +3803,8 @@ export class MasterFieldConfigService {
                   pattern: 'Used in item code must contain only uppercase letters and numbers',
                 }
               },
-              transformType: 'capitalize'
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
 
             },
             {
@@ -4063,6 +4065,8 @@ export class MasterFieldConfigService {
                   pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                 }
               },
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
             },
             {
               name: 'safetyStock',
@@ -4269,7 +4273,7 @@ export class MasterFieldConfigService {
             {
               name: 'serialNumber',
               label: 'Serial Number',
-              placeholder: 'e.g., SN-1234/AB',
+              placeholder: 'e.g., SN-1234AB',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -4281,6 +4285,8 @@ export class MasterFieldConfigService {
                   pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
                 }
               },
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
             }
           ]
         },
@@ -15879,6 +15885,54 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             }
+          ]
+        }
+      ];
+    }
+
+    if (master === 'codeType') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'key',
+              label: 'Code Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]+$'
+                },
+                errorMessages: {
+                  required: 'Type is required',
+                  pattern: 'Type must be exactly 2 uppercase letters'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Type'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description cannot contain numbers'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Description'
+            }
+
           ]
         }
       ];
