@@ -60,7 +60,7 @@
 											[placeholder]="'Select From Date'"
 											required
 											[ngClass]="{'border-red-500': (submitted && form.get('fromDate')?.invalid) || dateError}"
-											dateFormat="yy-mm-dd"
+											[dateFormat]="'dd-M-yy'"
 											[appendTo]="'body'"
 											(onSelect)="validateDates()"
 											[style]="{ width: '100%' }"
@@ -84,7 +84,7 @@
 											[placeholder]="'Select To Date'"
 											required
 											[ngClass]="{'border-red-500': (submitted && form.get('toDate')?.invalid) || dateError}"
-											dateFormat="yy-mm-dd"
+											[dateFormat]="'dd-M-yy'"
 											[appendTo]="'body'"
 											(onSelect)="validateDates()"
 											[style]="{ width: '100%' }"

@@ -69,6 +69,10 @@ export class Login {
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
+          // Store userData in sessionStorage for clientId access everywhere
+          if (res?.data) {
+            sessionStorage.setItem('userData', JSON.stringify(res.data));
+          }
           this.authService.saveLoginInfo(res?.data);
           this.router.navigate(['/dashboards']);
         }
