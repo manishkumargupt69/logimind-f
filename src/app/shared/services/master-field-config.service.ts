@@ -5059,10 +5059,10 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
                 payload: {
-                  sortBy: 'name',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               }
             }
@@ -5917,10 +5917,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'userId',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc',
                 }
               },
@@ -5943,10 +5943,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'userId',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               },
@@ -10367,10 +10367,10 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'user/search-user',
-            optionLabel: 'userId',
+            optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
-              sortBy: 'userId',
+              sortBy: 'nameCode',
               sortOrder: 'asc'
             }
           },
@@ -10418,8 +10418,9 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Select Branches',
           options: {
-            type: 'dynamic',
+            type: 'dependent',
             endpoint: 'location/search-location',
+            parentField: 'companyId',
             optionLabel: 'nameCode',
             optionValue: 'id',
             payload: {
@@ -14026,9 +14027,9 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'user/search-user',
-                optionLabel: 'userId',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
-                payload: { sortBy: 'userId', sortOrder: 'asc' }
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {

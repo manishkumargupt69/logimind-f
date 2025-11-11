@@ -101,7 +101,7 @@ export class BranchComponent {
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
-        user: { select: { name: true } }
+        user: { select: { nameCode: true } }
       }
     };
 

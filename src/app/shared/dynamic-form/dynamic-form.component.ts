@@ -605,12 +605,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
       const selectedState = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
       if (!selectedState) return;
+
       const stateCode = selectedState.stateCode || '';
       const panUpper = panNo.toUpperCase();
-      const newGst = `${stateCode}${panUpper}`;
 
-      if (gstControl?.value !== newGst) {
-        gstControl?.setValue(newGst, { emitEvent: false });
+      const currentGst = gstControl.value || '';
+      const oldSuffix = currentGst.slice(-3); // preserve last 3 characters (user input)
+      const newGst = `${stateCode}${panUpper}${oldSuffix}`;
+
+      if (gstControl.value !== newGst) {
+        gstControl.setValue(newGst, { emitEvent: false });
       }
     };
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
