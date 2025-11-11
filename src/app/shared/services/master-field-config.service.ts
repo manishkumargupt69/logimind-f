@@ -1889,8 +1889,8 @@ export class MasterFieldConfigService {
               transformType: 'uppercase'
             },
             {
-              name: 'taxDetails',
-              label: 'Tax Details',
+              name: 'gstDetail',
+              label: 'GST Details',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
