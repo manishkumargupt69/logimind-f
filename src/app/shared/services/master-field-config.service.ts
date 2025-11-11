@@ -3684,7 +3684,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
 
             },
             {
@@ -4063,6 +4064,8 @@ export class MasterFieldConfigService {
                   pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                 }
               },
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
             },
             {
               name: 'safetyStock',
@@ -4269,7 +4272,7 @@ export class MasterFieldConfigService {
             {
               name: 'serialNumber',
               label: 'Serial Number',
-              placeholder: 'e.g., SN-1234/AB',
+              placeholder: 'e.g., SN-1234AB',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -4281,6 +4284,8 @@ export class MasterFieldConfigService {
                   pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
                 }
               },
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
             }
           ]
         },
