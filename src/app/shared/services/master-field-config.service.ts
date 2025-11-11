@@ -12010,7 +12010,7 @@ export class MasterFieldConfigService {
                     //   specialCase: '-'
                     // }
                     {
-                      name: 'gpsVendorName',
+                      name: 'endorId',
                       label: 'Vendor Name',
                       colClass: 'col-span-3',
                       type: 'select',
