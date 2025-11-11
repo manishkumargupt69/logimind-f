@@ -19,6 +19,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '../services/master-field-config.service';
 import { ButtonGroupModule } from 'primeng/buttongroup';
@@ -113,13 +114,15 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule, BackButtonComponent,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule
+    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  // Internal flag to ensure Proxy for prDetails is only set once
+  private _prDetailsProxyInitialized = false;
   /**
    * Auto-fill GST in the gstDetail tabular form (add/edit row form) when main PAN and tabular stateId are set
    */
@@ -178,15 +181,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Function to update GST for all rows
     const updateAllRowsGST = () => {
       const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
-      console.log('[GST-AUTO] updateAllRowsGST called. PAN:', pan);
       const rows = this.tabularFieldData['gstDetail'] || [];
-      if (!rows.length) {
-        console.log('[GST-AUTO] No tabular rows found');
-      } else {
-        console.log('[GST-AUTO] Current tabular rows:', JSON.parse(JSON.stringify(rows)));
-      }
       if (!pan || pan.length < 10) {
-        console.log('[GST-AUTO] PAN missing or too short');
         return;
       }
       rows.forEach((row: any, idx: number) => {
@@ -518,6 +514,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @Input() tabularViewButtonLabel: string = 'View Details'; // Added tabularViewButtonLabel input
 
   @Output() formSubmit = new EventEmitter<any>();
+  @Output() submitConfirmed = new EventEmitter<any>();
+  @Input() showSubmitButton: boolean = false;
   @Output() formCancel = new EventEmitter<any>();
   @Output() tabularAdd = new EventEmitter<any>(); // Added tabularAdd output
   @Output() tabularEdit = new EventEmitter<any>(); // Added tabularEdit output
@@ -527,6 +525,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @ViewChild('formElement') formElement!: ElementRef;
   private utilityService = inject(UtilityService);
 
+// For Submit Button Handlers
+  isSubmitDialogVisible = false;
+  onSubmitDialogYes() {
+  this.isSubmitDialogVisible = false;
+  const payload = { ...this.getFormValueForSubmit(), submit: true };
+  this.submitConfirmed.emit(payload);
+  }
+  onSubmitDialogNo() {
+    this.isSubmitDialogVisible = false;
+  }
+  getFormValueForSubmit() {
+    return this.form.getRawValue();
+  }
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
   private isSubmitting = false;
@@ -3274,7 +3285,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
       const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
       if (duplicate) {
-        this.utilityService.openSnackBar('Duplicate GST number is not allowed.');
+        this.utilityService.openSnackBar('Duplicate data is not allowed.');
         return;
       }
 
@@ -4235,17 +4246,27 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.updateTotalAmountFromPRDetails();
       })
     );
-    // Listen to changes in the tabularFieldData array (all rows)
-    Object.defineProperty(this.tabularFieldData, 'prDetails', {
-      set: (value: any[]) => {
-        this._prDetailsData = value;
-        this.updateTotalAmountFromPRDetails();
-      },
-      get: () => this._prDetailsData,
-      configurable: true
-    });
+    if (!this._prDetailsProxyInitialized) {
+      this._prDetailsProxyInitialized = true;
+      const self = this;
+      const handler = {
+        set(target: any, prop: string, value: any) {
+          if (prop === 'prDetails') {
+            // Assign array and trigger calculation
+            target[prop] = Array.isArray(value) ? [...value] : [];
+            self.updateTotalAmountFromPRDetails();
+            return true;
+          }
+          target[prop] = value;
+          return true;
+        },
+        get(target: any, prop: string) {
+          return target[prop];
+        }
+      };
+      this.tabularFieldData = new Proxy(this.tabularFieldData, handler);
+    }
   }
-  private _prDetailsData: any[] = [];
   private updateTotalAmountFromPRDetails(): void {
     if (this.master !== 'purchaserequisition') return;
     const prDetailsRows = this.tabularFieldData['prDetails'] || [];
@@ -4257,6 +4278,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.form && this.form.get('totalAmount')) {
       this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
     }
+  }
+
+  private setPrDetailsData(rows: any[]) {
+    this.tabularFieldData['prDetails'] = Array.isArray(rows) ? [...rows] : [];
   }
 
 }

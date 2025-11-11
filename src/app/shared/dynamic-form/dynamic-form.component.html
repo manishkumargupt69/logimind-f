@@ -627,14 +627,36 @@
         ></p-button>
       </div>
 
-     <p-button
-        *ngIf="!hideUpdateRfqButton"
-        type="submit"
-        [label]="submitLabel"
-        [disabled]="!isFormValidForSubmission()"
-        icon="pi pi-check"
-        class="p-button-primary"
-      ></p-button>
+      <div class="flex gap-2">
+        <p-button
+          *ngIf="!hideUpdateRfqButton"
+          type="submit"
+          [label]="submitLabel"
+          [disabled]="!isFormValidForSubmission()"
+          icon="pi pi-check"
+          class="p-button-primary"
+        ></p-button>
+
+        <!-- Dynamic Submit Button -->
+        <p-button
+          *ngIf="showSubmitButton"
+          type="button"
+          label="Submit"
+          icon="pi pi-send"
+          class="p-button-warning"
+          (click)="isSubmitDialogVisible = true"
+          [disabled]="!isFormValidForSubmission()"
+        ></p-button>
+      </div>
     </div>
+
+    <!-- Dynamic Submit Confirmation Dialog -->
+    <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false" [style]="{width: '400px'}">
+      <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be created?</div>
+      <div class="flex justify-end gap-4 mt-6">
+  <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+  <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
+      </div>
+    </p-dialog>
   </form>
 </div>
