@@ -1,13 +1,13 @@
 import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { ProcurementService } from '../../procurement.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
   selector: 'app-approval',
