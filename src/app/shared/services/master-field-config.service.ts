@@ -3803,7 +3803,8 @@ export class MasterFieldConfigService {
                   pattern: 'Used in item code must contain only uppercase letters and numbers',
                 }
               },
-              transformType: 'capitalize'
+              transformType: 'capitalWithNumber',
+              specialCase: '-'
 
             },
             {
