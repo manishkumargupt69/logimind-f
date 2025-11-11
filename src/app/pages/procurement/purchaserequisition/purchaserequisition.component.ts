@@ -129,7 +129,8 @@ export class PurchaserequisitionComponent {
       info: {
         master: 'purchaserequisition',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }
@@ -145,7 +146,8 @@ export class PurchaserequisitionComponent {
       info: {
         master: 'purchaserequisition',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }

@@ -10043,12 +10043,12 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Customer is required',
-                  pattern: 'Department must be between 2 and 50 characters'
+                  pattern: 'Customer must be between 2 and 50 characters'
                 }
               },
               transformType: 'capitalize',
               linkedTo: 'customer',     // Reference the linkKey from itemGroupId field
-              linkedField: 'name', // The field from selected object to fill this field
+              linkedField: 'id', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from item group',
             },
@@ -10060,7 +10060,6 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. Ledger-ASHISH-001',
               transformType: 'capitalize'
             },
-
             {
               name: 'billingBranchId',
               label: 'Billing Branch',

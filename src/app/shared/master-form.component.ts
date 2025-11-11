@@ -18,8 +18,10 @@ import { UtilityService } from '../layout/service/utility.service';
       [returnUrl]="returnUrl"
       [master]="master"
       [isAddMode]="isAddMode"
+      [showSubmitButton]="showSubmitButton"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
+      (submitConfirmed)="onSubmitConfirmed($event)"
     ></app-dynamic-form>
   `
 })
@@ -30,6 +32,7 @@ export class MasterFormComponent {
   returnUrl: string = '/dashboards';
   master: string = '';
   isAddMode: boolean = true;
+  showSubmitButton: boolean = false;
   private isSubmitting = false;
 
   constructor(
@@ -51,6 +54,7 @@ export class MasterFormComponent {
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
+      this.showSubmitButton = !!options.showSubmitButton;
     } else {
       // Handle direct URL access - extract master from URL path
       const urlSegments = this.router.url.split('/');
@@ -115,6 +119,35 @@ export class MasterFormComponent {
     }
   }
 
+//  Submit button handler 
+  onSubmitConfirmed(value: any) {
+    if (this.isAddMode) {
+      this.isSubmitting = true;
+      this.masterApiService.addMaster(this.master, value).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Submited Successfully');
+          this.router.navigate([this.getMasterListRoute()]);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.isSubmitting = false;
+        }
+      });
+    }
+    else {
+      this.isSubmitting = true;
+      this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
+        next: () => {
+          this.utilityService.openSnackBar('Data Submited Successfully');
+          this.router.navigate([this.getMasterListRoute()]);
+        },
+        error: (err) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.isSubmitting = false;
+        }
+      });
+    }
+  }
   formCancel() {
     this.router.navigate([this.getMasterListRoute()]);
   }
