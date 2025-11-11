@@ -14038,7 +14038,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s-]+$'
+                  pattern: '^[A-Za-z0-9\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger is required',
