@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { ProcurementService } from '../../procurement.service';
+import { ProcurementService } from '../procurement.service';
 
 @Component({
   selector: 'app-pr-table',
