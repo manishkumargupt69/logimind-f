@@ -103,7 +103,7 @@ export class UserBranchComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        user: { select: { name: true } },
+        user: { select: { nameCode: true } },
         company: { select: { nameCode: true } },
         branch: { select: { nameCode: true } }
       }

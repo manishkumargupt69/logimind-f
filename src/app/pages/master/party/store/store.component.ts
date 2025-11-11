@@ -99,7 +99,7 @@ export class StoreComponent {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         status: { select: { codeValue: true } },
-        contactPerson: { select: { employeeCode: true } },
+        contactPerson: { select: { nameCode: true } },
         location: { select: { nameCode: true } }
       }
     };

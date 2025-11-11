@@ -178,12 +178,13 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
        'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
        'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
      }"
-     (click)="selectedCompany = c.company?.name; selectCompany = c.companyId; filterBranchesByCompany(c.companyId); companyOverlay.hide()">
+  (click)="onCompanySelect(c); companyOverlay.hide()">
   <span>{{ c.company?.name }}</span>
   <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
 </div>
     </div>
   </p-overlayPanel>
+
 </li>
 
 <li *ngIf="branch.length">
@@ -455,8 +456,19 @@ export class AppTopbar {
     const loginInfo = this.auth.getLoginInfo();
     this.defaultRoleName = loginInfo?.userData?.defaultRoleName || '';
   }
-// fetchProjectName removed: now handled by ProjectNameService
-
+  // fetchProjectName removed: now handled by ProjectNameService
+  // Handle company selection: update, refresh, and redirect
+  onCompanySelect(c: any) {
+    this.selectedCompany = c.company?.name;
+    this.selectCompany = c.companyId;
+    this.filterBranchesByCompany(c.companyId);
+    // Optionally persist selection
+    this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+    // Refresh and redirect to landing page
+    this.router.navigate(['/dashboards/analytics']).then(() => {
+      window.location.reload();
+    });
+  }
   initializeRoleManagement() {
     // Get available roles
     this.availableRoles = this.roleManagementService.getUserRoles();
@@ -548,6 +560,10 @@ export class AppTopbar {
             localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
           }
           if (this.roleDropdown) this.roleDropdown.hide();
+          // Refresh and redirect to landing page after role switch
+          this.router.navigate(['/dashboards/analytics']).then(() => {
+            window.location.reload();
+          });
         } else {
           console.error('Failed to switch role:', response);
           // You might want to show a toast/notification here for error

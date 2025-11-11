@@ -105,7 +105,9 @@ constructor(private route: ActivatedRoute){}
       include: {
         postalCode: { select: { code: true } },
         state: { select: { name: true } },
-        city: { select: { name: true } }
+        city: { select: { name: true } },
+        accountManager: { select: { nameCode: true } },
+        salesPerson: { select: { nameCode: true } }
       }
     };
       this.partyService.getCustomer(apiPayload).subscribe(response => {
