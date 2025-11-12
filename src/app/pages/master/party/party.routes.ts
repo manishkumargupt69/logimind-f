@@ -31,7 +31,7 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'vendor/vendor-form',
-        data: { breadcrumb: 'Vendor  Form' },
+        data: { breadcrumb: 'Vendor master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

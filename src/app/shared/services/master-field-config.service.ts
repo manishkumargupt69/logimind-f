@@ -8083,31 +8083,57 @@ export class MasterFieldConfigService {
                       placeholder: 'e.g. 9988776655'
                     },
                     {
-                      name: 'gstState',
-                      label: 'GST State',
-                      type: 'text',
-                      placeholder: 'e.g. Karnataka'
-                    },
-                    {
-                      name: 'gstVerified',
-                      label: 'GST Verified',
-                      type: 'checkbox',
-                      editable: true
+                      name: 'stateId',
+                      label: 'State Name',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a state'
+                        }
+                      },
+                      placeholder: 'Select a State',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'state/search-state',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        }
+                      }
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST Number',
+                      label: 'GST No.',
+                      colClass: 'col-span-3',
                       type: 'text',
-                      validations: {
-                        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                        },
+                        errorMessages: {
+                          pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                        }
                       },
-                      errorMessages: {
-                        pattern: 'Invalid GST Number (e.g. 29ABCDE1234F1Z7)'
-                      },
-                      placeholder: 'e.g. 29ABCDE1234F1Z7',
+                      placeholder: 'e.g. 22AAAAA0000A1Z5',
                       transformType: 'uppercaseWithNumbers',
+                      syncConfig: {
+                        sourceFields: ['stateId', 'panNo'],
+                        prefixBuilder: 'gstPrefix'
+                      },
                       showWhen: { field: 'gstVerified', value: true }
-                    }
+
+                    },
+
                   ],
                   allowAdd: true,
                   allowEdit: true,
