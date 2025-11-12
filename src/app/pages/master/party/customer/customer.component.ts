@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-customer',
@@ -28,6 +29,8 @@ export class CustomerComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -59,8 +62,8 @@ export class CustomerComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.partyService.getCustomer(payload);
-constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.partyService.getCustomer(payload);
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -99,8 +102,8 @@ constructor(private route: ActivatedRoute){}
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         postalCode: { select: { code: true } },
@@ -110,10 +113,10 @@ constructor(private route: ActivatedRoute){}
         salesPerson: { select: { nameCode: true } }
       }
     };
-      this.partyService.getCustomer(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+    this.partyService.getCustomer(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
   }
 
   async addData() {
@@ -132,6 +135,10 @@ constructor(private route: ActivatedRoute){}
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/party/customer/customer-form'], {
       info: {
         master: 'customer',
