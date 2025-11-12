@@ -633,3 +633,20 @@ export const TRIP_ENDPOINTS = {
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType'
 }
+export const Fleet_TRAFFIC_ENDPOINTS = {
+    GET_ALL: 'fleetTraffic/search-fleetTraffic',
+    ADD: 'fleetTraffic/add-fleetTraffic',
+    UPDATE: 'fleetTraffic/update-fleetTraffic',
+    DELETE: 'fleetTraffic/delete-fleetTraffic',
+    GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
+}
+export const ACCESS_MANAGEMENT_TABLE_ENDPOINTS = {
+    ADD: 'accessManagementTable/add-accessManagementTable',
+    UPDATE: 'accessManagementTable/update-accessManagementTable',
+    DELETE: 'accessManagementTable/delete-accessManagementTable'
+}
+export const ACCESS_MANAGEMENT_ENDPOINTS = {
+    ADD: 'accessManagement/add-accessManagement',
+    UPDATE: 'accessManagement/update-accessManagement',
+    DELETE: 'accessManagement/delete-accessManagement'
+}
