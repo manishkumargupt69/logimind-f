@@ -127,11 +127,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Auto-fill GST in the gstDetail tabular form (add/edit row form) when main PAN and tabular stateId are set
    */
   private setupgstDetailTabularFormGSTAutoFill() {
-    // Only for company master with gstDetail tabular field
-    if (!this.form || !this.tabularForms['gstDetail']) return;
+    // For company master with gstDetail or vendorBranches tabular field
+    if (!this.form) return;
     const panControl = this.form.get('panNo');
-    const tabularForm = this.tabularForms['gstDetail'];
-    if (!panControl || !tabularForm) return;
+    if (!panControl) return;
 
     // Helper to get state code from stateId
     const getStateCode = (stateId: string) => {
@@ -139,22 +138,27 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return stateOpt?.stateCode || '';
     };
 
-    // Function to update GST in the tabular form
-    const updateTabularGST = () => {
-      const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
-      const stateId = tabularForm.get('stateId')?.value;
-      const gstControl = tabularForm.get('gstNo');
-      if (!pan || pan.length < 10 || !stateId || !gstControl) return;
-      const stateCode = getStateCode(stateId);
-      const newGst = `${stateCode}${pan}`;
-      if (gstControl.value !== newGst) {
-        gstControl.setValue(newGst, { emitEvent: false });
-      }
+    // Setup GST autofill for a given tabular form name (if present)
+    const setupForTabular = (tabularName: string) => {
+      const tabularForm = this.tabularForms[tabularName];
+      if (!tabularForm) return;
+      const updateTabularGST = () => {
+        const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
+        const stateId = tabularForm.get('stateId')?.value;
+        const gstControl = tabularForm.get('gstNo');
+        if (!pan || pan.length < 10 || !stateId || !gstControl) return;
+        const stateCode = getStateCode(stateId);
+        const newGst = `${stateCode}${pan}`;
+        if (gstControl.value !== newGst) {
+          gstControl.setValue(newGst, { emitEvent: false });
+        }
+      };
+      panControl.valueChanges.subscribe(() => updateTabularGST());
+      tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
     };
 
-    // Listen for PAN and tabular stateId changes
-    panControl.valueChanges.subscribe(() => updateTabularGST());
-    tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
+    // Apply to both gstDetail and vendorBranches if present
+    ['gstDetail', 'vendorBranches'].forEach(setupForTabular);
   }
   /**
    * Auto-fill GST in gstDetail tabular rows when main PAN and row stateId are set
@@ -525,7 +529,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   @ViewChild('formElement') formElement!: ElementRef;
   private utilityService = inject(UtilityService);
 
-// For Submit Button Handlers
+  // For Submit Button Handlers
   isSubmitDialogVisible = false;
   onSubmitDialogYes() {
   this.isSubmitDialogVisible = false;
@@ -3255,9 +3259,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
 
-      // Hardcoded duplicate check for gstDetail: only check gstNo
+      // Hardcoded duplicate check for gstDetail and vendorBranches: only check gstNo
       let compareKeys;
-      if (fieldName === 'gstDetail') {
+      if (fieldName === 'gstDetail' || fieldName === 'vendorBranches') {
         compareKeys = ['gstNo'];
       } else {
         // Enhanced duplicate check: if no unique columns, compare all columns

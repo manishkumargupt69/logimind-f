@@ -2047,7 +2047,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Code Value',
-              transformType: 'capitalize',
+              transformType: 'capitalWithNumber',
               specialCase: '_-'
             },
             {
@@ -2938,7 +2938,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-              transformType: 'capitalize',
+              transformType: 'capitalWithNumber',
               specialCase: "-./#&, ()'"
 
             },
@@ -2975,14 +2975,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: 0
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
                 },
                 errorMessages: {
                   required: 'Weight is required',
-                  min: 'Weight must be at least 0'
+                  min: 'Weight must be at least 0',
+                  pattern: 'Weight must be a valid number'
                 }
               },
-              placeholder: 'e.g. 12'
+              placeholder: 'e.g. 12.5'
             },
             {
               name: 'pieces',
@@ -3012,11 +3014,12 @@ export class MasterFieldConfigService {
               label: 'Length (cm)',
               colClass: 'col-span-3',
               config: {
-
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
                   required: true,
+                  pattern: '^\\d*(\\.\\d+)?$',
                   min: 0
                 },
                 errorMessages: {
@@ -3031,10 +3034,12 @@ export class MasterFieldConfigService {
               label: 'Width (cm)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
                   required: true,
+
                   min: 0
                 },
                 errorMessages: {
@@ -3051,6 +3056,7 @@ export class MasterFieldConfigService {
               label: 'Height (cm)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3075,6 +3081,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               placeholder: 'Volume will be calculated automatically',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: false,
                 defaultValue: 0
@@ -3138,6 +3145,7 @@ export class MasterFieldConfigService {
               label: 'Volume Without Packing',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3156,6 +3164,7 @@ export class MasterFieldConfigService {
               label: 'Volume With Packing',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3276,6 +3285,7 @@ export class MasterFieldConfigService {
               label: 'Deinstallation Effort (hrs)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3330,6 +3340,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                step: 'any',
                 editable: true,
                 validations: {
                   min: 0
@@ -8064,31 +8075,57 @@ export class MasterFieldConfigService {
                       placeholder: 'e.g. 9988776655'
                     },
                     {
-                      name: 'gstState',
-                      label: 'GST State',
-                      type: 'text',
-                      placeholder: 'e.g. Karnataka'
-                    },
-                    {
-                      name: 'gstVerified',
-                      label: 'GST Verified',
-                      type: 'checkbox',
-                      editable: true
+                      name: 'stateId',
+                      label: 'State Name',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a state'
+                        }
+                      },
+                      placeholder: 'Select a State',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'state/search-state',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        }
+                      }
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST Number',
+                      label: 'GST No.',
+                      colClass: 'col-span-3',
                       type: 'text',
-                      validations: {
-                        pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$'
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                        },
+                        errorMessages: {
+                          pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                        }
                       },
-                      errorMessages: {
-                        pattern: 'Invalid GST Number (e.g. 29ABCDE1234F1Z7)'
-                      },
-                      placeholder: 'e.g. 29ABCDE1234F1Z7',
+                      placeholder: 'e.g. 22AAAAA0000A1Z5',
                       transformType: 'uppercaseWithNumbers',
+                      syncConfig: {
+                        sourceFields: ['stateId', 'panNo'],
+                        prefixBuilder: 'gstPrefix'
+                      },
                       showWhen: { field: 'gstVerified', value: true }
-                    }
+
+                    },
+
                   ],
                   allowAdd: true,
                   allowEdit: true,

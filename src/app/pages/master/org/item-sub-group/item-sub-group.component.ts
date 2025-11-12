@@ -11,6 +11,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Select } from 'primeng/select';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-item-sub-group',
@@ -31,6 +32,8 @@ export class ItemSubGroupComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -128,6 +131,10 @@ export class ItemSubGroupComponent implements OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/org/item-sub-group/item-sub-group-form'], {
       info: {
         master: 'itemSubGroup',

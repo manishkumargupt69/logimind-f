@@ -107,7 +107,7 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'default-component/default-component-form',
-        data: { breadcrumb: 'Component Form' },
+        data: { breadcrumb: 'menu permission Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-zone',
@@ -27,6 +28,8 @@ export class ZoneComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private commonfunctionservice = inject(CommonFunctionService)
+
   private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
@@ -138,6 +141,10 @@ export class ZoneComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
     let geoIds: string[] = [];
     if (Array.isArray(selected.geo)) {

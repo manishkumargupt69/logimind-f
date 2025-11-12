@@ -99,10 +99,6 @@ export class WorkEngineFormComponent implements OnInit {
         });
       }
     }
-    // Always show 3 rows in the table, filling with empty rows if needed
-    while (this.details.length < 3) {
-      this.addDetailRow();
-    }
     this.loadDocumentTypeOptions();
     this.loadDepartmentOptions();
     this.loadLevelOptions();
@@ -116,9 +112,7 @@ export class WorkEngineFormComponent implements OnInit {
     while (this.details.length > 0) {
       this.details.removeAt(0);
     }
-    for (let i = 0; i < 3; i++) {
-      this.addDetailRow();
-    }
+    // Add rows dynamically after levelOptions are loaded
     this.submitted = false;
   }
 
@@ -194,6 +188,13 @@ export class WorkEngineFormComponent implements OnInit {
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.levelOptions = res?.data?.data || [];
+        // Dynamically add rows to match the number of levels
+        while (this.details.length > 0) {
+          this.details.removeAt(0);
+        }
+        for (let i = 0; i < this.levelOptions.length; i++) {
+          this.addDetailRow();
+        }
       },
       error: () => {
         this.levelOptions = [];
@@ -215,9 +216,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   addDetailRow() {
-    if (this.details.length >= 3) {
-      return;
-    }
+    // Allow as many rows as needed (no hardcoded limit)
     let fromValue = null;
     if (this.details.length === 0) {
       fromValue = 1;
@@ -322,12 +321,7 @@ export class WorkEngineFormComponent implements OnInit {
       }
       lastLevelNum = levelNum;
     }
-    // Prevent more than 3 levels
-    if (this.details.length > 3) {
-      for (let i = 3; i < this.details.length; i++) {
-        this.details.at(i).patchValue({ levelError: 'No more than 3 levels allowed.' });
-      }
-    }
+    // No restriction on number of levels
     return !errorSet;
   }
   onDocumentTypeDropdownTypeahead(event: any) {
