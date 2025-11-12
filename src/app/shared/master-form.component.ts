@@ -220,7 +220,8 @@ export class MasterFormComponent {
       'onHand': '/master/item/onhand-inventory',
       'po': '/procurement/po',
       'trip': '/master/org/trip',
-      'codeType': '/master/quick-code/quick-code'
+      'codeType': '/master/quick-code/quick-code',
+      'fleet Traffic': '/master/party/fleet-traffic'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
