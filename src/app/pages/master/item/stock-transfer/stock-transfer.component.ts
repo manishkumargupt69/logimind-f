@@ -12,6 +12,7 @@ import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { StockTransferFormComponent } from './stock-transfer-form.component';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-stock-transfer',
@@ -32,6 +33,7 @@ export class StockTransferComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -107,8 +109,8 @@ export class StockTransferComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
 
       "include": {
@@ -152,6 +154,7 @@ export class StockTransferComponent implements OnDestroy {
     }
     // Ensure item list is loaded before showing form
     const formComponent = (window as any).stockTransferFormComponentRef;
+
     const ensureMapping = (row: any, itemOptions: any[]) => {
       return (row.lines || []).map((line: any) => {
         let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
