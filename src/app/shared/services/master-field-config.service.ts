@@ -2975,14 +2975,16 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: 0
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
                 },
                 errorMessages: {
                   required: 'Weight is required',
-                  min: 'Weight must be at least 0'
+                  min: 'Weight must be at least 0',
+                  pattern: 'Weight must be a valid number'
                 }
               },
-              placeholder: 'e.g. 12'
+              placeholder: 'e.g. 12.5'
             },
             {
               name: 'pieces',
@@ -3012,11 +3014,12 @@ export class MasterFieldConfigService {
               label: 'Length (cm)',
               colClass: 'col-span-3',
               config: {
-
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
                   required: true,
+                  pattern: '^\\d*(\\.\\d+)?$',
                   min: 0
                 },
                 errorMessages: {
@@ -3031,10 +3034,12 @@ export class MasterFieldConfigService {
               label: 'Width (cm)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
                   required: true,
+
                   min: 0
                 },
                 errorMessages: {
@@ -3051,6 +3056,7 @@ export class MasterFieldConfigService {
               label: 'Height (cm)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3075,6 +3081,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               placeholder: 'Volume will be calculated automatically',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: false,
                 defaultValue: 0
@@ -3138,6 +3145,7 @@ export class MasterFieldConfigService {
               label: 'Volume Without Packing',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3156,6 +3164,7 @@ export class MasterFieldConfigService {
               label: 'Volume With Packing',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3276,6 +3285,7 @@ export class MasterFieldConfigService {
               label: 'Deinstallation Effort (hrs)',
               colClass: 'col-span-3',
               config: {
+                step: 'any',
                 type: 'number',
                 editable: true,
                 validations: {
@@ -3330,6 +3340,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                step: 'any',
                 editable: true,
                 validations: {
                   min: 0
