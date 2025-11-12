@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -245,4 +245,30 @@ export class PartyService {
       `${environment.baseUrl}${STORE_ENDPOINTS['ADD']}`, data
     );
   }
+
+  // fleet traffic api
+  getFleetTraffic(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${Fleet_TRAFFIC_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteFleetTraffic(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${Fleet_TRAFFIC_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateFleetTraffic(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${Fleet_TRAFFIC_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addFleetTraffic(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${Fleet_TRAFFIC_ENDPOINTS['ADD']}`, data
+    );
+  }
+
 }

@@ -11,6 +11,7 @@ import { VehicleTypeComponent } from "./vehicle-type/vehicle-type.component";
 import { DriverComponent } from "./driver/driver.component";
 import { VehicleComponent } from "./vehicle/vehicle.component";
 import { StoreComponent } from "./store/store.component";
+import { FleetTrafficComponent } from "./fleet-traffic/fleet-traffic.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -112,4 +113,15 @@ export const PARTY_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'fleet-traffic',
+        data: { breadcrumb: 'Fleet Traffic' },
+        component: FleetTrafficComponent
+    },
+    {
+        path: 'fleet-traffic/fleet-traffic-form',
+        data: { breadcrumb: 'Fleet Traffic Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    }
 ]
