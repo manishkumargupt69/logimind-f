@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { IftaLabel } from 'primeng/iftalabel';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -16052,7 +16051,99 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
+    if (master === 'fleet Traffic') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'branchId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch'
+                }
+              },
+              placeholder: 'Select branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  filters: { branchTypeId: "ee469e29-aff8-4fda-8103-bf070734173b" }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'fleetTrafficName',
+              label: 'Fleet Traffic Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z ]+$'
+                },
+                errorMessages: {
+                  required: 'Fleet traffic name is required',
+                  pattern: 'Fleet traffic name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter fleet traffic name'
+            },
+            {
+              name: 'fleetSupervisor',
+              label: 'Fleet Supervisor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z ]+$'
+                },
+                errorMessages: {
+                  required: 'Fleet supervisor is required',
+                  pattern: 'Fleet supervisor can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter fleet supervisor'
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email is required',
+                  pattern: 'Please enter a valid email address'
+                }
+              },
+              transformType: 'none',
+              placeholder: 'Enter email'
+            }
+          ]
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
 
