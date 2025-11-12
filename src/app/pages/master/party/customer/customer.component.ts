@@ -59,8 +59,8 @@ export class CustomerComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.partyService.getCustomer(payload);
-constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.partyService.getCustomer(payload);
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -104,16 +104,21 @@ constructor(private route: ActivatedRoute){}
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         postalCode: { select: { code: true } },
-        state: { select: { name: true } },
+        state: { select: { nameCode: true } },
         city: { select: { name: true } },
         accountManager: { select: { nameCode: true } },
-        salesPerson: { select: { nameCode: true } }
+        salesPerson: { select: { nameCode: true } },
+        LOB: { select: { codeValue: true } },
+        customerGroup: { select: { codeValue: true } },
+        companyType: { select: { codeValue: true } },
+        category: { select: { codeValue: true } },
+        country: { select: { nameCode: true } }
       }
     };
-      this.partyService.getCustomer(apiPayload).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+    this.partyService.getCustomer(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
   }
 
   async addData() {
