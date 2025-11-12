@@ -76,7 +76,6 @@ import {
   ACCESS_MANAGEMENT_ENDPOINTS,
   ACCESS_MANAGEMENT_TABLE_ENDPOINTS
 } from '../../apiEndPoint';
-import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
 @Injectable({
   providedIn: 'root'
