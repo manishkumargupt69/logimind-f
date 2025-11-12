@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-oem',
@@ -28,6 +29,8 @@ export class OemComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
+  private commonfunctionservice = inject(CommonFunctionService)
+
   private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
@@ -124,6 +127,10 @@ export class OemComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/item/oem/oem-form'], {
       info: {
         master: 'oem',
