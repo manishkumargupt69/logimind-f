@@ -2048,7 +2048,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Code Value',
-              transformType: 'capitalize',
+              transformType: 'capitalWithNumber',
               specialCase: '_-'
             },
             {
@@ -2939,7 +2939,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-              transformType: 'capitalize',
+              transformType: 'capitalWithNumber',
               specialCase: "-./#&, ()'"
 
             },
