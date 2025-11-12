@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-vehicle',
@@ -29,6 +30,7 @@ export class VehicleComponent {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -96,15 +98,15 @@ export class VehicleComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        vehicleStatus: {select: {codeValue: true}},
-        vehicleType: {select: {vehicleType: true}},
-        segment: {select: {codeValue: true}},
-        fleetTraffic: {select: {fleetTrafficName: true}},
-        ownershipType: {select: {codeValue: true}},
+        vehicleStatus: { select: { codeValue: true } },
+        vehicleType: { select: { vehicleType: true } },
+        segment: { select: { codeValue: true } },
+        fleetTraffic: { select: { fleetTrafficName: true } },
+        ownershipType: { select: { codeValue: true } },
         gpsDevices: {
           include: {
             vendor: { select: { nameCode: true } }
@@ -122,7 +124,7 @@ export class VehicleComponent {
           include: {
             customer: { select: { nameCode: true } }
           }
-        } 
+        }
       }
     };
     this.partyService.getVehicle(apiPayload).subscribe(response => {
@@ -147,6 +149,10 @@ export class VehicleComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/party/vehicle/vehicle-form'], {
       info: {
         master: 'vehicle',

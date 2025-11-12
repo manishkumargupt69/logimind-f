@@ -11,6 +11,7 @@ import { MasterService } from '../../master.service';
 import { Select } from 'primeng/select';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-billing-party',
@@ -31,6 +32,7 @@ export class BillingPartyComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -60,7 +62,7 @@ export class BillingPartyComponent implements OnDestroy {
   };
 
   exportFn = (payload: any) => this.partyService.getBillingParty(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -98,19 +100,19 @@ export class BillingPartyComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        postalCode:  true  ,
-        state: true  ,
+        postalCode: true,
+        state: true,
         city: true,
-        country: true ,
-customer: true,
-billingBranch:true,
+        country: true,
+        customer: true,
+        billingBranch: true,
       }
     };
-    
+
     this.partyService.getBillingParty(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
@@ -134,7 +136,10 @@ billingBranch:true,
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/party/billing-party/billing-party-form'], {
       info: {
         master: 'billing-party',
