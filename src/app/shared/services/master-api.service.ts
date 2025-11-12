@@ -71,9 +71,11 @@ import {
   PO_ENDPOINTS,
   GSRN_ENDPOINTS,
   TRIP_ENDPOINTS,
-  CODETYPE_ENDPOINTS
+  CODETYPE_ENDPOINTS,
+  Fleet_TRAFFIC_ENDPOINTS,
+  ACCESS_MANAGEMENT_ENDPOINTS,
+  ACCESS_MANAGEMENT_TABLE_ENDPOINTS
 } from '../../apiEndPoint';
-import { WorkEngineComponent } from '@/pages/master/org/work-engine/work-engine.component';
 
 @Injectable({
   providedIn: 'root'
@@ -104,16 +106,8 @@ export class MasterApiService {
       'language': LANGUAGE_ENDPOINTS,
       'financialYear': FINANCIAL_YEAR,
       'job': JOB_ENDPOINTS,
-      'access-management': {
-        ADD: 'accessManagement/add-accessManagement',
-        UPDATE: 'accessManagement/update-accessManagement',
-        DELETE: 'accessManagement/delete-accessManagement'
-      },
-      'accessManagement': {
-        ADD: 'accessManagementTable/add-accessManagementTable',
-        UPDATE: 'accessManagementTable/update-accessManagementTable',
-        DELETE: 'accessManagementTable/delete-accessManagementTable'
-      },
+      'access-management': ACCESS_MANAGEMENT_ENDPOINTS,
+      'accessManagement': ACCESS_MANAGEMENT_TABLE_ENDPOINTS,
       'stationary': STATIONARY_ENDPOINTS,
       'consignor-consignee': CONSIGNOR_CONSIGNEE_ENDPOINTS,
       'material': MATERIAL_ENDPOINTS,
@@ -162,7 +156,8 @@ export class MasterApiService {
       'po': PO_ENDPOINTS,
       'gsrn': GSRN_ENDPOINTS,
       'trip': TRIP_ENDPOINTS,
-      'codeType': CODETYPE_ENDPOINTS
+      'codeType': CODETYPE_ENDPOINTS,
+      'fleet Traffic': Fleet_TRAFFIC_ENDPOINTS
     };
 
     return endpointMap[master] || null;

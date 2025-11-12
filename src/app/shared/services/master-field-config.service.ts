@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { IftaLabel } from 'primeng/iftalabel';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -5505,10 +5504,13 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Bill Format',
-              options: [
-                { label: 'Excel', value: 'Excel' },
-                { label: 'PDF', value: 'PDF' },
-              ],
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
             },
             {
               name: 'creditNoteSeries',
@@ -5565,10 +5567,13 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select CR/DR Format',
-              options: [
-                { label: 'Excel', value: 'Excel' },
-                { label: 'PDF', value: 'PDF' }
-              ],
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
             }
           ]
         }
@@ -10081,7 +10086,7 @@ export class MasterFieldConfigService {
               transformType: 'capitalize',
               linkedTo: 'customer',     // Reference the linkKey from itemGroupId field
               linkedField: 'id', // The field from selected object to fill this field
-              hidden: false,
+              hidden: true,
               placeholder: 'Auto-filled from item group',
             },
             {
@@ -10354,7 +10359,28 @@ export class MasterFieldConfigService {
                 validations: { min: 0 },
                 errorMessages: { min: 'GST rate must be positive' }
               },
-              placeholder: 'e.g. 18'
+              placeholder: 'e.g. 18',
+              showWhen: { field: 'gstRegistered', value: true }
+            },
+            {
+              name: 'panNo',
+              label: 'PAN No.',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  minlength: 10,
+                  maxlength: 10,
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                },
+                errorMessages: {
+                  pattern: 'PAN number must be in format: ABCDE1234F'
+                }
+              },
+              showWhen: { field: 'gstRegistered', value: true },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. ABCDE1234F',
             },
             {
               name: 'gstNo',
@@ -10380,7 +10406,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tinNo',
-              label: 'TIN No',
+              label: 'TIN No.',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -10398,79 +10424,117 @@ export class MasterFieldConfigService {
               showWhen: { field: 'gstRegistered', value: true },
               placeholder: 'e.g. 98765432190',
               transformType: 'numbers-only'
-            },
-            {
-              name: 'panNo',
-              label: 'PAN No.',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  minlength: 10,
-                  maxlength: 10,
-                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
-                },
-                errorMessages: {
-                  pattern: 'PAN number must be in format: ABCDE1234F'
-                }
-              },
-              showWhen: { field: 'gstRegistered', value: true },
-              transformType: 'uppercaseWithNumbers',
-              placeholder: 'e.g. ABCDE1234F',
-            },
-
+            }
           ]
         },
         {
           group: 'Billing Configuration',
           fields: [
-
             {
               name: 'billSeries',
               label: 'Bill Series',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. BILL-2025'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Bill series is required',
+                  pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Bill Series'
             },
             {
               name: 'billFormat',
               label: 'Bill Format',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
-                validations: { required: false },
-                errorMessages: { required: 'Bill format is required' }
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a bill format'
+                }
               },
-              placeholder: 'Select bill format',
-
+              placeholder: 'Select Bill Format',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
             },
             {
               name: 'creditNoteSeries',
               label: 'Credit Note Series',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. CRN-2025'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Credit note series is required',
+                  pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Credit Note Series',
+              specialCase: '-'
             },
             {
               name: 'debitNoteSeries',
               label: 'Debit Note Series',
               colClass: 'col-span-3',
-              config: { type: 'text', editable: true },
-              placeholder: 'e.g. DBN-2025'
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Z0-9\\-]+$'
+                },
+                errorMessages: {
+                  required: 'Debit note series is required',
+                  pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
+                }
+              },
+              transformType: 'uppercase',
+              placeholder: 'Enter Debit Note Series',
+              specialCase: '-'
             },
             {
               name: 'crdrFormat',
               label: 'CR/DR Format',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
-                editable: true
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a CR/DR format'
+                }
               },
-              placeholder: ' format',
-              specialCase: './-_'
-            },
+              placeholder: 'Select CR/DR Format',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
+            }
 
           ]
         }
@@ -10695,7 +10759,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'capacity',
-              label: 'Capacity',
+              label: 'Capacity (Ton)',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -11670,7 +11734,7 @@ export class MasterFieldConfigService {
               placeholder: 'Registration Date'
             },
             {
-              name: 'ownershipType',
+              name: 'ownershipTypeId',
               label: 'Ownership Type',
               colClass: 'col-span-3',
               config: {
@@ -11797,6 +11861,7 @@ export class MasterFieldConfigService {
               name: 'tareWeightTon',
               label: 'Tare Weight (Ton)',
               colClass: 'col-span-3',
+              placeholder: 'e.g. 5',
               config: {
                 type: 'number',
                 editable: true,
@@ -11816,6 +11881,7 @@ export class MasterFieldConfigService {
               name: 'goodsWeightAllowedTon',
               label: 'Goods Weight Allowed (Ton)',
               colClass: 'col-span-3',
+              placeholder: 'e.g. 15',
               config: {
                 type: 'number',
                 editable: true,
@@ -11835,6 +11901,7 @@ export class MasterFieldConfigService {
               name: 'grossWeightAllowedTon',
               label: 'Gross Weight Allowed (Ton)',
               colClass: 'col-span-3',
+              placeholder: 'e.g. 20',
               config: {
                 type: 'number',
                 editable: true,
@@ -11854,6 +11921,7 @@ export class MasterFieldConfigService {
               name: 'dimensions',
               label: 'Dimensions',
               colClass: 'col-span-3',
+              placeholder: 'e.g. 6000',
               config: {
                 type: 'number',
                 editable: true,
@@ -11871,6 +11939,7 @@ export class MasterFieldConfigService {
               name: 'totalTyres',
               label: 'Total Tyres',
               colClass: 'col-span-3',
+              placeholder: 'e.g. 16',
               config: {
                 type: 'number', editable: true,
                 validations: {
@@ -12035,7 +12104,7 @@ export class MasterFieldConfigService {
                     //   specialCase: '-'
                     // }
                     {
-                      name: 'endorId',
+                      name: 'vendorId',
                       label: 'Vendor Name',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -12072,16 +12141,23 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'insuranceVendor',
+                      name: 'insuranceVendorId',
                       label: 'Insurance Vendor',
-                      type: 'text',
-                      validations: { required: true, pattern: '^[A-Za-z0-9\\s&.,-]{2,100}$' },
-                      errorMessages: {
-                        required: 'Insurance vendor is required',
-                        pattern: 'Vendor name can only contain letters, numbers, spaces & symbols'
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Insurance Vendor is required' }
                       },
-                      placeholder: 'Enter insurance vendor',
-                      transformType: 'capitalize'
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'vendor/search-vendor',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Insurance Vendor'
                     },
                     {
                       name: 'insuranceCompany',
@@ -12212,8 +12288,25 @@ export class MasterFieldConfigService {
                 editable: true,
                 tabular: {
                   columns: [
-                    { name: 'customerCode', label: 'Customer Code', type: 'text' },
-                    { name: 'customerName', label: 'Customer Name', type: 'text' }
+                    {
+                      name: 'customerId',
+                      label: 'Customer',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Customer is required' }
+                      },
+                      placeholder: 'Select Customer',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'customer/search-customer',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      }
+                    }
                   ],
                   allowAdd: true,
                   allowEdit: true,
@@ -15984,7 +16077,99 @@ export class MasterFieldConfigService {
         }
       ];
     }
-
+    if (master === 'fleet Traffic') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'branchId',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a branch'
+                }
+              },
+              placeholder: 'Select branch',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  filters: { branchTypeId: "ee469e29-aff8-4fda-8103-bf070734173b" }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'fleetTrafficName',
+              label: 'Fleet Traffic Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z ]+$'
+                },
+                errorMessages: {
+                  required: 'Fleet traffic name is required',
+                  pattern: 'Fleet traffic name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter fleet traffic name'
+            },
+            {
+              name: 'fleetSupervisor',
+              label: 'Fleet Supervisor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z ]+$'
+                },
+                errorMessages: {
+                  required: 'Fleet supervisor is required',
+                  pattern: 'Fleet supervisor can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter fleet supervisor'
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email is required',
+                  pattern: 'Please enter a valid email address'
+                }
+              },
+              transformType: 'none',
+              placeholder: 'Enter email'
+            }
+          ]
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
 

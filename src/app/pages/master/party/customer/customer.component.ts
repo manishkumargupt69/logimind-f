@@ -107,10 +107,16 @@ export class CustomerComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         postalCode: { select: { code: true } },
-        state: { select: { name: true } },
+        state: { select: { nameCode: true } },
         city: { select: { name: true } },
         accountManager: { select: { nameCode: true } },
-        salesPerson: { select: { nameCode: true } }
+        salesPerson: { select: { nameCode: true } },
+        LOB: { select: { codeValue: true } },
+        customerGroup: { select: { codeValue: true } },
+        companyType: { select: { codeValue: true } },
+        category: { select: { codeValue: true } },
+        country: { select: { nameCode: true } },
+        status: { select: { codeValue: true } }
       }
     };
     this.partyService.getCustomer(apiPayload).subscribe(response => {
