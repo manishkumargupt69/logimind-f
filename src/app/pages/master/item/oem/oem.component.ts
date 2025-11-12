@@ -55,49 +55,49 @@ export class OemComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.itemService.getOem(payload);
-constructor(private route: ActivatedRoute){}
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-      this.getData(this.lastPayload);
+  exportFn = (payload: any) => this.itemService.getOem(payload);
+  constructor(private route: ActivatedRoute) { }
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
     this.setToolbarPermissions();
-}
+  }
 
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-  this.showView = permissions.includes('read');
-  this.showAdd = permissions.includes('write');
-  this.showEdit = permissions.includes('write');
-  this.showDelete = permissions.includes('delete');
-}
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   getData(payload: any) {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        product : { select : { codeValue : true}}
+        product: { select: { codeValue: true } }
       }
 
     };
@@ -124,7 +124,7 @@ setToolbarPermissions() {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/master/item/oem/oem-form'], {
+    this.router.navigate(['/master/item/oem/oem-form'], {
       info: {
         master: 'oem',
         initialValue: selected,
@@ -133,31 +133,31 @@ setToolbarPermissions() {
     });
   }
 
-confirmDelete(ids: string | string[]) {
-  const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(ids: string | string[]) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-  if (idArray.length === 0) {
-    this.utilityService.openSnackBar('Please select at least one OEM to delete.');
-    return;
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one OEM to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} OEM(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.itemService.deleteOem(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('OEM(s) deleted successfully.');
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar('Error deleting OEM(s).');
+          }
+        });
+      },
+    });
   }
-
-  this.confirmationService.confirm({
-    message: `Are you sure you want to delete ${idArray.length} OEM(s)?`,
-    header: 'Delete Confirmation',
-    icon: 'pi pi-exclamation-triangle',
-    accept: () => {
-      this.itemService.deleteOem(idArray).subscribe({
-        next: () => {
-          this.getData(this.lastPayload);
-          this.utilityService.openSnackBar('OEM(s) deleted successfully.');
-        },
-        error: (err) => {
-          this.utilityService.openSnackBar('Error deleting OEM(s).');
-        }
-      });
-    },
-  });
-}
 
 
 
