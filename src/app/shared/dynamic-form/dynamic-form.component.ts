@@ -532,9 +532,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // For Submit Button Handlers
   isSubmitDialogVisible = false;
   onSubmitDialogYes() {
-    this.isSubmitDialogVisible = false;
-    const payload = { ...this.getFormValueForSubmit(), submit: true };
-    this.submitConfirmed.emit(payload);
+  this.isSubmitDialogVisible = false;
+  const payload = { ...this.getFormValueForSubmit(), submit: true, statusId: '1c4fd96a-42e6-42e6-999c-5e90796594f8' };
+  this.submitConfirmed.emit(payload);
   }
   onSubmitDialogNo() {
     this.isSubmitDialogVisible = false;
@@ -1039,7 +1039,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    // ...existing code...
     if (this.isSubmitting) {
       return;
     }

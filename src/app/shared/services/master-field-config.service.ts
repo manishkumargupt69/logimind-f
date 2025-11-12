@@ -6111,29 +6111,6 @@ export class MasterFieldConfigService {
               specialCase: './,:'
             },
             {
-              name: 'status',
-              label: 'Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Status is required'
-                }
-              },
-              placeholder: 'Select Status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-            },
-            {
               name: 'creditLimit',
               label: 'Credit Limit',
               placeholder: 'e.g., 50000',
@@ -6782,11 +6759,10 @@ export class MasterFieldConfigService {
             optionValue: 'id'
           }
         },
-
         {
           name: 'liabilities',
           label: 'Liabilities',
-          colClass: 'col-span-12',
+          colClass: 'col-span-3',
           config: {
             type: 'tabular',
             editable: true,
@@ -6847,7 +6823,7 @@ export class MasterFieldConfigService {
                 {
                   name: 'applicable',
                   label: 'Applicable',
-                  colClass: 'col-span-2',
+                  colClass: 'col-span-3',
                   type: 'checkbox',
                   config: {
                     editable: true,
@@ -6878,7 +6854,7 @@ export class MasterFieldConfigService {
                 {
                   name: 'rateUoMCodeId',
                   label: 'Rate UOM',
-                  colClass: 'col-span-2',
+                  colClass: 'col-span-3',
                   type: 'select',
                   config: {
                     editable: true,
@@ -7380,7 +7356,7 @@ export class MasterFieldConfigService {
         {
           name: 'versions',
           label: 'Contract Versions',
-          colClass: 'col-span-12',
+          colClass: 'col-span-3',
           config: {
             type: 'tabular',
             editable: true,
@@ -7429,7 +7405,7 @@ export class MasterFieldConfigService {
                 {
                   name: 'viewUrl',
                   label: 'View URL',
-                  colClass: 'col-span-6',
+                  colClass: 'col-span-3',
                   type: 'text',
                   config: {
                     editable: true,
@@ -10916,6 +10892,25 @@ export class MasterFieldConfigService {
           group: 'License Details',
           fields: [
             {
+              name: 'licenseTypeId',
+              label: 'License Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: { required: 'Status is required' }
+              },
+              placeholder: 'Select Status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Vehicle Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'licenseVerified',
               label: 'License Verified',
               colClass: 'col-span-3',
@@ -10943,26 +10938,6 @@ export class MasterFieldConfigService {
               placeholder: 'Enter License Number',
               showWhen: { field: 'licenseVerified', value: true },
               transformType: 'uppercaseWithNumbers'
-            },
-            {
-              name: 'licenseTypeId',
-              label: 'License Type',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: false },
-                errorMessages: { required: 'Status is required' }
-              },
-              placeholder: 'Select Status',
-              showWhen: { field: 'licenseVerified', value: true },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Vehicle Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
             },
             {
               name: 'licenseIssueDate',
@@ -11490,7 +11465,7 @@ export class MasterFieldConfigService {
           group: 'Employment Details',
           fields: [
             {
-              name: 'prevContactName',
+              name: 'prevCompanyName',
               label: 'Previous Company Name',
               colClass: 'col-span-3',
               config: {
