@@ -2040,15 +2040,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
+                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Code value is required',
-                  pattern: 'Code value cannot contain numbers'
+                  pattern: 'Code value can only contain letters and spaces'
                 }
               },
-              placeholder: 'Code Value',
-              transformType: 'capitalWithNumber',
-              specialCase: '_-'
+              transformType: 'capitalize',
+              placeholder: 'Enter Code Value'
             },
             {
               name: 'moduleName',
@@ -3204,9 +3204,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 defaultValue: false  // Default to not required
               }
-
             },
-
             {
               name: 'remarks',
               label: 'Remark',
@@ -3258,8 +3256,6 @@ export class MasterFieldConfigService {
                 defaultValue: false  // Default to active
               }
             },
-
-
             {
               name: 'fragile',
               label: 'Fragile',
@@ -3297,8 +3293,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 0',
               showWhen: { field: 'deinstallationRequired', value: true }
-
-
             },
             {
               name: 'deinstallationCost',
@@ -3360,7 +3354,7 @@ export class MasterFieldConfigService {
                 type: 'tabular',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
                 },
                 errorMessages: {
                   required: 'At least one packing material is required'
@@ -3368,84 +3362,45 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'itemCode',
-                      label: 'Item Code',
+                      name: 'itemId',
+                      label: 'Item',
                       colClass: 'col-span-3',
+                      unique: true,
                       type: 'select',
-
                       config: {
                         editable: true,
                         validations: {
                           required: true
                         },
                         errorMessages: {
-                          required: 'Item code is required'
+                          required: 'Item is required'
                         }
                       },
-                      placeholder: 'Select an item code',
-                      linkKey: 'item', // 🔑 This identifies related fields
+                      placeholder: 'Select an item',
+                      linkKey: 'item',
                       options: {
                         type: 'dynamic',
+                        endpoint: 'item/search-item',
                         payload: {
+                          include: { uom: { select: { codeValue: true } } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
-                        endpoint: 'item/search-item',        // <-- update to your actual endpoint
-                        optionLabel: 'nameCode',             // <-- label shown in dropdown
-                        optionValue: 'id'              // <-- value submitted (can be 'id' if needed)
+                        optionLabel: 'nameCode',
+                        optionValue: 'itemCode'
                       },
-
-                    },
-                    {
-                      name: 'itemId',
-                      label: 'Item id',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      placeholder: 'Auto-filled from item code',
-                      linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
-                      linkedField: 'id', // The key from the selected object to use
-                      hidden: true, // Hide this field from UI
-                      config: {
-                        editable: false
-                      }
-                    },
-                    {
-                      name: 'itemName',
-                      label: 'Item Name',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      placeholder: 'Auto-filled from item code',
-                      linkedTo: 'item',        // 🔗 Link to itemCode via linkKey
-                      linkedField: 'itemName', // The key from the selected object to use
-                      config: {
-                        editable: false
-                      }
                     },
                     {
                       name: 'requiredUomId',
-                      label: 'Required UOM ID',
+                      label: 'Required Uom',
                       colClass: 'col-span-3',
-                      type: 'select',
+                      type: 'text',
+                      placeholder: 'Auto-filled from item',
+                      linkedTo: 'item', // should match the item dropdown field name
+                      linkedField: 'uom.codeValue',
+                      hidden: false,
                       config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Required UOM ID is required'
-                        }
-                      },
-                      placeholder: 'Select required UOM ID',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'UOM' },
-                          sortBy: 'codeValue',
-                          sortOrder: 'asc'
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',  // label shown in dropdown
-                        optionValue: 'id'          // value submitted
+                        editable: false
                       }
                     },
                     {
@@ -5162,7 +5117,6 @@ export class MasterFieldConfigService {
               config: {
                 type: 'date',
                 editable: true,
-                minDate: new Date(),
                 validations: {
                   required: true
                 },
@@ -8536,12 +8490,12 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
           required: true,
-          min: 1,
+          min: 0,
           max: 365
             },
             errorMessages: {
           required: 'Please enter number of days',
-          min: 'Minimum 1 day',
+          min: 'Minimum 0 days',
           max: 'Maximum 365 days'
             }
           },
@@ -8556,7 +8510,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
           required: true,
-          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()%&]+$'
             },
             errorMessages: {
           required: 'Description is required',
@@ -8565,7 +8519,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Enter Description',
           transformType: 'capitalWithNumber',
-          specialCase: "-./#&, ()'"
+          specialCase: "-./#&, %()'"
         },
           ]
         }
@@ -9944,17 +9898,30 @@ export class MasterFieldConfigService {
                     {
                       name: 'mode',
                       label: 'Mode of Transport',
-                      type: 'text',
-                      linkedTo: 'route',
-                      linkedField: 'transportMode.codeValue',
+                      colClass: 'col-span-3',
+                      type: 'select',
                       config: {
-                        editable: false,
-                        validations: { required: true },
-                        errorMessages: { required: 'Required' },
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Mode of Transport is required'
+                        }
                       },
-                      placeholder: 'e.g. Road, Air, Rail'
+                      placeholder: 'Select Mode of Transport',
+                      options: {
+                        type: 'dynamic',
+                        payload: {
+                          filters: { codeType: 'TransportModeId' },
+                          sortBy: 'codeValue',
+                          sortOrder: 'asc'
+                        },
+                        endpoint: 'quick/search-generalCode',
+                        optionLabel: 'codeValue',
+                        optionValue: 'codeValue'
+                      }
                     },
-
                     {
                       name: 'transitTime',
                       label: 'Transit Time (hrs)',

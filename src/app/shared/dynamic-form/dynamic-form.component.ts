@@ -148,9 +148,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const gstControl = tabularForm.get('gstNo');
         if (!pan || pan.length < 10 || !stateId || !gstControl) return;
         const stateCode = getStateCode(stateId);
-        const newGst = `${stateCode}${pan}`;
-        if (gstControl.value !== newGst) {
-          gstControl.setValue(newGst, { emitEvent: false });
+        const prefix = `${stateCode}${pan}`;
+        // If already a full GST, do not overwrite
+        if (gstControl.value && gstControl.value.length === 15) {
+          return;
+        }
+        // Only set prefix if gstNo is empty or matches prefix
+        if (!gstControl.value || gstControl.value === prefix) {
+          gstControl.setValue(prefix, { emitEvent: false });
         }
       };
       panControl.valueChanges.subscribe(() => updateTabularGST());
@@ -194,11 +199,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         console.log(`[GST-AUTO] Row ${idx} stateId:`, stateId, 'row:', row);
         if (stateId) {
           const stateCode = getStateCode(stateId);
-          const newGst = `${stateCode}${pan}`;
-          console.log(`[GST-AUTO] Row ${idx} new GST:`, newGst);
-          if (row.gstNo !== newGst) {
-            row.gstNo = newGst;
-            console.log(`[GST-AUTO] Row ${idx} GST updated to:`, newGst);
+          const prefix = `${stateCode}${pan}`;
+          // If already a full GST, do not overwrite
+          if (row.gstNo && row.gstNo.length === 15) {
+            return;
+          }
+          // Only set prefix if gstNo is empty or matches prefix
+          if (!row.gstNo || row.gstNo === prefix) {
+            row.gstNo = prefix;
+            console.log(`[GST-AUTO] Row ${idx} GST updated to:`, prefix);
           }
         }
       });
@@ -532,9 +541,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // For Submit Button Handlers
   isSubmitDialogVisible = false;
   onSubmitDialogYes() {
-  this.isSubmitDialogVisible = false;
-  const payload = { ...this.getFormValueForSubmit(), submit: true, statusId: '1c4fd96a-42e6-42e6-999c-5e90796594f8' };
-  this.submitConfirmed.emit(payload);
+    this.isSubmitDialogVisible = false;
+    const payload = { ...this.getFormValueForSubmit(), submit: true, statusId: '1c4fd96a-42e6-42e6-999c-5e90796594f8' };
+    this.submitConfirmed.emit(payload);
   }
   onSubmitDialogNo() {
     this.isSubmitDialogVisible = false;

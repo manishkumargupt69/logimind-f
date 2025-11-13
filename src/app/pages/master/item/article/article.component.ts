@@ -99,7 +99,23 @@ export class ArticleComponent implements OnDestroy {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        articleCategory: { select: { codeValue: true } },
+        articleLocation: { select: { codeValue: true } },
+        dimensionUom: { select: { codeValue: true } },
+        volumeUom: { select: { codeValue: true } },
+        skills: {
+          include: {
+            skill: {select: { codeValue: true }}
+          }
+        },
+        packingMaterials: {include: {
+          item: {select: { nameCode: true }},
+          requiredUom: {select: { codeValue: true}},
+          stockedUom: {select: { codeValue: true}}
+        }}
+      }
     };
 
     this.itemService.getArticle(apiPayload).subscribe(response => {
