@@ -9,6 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-service-master',
@@ -29,6 +30,7 @@ export class ServiceMasterComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -96,8 +98,8 @@ export class ServiceMasterComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         serviceName: true,
@@ -125,6 +127,10 @@ export class ServiceMasterComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/config/service/service-edit'], {
       state: { row: selected }
     });

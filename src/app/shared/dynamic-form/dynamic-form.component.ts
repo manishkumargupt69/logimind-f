@@ -312,10 +312,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           this.fieldOptions[field.name] = options;
         });
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
-        const parentValue = this.form.get(field.options.parentField)?.value;
+        // Support object or string for parentField
+        let parentFieldConfig = field.options.parentField;
+        let parentFieldName = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+          ? parentFieldConfig.field
+          : parentFieldConfig;
+        let parentFilterKey = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+          ? parentFieldConfig.mapTo || parentFieldConfig.field
+          : parentFieldConfig;
+        const parentValue = this.form.get(parentFieldName)?.value;
         if (parentValue) {
           // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
-          let parentFilterKey = field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
@@ -361,15 +368,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.fieldOptions[field.name] = options;
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
+      // Support object or string for parentField
+      let parentFieldConfig = field.options.parentField;
+      let parentFieldName = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+        ? parentFieldConfig.field
+        : parentFieldConfig;
+      let parentFilterKey = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
+        ? parentFieldConfig.mapTo || parentFieldConfig.field
+        : parentFieldConfig;
       // Check if this is a tabular field (column)
       let parentValue;
       if (field._tabularFieldName) {
         // Get parent value from tabular form
         const tabularForm = this.tabularForms[field._tabularFieldName];
-        parentValue = tabularForm?.get(field.options.parentField)?.value;
+        parentValue = tabularForm?.get(parentFieldName)?.value;
       } else {
         // Get parent value from main form
-        parentValue = this.form.get(field.options.parentField)?.value;
+        parentValue = this.form.get(parentFieldName)?.value;
       }
       if (parentValue) {
         // Hardcode payload for parentId and moduleName in component master
@@ -416,7 +431,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
-          let parentFilterKey = field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }

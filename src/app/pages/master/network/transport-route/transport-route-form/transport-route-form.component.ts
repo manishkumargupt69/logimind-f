@@ -633,6 +633,21 @@ export class TransportRouteFormComponent implements OnInit {
       if (res && res.data && res.data.data) {
         this.transportModes = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
         this.cdr.markForCheck();
+        if (this.model && this.model.transportMode) {
+          let modeId = null;
+          if (typeof this.model.transportMode === 'object' && this.model.transportMode.codeValue) {
+            // Find by codeValue
+            const found = this.transportModes.find(opt => opt.label === this.model.transportMode.codeValue);
+            modeId = found ? found.value : null;
+          } else if (this.model.transportMode.id) {
+            // Use id directly
+            modeId = this.model.transportMode.id;
+          } else {
+            // Fallback
+            modeId = this.model.transportMode;
+          }
+          this.form.patchValue({ transportMode: modeId });
+        }
       }
     });
 
