@@ -90,7 +90,11 @@ export class TransportRouteComponent implements OnDestroy {
       ...(payload && payload.search ? { search: { name: payload.search } } : {}),
       ...(payload && payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload && payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload && payload.filters ? { filters: payload.filters } : {})
+      ...(payload && payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        transportMode : { select: { codeValue: true } },
+        via: true
+      }
     };
 
     this.networkService.getTransportRoute(apiPayload).subscribe(response => {
