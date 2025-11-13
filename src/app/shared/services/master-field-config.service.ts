@@ -8516,11 +8516,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s]+$'
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
                   required: 'Payment term name is required',
-                  pattern: 'Only letters, numbers, and spaces allowed'
+                  pattern: 'Only letters, numbers, and hyphens allowed'
                 }
               },
               placeholder: 'e.g. Net 30',
@@ -8555,8 +8555,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z0-9\\s]+$',
-
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$',
                   required: true,
                 },
                 errorMessages: {
