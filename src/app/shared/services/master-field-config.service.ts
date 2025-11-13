@@ -8536,12 +8536,12 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
           required: true,
-          min: 1,
+          min: 0,
           max: 365
             },
             errorMessages: {
           required: 'Please enter number of days',
-          min: 'Minimum 1 day',
+          min: 'Minimum 0 days',
           max: 'Maximum 365 days'
             }
           },
@@ -8556,7 +8556,7 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
           required: true,
-          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()%&]+$'
             },
             errorMessages: {
           required: 'Description is required',
@@ -8565,7 +8565,7 @@ export class MasterFieldConfigService {
           },
           placeholder: 'Enter Description',
           transformType: 'capitalWithNumber',
-          specialCase: "-./#&, ()'"
+          specialCase: "-./#&, %()'"
         },
           ]
         }
