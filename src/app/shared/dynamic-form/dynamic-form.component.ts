@@ -1209,7 +1209,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return acc;
     }, {} as any);
 
-
+    // Force statusId for purchaserequisition if submit: true is not present
+    if (this.master === 'purchaserequisition' && !finalPayload.submit) {
+      finalPayload.statusId = '996bd5e4-ee5d-440a-9f58-f6a2c3d8e686';
+    }
 
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {
@@ -1249,7 +1252,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
 
-
     // Process multiselect fields in the final payload
     const allFields = this.flattenGroupedFields(this.fields);
     allFields?.forEach(field => {
@@ -1264,7 +1266,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     });
-
 
     // Special formatting for transport-route payload
     if (this.master === 'transport-route') {
