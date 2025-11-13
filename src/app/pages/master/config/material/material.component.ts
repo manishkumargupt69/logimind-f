@@ -100,10 +100,11 @@ export class MaterialComponent implements OnDestroy {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-
-      include: { Instruction: { include: { nameCode: true } } }
-
-
+      include: {
+        Instruction: {
+          include: { instruction: { select: { nameCode: true } } }
+        }
+      }
     };
 
     this.config_Service.getMaterials(apiPayload).subscribe(response => {
