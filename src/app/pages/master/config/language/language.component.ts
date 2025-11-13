@@ -7,11 +7,9 @@ import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-// import { themeQuartz } from 'ag-grid-community';
-// import type { RowSelectionOptions } from 'ag-grid-community';
 
 @Component({
   selector: 'app-language',
@@ -140,34 +138,38 @@ export class LanguageComponent implements OnDestroy {
     });
   }
 
-  confirmDelete(ids: any[]) {
-    if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one language to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${ids.length} language(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} language(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.config_Service.deleteLanguage(ids).subscribe({
+        this.config_Service.deleteLanguage(idArray).subscribe({
           next: () => {
-            this.getData(this.lastPayload);
             this.utilityService.openSnackBar('Language(s) deleted successfully.');
+            this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting language(s).');
-          }
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting language(s).');
+          },
         });
       },
     });
   }
-
-
-
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
