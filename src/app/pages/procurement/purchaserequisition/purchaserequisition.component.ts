@@ -106,6 +106,7 @@ export class PurchaserequisitionComponent {
       include: {
         department: { select: { nameCode: true } },
         priority: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
         requiredBranch: {
           select: {
             nameCode: true
