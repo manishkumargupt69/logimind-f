@@ -9791,9 +9791,9 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ServiceType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
+                endpoint: 'service/search-service',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
                 optionValue: 'id'
               },
               placeholder: 'Select main service'
@@ -9808,9 +9808,9 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'SubServiceType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
+                endpoint: 'subService/search-subService',
+                payload: { sortBy: 'name', sortOrder: 'asc' },
+                optionLabel: 'name',
                 optionValue: 'id'
               },
               placeholder: 'Select sub service '
