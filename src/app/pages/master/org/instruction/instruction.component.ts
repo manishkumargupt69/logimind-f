@@ -101,8 +101,10 @@ export class InstructionComponent implements OnDestroy {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
-      // Add includes if needed, or remove if not applicable for instructions
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        instructionType: { select: { codeValue: true } },
+      }
     };
 
     this.orgService.getInstruction(apiPayload).subscribe(response => {
