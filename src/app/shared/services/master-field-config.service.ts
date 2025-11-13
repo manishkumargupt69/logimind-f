@@ -6688,29 +6688,29 @@ export class MasterFieldConfigService {
           transformType: 'none',
           placeholder: 'e.g. 2026-04-09 05:30:00'
         },
-        {
-          name: 'contractStatus',
-          label: 'Status',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Status is required'
-            }
-          },
-          placeholder: 'Select Status',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-        },
+        // {
+        //   name: 'contractStatus',
+        //   label: 'Status',
+        //   colClass: 'col-span-3',
+        //   config: {
+        //     type: 'select',
+        //     editable: true,
+        //     validations: {
+        //       required: true
+        //     },
+        //     errorMessages: {
+        //       required: 'Status is required'
+        //     }
+        //   },
+        //   placeholder: 'Select Status',
+        //   options: {
+        //     type: 'dynamic',
+        //     endpoint: 'quick/search-generalCode',
+        //     payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
+        //     optionLabel: 'codeValue',
+        //     optionValue: 'id'
+        //   },
+        // },
         // {
         //   name: 'customerCode',
         //   label: 'Customer Code',
