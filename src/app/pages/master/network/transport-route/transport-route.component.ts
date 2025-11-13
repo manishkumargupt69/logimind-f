@@ -95,6 +95,7 @@ export class TransportRouteComponent implements OnDestroy {
       ...(payload && payload.filters ? { filters: payload.filters } : {}),
       include: {
         transportMode: { select: { codeValue: true } },
+        geoType: { select: { codeValue: true } },
         via: true
       }
     };
