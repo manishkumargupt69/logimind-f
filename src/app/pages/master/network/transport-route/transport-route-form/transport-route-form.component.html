@@ -20,7 +20,11 @@
       </div>
     </div>
     <div class="form-grid">
-     
+           <div class="form-section" style="grid-column: span 4 / span 4;">
+  <label for="routeName">Route Name</label>
+        <input pInputText id="routeName" formControlName="name" [value]="routeNameDisplay" readonly placeholder="Route Name" class="w-full border rounded-md px-3 py-2" style="display:block;width:calc(100% + 200px);max-width:100%;" />
+        <div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="error">Required</div>
+      </div>
       <div class="form-section">
   <label for="geoType">Geo Type *</label>
         <p-dropdown
@@ -151,11 +155,7 @@
           Min allowed: {{ minUserTime }} hours
         </div>
       </div>
-      <div class="form-section" style="grid-column: span 2 / span 2;">
-  <label for="routeName">Route Name</label>
-        <input pInputText id="routeName" formControlName="name" [value]="routeNameDisplay" readonly placeholder="Route Name" class="w-full border rounded-md px-3 py-2" style="display:block;width:calc(100% + 200px);max-width:100%;" />
-        <div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="error">Required</div>
-      </div>
+
     </div>
     <!-- Row 3 -->
     <div class="form-grid">
