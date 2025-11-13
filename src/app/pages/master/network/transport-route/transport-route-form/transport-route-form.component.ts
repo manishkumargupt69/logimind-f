@@ -727,7 +727,7 @@ export class TransportRouteFormComponent implements OnInit {
         routeKm: this.form.get('routeKm')?.value,
         t_hrs: this.form.get('t_hrs')?.value,
         t_days: this.form.get('t_days')?.value,
-        geoType: this.form.get('geoType')?.value,
+        geoTypeId: this.form.get('geoType')?.value,
         user_days: this.form.get('user_days')?.value,
         user_hrs: this.form.get('user_hrs')?.value
       };

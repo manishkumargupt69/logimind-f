@@ -23,6 +23,10 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
   styleUrl: './job-master-form.component.scss'
 })
 export class JobMasterFormComponent implements OnInit {
+  jobTypeOptions = [
+    { label: 'TRANSPORT', value: 'TRANSPORT' },
+    { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
+  ];
   // Centralized API endpoints as a class property
   endpoints = {
     searchService: 'service/search-service',
@@ -487,7 +491,8 @@ export class JobMasterFormComponent implements OnInit {
     const payload = {
       subServiceId: this.popupForm.get('popupSelectedSubService')?.value,
       quickCodeId: this.popupForm.get('popupSelectedQuickCode')?.value,
-      instructions: this.popupForm.get('popupNewJobDescription')?.value
+      instructions: this.popupForm.get('popupNewJobDescription')?.value,
+      jobType: this.popupForm.get('popupJobType')?.value
     };
     this.http.post(url, payload).subscribe({
       next: () => {
@@ -537,12 +542,14 @@ export class JobMasterFormComponent implements OnInit {
       popupSelectedService: new FormControl(null),
       popupSelectedSubService: new FormControl(null),
       popupSelectedQuickCode: new FormControl(null),
+      popupJobType: new FormControl(null),
       popupNewJobDescription: new FormControl('')
     });
     this.mainForm = new FormGroup({
       mainSelectedService: new FormControl(null),
       mainSelectedSubService: new FormControl(null),
       jobId: new FormControl(null),
+      mainJobType: new FormControl(null),
       taskMaster: new FormArray([])
     });
     this.addJobRoleForm = new FormGroup({
