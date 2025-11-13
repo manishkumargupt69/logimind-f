@@ -8461,66 +8461,66 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-        {
-          name: 'name',
-          label: 'Payment Term Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-          required: true,
-          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+            {
+              name: 'name',
+              label: 'Payment Term Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                },
+                errorMessages: {
+                  required: 'Payment term name is required',
+                  pattern: 'Name can only contain letters, numbers, spaces, commas, and hyphens'
+                }
+              },
+              placeholder: 'Enter Payment Term Name',
+              transformType: 'capitalWithNumber',
+              specialCase: "-./#&, ()'"
             },
-            errorMessages: {
-          required: 'Payment term name is required',
-          pattern: 'Name can only contain letters, numbers, spaces, commas, and hyphens'
-            }
-          },
-          placeholder: 'Enter Payment Term Name',
-          transformType: 'capitalWithNumber',
-          specialCase: "-./#&, ()'"
-        },
-        {
-          name: 'days',
-          label: 'Number of Days',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-          required: true,
-          min: 0,
-          max: 365
+            {
+              name: 'days',
+              label: 'Number of Days',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  max: 365
+                },
+                errorMessages: {
+                  required: 'Please enter number of days',
+                  min: 'Minimum 0 days',
+                  max: 'Maximum 365 days'
+                }
+              },
+              placeholder: 'e.g. 30'
             },
-            errorMessages: {
-          required: 'Please enter number of days',
-          min: 'Minimum 0 days',
-          max: 'Maximum 365 days'
-            }
-          },
-          placeholder: 'e.g. 30'
-        },
-        {
-          name: 'description',
-          label: 'Description',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-          required: true,
-          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()%&]+$'
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()%&]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              placeholder: 'Enter Description',
+              transformType: 'capitalWithNumber',
+              specialCase: "-./#&, %()'"
             },
-            errorMessages: {
-          required: 'Description is required',
-          pattern: 'Description can only contain letters, numbers, spaces, and common punctuation'
-            }
-          },
-          placeholder: 'Enter Description',
-          transformType: 'capitalWithNumber',
-          specialCase: "-./#&, %()'"
-        },
           ]
         }
       ];

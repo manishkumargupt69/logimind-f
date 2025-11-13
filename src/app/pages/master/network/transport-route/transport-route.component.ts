@@ -10,6 +10,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { TransportRouteFormComponent } from './transport-route-form/transport-route-form.component';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
@@ -27,6 +28,7 @@ export class TransportRouteComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -88,11 +90,11 @@ export class TransportRouteComponent implements OnDestroy {
       page: payload && payload.page ? payload.page : 1,
       limit: payload && payload.limit ? payload.limit : 10,
       ...(payload && payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload && payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload && payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload && payload.filters ? { filters: payload.filters } : {}),
       include: {
-        transportMode : { select: { codeValue: true } },
+        transportMode: { select: { codeValue: true } },
         via: true
       }
     };
@@ -119,6 +121,10 @@ export class TransportRouteComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.formMode = 'edit';
     this.selectedRow = selected;
     this.showForm = true;
