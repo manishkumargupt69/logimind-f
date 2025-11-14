@@ -6053,13 +6053,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z0-9\\-\\_]*$' // allow alphanumeric, dash, underscore
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$' // allow alphanumeric, dash, underscore
                 },
                 errorMessages: {
                   pattern: 'Client Vendor Code can only contain letters, numbers, dash or underscore'
                 }
               },
-              placeholder: 'Enter Client Vendor Code'
+              placeholder: 'Enter Client Vendor Code',
+              specialCase: `.-_/`,
+
             },
             {
               name: 'clientVendorRating',
@@ -6070,15 +6072,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  // min: 0,
-                  // max: 5 // assuming rating is from 0-5
+                  min: 0,
+                  max: 10 // assuming rating is from 0-5
                 },
                 errorMessages: {
                   min: 'Rating cannot be less than 0',
-                  max: 'Rating cannot be more than 5'
+                  max: 'Rating cannot be more than 10'
                 }
               },
-              placeholder: 'Enter Rating (0-5)'
+              placeholder: 'Enter Rating '
             },
             {
               name: 'customerApiKey',
@@ -6514,7 +6516,7 @@ export class MasterFieldConfigService {
                   maxlength: 'TIN number must be exactly 11 digits'
                 }
               },
-              placeholder: 'e.g. 98765432190',
+              placeholder: 'e.g. AAAA99999A',
               transformType: 'uppercase'
             },
             {
