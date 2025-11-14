@@ -46,7 +46,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
