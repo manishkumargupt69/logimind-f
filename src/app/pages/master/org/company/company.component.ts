@@ -105,7 +105,9 @@ export class CompanyComponent implements OnDestroy {
         state: { select: { name: true } },
         city: { select: { name: true } },
         postalCode: { select: { code: true } },
-        gstDetail: true
+        gstDetail: {
+          include: { state: { select: { nameCode: true } } }
+        }
       }
     };
     this.orgService.getCompany(apiPayload).subscribe(response => {
