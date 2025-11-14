@@ -68,6 +68,17 @@
 					</div>
 				</div>
 				<div class="form-group flex flex-col w-full">
+					<label for="popupJobType" class="mb-2 font-medium block w-full text-left">Job Type</label>
+					<p-dropdown
+						[options]="jobTypeOptions"
+						formControlName="popupJobType"
+						placeholder="Select Job Type"
+						inputId="popupJobType"
+						[appendTo]="'body'"
+						class="w-full">
+					</p-dropdown>
+				</div>
+				<div class="form-group flex flex-col w-full">
 					<label for="jobDesc" class="mb-2 font-medium block w-full text-left">Description</label>
 					<input pInputText id="jobDesc" formControlName="popupNewJobDescription" placeholder="Description" class="w-full" />
 				</div>
@@ -114,6 +125,16 @@
 						[appendTo]="'body'"
 						[filter]="true"
 						(onFilter)="onQuickCodeDropdownTypeahead($event)">
+					</p-dropdown>
+				</div>
+				<div class="form-group">
+					<label for="popupJobType">Job Type</label>
+					<p-dropdown
+						[options]="jobTypeOptions"
+						formControlName="popupJobType"
+						placeholder="Select Job Type"
+						inputId="popupJobType"
+						[appendTo]="'body'">
 					</p-dropdown>
 				</div>
 				<div class="form-group">

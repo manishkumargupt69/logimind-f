@@ -633,6 +633,21 @@ export class TransportRouteFormComponent implements OnInit {
       if (res && res.data && res.data.data) {
         this.transportModes = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
         this.cdr.markForCheck();
+        if (this.model && this.model.transportMode) {
+          let modeId = null;
+          if (typeof this.model.transportMode === 'object' && this.model.transportMode.codeValue) {
+            // Find by codeValue
+            const found = this.transportModes.find(opt => opt.label === this.model.transportMode.codeValue);
+            modeId = found ? found.value : null;
+          } else if (this.model.transportMode.id) {
+            // Use id directly
+            modeId = this.model.transportMode.id;
+          } else {
+            // Fallback
+            modeId = this.model.transportMode;
+          }
+          this.form.patchValue({ transportMode: modeId });
+        }
       }
     });
 
@@ -712,7 +727,7 @@ export class TransportRouteFormComponent implements OnInit {
         routeKm: this.form.get('routeKm')?.value,
         t_hrs: this.form.get('t_hrs')?.value,
         t_days: this.form.get('t_days')?.value,
-        geoType: this.form.get('geoType')?.value,
+        geoTypeId: this.form.get('geoType')?.value,
         user_days: this.form.get('user_days')?.value,
         user_hrs: this.form.get('user_hrs')?.value
       };
