@@ -7128,7 +7128,7 @@ export class MasterFieldConfigService {
                   },
                 },
                 {
-                  name: 'materialType',
+                  name: 'materialTypeId',
                   label: 'Material Type',
                   colClass: 'col-span-3',
                   type: 'select',
@@ -7151,7 +7151,7 @@ export class MasterFieldConfigService {
                   placeholder: 'Enter material type'
                 },
                 {
-                  name: 'vehicleType',
+                  name: 'vehicleTypeId',
                   label: 'Vehicle Type',
                   colClass: 'col-span-3',
                   type: 'select',
