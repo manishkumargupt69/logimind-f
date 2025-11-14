@@ -42,7 +42,7 @@ export class AccessManagementTableComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
 
   // Fixed column definitions for only 'User Name' and 'Table Name'
   columnDefs = [

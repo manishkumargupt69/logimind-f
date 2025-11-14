@@ -39,7 +39,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   selectedRow: any = null;
  
   showView = false;

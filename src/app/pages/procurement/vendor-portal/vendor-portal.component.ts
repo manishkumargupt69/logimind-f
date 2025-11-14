@@ -38,7 +38,7 @@ export class VendorPortalComponent {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   selectedRows: any[] = [];
   columnDefs = []
   defaultColDef = {
