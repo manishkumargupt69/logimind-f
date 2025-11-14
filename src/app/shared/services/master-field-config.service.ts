@@ -6070,15 +6070,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  // min: 0,
-                  // max: 5 // assuming rating is from 0-5
+                  min: 0,
+                  max: 10 // assuming rating is from 0-5
                 },
                 errorMessages: {
                   min: 'Rating cannot be less than 0',
-                  max: 'Rating cannot be more than 5'
+                  max: 'Rating cannot be more than 10'
                 }
               },
-              placeholder: 'Enter Rating (0-5)'
+              placeholder: 'Enter Rating '
             },
             {
               name: 'customerApiKey',
