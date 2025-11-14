@@ -6524,9 +6524,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[0-9]{11}$',
-                  minlength: 11,
-                  maxlength: 11
+                  pattern: '^[A-Z]{4}[0-9]{5}[A-Z]$',
+                  minlength: 10,
+                  maxlength: 10
                 },
                 errorMessages: {
                   minlength: 'TIN number must be exactly 11 digits',
