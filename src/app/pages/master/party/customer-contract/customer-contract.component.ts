@@ -99,17 +99,20 @@ export class CustomerContractComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        liabilities: { 
-          include: { 
+        liabilities: {
+          include: {
             mainClauseCode: { select: { codeValue: true } },
             subClauseCode: { select: { codeValue: true } },
             rateUoMCode: { select: { codeValue: true } }
-          } 
+          }
         },
+        category: { select: { codeValue: true } },
         rateCharts: {
           include: {
-            rateBasisCode: { select : { codeValue: true } }
-            // geoType: { select : { codeValue: true } },
+            rateBasisCode: { select: { codeValue: true } },
+            serviceType: { select: { nameCode: true } },
+            materialType: { select: { nameCode: true } },
+            vehicleType: { select: { vehicleType: true } }
           }
         },
         versions: true
