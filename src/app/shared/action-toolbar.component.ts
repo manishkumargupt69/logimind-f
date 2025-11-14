@@ -61,7 +61,30 @@ import { TooltipModule } from 'primeng/tooltip';
         </ng-template>
       </div>
     </div>
-  `
+  `,
+  styles: [`
+    :host ::ng-deep .action-toolbar button,
+    :host ::ng-deep .action-toolbar .p-button,
+    :host ::ng-deep .action-toolbar .p-component {
+      padding: 2px 8px !important;
+      font-size: 13px !important;
+      min-width: 60px !important;
+      height: 32px !important;
+      border-radius: 6px !important;
+    }
+    :host ::ng-deep .action-toolbar .icon-only-button {
+      padding: 2px 6px !important;
+      min-width: 28px !important;
+      height: 32px !important;
+    }
+    :host ::ng-deep .action-toolbar i.pi {
+      font-size: 14px !important;
+      margin-right: 4px !important;
+    }
+    :host ::ng-deep .action-toolbar .font-bold {
+      font-weight: 500 !important;
+    }
+  `]
 })
 export class ActionToolbarComponent {
   @Input() showAddCodeType = false;
