@@ -320,6 +320,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         let parentFilterKey = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
           ? parentFieldConfig.mapTo || parentFieldConfig.field
           : parentFieldConfig;
+        // Use parentKey if present
+        if (field.options && field.options.parentKey) {
+          parentFilterKey = field.options.parentKey;
+        }
+
         const parentValue = this.form.get(parentFieldName)?.value;
         if (parentValue) {
           // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
@@ -376,6 +381,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       let parentFilterKey = typeof parentFieldConfig === 'object' && parentFieldConfig !== null
         ? parentFieldConfig.mapTo || parentFieldConfig.field
         : parentFieldConfig;
+      // Use parentKey if present
+      if (field.options && field.options.parentKey) {
+        parentFilterKey = field.options.parentKey;
+      }
       // Check if this is a tabular field (column)
       let parentValue;
       if (field._tabularFieldName) {
@@ -2048,6 +2057,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Old structure: just the field name
         payloadKey = parentFieldConfig || 'codeType';
         filterValue = parentValue;
+      }
+      // Use parentKey from options if present
+      if (field.options && field.options.parentKey) {
+        payloadKey = field.options.parentKey;
       }
     }
 
