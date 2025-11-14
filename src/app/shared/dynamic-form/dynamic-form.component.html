@@ -310,6 +310,8 @@
                       [placeholder]="column.placeholder || column.label"
                       [disabled]="column.config?.editable === false"
                       [readonly]="column.config?.editable === false"
+                      appInputTransform
+                      [transformType]="column.transformType"
                       [ngClass]="getResponsiveColClass(column)"
                     />
                 </ng-container>
