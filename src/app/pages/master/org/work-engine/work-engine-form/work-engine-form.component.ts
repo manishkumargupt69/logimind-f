@@ -188,12 +188,14 @@ export class WorkEngineFormComponent implements OnInit {
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.levelOptions = res?.data?.data || [];
-        // Dynamically add rows to match the number of levels
-        while (this.details.length > 0) {
-          this.details.removeAt(0);
-        }
-        for (let i = 0; i < this.levelOptions.length; i++) {
-          this.addDetailRow();
+        // Only auto-add rows if not in edit mode or if there are no prefilled details
+        if (this.mode !== 'edit' || this.details.length === 0) {
+          while (this.details.length > 0) {
+            this.details.removeAt(0);
+          }
+          for (let i = 0; i < this.levelOptions.length; i++) {
+            this.addDetailRow();
+          }
         }
       },
       error: () => {
@@ -240,7 +242,7 @@ export class WorkEngineFormComponent implements OnInit {
     const rowCtrl = this.details.at(index);
     const row = rowCtrl.value;
     if (row.from != null && row.to != null && Number(row.to) <= Number(row.from)) {
-      rowCtrl.patchValue({ to: null, error: 'To value must be greater than From value (not equal or less).' });
+      rowCtrl.patchValue({ to: null, error: 'From value must be smaller than to value .' });
       return;
     } else {
       rowCtrl.patchValue({ error: null });

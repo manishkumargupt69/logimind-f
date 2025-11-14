@@ -88,7 +88,8 @@ export class RoleComponentMapComponent implements OnInit {
   }
 
   getRoles() {
-    this.orgService.getRole().subscribe((res: any) => {
+    const payload = { sortBy: 'roleName', sortOrder: 'asc' };
+    this.orgService.getRole(payload).subscribe((res: any) => {
       this.roleOptions = res?.data?.data;
     });
   }
