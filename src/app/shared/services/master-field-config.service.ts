@@ -5051,15 +5051,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s\\-_\\.]+$'
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                 },
                 errorMessages: {
                   required: 'Branch name is required',
                   pattern: 'Branch name can only contain letters, spaces, hyphens, underscores, and dots'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Branch Name'
+              placeholder: 'Enter Branch Name',
+              specialCase: './-_'
             },
             {
               name: 'branchStatusId',
@@ -5292,14 +5292,10 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
-                  min: -90,
-                  max: 90
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Latitude is required',
-                  min: 'Latitude must be between -90 and 90',
-                  max: 'Latitude must be between -90 and 90'
+                  required: 'Latitude is required'
                 }
               },
               placeholder: 'Enter Latitude'
@@ -5313,54 +5309,38 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: -180,
-                  max: 180
                 },
                 errorMessages: {
                   required: 'Longitude is required',
-                  min: 'Longitude must be between -180 and 180',
-                  max: 'Longitude must be between -180 and 180'
                 }
               },
               placeholder: 'Enter Longitude'
             },
             {
-              name: 'zoneCode',
-              label: 'Zone Code',
+              name: 'zonId',
+              label: 'Zone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Z0-9]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Zone code is required',
-                  pattern: 'Zone code must contain only uppercase letters and numbers'
+                  required: 'Zone is required',
                 }
               },
-              transformType: 'uppercase',
-              placeholder: 'Enter Zone Code'
-            },
-            {
-              name: 'zoneName',
-              label: 'Zone Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+              options: {
+                type: 'dynamic',
+                endpoint: 'zone/search-zone',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
                 },
-                errorMessages: {
-                  required: 'Zone name is required',
-                  pattern: 'Zone name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
-                }
+                optionLabel: 'nameCode',
+                optionValue: 'id'
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Zone Name'
+              placeholder: 'Select Zone'
             }
           ]
         },
@@ -5432,116 +5412,116 @@ export class MasterFieldConfigService {
 
           ]
         },
-        {
-          group: 'Billing Configuration',
-          fields: [
-            {
-              name: 'billSeries',
-              label: 'Bill Series',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Z0-9\\-]+$'
-                },
-                errorMessages: {
-                  required: 'Bill series is required',
-                  pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
-                }
-              },
-              transformType: 'uppercase',
-              placeholder: 'Enter Bill Series'
-            },
-            {
-              name: 'billFormat',
-              label: 'Bill Format',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'Please select a bill format'
-                }
-              },
-              placeholder: 'Select Bill Format',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              }
-            },
-            {
-              name: 'creditNoteSeries',
-              label: 'Credit Note Series',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Z0-9\\-]+$'
-                },
-                errorMessages: {
-                  required: 'Credit note series is required',
-                  pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
-                }
-              },
-              transformType: 'uppercase',
-              placeholder: 'Enter Credit Note Series',
-              specialCase: '-'
-            },
-            {
-              name: 'debitNoteSeries',
-              label: 'Debit Note Series',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Z0-9\\-]+$'
-                },
-                errorMessages: {
-                  required: 'Debit note series is required',
-                  pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
-                }
-              },
-              transformType: 'uppercase',
-              placeholder: 'Enter Debit Note Series',
-              specialCase: '-'
-            },
-            {
-              name: 'crdrFormat',
-              label: 'CR/DR Format',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'Please select a CR/DR format'
-                }
-              },
-              placeholder: 'Select CR/DR Format',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              }
-            }
-          ]
-        }
+        // {
+        //   group: 'Billing Configuration',
+        //   fields: [
+        //     {
+        //       name: 'billSeries',
+        //       label: 'Bill Series',
+        //       colClass: 'col-span-3',
+        //       config: {
+        //         type: 'text',
+        //         editable: true,
+        //         validations: {
+        //           required: false,
+        //           pattern: '^[A-Z0-9\\-]+$'
+        //         },
+        //         errorMessages: {
+        //           required: 'Bill series is required',
+        //           pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
+        //         }
+        //       },
+        //       transformType: 'uppercase',
+        //       placeholder: 'Enter Bill Series'
+        //     },
+        //     {
+        //       name: 'billFormat',
+        //       label: 'Bill Format',
+        //       colClass: 'col-span-3',
+        //       config: {
+        //         type: 'select',
+        //         editable: true,
+        //         validations: {
+        //           required: false
+        //         },
+        //         errorMessages: {
+        //           required: 'Please select a bill format'
+        //         }
+        //       },
+        //       placeholder: 'Select Bill Format',
+        //       options: {
+        //         type: 'dynamic',
+        //         endpoint: 'quick/search-generalCode',
+        //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+        //         optionLabel: 'codeValue',
+        //         optionValue: 'codeValue'
+        //       }
+        //     },
+        //     {
+        //       name: 'creditNoteSeries',
+        //       label: 'Credit Note Series',
+        //       colClass: 'col-span-3',
+        //       config: {
+        //         type: 'text',
+        //         editable: true,
+        //         validations: {
+        //           required: false,
+        //           pattern: '^[A-Z0-9\\-]+$'
+        //         },
+        //         errorMessages: {
+        //           required: 'Credit note series is required',
+        //           pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
+        //         }
+        //       },
+        //       transformType: 'uppercase',
+        //       placeholder: 'Enter Credit Note Series',
+        //       specialCase: '-'
+        //     },
+        //     {
+        //       name: 'debitNoteSeries',
+        //       label: 'Debit Note Series',
+        //       colClass: 'col-span-3',
+        //       config: {
+        //         type: 'text',
+        //         editable: true,
+        //         validations: {
+        //           required: false,
+        //           pattern: '^[A-Z0-9\\-]+$'
+        //         },
+        //         errorMessages: {
+        //           required: 'Debit note series is required',
+        //           pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
+        //         }
+        //       },
+        //       transformType: 'uppercase',
+        //       placeholder: 'Enter Debit Note Series',
+        //       specialCase: '-'
+        //     },
+        //     {
+        //       name: 'crdrFormat',
+        //       label: 'CR/DR Format',
+        //       colClass: 'col-span-3',
+        //       config: {
+        //         type: 'select',
+        //         editable: true,
+        //         validations: {
+        //           required: false
+        //         },
+        //         errorMessages: {
+        //           required: 'Please select a CR/DR format'
+        //         }
+        //       },
+        //       placeholder: 'Select CR/DR Format',
+        //       options: {
+        //         type: 'dynamic',
+        //         endpoint: 'quick/search-generalCode',
+        //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+        //         optionLabel: 'codeValue',
+        //         optionValue: 'codeValue'
+        //       }
+        //     }
+        //   ]
+        // }
       ];
     }
     if (master === 'ship-point') {
@@ -6687,14 +6667,13 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
             },
             errorMessages: {
-              required: 'Contract name is required',
-              pattern: 'Contract name cannot contain numbers'
+              required: 'Contract name is required'
             }
           },
-          transformType: 'capitalize',
+          specialCase: `.-_/`,
           placeholder: 'Name'
         },
         {
@@ -6706,16 +6685,16 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^[A-Za-z0-9._-]+$'
+              pattern: '^[A-Za-z0-9!@#$%^&*()_+\\-={}\\[\\]|:;"\'<>,.?/~` ]+$'
             },
             errorMessages: {
-              required: 'Contract version is required',
+              required: 'Contract version is required'
             }
           },
-          transformType: 'uppercaseWithNumbers',
-          specialCase: '.,-',
-          placeholder: 'e.g. v1.0, 2023-release'
-        },
+          specialCase: `!@#$%^&*()_+-={}[]|:;"'<>,.?/~\` `,
+          placeholder: 'Enter version'
+        }
+        ,
         {
           name: 'contractDescription',
           label: 'Contract Description',
@@ -6725,14 +6704,14 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
             },
             errorMessages: {
-              required: 'Contract Description is required',
-              pattern: 'Contract Description cannot contain numbers'
+              required: 'Contract Description is required'
             }
           },
+          specialCase: `.-_/`,
           placeholder: 'Contract Description',
-          transformType: 'capitalize'
         },
         {
           name: 'customerProjectName',
@@ -6743,14 +6722,14 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
+              pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
             },
             errorMessages: {
-              required: 'Customer project name is required',
-              pattern: 'Customer project name cannot contain numbers'
+              required: 'Customer project name is required'
             }
           },
+          specialCase: `.-_/`,
           placeholder: 'Customer Project Name',
-          transformType: 'capitalize'
         },
         {
           name: 'rfpNumber',
@@ -6761,17 +6740,17 @@ export class MasterFieldConfigService {
             editable: true,
             validations: {
               required: true,
-              pattern: '^RFP-\\d{4}-\\d{3}$'
+              pattern: '^[A-Za-z0-9!@#$%^&*()_+\\-={}\\[\\]|:;"\'<>,.?/~` ]+$'
             },
             errorMessages: {
-              required: 'RFP number is required',
-              pattern: 'RFP number must be in the format: RFP-YYYY-XXX (e.g., RFP-2025-001)'
+              required: 'RFP number is required'
             }
           },
           transformType: 'uppercaseWithNumbers',
-          placeholder: 'e.g. RFP-2025-001',
-          specialCase: '-'
-        },
+          specialCase: `!@#$%^&*()_+-={}[]|:;"'<>,.?/~\` `,
+          placeholder: 'RFP Number'
+        }
+        ,
         {
           name: 'rfpDate',
           label: 'RFP Date',
@@ -6787,26 +6766,31 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          placeholder: 'e.g. 2025-04-01 05:30:00'
+          placeholder: 'RFP Date'
         },
         {
-          name: 'category',
+          name: 'categoryId',
           label: 'Category',
           colClass: 'col-span-3',
+          type: 'select',
           config: {
-            type: 'text',
+            type: 'select',
             editable: true,
             validations: {
-              required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              required: true
             },
             errorMessages: {
-              required: 'Category is required',
-              pattern: 'Category name cannot contain numbers'
+              required: 'Category is required'
             }
           },
-          transformType: 'capitalize',
-          placeholder: 'e.g. Full Truck Load'
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
+          placeholder: 'Select Category',
         },
         {
           name: 'contractStartDate',
@@ -6823,7 +6807,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          placeholder: 'e.g. 2025-04-10 05:30:00'
+          placeholder: 'Start Date'
         },
         {
           name: 'contractEndDate',
@@ -6840,7 +6824,7 @@ export class MasterFieldConfigService {
             }
           },
           transformType: 'none',
-          placeholder: 'e.g. 2026-04-09 05:30:00'
+          placeholder: 'End Date'
         },
         {
           name: 'customerId',
@@ -6857,7 +6841,6 @@ export class MasterFieldConfigService {
             }
           },
           placeholder: 'Select a customer id',
-          syncKey: 'customerId',
           options: {
             type: 'dynamic',
             endpoint: 'customer/search-customer',
@@ -6949,11 +6932,11 @@ export class MasterFieldConfigService {
                     editable: true,
                     validations: {
                       required: true,
-                      min: 1,
+                      min: 0,
                     },
                     errorMessages: {
                       required: 'Rate is required',
-                      min: 'Rate must be at least 1%',
+                      min: 'Rate must be at least 0%',
                     }
                   },
                   placeholder: 'Enter rate percentage'
@@ -6987,10 +6970,7 @@ export class MasterFieldConfigService {
                   colClass: 'col-span-3',
                   type: 'text',
                   config: {
-                    editable: true,
-                    validations: {
-                      required: false
-                    }
+                    editable: true
                   },
                   placeholder: 'Enter clause details'
                 }
@@ -7149,7 +7129,7 @@ export class MasterFieldConfigService {
                   name: 'materialType',
                   label: 'Material Type',
                   colClass: 'col-span-3',
-                  type: 'text',
+                  type: 'select',
                   config: {
                     editable: true,
                     validations: {
@@ -7159,13 +7139,20 @@ export class MasterFieldConfigService {
                       required: 'Material type is required'
                     }
                   },
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'material/search-material',
+                    payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                    optionLabel: 'nameCode',
+                    optionValue: 'id'
+                  },
                   placeholder: 'Enter material type'
                 },
                 {
                   name: 'vehicleType',
                   label: 'Vehicle Type',
                   colClass: 'col-span-3',
-                  type: 'text',
+                  type: 'select',
                   config: {
                     editable: true,
                     validations: {
@@ -7174,6 +7161,13 @@ export class MasterFieldConfigService {
                     errorMessages: {
                       required: 'Vehicle type is required'
                     }
+                  },
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'vehicleType/search-vehicleType',
+                    payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
+                    optionLabel: 'vehicleType',
+                    optionValue: 'id'
                   },
                   placeholder: 'Enter vehicle type'
                 },
@@ -7233,7 +7227,6 @@ export class MasterFieldConfigService {
                     optionValue: 'id'
                   },
                   placeholder: 'Select rate basis',
-
                 },
                 {
                   name: 'startDate',
