@@ -6065,6 +6065,59 @@ export class MasterFieldConfigService {
               specialCase: './,:'
             },
             {
+              name: 'clientVendorCode',
+              label: 'Client Vendor Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\-\\_]*$' // allow alphanumeric, dash, underscore
+                },
+                errorMessages: {
+                  pattern: 'Client Vendor Code can only contain letters, numbers, dash or underscore'
+                }
+              },
+              placeholder: 'Enter Client Vendor Code'
+            },
+            {
+              name: 'clientVendorRating',
+              label: 'Client Vendor Rating',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: false,
+                  // min: 0,
+                  // max: 5 // assuming rating is from 0-5
+                },
+                errorMessages: {
+                  min: 'Rating cannot be less than 0',
+                  max: 'Rating cannot be more than 5'
+                }
+              },
+              placeholder: 'Enter Rating (0-5)'
+            },
+            {
+              name: 'customerApiKey',
+              label: 'Customer API Key',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\-]+$' // alphanumeric + dash
+                },
+                errorMessages: {
+                  pattern: 'API Key can only contain letters, numbers, and dash'
+                }
+              },
+              placeholder: 'Enter API Key'
+            },
+            {
               name: 'creditLimit',
               label: 'Credit Limit',
               placeholder: 'e.g., 50000',
@@ -6123,6 +6176,33 @@ export class MasterFieldConfigService {
             {
               name: 'blacklisted',
               label: 'Blacklisted',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+
+            {
+              name: 'supplementaryBillWithoutMainBill',
+              label: 'Supplementary Bill Without Main Bill',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'isRateChartLocked',
+              label: 'Is Rate Chart Locked',
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
@@ -9927,8 +10007,10 @@ export class MasterFieldConfigService {
                 editable: true
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'subService/search-subService',
+                parentField: 'serviceId',
+                parentKey: 'serviceMasterId',
                 payload: { sortBy: 'name', sortOrder: 'asc' },
                 optionLabel: 'name',
                 optionValue: 'id'
