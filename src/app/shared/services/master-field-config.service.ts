@@ -6515,7 +6515,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 98765432190',
-              transformType: 'numbers-only'
+              transformType: 'uppercase'
             },
             {
               name: 'cin',
@@ -7172,10 +7172,10 @@ export class MasterFieldConfigService {
                   placeholder: 'Enter vehicle type'
                 },
                 {
-                  name: 'serviceType',
+                  name: 'serviceTypeId',
                   label: 'Service Type',
                   colClass: 'col-span-3',
-                  type: 'text',
+                  type: 'select',
                   config: {
                     editable: true,
                     validations: {
@@ -7185,7 +7185,14 @@ export class MasterFieldConfigService {
                       required: 'Service type is required'
                     }
                   },
-                  placeholder: 'Enter service type'
+                  options: {
+                    type: 'dynamic',
+                    endpoint: 'service/search-service',
+                    payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                    optionLabel: 'nameCode',
+                    optionValue: 'id'
+                  },
+                  placeholder: 'Select service type'
                 },
                 {
                   name: 'freightRate',
