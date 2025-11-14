@@ -54,7 +54,7 @@ ModuleRegistry.registerModules([]);
   <!-- Toolbar -->
   <div
     style="
-      height: 48px;
+      height: 37px;
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;
@@ -205,6 +205,12 @@ ModuleRegistry.registerModules([]);
     justify-content: center;
     text-align: center;
     margin-top: 18px;
+  }
+
+  /* Reduce ag-Grid row height only */
+  ::ng-deep .ag-theme-quartz .ag-row {
+    min-height: 24px !important;
+    height: 24px !important;
   }
   `]
 
@@ -448,6 +454,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     this.gridOptions = {
       ...this.gridOptions,
+      rowHeight: 30,
+      headerHeight: 30,  // Force compact row height
       components: {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
