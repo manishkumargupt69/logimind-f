@@ -94,11 +94,15 @@ export class ServiceNetworkComponent implements OnDestroy {
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        serviceType: {select: {nameCode: true}},
+        subServiceType: {select: {name : true}}
+      }
     };
 
     this.networkService.getServiceNetwork(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.Network || [];
+      this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
