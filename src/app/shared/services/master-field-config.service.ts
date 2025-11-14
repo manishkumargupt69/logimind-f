@@ -6842,53 +6842,6 @@ export class MasterFieldConfigService {
           transformType: 'none',
           placeholder: 'e.g. 2026-04-09 05:30:00'
         },
-        // {
-        //   name: 'contractStatus',
-        //   label: 'Status',
-        //   colClass: 'col-span-3',
-        //   config: {
-        //     type: 'select',
-        //     editable: true,
-        //     validations: {
-        //       required: true
-        //     },
-        //     errorMessages: {
-        //       required: 'Status is required'
-        //     }
-        //   },
-        //   placeholder: 'Select Status',
-        //   options: {
-        //     type: 'dynamic',
-        //     endpoint: 'quick/search-generalCode',
-        //     payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-        //     optionLabel: 'codeValue',
-        //     optionValue: 'id'
-        //   },
-        // },
-        // {
-        //   name: 'customerCode',
-        //   label: 'Customer Code',
-        //   colClass: 'col-span-3',
-        //   config: {
-        //     type: 'select',
-        //     editable: true,
-        //     validations: {
-        //       required: true
-        //     },
-        //     errorMessages: {
-        //       required: 'Please select a customer'
-        //     }
-        //   },
-        //   placeholder: 'Select a customer',
-        //   syncKey: 'customerCode',
-        //   options: {
-        //     type: 'dynamic',
-        //     endpoint: 'customer/search-customer',
-        //     payload: { page: 1, limit: 50 },
-        //     optionLabel: 'code',
-        //     optionValue: 'code'
-        //   }
-        // },
         {
           name: 'customerId',
           label: 'Customer Name',
@@ -7068,45 +7021,8 @@ export class MasterFieldConfigService {
             tabular: {
               columns: [
                 {
-                  name: 'customerCode',
-                  label: 'Customer Code',
-                  colClass: 'col-span-3',
-                  type: 'text',
-                  config: {
-                    editable: false,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Customer code is required'
-                    }
-                  },
-                  syncKey: 'customerCode',
-                  placeholder: 'Customer code will be prefilled',
-                  readonly: true
-                },
-
-                {
-                  name: 'customerName',
-                  label: 'Customer Name',
-                  colClass: 'col-span-3',
-                  type: 'text',
-                  config: {
-                    editable: false,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'Customer name is required'
-                    }
-                  },
-                  syncKey: 'customerId',
-                  placeholder: 'Enter customer name',
-
-                },
-                {
-                  name: 'fromGeoType',
-                  label: 'From Geo Type',
+                  name: 'geoType',
+                  label: 'Geo Type',
                   colClass: 'col-span-3',
                   type: 'select',
                   config: {
@@ -7115,7 +7031,7 @@ export class MasterFieldConfigService {
                       required: true
                     },
                     errorMessages: {
-                      required: 'From geo type is required'
+                      required: 'Geo type is required'
                     }
                   },
                   options: {
@@ -7126,8 +7042,7 @@ export class MasterFieldConfigService {
                     optionValue: 'codeValue'
                   },
                   placeholder: 'Select geo type',
-                  syncKey: 'fromGeoType',
-
+                  syncKey: 'fromGeoType'
                 },
                 {
                   name: 'fromGeoName',
@@ -7147,13 +7062,13 @@ export class MasterFieldConfigService {
                   placeholder: 'Enter from location',
                   options: {
                     type: 'dependent',
-                    parentField: 'fromGeoType',
+                    parentField: 'geoType',
                     // Dynamic endpoints based on geo type selection
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'nameCode',
-                        optionValue: 'id',
+                        optionValue: 'nameCode',
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
@@ -7162,16 +7077,7 @@ export class MasterFieldConfigService {
                       'City': {
                         endpoint: 'city/search-city',
                         optionLabel: 'name',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'name',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'District': {
-                        endpoint: 'district/search-district',
-                        optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload: {
                           sortBy: 'name',
                           sortOrder: 'asc'
@@ -7180,89 +7086,14 @@ export class MasterFieldConfigService {
                       'Country': {
                         endpoint: 'country/search-country',
                         optionLabel: 'nameCode',
-                        optionValue: 'id',
+                        optionValue: 'nameCode',
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
                       },
-                      'Suburb': {
-                        endpoint: 'Suburb/search-Suburb',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Subzone': {
-                        endpoint: 'subzone/search-subZone',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Zone': {
-                        endpoint: 'zone/search-zone',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Region': {
-                        endpoint: 'region/search-region',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Postalcode': {
-                        endpoint: 'postalCode/search-postalCode',
-                        responseTransform: (response: any) => {
-                          const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                          return areas.sort((a: { code: string }, b: { code: string }) =>
-                            a.code.localeCompare(b.code)
-                          );
-                        },
-                        optionLabel: 'code',
-                        optionValue: 'id',
-                        payload: {
-                          include: { area: true }
-                        },
-                      }
                     }
                   },
-                },
-                {
-                  name: 'toGeoType',
-                  label: 'To Geo Type',
-                  colClass: 'col-span-3',
-                  type: 'select',
-                  config: {
-                    type: 'select',
-                    editable: true,
-                    validations: {
-                      required: true
-                    },
-                    errorMessages: {
-                      required: 'To geo type is required'
-                    }
-                  },
-                  options: {
-                    type: 'dynamic',
-                    endpoint: 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                    optionLabel: 'codeValue',
-                    optionValue: 'codeValue'
-                  },
-                  placeholder: 'Select geo type',
-                  syncKey: 'fromGeoType',
                 },
                 {
                   name: 'toGeoName',
@@ -7278,17 +7109,16 @@ export class MasterFieldConfigService {
                       required: 'To geo name is required'
                     }
                   },
-
                   placeholder: 'Enter to location',
                   options: {
                     type: 'dependent',
-                    parentField: 'toGeoType',
+                    parentField: 'geoType',
                     // Dynamic endpoints based on geo type selection
                     dynamicEndpoints: {
                       'State': {
                         endpoint: 'state/search-state',
                         optionLabel: 'nameCode',
-                        optionValue: 'id',
+                        optionValue: 'nameCode',
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
@@ -7297,16 +7127,7 @@ export class MasterFieldConfigService {
                       'City': {
                         endpoint: 'city/search-city',
                         optionLabel: 'name',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'name',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'District': {
-                        endpoint: 'district/search-district',
-                        optionLabel: 'name',
-                        optionValue: 'id',
+                        optionValue: 'name',
                         payload: {
                           sortBy: 'name',
                           sortOrder: 'asc'
@@ -7315,61 +7136,11 @@ export class MasterFieldConfigService {
                       'Country': {
                         endpoint: 'country/search-country',
                         optionLabel: 'nameCode',
-                        optionValue: 'id',
+                        optionValue: 'nameCode',
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         }
-                      },
-                      'Suburb': {
-                        endpoint: 'Suburb/search-Suburb',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Subzone': {
-                        endpoint: 'subzone/search-subZone',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Zone': {
-                        endpoint: 'zone/search-zone',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Region': {
-                        endpoint: 'region/search-region',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      },
-                      'Postalcode': {
-                        endpoint: 'postalCode/search-postalCode',
-                        responseTransform: (response: any) => {
-                          const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                          return areas.sort((a: { code: string }, b: { code: string }) =>
-                            a.code.localeCompare(b.code)
-                          );
-                        },
-                        optionLabel: 'code',
-                        optionValue: 'id',
-                        payload: {
-                          include: { area: true }
-                        },
                       }
                     }
                   },

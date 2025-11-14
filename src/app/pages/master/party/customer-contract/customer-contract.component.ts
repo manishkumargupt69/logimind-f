@@ -57,8 +57,8 @@ export class CustomerContractComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.partyService.getContract(payload);
-constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.partyService.getContract(payload);
+  constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -97,7 +97,23 @@ constructor(private route: ActivatedRoute){}
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {})
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      include: {
+        liabilities: { 
+          include: { 
+            mainClauseCode: { select: { codeValue: true } },
+            subClauseCode: { select: { codeValue: true } },
+            rateUoMCode: { select: { codeValue: true } }
+          } 
+        },
+        rateCharts: {
+          include: {
+            rateBasisCode: { select : { codeValue: true } }
+            // geoType: { select : { codeValue: true } },
+          }
+        },
+        versions: true
+      }
     };
     this.partyService.getContract(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
