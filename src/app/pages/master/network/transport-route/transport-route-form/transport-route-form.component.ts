@@ -408,14 +408,23 @@ export class TransportRouteFormComponent implements OnInit {
     // Patch form with model if present (edit mode)
     if (this.model) {
       // First, set geoType so geoName options load
-      this.form.patchValue({ geoType: this.model.geoType });
+      let geoTypeId = this.model.geoType?.id || this.model.geoTypeId;
+      if (!geoTypeId && this.model.geoType?.codeValue && Array.isArray(this.geoTypeOptions)) {
+        // Try to find the ID from geoTypeOptions using codeValue
+        const found = this.geoTypeOptions.find(opt => opt.label === this.model.geoType.codeValue);
+        geoTypeId = found ? found.value : undefined;
+      }
+      if (!geoTypeId && typeof this.model.geoType === 'string') {
+        geoTypeId = this.model.geoType;
+      }
+      this.form.patchValue({ geoType: geoTypeId });
       // Helper to patch all fields and fetch lat/lng
       const patchAllFields = () => {
         this.form.patchValue({
           name: this.model.name,
           fromGeoName: this.model.fromGeoName,
           toGeoName: this.model.toGeoName,
-          transportMode: this.model.transportMode?.id || this.model.transportMode,
+          transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
           fromLatitude: this.model.fromLatitude,
           fromLongitude: this.model.fromLongitude,
           toLatitude: this.model.toLatitude,
@@ -584,18 +593,25 @@ export class TransportRouteFormComponent implements OnInit {
     ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
         this.geoTypeOptions = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
-        // Now patch form in edit mode
+        // Now patch form in edit mode, but only after geoTypeOptions are loaded
         if (this.model) {
-          // Set geoType and trigger valueChanges
-          this.form.get('geoType')?.setValue(this.model.geoType, { emitEvent: true });
+          // Resolve geoTypeId from model
+          let geoTypeId = this.model.geoType?.id || this.model.geoTypeId;
+          if (!geoTypeId && this.model.geoType?.codeValue && Array.isArray(this.geoTypeOptions)) {
+            const found = this.geoTypeOptions.find(opt => opt.label === this.model.geoType.codeValue);
+            geoTypeId = found ? found.value : undefined;
+          }
+          if (!geoTypeId && typeof this.model.geoType === 'string') {
+            geoTypeId = this.model.geoType;
+          }
+          this.form.get('geoType')?.setValue(geoTypeId, { emitEvent: true });
           // Wait for geoName options to load, then patch all fields
           const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
-            // Patch all fields after geoName options are loaded
             this.form.patchValue({
               name: this.model.name,
               fromGeoName: this.model.fromGeoName,
               toGeoName: this.model.toGeoName,
-              transportMode: this.model.transportMode?.id || this.model.transportMode,
+              transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
               fromLatitude: this.model.fromLatitude,
               fromLongitude: this.model.fromLongitude,
               toLatitude: this.model.toLatitude,

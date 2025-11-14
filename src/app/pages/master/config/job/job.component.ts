@@ -107,6 +107,13 @@ export class JobComponent implements OnDestroy {
         "instructions": true,
         "description": true,
         "TaskMaster": true,
+        "createdAt": true,
+        "createdBy": true,
+        "createdById": true,
+        "createdByRole": true,
+        "updateBy": true,
+        "updateAt": true,
+        "clientId": true,
         "jobName": {
           "select": {
             "id": true,
