@@ -16,7 +16,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
         [placeholder]="placeholder || 'Search...'"
         [(ngModel)]="searchString"
         (ngModelChange)="onInputChange($event)"
-        style="width: 100%; padding-right: 2rem;"
+        style="width: 100%;height:2px; padding-right: 2rem;"
       />
       <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
     </div>
