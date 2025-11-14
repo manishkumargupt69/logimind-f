@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { PatternValidator } from '@angular/forms';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
