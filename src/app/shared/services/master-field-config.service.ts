@@ -6535,7 +6535,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 98765432190',
-              transformType: 'numbers-only'
+              transformType: 'uppercase'
             },
             {
               name: 'cin',
