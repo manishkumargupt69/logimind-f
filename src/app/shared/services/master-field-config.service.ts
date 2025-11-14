@@ -5317,7 +5317,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Longitude'
             },
             {
-              name: 'zonId',
+              name: 'zoneId',
               label: 'Zone',
               colClass: 'col-span-3',
               config: {
