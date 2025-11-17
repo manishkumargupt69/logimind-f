@@ -233,13 +233,8 @@ export class ExportButtonsComponent {
 
   download(format: 'excel' | 'csv' | 'pdf') {
     const formatKey = format.charAt(0).toUpperCase() + format.slice(1).toLowerCase(); // Excel, Csv, Pdf
+    
     const payload: any = {
-      page: 1,
-      limit: this.selectedLimit === 'all' ? this.totalItems : this.selectedLimit,
-      filters: this.filters,
-      sortBy: this.sortBy,
-      sortOrder: this.sortOrder,
-      search: this.search,
       [formatKey]: true
     };
 
@@ -254,8 +249,8 @@ export class ExportButtonsComponent {
     this.exportFn(cleanedPayload).subscribe({
       next: (response) => {
         if (response?.data?.url) {
-             const baseUrl = environment.baseUrl.replace(/\/$/, '');
-const fileUrl = baseUrl + (response.data.url.startsWith('/') ? response.data.url : '/' + response.data.url);
+          const baseUrl = environment.baseUrl.replace(/\/$/, '');
+          const fileUrl = baseUrl + (response.data.url.startsWith('/') ? response.data.url : '/' + response.data.url);
           const link = document.createElement('a');
           link.href = fileUrl;
           link.download = ''; // or set a default file name

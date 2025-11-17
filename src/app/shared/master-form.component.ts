@@ -221,7 +221,8 @@ export class MasterFormComponent {
       'po': '/procurement/po',
       'trip': '/master/org/trip',
       'codeType': '/master/quick-code/quick-code',
-      'fleet Traffic': '/master/party/fleet-traffic'
+      'fleet Traffic': '/master/party/fleet-traffic',
+      'HSN Code': '/master/item/hsncode'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
