@@ -57,7 +57,10 @@ export class AccountGroupComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.finance_Service.getAccountGroup(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.finance_Service.getAccountGroup(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -92,19 +95,23 @@ export class AccountGroupComponent {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         accountHead: { select: { headName: true } }
-      }
+      },
+      ...extra
     };
-    this.finance_Service.getAccountGroup(apiPayload).subscribe(response => {
+  }
+
+  getData(payload: any) {
+    this.finance_Service.getAccountGroup(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

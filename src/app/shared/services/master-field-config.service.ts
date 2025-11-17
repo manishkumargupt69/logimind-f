@@ -3482,6 +3482,53 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                optionLabel: 'nameCode',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'itemSubGroupId',
+              label: 'Item Sub Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dependent',
+                endpoint: 'itemSubGroup/search-itemSubGroup',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'itemGroupId',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
               name: 'itemCode',
               label: 'Item Code',
               placeholder: 'e.g., ABCD123',
@@ -3500,7 +3547,6 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercaseWithNumbers',
               specialCase: '-'
-
             },
             {
               name: 'itemName',
@@ -3521,12 +3567,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalize'
 
-            }
-          ]
-        },
-        {
-          group: 'Classification',
-          fields: [
+            },
             {
               name: 'goodsServiceId',
               label: 'Goods/Service',
@@ -3582,33 +3623,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'uomId',
-              label: 'UOM',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'UOM is required'
-                }
-              },
-              placeholder: 'Select UOM',
-              options: {
-                type: 'dynamic',
-                payload: {
-                  filters: { codeType: 'UOM' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                endpoint: 'quick/search-generalCode',
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'purposeId',
               label: 'Purpose',
               colClass: 'col-span-3',
@@ -3634,12 +3648,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-          ]
-        },
-        {
-          group: 'Technical Details',
-          fields: [
+            },
             {
               name: 'partModel',
               label: 'Part/Model',
@@ -3647,7 +3656,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true
+                editable: true,
+                validations: {
+                  required: false,
+                }
               },
               transformType: 'uppercaseWithNumbers',
               specialCase: '- '
@@ -3655,13 +3667,13 @@ export class MasterFieldConfigService {
             },
             {
               name: 'oemid',
-              label: 'OEM ID',
+              label: 'OEM',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Please select an OEM'
@@ -3680,18 +3692,65 @@ export class MasterFieldConfigService {
               placeholder: 'Select an OEM'
             },
             {
+              name: 'weightKg',
+              label: 'Weight (kg)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  required: 'Weight is required',
+                  min: 'Weight must be at least 0',
+                  pattern: 'Weight must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'volume',
+              label: 'Volume (cm³)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  required: 'Weight is required',
+                  min: 'Weight must be at least 0',
+                  pattern: 'Weight must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
               name: 'ghu',
               label: 'GHU',
               colClass: 'col-span-3',
               config: {
                 type: 'checkbox',
-                editable: true
+                editable: true,
+                validations: {
+                  required: false
+                }
               }
             }
           ]
         },
         {
-          group: 'Work Classification',
+          group: 'Maintenance Details',
           fields: [
             {
               name: 'workGroupId',
@@ -3701,10 +3760,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Work group is required'
+                  required: false
                 }
               },
               placeholder: 'e.g., Electrical',
@@ -3728,10 +3784,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Work sub group is required'
+                  required: false
                 }
               },
               placeholder: 'e.g., Panel',
@@ -3746,13 +3799,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-            }
-
-          ]
-        },
-        {
-          group: 'Item Relationships',
-          fields: [
+            },
             {
               name: 'usedInItemCode',
               label: 'Used In Item Code',
@@ -3762,7 +3809,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Z0-9]+$'
+                  pattern: '^[A-Z0-9]+$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'Used in item code must contain only uppercase letters and numbers',
@@ -3770,7 +3818,6 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercaseWithNumbers',
               specialCase: '-'
-
             },
             {
               name: 'defaultFitmentPos',
@@ -3780,7 +3827,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s]+$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'Only letters and spaces are allowed'
@@ -3798,7 +3846,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s]+$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'After use can only contain letters and spaces'
@@ -3807,86 +3856,54 @@ export class MasterFieldConfigService {
               transformType: 'capitalize'
             },
             {
-              name: 'itemGroupId',
-              label: 'Item Group',
+              name: 'expectedLife',
+              label: 'Expected Life (months)',
+              placeholder: 'e.g., 60',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'number',
                 editable: true,
                 validations: {
-                  required: true
+                  min: 0,
+                  pattern: '^\\d+$'
                 },
                 errorMessages: {
-                  required: 'Item group is required'
-                }
-              },
-              placeholder: 'e.g., Spare',
-              options: {
-                type: 'dynamic',
-                endpoint: 'itemGroup/search-itemGroup',
-                optionLabel: 'nameCode',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'itemSubGroupId',
-              label: 'Item Sub Group',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Item sub group is required'
-                }
-              },
-              placeholder: 'e.g., Spare',
-              options: {
-                type: 'dependent',
-                endpoint: 'itemSubGroup/search-itemSubGroup',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                parentField: 'itemGroupId',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  min: 'Expected life must be at least 0',
+                  pattern: 'Expected life must be a valid number'
                 }
               }
             },
           ]
         },
         {
-          group: 'Tax & Compliance',
+          group: 'Classification & Control',
           fields: [
             {
-              name: 'hsnSacCode',
+              name: 'hsnSacCodeId',
               label: 'HSN/SAC Code',
-              placeholder: 'e.g., 12345678',
+              placeholder: 'select code',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{8}$'
                 },
                 errorMessages: {
                   required: 'HSN/SAC code is required',
-                  pattern: 'HSN/SAC code must be exactly 8 digits'
                 }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'hsnCode/search-hsnCode',
+                payload: {
+                  sortBy: 'hsnSacCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'hsnSacCode',
+                optionValue: 'id'
               }
-            }
-          ]
-        },
-        {
-          group: 'Inventory Management',
-          fields: [
+            },
             {
               name: 'invTrackingMethodId',
               label: 'Inventory Tracking',
@@ -3913,7 +3930,38 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
-
+            },
+          ]
+        },
+        {
+          group: 'Inventory Details',
+          fields: [
+            {
+              name: 'fsnCategoryId',
+              label: 'FSN Category',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select FSN category'
+                }
+              },
+              placeholder: 'e.g., Fast Moving',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'FSNCategory' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'minStockLevel',
@@ -3950,12 +3998,7 @@ export class MasterFieldConfigService {
                   pattern: 'Max stock level must be a valid number'
                 }
               }
-            }
-          ]
-        },
-        {
-          group: 'Reorder Settings',
-          fields: [
+            },
             {
               name: 'reorderLevel',
               label: 'Reorder Level',
@@ -4008,13 +4051,9 @@ export class MasterFieldConfigService {
                   min: 'Lead time must be at least 0',
                   pattern: 'Lead time must be a valid number'
                 }
-              }
-            }
-          ]
-        },
-        {
-          group: 'Location & Safety',
-          fields: [
+              },
+              specialCase: '.'
+            },
             {
               name: 'defaultLocation',
               label: 'Default Location',
@@ -4054,7 +4093,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Pricing & Vendor',
+          group: 'Pricing & Costing',
           fields: [
             {
               name: 'purchasePrice',
@@ -4066,13 +4105,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   min: 0,
-                  pattern: '^\\d+(\\.\\d{1,2})?$'
+                  pattern: '^\\d+(\\.\\d{1,2})?$',
+                  required: false
                 },
                 errorMessages: {
                   min: 'Purchase price must be at least 0',
                   pattern: 'Purchase price must be a valid number with up to 2 decimal places'
                 }
-              }
+              },
             },
             {
               name: 'preferredVendorId',
@@ -4082,10 +4122,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Preferred vendor is required'
+                  required: false
                 }
               },
               placeholder: 'Select Vendor',
@@ -4136,18 +4173,14 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  pattern: '^\\d+$'
+                  pattern: '^\\d+$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'Vendor lead time must be a valid number'
                 }
-              }
-            }
-          ]
-        },
-        {
-          group: 'Order & Warranty',
-          fields: [
+              },
+            },
             {
               name: 'moq',
               label: 'Minimum Order Quantity (MOQ)',
@@ -4197,10 +4230,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Asset type is required'
+                  required: false
                 }
               },
               placeholder: 'e.g., Capital Asset',
@@ -4216,7 +4246,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-
             {
               name: 'assetId',
               label: 'Asset ID',
@@ -4226,7 +4255,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Z]{3}-[0-9]+$'
+                  pattern: '^[A-Z]{3}-[0-9]+$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
@@ -4234,30 +4264,19 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalWithHyphenAndNumber'
             },
-
             {
               name: 'serialNumber',
               label: 'Serial Number',
-              placeholder: 'e.g., SN-1234AB',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'checkbox',
                 editable: true,
+                defaultValue: false,
                 validations: {
-                  pattern: '^[a-zA-Z0-9\\-\\/]+$'
-                },
-                errorMessages: {
-                  pattern: 'Serial number can only contain letters, numbers, hyphens, and forward slashes'
+                  required: false
                 }
-              },
-              transformType: 'uppercaseWithNumbers',
-              specialCase: '-'
-            }
-          ]
-        },
-        {
-          group: 'Depreciation & Lifecycle',
-          fields: [
+              }
+            },
             {
               name: 'depreciationMethod',
               label: 'Depreciation Method',
@@ -4267,7 +4286,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[^0-9]*$'
+                  pattern: '^[^0-9]*$',
+                  required: false
                 },
                 errorMessages: {
                   pattern: 'Numbers are not allowed'
@@ -4275,68 +4295,10 @@ export class MasterFieldConfigService {
 
               },
               transformType: 'capitalize'
-
-            },
-
-            {
-              name: 'expectedLife',
-              label: 'Expected Life (months)',
-              placeholder: 'e.g., 60',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  min: 0,
-                  pattern: '^\\d+$'
-                },
-                errorMessages: {
-                  min: 'Expected life must be at least 0',
-                  pattern: 'Expected life must be a valid number'
-                }
-              }
-            },
-            {
-              name: 'fsnCategoryId',
-              label: 'FSN Category',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select FSN category'
-                }
-              },
-              placeholder: 'e.g., Fast Moving',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'FSNCategory' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-
-            {
-              name: 'isActive',
-              label: 'Active/Inactive',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false  // Default to active/checked
-              }
             }
           ]
         }
-      ]
+      ];
     }
     if (master === 'ghu') {
       return [
@@ -5317,7 +5279,7 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Longitude'
             },
             {
-              name: 'zonId',
+              name: 'zoneId',
               label: 'Zone',
               colClass: 'col-span-3',
               config: {
@@ -7128,7 +7090,7 @@ export class MasterFieldConfigService {
                   },
                 },
                 {
-                  name: 'materialType',
+                  name: 'materialTypeId',
                   label: 'Material Type',
                   colClass: 'col-span-3',
                   type: 'select',
@@ -7151,7 +7113,7 @@ export class MasterFieldConfigService {
                   placeholder: 'Enter material type'
                 },
                 {
-                  name: 'vehicleType',
+                  name: 'vehicleTypeId',
                   label: 'Vehicle Type',
                   colClass: 'col-span-3',
                   type: 'select',
@@ -14515,33 +14477,6 @@ export class MasterFieldConfigService {
               placeholder: 'Auto-filled from vendor',
             },
             {
-              name: 'itemNatureId',
-              label: 'Item Nature',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              validations: {
-                required: true
-              },
-              errorMessages: {
-                required: 'Item nature is required'
-              },
-              placeholder: 'Select Item Nature',
-              options: {
-                payload: {
-                  filters: { codeType: 'ItemNature' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'itemGroupId',
               label: 'Item Group Code',
               colClass: 'col-span-3',
@@ -16095,6 +16030,63 @@ export class MasterFieldConfigService {
               transformType: 'none',
               placeholder: 'Enter email'
             }
+          ]
+        }
+      ]
+    }
+    if (master === 'HSN Code') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'hsnSacCode',
+              label: 'HSN/SAC Code',
+              placeholder: 'e.g., 12345678',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^\\d{8}$'
+                },
+                errorMessages: {
+                  required: 'HSN/SAC code is required',
+                  pattern: 'HSN/SAC code must be exactly 8 digits'
+                }
+              }
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                },
+                errorMessages: {
+                  pattern: 'Description can only contain letters, spaces, hyphens, underscores, and dots'
+                }
+              },
+              placeholder: 'Enter Description',
+              specialCase: './-_'
+            },
+            {
+              name: 'gstRate',
+              label: 'GST Rate (%)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { min: 0, required: true },
+                errorMessages: { min: 'GST rate must be positive', required: 'GST rate is required' }
+              },
+              placeholder: 'e.g. 18',
+            },
           ]
         }
       ]

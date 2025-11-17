@@ -12,6 +12,7 @@ import { IstnReceiveComponent } from "./istn-receive/istn-receive.component";
 import { InventoryTransactionComponent } from "./inventory-transaction/inventory-transaction.component";
 import { OnHandComponent } from "./on-hand/on-hand.component";
 import { StockTransferFormComponent } from "./stock-transfer/stock-transfer-form.component";
+import { HSNCodeComponent } from "./hsncode/hsncode.component";
 
 export const ITEM_ROUTES: Routes = [
     {
@@ -122,4 +123,15 @@ export const ITEM_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'hsncode',
+        data: { breadcrumb: 'HSN Code' },
+        component: HSNCodeComponent
+    },
+    {
+        path: 'hsncode/hsncode-form',
+        data: { breadcrumb: 'HSN Code Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    }
 ]

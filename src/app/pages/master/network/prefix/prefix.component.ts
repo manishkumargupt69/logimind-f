@@ -35,7 +35,7 @@ export class PrefixComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -58,7 +58,10 @@ export class PrefixComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.itemService.getArticle(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.NetworkService.getPrefix(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -90,20 +93,20 @@ export class PrefixComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      // include: {
-      //   location: true
-      // }
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
     };
+  }
 
-    this.NetworkService.getPrefix(apiPayload).subscribe(response => {
+  getData(payload: any) {
+    this.NetworkService.getPrefix(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -118,21 +121,7 @@ export class PrefixComponent implements OnDestroy {
       }
     });
   }
-  viewData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['master/network/prefix/prefix-form'], {
-      info: {
-        master: 'prefix',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
-  }
+
   editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -177,7 +166,21 @@ export class PrefixComponent implements OnDestroy {
 
   }
 
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['master/network/prefix/prefix-form'], {
+      info: {
+        master: 'prefix',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

@@ -33,7 +33,7 @@ export class BranchComponent {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -56,7 +56,10 @@ export class BranchComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.NetworkService.getLocation(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.NetworkService.getLocation(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -88,14 +91,14 @@ export class BranchComponent {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         branchStatus: { select: { codeValue: true } },
         branchType: { select: { codeValue: true } },
@@ -104,10 +107,13 @@ export class BranchComponent {
         city: { select: { name: true } },
         user: { select: { nameCode: true } },
         zone: { select: { nameCode: true } }
-      }
+      },
+      ...extra
     };
+  }
 
-    this.NetworkService.getLocation(apiPayload).subscribe(response => {
+  getData(payload: any) {
+    this.NetworkService.getLocation(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

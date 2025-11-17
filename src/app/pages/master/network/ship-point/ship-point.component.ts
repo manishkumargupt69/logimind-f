@@ -33,7 +33,7 @@ export class ShipPointComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '' };
+  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -49,7 +49,10 @@ export class ShipPointComponent implements OnDestroy {
     flex: 1,
     minWidth: 150
   };
-  exportFn = (payload: any) => this.networkService.getShipPoint(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.networkService.getShipPoint(finalPayload);
+  };  
   constructor(private route: ActivatedRoute) { }
   gridOptions = {
     rowSelection: {
@@ -90,22 +93,26 @@ export class ShipPointComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         type: { select: { codeValue: true } },
         postalCode: { select: { code: true } },
         state: { select: { name: true } },
         city: { select: { name: true } },
-      }
+      },
+      ...extra
     };
-    this.networkService.getShipPoint(apiPayload).subscribe(response => {
+  }
+
+  getData(payload: any) {
+    this.networkService.getShipPoint(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

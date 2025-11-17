@@ -54,7 +54,10 @@ export class ServiceNetworkComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.networkService.getServiceNetwork(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.networkService.getServiceNetwork(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -87,21 +90,24 @@ export class ServiceNetworkComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         serviceType: { select: { nameCode: true } },
         subServiceType: { select: { name: true } }
-      }
+      },
+      ...extra
     };
+  }
 
-    this.networkService.getServiceNetwork(apiPayload).subscribe(response => {
+  getData(payload: any) {
+    this.networkService.getServiceNetwork(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
