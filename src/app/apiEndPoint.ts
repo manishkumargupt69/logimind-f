@@ -650,3 +650,10 @@ export const ACCESS_MANAGEMENT_ENDPOINTS = {
     UPDATE: 'accessManagement/update-accessManagement',
     DELETE: 'accessManagement/delete-accessManagement'
 }
+export const HSN_CODE_ENDPOINTS = {
+    ADD: `hsnCode/add-hsnCode`,
+    GET_ALL: `hsnCode/search-hsnCode`,
+    UPDATE: `hsnCode/update-hsnCode`,
+    DELETE: `hsnCode/delete-hsnCode`,
+    GET_DETAIL: `hsnCode/details-hsnCode`
+};

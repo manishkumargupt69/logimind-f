@@ -9,6 +9,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 import { FinanceService } from '../finance.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { A } from 'node_modules/@angular/cdk/activedescendant-key-manager.d-Bjic5obv';
 
 @Component({
   selector: 'app-account',
@@ -57,7 +58,34 @@ export class AccountComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.finance_Service.getAccount(payload);
+
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      search: this.lastPayload.search
+        ? { name: this.lastPayload.search }
+        : {},
+      sortBy: this.lastPayload.sortBy || "createdAt",
+      sortOrder: this.lastPayload.sortOrder || "desc",
+      filters: this.lastPayload.filters || {},
+      include: {
+        accountHead: { select: { headName: true } },
+        accountGroup: { select: { groupName: true } },
+        accountSubGroup: { select: { subGroupName: true } },
+        branch: { select: { nameCode: true } }
+      },
+
+      ...extra // 👈 for export: { format: "Excel" }
+    };
+  }
+
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.finance_Service.getAccount(finalPayload);
+  };
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -84,6 +112,7 @@ export class AccountComponent {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -93,21 +122,7 @@ export class AccountComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        accountHead: { select: { headName: true } },
-        accountGroup: { select: { groupName: true } },
-        accountSubGroup: { select: { subGroupName: true } },
-        branch: { select: { nameCode: true } }
-      }
-    };
-    this.finance_Service.getAccount(apiPayload).subscribe(response => {
+    this.finance_Service.getAccount(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
