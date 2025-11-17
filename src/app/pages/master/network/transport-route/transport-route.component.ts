@@ -57,7 +57,10 @@ export class TransportRouteComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.networkService.getTransportRoute(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.networkService.getTransportRoute(finalPayload);
+  };  
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -85,22 +88,25 @@ export class TransportRouteComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete') ? true : false;
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload && payload.page ? payload.page : 1,
-      limit: payload && payload.limit ? payload.limit : 10,
-      ...(payload && payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload && payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page || 1,
+      limit: this.lastPayload.limit || 10,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         transportMode: { select: { codeValue: true } },
         geoType: { select: { codeValue: true } },
         via: true
-      }
+      },
+      ...extra
     };
+  }
 
-    this.networkService.getTransportRoute(apiPayload).subscribe(response => {
+  getData(payload: any) {
+    this.networkService.getTransportRoute(this.buildPayload()).subscribe(response => {
       this.rowData = response && response.data && response.data.data ? response.data.data : [];
       this.totalItems = response && response.data && response.data.totalRecords ? response.data.totalRecords : 0;
     });
