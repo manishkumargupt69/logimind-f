@@ -74,7 +74,8 @@ import {
   CODETYPE_ENDPOINTS,
   Fleet_TRAFFIC_ENDPOINTS,
   ACCESS_MANAGEMENT_ENDPOINTS,
-  ACCESS_MANAGEMENT_TABLE_ENDPOINTS
+  ACCESS_MANAGEMENT_TABLE_ENDPOINTS,
+  HSN_CODE_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -157,7 +158,8 @@ export class MasterApiService {
       'gsrn': GSRN_ENDPOINTS,
       'trip': TRIP_ENDPOINTS,
       'codeType': CODETYPE_ENDPOINTS,
-      'fleet Traffic': Fleet_TRAFFIC_ENDPOINTS
+      'fleet Traffic': Fleet_TRAFFIC_ENDPOINTS,
+      'HSN Code': HSN_CODE_ENDPOINTS
     };
 
     return endpointMap[master] || null;
