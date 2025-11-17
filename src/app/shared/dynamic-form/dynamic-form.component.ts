@@ -121,6 +121,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  @Input() viewOnly: boolean = false;
   // Internal flag to ensure Proxy for prDetails is only set once
   private _prDetailsProxyInitialized = false;
   /**

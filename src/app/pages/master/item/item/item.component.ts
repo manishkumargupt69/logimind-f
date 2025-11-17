@@ -130,7 +130,21 @@ export class ItemsComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/item/item/item-form'], {
+      info: {
+        master: 'item',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
