@@ -2193,8 +2193,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       limit: 50,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      include: { country: true },
-      select: { id: true, name: true, code: true }
+      include: { country: { select: { id: true, name: true, code: true } } },
+      
     };
     if (searchTerm) {
       payload.filters = { name: { contains: searchTerm } };
