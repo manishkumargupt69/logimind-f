@@ -4668,7 +4668,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'externalLength',
-              label: 'External Length (cm)',
+              label: 'External Length',
               placeholder: 'e.g., 110.5',
               colClass: 'col-span-3',
               config: {
@@ -4689,7 +4689,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalWidth',
-              label: 'External Width(cm)',
+              label: 'External Width',
               placeholder: 'e.g., 85.0',
               colClass: 'col-span-3',
               config: {
@@ -4710,7 +4710,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalHeight',
-              label: 'External Height (cm)',
+              label: 'External Height',
               placeholder: 'e.g., 65.0',
               colClass: 'col-span-3',
               config: {
@@ -4760,7 +4760,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'internalLength',
-              label: 'Internal Length (cm)',
+              label: 'Internal Length',
               placeholder: 'e.g., 100.5',
               colClass: 'col-span-3',
               config: {
@@ -4783,7 +4783,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'internalWidth',
-              label: 'Internal Width (cm)',
+              label: 'Internal Width',
               placeholder: 'e.g., 80.0',
               colClass: 'col-span-3',
               config: {
@@ -4805,7 +4805,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'internalHeight',
-              label: 'Internal Height (cm)',
+              label: 'Internal Height',
               placeholder: 'e.g., 60.0',
               colClass: 'col-span-3',
               config: {

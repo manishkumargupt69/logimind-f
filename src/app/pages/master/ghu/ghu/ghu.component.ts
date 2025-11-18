@@ -105,7 +105,8 @@ setToolbarPermissions() {
         externalUom: {select: {codeValue: true}},
         size: {select: {codeValue: true}},
         ghuCode: {select: {nameCode: true}},
-        material: {select: {nameCode: true}},
+        material: {select: {nameCode: true}}, 
+        compatibilitiesFrom: true ,
         equipment: {
           include: {
             equipment: {select: {nameCode: true}}
