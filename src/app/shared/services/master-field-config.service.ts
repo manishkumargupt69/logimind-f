@@ -3489,7 +3489,10 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
+                },
+                errorMessage: {
+                  required: 'Item group id required'
                 }
               },
               placeholder: 'e.g., Spare',
@@ -3512,7 +3515,10 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
+                  required: true
+                },
+                errorMessage: {
+                  required: 'Item sub group is required'
                 }
               },
               placeholder: 'e.g., Spare',
@@ -3570,7 +3576,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'goodsServiceId',
-              label: 'Goods/Service',
+              label: 'Item Nature',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3746,6 +3752,19 @@ export class MasterFieldConfigService {
                   required: false
                 }
               }
+            },
+            {
+              name: 'serialNumber',
+              label: 'Serial Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
             }
           ]
         },
@@ -3801,23 +3820,27 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'usedInItemCode',
+              name: 'usedInItemCodeId',
               label: 'Used In Item Code',
               placeholder: 'e.g., ABC123',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Z0-9]+$',
                   required: false
-                },
-                errorMessages: {
-                  pattern: 'Used in item code must contain only uppercase letters and numbers',
                 }
               },
-              transformType: 'uppercaseWithNumbers',
-              specialCase: '-'
+              options: {
+                type: 'dynamic',
+                endpoint: 'item/search-item',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
             },
             {
               name: 'defaultFitmentPos',
@@ -4166,7 +4189,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'vendorLeadTime',
-              label: 'Vendor Lead Time',
+              label: 'Vendor Lead Time(Days)',
               placeholder: 'e.g., 14',
               colClass: 'col-span-3',
               config: {
@@ -4248,53 +4271,41 @@ export class MasterFieldConfigService {
             },
             {
               name: 'assetId',
-              label: 'Asset ID',
+              label: 'Asset',
               colClass: 'col-span-3',
               placeholder: 'e.g., AST-1001',
               config: {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Z]{3}-[0-9]+$',
+                  pattern: '^[A-Za-z\\s]{2,50}$',
                   required: false
                 },
                 errorMessages: {
                   pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
                 }
               },
-              transformType: 'capitalWithHyphenAndNumber'
+              tranzsformType: 'capitalize'
             },
             {
-              name: 'serialNumber',
-              label: 'Serial Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'depreciationMethod',
+              name: 'depreciationMethodId',
               label: 'Depreciation Method',
               placeholder: 'e.g., Straight Line',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  pattern: '^[^0-9]*$',
                   required: false
-                },
-                errorMessages: {
-                  pattern: 'Numbers are not allowed'
                 }
-
               },
-              transformType: 'capitalize'
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Depreciation Method' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             }
           ]
         }
@@ -12527,7 +12538,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'purchaserequisition') {
+    if (master === 'PR') {
       return [
         {
           group: 'Basic Information',
