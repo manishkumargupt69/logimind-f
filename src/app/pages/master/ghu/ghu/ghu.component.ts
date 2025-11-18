@@ -106,7 +106,11 @@ setToolbarPermissions() {
         size: {select: {codeValue: true}},
         ghuCode: {select: {nameCode: true}},
         material: {select: {nameCode: true}}, 
-        compatibilitiesFrom: true ,
+        compatibilitiesFrom: {
+          include: {
+            to: {select: {nameCode: true}}
+          }
+        } ,
         equipment: {
           include: {
             equipment: {select: {nameCode: true}}
