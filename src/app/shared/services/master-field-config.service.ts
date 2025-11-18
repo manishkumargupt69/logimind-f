@@ -3476,7 +3476,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'item') {
+if (master === 'item') {
       return [
         {
           group: 'Basic Information',
@@ -3544,9 +3544,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
+                  pattern: '^[A-Z0-9-]+$'
                 },
                 errorMessages: {
                   required: 'Item code is required',
+                  pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                 }
               },
               transformType: 'uppercaseWithNumbers',
@@ -3926,6 +3928,16 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'invTracking',
+              label: 'Inv Tracking',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
               name: 'invTrackingMethodId',
               label: 'Inventory Tracking',
               colClass: 'col-span-3',
@@ -3950,7 +3962,8 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
-              }
+              },
+              showWhen: { field: 'invTracking', value: true }
             },
           ]
         },
