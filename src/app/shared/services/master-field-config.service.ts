@@ -2919,7 +2919,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Microwave Oven',
               specialCase: "-./#&, ()'",
-              transformType: 'capitalize'
+              transformType: 'capitalWithNumber'
             },
             {
               name: 'articleDescription',
@@ -3544,15 +3544,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z0-9-]+$'
                 },
                 errorMessages: {
                   required: 'Item code is required',
-                  pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                 }
               },
               transformType: 'uppercaseWithNumbers',
-              specialCase: '-'
+              specialCase: '- '
             },
             {
               name: 'itemName',
@@ -4314,392 +4312,544 @@ export class MasterFieldConfigService {
     if (master === 'ghu') {
       return [
         {
-          name: 'name',
-          label: 'Name',
-          placeholder: "Name",
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$'
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'ghuCodeId',
+              label: 'GHU',
+              placeholder: "Name",
+              colClass: 'col-span-3',
+              linkKey: 'item',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Name is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'item/search-item',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { ghu: true } }
+              }
             },
-            errorMessages: {
-              required: 'Name is required',
-              pattern: 'Name must be contain valid characters only'
+            {
+              name: 'description',
+              label: 'Description',
+              placeholder: "e.g., Plastic Container - Large",
+              colClass: 'col-span-3',
+              transformType: 'capitalize',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description must be and contain valid characters only'
+                },
+              }
+            },
+            {
+              name: 'sizeId',
+              label: 'Size',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Size'
+                }
+              },
+              placeholder: 'Select a size',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Size' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'reUsable',
+              label: 'Reusable',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'materialId',
+              label: 'Material',
+              placeholder: 'e.g., Plastic / Steel',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Material is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'material/search-material',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'checkWeightConstraints',
+              label: 'Check Weight Constraints',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false  // Default to checking weight constraints
+              }
+            },
+            {
+              name: 'checkVolumeConstraints',
+              label: 'Check Volume Constraints',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'equipment',
+              label: 'Handling Equipments',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'equipmentId',
+                      label: 'Equipment',
+                      unique: true,
+                      placeholder: 'Select Equipment',
+                      type: 'select',
+                      validations: { required: true },
+                      errorMessages: { required: 'Equipment is required' },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'equipment/search-equipment', // <-- Typo here
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                      }
+                    },
+                    {
+                      name: 'quantity',
+                      label: 'Quantity',
+                      type: 'number',
+                      validations: {
+                        required: true,
+                        min: 0
+                      },
+                      errorMessages: {
+                        required: 'Quantity is required'
+                      }
+                    },
+                    {
+                      name: 'instruction',
+                      label: 'Instruction ',
+                      unique: true,
+                      type: 'text',
+                      validations: {
+                        required: false
+                      },
+                      errorMessages: { required: 'Instruction is required' },
+                      placeholder: 'Instruction'
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 10,
+                  minRows: 0
+                }
+              },
+            },
+            {
+              name: 'incompatibility',
+              label: 'Trip Incompatibility',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'toId',
+                      label: 'GHU',
+                      unique: true,
+                      type: 'select',
+                      placeholder: 'Select ghu',
+                      validations: { required: true },
+                      errorMessages: { required: 'GHU is required' },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'ghu/search-ghu',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                      }
+                    },
+                    {
+                      name: 'description',
+                      label: 'Description ',
+                      unique: true,
+                      type: 'text',
+                      validations: {
+                        required: false
+                      },
+                      placeholder: 'Description'
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 10,
+                  minRows: 0
+                }
+              },
             }
-          },
-          transformType: 'capitalize'
+          ]
         },
         {
-          name: 'description',
-          label: 'Description',
-          placeholder: "e.g., Plastic Container - Large",
-          colClass: 'col-span-3',
-          transformType: 'capitalize',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
+          group: 'Weight',
+          fields: [
+            {
+              name: 'tareWeight',
+              label: 'Tare Weight(kg)',
+              placeholder: 'e.g., 5.5',
+              colClass: 'col-span-3',
+              linkedTo: 'item',
+              linkedField: 'weightKg',
+              config: {
+                type: 'number',
+                editable: false,
+                required: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'Tare weight is required',
+                  pattern: 'Tare weight must be a valid number',
+                  min: 'Tare weight cannot be negative'
+                }
+              }
             },
-            errorMessages: {
-              required: 'Description is required',
-              pattern: 'Description must be and contain valid characters only'
+            {
+              name: 'maxWeight',
+              label: 'Max Weight (kg) ',
+              placeholder: 'e.g., 100',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d+$'
+                },
+                errorMessages: {
+                  min: 'Max stock level must be at least 0',
+                  pattern: 'Max stock level must be a valid number'
+                }
+              }
             },
-          }
-        },
-        {
-          name: 'sizeId',
-          label: 'Size',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              syncKey: 'uomId',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Uom is required'
+                }
+              },
+              placeholder: 'Select UOM',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
-            errorMessages: {
-              required: 'Please select a Size'
-            }
-          },
-          placeholder: 'Select a size',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Size' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
+          ]
         },
         {
-          name: 'tareWeight',
-          label: 'Tare Weight',
-          placeholder: 'e.g., 5.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            required: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0
+          group: 'Volume',
+          fields: [
+            {
+              name: 'internalVolume',
+              label: 'Internal Volume (cm³)',
+              placeholder: 'e.g., 5.5',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                required: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'Internal volume is required',
+                  pattern: 'Internal volume must be a valid number',
+                  min: 'Internal volume cannot be negative'
+                }
+              }
             },
-            errorMessages: {
-              required: 'Tare weight is required',
-              pattern: 'Tare weight must be a valid number',
-              min: 'Tare weight cannot be negative'
-            }
-          }
-        },
-        {
-          name: 'capacity',
-          label: 'Capacity',
-          placeholder: 'e.g., 50.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 100000
+            {
+              name: 'externalVolume',
+              label: 'External Volume (cm³)',
+              placeholder: 'e.g., 5.5',
+              colClass: 'col-span-3',
+              linkedTo: 'item',
+              linkedField: 'volume',
+              config: {
+                type: 'number',
+                editable: false,
+                required: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'Tare weight is required',
+                  pattern: 'Tare weight must be a valid number',
+                  min: 'Tare weight cannot be negative'
+                }
+              }
             },
-            errorMessages: {
-              required: 'Capacity is required',
-              pattern: 'Capacity must be a valid number',
-              min: 'Capacity cannot be negative',
-              max: 'Capacity cannot exceed 100,000'
-            }
-          }
+          ]
         },
         {
-          name: 'uomId',
-          label: 'UOM',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
+          group: 'External Dimensions',
+          fields: [
+            {
+              name: 'externalLength',
+              label: 'External Length',
+              placeholder: 'e.g., 110.5',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'External length is required',
+                  pattern: 'External length must be a valid number',
+                  min: 'External length cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'Uom is required'
-            }
-          },
-          placeholder: 'Select UOM',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-          syncKey: 'uomId',
-        },
-        {
-          name: 'internalUomId',
-          label: 'Internal UOM',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
+            {
+              name: 'externalWidth',
+              label: 'External Width',
+              placeholder: 'e.g., 85.0',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'External width is required',
+                  pattern: 'External width must be a valid number',
+                  min: 'External width cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'Internal Uom is required'
-            }
-          },
-          syncKey: 'uomId',
-          placeholder: 'Select Internal UOM',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-        },
-        {
-          name: 'externalLength',
-          label: 'External Length (cm)',
-          placeholder: 'e.g., 110.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+            {
+              name: 'externalHeight',
+              label: 'External Height',
+              placeholder: 'e.g., 65.0',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'External height is required',
+                  pattern: 'External height must be a valid number',
+                  min: 'External height cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'External length is required',
-              pattern: 'External length must be a valid number',
-              min: 'External length cannot be negative',
-              max: 'External length cannot exceed 10,000'
-            }
-          },
-          specialCase: '.'
-        },
-        {
-          name: 'externalWidth',
-          label: 'External Width(cm)',
-          placeholder: 'e.g., 85.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+            {
+              name: 'externalUomId',
+              label: 'External UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'External Uom is required'
+                }
+              },
+              syncKey: 'uomId',
+              placeholder: 'Select External UOM',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
-            errorMessages: {
-              required: 'External width is required',
-              pattern: 'External width must be a valid number',
-              min: 'External width cannot be negative',
-              max: 'External width cannot exceed 10,000'
-            }
-          },
-          specialCase: '.'
+          ]
         },
         {
-          name: 'externalHeight',
-          label: 'External Height (cm)',
-          placeholder: 'e.g., 65.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+          group: 'Internal Dimensions',
+          fields: [
+            {
+              name: 'internalLength',
+              label: 'Internal Length',
+              placeholder: 'e.g., 100.5',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                required: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'Internal length is required',
+                  pattern: 'Internal length must be a valid number',
+                  dimensionMismatch: 'Internal length cannot be greater than external length',
+                  min: 'Internal length cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'External height is required',
-              pattern: 'External height must be a valid number',
-              min: 'External height cannot be negative',
-              max: 'External height cannot exceedd'
-            }
-          },
-          specialCase: '.'
-        },
-        {
-          name: 'internalLength',
-          label: 'Internal Length (cm)',
-          placeholder: 'e.g., 100.5',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            required: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+            {
+              name: 'internalWidth',
+              label: 'Internal Width',
+              placeholder: 'e.g., 80.0',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'Internal width is required',
+                  pattern: 'Internal width must be a valid number',
+                  dimensionMismatch: 'Internal width cannot be greater than external width',
+                  min: 'Internal width cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'Internal length is required',
-              pattern: 'Internal length must be a valid number',
-              dimensionMismatch: 'Internal length cannot be greater than external length',
-              min: 'Internal length cannot be negative',
-              max: 'Internal length cannot exceed 10,000'
-            }
-          },
-          specialCase: '.'
-        },
-        {
-          name: 'internalWidth',
-          label: 'Internal Width (cm)',
-          placeholder: 'e.g., 80.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+            {
+              name: 'internalHeight',
+              label: 'Internal Height',
+              placeholder: 'e.g., 60.0',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[0-9]+(\\.[0-9]+)?$',
+                  min: 0
+                },
+                errorMessages: {
+                  required: 'Internal height is required',
+                  pattern: 'Internal height must be a valid number',
+                  dimensionMismatch: 'Internal height cannot be greater than external height',
+                  min: 'Internal height cannot be negative',
+                }
+              },
+              specialCase: '.'
             },
-            errorMessages: {
-              required: 'Internal width is required',
-              pattern: 'Internal width must be a valid number',
-              dimensionMismatch: 'Internal width cannot be greater than external width',
-              min: 'Internal width cannot be negative',
-              max: 'Internal width cannot exceed 10,000'
-            }
-          },
-          specialCase: '.'
-        },
-        {
-          name: 'internalHeight',
-          label: 'Internal Height (cm)',
-          placeholder: 'e.g., 60.0',
-          colClass: 'col-span-3',
-          config: {
-            type: 'number',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[0-9]+(\\.[0-9]+)?$',
-              min: 0,
-              max: 10000
+            {
+              name: 'internalUomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Internal Uom is required'
+                }
+              },
+              syncKey: 'uomId',
+              placeholder: 'Select Internal UOM',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
-            errorMessages: {
-              required: 'Internal height is required',
-              pattern: 'Internal height must be a valid number',
-              dimensionMismatch: 'Internal height cannot be greater than external height',
-              min: 'Internal height cannot be negative',
-              max: 'Internal height cannot exceed 10,000'
-            }
-          },
-          specialCase: '.'
-        },
-        {
-          name: 'externalUomId',
-          label: 'External UOM',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'External Uom is required'
-            }
-          },
-          syncKey: 'uomId',
-          placeholder: 'Select External UOM',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-        },
-        {
-          name: 'material',
-          label: 'Material',
-          placeholder: 'e.g., Plastic / Steel',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            validations: {
-              required: true,
-              pattern: '^[a-zA-Z /-]{3,50}$'
-            },
-            errorMessages: {
-              required: 'Material is required',
-              pattern: 'Material must be contain valid characters only'
-            }
-          },
-          transformType: 'capitalize',
-        },
-        {
-          name: 'checkWeightConstraints',
-          label: 'Check Weight Constraints',
-          colClass: 'col-span-3',
-          config: {
-            type: 'checkbox',
-            editable: true,
-            defaultValue: false  // Default to checking weight constraints
-          }
-        },
-        {
-          name: 'checkVolumeConstraints',
-          label: 'Check Volume Constraints',
-          colClass: 'col-span-3',
-          config: {
-            type: 'checkbox',
-            editable: true
-          }
-        },
-        {
-          name: 'statusId',
-          label: 'Status',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Status is required'
-            }
-          },
-          placeholder: 'Select Status',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-        },
-        {
-          name: 'reusable',
-          label: 'Reusable',
-          colClass: 'col-span-3',
-          config: {
-            type: 'checkbox',
-            editable: true
-          }
+          ]
         }
       ]
     }
