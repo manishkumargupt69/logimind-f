@@ -1353,7 +1353,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return fields.filter(field => {
       if (field.hide === true) return false; // Hide from UI only
       if (!field.showWhen) return true;
-      return this.evaluateShowWhen(field.showWhen, formValue);
+      const isVisible = this.evaluateShowWhen(field.showWhen, formValue);
+      // If field is a dropdown and just became visible, trigger dynamic options load
+      if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
+        // Only load if not already loaded
+        const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+        if (!this.fieldOptions[key] || this.fieldOptions[key].length === 0) {
+          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+            this.fieldOptions[key] = options;
+          });
+        }
+      }
+      return isVisible;
     });
   }
   updateDynamicValidators() {
