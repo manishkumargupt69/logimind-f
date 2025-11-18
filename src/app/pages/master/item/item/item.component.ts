@@ -112,7 +112,10 @@ export class ItemsComponent implements OnDestroy {
         itemSubGroup: { select: { nameCode: true } },
         invTrackingMethod: { select: { codeValue: true } },
         assetType: { select: { codeValue: true } },
-        fsnCategory: { select: { codeValue: true } }
+        fsnCategory: { select: { codeValue: true } },
+        depreciationMethod: { select: { codeValue: true } },
+        hsnSacCode: { select: {hsnSacCode: true}},
+        usedInItemCode: { select: { nameCode: true } }
       }
     };
     this.itemService.getItem(apiPayload).subscribe(response => {
