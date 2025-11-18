@@ -130,7 +130,7 @@ export class PurchaserequisitionComponent {
   async addData() {
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
       info: {
-        master: 'purchaserequisition',
+        master: 'PR',
         initialValue: {},
         returnUrl: this.router.url,
         options: { showSubmitButton: true }
@@ -155,7 +155,7 @@ export class PurchaserequisitionComponent {
     }
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
       info: {
-        master: 'purchaserequisition',
+        master: 'PR',
         initialValue: selected,
         returnUrl: this.router.url,
         options: { showSubmitButton: true }
