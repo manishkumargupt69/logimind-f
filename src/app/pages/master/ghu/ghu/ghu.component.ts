@@ -103,7 +103,14 @@ setToolbarPermissions() {
         uom: {select: {codeValue: true}},
         internalUom: {select: {codeValue: true}},
         externalUom: {select: {codeValue: true}},
-        size: {select: {codeValue: true}}
+        size: {select: {codeValue: true}},
+        ghuCode: {select: {nameCode: true}},
+        material: {select: {nameCode: true}},
+        equipment: {
+          include: {
+            equipment: {select: {nameCode: true}}
+          }
+        }
       }
     };
     this.ghuService.getGHU(apiPayload).subscribe(response => {
