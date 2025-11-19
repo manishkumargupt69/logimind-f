@@ -85,6 +85,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     customer: 'customer/search-customer',
     consignorConsignee: 'consignorConsignee/search-consignorConsignee',
     service: 'service/search-service',
+    subService: 'subService/search-subService',
     material: 'material/search-material',
     quickCode: 'quick/search-generalCode',
     ghu: 'GHU/search-GHU'
@@ -183,6 +184,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   chargeTypeOptions: any[] = [];
   customerOptions: any[] = [];
   transportSubServiceIdOptions: any[] = [];
+  selectedTransportServiceTypeId: string | null = null;
   BookingServiceOptions: any[] = [];
   ghuOptions: any[] = [];
   UOMIdOptions: any[] = [];
@@ -480,6 +482,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Initialize form first
     this.initializeForm();
+    // Listen for changes to transportServiceTypeId to trigger sub service loading
+    this.bookingForm.get('transportServiceTypeId')?.valueChanges.subscribe((val) => {
+      this.onTransportServiceTypeChange(val);
+    });
     // Now set booking location from local storage (so form exists for patching)
     this.setBookingLocationFromStorage();
 
@@ -1088,7 +1094,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadTaxRateOptions();
     this.loadChargeTypeOptions();
     this.loadUOMIdOptions();
-    this.loadTransportSubServiceIdOptions();
     this.loadRiskCoverOptions();
     this.loadBookingStatusOptions();
     // this.loadConsignorConsigneeOptions();
@@ -2177,30 +2182,49 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
   // Typeahead handler and loader for Transport Sub Service
   onTransportSubServiceIdTypeahead(event: any): void {
-    this.loadTransportSubServiceIdOptions(event?.filter ?? '');
+    const transportServiceTypeId = this.bookingForm?.get('transportServiceTypeId')?.value;
+    if (transportServiceTypeId) {
+      this.loadTransportSubServiceIdOptions(transportServiceTypeId, event?.filter ?? '');
+    } else {
+      this.transportSubServiceIdOptions = [];
+    }
   }
-  loadTransportSubServiceIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+  loadTransportSubServiceIdOptions(transportServiceTypeId: string, searchTerm: string = ''): void {
+    if (!transportServiceTypeId) {
+      this.transportSubServiceIdOptions = [];
+      return;
+    }
+    const endpoint = environment.baseUrl + this.endpoints.subService;
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'name',
       sortOrder: 'asc',
-      filters: { codeType: 'TransportSubServiceId' }
+      filters: {
+        serviceMasterId: { eq: transportServiceTypeId }
+      }
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters.name = { contains: searchTerm };
     }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.transportSubServiceIdOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
+          label: item.name || item.label || item.codeValue,
+          value: item.id || item.value
         }));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
       });
+  }
+  onTransportServiceTypeChange(event: any): void {
+    const selectedId = event?.value || event;
+    this.selectedTransportServiceTypeId = selectedId;
+    if (this.bookingForm) {
+      this.bookingForm.get('transportSubServiceId')?.setValue(null);
+    }
+    this.transportSubServiceIdOptions = [];
+    if (selectedId) {
+      this.loadTransportSubServiceIdOptions(selectedId);
+    }
   }
 
   onConsignorDropdownTypeahead(event: any): void {
@@ -2316,6 +2340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       .subscribe((response: any) => {
         this.riskCoverOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.codeValue,
+          // ...existing code...
           value: item.id
         }));
       }, (error: any) => {
@@ -2866,19 +2891,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized loader for TransportServiceType with typeahead and common service
   private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Adjust if needed
+    const endpoint = environment.baseUrl + this.endpoints.service; // Adjust if needed
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { codeType: 'TransportServiceType' }
     };
     if (searchTerm) {
-      payload.filters.codeValue = { contains: searchTerm };
+      payload.filters.nameCode = { contains: searchTerm };
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', payload)
       .subscribe((response: any) => {
         this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
