@@ -105,7 +105,8 @@ export class MaterialComponent implements OnDestroy {
       include: {
         Instruction: {
           include: { instruction: { select: { nameCode: true } } }
-        }
+        },
+        hsnCode: { select: { hsnSacCode: true } },
       }
     };
 

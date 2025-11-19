@@ -1091,12 +1091,12 @@
                     
                     <div class="form-field" *ngIf="isFieldVisible('UOMId')">
                       <label>
-                        UOMId <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
+                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
                       </label>
                       <p-select 
                         [options]="UOMIdOptions" 
                         formControlName="UOMId"
-                        placeholder="Select UOMId"
+                        placeholder="Select UOM"
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
