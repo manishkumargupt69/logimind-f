@@ -1,7 +1,6 @@
 
+
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
-
-
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -74,7 +73,8 @@ ModuleRegistry.registerModules([]);
       [showDeleteLabel]="showDeleteLabel"
       [showViewLabel]="showViewLabel"
       [enableAdd]="true"
-      [enableView]="true"
+      [enableView]="enableView"
+     
       [enableDelete]="selectedRow"
       [enableCustomize]="!isReadOnlySettings"
       [showCustomize]="isOwner"
@@ -100,8 +100,8 @@ ModuleRegistry.registerModules([]);
       [enableRetry]="enableRetry"
       (retry)="onRetryClicked()"
       (add)="add.emit()"
-      (view)="emitPayload()"
       (edit)="edit.emit(selectedRow)"
+      (view)="view.emit(selectedRow)"
       (customize)="openColumnSettings()"
       (delete)="emitSelectedIdsForDelete()"
       (clearFilters)="onClearFilters()"
@@ -309,6 +309,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() addApproval = new EventEmitter<void>();
   @Output() confirmBr = new EventEmitter<void>();
   @Output() confirmCn = new EventEmitter<void>();
+
+  @Output() view = new EventEmitter<any>();
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
@@ -1044,6 +1046,13 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   get enableEdit() {
+    if (Array.isArray(this.selectedRow)) {
+      return this.selectedRow.length === 1;
+    }
+    return !!this.selectedRow;
+  }
+
+  get enableView() {
     if (Array.isArray(this.selectedRow)) {
       return this.selectedRow.length === 1;
     }
