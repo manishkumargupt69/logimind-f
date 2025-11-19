@@ -129,6 +129,21 @@ export class PostalCodeComponent implements OnDestroy {
       }
     });
   }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/geo-location/postal-code/postal-code-form'], {
+      info: {
+        master: 'postalCode',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
 
   editData(row: any) {
     if (!row) {

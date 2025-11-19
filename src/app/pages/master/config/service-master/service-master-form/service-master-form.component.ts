@@ -25,6 +25,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 })
 export class ServiceMasterFormComponent implements OnInit {
   public isEditMode = false;
+  viewOnly = false;
+
   private commonFunctionService = inject(CommonFunctionService);
   // Centralized API endpoints
   endpoints = {
@@ -131,6 +133,11 @@ export class ServiceMasterFormComponent implements OnInit {
   newServiceDescription: string = '';
 
   ngOnInit(): void {
+    // Detect viewOnly mode from navigation state
+    const nav = window.history.state;
+    if (nav && nav.viewOnly) {
+      this.viewOnly = true;
+    }
     // Prefill form if data is passed via router state
     const formData = this.navigationDataService.getData();
     if (formData) {

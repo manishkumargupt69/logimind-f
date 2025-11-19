@@ -33,6 +33,7 @@ export class WorkEngineFormComponent implements OnInit {
   roleOptions: any[] = [];
   submitted = false;
   dateError: string | null = null;
+  viewOnly: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -99,11 +100,15 @@ export class WorkEngineFormComponent implements OnInit {
         });
       }
     }
+    // Detect viewOnly mode from navigation state
+    if (state && state.viewOnly) {
+      this.viewOnly = true;
+      this.form.disable({ emitEvent: false });
+    }
     this.loadDocumentTypeOptions();
     this.loadDepartmentOptions();
     this.loadLevelOptions();
     this.loadRoleOptions();
-
     // No custom typeahead subscriptions; use dropdown filter event and commonFunctionService.typeaheadDropdown as in service master form.
   }
 

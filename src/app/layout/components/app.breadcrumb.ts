@@ -72,6 +72,7 @@ export class AppBreadcrumb implements AfterViewInit {
 
     private updateBreadcrumbs() {
         const url = this.router.url.split('?')[0].split('#')[0];
+        console.log('[Breadcrumb Debug] Current route:', url);
 
         // Recursively search the menu tree for the deepest match by routeLink or componentName
         function findPath(menu: any[], matcher: (item: any) => boolean, path: any[] = []): any[] | null {
@@ -102,10 +103,20 @@ export class AppBreadcrumb implements AfterViewInit {
             return false;
         };
         let breadcrumbPath = findPath(this.sidebarMenuTree, matcher) || [];
-        let breadcrumbs: Breadcrumb[] = breadcrumbPath.map(item => ({
-            label: item.label || '',
-            url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
-        }));
+        console.log('[Breadcrumb Debug] Matched breadcrumb path:', breadcrumbPath.map(i => ({ label: i.label, routerLink: i.routerLink, componentName: i.componentName })));
+        // Only show breadcrumbs if the last item in the path has a routerLink that matches the current route exactly
+        let breadcrumbs: Breadcrumb[] = [];
+        if (
+            breadcrumbPath.length > 0 &&
+            breadcrumbPath[breadcrumbPath.length - 1].routerLink &&
+            Array.isArray(breadcrumbPath[breadcrumbPath.length - 1].routerLink) &&
+            ('/' + breadcrumbPath[breadcrumbPath.length - 1].routerLink.join('/')).replace(/\/+/g, '/') === url
+        ) {
+            breadcrumbs = breadcrumbPath.map(item => ({
+                label: item.label || '',
+                url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
+            }));
+        }
 
         // If on a form route, extract the first word (parent) and build the menu path up to that parent
         const currentRoute = this.router.routerState.snapshot.root;
@@ -138,12 +149,17 @@ export class AppBreadcrumb implements AfterViewInit {
                 const menuLabel = item.label || '';
                 return normalizeLabel(menuLabel) === normalizeLabel(parentLabel!);
             }) || [];
-            const parentBreadcrumbs: Breadcrumb[] = parentPath.map(item => ({
-                label: item.label || '',
-                url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
-            }));
-            // Show full path: menu up to parent (all ancestors), then form
-            breadcrumbs = [...parentBreadcrumbs, formBreadcrumb];
+            if (parentPath.length > 0) {
+                const parentBreadcrumbs: Breadcrumb[] = parentPath.map(item => ({
+                    label: item.label || '',
+                    url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
+                }));
+                // Show full path: menu up to parent (all ancestors), then form
+                breadcrumbs = [...parentBreadcrumbs, formBreadcrumb];
+            } else {
+                // If no parent path in menu, do not show any breadcrumb
+                breadcrumbs = [];
+            }
         }
 
         // Remove duplicates (by label)

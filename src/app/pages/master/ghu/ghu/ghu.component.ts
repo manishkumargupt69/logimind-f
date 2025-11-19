@@ -57,39 +57,39 @@ export class GhuComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
-constructor(private route: ActivatedRoute){}
+  exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
+  constructor(private route: ActivatedRoute) { }
 
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
-}
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+  }
 
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-  this.showView = permissions.includes('read');
-  this.showAdd = permissions.includes('write');
-  this.showEdit = permissions.includes('write');
-  this.showDelete = permissions.includes('delete');
-}
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   getData(payload: any) {
     const apiPayload = {
@@ -99,21 +99,21 @@ setToolbarPermissions() {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include:{
-        uom: {select: {codeValue: true}},
-        internalUom: {select: {codeValue: true}},
-        externalUom: {select: {codeValue: true}},
-        size: {select: {codeValue: true}},
-        ghuCode: {select: {nameCode: true}},
-        materialType: {select: {codeValue: true}}, 
+      include: {
+        uom: { select: { codeValue: true } },
+        internalUom: { select: { codeValue: true } },
+        externalUom: { select: { codeValue: true } },
+        size: { select: { codeValue: true } },
+        ghuCode: { select: { nameCode: true } },
+        materialType: { select: { codeValue: true } },
         compatibilitiesFrom: {
           include: {
-            to: {select: {nameCode: true}}
+            to: { select: { nameCode: true } }
           }
-        } ,
+        },
         equipment: {
           include: {
-            equipment: {select: {nameCode: true}}
+            equipment: { select: { nameCode: true } }
           }
         }
       }
@@ -124,7 +124,7 @@ setToolbarPermissions() {
     });
   }
 
- async addData() {
+  async addData() {
     this.router.navigate(['/master/ghu/ghu/ghu-form'], {
       info: {
         master: 'ghu',
@@ -141,7 +141,7 @@ setToolbarPermissions() {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
       info: {
         master: 'ghu',
         initialValue: selected,
@@ -149,7 +149,21 @@ setToolbarPermissions() {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+      info: {
+        master: 'ghu',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

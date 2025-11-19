@@ -156,6 +156,21 @@ export class CustomerComponent implements OnDestroy {
       }
     });
   }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/customer/customer-form'], {
+      info: {
+        master: 'customer',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)

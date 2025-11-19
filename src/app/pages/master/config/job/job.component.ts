@@ -163,6 +163,7 @@ export class JobComponent implements OnDestroy {
     this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
   }
 
+
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 

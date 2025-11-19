@@ -17,7 +17,7 @@
       class="px-6 py-3 rounded-md border-l-4 flex items-center"
     >
       <span class="text-base font-semibold tracking-wide">
-        {{ pageTitle }}
+        {{ pageTitle }} 
       </span>
     </div>
   </div>
@@ -95,8 +95,8 @@
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
         [maxlength]="field.config?.validations?.maxlength"
-        [disabled]="field.config?.editable === false"
-        [readonly]="field.config?.editable === false"
+        [disabled]="viewOnly ||field.config?.editable === false"
+        [readonly]="viewOnly ||field.config?.editable === false"
         appInputTransform
         [transformType]="field.transformType"
         [specialCase]="field.specialCase"  
@@ -110,49 +110,72 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
-        [disabled]="field.config?.editable === false"
-        [readonly]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
+        [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
       ></textarea>
     </ng-template>
 
     <ng-template #selectField let-field>
-      <p-dropdown
-        [id]="field?.name"
-        [formControlName]="field?.name"
-        [options]="getFieldOptions(field?.name)"
-        [optionLabel]="resolveOptionLabel(field)"
-        [optionValue]="resolveOptionValue(field)"
-        [placeholder]="field?.placeholder"
-        [filter]="field?.filter ?? true"
-        (onFilter)="onDropdownTypeahead($event, field)"
-        [appendTo]="'body'"
-        [showClear]="true"
-        [disabled]="field.config?.editable === false"
-        [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-        [style]="{ minHeight: '2.5rem', height: '3.1rem' }"
-      >
-      </p-dropdown>
+      <ng-container *ngIf="!viewOnly; else selectViewOnly">
+        <p-dropdown
+          [id]="field?.name"
+          [formControlName]="field?.name"
+          [options]="getFieldOptions(field?.name)"
+          [optionLabel]="resolveOptionLabel(field)"
+          [optionValue]="resolveOptionValue(field)"
+          [placeholder]="field?.placeholder"
+          [filter]="field?.filter ?? true"
+          (onFilter)="onDropdownTypeahead($event, field)"
+          [appendTo]="'body'"
+          [showClear]="true"
+          [disabled]="field.config?.editable === false"
+          [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
+          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
+          [style]="{ minHeight: '2.5rem', height: '3.1rem' }"
+        >
+        </p-dropdown>
+      </ng-container>
+      <ng-template #selectViewOnly>
+        <div
+          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] flex items-center p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          [ngClass]="getResponsiveColClass(field)"
+        >
+          {{ getDropdownDisplayValue(field) }}
+        </div>
+      </ng-template>
     </ng-template>
 
     <ng-template #multiSelectField let-field>
-      <p-multiSelect
-        [id]="field?.name"
-        [formControlName]="field?.name"
-        [options]="getFieldOptions(field?.name)"
-        [optionLabel]="resolveOptionLabel(field)"
-        [optionValue]="resolveOptionValue(field)"
-        [placeholder]="field?.placeholder"
-        [display]="'chip'"
-        [filter]="true"
-        (onFilter)="onDropdownTypeahead($event, field)"
-        [showToggleAll]="true"
-        [appendTo]="'body'"
-        [disabled]="field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-        [style]="{ minHeight: '3.2rem', height: '3.2rem' }"
-      />
+      <ng-container *ngIf="!viewOnly; else multiSelectViewOnly">
+        <p-multiSelect
+          [id]="field?.name"
+          [formControlName]="field?.name"
+          [options]="getFieldOptions(field?.name)"
+          [optionLabel]="resolveOptionLabel(field)"
+          [optionValue]="resolveOptionValue(field)"
+          [placeholder]="field?.placeholder"
+          [display]="'chip'"
+          [filter]="true"
+          (onFilter)="onDropdownTypeahead($event, field)"
+          [showToggleAll]="true"
+          [appendTo]="'body'"
+          [disabled]="field.config?.editable === false"
+          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
+          [style]="{ minHeight: '3.2rem', height: '3.2rem' }"
+        />
+      </ng-container>
+      <ng-template #multiSelectViewOnly>
+        <div
+          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[3.2rem] flex items-center flex-wrap gap-1 p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          [ngClass]="getResponsiveColClass(field)"
+        >
+          <ng-container *ngIf="getMultiSelectDisplayValue(field).length; else noValue">
+            <span *ngFor="let val of getMultiSelectDisplayValue(field)" class="bg-blue-100 text-blue-700 rounded px-2 py-1 text-xs mr-1 mb-1">{{ val }}</span>
+          </ng-container>
+          <ng-template #noValue><span class="text-gray-400">-</span></ng-template>
+        </div>
+      </ng-template>
     </ng-template>
 
     <ng-template #checkboxField let-field>
@@ -160,7 +183,7 @@
         [inputId]="field?.name"
         [formControlName]="field?.name"
         binary="true"
-        [disabled]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
       >
       </p-checkbox>
@@ -172,7 +195,7 @@
           [inputId]="field?.name + '_' + opt.value"
           [formControlName]="field?.name"
           [value]="opt.value"
-          [disabled]="field.config?.editable === false"
+          [disabled]="viewOnly || field.config?.editable === false"
           [ngClass]="getResponsiveColClass(field) + ' w-full'"
         >
         </p-radioButton>
@@ -188,7 +211,7 @@
         [minDate]="field?.config?.minDate"
         [maxDate]="field?.config?.maxDate"
         [dateFormat]="'dd-M-yy'"
-        [disabled]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
         [style]="{ minWidth: '16rem', width: '20rem' }"
       />
@@ -208,8 +231,8 @@
         [max]="field.config?.validations?.max"
         [min]="field.config?.validations?.min"
         [step]="field.config?.step || 'any'"
-        [disabled]="field.config?.editable === false"
-        [readonly]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
+        [readonly]="viewOnly || field.config?.editable === false"
         (keydown)="onNumberKeydown($event, field)"
         (input)="onNumberInput($event, field)"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
@@ -223,8 +246,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
-        [disabled]="field.config?.editable === false"
-        [readonly]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
+        [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
       />
     </ng-template>
@@ -235,8 +258,8 @@
         [id]="field.name"
         [formControlName]="field.name"
         [placeholder]="field.placeholder"
-        [disabled]="field.config?.editable === false"
-        [readonly]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
+        [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
       />
     </ng-template>
@@ -247,7 +270,7 @@
         [id]="field.name"
         [formControlName]="field.name"
         [multiple]="field.multiple"
-        [disabled]="field.config?.editable === false"
+        [disabled]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
       />
     </ng-template>
@@ -283,7 +306,7 @@
 
     <!-- Input Form Section -->
   <div *ngIf="tabularVisibility[field.name]">
-      <div class="tabular-input-form">
+      <div class="tabular-input-form" *ngIf="!viewOnly">
       <form
         *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
         [formGroup]="tabularForms[field.name]"
@@ -515,7 +538,7 @@
             <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
               <th *ngIf="!column?.hidden">{{ column.label }}</th>
             </ng-container>
-            <th>REMOVE</th>
+            <th *ngIf="!viewOnly">REMOVE</th>
           </tr>
         </ng-template>
 
@@ -563,7 +586,7 @@
             </td>
             </ng-container>
 
-            <td>
+            <td *ngIf="!viewOnly">
               <div class="action-buttons">
                <button 
                  type="button"
@@ -608,7 +631,7 @@
     <!-- Confirmation Dialog for Delete -->
     <p-confirmDialog></p-confirmDialog>
 
-    <div class="mt-8 flex justify-between items-center gap-4">
+    <div class="mt-8 flex justify-between items-center gap-4" *ngIf="!viewOnly">
       <div class="flex gap-2">
         <p-button
           *ngIf="showCancel"
