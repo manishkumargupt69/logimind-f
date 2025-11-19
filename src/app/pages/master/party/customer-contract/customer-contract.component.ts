@@ -110,7 +110,8 @@ export class CustomerContractComponent implements OnDestroy {
         rateCharts: {
           include: {
             rateBasisCode: { select: { codeValue: true } },
-            serviceType: { select: { nameCode: true } },
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
             vehicleType: { select: { vehicleType: true } }
           }

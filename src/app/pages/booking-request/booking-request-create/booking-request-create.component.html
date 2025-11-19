@@ -343,13 +343,16 @@
                       BR Status
                     </label>
                     <ng-container *ngIf="!isEditMode">
-                      <input
-                        pInputText
+                      <p-select
                         id="brStatusId"
-                        [value]="'DRAFT'"
-                        [readonly]="true"
+                        [options]="bookingStatusOptions"
+                        formControlName="brStatusId"
+                        optionLabel="label"
+                        optionValue="value"
                         class="w-full"
-                      />
+                        [disabled] = "true"
+                        [readonly]="true"
+                      ></p-select>
                     
                     </ng-container>
                     <ng-container *ngIf="isEditMode">
@@ -357,12 +360,12 @@
                         id="brStatusId" 
                         [options]="bookingStatusOptions" 
                         formControlName="brStatusId"
-                        placeholder="Select BR Status"
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
                         [showClear]="true"
                       ></p-select>
+                    
                     </ng-container>
                 </div>
                 <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
@@ -415,10 +418,23 @@
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
-                
                   <div class="error-message" *ngIf="bookingForm.get('servingBranchId')?.invalid && bookingForm.get('servingBranchId')?.touched">
                     Serving/Origin Branch is required
                   </div>
+                </div>
+                <div class="form-field" *ngIf="isFieldVisible('servingBranchId')">
+                  <label for="pickupBranchId">
+                    Pick Up Branch <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
+                  </label>
+                  <p-select 
+                    id="pickupBranchId" 
+                    [options]="servingBranchOptions" 
+                    formControlName="pickupBranchId"
+                    placeholder="Select Pick Up Branch"
+                    class="w-full"
+                    optionLabel="label"
+                    optionValue="value"
+                  ></p-select>
                 </div>
                 <div class="form-field" *ngIf="isFieldVisible('deliveryBranchId')">
                   <label for="deliveryBranchId">
@@ -1075,12 +1091,12 @@
                     
                     <div class="form-field" *ngIf="isFieldVisible('UOMId')">
                       <label>
-                        UOMId <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
+                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
                       </label>
                       <p-select 
                         [options]="UOMIdOptions" 
                         formControlName="UOMId"
-                        placeholder="Select UOMId"
+                        placeholder="Select UOM"
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
