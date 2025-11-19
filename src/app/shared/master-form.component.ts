@@ -211,7 +211,7 @@ export class MasterFormComponent {
       'itemGroup': '/master/org/item-group',
       'itemSubGroup': '/master/org/item-sub-group',
       'department': '/master/org/department',
-      'purchaserequisition': '/procurement/purchaserequisition',
+      'PR': '/procurement/purchaserequisition',
       'rfq': '/procurement/rfq',
       'account-head': '/master/finance/account-head',
       'account-group': '/master/finance/account-group',
