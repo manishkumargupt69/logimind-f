@@ -603,8 +603,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         // Now load dependent branch options
         setTimeout(() => {
-          if (consignorId) this.loadDeliveryBranchOptions();
-          if (consigneeId) this.loadServingBranchOptions();
+          if (consignorId) this.loadServingBranchOptions();
+          if (consigneeId) this.loadDeliveryBranchOptions();
           // Load contract options if customerContractId is present
           if (mockBookingData.customerContractId && customerId) {
             this.loadContractOptionsByCustomer(customerId);
@@ -647,6 +647,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
+              { key: 'brStatusId', options: this.bookingStatusOptions },
               { key: 'customerContractId', options: this.customerContractOptions }
             ];
             const patchedFields: any = { ...simpleFields };
@@ -1051,13 +1052,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         customerContractId: [[],], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
         servingBranchId: [''],
+        pickupBranchId: [''],
         deliveryBranchId: [''], //
         bookingBranchId: [''], // Will be updated by updateBookingLocation 
         rdd: ['',], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['',], // Risk Cover (Carrier or Customer)
-        brStatusId: [''], // BR Status (Display only – Draft)
-
-        // Arrays
+        brStatusId: [this.isEditMode ? null : 'bd658fb5-8880-493c-a6d5-eb4717f32c39', Validators.required],
+        // Arrays 
         Charge: this.fb.array([]),
         instructions: this.fb.array([]),
         shipmentDetails: this.fb.array([]),
@@ -1089,6 +1090,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadUOMIdOptions();
     this.loadTransportSubServiceIdOptions();
     this.loadRiskCoverOptions();
+    this.loadBookingStatusOptions();
     // this.loadConsignorConsigneeOptions();
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
@@ -1106,7 +1108,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Select Consignee First', value: '', disabled: true }
     ];
 
-
+    this.bookingStatusOptions = [
+      { label: 'DRAFT', value: 'bd658fb5-8880-493c-a6d5-eb4717f32c39' }
+    ];
 
     // Hazardous options
     this.hazardousOptions = [
@@ -1152,23 +1156,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Load consignor and consignee options
 
   }
-
-  // Document management - removed as it's now handled by invoice array
-  // addDocument(): void {
-  //   const documentGroup = this.fb.group({
-  //     documentType: ['', ],
-  //     documentNumber: ['', ],
-  //     documentValue: [null, [, Validators.min(0)]],
-  //     expiryDate: [null]
-  //   });
-  //   this.documentsArray.push(documentGroup);
-  // }
-
-  // removeDocument(index: number): void {
-  //   if (this.documentsArray.length > 1) {
-  //     this.documentsArray.removeAt(index);
-  //   }
-  // }
 
   // Common array management functions - These are now replaced by generic versions above
   // Keeping removeArrayItem as it's still used
@@ -1813,7 +1800,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'pickupBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -2154,32 +2141,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Load customer options from API
-  // private loadCustomerOptions(): void {
-  //   const payload = {
-  //     "page": 1,
-  //     "limit": 50,
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc',
-
-  //     "include": { "country": true },
-  //     "select": { "id": true, "name": true, "code": true }
-  //   };
-
-  //   this.partyService.getCustomer(payload).subscribe({
-  //     next: (response: any) => {
-  //       this.customerOptions = response?.data?.data?.map((item: any) => ({
-  //         label: `${item.code || ''} - ${item.name || ''}`,
-  //         value: item.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading customers:', error);
-  //       this.customerOptions = [];
-  //     }
-  //   });
-  // }
   onCustomerDropdownTypeahead(event: any): void {
     this.loadCustomerOptions(event?.filter ?? '');
   }
@@ -2194,7 +2155,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       include: { country: { select: { id: true, name: true, code: true } } },
-      
     };
     if (searchTerm) {
       payload.filters = { name: { contains: searchTerm } };
@@ -2206,7 +2166,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.customerOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.code || ''} - ${item.name || ''}`,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
@@ -2264,7 +2224,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.name || item?.contactPerson || 'Unknown',
+          label: item?.nameCode || item?.contactPerson || 'Unknown',
           value: item?.id,
           data: item
         }));
@@ -2292,7 +2252,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.name || item?.contactPerson || 'Unknown',
+          label: item?.nameCode || item?.contactPerson || 'Unknown',
           value: item?.id,
           data: item
         }));
@@ -2300,48 +2260,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consigneeOptions = [];
       });
   }
-
-  // Load consignor and consignee options from API
-  // private loadConsignorConsigneeOptions(): void {
-
-  //   // Load consignors - using original structure
-  //   const consignorPayload = {
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc', filters: { type: "CONSIGNOR" }
-  //   };
-  //   this.configService.getConsignorConsignee(consignorPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.consignorOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item?.name || item?.contactPerson || 'Unknown',
-  //         value: item?.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading consignors:', error);
-  //       this.consignorOptions = [];
-  //     }
-  //   });
-
-  //   // Load consignees - using original structure
-  //   const consigneePayload = {
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc', filters: { type: "CONSIGNEE" }
-  //   };
-  //   this.configService.getConsignorConsignee(consigneePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.consigneeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item?.name || item?.contactPerson || 'Unknown',
-  //         value: item?.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading consignees:', error);
-  //       this.consigneeOptions = [];
-  //     }
-  //   });
-  // }
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
@@ -2355,8 +2273,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorEmail: selectedOption.data.email,
         consignorMobile: selectedOption.data.phone,
       });
-      // Reload delivery branch options when consignor changes
-      this.loadDeliveryBranchOptions();
+      // Reverse: Reload serving branch options (origin) when consignor changes
+      this.loadServingBranchOptions();
     }
   }
 
@@ -2373,7 +2291,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeEmail: selectedOption.data.email,
         consigneeMobile: selectedOption.data.phone,
       });
-      this.loadServingBranchOptions();
+      // Reverse: Reload delivery branch options (delivery) when consignee changes
+      this.loadDeliveryBranchOptions();
     }
   }
   // Typeahead handler and loader for Risk Cover
@@ -2403,6 +2322,32 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.riskCoverOptions = [];
       });
   }
+  onBookingStatusTypeahead(event: any): void {
+    this.loadBookingStatusOptions(event?.filter ?? '');
+  }
+  loadBookingStatusOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'BookingStatus' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.bookingStatusOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.bookingStatusOptions = [];
+      });
+  }
   onGHUTypeahead(event: any): void {
     this.loadGHUOptions(event?.filter ?? '');
   }
@@ -2425,7 +2370,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.name || ''} - ${item.code || ''}`,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
@@ -2582,49 +2527,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
   }
 
-  // loadMaterialMasterOptions(): void {
-  //   const payload = {
-  //     "page": 1,
-  //     "limit": 50,
-  //     sortBy: 'materialName',
-  //     sortOrder: 'asc',
-  //     "select": {
-  //       "materialCode": true,
-  //       "materialName": true,
-  //       "id": true,
-  //       "hsnCode": true,
-  //       "remarks": true,
-  //       "Instruction": {
-  //         "select": {
-  //           "instruction": {
-  //             "select": {
-  //               "name": true,
-  //               "code": true,
-  //               "description": true,
-  //               "instructionType": {
-  //                 "select": {
-  //                   "codeValue": true
-  //                 }
-  //               }
-  //             }
-  //           }
-  //         }
-  //       }
-  //     }
-  //   }
-
-  //   this.loadPaginatedOptions(
-  //     () => this.configService.getMaterials(payload),
-  //     this.containsOptions,
-  //     ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
-  //     'id',
-  //     'Error loading materials'
-  //   );
-  // }
-
-
-
-  loadServingBranchOptions(): void {
+  loadDeliveryBranchOptions(): void {
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
 
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
@@ -2633,18 +2536,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.loadBranchOptions(
       postalCodeId,
-      this.servingBranchOptions,
+      this.deliveryBranchOptions,
       'Select Consignee First',
       () => {
         // Always prefill the first value if available
-        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
-          this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
+          this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
         }
       }
     );
   }
 
-  loadDeliveryBranchOptions(): void {
+  loadServingBranchOptions(): void {
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
 
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
@@ -2653,12 +2556,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.loadBranchOptions(
       postalCodeId,
-      this.deliveryBranchOptions,
+      this.servingBranchOptions,
       'Select Consignor First',
       () => {
         // Always prefill the first value if available
-        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
-          this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
+          this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
         }
       }
     );
@@ -2673,11 +2576,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       page: 1,
       limit: 50,
-      sortBy: 'materialName',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       select: {
         materialCode: true,
         materialName: true,
+        nameCode: true,
         id: true,
         hsnCode: true,
         remarks: true,
@@ -2702,7 +2606,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'materialName', payload)
       .subscribe((response: any) => {
         this.containsOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.materialName || ''} - ${item.hsnCode || ''}`,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
@@ -2710,19 +2614,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.containsOptions = [];
       });
   }
-  // loadGHUOptions(): void {
-  //   const payload = {
-  //     "page": 1, "limit": 100, sortBy: 'nameCode',
-  //     sortOrder: 'asc'
-  //   };
-  //   this.loadPaginatedOptions(
-  //     () => this.masterDataService.getGHUs(payload),
-  //     this.ghuOptions,
-  //     ['name', 'code'], // Using name and code fields
-  //     'id',
-  //     'Error loading GHUs'
-  //   );
-  // }
+
   loadServiveTypeOptions(): void {
     const payload = {
       "page": 1,
@@ -2967,135 +2859,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       'Error loading contracts'
     );
   }
-  // loadTransportServiceTypeOptions(): void {
-
-  //   // Load TransportServiceType
-  //   const transportPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'TransportServiceType' }
-  //   };
-  //   this.masterDataService.getQuickCode(transportPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.transportServiceTypeOptions = [];
-  //     }
-  //   });
-  //   // Load booking Status
-  //   const bookingRequestPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc', filters: { codeType: 'BookingStatus' }
-  //   };
-  //   this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.bookingStatusOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || 'Draft',
-  //         value: item.id
-  //       })) || [];
-
-  //       // Set default to 'Draft' if not already set
-  //       const draftOption = this.bookingStatusOptions.find(opt => opt.label.toLowerCase() === 'draft');
-  //       if (draftOption && !this.bookingForm.get('brStatusId')?.value) {
-  //         this.bookingForm.patchValue({ brStatusId: draftOption.value });
-  //       }
-  //     },
-  //     error: (error: any) => {
-  //       this.bookingStatusOptions = [];
-  //     }
-  //   });
-  //   // Load Risk Cover
-  //   const riskCoverPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc', filters: { codeType: 'RiskCover' }
-  //   };
-  //   this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue,
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.riskCoverOptions = [];
-  //     }
-  //   });
-
-  //   // Load transportSubServiceId
-  //   const subServicePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc', filters: { codeType: 'transportSubServiceId' }
-  //   };
-  //   this.masterDataService.getQuickCode(subServicePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.transportSubServiceIdOptions = [];
-  //     }
-  //   });
-
-  //   // Load UOMId
-  //   const UOMIdPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc', filters: { codeType: 'UOM' }
-  //   };
-  //   this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading UOMId:', error);
-  //       this.UOMIdOptions = [];
-  //     }
-  //   });
-
-  //   // Load ChargeType
-  //   const chargeTypePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc', filters: { codeType: 'ChargeType' }
-  //   };
-  //   this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading ChargeType:', error);
-  //       this.chargeTypeOptions = [];
-  //     }
-  //   });
-
-  //   // Load TaxRate
-  //   const taxRatePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'TaxRate' }
-  //   };
-  //   this.masterDataService.getQuickCode(taxRatePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.taxRateOptions = response?.data?.data?.map((item: any) => ({
-  //         label: `${item.codeValue || 'Unknown'}%`,
-  //         value: parseFloat(item.codeValue || '0')
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.taxRateOptions = [];
-  //     }
-  //   });
-  // }
   // Typeahead handler for TransportServiceType
   onTransportServiceTypeTypeahead(event: any): void {
     this.loadTransportServiceTypeOptions(event?.filter ?? '');
