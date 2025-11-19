@@ -122,7 +122,21 @@ export class SubZoneComponent implements OnDestroy {
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
+      info: {
+        master: 'subzone',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   async addData() {
     this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
       info: {

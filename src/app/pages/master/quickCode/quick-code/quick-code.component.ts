@@ -60,7 +60,7 @@ export class QuickCodeComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  
+
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
@@ -72,7 +72,7 @@ export class QuickCodeComponent implements OnDestroy {
       ...extra
     };
   }
-  
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.quickService.getQuickCode(finalPayload);
@@ -158,7 +158,21 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+      info: {
+        master: 'quickCode',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(items: any[] | any | string) {
     const idArray = Array.isArray(items)
       ? items.map((item: any) => item?.id ?? item).filter(Boolean)

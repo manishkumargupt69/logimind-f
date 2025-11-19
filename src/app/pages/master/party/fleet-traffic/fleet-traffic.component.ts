@@ -133,7 +133,21 @@ export class FleetTrafficComponent {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
+      info: {
+        master: 'fleet Traffic',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

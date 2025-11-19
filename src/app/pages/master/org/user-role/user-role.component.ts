@@ -144,7 +144,21 @@ export class UserRoleComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/org/user-role/user-role-form'], {
+      info: {
+        master: 'userRole',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(id: any) {
     if (!id) {
       this.utilityService.openSnackBar('Please select a row to delete.');

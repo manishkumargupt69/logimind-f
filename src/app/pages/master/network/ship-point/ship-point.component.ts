@@ -127,7 +127,21 @@ export class ShipPointComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['master/network/ship-point/ship-point-form'], {
+      info: {
+        master: 'ship-point',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');

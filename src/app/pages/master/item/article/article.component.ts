@@ -107,14 +107,16 @@ export class ArticleComponent implements OnDestroy {
         volumeUom: { select: { codeValue: true } },
         skills: {
           include: {
-            skill: {select: { codeValue: true }}
+            skill: { select: { codeValue: true } }
           }
         },
-        packingMaterials: {include: {
-          item: {select: { nameCode: true }},
-          requiredUom: {select: { codeValue: true}},
-          stockedUom: {select: { codeValue: true}}
-        }}
+        packingMaterials: {
+          include: {
+            item: { select: { nameCode: true } },
+            requiredUom: { select: { codeValue: true } },
+            stockedUom: { select: { codeValue: true } }
+          }
+        }
       }
     };
 
@@ -203,7 +205,31 @@ export class ArticleComponent implements OnDestroy {
       }
     });
   }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
 
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    // Normalize ONLY the skills field here
+    const normalized = this.normalizeMultiSelectFields(selected, {
+      skills: {
+        idKey: 'skill.id',
+        nameKey: 'skill.codeValue'  // or 'skill.description' if you prefer
+      }
+    });
+
+    this.router.navigate(['/master/item/article/article-form'], {
+      info: {
+        master: 'ghu',
+        initialValue: normalized,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
 
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];

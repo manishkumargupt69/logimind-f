@@ -19,6 +19,7 @@ import { UtilityService } from '../layout/service/utility.service';
       [master]="master"
       [isAddMode]="isAddMode"
       [showSubmitButton]="showSubmitButton"
+      [viewOnly]="viewOnly"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
       (submitConfirmed)="onSubmitConfirmed($event)"
@@ -34,6 +35,7 @@ export class MasterFormComponent {
   isAddMode: boolean = true;
   showSubmitButton: boolean = false;
   private isSubmitting = false;
+  viewOnly: boolean = false;
 
   constructor(
     private router: Router,
@@ -45,12 +47,13 @@ export class MasterFormComponent {
     const nav: any = this.router.getCurrentNavigation();
 
     if (nav?.extras?.info) {
-      // Handle navigation with extras (from Add/Edit buttons)
+      // Handle navigation with extras (from Add/Edit/View buttons)
       this.master = nav.extras.info['master'];
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || {};
       this.returnUrl = nav.extras.info['returnUrl'] || '/dashboards';
+      this.viewOnly = !!nav.extras.info['viewOnly'];
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
@@ -119,7 +122,7 @@ export class MasterFormComponent {
     }
   }
 
-//  Submit button handler 
+  //  Submit button handler 
   onSubmitConfirmed(value: any) {
     if (this.isAddMode) {
       this.isSubmitting = true;
@@ -227,4 +230,4 @@ export class MasterFormComponent {
 
     return masterRouteMap[this.master] || this.returnUrl;
   }
-} 
+}

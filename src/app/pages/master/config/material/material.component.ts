@@ -176,7 +176,6 @@ export class MaterialComponent implements OnDestroy {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
-    // ✅ Normalize 'Instruction' field to array of IDs
     const normalized = {
       ...selected,
       Instruction: selected?.Instruction?.map((item: any) => item?.instruction?.id).filter(Boolean)
@@ -191,7 +190,29 @@ export class MaterialComponent implements OnDestroy {
     });
   }
 
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
 
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    // ✅ Normalize 'Instruction' field to array of IDs
+    const normalized = {
+      ...selected,
+      Instruction: selected?.Instruction?.map((item: any) => item?.instruction?.id).filter(Boolean)
+    };
+
+    this.router.navigate(['/master/config/material/material-form'], {
+      info: {
+        master: 'material',
+        initialValue: normalized,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

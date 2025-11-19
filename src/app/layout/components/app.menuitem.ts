@@ -30,7 +30,7 @@ import { DomHandler } from "primeng/dom";
                 <span style="display: flex; align-items: center; width: 100%;">
                     <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
                     <span class="layout-menuitem-text">{{ item.label }}</span>
-                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items && item.items.length"></i>
                 </span>
             </a>
             <a
@@ -67,7 +67,7 @@ import { DomHandler } from "primeng/dom";
                     <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
                 </span>
             </a>
-            <ul #submenu *ngIf="item.items && item.visible !== false" [@children]="submenuAnimation" (@children.done)="onSubmenuAnimated($event)">
+            <ul #submenu *ngIf="item.items && item.items.length && item.visible !== false" [@children]="submenuAnimation" (@children.done)="onSubmenuAnimated($event)">
                 <ng-template ngFor let-child let-i="index" [ngForOf]="item.items">
                     <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>
                 </ng-template>
@@ -248,6 +248,14 @@ export class AppMenuitem implements OnInit, OnDestroy {
     }
 
     itemClick(event: MouseEvent) {
+        // Debug: print route info on every click
+        if (this.item.routerLink) {
+            console.log('Sidebar menu clicked:', this.item.label, 'routerLink:', this.item.routerLink);
+        } else if (this.item.url) {
+            console.log('Sidebar menu clicked:', this.item.label, 'url:', this.item.url);
+        } else {
+            console.log('Sidebar menu clicked:', this.item.label, 'no route or url');
+        }
         // avoid processing disabled items
         if (this.item.disabled) {
             event.preventDefault();
@@ -274,6 +282,9 @@ export class AppMenuitem implements OnInit, OnDestroy {
             if (this.root && this.active && (this.isSlim() || this.isHorizontal() || this.isSlimPlus())) {
                 this.layoutService.onOverlaySubmenuOpen();
             }
+        } else if (!this.item.routerLink && !this.item.url) {
+            // No navigation, no submenu: log to console
+            console.warn('Menu item clicked but not redirecting:', this.item.label, this.item);
         } else {
             if (this.layoutService.isMobile()) {
                 this.layoutService.layoutState.update((val) => ({

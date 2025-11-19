@@ -57,8 +57,8 @@ export class ServiceNetworkComponent implements OnDestroy {
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.networkService.getServiceNetwork(finalPayload);
-  };  
-  constructor(private route: ActivatedRoute){}
+  };
+  constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -139,7 +139,21 @@ export class ServiceNetworkComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['master/network/service-network/service-network-form'], {
+      info: {
+        master: 'service-network',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
