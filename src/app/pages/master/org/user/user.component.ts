@@ -104,24 +104,27 @@ export class UserComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
+        userCompany: true,
+        userBranch: true,
+        userRole: true,
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         department: { select: { nameCode: true } },
-        userCompany: {
-          select: {
-            companyId: true,
-            company: {
-              select: {
-                nameCode: true,
-                name: true,
-                email: true,
-                legalName: true
-              }
-            }
-          }
-        }
+        // userCompany: {
+        //   select: {
+        //     companyId: true,
+        //     company: {
+        //       select: {
+        //         nameCode: true,
+        //         name: true,
+        //         email: true,
+        //         legalName: true
+        //       }
+        //     }
+        //   }
+        // }
       }
     };
     this.orgService.getUser(apiPayload).subscribe(response => {
@@ -140,6 +143,35 @@ export class UserComponent implements OnDestroy {
     });
   }
 
+  // async editData(row: any) {
+  //   if (!row) {
+  //     this.utilityService.openSnackBar('Please select a row to edit.');
+  //     return;
+  //   }
+  //   // Before navigating, resolve your options:
+  //   const selected = Array.isArray(row) ? row[0] : row;
+  //   const userClientId = this.commonFunctionService.getCurrentUserClientId();
+  //   if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+  //     this.utilityService.openSnackBar('You are not allowed to edit this record.');
+  //     return;
+  //   }
+  //   // Map userCompany to companyIds for dynamic form multi-select
+  //   const processed = {
+  //     ...selected,
+  //     companyIds: Array.isArray(selected.userCompany)
+  //       ? selected.userCompany.map((c: any) => c.companyId)
+  //       : []
+  //   };
+
+  //   this.router.navigate(['/master/org/user/user-form'], {
+  //     info: {
+  //       master: 'user',
+  //       initialValue: processed,
+  //       returnUrl: this.router.url
+  //     }
+  //   });
+  // }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -147,23 +179,10 @@ export class UserComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    const userClientId = this.commonFunctionService.getCurrentUserClientId();
-    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
-      return;
-    }
-    // Map userCompany to companyIds for dynamic form multi-select
-    const processed = {
-      ...selected,
-      companyIds: Array.isArray(selected.userCompany)
-        ? selected.userCompany.map((c: any) => c.companyId)
-        : []
-    };
-
     this.router.navigate(['/master/org/user/user-form'], {
       info: {
         master: 'user',
-        initialValue: processed,
+        initialValue: selected,
         returnUrl: this.router.url
       }
     });
