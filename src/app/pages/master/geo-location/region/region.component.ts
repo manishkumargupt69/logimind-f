@@ -90,6 +90,21 @@ export class RegionListComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/geo-location/region/region-form'], {
+      info: {
+        master: 'region',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
 
   getData(payload: any) {
     // Build API params including sort if present

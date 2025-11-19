@@ -53,11 +53,11 @@ export class CusGHUMapComponent implements OnDestroy {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
-      headerCheckbox: true  
+      headerCheckbox: true
     }
   };
   exportFn = (payload: any) => this.ghuService.getGHU(payload);
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -130,7 +130,21 @@ export class CusGHUMapComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/ghu/cus-ghu-map/cus-ghu-map-form'], {
+      info: {
+        master: 'cusGhuMap',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

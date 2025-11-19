@@ -14,7 +14,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'app-vehicle-type',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule], 
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './vehicle-type.component.html',
   styleUrl: './vehicle-type.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -134,7 +134,21 @@ export class VehicleTypeComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/vehicle-type/vehicle-type-form'], {
+      info: {
+        master: 'vehicle-type',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
