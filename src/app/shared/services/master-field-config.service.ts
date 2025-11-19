@@ -3476,7 +3476,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-if (master === 'item') {
+    if (master === 'item') {
       return [
         {
           group: 'Basic Information',
@@ -3698,20 +3698,43 @@ if (master === 'item') {
               placeholder: 'Select an OEM'
             },
             {
+              name: 'weightuomId',
+              label: 'Weight UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select Weight UOM',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'UOM' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'weightKg',
-              label: 'Weight (kg)',
+              label: 'Weight',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
                 step: 'any',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   min: 0,
                   pattern: '^\\d*(\\.\\d+)?$'
                 },
                 errorMessages: {
-                  required: 'Weight is required',
                   min: 'Weight must be at least 0',
                   pattern: 'Weight must be a valid number'
                 }
@@ -3720,22 +3743,44 @@ if (master === 'item') {
               specialCase: '.'
             },
             {
+              name: 'volumeUomId',
+              label: 'Volume UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select Volume UOM',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'UOM' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'volume',
-              label: 'Volume (cm³)',
+              label: 'Volume',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
                 step: 'any',
                 editable: true,
                 validations: {
-                  required: true,
                   min: 0,
                   pattern: '^\\d*(\\.\\d+)?$'
                 },
                 errorMessages: {
-                  required: 'Weight is required',
-                  min: 'Weight must be at least 0',
-                  pattern: 'Weight must be a valid number'
+                  min: 'Volume must be at least 0',
+                  pattern: 'Volume must be a valid number'
                 }
               },
               placeholder: 'e.g. 12.5',
@@ -4403,7 +4448,7 @@ if (master === 'item') {
               }
             },
             {
-              name: 'materialId',
+              name: 'materialTypeId',
               label: 'Material',
               placeholder: 'e.g., Plastic / Steel',
               colClass: 'col-span-3',
@@ -4419,9 +4464,9 @@ if (master === 'item') {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'material/search-material',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Material Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
                 optionValue: 'id'
               }
             },
@@ -4569,15 +4614,14 @@ if (master === 'item') {
               linkedField: 'weightKg',
               config: {
                 type: 'number',
-                editable: false,
+                editable: true,
                 required: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0
                 },
                 errorMessages: {
-                  required: 'Tare weight is required',
                   pattern: 'Tare weight must be a valid number',
                   min: 'Tare weight cannot be negative'
                 }
@@ -4603,17 +4647,15 @@ if (master === 'item') {
             },
             {
               name: 'uomId',
-              label: 'UOM',
+              label: 'Weight UOM',
               colClass: 'col-span-3',
-              syncKey: 'uomId',
+              linkedTo: 'item',
+              linkedField: 'weightuomId',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Uom is required'
+                  required: false
                 }
               },
               placeholder: 'Select UOM',
@@ -4632,20 +4674,18 @@ if (master === 'item') {
           fields: [
             {
               name: 'internalVolume',
-              label: 'Internal Volume (cm³)',
+              label: 'Internal Volume',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
                 editable: true,
-                required: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0
                 },
                 errorMessages: {
-                  required: 'Internal volume is required',
                   pattern: 'Internal volume must be a valid number',
                   min: 'Internal volume cannot be negative'
                 }
@@ -4653,7 +4693,7 @@ if (master === 'item') {
             },
             {
               name: 'externalVolume',
-              label: 'External Volume (cm³)',
+              label: 'External Volume',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               linkedTo: 'item',
@@ -4661,16 +4701,14 @@ if (master === 'item') {
               config: {
                 type: 'number',
                 editable: false,
-                required: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0
                 },
                 errorMessages: {
-                  required: 'Tare weight is required',
-                  pattern: 'Tare weight must be a valid number',
-                  min: 'Tare weight cannot be negative'
+                  pattern: 'External volume must be a valid number',
+                  min: 'External volume cannot be negative'
                 }
               }
             },
@@ -4688,12 +4726,11 @@ if (master === 'item') {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'External length is required',
                   pattern: 'External length must be a valid number',
                   min: 'External length cannot be negative',
                 }
@@ -4709,12 +4746,11 @@ if (master === 'item') {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'External width is required',
                   pattern: 'External width must be a valid number',
                   min: 'External width cannot be negative',
                 }
@@ -4730,12 +4766,11 @@ if (master === 'item') {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'External height is required',
                   pattern: 'External height must be a valid number',
                   min: 'External height cannot be negative',
                 }
@@ -4750,13 +4785,12 @@ if (master === 'item') {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'External Uom is required'
+                  required: false
                 }
               },
-              syncKey: 'uomId',
+              linkedTo: 'item',
+              linkedField: 'volumeUomId',
+              syncKey: 'uom',
               placeholder: 'Select External UOM',
               options: {
                 type: 'dynamic',
@@ -4779,14 +4813,12 @@ if (master === 'item') {
               config: {
                 type: 'number',
                 editable: true,
-                required: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'Internal length is required',
                   pattern: 'Internal length must be a valid number',
                   dimensionMismatch: 'Internal length cannot be greater than external length',
                   min: 'Internal length cannot be negative',
@@ -4803,12 +4835,11 @@ if (master === 'item') {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'Internal width is required',
                   pattern: 'Internal width must be a valid number',
                   dimensionMismatch: 'Internal width cannot be greater than external width',
                   min: 'Internal width cannot be negative',
@@ -4825,12 +4856,11 @@ if (master === 'item') {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[0-9]+(\\.[0-9]+)?$',
                   min: 0
                 },
                 errorMessages: {
-                  required: 'Internal height is required',
                   pattern: 'Internal height must be a valid number',
                   dimensionMismatch: 'Internal height cannot be greater than external height',
                   min: 'Internal height cannot be negative',
@@ -4846,13 +4876,12 @@ if (master === 'item') {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Internal Uom is required'
+                  required: false
                 }
               },
-              syncKey: 'uomId',
+              syncKey: 'uom',
+              linkedTo: 'item',
+              linkedField: 'volumeUomId',
               placeholder: 'Select Internal UOM',
               options: {
                 type: 'dynamic',
@@ -7310,8 +7339,8 @@ if (master === 'item') {
                   placeholder: 'Enter vehicle type'
                 },
                 {
-                  name: 'serviceTypeId',
-                  label: 'Service Type',
+                  name: 'serviceId',
+                  label: 'Service',
                   colClass: 'col-span-3',
                   type: 'select',
                   config: {
@@ -7320,7 +7349,7 @@ if (master === 'item') {
                       required: true
                     },
                     errorMessages: {
-                      required: 'Service type is required'
+                      required: 'Service is required'
                     }
                   },
                   options: {
@@ -7331,6 +7360,28 @@ if (master === 'item') {
                     optionValue: 'id'
                   },
                   placeholder: 'Select service type'
+                },
+                {
+                  name: 'subServiceId',
+                  label: 'Sub Service',
+                  colClass: 'col-span-3',
+                  type: 'select',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: false
+                    }
+                  },
+                  options: {
+                    type: 'dependent',
+                    parentField: 'serviceId',
+                    parentKey: 'serviceMasterId',
+                    endpoint: 'subService/search-subService',
+                    payload: { sortBy: 'name', sortOrder: 'asc' },
+                    optionLabel: 'name',
+                    optionValue: 'id'
+                  },
+                  placeholder: 'Select sub service'
                 },
                 {
                   name: 'freightRate',
@@ -8639,7 +8690,6 @@ if (master === 'item') {
         {
           group: 'Material Details',
           fields: [
-
             {
               name: 'materialName',
               label: 'Material Name',
@@ -8658,7 +8708,6 @@ if (master === 'item') {
               },
               placeholder: 'e.g. Gold Sheet',
               transformType: 'capitalize'
-
             },
             {
               name: 'Instruction',
@@ -8683,25 +8732,31 @@ if (master === 'item') {
               }
             },
             {
-              name: 'hsnCode',
-              label: 'HSN Code',
+              name: 'hsnCodeId',
+              label: 'HSN/SAC Code',
+              placeholder: 'select code',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{4,10}$'
                 },
                 errorMessages: {
-                  required: 'HSN code is required',
-                  pattern: 'HSN code must be 4 to 10 digits only'
+                  required: 'HSN/SAC code is required',
                 }
               },
-              placeholder: 'e.g. 76061110',
-              transformType: 'numbers-only' // <-- This ensures number-only behavior in your dynamic form
-            }
-            ,
+              options: {
+                type: 'dynamic',
+                endpoint: 'hsnCode/search-hsnCode',
+                payload: {
+                  sortBy: 'hsnSacCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'hsnSacCode',
+                optionValue: 'id'
+              }
+            },
             {
               name: 'remarks',
               label: 'Remarks',
@@ -10795,15 +10850,16 @@ if (master === 'item') {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                 },
                 errorMessages: {
                   required: 'Vehicle type is required',
-                  pattern: 'Vehicle type cannot contain numbers or special characters'
+                  pattern: 'Vehicle type contain only alphabets numbers or hyphen'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Vehicle Type'
+              transformType: 'capitalWithNumbers',
+              placeholder: 'Enter Vehicle Type',
+              specialCase: '- ._/'
             },
             {
               name: 'vehicleTypeDesc',
