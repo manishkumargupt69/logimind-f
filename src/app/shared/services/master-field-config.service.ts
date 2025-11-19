@@ -1478,7 +1478,7 @@ export class MasterFieldConfigService {
           group: 'Company & Location',
           fields: [
             {
-              name: 'companyIds',
+              name: 'userCompany',
               label: 'Companies',
               colClass: 'col-span-3',
               config: {
@@ -1498,8 +1498,58 @@ export class MasterFieldConfigService {
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'nameCode', sortOrder: 'asc'
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
                 }
+              }
+            },
+            {
+              name: 'userBranch',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select at least one branch'
+                }
+              },
+              placeholder: 'Select Branches',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'userRole',
+              label: 'Role',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a role'
+                }
+              },
+              placeholder: 'Select a role',
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                optionValue: 'id',
+                optionLabel: 'nameCode',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
               }
             },
             {
