@@ -175,7 +175,6 @@ export class MaterialComponent implements OnDestroy {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
-    // ✅ Normalize 'Instruction' field to array of IDs
     const normalized = {
       ...selected,
       Instruction: selected?.Instruction?.map((item: any) => item?.instruction?.id).filter(Boolean)
@@ -206,7 +205,7 @@ export class MaterialComponent implements OnDestroy {
 
     this.router.navigate(['/master/config/material/material-form'], {
       info: {
-        master: 'account-group',
+        master: 'material',
         initialValue: normalized,
         returnUrl: this.router.url,
         viewOnly: true

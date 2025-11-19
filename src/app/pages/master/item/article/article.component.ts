@@ -212,10 +212,7 @@ export class ArticleComponent implements OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
-      return;
-    }
+
     // Normalize ONLY the skills field here
     const normalized = this.normalizeMultiSelectFields(selected, {
       skills: {

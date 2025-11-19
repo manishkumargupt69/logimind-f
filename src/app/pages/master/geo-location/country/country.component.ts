@@ -141,7 +141,7 @@ export class CountryComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/counrty/counrty-form'], {
+    this.router.navigate(['/master/geo-location/country/country-form'], {
       info: {
         master: 'country',
         initialValue: selected,

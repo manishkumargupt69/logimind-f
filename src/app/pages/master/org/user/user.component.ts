@@ -168,6 +168,33 @@ export class UserComponent implements OnDestroy {
       }
     });
   }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    // Map userCompany to companyIds for dynamic form multi-select
+    const processed = {
+      ...selected,
+      companyIds: Array.isArray(selected.userCompany)
+        ? selected.userCompany.map((c: any) => c.companyId)
+        : []
+    };
+
+    this.router.navigate(['/master/org/user/user-form'], {
+      info: {
+        master: 'user',
+        initialValue: processed,
+        returnUrl: this.router.url,
+        viewOnly: true
+
+      }
+    });
+  }
+
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)

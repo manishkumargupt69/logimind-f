@@ -163,7 +163,31 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    let details = Array.isArray(selected.details) ? selected.details : [];
+    if (!details.length && Array.isArray(selected.WorkEngineLevel)) {
+      details = selected.WorkEngineLevel.map((lvl: any) => ({
+        departmentId: lvl.departmentId || lvl.department?.id || null,
+        levelId: lvl.levelId || lvl.level?.id || null,
+        from: lvl.fromValue ?? lvl.from ?? null,
+        to: lvl.toValue ?? lvl.to ?? null,
+        roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
+      }));
+    }
+    const initialValue = { ...selected, details };
+    this.router.navigate(['/master/org/work-engine/work-engine-form'], {
+      state: {
+        initialValue,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

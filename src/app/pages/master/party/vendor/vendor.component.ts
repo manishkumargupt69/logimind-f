@@ -137,7 +137,21 @@ export class VendorComponent implements OnDestroy {
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/vendor/vendor-form'], {
+      info: {
+        master: 'vendor',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');

@@ -2,7 +2,6 @@
 
 <app-master-list
   [tableKey]="'VEHICLE'"
-
 [rowData]="rowData"
 [columnDefs]="columnDefs"
 [defaultColDef]="defaultColDef"
@@ -13,6 +12,7 @@
 (add)="addData()"
 (edit)="editData($event)"
 (delete)="confirmDelete($event)"
+(view)="viewData($event)"
 [showActionToolbar]="true"
 [showGlobalSearch]="true"
 [showExportButtons]="true"

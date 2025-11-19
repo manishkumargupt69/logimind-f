@@ -38,6 +38,37 @@ export class JobMasterFormComponent implements OnInit {
     updateTask: 'task/update-task',
     deleteTask: 'task/delete-task',
   };
+
+  // --- Class properties ---
+  isEditMode: boolean = false; // Indicates if the form is in edit mode (prefilled with data)
+  // (already declared at top)
+  mainFormErrorMessage: string = '';
+  errorMessage: string = '';
+  showAddJobDialog: boolean = false;
+  quickCodeOptions: any[] = [];
+  optionsMap: { [key: string]: any[] } = { jobId: [], jobRoles: [] };
+  serviceOptions: any[] = [];
+  // (already declared at top)
+  private router = inject(Router);
+  private utilityService = inject(UtilityService);
+  private http = inject(HttpClient);
+  private navigationDataService = inject(NavigationDataService);
+
+  // --- End class properties ---
+  private _pendingFormData: any = null;
+  isMobile = false;
+
+
+  // Prefill data holder
+  prefillData: any = null;
+
+  // Popup-specific fields (now in popupForm)
+  popupSubServiceOptions: any[] = [];
+  // Main form-specific fields (now in mainForm)
+  mainSubServiceOptions: any[] = [];
+  mainJobOptions: any[] = [];
+
+
   // Disable Add Job Role if any row is editing or last row is empty
   get disableAddJobRole(): boolean {
     const tasks = this.model.taskMaster || [];
@@ -80,7 +111,7 @@ export class JobMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'name',
-      { filter: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
+      { filters: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.mainSubServiceOptions = (response?.data?.data || []).map((item: any) => ({
         id: item?.id,
@@ -100,7 +131,7 @@ export class JobMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'jobName.codeValue',
-      { filter: { subServiceId: selectedSubServiceId }, include: { TaskMaster: true, jobName: true }, sortBy: 'jobName.codeValue', sortOrder: 'asc' }
+      { filters: { subServiceId: selectedSubServiceId }, include: { TaskMaster: true, jobName: true }, sortBy: 'jobName.codeValue', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.mainJobOptions = response?.data?.data || [];
     });
@@ -116,7 +147,7 @@ export class JobMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'name',
-      { filter: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
+      { filters: { serviceMasterId: selectedServiceId }, sortBy: 'name', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.popupSubServiceOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
@@ -134,7 +165,7 @@ export class JobMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filter: { codeType: 'JobMaster' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'JobMaster' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
     });
@@ -281,37 +312,7 @@ export class JobMasterFormComponent implements OnInit {
       task.editing = false;
     }
   }
-  // --- Class properties ---
-  isEditMode: boolean = false; // Indicates if the form is in edit mode (prefilled with data)
-  // (already declared at top)
-  mainFormErrorMessage: string = '';
-  errorMessage: string = '';
-  showAddJobDialog: boolean = false;
-  quickCodeOptions: any[] = [];
-  optionsMap: { [key: string]: any[] } = { jobId: [], jobRoles: [] };
-  serviceOptions: any[] = [];
-  // (already declared at top)
-  private router = inject(Router);
-  private utilityService = inject(UtilityService);
-  private http = inject(HttpClient);
-  private navigationDataService = inject(NavigationDataService);
 
-  // --- End class properties ---
-  private _pendingFormData: any = null;
-  isMobile = false;
-
-  // Duplicate implementation removed. Only the correct method at the correct place remains.
-
-  // Prefill data holder
-  prefillData: any = null;
-
-  // Popup-specific fields (now in popupForm)
-  popupSubServiceOptions: any[] = [];
-  // Main form-specific fields (now in mainForm)
-  mainSubServiceOptions: any[] = [];
-  mainJobOptions: any[] = [];
-
-  // Example: Load service/sub-service options (replace with real API calls)
 
   // Loads service options and, if prefillData is present, triggers the full prefill chain
   loadServiceOptions(callback?: () => void) {

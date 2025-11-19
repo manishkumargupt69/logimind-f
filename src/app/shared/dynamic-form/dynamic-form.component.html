@@ -117,42 +117,65 @@
     </ng-template>
 
     <ng-template #selectField let-field>
-      <p-dropdown
-        [id]="field?.name"
-        [formControlName]="field?.name"
-        [options]="getFieldOptions(field?.name)"
-        [optionLabel]="resolveOptionLabel(field)"
-        [optionValue]="resolveOptionValue(field)"
-        [placeholder]="field?.placeholder"
-        [filter]="field?.filter ?? true"
-        (onFilter)="onDropdownTypeahead($event, field)"
-        [appendTo]="'body'"
-        [showClear]="!viewOnly"
-        [disabled]="viewOnly ||field.config?.editable === false"
-        [loading]="!viewOnly && field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-        [style]="{ minHeight: '2.5rem', height: '3.1rem' }"
-      >
-      </p-dropdown>
+      <ng-container *ngIf="!viewOnly; else selectViewOnly">
+        <p-dropdown
+          [id]="field?.name"
+          [formControlName]="field?.name"
+          [options]="getFieldOptions(field?.name)"
+          [optionLabel]="resolveOptionLabel(field)"
+          [optionValue]="resolveOptionValue(field)"
+          [placeholder]="field?.placeholder"
+          [filter]="field?.filter ?? true"
+          (onFilter)="onDropdownTypeahead($event, field)"
+          [appendTo]="'body'"
+          [showClear]="true"
+          [disabled]="field.config?.editable === false"
+          [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
+          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
+          [style]="{ minHeight: '2.5rem', height: '3.1rem' }"
+        >
+        </p-dropdown>
+      </ng-container>
+      <ng-template #selectViewOnly>
+        <div
+          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] flex items-center p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          [ngClass]="getResponsiveColClass(field)"
+        >
+          {{ getDropdownDisplayValue(field) }}
+        </div>
+      </ng-template>
     </ng-template>
 
     <ng-template #multiSelectField let-field>
-      <p-multiSelect
-        [id]="field?.name"
-        [formControlName]="field?.name"
-        [options]="getFieldOptions(field?.name)"
-        [optionLabel]="resolveOptionLabel(field)"
-        [optionValue]="resolveOptionValue(field)"
-        [placeholder]="field?.placeholder"
-        [display]="'chip'"
-        [filter]="true"
-        (onFilter)="onDropdownTypeahead($event, field)"
-        [showToggleAll]="true"
-        [appendTo]="'body'"
-        [disabled]="viewOnly || field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-        [style]="{ minHeight: '3.2rem', height: '3.2rem' }"
-      />
+      <ng-container *ngIf="!viewOnly; else multiSelectViewOnly">
+        <p-multiSelect
+          [id]="field?.name"
+          [formControlName]="field?.name"
+          [options]="getFieldOptions(field?.name)"
+          [optionLabel]="resolveOptionLabel(field)"
+          [optionValue]="resolveOptionValue(field)"
+          [placeholder]="field?.placeholder"
+          [display]="'chip'"
+          [filter]="true"
+          (onFilter)="onDropdownTypeahead($event, field)"
+          [showToggleAll]="true"
+          [appendTo]="'body'"
+          [disabled]="field.config?.editable === false"
+          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
+          [style]="{ minHeight: '3.2rem', height: '3.2rem' }"
+        />
+      </ng-container>
+      <ng-template #multiSelectViewOnly>
+        <div
+          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[3.2rem] flex items-center flex-wrap gap-1 p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          [ngClass]="getResponsiveColClass(field)"
+        >
+          <ng-container *ngIf="getMultiSelectDisplayValue(field).length; else noValue">
+            <span *ngFor="let val of getMultiSelectDisplayValue(field)" class="bg-blue-100 text-blue-700 rounded px-2 py-1 text-xs mr-1 mb-1">{{ val }}</span>
+          </ng-container>
+          <ng-template #noValue><span class="text-gray-400">-</span></ng-template>
+        </div>
+      </ng-template>
     </ng-template>
 
     <ng-template #checkboxField let-field>
@@ -283,7 +306,7 @@
 
     <!-- Input Form Section -->
   <div *ngIf="tabularVisibility[field.name]">
-      <div class="tabular-input-form">
+      <div class="tabular-input-form" *ngIf="!viewOnly">
       <form
         *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
         [formGroup]="tabularForms[field.name]"
