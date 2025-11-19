@@ -452,9 +452,6 @@ export class AppTopbar {
     this.FetchCompany();
     this.setProfileImage();
     this.initializeRoleManagement();
-    // Set defaultRoleName from loginInfo
-    const loginInfo = this.auth.getLoginInfo();
-    this.defaultRoleName = loginInfo?.userData?.defaultRoleName || '';
   }
   // fetchProjectName removed: now handled by ProjectNameService
   // Handle company selection: update, refresh, and redirect
@@ -470,31 +467,32 @@ export class AppTopbar {
     });
   }
   initializeRoleManagement() {
-    // Get available roles
-    this.availableRoles = this.roleManagementService.getUserRoles();
+    const loginInfo = this.auth.getLoginInfo();
+    if (!loginInfo?.userData) return;
 
-    // If no roles are set in the service, try to initialize from stored login data
-    if (this.availableRoles.length === 0) {
-      const loginInfo = this.auth.getLoginInfo();
-      if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
-        this.roleManagementService.setUserRoles(
-          loginInfo.userData.userRole,
-          loginInfo.userData.defaultRoleName,
-          loginInfo.userData.defaultRole
-        );
-        this.availableRoles = this.roleManagementService.getUserRoles();
-      }
-    }
-    // Get current role
-    this.currentRole = this.roleManagementService.getCurrentRole();
-    // Subscribe to role changes
-    this.roleManagementService.currentRole$.subscribe(role => {
-      this.currentRole = role;
+    // Flatten all userRoles from all companies
+    const userRoles: { roleId: string; roleName: string }[] = [];
+    (loginInfo.userData.userCompany || []).forEach((company: any) => {
+      (company.userRole || []).forEach((ur: any) => {
+        if (ur.roleId && ur.role?.roleName) {
+          userRoles.push({ roleId: ur.roleId, roleName: ur.role.roleName });
+        }
+      });
     });
 
-    // Subscribe to user roles changes to update available roles
-    this.roleManagementService.userRoles$.subscribe(() => {
-      this.availableRoles = this.roleManagementService.getUserRoles();
+    // Set roles in RoleManagementService
+    this.roleManagementService.setUserRoles(
+      userRoles,
+      loginInfo.userData.defaultRoleName,
+      loginInfo.userData.defaultRole
+    );
+
+    // Subscribe to observables for binding
+    this.roleManagementService.userRoles$.subscribe(roles => {
+      this.availableRoles = roles;
+    });
+    this.roleManagementService.currentRole$.subscribe(roleName => {
+      this.currentRole = roleName;
     });
   }
 
