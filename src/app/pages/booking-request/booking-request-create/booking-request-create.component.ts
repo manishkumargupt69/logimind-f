@@ -88,7 +88,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     subService: 'subService/search-subService',
     material: 'material/search-material',
     quickCode: 'quick/search-generalCode',
-    ghu: 'GHU/search-GHU'
+    ghu: 'GHU/search-GHU',
+    article: 'article/search-article'
   }
   // Controls visibility of shipment form  /**
   /**
@@ -98,37 +99,48 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
    * @param newValue - object with values to check
    * @returns true if duplicate exists, false otherwise
    */
-  isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any): boolean {
-    if (!array || !newValue) return false;
-    const keyList = Array.isArray(keys) ? keys : [keys];
-    return array.controls.some((control, idx) => {
-      let duplicateField: string | null = null;
-      const isDuplicate = keyList.every(key => {
-        let result;
-        if (key === 'dimensions') {
-          const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-          const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-          result = valA === valB;
-        } else {
-          result = control.get(key)?.value === newValue[key];
-        }
-        if (!result && duplicateField === null) duplicateField = key;
-        return result;
-      });
-      if (isDuplicate) {
-        console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
-        keyList.forEach(key => {
-          let valA = control.get(key)?.value;
-          let valB = newValue[key];
-          if (key === 'dimensions') {
-            valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-            valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-          }
-        });
+  isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any, editingIndex: number | null): boolean {
+  if (!array || !newValue) return false;
+
+  const keyList = Array.isArray(keys) ? keys : [keys];
+  
+  return array.controls.some((control, idx) => {
+    // If editing and the index is the same as the one being edited, skip the duplicate check
+    if (editingIndex !== null && editingIndex !== -1 && idx === editingIndex) {
+      return false;
+    }
+
+    let duplicateField: string | null = null;
+    const isDuplicate = keyList.every(key => {
+      let result;
+      if (key === 'dimensions') {
+        const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+        const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+        result = valA === valB;
+      } else {
+        result = control.get(key)?.value === newValue[key];
       }
-      return isDuplicate;
+
+      if (!result && duplicateField === null) duplicateField = key;
+      return result;
     });
+
+    if (isDuplicate) {
+      console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
+      keyList.forEach(key => {
+        let valA = control.get(key)?.value;
+        let valB = newValue[key];
+        if (key === 'dimensions') {
+          valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+        }
+      });
+    }
+
+    return isDuplicate;
+  });
   }
+
   previewedDocumentUrl: string | null = null;
   previewType: 'pdf' | 'image' | 'download' | null = null;
   documentsToDelete: string[] = [];
@@ -140,13 +152,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Form and step properties
   bookingForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 8;
+  totalSteps = 9;
   isEditMode = false;
   bookingId: string | null = null;
 
   // Editing properties
   editingInvoiceIndex: number | null = null;
   editingChargeIndex: number | null = null;
+  editingArticleIndex: number | null = null;
   editingShipmentIndex: number | null = null;
   editingInstructionIndex: number | null = null;
   editingDocumentIndex: number | null = null;
@@ -154,6 +167,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Temporary form groups for editing
   tempInvoiceForm!: FormGroup;
   tempChargeForm!: FormGroup;
+  tempArticleForm!: FormGroup;
   tempShipmentForm!: FormGroup;
   tempInstructionForm!: FormGroup;
   tempDocumentForm!: FormGroup;
@@ -163,11 +177,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     { label: 'Basic Info', command: () => this.goToStep(1) },
     { label: 'Goods Info', command: () => this.goToStep(2) },
     { label: 'Charges', command: () => this.goToStep(3) },
-    { label: 'Instructions', command: () => this.goToStep(4) },
-    { label: 'Invoice', command: () => this.goToStep(5) },
-    { label: 'Documents', command: () => this.goToStep(6) },
-    { label: 'Service Jobs', command: () => this.goToStep(7) },
-    { label: 'Review', command: () => this.goToStep(8) }
+    { label: 'Article List', command: () => this.goToStep(4) },
+    { label: 'Instructions', command: () => this.goToStep(5) },
+    { label: 'Invoice', command: () => this.goToStep(6) },
+    { label: 'Documents', command: () => this.goToStep(7) },
+    { label: 'Service Jobs', command: () => this.goToStep(8) },
+    { label: 'Review', command: () => this.goToStep(9) }
   ];
 
   // Dropdown options
@@ -182,6 +197,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
+  articleTypeOptions: any[] = [];
   customerOptions: any[] = [];
   transportSubServiceIdOptions: any[] = [];
   selectedTransportServiceTypeId: string | null = null;
@@ -210,6 +226,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
   displayChargeArray: any[] = [];
+  displayArticleArray: any[] = [];
   displayInstructionsArray: any[] = [];
   displayInvoiceArray: any[] = [];
   displayDocumentArray: any[] = [];
@@ -253,6 +270,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Form arrays
   get ChargeArray(): FormArray {
     return this.bookingForm?.get('Charge') as FormArray || this.fb.array([]);
+  }
+
+  get ArticleArray(): FormArray {
+    return this.bookingForm?.get('articles') as FormArray || this.fb.array([]);
   }
 
   get instructionsArray(): FormArray {
@@ -300,6 +321,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempChargeForm = this.fb.group({
       chargeTypeId: ['', [Validators.required]],
       chargeRate: [null, [Validators.required, Validators.min(1)]],
+      chargeName:[''],
       chargeable: [null, [Validators.required, Validators.min(1)]],
       UOMId: ['', [Validators.required]],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
@@ -308,18 +330,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       totalAmount: [null, [Validators.required, Validators.min(1)]]
     });
 
+     this.tempArticleForm = this.fb.group({
+      articleId: ['', [Validators.required]],
+      articleName:[''],
+      quantity: [null, [Validators.required, Validators.min(1)]],
+      unitPrice: [''],
+      totalPrice: ['']
+    });
+
     this.tempShipmentForm = this.fb.group({
       ghuid: ['', [Validators.required]],
       ghuDescription: ['', [Validators.required]],
-      ghuSrNo: [''],
-      ghuName: ['', [Validators.required]],
+      ghuSrNo: ['',[Validators.required]],
+      ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
       weight: [null, [Validators.required, Validators.min(1)]],
       dimensions: [''],
       volume: [null, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
-      goodsValue: [null, [Validators.min(1)]],
+      goodsValue: [''],
       hsnCode: [''],
       isHazardous: [null, [Validators.required]]
     });
@@ -559,6 +589,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         shipmentDetails: true,
         invoice: true,
         attachments: true,
+        articles:true,
         BookingService: { include: { service: true } }
       },
     }
@@ -640,6 +671,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             // Patch simple fields (exclude arrays)
             const {
               Charge = [],
+              articles = [],
               instructions = [],
               shipmentDetails = [],
               invoice = [],
@@ -744,12 +776,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               chargeArray.push(this.fb.group({
                 chargeTypeId: [item.chargeTypeId],
                 chargeRate: [item.chargeRate],
+                chargeName: [item.chargeName],
                 chargeable: [item.chargeable],
                 UOMId: [item.UOMId],
                 chargeValue: [item.chargeValue],
                 taxRate: [item.taxRate],
                 taxValue: [item.taxValue],
                 totalAmount: [item.totalAmount]
+              }));
+            });
+
+            // Patch Article array
+            const articleArray = this.bookingForm.get('articles') as FormArray;
+            articleArray.clear();
+            (articles || []).forEach((item: any) => {
+              articleArray.push(this.fb.group({
+                articleId: [item.articleId],
+                articleName: [item.articleName],
+                quantity: [item.quantity],
+                unitPrice: [item.unitPrice],
+                totalPrice: [item.totalPrice]
               }));
             });
 
@@ -1066,6 +1112,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         brStatusId: [this.isEditMode ? null : 'bd658fb5-8880-493c-a6d5-eb4717f32c39', Validators.required],
         // Arrays 
         Charge: this.fb.array([]),
+        articles: this.fb.array([]),
         instructions: this.fb.array([]),
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
@@ -1219,6 +1266,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   editCharge(index: number): void {
+    // let selectedArticle=this.ChargeArray.at(index);
+    // this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}]
     this.editArrayItemGeneric(this.ChargeArray, this.tempChargeForm, index, 'Charge');
     this.editingChargeIndex = index;
     this.addChargeCalculationListeners();
@@ -1249,14 +1298,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['chargeTypeId', 'chargeRate', 'chargeable', 'UOMId', 'chargeValue', 'taxRate', 'taxValue', 'totalAmount'];
-    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value)) {
+    const requiredFields = ['chargeTypeId'];
+    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value,this.editingChargeIndex)) {
       this.showErrorMessage('Duplicate charge entry not allowed.');
       return;
     }
+
+    const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
+    const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
+
+    if (selectedOption && selectedOption.label) {
+      this.tempChargeForm.patchValue({
+        chargeName: selectedOption.label
+      });
+    }
+
     // Save the charge
     const validators = {
-      chargeTypeId: [], chargeRate: [, Validators.min(1)],
+      chargeTypeId: [], chargeName: [], chargeRate: [, Validators.min(1)],
       chargeable: [, Validators.min(1)], UOMId: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
       taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
@@ -1271,6 +1330,85 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   removeCharge(index: number): void {
     this.removeArrayItem(this.ChargeArray, index, 1);
     this.displayChargeArray = this.ChargeArray.value;
+  }
+
+  calculateTotal(): void {
+    const quantity = this.tempArticleForm.get('quantity')?.value || 0;
+    const unitPrice = this.tempArticleForm.get('unitPrice')?.value || 0;
+    const totalPrice = quantity * unitPrice;
+    this.tempArticleForm.patchValue({ totalPrice }, { emitEvent: false });
+  }
+
+  addArticle(): void {
+    this.editingArticleIndex = -1;
+    this.tempArticleForm.reset();
+    Object.keys(this.tempArticleForm.controls).forEach(key => {
+      this.tempArticleForm.get(key)?.markAsUntouched();
+      this.tempArticleForm.get(key)?.setErrors(null);
+    });
+    // Show the add charge form (UI logic)
+    // Do not validate here; validation will be checked on save
+    // If you use a dialog, open it here
+  }
+
+  editArticle(index: number): void {
+    let selectedArticle=this.ArticleArray.at(index);
+    this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}]
+    this.editArrayItemGeneric(this.ArticleArray, this.tempArticleForm, index, 'Article');
+    this.editingArticleIndex = index;
+  }
+
+  saveArticle(): void {
+    // Mark all controls as touched to trigger validation
+    Object.keys(this.tempArticleForm.controls).forEach(key => {
+      this.tempArticleForm.get(key)?.markAsTouched();
+    });
+
+    const selectedValue = this.tempArticleForm.get('articleId')?.value;
+    const selectedOption = this.articleTypeOptions.find(option => option.value === selectedValue);
+
+    if (selectedOption && selectedOption.label) {
+      this.tempArticleForm.patchValue({
+        articleName: selectedOption.label
+      });
+    }
+
+    // Only rely on Validators.min(1) for all except taxRate
+    // taxRate can be 0 or more, but must not be null/undefined
+    if (this.tempArticleForm.get('articleId')?.value === null || this.tempArticleForm.get('articleId')?.value === undefined) {
+      this.showErrorMessage('Article is required.');
+      return;
+    }
+    // If taxValue is auto-calculated and present, do not show required error
+    if (this.tempArticleForm.get('quantity')?.value === null || this.tempArticleForm.get('quantity')?.value === undefined) {
+      this.showErrorMessage('Article Quantity is required.');
+      return;
+    }
+    if (this.tempArticleForm.invalid) {
+      this.showErrorMessage('Please fill all required charge fields before saving.');
+      return;
+    }
+    // Check for duplicate by all required fields
+    const requiredFields = ['articleId'];
+    if (this.isDuplicateEntry(this.ArticleArray, requiredFields, this.tempArticleForm.value,this.editingArticleIndex)) {
+      this.showErrorMessage('Duplicate charge entry not allowed.');
+      return;
+    }
+    // Save the charge
+    const validators = {
+      articleId: [], quantity: [, Validators.min(1)],
+      unitPrice: [, Validators.min(1)], totalPrice: [, Validators.min(1)]
+    };
+    this.saveArrayItemGeneric(this.ArticleArray, this.tempArticleForm, this.editingArticleIndex, validators, 'Article', 'editingArticleIndex');
+  }
+
+  cancelArticleEdit(): void {
+    this.cancelArrayEditGeneric(this.tempArticleForm, 'editingArticleIndex', 'Article');
+  }
+
+  removeArticle(index: number): void {
+    this.removeArrayItem(this.ArticleArray, index, 1);
+    this.displayArticleArray = this.ArticleArray.value;
   }
 
   // Instruction management - Refactored to use common functions
@@ -1313,8 +1451,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['instructionType', 'instructionName', 'description', 'isAutoPopulated'];
-    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value)) {
+    const requiredFields = ['instructionType'];
+    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value,this.editingInstructionIndex)) {
       this.showErrorMessage('Duplicate instruction entry not allowed.');
       return;
     }
@@ -1431,9 +1569,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.showErrorMessage('Please fill all required goods fields before saving.');
       return;
     }
+
+    const selectedValue = this.tempShipmentForm.get('ghuid')?.value;
+    const selectedOption = this.ghuOptions.find(option => option.value === selectedValue);
+
+    if (selectedOption && selectedOption.label) {
+      this.tempShipmentForm.patchValue({
+        ghuName: selectedOption.label
+      });
+    }
     // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-    const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous', 'goodsValue', 'hsnCode'];
-    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
+    const requiredFields = ['ghuid'];
+    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value,this.editingShipmentIndex)) {
       this.showErrorMessage('Duplicate goods entry not allowed.');
       return;
     }
@@ -1496,15 +1643,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields (excluding current index)
-    const requiredFields = ['invoiceNumber', 'invoiceDate', 'value'];
-    const isDuplicate = this.invoiceArray.controls.some((control, idx) => {
-      if (idx === this.editingInvoiceIndex) return false;
-      return requiredFields.every(key => control.get(key)?.value === this.tempInvoiceForm.get(key)?.value);
-    });
-    if (isDuplicate) {
+    const requiredFields = ['invoiceNumber'];
+    if (this.isDuplicateEntry(this.invoiceArray, requiredFields, this.tempInvoiceForm.value,this.editingInvoiceIndex)) {
       this.showErrorMessage('Duplicate invoice entry not allowed.');
       return;
     }
+
     const validators = {
       invoiceNumber: [Validators.required], invoiceDate: [Validators.required],
       value: [Validators.required], eWaybill: [], expiryDate: []
@@ -1726,6 +1870,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   getChargeTypeLabel(chargeTypeId: string): string {
     return this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions);
+  }
+
+  getArticleTypeLabel(articleId: string): string {
+    return this.getLabelFromOptions(articleId, this.articleTypeOptions);
   }
 
   // Step navigation
@@ -2387,12 +2535,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortOrder: 'asc'
     };
     if (searchTerm) {
-      payload.filters = { name: { contains: searchTerm } };
+      payload.filters = { "ghuCode.itemName": { contains: searchTerm } };
     }
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, '', payload)
       .subscribe((response: any) => {
         this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
@@ -2403,6 +2551,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.ghuOptions = [];
       });
   }
+
+
+  onArticleChange(event: any): void {
+    this.loadArticleTypeOptions(event?.filter ?? '');
+  }
+  loadArticleTypeOptions(searchTerm: string = ''): void {
+    if(!searchTerm){
+      this.articleTypeOptions = [];
+      return;
+    }
+    const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
+    const payload: any = {
+      search: {name: searchTerm||''},
+    };
+    this.commonFunctionService.searchDropdown(endpoint, payload)
+      .subscribe((response: any) => {
+        this.articleTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.articleName || item.name || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.articleTypeOptions = [];
+      });
+  }
+
+
+  
 
   // Typeahead handler and loader for Charge Type
   onChargeTypeTypeahead(event: any): void {
@@ -2719,6 +2894,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
+
+      this.tempShipmentForm.patchValue({
+        hsnCode: selectedOption.data?.hsnCode?.hsnSacCode || '',
+      });
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
       if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
@@ -3233,7 +3412,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       } else {
         this.displayChargeArray.push({ ...values });
       }
-    } else if (array === this.instructionsArray) {
+    } else if (array === this.ArticleArray) {
+      if (index < this.displayArticleArray.length) {
+        this.displayArticleArray[index] = { ...values };
+      } else {
+        this.displayArticleArray.push({ ...values });
+      }
+    }else if (array === this.instructionsArray) {
       if (index < this.displayInstructionsArray.length) {
         this.displayInstructionsArray[index] = { ...values };
       } else {
