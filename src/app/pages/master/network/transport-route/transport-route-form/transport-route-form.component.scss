@@ -1,3 +1,41 @@
+:host ::ng-deep .readonly-dropdown.p-dropdown,
+:host ::ng-deep .readonly-dropdown .p-dropdown,
+:host ::ng-deep .readonly-dropdown .p-dropdown-label {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border: 1px solid transparent !important;
+  background: var(--p-inputtext-filled-background, #f5f5f5) no-repeat !important;
+  background-image: linear-gradient(to bottom, var(--p-inputtext-focus-border-color, #2563eb), var(--p-inputtext-focus-border-color, #2563eb)), linear-gradient(to bottom, var(--p-inputtext-border-color, #d1d5db), var(--p-inputtext-border-color, #d1d5db)) !important;
+  background-size: 0 2px, 100% 1px !important;
+  background-position: 50% 100%, 50% 100% !important;
+  background-origin: border-box !important;
+  transition: background-size 0.3s cubic-bezier(0.64, 0.09, 0.08, 1) !important;
+  color: #888 !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+}
+// Ensure readonly dropdowns in view mode match disabled color
+:host ::ng-deep .p-dropdown.p-disabled,
+:host ::ng-deep .readonly-dropdown .p-dropdown-label,
+:host ::ng-deep .readonly-dropdown .p-dropdown,
+:host ::ng-deep .readonly-dropdown.p-dropdown {
+  background: #f5f5f5 !important;
+  color: #888 !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+}
+/* Make PrimeNG dropdowns visually readonly in view mode */
+.readonly-dropdown .p-dropdown-label,
+.readonly-dropdown .p-dropdown,
+.readonly-dropdown.p-dropdown {
+  pointer-events: none !important;
+  background: #f5f5f5 !important;
+  color: #888 !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
 // Table header blue background and white font (force with ::ng-deep for PrimeNG)
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
   background-color: #3b82f6 !important;

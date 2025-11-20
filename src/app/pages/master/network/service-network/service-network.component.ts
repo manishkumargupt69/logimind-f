@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-service-network',
@@ -26,6 +27,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -130,7 +132,10 @@ export class ServiceNetworkComponent implements OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['master/network/service-network/service-network-form'], {
       info: {
         master: 'service-network',
