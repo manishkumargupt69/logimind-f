@@ -22,7 +22,7 @@ import {LayoutService} from "@/layout/service/layout.service";
       align-items: center;
       justify-content: space-between;
       padding: 0rem 1.5rem;
-      background-color: var(--surface-card);
+      background-color: #84a8b9;
     }
   `],
 
