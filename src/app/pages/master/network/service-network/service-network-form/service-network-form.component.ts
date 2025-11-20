@@ -31,6 +31,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 })
 
 export class ServiceNetworkFormComponent implements OnInit {
+  selectedTransportModeIdForNewLeg: string = '';
   public initialValue: any = null;
   form!: FormGroup;
   geoTypeOptions: any[] = [];
@@ -104,11 +105,13 @@ export class ServiceNetworkFormComponent implements OnInit {
         this.newLegForm.patchValue({
           from: selectedRoute.data.fromGeoName || '',
           to: selectedRoute.data.toGeoName || '',
-          mode: selectedRoute.data.transportMode?.codeValue || '',
+          mode: selectedRoute.data.transportMode?.codeValue || '', // Show code in input
           transitTime: selectedRoute.data.t_hrs || ''
         }, { emitEvent: false });
+        this.selectedTransportModeIdForNewLeg = selectedRoute.data.transportModeId;
       } else {
         this.newLegForm.patchValue({ from: '', to: '', mode: '', transitTime: '' }, { emitEvent: false });
+        this.selectedTransportModeIdForNewLeg = '';
       }
     });
 
@@ -256,6 +259,14 @@ export class ServiceNetworkFormComponent implements OnInit {
     ).subscribe(res => {
       const arr = res?.data?.data || [];
       this.routeOptions = arr.map((item: any) => ({ label: item.name, value: item.id, data: item }));
+      // Extract unique transport modes from all routes
+      const modeMap: { [key: string]: string } = {};
+      arr.forEach((item: any) => {
+        if (item.transportModeId && item.transportMode && item.transportMode.codeValue) {
+          modeMap[item.transportModeId] = item.transportMode.codeValue;
+        }
+      });
+      this.transportModeOptions = Object.entries(modeMap).map(([value, label]) => ({ value, label }));
       this.cdr.markForCheck();
     });
   }
@@ -404,7 +415,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       routeId: this.newLegForm.get('routeId')?.value,
       from: this.newLegForm.get('from')?.value,
       to: this.newLegForm.get('to')?.value,
-      mode: this.newLegForm.get('mode')?.value,
+      mode: this.selectedTransportModeIdForNewLeg || '', // Store id in FormArray
       transitTime: this.newLegForm.get('transitTime')?.value
     };
     // If table is empty, check from location matches main form
@@ -442,8 +453,12 @@ export class ServiceNetworkFormComponent implements OnInit {
     return found ? found.label : '';
   }
   getModeLabel(mode: any): string {
-    const found = this.transportModeOptions.find(opt => opt.value === mode);
-    return found ? found.label : '';
+    // Find the route that has this transportModeId
+    const route = this.routeOptions.find(opt => opt.data && opt.data.transportModeId === mode);
+    if (route && route.data && route.data.transportMode && route.data.transportMode.codeValue) {
+      return route.data.transportMode.codeValue;
+    }
+    return '';
   }
   goBack() {
     this.router.navigate(['master/network/service-network']);

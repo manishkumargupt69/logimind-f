@@ -77,13 +77,28 @@
 				<label class="transport-legs-label">Transport Legs <span class="text-red-500">*</span></label>
 				<!-- Input row for adding a new leg, hidden in viewOnly mode -->
 				<ng-container *ngIf="!viewOnly">
-				  <div [formGroup]="newLegForm" class="flex flex-row gap-2 items-end mb-2">
-					  <p-dropdown [options]="routeOptions" formControlName="routeId" placeholder="Select route" [filter]="true" (onFilter)="onFilterRoute($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
-					  <input pInputText formControlName="from" [disabled]="true" placeholder="From" />
-					  <input pInputText formControlName="to" [disabled]="true" placeholder="To" />
-					  <input pInputText formControlName="mode" placeholder="Mode" />
-					  <input pInputText type="number" formControlName="transitTime" [disabled]="true" placeholder="Transit Time (hrs)" />
-				  </div>
+				<div [formGroup]="newLegForm" class="form-grid mb-2">
+					<div class="form-section">
+						<label>Route <span class="text-red-500">*</span></label>
+						<p-dropdown [options]="routeOptions" formControlName="routeId" placeholder="Select route" [filter]="true" (onFilter)="onFilterRoute($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+					</div>
+					<div class="form-section">
+						<label>From</label>
+						<input pInputText formControlName="from" [disabled]="true" placeholder="From" />
+					</div>
+					<div class="form-section">
+						<label>To</label>
+						<input pInputText formControlName="to" [disabled]="true" placeholder="To" />
+					</div>
+					<div class="form-section">
+						<label>Mode</label>
+						<input pInputText formControlName="mode" readonly placeholder="Mode" />
+					</div>
+					<div class="form-section">
+						<label>Transit Time (hrs)</label>
+						<input pInputText type="number" formControlName="transitTime" [disabled]="true" placeholder="Transit Time (hrs)" />
+					</div>
+				</div>
 				  <div class="mb-2">
 					  <p-button type="button" label="Add" icon="pi pi-plus" class="p-button-primary" (onClick)="addLegFromInput()"></p-button>
 				  </div>
