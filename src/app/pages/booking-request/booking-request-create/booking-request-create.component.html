@@ -1786,6 +1786,36 @@
                    </div>
                  </div>
 
+                  <!-- Article Summary -->
+                 <div class="summary-section" *ngIf="ArticleArray.length > 0">
+                   <h5 class="section-title">Articles</h5>
+                   <div class="table-summary">
+                     <div class="summary-stats">
+                       <div class="stat-item">
+                         <span class="stat-label">Total Articles:</span>
+                         <span class="stat-value">{{ ArticleArray.length }} items</span>
+                       </div>
+                     </div>
+                     <div class="table-preview">
+                       <h6>Article Details</h6>
+                       <div class="preview-table">
+                         <div class="preview-header">
+                           <span>Article Name</span>
+                           <span>Article Qty.</span>
+                           <span>Unit Price</span>
+                           <span>Total Price</span>
+                         </div>
+                         <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ article.get('articleName')?.value }}</span>
+                           <span>{{ article.get('quantity')?.value }}</span>
+                           <span>{{ article.get('unitPrice')?.value }}</span>
+                           <span>{{ article.get('totalPrice')?.value }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
                  <!-- Instructions Summary -->
                  <div class="summary-section" *ngIf="instructionsArray.length > 0">
                    <h5 class="section-title">Special Instructions</h5>
@@ -1873,6 +1903,7 @@
                            <span>{{ document.get('documentType')?.value }}</span>
                            <span>{{ document.get('fileUpload')?.value?.name || 'N/A' }}</span>
                            <span>{{ document.get('description')?.value || 'N/A' }}</span>
+                           <span>{{ document.get('createdAt')?.value | date:'dd-M-yyyy' }}</span>
                          </div>
                        </div>
                      </div>
