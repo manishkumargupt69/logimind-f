@@ -102,7 +102,6 @@
                   dateFormat="dd-M-yy"
                   placeholder="System Date"
                   class="w-full"
-                  readonly
                   [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -507,8 +506,6 @@
             </div>
           </div>
 
-
-
           <!-- Step 2: Goods Information -->
           <div *ngIf="currentStep === 2" class="step-panel">
             <h3 class="step-title">Goods Information</h3>
@@ -787,7 +784,7 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
                     <tr>
-                      <td>{{ getGHULabel(shipment?.ghuid) }}</td>
+                      <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
                       <td>{{ shipment?.quantity }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
@@ -828,8 +825,596 @@
             </div>
           </div>
 
-          <!-- Step 5: Invoice -->
+          <!-- Step 3: Charges -->
+          <div *ngIf="currentStep === 3" class="step-panel">
+            <h3 class="step-title">Charges</h3>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Charge Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Charge" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addCharge()"
+                ></button>
+              </div>
+              
+              
+              <!-- Charge Form for Adding/Editing -->
+              <div *ngIf="editingChargeIndex !== null" class="charge-form">
+                <h5>{{ editingChargeIndex >= 0 ? 'Edit Charge' : 'Add New Charge' }}</h5>
+                <form [formGroup]="tempChargeForm">
+                  <div class="form-grid">
+                    <div class="form-field" *ngIf="isFieldVisible('chargeTypeId')">
+                      <label>
+                        Charge Type <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="chargeTypeOptions" 
+                        formControlName="chargeTypeId"
+                        placeholder="Select Charge Type"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onChargeTypeTypeahead($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempChargeForm.get('chargeTypeId')?.invalid && tempChargeForm.get('chargeTypeId')?.touched">
+                        Charge Type is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('chargeRate')">
+                      <label>
+                        Charge Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeRate')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="chargeRate"
+                        placeholder="Enter Charge Rate"
+                        class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('chargeRate')?.invalid && tempChargeForm.get('chargeRate')?.touched">
+                        Charge Rate is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('chargeable')">
+                      <label>
+                        Chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
+                      </label>
+                      <p-select 
+                        id="chargeable" 
+                        [options]="hazardousOptions" 
+                        formControlName="chargeable"
+                        placeholder="Select chargeable"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                      [showClear]="true"
+                  ></p-select>
+                      <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
+                        select chargeable 
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('UOMId')">
+                      <label>
+                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="UOMIdOptions" 
+                        formControlName="UOMId"
+                        placeholder="Select UOM"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                         (onFilter)="onUOMIdTypeahead($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempChargeForm.get('UOMId')?.invalid && tempChargeForm.get('UOMId')?.touched">
+                        UOMId is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
+                      <label>
+                        Charge Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeValue')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                    type="number" 
+                        formControlName="chargeValue"
+                        placeholder="Enter Charge Value"
+                        class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('chargeValue')?.invalid && tempChargeForm.get('chargeValue')?.touched">
+                        Charge Value is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('taxRate')">
+                      <label>
+                        Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
+                      </label>
+                      <p-select
+                        [options]="taxRateOptions"
+                        formControlName="taxRate"
+                        placeholder="Select Tax Rate"
+                        class="w-full"
+                        (onChange)="onTaxRateChange($event)"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onTaxRateTypeahead($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
+                        Tax Rate is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('taxValue')">
+                      <label>
+                        Tax Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxValue')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="taxValue"
+                        placeholder="Enter Tax Value"
+                        class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3)"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('taxValue')?.invalid && tempChargeForm.get('taxValue')?.touched">
+                        Tax Value is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('totalAmount')">
+                      <label>
+                        Total Amount <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'totalAmount')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="totalAmount"
+                        placeholder="Total Amount"
+                        class="w-full"
+                        readonly
+                        step="0.001"
+                      />
+                      <div class="error-message" *ngIf="tempChargeForm.get('totalAmount')?.invalid && tempChargeForm.get('totalAmount')?.touched">
+                        Total Amount is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveCharge()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelChargeEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Charge Table -->
+              <div *ngIf="ChargeArray.length > 0" class="charge-table">
+                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Charge Type</th>
+                      <th>Charge Rate</th>
+                      <th>Chargeable</th>
+                      <th>UOMId</th>
+                      <th>Charge Value</th>
+                      <th>Tax Rate</th>
+                      <th>Tax Value</th>
+                      <th>Total Amount</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-charge let-i="rowIndex">
+                    <tr>
+                      <td>{{ charge.get('chargeName')?.value }}</td>
+                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeable')?.value }}</td>
+                      <td>{{ getUOMIdLabel(charge.get('UOMId')?.value) }}</td>
+                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
+                      <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('totalAmount')?.value | number:'1.3-3' }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editCharge(i)"
+                          pTooltip="Edit Charge"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeCharge(i)"
+                          pTooltip="Delete Charge"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              
+              <!-- Empty State -->
+              <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
+                <p>No charges added yet. Click "Add Charge" to get started.</p>
+              </div>
+               
+               <!-- Charge Summary Section -->
+               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
+                 <h5 class="summary-title">Charge Summary</h5>
+                 <div class="summary-grid">
+                   <div class="summary-item">
+                     <span class="summary-label">Total Charge Value:</span>
+                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
+                   </div>
+                   <div class="summary-item">
+                     <span class="summary-label">Total Tax Value:</span>
+                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
+                   </div>
+                   <div class="summary-item total-item">
+                     <span class="summary-label">Total Amount:</span>
+                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
+                   </div>
+            </div>
+          </div>
+
+            
+            </div>
+          </div>
+
+          <!-- Step 4: Article List -->
+          <div *ngIf="currentStep === 4" class="step-panel">
+            <h3 class="step-title">Article List</h3>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Article Details</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Article" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addArticle()"
+                ></button>
+              </div>
+              
+              
+              <!-- Article Form for Adding/Editing -->
+              <div *ngIf="editingArticleIndex !== null" class="charge-form">
+                <h5>{{ editingArticleIndex >= 0 ? 'Edit Article' : 'Add New Article' }}</h5>
+                <form [formGroup]="tempArticleForm">
+                  <div class="form-grid">
+                    <div class="form-field" *ngIf="isFieldVisible('articleId')">
+                      <label>
+                        Article <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="articleTypeOptions" 
+                        formControlName="articleId"
+                        placeholder="Select Article"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onArticleChange($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempArticleForm.get('articleId')?.invalid && tempArticleForm.get('articleId')?.touched">
+                        Article Type is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('quantity')">
+                      <label>
+                        Quantity <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="quantity"
+                        placeholder="Enter Quantity"
+                        class="w-full"
+                          step="0.001"
+                  (input)="limitDecimalPlaces($event, 3);calculateTotal();"
+                      />
+                      <div class="error-message" *ngIf="tempArticleForm.get('quantity')?.invalid && tempArticleForm.get('quantity')?.touched">
+                        Quantity is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('unitPrice')">
+                      <label>
+                        Unit Price <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'unitPrice')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="unitPrice"
+                        placeholder="Enter Unit Price"
+                        class="w-full"
+                          step="0.001"
+                      (input)="limitDecimalPlaces($event, 3); calculateTotal();"
+                      />
+                      <div class="error-message" *ngIf="tempArticleForm.get('unitPrice')?.invalid && tempArticleForm.get('unitPrice')?.touched">
+                        Unit Price is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field" *ngIf="isFieldVisible('totalPrice')">
+                      <label>
+                        Total Amount <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'totalPrice')">*</span>
+                      </label>
+                      <input 
+                        pInputText
+                        type="number" 
+                        formControlName="totalPrice"
+                        placeholder="Total Price"
+                        class="w-full"
+                        readonly
+                        step="0.001"
+                      />
+                      <div class="error-message" *ngIf="tempArticleForm.get('totalPrice')?.invalid && tempArticleForm.get('totalPrice')?.touched">
+                        Total Price is required
+                      </div>
+                    </div>
+                    
+                    <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Add" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveArticle()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelArticleEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Charge Table -->
+              <div *ngIf="ArticleArray.length > 0" class="charge-table">
+                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Sl. No.</th>
+                      <th>Article Name</th>
+                      <th>Article Qty.</th>
+                      <th>Unit Price</th>
+                      <th>Total Price</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-article let-i="rowIndex">
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <!-- <td>{{ getArticleTypeLabel(article.get('articleId')?.value) }}</td> -->
+                      <td>{{ article.get('articleName')?.value}}</td>
+                      <td>{{ article.get('quantity')?.value }}</td>
+                      <td>{{ article.get('unitPrice')?.value }}</td>
+                      <td>{{ article.get('totalPrice')?.value }}</td>
+                      <td>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editArticle(i)"
+                          pTooltip="Edit Article"
+                        ></button>
+                        <button 
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeArticle(i)"
+                          pTooltip="Delete Article"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              
+              <!-- Empty State -->
+              <div *ngIf="ArticleArray.length === 0 && editingArticleIndex === null" class="empty-state">
+                <p>No Article List added yet. Click "Add Article" to get started.</p>
+              </div>
+                        
+            </div>
+          </div>
+
+          <!-- Step 5: Instructions -->
           <div *ngIf="currentStep === 5" class="step-panel">
+            <h3 class="step-title">Instructions</h3>
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Special Handling Instructions</h4>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Add Instruction" 
+                  icon="pi pi-plus" 
+                  class="p-button-outlined p-button-success"
+                  (click)="addInstruction()"
+                ></button>
+              </div>
+              
+              <!-- Instructions Form for Adding/Editing -->
+              <div *ngIf="editingInstructionIndex !== null" class="charge-form">
+                <h5>{{ editingInstructionIndex >= 0 ? 'Edit Instruction' : 'Add New Instruction' }}</h5>
+                <form [formGroup]="tempInstructionForm">
+            <div class="form-grid">
+              <div class="form-field" *ngIf="isFieldVisible('instructionType')">
+                      <label>
+                        Instruction Type <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
+                      </label>
+                <p-select 
+                        [options]="instructionOptions" 
+                        formControlName="instructionType"
+                        placeholder="Select Instruction Type"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [showClear]="true"
+                ></p-select>
+                      <div class="error-message" *ngIf="tempInstructionForm.get('instructionType')?.invalid && tempInstructionForm.get('instructionType')?.touched">
+                        Instruction Type is required
+                      </div>
+              </div>
+              
+              <div class="form-field" *ngIf="isFieldVisible('instructionName')">
+                      <label>
+                        Instruction Name <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionName')">*</span>
+                      </label>
+                <input 
+                  pInputText 
+                        formControlName="instructionName"
+                        placeholder="Enter Instruction Name"
+                  class="w-full"
+                />
+                      <div class="error-message" *ngIf="tempInstructionForm.get('instructionName')?.invalid && tempInstructionForm.get('instructionName')?.touched">
+                        Instruction Name is required
+                      </div>
+              </div>
+
+                    <div class="form-field full-width" *ngIf="isFieldVisible('description')">
+                      <label>
+                        Description <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'description')">*</span>
+                      </label>
+                      <input 
+                        pInputText 
+                        formControlName="description"
+                        placeholder="Enter Instruction Description"
+                        rows="3"
+                  class="w-full"
+                      >
+                      <div class="error-message" *ngIf="tempInstructionForm.get('description')?.invalid && tempInstructionForm.get('description')?.touched">
+                        Description is required
+                      </div>
+              </div>
+              
+              <div class="form-field">
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Save" 
+                        icon="pi pi-check" 
+                        class="p-button-success"
+                        (click)="saveInstruction()"
+                      ></button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        label="Cancel" 
+                        icon="pi pi-times" 
+                        class="p-button-outlined p-button-secondary"
+                        (click)="cancelInstructionEdit()"
+                      ></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Instructions Table -->
+              <div *ngIf="instructionsArray.length > 0" class="charge-table">
+                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>From</th>
+                      <th>Instruction Type</th>
+                      <th>Name</th>
+                      <th>Description</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-instruction let-i="rowIndex">
+                    <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
+                      <td>
+                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
+                          <i class="pi pi-box"></i> Goods
+                        </span>
+                        <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
+                          <i class="pi pi-plus-circle"></i> Custom
+                        </span>
+                      </td>
+                      <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
+                      <td>{{ instruction.get('instructionName')?.value }}</td>
+                      <td>{{ instruction.get('description')?.value }}</td>
+                      <td>
+                        <button 
+                          *ngIf="!instruction.get('isAutoPopulated')?.value"
+                          pButton 
+                          type="button" 
+                          icon="pi pi-pencil" 
+                          class="p-button-rounded p-button-info p-button-text"
+                          (click)="editInstruction(i)"
+                          pTooltip="Edit Instruction"
+                        ></button>
+                        <button 
+                          *ngIf="!instruction.get('isAutoPopulated')?.value"
+                          pButton 
+                          type="button" 
+                          icon="pi pi-trash" 
+                          class="p-button-rounded p-button-danger p-button-text"
+                          (click)="removeInstruction(i)"
+                          pTooltip="Delete Instruction"
+                        ></button>
+                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="readonly-text">
+                          <i class="pi pi-lock"></i> Read-only
+                        </span>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            </div>
+            
+       
+          </div>
+
+           <!-- Step 6: Invoice -->
+          <div *ngIf="currentStep === 6" class="step-panel">
             <h3 class="step-title">Invoice</h3>
             <div class="invoice-section">
               <div class="invoice-header">
@@ -1011,427 +1596,8 @@
             </div>
           </div>
 
-          <!-- Step 3: Charges -->
-          <div *ngIf="currentStep === 3" class="step-panel">
-            <h3 class="step-title">Charges</h3>
-            <div class="charges-section">
-              <div class="charges-header">
-                <h4>Charge Details</h4>
-                <button 
-                  pButton 
-                  type="button" 
-                  label="Add Charge" 
-                  icon="pi pi-plus" 
-                  class="p-button-outlined p-button-success"
-                  (click)="addCharge()"
-                ></button>
-              </div>
-              
-              
-              <!-- Charge Form for Adding/Editing -->
-              <div *ngIf="editingChargeIndex !== null" class="charge-form">
-                <h5>{{ editingChargeIndex >= 0 ? 'Edit Charge' : 'Add New Charge' }}</h5>
-                <form [formGroup]="tempChargeForm">
-                  <div class="form-grid">
-                    <div class="form-field" *ngIf="isFieldVisible('chargeTypeId')">
-                      <label>
-                        Charge Type <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
-                      </label>
-                      <p-select 
-                        [options]="chargeTypeOptions" 
-                        formControlName="chargeTypeId"
-                        placeholder="Select Charge Type"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        (onFilter)="onChargeTypeTypeahead($event)"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempChargeForm.get('chargeTypeId')?.invalid && tempChargeForm.get('chargeTypeId')?.touched">
-                        Charge Type is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('chargeRate')">
-                      <label>
-                        Charge Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeRate')">*</span>
-                      </label>
-                      <input 
-                        pInputText
-                        type="number" 
-                        formControlName="chargeRate"
-                        placeholder="Enter Charge Rate"
-                        class="w-full"
-                          step="0.001"
-                  (input)="limitDecimalPlaces($event, 3)"
-                      />
-                      <div class="error-message" *ngIf="tempChargeForm.get('chargeRate')?.invalid && tempChargeForm.get('chargeRate')?.touched">
-                        Charge Rate is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('chargeable')">
-                      <label>
-                        chargeable <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
-                      </label>
-                      <p-select 
-                        id="chargeable" 
-                        [options]="hazardousOptions" 
-                        formControlName="chargeable"
-                        placeholder="Select chargeable"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                      [showClear]="true"
-                  ></p-select>
-                      <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
-                        select chargeable 
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('UOMId')">
-                      <label>
-                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
-                      </label>
-                      <p-select 
-                        [options]="UOMIdOptions" 
-                        formControlName="UOMId"
-                        placeholder="Select UOM"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                         (onFilter)="onUOMIdTypeahead($event)"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempChargeForm.get('UOMId')?.invalid && tempChargeForm.get('UOMId')?.touched">
-                        UOMId is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
-                      <label>
-                        Charge Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'chargeValue')">*</span>
-                      </label>
-                      <input 
-                        pInputText
-                    type="number" 
-                        formControlName="chargeValue"
-                        placeholder="Enter Charge Value"
-                        class="w-full"
-                          step="0.001"
-                  (input)="limitDecimalPlaces($event, 3)"
-                      />
-                      <div class="error-message" *ngIf="tempChargeForm.get('chargeValue')?.invalid && tempChargeForm.get('chargeValue')?.touched">
-                        Charge Value is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('taxRate')">
-                      <label>
-                        Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
-                      </label>
-                      <p-select
-                        [options]="taxRateOptions"
-                        formControlName="taxRate"
-                        placeholder="Select Tax Rate"
-                        class="w-full"
-                        (onChange)="onTaxRateChange($event)"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        (onFilter)="onTaxRateTypeahead($event)"
-                      ></p-select>
-                      <div class="error-message" *ngIf="tempChargeForm.get('taxRate')?.invalid && tempChargeForm.get('taxRate')?.touched">
-                        Tax Rate is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('taxValue')">
-                      <label>
-                        Tax Value <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxValue')">*</span>
-                      </label>
-                      <input 
-                        pInputText
-                        type="number" 
-                        formControlName="taxValue"
-                        placeholder="Enter Tax Value"
-                        class="w-full"
-                          step="0.001"
-                  (input)="limitDecimalPlaces($event, 3)"
-                      />
-                      <div class="error-message" *ngIf="tempChargeForm.get('taxValue')?.invalid && tempChargeForm.get('taxValue')?.touched">
-                        Tax Value is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field" *ngIf="isFieldVisible('totalAmount')">
-                      <label>
-                        Total Amount <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'totalAmount')">*</span>
-                      </label>
-                      <input 
-                        pInputText
-                        type="number" 
-                        formControlName="totalAmount"
-                        placeholder="Total Amount"
-                        class="w-full"
-                        readonly
-                        step="0.001"
-                      />
-                      <div class="error-message" *ngIf="tempChargeForm.get('totalAmount')?.invalid && tempChargeForm.get('totalAmount')?.touched">
-                        Total Amount is required
-                      </div>
-                    </div>
-                    
-                    <div class="form-field">
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Save" 
-                        icon="pi pi-check" 
-                        class="p-button-success"
-                        (click)="saveCharge()"
-                      ></button>
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Cancel" 
-                        icon="pi pi-times" 
-                        class="p-button-outlined p-button-secondary"
-                        (click)="cancelChargeEdit()"
-                      ></button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-              
-              <!-- Charge Table -->
-              <div *ngIf="ChargeArray.length > 0" class="charge-table">
-                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th>Charge Type</th>
-                      <th>Charge Rate</th>
-                      <th>Chargeable</th>
-                      <th>UOMId</th>
-                      <th>Charge Value</th>
-                      <th>Tax Rate</th>
-                      <th>Tax Value</th>
-                      <th>Total Amount</th>
-                      <th>Actions</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-charge let-i="rowIndex">
-                    <tr>
-                      <td>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</td>
-                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('chargeable')?.value }}</td>
-                      <td>{{ getUOMIdLabel(charge.get('UOMId')?.value) }}</td>
-                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
-                      <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('totalAmount')?.value | number:'1.3-3' }}</td>
-                      <td>
-                        <button 
-                          pButton 
-                          type="button" 
-                          icon="pi pi-pencil" 
-                          class="p-button-rounded p-button-info p-button-text"
-                          (click)="editCharge(i)"
-                          pTooltip="Edit Charge"
-                        ></button>
-                        <button 
-                          pButton 
-                          type="button" 
-                          icon="pi pi-trash" 
-                          class="p-button-rounded p-button-danger p-button-text"
-                          (click)="removeCharge(i)"
-                          pTooltip="Delete Charge"
-                        ></button>
-                      </td>
-                    </tr>
-                  </ng-template>
-                </p-table>
-              </div>
-              
-              <!-- Empty State -->
-              <div *ngIf="ChargeArray.length === 0 && editingChargeIndex === null" class="empty-state">
-                <p>No charges added yet. Click "Add Charge" to get started.</p>
-              </div>
-               
-               <!-- Charge Summary Section -->
-               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
-                 <h5 class="summary-title">Charge Summary</h5>
-                 <div class="summary-grid">
-                   <div class="summary-item">
-                     <span class="summary-label">Total Charge Value:</span>
-                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
-                   </div>
-                   <div class="summary-item">
-                     <span class="summary-label">Total Tax Value:</span>
-                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
-                   </div>
-                   <div class="summary-item total-item">
-                     <span class="summary-label">Total Amount:</span>
-                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
-                   </div>
-            </div>
-          </div>
-
-            
-            </div>
-          </div>
-
-          <!-- Step 4: Instructions -->
-          <div *ngIf="currentStep === 4" class="step-panel">
-            <h3 class="step-title">Instructions</h3>
-            <div class="charges-section">
-              <div class="charges-header">
-                <h4>Special Handling Instructions</h4>
-                <button 
-                  pButton 
-                  type="button" 
-                  label="Add Instruction" 
-                  icon="pi pi-plus" 
-                  class="p-button-outlined p-button-success"
-                  (click)="addInstruction()"
-                ></button>
-              </div>
-              
-              <!-- Instructions Form for Adding/Editing -->
-              <div *ngIf="editingInstructionIndex !== null" class="charge-form">
-                <h5>{{ editingInstructionIndex >= 0 ? 'Edit Instruction' : 'Add New Instruction' }}</h5>
-                <form [formGroup]="tempInstructionForm">
-            <div class="form-grid">
-              <div class="form-field" *ngIf="isFieldVisible('instructionType')">
-                      <label>
-                        Instruction Type <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
-                      </label>
-                <p-select 
-                        [options]="instructionOptions" 
-                        formControlName="instructionType"
-                        placeholder="Select Instruction Type"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                        [showClear]="true"
-                ></p-select>
-                      <div class="error-message" *ngIf="tempInstructionForm.get('instructionType')?.invalid && tempInstructionForm.get('instructionType')?.touched">
-                        Instruction Type is required
-                      </div>
-              </div>
-              
-              <div class="form-field" *ngIf="isFieldVisible('instructionName')">
-                      <label>
-                        Instruction Name <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionName')">*</span>
-                      </label>
-                <input 
-                  pInputText 
-                        formControlName="instructionName"
-                        placeholder="Enter Instruction Name"
-                  class="w-full"
-                />
-                      <div class="error-message" *ngIf="tempInstructionForm.get('instructionName')?.invalid && tempInstructionForm.get('instructionName')?.touched">
-                        Instruction Name is required
-                      </div>
-              </div>
-
-                    <div class="form-field full-width" *ngIf="isFieldVisible('description')">
-                      <label>
-                        Description <span class="required" *ngIf="isTempFieldRequired(tempInstructionForm, 'description')">*</span>
-                      </label>
-                      <input 
-                        pInputText 
-                        formControlName="description"
-                        placeholder="Enter Instruction Description"
-                        rows="3"
-                  class="w-full"
-                      >
-                      <div class="error-message" *ngIf="tempInstructionForm.get('description')?.invalid && tempInstructionForm.get('description')?.touched">
-                        Description is required
-                      </div>
-              </div>
-              
-              <div class="form-field">
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Save" 
-                        icon="pi pi-check" 
-                        class="p-button-success"
-                        (click)="saveInstruction()"
-                      ></button>
-                      <button 
-                        pButton 
-                        type="button" 
-                        label="Cancel" 
-                        icon="pi pi-times" 
-                        class="p-button-outlined p-button-secondary"
-                        (click)="cancelInstructionEdit()"
-                      ></button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-              
-              <!-- Instructions Table -->
-              <div *ngIf="instructionsArray.length > 0" class="charge-table">
-                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th>From</th>
-                      <th>Instruction Type</th>
-                      <th>Name</th>
-                      <th>Description</th>
-                      <th>Actions</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-instruction let-i="rowIndex">
-                    <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
-                      <td>
-                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
-                          <i class="pi pi-box"></i> Goods
-                        </span>
-                        <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
-                          <i class="pi pi-plus-circle"></i> Custom
-                        </span>
-                      </td>
-                      <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
-                      <td>{{ instruction.get('instructionName')?.value }}</td>
-                      <td>{{ instruction.get('description')?.value }}</td>
-                      <td>
-                        <button 
-                          *ngIf="!instruction.get('isAutoPopulated')?.value"
-                          pButton 
-                          type="button" 
-                          icon="pi pi-pencil" 
-                          class="p-button-rounded p-button-info p-button-text"
-                          (click)="editInstruction(i)"
-                          pTooltip="Edit Instruction"
-                        ></button>
-                        <button 
-                          *ngIf="!instruction.get('isAutoPopulated')?.value"
-                          pButton 
-                          type="button" 
-                          icon="pi pi-trash" 
-                          class="p-button-rounded p-button-danger p-button-text"
-                          (click)="removeInstruction(i)"
-                          pTooltip="Delete Instruction"
-                        ></button>
-                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="readonly-text">
-                          <i class="pi pi-lock"></i> Read-only
-                        </span>
-                      </td>
-                    </tr>
-                  </ng-template>
-                </p-table>
-              </div>
-            </div>
-            
-       
-                    </div>
-
-          <!-- Step 6: Documents -->
-          <div *ngIf="currentStep === 6" class="step-panel">
+          <!-- Step 7: Documents -->
+          <div *ngIf="currentStep === 7" class="step-panel">
             <h3 class="step-title">Documents</h3>
             <div class="documents-section">
               <div class="documents-header">
@@ -1461,8 +1627,8 @@
             </div>
           </div>
 
-          <!-- Step 7: Service Jobs -->
-           <div *ngIf="currentStep === 7" class="step-panel">
+          <!-- Step 8: Service Jobs -->
+           <div *ngIf="currentStep === 8" class="step-panel">
             <h3 class="step-title">Service Jobs</h3>
             <div class="service-jobs-section">
               <p class="step-description">Review the service execution plan for this booking request.</p>
@@ -1473,8 +1639,8 @@
             </div>
           </div>
 
-                     <!-- Step 8: Review & Submit -->
-           <div *ngIf="currentStep === 8" class="step-panel">
+          <!-- Step 9: Review & Submit -->
+           <div *ngIf="currentStep === 9" class="step-panel">
              <h3 class="step-title">Review & Submit</h3>
              
              <!-- Warning about incomplete form -->
