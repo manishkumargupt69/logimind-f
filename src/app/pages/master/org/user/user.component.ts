@@ -105,8 +105,6 @@ export class UserComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         userCompany: true,
-        userBranch: true,
-        userRole: true,
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },

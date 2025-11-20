@@ -59,12 +59,16 @@ export class CommonFunctionService {
       return of([]); // Don't call API for single letter
     }
     let searchFilter = {};
-    if (searchTerm && searchTerm.length >= 2) {
+    if (searchTerm && searchTerm.length >= 2 && optionLabel) {
       searchFilter = { [optionLabel]: { contains: searchTerm } };
     }
     const mergedFilters = { ...(extraPayload.filters || {}), ...searchFilter };
     const payload = { ...extraPayload, filters: mergedFilters };
     return this.httpClient.post(endpoint, payload);
+  }
+
+  searchDropdown(endpoint: string, payload: any = {}): any {
+      return this.httpClient.post(endpoint, payload);
   }
 
   /**
