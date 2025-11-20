@@ -874,7 +874,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             (mockBookingData.attachments || []).forEach((doc: any) => {
               documentsArray.push(this.fb.group({
                 documentName: [doc.documentNumber],
+                documentNumber: [doc.documentNumber],
                 documentType: [doc.documentType],
+                createdAt: [doc.createdAt],
                 fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
                 signedUrl: [doc.signedUrl],
@@ -1140,6 +1142,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadTransportServiceTypeOptions();
     this.loadTaxRateOptions();
     this.loadChargeTypeOptions();
+    this.loadArticleTypeOptions();
     this.loadUOMIdOptions();
     this.loadRiskCoverOptions();
     this.loadBookingStatusOptions();
@@ -2557,8 +2560,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadArticleTypeOptions(event?.filter ?? '');
   }
   loadArticleTypeOptions(searchTerm: string = ''): void {
-    if(!searchTerm){
-      this.articleTypeOptions = [];
+    if(searchTerm && searchTerm.length < 2){
       return;
     }
     const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
