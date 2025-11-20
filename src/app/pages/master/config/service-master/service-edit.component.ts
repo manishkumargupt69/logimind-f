@@ -79,27 +79,28 @@ export class ServiceEditComponent implements OnInit {
                 codeValue: s.codeValue,
                 description: s.description
             }));
-            if (this.services.length > 0) {
-            }
-            // If editing, set dropdown and description after services are loaded
             const state = window.history.state;
-            if (state && state.row) {
-                // Match serviceNameId from row with dropdown option id
-                const found = this.services.find((srv: any) => srv.id === state.row.serviceNameId);
+            let serviceNameId = null;
+            let codeValue = '';
+            let description = '';
+            // Prefer row, fallback to direct state
+            if (state && (state.row || state.serviceNameId)) {
+                const data = state.row || state;
+                const found = this.services.find((srv: any) => srv.id === data.serviceNameId);
                 if (found) {
-                    this.editForm.patchValue({
-                        serviceNameId: found.id,
-                        codeValue: found.codeValue || '',
-                        description: state.row.description || ''
-                    });
-
-                } else {
-                    this.editForm.patchValue({
-                        serviceNameId: null,
-                        codeValue: '',
-                        description: state.row.description || ''
-                    });
+                    serviceNameId = found.id;
+                    codeValue = found.codeValue || '';
                 }
+                description = data.description || '';
+            }
+            this.editForm.patchValue({
+                serviceNameId,
+                codeValue,
+                description
+            });
+            // If viewOnly, disable the form
+            if (state && state.viewOnly) {
+                this.editForm.disable({ emitEvent: false });
             }
         });
     }

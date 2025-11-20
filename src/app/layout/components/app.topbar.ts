@@ -450,6 +450,7 @@ export class AppTopbar {
     this.fetchLanguage();
     this.financialYear();
     this.FetchCompany();
+    this.fetchBranch();
     this.setProfileImage();
     this.initializeRoleManagement();
   }
@@ -468,6 +469,7 @@ export class AppTopbar {
   }
   initializeRoleManagement() {
     const loginInfo = this.auth.getLoginInfo();
+    console.log(loginInfo, 'Login info')
     if (!loginInfo?.userData) return;
 
     // Flatten all userRoles from all companies
@@ -479,6 +481,7 @@ export class AppTopbar {
         }
       });
     });
+    console.log(userRoles, ' user role')
 
     // Set roles in RoleManagementService
     this.roleManagementService.setUserRoles(
@@ -486,14 +489,24 @@ export class AppTopbar {
       loginInfo.userData.defaultRoleName,
       loginInfo.userData.defaultRole
     );
-
+    console.log('Role management service set users data', this.roleManagementService.setUserRoles(
+      userRoles,
+      loginInfo.userData.defaultRoleName,
+      loginInfo.userData.defaultRole
+    ))
     // Subscribe to observables for binding
     this.roleManagementService.userRoles$.subscribe(roles => {
       this.availableRoles = roles;
     });
+    console.log('available roles', this.roleManagementService.userRoles$.subscribe(roles => {
+      this.availableRoles = roles;
+    }))
     this.roleManagementService.currentRole$.subscribe(roleName => {
       this.currentRole = roleName;
     });
+    console.log('current roles', this.roleManagementService.currentRole$.subscribe(roleName => {
+      this.currentRole = roleName;
+    }))
   }
 
   // Method to handle role selection
@@ -760,14 +773,30 @@ export class AppTopbar {
   }
 
   fetchBranch() {
-    this.branch = this.loginInfo?.userData?.userBranch || [];
-    // Restore company from localStorage if exists
+    // Find the selected company object from userCompany array
+    const userCompanies = this.loginInfo?.userData?.userCompany || [];
+    let selectedCompanyObj = null;
+    if (this.selectCompany) {
+      selectedCompanyObj = userCompanies.find((c: any) => c.companyId === this.selectCompany);
+    }
+    // If not found, fallback to first company
+    if (!selectedCompanyObj && userCompanies.length > 0) {
+      selectedCompanyObj = userCompanies[0];
+      this.selectCompany = selectedCompanyObj.companyId;
+      this.selectedCompany = selectedCompanyObj.company?.name || '';
+    }
+    // Get branches for the selected company
+    this.branch = selectedCompanyObj?.userBranch || [];
+    // Restore branch from localStorage if exists and belongs to this company
     const storedBranchId = localStorage.getItem('selectBranchId');
     const storedBranchName = localStorage.getItem('selectedBranch');
-
+    let foundBranch = null;
     if (storedBranchId && storedBranchName) {
-      this.selectBranchId = storedBranchId;
-      this.selectedBranch = storedBranchName;
+      foundBranch = this.branch.find((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranchName);
+    }
+    if (foundBranch) {
+      this.selectBranchId = foundBranch.branchId;
+      this.selectedBranch = foundBranch.branch?.branchCode || '';
     } else {
       // fallback to first branch
       this.selectBranchId = this.branch[0]?.branchId || '';
@@ -775,8 +804,6 @@ export class AppTopbar {
       localStorage.setItem('selectBranchId', this.selectBranchId);
       localStorage.setItem('selectedBranch', this.selectedBranch);
     }
-    // Load branches for the selected company
-    // this.filterBranchesByCompany(this.selectCompany);
   }
 
   filterBranchesByCompany(companyId: string) {

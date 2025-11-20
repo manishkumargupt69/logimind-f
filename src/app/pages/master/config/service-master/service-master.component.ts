@@ -142,7 +142,7 @@ export class ServiceMasterComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/config/service/service-master-form'], {
+    this.router.navigate(['/master/config/service/service-edit'], {
       state: {
         ...selected,
         viewOnly: true,
