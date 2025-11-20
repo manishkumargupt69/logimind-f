@@ -16,17 +16,17 @@
           <i class="pi" [class.pi-plus-circle]="!isEditMode" [class.pi-pencil]="isEditMode"></i>
           {{ isEditMode ? 'Edit Booking Request' : 'Create New Booking Request' }}
         </h3>
-        <p class="subtitle">{{ isEditMode ? 'Update your logistics booking request' : 'Complete all steps to create your logistics booking request' }}</p>
+        <!-- <p class="subtitle">{{ isEditMode ? 'Update your logistics booking request' : 'Complete all steps to create your logistics booking request' }}</p> -->
       </div>
       <div class="progress-info">
         <div class="progress-text">
           Step {{ currentStep }} of {{ totalSteps }}
         </div>
-        <div class="progress-percentage">
-          {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete
-        </div>
+        <!-- <div class="progress-percentage">
+           {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete
+        </div> -->
       </div>
-      <div class="header-actions">
+      <!-- <div class="header-actions">
        
         <div class="upload-actions">
           <button 
@@ -38,7 +38,7 @@
             (click)="uploadBRViaXLS()"
           ></button>
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
 
@@ -49,7 +49,9 @@
       [showValue]="false"
       styleClass="custom-progress-bar"
     ></p-progressBar>
+   <span class="percent-bar"> {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete</span>
   </div>
+
 
   <!-- Multi-Step Form -->
   <div class="form-container">
@@ -69,10 +71,11 @@
 
       <div class="step-content">
         <form *ngIf="bookingForm" [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
-          
+          <hr class="custom-line"/>
           <!-- Step 1: Basic Information -->
           <div *ngIf="currentStep === 1" class="step-panel">
-            <h3 class="step-title">Basic Information</h3>
+            <!-- <h5 class="step-title">Basic Information</h5> -->
+
             <div class="form-grid">
            
               
@@ -508,7 +511,7 @@
 
           <!-- Step 2: Goods Information -->
           <div *ngIf="currentStep === 2" class="step-panel">
-            <h3 class="step-title">Goods Information</h3>
+            <!-- <h5 class="step-title">Goods Information</h5> -->
             <div class="charges-section">
               <div class="charges-header">
                 <h4>Shipment Details</h4>
@@ -827,7 +830,7 @@
 
           <!-- Step 3: Charges -->
           <div *ngIf="currentStep === 3" class="step-panel">
-            <h3 class="step-title">Charges</h3>
+            <!-- <h5 class="step-title">Charges</h5> -->
             <div class="charges-section">
               <div class="charges-header">
                 <h4>Charge Details</h4>
@@ -1097,7 +1100,7 @@
 
           <!-- Step 4: Article List -->
           <div *ngIf="currentStep === 4" class="step-panel">
-            <h3 class="step-title">Article List</h3>
+            <!-- <h5 class="step-title">Article List</h5> -->
             <div class="charges-section">
               <div class="charges-header">
                 <h4>Article Details</h4>
@@ -1266,7 +1269,7 @@
 
           <!-- Step 5: Instructions -->
           <div *ngIf="currentStep === 5" class="step-panel">
-            <h3 class="step-title">Instructions</h3>
+            <!-- <h5 class="step-title">Instructions</h5> -->
             <div class="charges-section">
               <div class="charges-header">
                 <h4>Special Handling Instructions</h4>
@@ -1361,7 +1364,7 @@
                 <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>From</th>
+                      <!-- <th>From</th> -->
                       <th>Instruction Type</th>
                       <th>Name</th>
                       <th>Description</th>
@@ -1370,14 +1373,14 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-instruction let-i="rowIndex">
                     <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
-                      <td>
+                      <!-- <td>
                         <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
                           <i class="pi pi-box"></i> Goods
                         </span>
                         <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
                           <i class="pi pi-plus-circle"></i> Custom
                         </span>
-                      </td>
+                      </td> -->
                       <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
                       <td>{{ instruction.get('instructionName')?.value }}</td>
                       <td>{{ instruction.get('description')?.value }}</td>
@@ -1415,7 +1418,7 @@
 
            <!-- Step 6: Invoice -->
           <div *ngIf="currentStep === 6" class="step-panel">
-            <h3 class="step-title">Invoice</h3>
+            <!-- <h5 class="step-title">Invoice</h5> -->
             <div class="invoice-section">
               <div class="invoice-header">
                 <h4>Invoice Details</h4>
@@ -1598,7 +1601,7 @@
 
           <!-- Step 7: Documents -->
           <div *ngIf="currentStep === 7" class="step-panel">
-            <h3 class="step-title">Documents</h3>
+            <!-- <h5 class="step-title">Documents</h5> -->
             <div class="documents-section">
               <div class="documents-header">
                 <h4>Upload Supporting Documents</h4>
@@ -1629,7 +1632,7 @@
 
           <!-- Step 8: Service Jobs -->
            <div *ngIf="currentStep === 8" class="step-panel">
-            <h3 class="step-title">Service Jobs</h3>
+            <!-- <h5 class="step-title">Service Jobs</h5> -->
             <div class="service-jobs-section">
               <p class="step-description">Review the service execution plan for this booking request.</p>
               <app-service-jobs-embedded 
@@ -1641,7 +1644,7 @@
 
           <!-- Step 9: Review & Submit -->
            <div *ngIf="currentStep === 9" class="step-panel">
-             <h3 class="step-title">Review & Submit</h3>
+             <!-- <h5 class="step-title">Review & Submit</h5> -->
              
              <!-- Warning about incomplete form -->
              <div *ngIf="!bookingForm.valid" class="warning-message">
