@@ -32,7 +32,7 @@ import { ButtonModule } from 'primeng/button';
 export class TransportRouteFormComponent implements OnInit {
   private typeaheadTimeout: any;
   @Input() model: any = null;
-  @Input() mode: 'add' | 'edit' = 'add';
+  @Input() mode: 'add' | 'edit' | 'view' = 'add';
   @Output() close = new EventEmitter<void>();
 
   userHrsModel: number = 0;
@@ -134,7 +134,9 @@ export class TransportRouteFormComponent implements OnInit {
   distance: number | null = null;
   cardForm!: FormGroup;
   cardEntries: Array<{ from: string; to: string; distance: number | null }> = [];
-
+  get isViewMode(): boolean {
+    return this.mode === 'view';
+  }
   addCardEntry() {
     // Only allow first entry to have fromGeoName as 'from'
     const isFirstEntry = this.cardEntries.length === 0;
