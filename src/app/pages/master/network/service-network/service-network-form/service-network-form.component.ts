@@ -411,8 +411,10 @@ export class ServiceNetworkFormComponent implements OnInit {
       console.log('newLegForm invalid:', this.newLegForm.value);
       return;
     }
+    const selectedRoute = this.routeOptions.find(opt => opt.value === this.newLegForm.get('routeId')?.value);
     const newLeg = {
       routeId: this.newLegForm.get('routeId')?.value,
+      routeLabel: selectedRoute ? selectedRoute.label : '',
       from: this.newLegForm.get('from')?.value,
       to: this.newLegForm.get('to')?.value,
       mode: this.selectedTransportModeIdForNewLeg || '', // Store id in FormArray
@@ -436,6 +438,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     }
     this.networkArray.push(this.fb.group({
       routeId: [newLeg.routeId, Validators.required],
+      routeLabel: [newLeg.routeLabel],
       from: [newLeg.from, Validators.required],
       to: [newLeg.to, Validators.required],
       mode: [newLeg.mode, Validators.required],
@@ -449,8 +452,11 @@ export class ServiceNetworkFormComponent implements OnInit {
 
   // Helper methods for displaying labels in the table
   getRouteLabel(routeId: any): string {
-    const found = this.routeOptions.find(opt => opt.value === routeId);
-    return found ? found.label : '';
+    const found = this.routeOptions.find((opt: any) => opt.value === routeId);
+    if (found) return found.label;
+    // fallback: look up in the FormArray
+    const leg = this.networkArray.controls.find(ctrl => ctrl.get('routeId')?.value === routeId);
+    return leg ? leg.get('routeLabel')?.value : '';
   }
   getModeLabel(mode: any): string {
     // Find the route that has this transportModeId
@@ -554,11 +560,27 @@ export class ServiceNetworkFormComponent implements OnInit {
   }
 
   onFilterRoute(event: { filter: string }) {
+    let startsWithValue = '';
+    if (this.networkArray.length === 0) {
+      // Table is empty, use fromGeoName from main form
+      startsWithValue = this.form.get('fromGeoName')?.value || '';
+    } else {
+      // Table has entries, use last leg's 'to' value
+      const lastLeg = this.networkArray.at(this.networkArray.length - 1);
+      startsWithValue = lastLeg.get('to')?.value || '';
+    }
+    const payload = {
+      page: 1,
+      filters: { name: { startsWith: startsWithValue } },
+      sortBy: 'name',
+      sortOrder: 'asc',
+      include: { transportMode: true }
+    };
     this.commonFunctionService.typeaheadDropdown(
       environment.baseUrl + 'transportRoute/search-transport',
       event.filter,
       'name',
-      { sortBy: 'name', sortOrder: 'asc', include: { transportMode: true } }
+      payload
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.routeOptions = arr.map((item: any) => ({

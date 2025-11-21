@@ -8,12 +8,12 @@
 			style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
 			<i class="pi pi-arrow-left text-xl text-blue-700"></i>
 		</button>
-		<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
+		<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-green-50 border-green-400 text-green-700">
 			<span class="text-base font-semibold tracking-wide">Service Network Form</span>
 		</div>
 		<div style="position: relative; height: 0; flex: 1;"></div>
 	</div>
-		<div class="form-grid">
+		<div class="form-grid bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
 			<!-- Network Name -->
 			<div class="form-section">
 				<label>Network Name <span class="text-red-500">*</span></label>
@@ -80,7 +80,7 @@
 				<div [formGroup]="newLegForm" class="form-grid mb-2">
 					<div class="form-section">
 						<label>Route <span class="text-red-500">*</span></label>
-						<p-dropdown [options]="routeOptions" formControlName="routeId" placeholder="Select route" [filter]="true" (onFilter)="onFilterRoute($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+						<p-dropdown [options]="routeOptions" formControlName="routeId" placeholder="Select route" [filter]="true" (onFilter)="onFilterRoute($event)" (onShow)="onFilterRoute({ filter: '' })" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
 					</div>
 					<div class="form-section">
 						<label>From</label>
