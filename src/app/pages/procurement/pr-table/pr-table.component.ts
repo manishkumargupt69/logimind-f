@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { BackButtonComponent } from 'src/app/shared/components/back-button/back-button.component';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
@@ -10,7 +9,7 @@ import { ProcurementService } from '../procurement.service';
 @Component({
   selector: 'app-pr-table',
   standalone: true,
-  imports: [CommonModule, TableModule, BackButtonComponent],
+  imports: [CommonModule, TableModule],
   templateUrl: './pr-table.component.html',
   styleUrl: './pr-table.component.scss'
 })

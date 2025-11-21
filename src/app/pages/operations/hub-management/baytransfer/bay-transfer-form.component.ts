@@ -8,7 +8,6 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
-import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -25,7 +24,7 @@ export interface SelectedLocation {
 @Component({
   selector: 'app-bay-transfer-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ButtonModule, DropdownModule, InputTextModule, DialogModule,BackButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, ButtonModule, DropdownModule, InputTextModule, DialogModule],
   templateUrl: './bay-transfer-form.component.html',
   styleUrls: ['./bay-transfer-form.component.scss']
 })

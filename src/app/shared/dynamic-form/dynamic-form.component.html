@@ -1,32 +1,9 @@
-<div class="card w-full mt-8 p-8">
-  <div class="flex items-center gap-4 mb-6">
-    <div *ngIf="returnUrl">
-      <app-back-button 
-        [label]="''"
-        [icon]="'pi pi-arrow-left'"
-        [buttonClass]="'p-button-outlined p-button-rounded p-button-primary'"
-        [backPath]="returnUrl">
-      </app-back-button>
-    </div>
-
-    <div
-      [ngClass]="{
-        'bg-green-50 border-green-400 text-green-700': submitLabel.startsWith('Add'),
-        'bg-blue-50 border-blue-400 text-blue-700': submitLabel.startsWith('Update')
-      }"
-      class="px-6 py-3 rounded-md border-l-4 flex items-center"
-    >
-      <span class="text-base font-semibold tracking-wide">
-        {{ pageTitle }} 
-      </span>
-    </div>
-  </div>
-
+<div class="card w-full mt-1.5 p-8">
   <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
-          <div class="flex items-center mb-4">
+          <div class="flex items-center mb-0.5">
             <h3 class="text-lg font-semibold text-gray-800">{{ group?.group }}</h3>
           </div>
           <div class="grid grid-cols-12 gap-6">
