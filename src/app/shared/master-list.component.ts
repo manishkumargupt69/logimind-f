@@ -45,7 +45,7 @@ ModuleRegistry.registerModules([]);
   style="
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 96px); /* 48px toolbar + 48px footer */
+    height: calc(100vh - 130px); /* 48px toolbar + 48px footer */
     padding: 1px;
     box-sizing: border-box;
   "
