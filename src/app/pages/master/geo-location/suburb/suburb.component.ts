@@ -158,7 +158,39 @@ export class SuburbComponent implements OnDestroy {
       });
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
+    // Fetch all postal code areas and map suburb codes to IDs
+    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
+      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
+      const codeToIdMap = new Map<string, string>();
+      allAreas.forEach((area: any) => {
+        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
+      });
+      const processed = {
+        ...selected,
+        postalCode: Array.isArray(selected.postalCode)
+          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
+          : []
+      };
+      this.router.navigate(['/master/geo-location/Suburb/suburb-form'], {
+        info: {
+          master: 'suburb',
+          initialValue: processed,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      });
+    });
+  }
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

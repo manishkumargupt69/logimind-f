@@ -21,8 +21,9 @@ import {LayoutService} from "@/layout/service/layout.service";
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0rem 1.5rem;
-      background-color: var(--surface-card);
+      padding: 0rem 1rem;
+      height: 1.5rem;
+      background-color: #84a8b9;
     }
   `],
 

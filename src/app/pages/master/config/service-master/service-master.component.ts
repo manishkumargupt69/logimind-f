@@ -1,3 +1,4 @@
+
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -133,6 +134,20 @@ export class ServiceMasterComponent implements OnDestroy {
     }
     this.router.navigate(['/master/config/service/service-edit'], {
       state: { row: selected }
+    });
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/config/service/service-edit'], {
+      state: {
+        ...selected,
+        viewOnly: true,
+        returnUrl: this.router.url
+      }
     });
   }
 

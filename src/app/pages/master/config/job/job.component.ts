@@ -152,15 +152,30 @@ export class JobComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
-      return;
-    }
+    // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+    //   this.utilityService.openSnackBar('You are not allowed to edit this record.');
+    //   return;
+    // }
     if (!selected.id) {
       this.utilityService.openSnackBar('Invalid job selected.');
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected.id) {
+      this.utilityService.openSnackBar('Invalid job selected.');
+      return;
+    }
+    this.router.navigate(['/master/config/job/job-master-edit'], {
+      state: { row: selected, viewOnly: true }
+    });
   }
 
   confirmDelete(ids: string | string[]) {

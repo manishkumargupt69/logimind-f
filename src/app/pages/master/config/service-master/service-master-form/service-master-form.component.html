@@ -27,7 +27,10 @@
 	<!-- Field below header and add button -->
 	<div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
 		<div class="form-field w-full">
-			<label for="service" class="mb-2 font-medium block">Service</label>
+			<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+				<label for="service" class="font-medium block" style="margin-bottom: 0;">Service</label>
+				<span style="color: #e53935; font-size: 0.95em; white-space: nowrap;">(select a service to add sub service)</span>
+			</div>
 			<p-dropdown
 				[options]="optionsMap['serviceId']"
 				[(ngModel)]="model.serviceId"

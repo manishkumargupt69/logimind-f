@@ -35,7 +35,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
   ],
   template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
   <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
-    <span style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
+    <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
       <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
     </span>
   <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
@@ -61,17 +61,22 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 
 <div class="layout-topbar-end">
   <div class="layout-topbar-actions-start">
-    <ul class="layout-topbar-items">
-    <span class="selected-company" style="font-weight: 500; color: #fff; font-size: 1.5rem">
-    {{ selectedBranch ? (selectedCompany + ' - ' + selectedBranch) : selectedCompany }}
-    </span>
-    </ul>
-  </div>
+  <ul class="layout-topbar-items">    
+    <span class="pi pi-arrow-circle-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
+    <span class="pi pi-arrow-circle-right" pTooltip="Forward" onclick="window.history.forward()" style="font-size: 2rem; cursor: pointer;"></span>
+  </ul>
+</div>
+
 
   <div class="layout-topbar-actions-end">
     <ul class="layout-topbar-items">
-    <li style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-        {{ clientName }} 
+      <li ngi>
+        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+          <i class="pi pi-building" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{clientName}}
+        </span>
+        <span *ngIf="selectedCompany||selectedBranch" class="selected-company" pTooltip="Company"  style="color: #fff;font-size: 0.8rem">
+           <i class="pi pi-building-columns" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ selectedBranch ? (selectedCompany + ' - ' + selectedBranch) : selectedCompany }}
+        </span>
       </li>
       <li>
         <button class="app-config-button" (click)="toggleConfigSidebar()">
@@ -298,12 +303,12 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
         </div> 
       </li>
       <li>
-      <span class="selected-company" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-          {{ userName }} 
+      <span class="selected-company" pTooltip="User Name" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+           <i class="pi pi-users" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ userName }} 
         </span>
-      <span class="selected-company" style="color: #fff;font-size: 0.8rem" *ngIf="isCurrentRoleDefaultForCompany()">
-        {{ currentRole}}
-      </span>
+        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem" *ngIf="!isCurrentRoleDefaultForCompany()">
+            <i class="pi pi-lock" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ currentRole }}
+        </span>
       </li>
     </ul>
   </div>

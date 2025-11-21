@@ -19,6 +19,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     styleUrl: './job-master-edit.component.scss'
 })
 export class JobMasterEditComponent implements OnInit {
+    viewOnly = false;
 
     // Centralized API endpoints as a class property
     endpoints = {
@@ -93,8 +94,11 @@ export class JobMasterEditComponent implements OnInit {
         });
         this.loadServiceOptions();
         this.loadQuickCodeOptions();
-        // Use navigation state for edit data, like ServiceMaster
+        // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
+        if (state && state.viewOnly) {
+            this.viewOnly = true;
+        }
         if (state && state.row) {
             // Store initial state for reset
             this.initialState = JSON.parse(JSON.stringify(state.row));
@@ -108,6 +112,9 @@ export class JobMasterEditComponent implements OnInit {
                     jobDescription: state.row.instructions || ''
                 });
                 this.onServiceChange(false);
+                if (this.viewOnly) {
+                    this.editForm.disable({ emitEvent: false });
+                }
             }, 0);
         }
     }

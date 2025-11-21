@@ -121,6 +121,31 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  // Helper for viewOnly dropdown display
+  getDropdownDisplayValue(field: any): string {
+    const value = this.form?.get(field.name)?.value;
+    const options = this.getFieldOptions(field.name);
+    const labelKey = this.resolveOptionLabel(field);
+    const valueKey = this.resolveOptionValue(field);
+    if (!options || options.length === 0) return '-';
+    if (value === undefined || value === null || value === '') return '-';
+    const found = options.find((opt: any) => (opt[valueKey] ?? opt['value']) === value);
+    return found ? (found[labelKey] ?? found['label'] ?? value) : '-';
+  }
+
+  // Helper for viewOnly multi-select display
+  getMultiSelectDisplayValue(field: any): string[] {
+    const value = this.form?.get(field.name)?.value;
+    const options = this.getFieldOptions(field.name);
+    const labelKey = this.resolveOptionLabel(field);
+    const valueKey = this.resolveOptionValue(field);
+    if (!options || options.length === 0 || !Array.isArray(value) || value.length === 0) return [];
+    return value.map((v: any) => {
+      const found = options.find((opt: any) => (opt[valueKey] ?? opt['value']) === v);
+      return found ? (found[labelKey] ?? found['label'] ?? v) : '-';
+    });
+  }
+  @Input() viewOnly: boolean = false;
   // Internal flag to ensure Proxy for prDetails is only set once
   private _prDetailsProxyInitialized = false;
   /**

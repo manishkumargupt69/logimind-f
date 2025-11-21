@@ -1,3 +1,4 @@
+
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -60,7 +61,7 @@ export class TransportRouteComponent implements OnDestroy {
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.networkService.getTransportRoute(finalPayload);
-  };  
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -114,7 +115,7 @@ export class TransportRouteComponent implements OnDestroy {
 
   showForm = false;
   selectedRow: any = null;
-  formMode: 'add' | 'edit' = 'add';
+  formMode: 'add' | 'edit' | 'view' = 'add';
 
   addData() {
     this.formMode = 'add';
@@ -133,6 +134,20 @@ export class TransportRouteComponent implements OnDestroy {
       return;
     }
     this.formMode = 'edit';
+    this.selectedRow = selected;
+    this.showForm = true;
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected.id) {
+      this.utilityService.openSnackBar('Invalid transport route selected.');
+      return;
+    }
+    this.formMode = 'view';
     this.selectedRow = selected;
     this.showForm = true;
   }

@@ -201,6 +201,8 @@
   .progress-section {
     // Removed fixed width constraint to make it truly responsive
     // max-width: 1200px;
+    align-items: center;  /* Centers horizontally */
+    justify-content: center;
     margin: 0 auto 1rem auto;
     padding: 1rem;
     // Removed position: fixed to let it flow naturally
@@ -221,9 +223,10 @@
   }
   
   .form-container {
-    max-width: 1200px;
-    margin: 0 auto;
+    // max-width: 1200px;
+    margin: 0.4rem auto;
     padding: 0 2rem;
+    width: 100%;
     
     .form-card {
       .p-card {
@@ -1088,14 +1091,15 @@
   }
   
   .navigation-footer {
-    background: white;
-    border-top: 1px solid #e9ecef;
-    padding: 1.5rem 0;
-    margin-top: 3rem;
+    // background: white;
+    // border-top: 1px solid #e9ecef;
+    // padding: 1.5rem 0;
+    margin-bottom: 1rem;
+    margin-top: 1rem;
     // Removed position: fixed to let it flow naturally
     // bottom: 0;
     z-index: 100;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+    // box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
     // Removed fixed width constraints to make it truly responsive
     // width: 100%;
     // max-width: 1200px;
@@ -1284,6 +1288,17 @@
   }
 }
 
+.percent-bar {
+    align-self: center;
+    color: blue;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+app-back-button .pi {
+  font-size: 1rem;
+}
+
 // Dimensions Input Styling
 .dimensions-input {
   display: flex;
@@ -1396,7 +1411,7 @@
     }
     
     .form-container {
-      padding: 0 1rem;
+      padding: 0.4rem 1rem;
       
       .step-content .step-panel .form-grid {
         grid-template-columns: 1fr;
@@ -1609,6 +1624,12 @@
   color: #495057;
   border-bottom: 2px solid #3498db;
   padding-bottom: 0.5rem;
+}
+
+.custom-line {
+  margin: 1rem 0 1rem 0;
+  color: #495057;
+  border-bottom: 2px solid #3498db;
 }
 
 .summary-grid {

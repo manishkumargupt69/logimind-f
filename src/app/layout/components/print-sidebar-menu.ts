@@ -16,24 +16,46 @@ export function getSidebarMenuTree(roleManagementService: RoleManagementService,
                 if (menuItem) {
                     allMenuItems.push(menuItem);
                 }
+            } else if (!module?.routeLink) {
+                // Log to console if a module has no route and no children
+                console.warn('Sidebar menu: module has no route and no children, will not redirect on click:', module.componentName, module);
             }
         });
         return allMenuItems;
     }
     function createModuleMenuItem(module: RoleComponent): any {
-        if (!module?.componentName) return null;
-        const moduleMenuItems: any[] = [];
-        module.children?.forEach(subModule => {
-            const menuItem = createSubModuleMenuItem(subModule, module.componentName);
-            if (menuItem) moduleMenuItems.push(menuItem);
-        });
-        return {
-            label: module.componentName,
-            icon: module.icon || 'pi pi-fw pi-user',
-            items: moduleMenuItems,
-            moduleName: module.moduleName,
-            componentName: module.componentName
-        };
+        if (!module?.componentName) {
+            console.warn('Skipping module with no componentName:', module);
+            return null;
+        }
+        const hasChildren = Array.isArray(module.children) && module.children.length > 0;
+        if (hasChildren) {
+            const moduleMenuItems: any[] = [];
+            (module.children || []).forEach(subModule => {
+                const menuItem = createSubModuleMenuItem(subModule, module.componentName);
+                if (menuItem) moduleMenuItems.push(menuItem);
+            });
+            const dropdownObj = {
+                label: module.componentName,
+                icon: module.icon || 'pi pi-fw pi-user',
+                items: moduleMenuItems,
+                moduleName: module.moduleName,
+                componentName: module.componentName
+            };
+            console.log('Module as dropdown:', dropdownObj);
+            return dropdownObj;
+        } else {
+            // No children: set routerLink only
+            const linkObj = {
+                label: module.componentName,
+                icon: module.icon || 'pi pi-fw pi-user',
+                routerLink: module.routeLink,
+                moduleName: module.moduleName,
+                componentName: module.componentName
+            };
+            console.log('Module as link:', linkObj);
+            return linkObj;
+        }
     }
     function createSubModuleMenuItem(subModule: RoleComponent, parentModuleName: string): any {
         if (!subModule?.componentName) return null;
@@ -60,6 +82,8 @@ export function getSidebarMenuTree(roleManagementService: RoleManagementService,
                 componentName: subModule.componentName
             };
         } else {
+            // Log to console if a submodule has no route and no children
+            console.warn('Sidebar menu: submodule has no route and no children, will not redirect on click:', subModule.componentName, subModule);
             return {
                 label: subModule.componentName,
                 icon: subModule.icon || 'pi pi-fw pi-user',

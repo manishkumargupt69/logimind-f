@@ -61,7 +61,7 @@ export class PrefixComponent implements OnDestroy {
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.NetworkService.getPrefix(finalPayload);
-  }; 
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -166,7 +166,21 @@ export class PrefixComponent implements OnDestroy {
 
   }
 
-
+  viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['master/network/prefix/prefix-form'], {
+      info: {
+        master: 'prefix',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
