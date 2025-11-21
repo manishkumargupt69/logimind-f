@@ -44,6 +44,7 @@ import { AppBreadcrumb } from './app.breadcrumb';
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      padding: 3.4rem 0 0 0;
     }
 
     .layout-content {

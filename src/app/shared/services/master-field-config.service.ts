@@ -1472,175 +1472,99 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Department'
             },
-          ]
-        },
-        {
-          group: 'Company & Location',
-          fields: [
             {
-              name: 'userCompany',
-              label: 'Companies',
-              colClass: 'col-span-3',
+              name: 'companyList',
+              label: 'GST Details',
+              colClass: 'col-span-12',
               config: {
-                type: 'multi-select',
+                type: 'tabular',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
-                  required: 'Please select at least one company'
-                }
-              },
-              placeholder: 'Select Companies',
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'userBranch',
-              label: 'Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                editable: true,
-                validations: {
-                  required: true
+                  required: 'At least one packing material is required'
                 },
-                errorMessages: {
-                  required: 'Please select at least one branch'
-                }
-              },
-              placeholder: 'Select Branches',
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'userRole',
-              label: 'Role',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a role'
-                }
-              },
-              placeholder: 'Select a role',
-              options: {
-                type: 'dynamic',
-                endpoint: 'role/search-role',
-                optionValue: 'id',
-                optionLabel: 'nameCode',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              }
-            },
-            {
-              name: 'stateId',
-              label: 'State Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a state'
-                }
-              },
-              placeholder: 'Select a State',
-              options: {
-                type: 'dynamic',
-                endpoint: 'state/search-state',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'cityId',
-              label: 'City Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a city'
-                }
-              },
-              placeholder: 'Select a city',
-              options: {
-                type: 'dependent',
-                endpoint: 'city/search-city',
-                params: {},
-                optionLabel: 'name',
-                optionValue: 'id',
-                parentField: 'stateId',
-                payload: {
-                  sortBy: 'name',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'postalCodeId',
-              label: 'Postal Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select postal code'
-                }
-              },
-              placeholder: 'Select postal Code',
-              options: {
-                type: 'dependent',
-                endpoint: 'postalCode/search-postalCode',
-                parentField: 'cityId',
-                payload: {
-                  include: { area: { orderBy: { code: 'asc' } } }
-                },
-                optionLabel: 'code',
-                optionValue: 'id',
-                responseTransform: (response: any) => {
-                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                  return areas.sort((a: { code: string }, b: { code: string }) =>
-                    a.code.localeCompare(b.code)
-                  );
+                tabular: {
+                  columns: [
+                    {
+                      name: 'companyId',
+                      label: 'Company',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Company is required'
+                        }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'company/search-company',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select company'
+                    },
+                    {
+                      name: 'branchIds',
+                      label: 'Branches',
+                      colClass: 'col-span-3',
+                      type: 'multi-select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      options: {
+                        type: 'dependent',
+                        parentField: 'companyId',
+                        endpoint: 'location/search-location',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select branches'
+                    },
+                    {
+                      name: 'roleIds',
+                      label: 'Roles',
+                      colClass: 'col-span-3',
+                      type: 'multi-select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      options: {
+                        type: 'dependent',
+                        parentField: 'companyId',
+                        endpoint: 'role/search-role',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select roles'
+                    },
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
                 }
               }
             },
           ]
-        },
-
+        }
       ]
     }
     if (master === 'company') {
