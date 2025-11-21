@@ -62,8 +62,8 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 <div class="layout-topbar-end">
   <div class="layout-topbar-actions-start">
   <ul class="layout-topbar-items">    
-    <span class="pi pi-arrow-circle-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
-    <span class="pi pi-arrow-circle-right" pTooltip="Forward" onclick="window.history.forward()" style="font-size: 2rem; cursor: pointer;"></span>
+    <!-- <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
+    <span class="pi pi-arrow-right" pTooltip="Forward" onclick="window.history.forward()" style="font-size: 2rem; cursor: pointer;"></span> -->
   </ul>
 </div>
 
