@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject } from '@angular/core';
-import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormErrorPipe } from '../form-error.pipe';
@@ -154,9 +154,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private setupgstDetailTabularFormGSTAutoFill() {
     // For company master with gstDetail or vendorBranches tabular field
     if (!this.form) return;
-    const panControl = this.form.get('panNo');
-    if (!panControl) return;
-
+    const mainPanControl = this.form.get('panNo');
     // Helper to get state code from stateId
     const getStateCode = (stateId: string) => {
       const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
@@ -168,7 +166,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const tabularForm = this.tabularForms[tabularName];
       if (!tabularForm) return;
       const updateTabularGST = () => {
-        const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
+        // Try to get PAN from tabular form first, else from main form
+        let pan = tabularForm.get('panNo')?.value;
+        if (!pan && mainPanControl) pan = mainPanControl.value;
+        pan = pan ? String(pan).toUpperCase() : '';
         const stateId = tabularForm.get('stateId')?.value;
         const gstControl = tabularForm.get('gstNo');
         if (!pan || pan.length < 10 || !stateId || !gstControl) return;
@@ -183,7 +184,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           gstControl.setValue(prefix, { emitEvent: false });
         }
       };
-      panControl.valueChanges.subscribe(() => updateTabularGST());
+      // Listen to both PAN in tabular and main form
+      if (mainPanControl) mainPanControl.valueChanges.subscribe(() => updateTabularGST());
+      if (tabularForm.get('panNo')) tabularForm.get('panNo')?.valueChanges.subscribe(() => updateTabularGST());
       tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
     };
 
@@ -199,12 +202,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       console.log('[GST-AUTO] Form or gstDetail not found');
       return;
     }
-    const panControl = this.form.get('panNo');
-    if (!panControl) {
-      console.log('[GST-AUTO] PAN control not found');
-      return;
-    }
-
+    const mainPanControl = this.form.get('panNo');
     // Helper to get state code from stateId
     const getStateCode = (stateId: string) => {
       const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
@@ -214,44 +212,39 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Function to update GST for all rows
     const updateAllRowsGST = () => {
-      const pan = panControl.value ? String(panControl.value).toUpperCase() : '';
       const rows = this.tabularFieldData['gstDetail'] || [];
-      if (!pan || pan.length < 10) {
-        return;
-      }
       rows.forEach((row: any, idx: number) => {
+        // Try to get PAN from row first, else from main form
+        let pan = row.panNo;
+        if (!pan && mainPanControl) pan = mainPanControl.value;
+        pan = pan ? String(pan).toUpperCase() : '';
         const stateId = row.stateId;
         console.log(`[GST-AUTO] Row ${idx} stateId:`, stateId, 'row:', row);
-        if (stateId) {
-          const stateCode = getStateCode(stateId);
-          const prefix = `${stateCode}${pan}`;
-          // If already a full GST, do not overwrite
-          if (row.gstNo && row.gstNo.length === 15) {
-            return;
-          }
-          // Only set prefix if gstNo is empty or matches prefix
-          if (!row.gstNo || row.gstNo === prefix) {
-            row.gstNo = prefix;
-            console.log(`[GST-AUTO] Row ${idx} GST updated to:`, prefix);
-          }
+        if (!pan || pan.length < 10 || !stateId) return;
+        const stateCode = getStateCode(stateId);
+        const prefix = `${stateCode}${pan}`;
+        // If already a full GST, do not overwrite
+        if (row.gstNo && row.gstNo.length === 15) {
+          return;
+        }
+        // Only set prefix if gstNo is empty or matches prefix
+        if (!row.gstNo || row.gstNo === prefix) {
+          row.gstNo = prefix;
+          console.log(`[GST-AUTO] Row ${idx} GST updated to:`, prefix);
         }
       });
     };
 
-    // Listen for PAN changes
-    panControl.valueChanges.subscribe(() => {
+    // Listen for PAN changes in main form
+    if (mainPanControl) mainPanControl.valueChanges.subscribe(() => {
       console.log('[GST-AUTO] PAN changed');
       updateAllRowsGST();
     });
 
-    // Listen for stateId changes in each row (using polling for new rows)
+    // Listen for PAN changes in each row and stateId changes (using polling for new rows)
     let lastRowCount = 0;
     setInterval(() => {
       const rows = this.tabularFieldData['gstDetail'] || [];
-      console.log('[GST-AUTO] Polling rows. Current count:', rows.length, 'Last count:', lastRowCount);
-      if (!rows.length) {
-        console.log('[GST-AUTO] No rows in polling interval');
-      }
       if (rows.length !== lastRowCount) {
         // New row(s) added, set up listeners
         rows.forEach((row: any, idx: number) => {
@@ -260,19 +253,27 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               value: true,
               enumerable: false
             });
-            // Use a getter/setter for stateId to react to changes
+            // Use a getter/setter for stateId and panNo to react to changes
             let _stateId = row.stateId;
+            let _panNo = row.panNo;
             Object.defineProperty(row, 'stateId', {
               get() { return _stateId; },
               set(val) {
                 _stateId = val;
-                console.log(`[GST-AUTO] Row ${idx} stateId set to:`, val, 'row:', row);
                 updateAllRowsGST();
               },
               configurable: true,
               enumerable: true
             });
-            console.log(`[GST-AUTO] Listener set for row ${idx}`, row);
+            Object.defineProperty(row, 'panNo', {
+              get() { return _panNo; },
+              set(val) {
+                _panNo = val;
+                updateAllRowsGST();
+              },
+              configurable: true,
+              enumerable: true
+            });
           }
         });
         lastRowCount = rows.length;
@@ -942,7 +943,160 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.subscriptions = [];
   }
 
+  // buildForm() {
+  //   const group: { [key: string]: FormControl } = {};
+
+  //   if (!this.fields || !Array.isArray(this.fields)) return;
+
+  //   // 🔄 Flatten fields (if grouped)
+  //   const fieldsToProcess = this.fields?.[0]?.group
+  //     ? this.flattenGroupedFields(this.fields, true)
+  //     : this.fields;
+
+  //   for (const field of fieldsToProcess) {
+  //     if (!field?.name || typeof field !== 'object') continue;
+
+  //     // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
+  //     if (field?.config?.type === 'date') {
+  //       if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
+  //         const initialDate = this.initialValue?.[field.name];
+  //         if (initialDate) {
+  //           const today = new Date();
+  //           const oldDate = new Date(initialDate);
+  //           field.config.minDate = oldDate < today ? oldDate : today;
+  //         } else {
+  //           field.config.minDate = new Date();
+  //         }
+  //       }
+  //     }
+
+  //     // Handle tabular fields separately
+  //     if (field.config?.type === 'tabular') {
+  //       const minRows = field.config?.tabular?.minRows || 1;
+  //       const formArray = this.fb.array([], [Validators.minLength(minRows)]);
+  //       // You can store tabular separately if needed
+  //       continue;
+  //     }
+
+  //     // Set initial value
+  //     const value =
+  //       this.initialValue?.[field.name] ??
+  //       field.defaultValue ??
+  //       (field.config?.type === 'checkbox' ? false :
+  //         field.config?.type === 'multi-select' ? [] : '');
+
+  //     // 🔄 Use full FormControl so we can enable/disable later
+  //     const control = new FormControl({ value, disabled: false }, this.buildValidators(field));
+  //     group[field.name] = control;
+  //   }
+
+  //   // Add distanceRouteKmValidator for transport-route only
+  //   const validators = [volumePackingValidator];
+  //   if (this.master === 'transport-route') {
+  //     validators.push(distanceRouteKmValidator);
+  //   }
+  //   this.form = this.fb.group(group, { validators });
+
+
+  //   // Hardcoded validation for transport-route: if tabularFieldData['via'] has entries, only LAST entry's 'to' must match main form's toGeoName
+  //   if (this.master === 'transport-route') {
+  //     this.form.setValidators([
+  //       ...((this.form.validator ? [this.form.validator] : [])),
+  //       (group: AbstractControl) => {
+  //         const mainToGeoName = group.get('toGeoName')?.value;
+  //         const tabularData = this.tabularFieldData['via'] || [];
+  //         if (tabularData.length > 0) {
+  //           const lastRow = tabularData[tabularData.length - 1];
+  //           // Normalize both values: trim and lowercase for case-insensitive comparison
+  //           const mainToNorm = (mainToGeoName || '').toString().trim().toLowerCase();
+  //           const lastToNorm = (lastRow?.to || '').toString().trim().toLowerCase();
+  //           if (mainToNorm && lastToNorm && mainToNorm !== lastToNorm) {
+  //             return { tabularToGeoNameMismatch: true };
+  //           }
+  //         }
+  //         return null;
+  //       }
+  //     ]);
+  //     this.form.updateValueAndValidity();
+  //   }
+  //   // ✅ Patch initial values again to be sure all controls get correct value
+  //   const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
+
+  //   // Special handling for multiselect fields before patch
+  //   const multiSelectFields = fieldsToProcess.filter(f => f?.config?.type === 'multi-select');
+  //   if (multiSelectFields.length > 0) {
+  //     multiSelectFields.forEach(field => {
+  //       if (preparedValue[field.name]) {
+  //         // Get the current value
+  //         const currentValue = preparedValue[field.name];
+
+  //         // Ensure value is array
+  //         const valueArray = Array.isArray(currentValue) ? currentValue : [currentValue];
+
+  //         // Extract IDs with consistent logic
+  //         preparedValue[field.name] = valueArray.map((item: any) => {
+  //           if (typeof item === 'string') return item;
+  //           return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
+  //         }).filter(id => id); // Remove any undefined values
+
+
+  //       }
+  //     });
+  //   }
+
+  //   this.form.patchValue(preparedValue, { emitEvent: false });
+
+  //   // 🔍 Force patch into disabled controls if needed
+  //   Object.entries(this.initialValue || {}).forEach(([key, val]) => {
+  //     const ctrl = this.form.get(key);
+  //     if (ctrl && ctrl.disabled && ctrl.value !== val) {
+  //       ctrl.setValue(val, { emitEvent: false });
+  //     }
+  //   });
+
+  //   // 🔹 Normalize dates
+  //   for (const field of fieldsToProcess) {
+  //     const ctrl = this.form.get(field.name);
+  //     const val = ctrl?.value;
+  //     if (field.config?.type === 'date') {
+  //       if (val && (typeof val === 'string' || typeof val === 'number')) {
+  //         const parsed = new Date(val);
+  //         if (!isNaN(parsed.getTime())) {
+  //           ctrl?.setValue(parsed, { emitEvent: false });
+  //         }
+  //       }
+  //     }
+  //   }
+
+  //   // Volume logic (unchanged)
+  //   const lengthControl = this.form.get('dimensionLength');
+  //   const widthControl = this.form.get('dimensionWidth');
+  //   const heightControl = this.form.get('dimensionHeight');
+  //   const volumeCalculatedControl = this.form.get('volumeCalculated');
+
+  //   if (volumeCalculatedControl) volumeCalculatedControl.disable();
+
+  //   if (lengthControl && widthControl && heightControl && volumeCalculatedControl) {
+  //     this.form?.valueChanges?.subscribe(() => {
+  //       const length = parseFloat(lengthControl?.value) || 0;
+  //       const width = parseFloat(widthControl?.value) || 0;
+  //       const height = parseFloat(heightControl?.value) || 0;
+  //       const volume = length * width * height;
+
+  //       if (volumeCalculatedControl?.value !== volume) {
+  //         volumeCalculatedControl?.setValue(volume, { emitEvent: false });
+  //       }
+  //     });
+
+  //     const length = parseFloat(lengthControl?.value) || 0;
+  //     const width = parseFloat(widthControl?.value) || 0;
+  //     const height = parseFloat(heightControl?.value) || 0;
+  //     const volume = length * width * height;
+  //     volumeCalculatedControl?.setValue(volume, { emitEvent: false });
+  //   }
+  // }
   buildForm() {
+    console.log('build called')
     const group: { [key: string]: FormControl } = {};
 
     if (!this.fields || !Array.isArray(this.fields)) return;
@@ -951,6 +1105,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fieldsToProcess = this.fields?.[0]?.group
       ? this.flattenGroupedFields(this.fields, true)
       : this.fields;
+
+    // Collect all inBetweenDate configs for group-level validation
+    const inBetweenDateConfigs: any[] = [];
 
     for (const field of fieldsToProcess) {
       if (!field?.name || typeof field !== 'object') continue;
@@ -987,6 +1144,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // 🔄 Use full FormControl so we can enable/disable later
       const control = new FormControl({ value, disabled: false }, this.buildValidators(field));
       group[field.name] = control;
+
+      // Collect inBetweenDate configs for group-level validation
+      if (field.inBetweenDate) {
+        inBetweenDateConfigs.push({ ...field.inBetweenDate, fieldName: field.name });
+      }
     }
 
     // Add distanceRouteKmValidator for transport-route only
@@ -994,8 +1156,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.master === 'transport-route') {
       validators.push(distanceRouteKmValidator);
     }
-    this.form = this.fb.group(group, { validators });
 
+    // Add new group-level inBetweenDateGroupValidator if any configs present
+    if (inBetweenDateConfigs.length > 0) {
+      validators.push(this.inBetweenDateGroupValidator(inBetweenDateConfigs));
+    }
+
+    this.form = this.fb.group(group, { validators });
 
     // Hardcoded validation for transport-route: if tabularFieldData['via'] has entries, only LAST entry's 'to' must match main form's toGeoName
     if (this.master === 'transport-route') {
@@ -1037,11 +1204,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             if (typeof item === 'string') return item;
             return item?.id ?? item?.[field.options?.optionValue || 'id'] ?? item;
           }).filter(id => id); // Remove any undefined values
-
-
         }
       });
     }
+
 
     this.form.patchValue(preparedValue, { emitEvent: false });
 
@@ -1066,6 +1232,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
       }
     }
+
+    // Ensure all group-level validators (like inBetweenDate) run after patching
+    this.form.updateValueAndValidity();
 
     // Volume logic (unchanged)
     const lengthControl = this.form.get('dimensionLength');
@@ -1094,7 +1263,44 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       volumeCalculatedControl?.setValue(volume, { emitEvent: false });
     }
   }
-
+  private inBetweenDateGroupValidator(configs: any[]): ValidatorFn {
+    return (group: AbstractControl): ValidationErrors | null => {
+      // Find the main form if context: 'main' is used
+      // Assumes 'this.form' is the main form group
+      const mainForm = (this as any).form as FormGroup | undefined;
+      let hasError = false;
+      const errors: any = {};
+      configs.forEach(cfg => {
+        let min, max;
+        // If context is 'main', get min/max from main form, else from current group
+        if (cfg.context === 'main' && mainForm) {
+          min = mainForm.get(cfg.minField)?.value;
+          max = mainForm.get(cfg.maxField)?.value;
+        } else {
+          min = group.get(cfg.minField)?.value;
+          max = group.get(cfg.maxField)?.value;
+        }
+        const value = group.get(cfg.fieldName)?.value;
+        if (min !== undefined && value !== undefined && value < min) {
+          hasError = true;
+          errors[cfg.fieldName] = { inBetweenDateMin: true };
+          group.get(cfg.fieldName)?.setErrors({ ...(group.get(cfg.fieldName)?.errors || {}), inBetweenDateMin: true });
+        } else if (max !== undefined && value !== undefined && value > max) {
+          hasError = true;
+          errors[cfg.fieldName] = { inBetweenDateMax: true };
+          group.get(cfg.fieldName)?.setErrors({ ...(group.get(cfg.fieldName)?.errors || {}), inBetweenDateMax: true });
+        } else {
+          // Clear previous errors if valid
+          const ctrl = group.get(cfg.fieldName);
+          if (ctrl?.errors) {
+            const { inBetweenDateMin, inBetweenDateMax, ...rest } = ctrl.errors;
+            ctrl.setErrors(Object.keys(rest).length ? rest : null);
+          }
+        }
+      });
+      return hasError ? errors : null;
+    };
+  }
   onSubmit() {
     if (this.isSubmitting) {
       return;
@@ -1820,6 +2026,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
   setupDependentFields() {
+    console.log('[setupDependentFields] Called. Fields:', this.fields, 'TabularFields:', this.tabularFields);
 
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
@@ -1835,15 +2042,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Process main form dependent fields
     fieldsToProcess.forEach(field => {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
+        if (field.options?.type === 'dependent' && field.options?.parentField) {
+          console.log('[setupDependentFields] Setting up main form dependent field:', field.name, 'Parent:', field.options.parentField);
+        }
         this.setupDependentField(field);
       }
     });
 
     // Process tabular form dependent fields
     this.tabularFields?.forEach(tabularField => {
+      console.log('[setupDependentFields] Processing tabular field:', tabularField.name);
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
           if (column.options?.type === 'dependent' && column.options?.parentField) {
+            console.log('[setupDependentFields] Setting up tabular dependent column:', column.name, 'Parent:', column.options.parentField, 'Tabular:', tabularField.name);
             // For tabular fields, we need to handle dependencies differently
             this.setupTabularDependentField(column, tabularField.name);
           }
@@ -1901,32 +2113,61 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for tabular form columns
    */
   private setupTabularDependentField(column: any, tabularFieldName: string) {
+    console.log('[setupTabularDependentField] Called for column:', column.name, 'Tabular:', tabularFieldName, 'ParentField:', column.options.parentField);
     const parentField = column.options.parentField;
 
-    // For tabular fields, the parent field might be in the main form or in the same tabular form
-    let parentControl = this.form.get(parentField);
+    // Try to get parentControl from the tabular row (if available)
+    let parentControl = null;
+    if (this.tabularForms && this.tabularForms[tabularFieldName]) {
+      parentControl = this.tabularForms[tabularFieldName].get(parentField);
+      console.log('[setupTabularDependentField] parentControl from tabular row:', !!parentControl);
+    }
 
     if (parentControl) {
-      // Parent field is in main form
+      console.log('[setupTabularDependentField] Parent field found in tabular row:', parentField, 'Tabular:', tabularFieldName);
       parentControl.valueChanges.subscribe(parentValue => {
+        console.log('[setupTabularDependentField] Tabular row parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
         if (parentValue) {
           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
-          // Always reload dependent options when parent value changes
           this.loadDependentOptions(column, parentValue, null, fieldName);
         }
       });
-
       // Handle initial value
       const initialParentValue = parentControl.value;
       if (initialParentValue) {
+        console.log('[setupTabularDependentField] Tabular row initial parent value:', parentField, 'Value:', initialParentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
         const fieldName = `tabular_${tabularFieldName}_${column.name}`;
         if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
           this.loadDependentOptions(column, initialParentValue, null, fieldName);
         }
       }
     } else {
-      // Parent field is in the same tabular form - set up tabular form dependency
-      this.setupTabularFormDependency(column, tabularFieldName, parentField);
+      // Fallback to main form
+      parentControl = this.form.get(parentField);
+      console.log('[setupTabularDependentField] parentControl from main form:', !!parentControl);
+      if (parentControl) {
+        console.log('[setupTabularDependentField] Parent field found in main form:', parentField);
+        parentControl.valueChanges.subscribe(parentValue => {
+          console.log('[setupTabularDependentField] Main form parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
+          if (parentValue) {
+            const fieldName = `tabular_${tabularFieldName}_${column.name}`;
+            this.loadDependentOptions(column, parentValue, null, fieldName);
+          }
+        });
+        // Handle initial value
+        const initialParentValue = parentControl.value;
+        if (initialParentValue) {
+          console.log('[setupTabularDependentField] Main form initial parent value:', parentField, 'Value:', initialParentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
+          const fieldName = `tabular_${tabularFieldName}_${column.name}`;
+          if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
+            this.loadDependentOptions(column, initialParentValue, null, fieldName);
+          }
+        }
+      } else {
+        console.log('[setupTabularDependentField] Parent field not found in tabular row or main form, setting up tabular dependency for:', column.name, 'Tabular:', tabularFieldName, 'ParentField:', parentField);
+        // Parent field is in the same tabular form - set up tabular form dependency
+        this.setupTabularFormDependency(column, tabularFieldName, parentField);
+      }
     }
   }
 
@@ -1959,9 +2200,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Set up dependency listener for columns within the same tabular form
    */
   private setupTabularFormColumnDependency(tabularFieldName: string, parentField: string, dependentColumn: any) {
+    console.log('[setupTabularFormColumnDependency] Called for tabular:', tabularFieldName, 'ParentField:', parentField, 'DependentColumn:', dependentColumn.name);
     // Get the tabular form
     const tabularForm = this.tabularForms[tabularFieldName];
     if (!tabularForm) {
+      console.log('[setupTabularFormColumnDependency] Tabular form not found for:', tabularFieldName, 'Will retry.');
       // If form doesn't exist yet, wait for it to be created
       setTimeout(() => {
         this.setupTabularFormColumnDependency(tabularFieldName, parentField, dependentColumn);
@@ -1972,18 +2215,22 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Get the parent field control from the tabular form
     const parentControl = tabularForm.get(parentField);
     if (!parentControl) {
+      console.log('[setupTabularFormColumnDependency] Parent control not found in tabular form:', parentField, 'Tabular:', tabularFieldName);
       return;
     }
 
     // Subscribe to value changes of the parent field in the tabular form
     parentControl.valueChanges.subscribe(parentValue => {
+      console.log('[setupTabularFormColumnDependency] Tabular parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', dependentColumn.name, 'Tabular:', tabularFieldName);
       if (parentValue) {
         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
         // Always reload dependent options when parent value changes
+        console.log('[setupTabularFormColumnDependency] Loading dependent options for:', dependentColumn.name, 'with parent value:', parentValue, 'Field key:', fieldName);
         this.loadDependentOptions(dependentColumn, parentValue, null, fieldName);
       } else {
         // Clear options when parent value is empty
         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
+        console.log('[setupTabularFormColumnDependency] Clearing options for:', dependentColumn.name, 'because parent value is empty. Field key:', fieldName);
         this.fieldOptions[fieldName] = [];
       }
     });
@@ -1992,6 +2239,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const initialParentValue = parentControl.value;
     if (initialParentValue) {
       const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
+      console.log('[setupTabularFormColumnDependency] Initial load of dependent options for:', dependentColumn.name, 'with parent value:', initialParentValue, 'Field key:', fieldName);
       if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
         this.loadDependentOptions(dependentColumn, initialParentValue, null, fieldName);
       }
@@ -3124,6 +3372,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     const formGroup: { [key: string]: any } = {};
+    // Collect inBetweenDate configs for this tabular form
+    const inBetweenDateConfigs: any[] = [];
+
     tabularField.config.tabular.columns.forEach((column: any) => {
       const defaultValue = column.type === 'checkbox'
         ? (column.config?.defaultValue ?? false)
@@ -3146,9 +3397,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const validators = this.buildValidators(column);
         formGroup[column.name] = [defaultValue, validators];
       }
+      // Collect inBetweenDate configs for group-level validation
+      if (column.inBetweenDate) {
+        inBetweenDateConfigs.push({ ...column.inBetweenDate, fieldName: column.name });
+      }
     });
 
-    const form = this.fb.group(formGroup);
+    // Add group-level validator for inBetweenDate if needed
+    const form = this.fb.group(formGroup, {
+      validators: inBetweenDateConfigs.length > 0 ? this.inBetweenDateGroupValidator(inBetweenDateConfigs) : undefined
+    });
 
     // Disable controls based on config.editable
     tabularField.config.tabular.columns.forEach((column: any) => {
@@ -3832,6 +4090,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     if (control.errors['email']) {
       return column.errorMessages?.email || `Invalid email format for ${column.label}`;
+    }
+    if (control.errors['inBetweenDateMin']) {
+      return column.errorMessages?.inBetweenDateMin || `Start/End date for ${column.label} must be after contract start date.`;
+    }
+    if (control.errors['inBetweenDateMax']) {
+      return column.errorMessages?.inBetweenDateMax || `Start/End date for ${column.label} must be before contract end date.`;
     }
     return '';
   }
