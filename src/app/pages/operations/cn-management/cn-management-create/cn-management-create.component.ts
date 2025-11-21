@@ -8,7 +8,6 @@ import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
@@ -53,7 +52,6 @@ interface StepItem {
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    BackButtonComponent,
     ServiceJobsEmbeddedComponent,
     FileUploadComponent,
     CardModule,
@@ -71,7 +69,6 @@ interface StepItem {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    BackButtonComponent,
     ServiceJobsEmbeddedComponent
   ],
   providers: [

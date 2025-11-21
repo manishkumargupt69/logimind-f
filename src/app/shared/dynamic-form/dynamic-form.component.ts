@@ -5,7 +5,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 import { DynamicOptionsService } from '../services/dynamic-options.service';
-import { BackButtonComponent } from '../components/back-button/back-button.component';
 import { MultiSelect } from 'primeng/multiselect';
 import { debounceTime } from 'rxjs/operators';
 import { InputTextModule } from 'primeng/inputtext';
@@ -113,7 +112,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
-    InputTransformDirective, ButtonGroupModule, BackButtonComponent,
+    InputTransformDirective, ButtonGroupModule,
     MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule
   ],
   providers: [ConfirmationService],
@@ -1525,11 +1524,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   getFormControl(fieldName: string): FormControl | null {
     return this.form.get(fieldName) as FormControl;
-  }
-
-  get pageTitle(): string {
-    // const masterLabel = this.master ? this.master.charAt(0).toUpperCase() + this.master.slice(1) : '';
-    return `${this.submitLabel}`;
   }
 
   // onNumberInput(event: any, field: any) {
