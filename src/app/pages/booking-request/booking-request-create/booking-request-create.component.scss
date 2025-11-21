@@ -201,6 +201,8 @@
   .progress-section {
     // Removed fixed width constraint to make it truly responsive
     // max-width: 1200px;
+    align-items: center;  /* Centers horizontally */
+    justify-content: center;
     margin: 0 auto 1rem auto;
     padding: 1rem;
     // Removed position: fixed to let it flow naturally
@@ -221,9 +223,10 @@
   }
   
   .form-container {
-    max-width: 1200px;
-    margin: 0 auto;
+    // max-width: 1200px;
+    margin: 0.4rem auto;
     padding: 0 2rem;
+    width: 100%;
     
     .form-card {
       .p-card {
@@ -1288,7 +1291,7 @@
 .percent-bar {
     align-self: center;
     color: blue;
-    font-size: 1.2rem;
+    font-size: 1rem;
     font-weight: 500;
 }
 
@@ -1408,7 +1411,7 @@ app-back-button .pi {
     }
     
     .form-container {
-      padding: 0 1rem;
+      padding: 0.4rem 1rem;
       
       .step-content .step-panel .form-grid {
         grid-template-columns: 1fr;
