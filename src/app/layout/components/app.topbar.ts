@@ -265,7 +265,6 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
              class="pi pi-exchange text-gray-400 ml-2 text-sm"
              title="Click to switch to this role"></i>
         </div>
-
         <!-- Default Role Checkbox (no highlight) -->
         <div class="w-[90px] flex justify-center items-center">
           <input type="checkbox"
@@ -303,12 +302,12 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
           {{ userName }} 
         </span>
       <span class="selected-company" style="color: #fff;font-size: 0.8rem" *ngIf="isCurrentRoleDefaultForCompany()">
-        {{ currentRole }}
+        {{ currentRole}}
       </span>
       </li>
     </ul>
   </div>
-</div> `,
+</div>`,
   host: {
     class: 'layout-topbar'
   },
@@ -402,35 +401,48 @@ export class AppTopbar {
   branch: any[] = [];
   selectedBranch: string = '';
   selectBranchId: string = '';
-  // Role management properties
   availableRoles: { roleId: string; roleName: string }[] = [];
   currentRole: string = '';
   isRoleSwitching: boolean = false; // Add loading state for role switching
   isDefaultRoleUpdating: boolean = false;
   defaultRoleName: string = '';
-
-  // Helper to set roles for selected company only (all roles for dropdown)
-  setRolesForSelectedCompany() {
-    this.availableRoles = [];
-    const selectedCompanyId = this.selectCompany;
-    const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
-    if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
-      this.availableRoles = companyObj.userRole
-        .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
-        .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
-    }
-  }
-
-  // Helper to check if currentRole is the default role for the selected company
-  isCurrentRoleDefaultForCompany(): boolean {
-    const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
-    return this.availableRoles.some(r => r.roleId === defaultRoleId && r.roleName === this.currentRole);
-  }
-
   projectName: string = 'LOGIMIND';
+  model: MegaMenuItem[] = [];
+  profileImageUrl: string = '/images/default-image.png';
   private projectNameService = inject(ProjectNameService);
 
-  // Centralized persistence helpers (no behavior change, just reuse)
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  userImage: string = '/images/tmsLogin.png';
+  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('companyOverlay') companyOverlay!: any;
+  @ViewChild('branchOverlay') branchOverlay!: any;
+  @ViewChild('roleDropdown') roleDropdown!: any;
+
+  ngOnInit() {
+    this.projectNameService.loadProjectName().then((name) => {
+      this.projectName = name && name.trim() ? name : 'LOGIMIND';
+    });
+    this.fetchLanguage();
+    this.financialYear();
+    this.FetchCompany();
+    this.fetchBranch();
+    this.setProfileImage();
+    this.setRolesForSelectedCompany();
+    this.initializeRoleManagement();
+  }
+  constructor(
+    public router: Router,
+    private http: HttpClient,
+    private commonService: CommonFunctionService,
+    public roleManagementService: RoleManagementService,
+  ) {
+    this.commonService.profileImage$.subscribe(url => {
+      this.profileImageUrl = url;
+    });
+  }
+
   private persistLanguageSelection(language: { code?: string; name?: string } | null) {
     if (!language) return;
     localStorage.setItem('selectedLanguageCode', language.code || '');
@@ -451,6 +463,24 @@ export class AppTopbar {
     localStorage.setItem('selectedBranch', branchCode || '');
   }
 
+  // Helper to set roles for selected company only (all roles for dropdown)
+  setRolesForSelectedCompany() {
+    this.availableRoles = [];
+    const selectedCompanyId = this.selectCompany;
+    const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
+    if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
+      this.availableRoles = companyObj.userRole
+        .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
+        .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+    }
+  }
+
+  // Helper to check if currentRole is the default role for the selected company
+  isCurrentRoleDefaultForCompany(): boolean {
+    const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
+    return this.availableRoles.some(r => r.roleId === defaultRoleId && r.roleName === this.currentRole);
+  }
+
   getFinancialYearCode(date: Date): string {
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
@@ -459,18 +489,6 @@ export class AppTopbar {
     return `${fyStartYear}-${fyEndYear}`;
   }
 
-  ngOnInit() {
-    this.projectNameService.loadProjectName().then((name) => {
-      this.projectName = name && name.trim() ? name : 'LOGIMIND';
-    });
-    this.fetchLanguage();
-    this.financialYear();
-    this.FetchCompany();
-    this.fetchBranch();
-    this.setProfileImage();
-    this.setRolesForSelectedCompany();
-    this.initializeRoleManagement();
-  }
   // fetchProjectName removed: now handled by ProjectNameService
   // Handle company selection: update, refresh, and redirect
   onCompanySelect(c: any) {
@@ -505,16 +523,14 @@ export class AppTopbar {
     });
   }
 
-  // Method to handle role selection
   selectRole(roleName: string) {
     if (this.isRoleSwitching) {
-      return; // Prevent multiple simultaneous role switches
+      return;
     }
-
     let roleId = '';
     // Find the roleId for the selected role from availableRoles (which is already filtered)
     const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
-  roleId = matchedRole?.roleId || '';
+    roleId = matchedRole?.roleId || '';
 
     if (!roleId) {
       console.error('RoleId not found for role:', roleName);
@@ -544,7 +560,7 @@ export class AppTopbar {
           // Update RoleManagementService with new role data
           this.roleManagementService.switchRole(roleName, newRoleData);
 
-          // Update localStorage
+          // Update localStorage for selectedRole only (do NOT update defaultRoleName)
           localStorage.setItem('selectedRole', JSON.stringify({
             role: roleName,
             roleId: newRoleData.roleId
@@ -556,11 +572,11 @@ export class AppTopbar {
             roleId: newRoleData.roleId
           });
 
-          // Update defaultRole in localStorage
+          // Update defaultRole object in localStorage (do NOT update defaultRoleName)
           const loginInfo = this.auth.getLoginInfo();
           if (loginInfo?.userData) {
             loginInfo.userData.defaultRole = newRoleData;
-            localStorage.setItem('loginInf o', JSON.stringify(loginInfo));
+            localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
           }
           if (this.roleDropdown) this.roleDropdown.hide();
           // Refresh and redirect to landing page after role switch
@@ -619,29 +635,6 @@ export class AppTopbar {
       }
     });
   }
-
-
-  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  userImage: string = '/images/tmsLogin.png';
-  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('companyOverlay') companyOverlay!: any;
-  @ViewChild('branchOverlay') branchOverlay!: any;
-  @ViewChild('roleDropdown') roleDropdown!: any;
-
-  constructor(
-    public router: Router,
-    private http: HttpClient,
-    private commonService: CommonFunctionService,
-    public roleManagementService: RoleManagementService,
-  ) {
-    this.commonService.profileImage$.subscribe(url => {
-      this.profileImageUrl = url;
-    });
-  }
-
-  model: MegaMenuItem[] = [];
 
   onMenuButtonClick() {
     this.layoutService.onMenuToggle();
@@ -827,8 +820,6 @@ export class AppTopbar {
       });
     }, 100);
   }
-
-  profileImageUrl: string = '/images/default-image.png';
 
   setProfileImage() {
     // 1. Check for uploaded profile image
