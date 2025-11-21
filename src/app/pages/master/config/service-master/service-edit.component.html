@@ -40,7 +40,7 @@
         <button pButton type="reset" label="Reset" icon="pi pi-refresh" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" [disabled]="loading" (click)="editForm.reset({ codeValue: '', description: '' })"></button>
       </div>
       <div>
-        <button pButton type="button" label="Update Service" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
+        <button pButton type="button" label="Update" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
       </div>
     </div>
     <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>

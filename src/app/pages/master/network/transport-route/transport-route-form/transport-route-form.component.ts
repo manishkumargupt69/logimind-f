@@ -111,7 +111,7 @@ export class TransportRouteFormComponent implements OnInit {
   }
   // Label for the submit button
   get submitLabel(): string {
-    return this.mode === 'edit' ? 'Update Transport-Route' : 'Add Transport-Route';
+    return this.mode === 'edit' ? 'Update' : 'Add';
   }
 
   // Method to determine if the form is valid for submission (used by p-button)
