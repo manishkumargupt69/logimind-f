@@ -118,7 +118,7 @@ export class CustomerComponent implements OnDestroy {
         country: { select: { nameCode: true } },
         contacts: true,
         gstDetail: {
-          include: { state: { select: { nameCode: true } } }
+          include: { gstState: { select: { nameCode: true } } }
         }
       }
     };
