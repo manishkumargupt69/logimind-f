@@ -57,8 +57,20 @@ import { CommonModule } from '@angular/common';
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 4px;
-      margin-top: 12px;
+      // gap: 4px;
+      // margin-top: 12px;
+
+
+    padding: 5px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
       button.p-button-text[disabled] {
   opacity: 0.7;
   cursor: default;
