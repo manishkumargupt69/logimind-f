@@ -16,7 +16,6 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
-import { BackButtonComponent } from '@/shared/components/back-button/back-button.component';
 
 @Component({
   selector: 'app-config-form',
@@ -32,8 +31,7 @@ import { BackButtonComponent } from '@/shared/components/back-button/back-button
     CardModule,
     PanelModule,
     AccordionModule,
-    InputTextModule ,
-   BackButtonComponent
+    InputTextModule 
   ]
 })
 export class ConfigFormComponent {

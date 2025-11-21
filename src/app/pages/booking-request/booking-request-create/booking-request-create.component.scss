@@ -111,10 +111,6 @@
       flex-wrap: wrap;
       gap: 2rem;
       
-      .header-left {
-        // Back button styles are handled by the common BackButtonComponent
-      }
-      
       .title-section {
         flex: 1;
         text-align: center;
@@ -1267,10 +1263,6 @@
     font-weight: 500;
 }
 
-app-back-button .pi {
-  font-size: 1rem;
-}
-
 // Dimensions Input Styling
 .dimensions-input {
   display: flex;
@@ -1332,11 +1324,11 @@ app-back-button .pi {
 // Responsive Design
 @media (max-width: 1024px) {
   .booking-request-create-container {
-    .create-header .header-content {
-      .header-left {
-        // Back button styles are handled by the common BackButtonComponent
-      }
-    }
+    // .create-header .header-content {
+    //   .header-left {
+    //     // Back button styles are handled by the common BackButtonComponent
+    //   }
+    // }
     
     .form-container .step-content .step-panel .form-grid {
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -1355,8 +1347,6 @@ app-back-button .pi {
       .header-left {
         order: 1;
         align-self: flex-start;
-        
-        // Back button styles are handled by the common BackButtonComponent
       }
       
       .title-section {
@@ -1417,10 +1407,6 @@ app-back-button .pi {
   .booking-request-create-container {
     .create-header .header-content {
       padding: 0 1rem;
-      
-      .header-left {
-        // Back button styles are handled by the common BackButtonComponent
-      }
       
       .title-section .main-title {
         font-size: 1.8rem;
