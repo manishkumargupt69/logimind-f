@@ -1,6 +1,5 @@
 import { Component, ElementRef, inject, viewChild, ViewChild } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { QUICK_CODE_ENDPOINTS } from '../../apiEndPoint';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '@/layout/service/layout.service';
@@ -18,7 +17,6 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
 
@@ -37,7 +35,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
   ],
   template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
   <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
-    <span style="display:inline-block; width:45px; height:45px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
+    <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
       <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
     </span>
   <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
@@ -223,7 +221,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 </li>
 
 <!-- Custom Role Dropdown -->
-<li>
+<li *ngIf="availableRoles.length">
   <button type="button"
           class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
           (click)="roleDropdown.toggle($event)">
@@ -272,7 +270,6 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
              class="pi pi-exchange text-gray-400 ml-2 text-sm"
              title="Click to switch to this role"></i>
         </div>
-
         <!-- Default Role Checkbox (no highlight) -->
         <div class="w-[90px] flex justify-center items-center">
           <input type="checkbox"
@@ -309,13 +306,13 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
       <span class="selected-company" pTooltip="User Name" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
            <i class="pi pi-users" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ userName }} 
         </span>
-        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem">
+        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem" *ngIf="!isCurrentRoleDefaultForCompany()">
             <i class="pi pi-lock" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ currentRole }}
         </span>
       </li>
     </ul>
   </div>
-</div> `,
+</div>`,
   host: {
     class: 'layout-topbar'
   },
@@ -409,17 +406,48 @@ export class AppTopbar {
   branch: any[] = [];
   selectedBranch: string = '';
   selectBranchId: string = '';
-  // Role management properties
   availableRoles: { roleId: string; roleName: string }[] = [];
   currentRole: string = '';
   isRoleSwitching: boolean = false; // Add loading state for role switching
   isDefaultRoleUpdating: boolean = false;
   defaultRoleName: string = '';
-
   projectName: string = 'LOGIMIND';
+  model: MegaMenuItem[] = [];
+  profileImageUrl: string = '/images/default-image.png';
   private projectNameService = inject(ProjectNameService);
 
-  // Centralized persistence helpers (no behavior change, just reuse)
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  userImage: string = '/images/tmsLogin.png';
+  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('companyOverlay') companyOverlay!: any;
+  @ViewChild('branchOverlay') branchOverlay!: any;
+  @ViewChild('roleDropdown') roleDropdown!: any;
+
+  ngOnInit() {
+    this.projectNameService.loadProjectName().then((name) => {
+      this.projectName = name && name.trim() ? name : 'LOGIMIND';
+    });
+    this.fetchLanguage();
+    this.financialYear();
+    this.FetchCompany();
+    this.fetchBranch();
+    this.setProfileImage();
+    this.setRolesForSelectedCompany();
+    this.initializeRoleManagement();
+  }
+  constructor(
+    public router: Router,
+    private http: HttpClient,
+    private commonService: CommonFunctionService,
+    public roleManagementService: RoleManagementService,
+  ) {
+    this.commonService.profileImage$.subscribe(url => {
+      this.profileImageUrl = url;
+    });
+  }
+
   private persistLanguageSelection(language: { code?: string; name?: string } | null) {
     if (!language) return;
     localStorage.setItem('selectedLanguageCode', language.code || '');
@@ -440,6 +468,24 @@ export class AppTopbar {
     localStorage.setItem('selectedBranch', branchCode || '');
   }
 
+  // Helper to set roles for selected company only (all roles for dropdown)
+  setRolesForSelectedCompany() {
+    this.availableRoles = [];
+    const selectedCompanyId = this.selectCompany;
+    const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
+    if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
+      this.availableRoles = companyObj.userRole
+        .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
+        .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+    }
+  }
+
+  // Helper to check if currentRole is the default role for the selected company
+  isCurrentRoleDefaultForCompany(): boolean {
+    const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
+    return this.availableRoles.some(r => r.roleId === defaultRoleId && r.roleName === this.currentRole);
+  }
+
   getFinancialYearCode(date: Date): string {
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
@@ -448,86 +494,48 @@ export class AppTopbar {
     return `${fyStartYear}-${fyEndYear}`;
   }
 
-  ngOnInit() {
-    this.projectNameService.loadProjectName().then((name) => {
-      this.projectName = name && name.trim() ? name : 'LOGIMIND';
-    });
-    this.fetchLanguage();
-    this.financialYear();
-    this.FetchCompany();
-    this.fetchBranch();
-    this.setProfileImage();
-    this.initializeRoleManagement();
-  }
   // fetchProjectName removed: now handled by ProjectNameService
   // Handle company selection: update, refresh, and redirect
   onCompanySelect(c: any) {
     this.selectedCompany = c.company?.name;
     this.selectCompany = c.companyId;
-    this.filterBranchesByCompany(c.companyId);
-    // Optionally persist selection
     this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    // Refresh and redirect to landing page
-    this.router.navigate(['/dashboards/analytics']).then(() => {
-      window.location.reload();
-    });
+    this.setRolesForSelectedCompany();
+    // Delay reload to ensure localStorage is updated
+    setTimeout(() => {
+      this.router.navigate(['/dashboards/analytics']).then(() => {
+        window.location.reload();
+      });
+    }, 100); // 100ms is enough
   }
   initializeRoleManagement() {
     const loginInfo = this.auth.getLoginInfo();
-    console.log(loginInfo, 'Login info')
     if (!loginInfo?.userData) return;
-
-    // Flatten all userRoles from all companies
-    const userRoles: { roleId: string; roleName: string }[] = [];
-    (loginInfo.userData.userCompany || []).forEach((company: any) => {
-      (company.userRole || []).forEach((ur: any) => {
-        if (ur.roleId && ur.role?.roleName) {
-          userRoles.push({ roleId: ur.roleId, roleName: ur.role.roleName });
-        }
-      });
-    });
-    console.log(userRoles, ' user role')
-
-    // Set roles in RoleManagementService
+    // Set roles for selected company only
+    this.setRolesForSelectedCompany();
+    // Set roles in RoleManagementService (optional, if needed elsewhere)
     this.roleManagementService.setUserRoles(
-      userRoles,
+      this.availableRoles,
       loginInfo.userData.defaultRoleName,
       loginInfo.userData.defaultRole
     );
-    console.log('Role management service set users data', this.roleManagementService.setUserRoles(
-      userRoles,
-      loginInfo.userData.defaultRoleName,
-      loginInfo.userData.defaultRole
-    ))
-    // Subscribe to observables for binding
+    // Subscribe to observables for binding (if needed)
     this.roleManagementService.userRoles$.subscribe(roles => {
       this.availableRoles = roles;
     });
-    console.log('available roles', this.roleManagementService.userRoles$.subscribe(roles => {
-      this.availableRoles = roles;
-    }))
     this.roleManagementService.currentRole$.subscribe(roleName => {
       this.currentRole = roleName;
     });
-    console.log('current roles', this.roleManagementService.currentRole$.subscribe(roleName => {
-      this.currentRole = roleName;
-    }))
   }
 
-  // Method to handle role selection
   selectRole(roleName: string) {
     if (this.isRoleSwitching) {
-      return; // Prevent multiple simultaneous role switches
+      return;
     }
-
     let roleId = '';
-    const loginInfo = this.auth.getLoginInfo();
-
-    // Find the roleId for the selected role
-    if (loginInfo?.userData?.userRole?.length > 0) {
-      const matchedRole = loginInfo.userData.userRole.find((r: any) => r.roleName == roleName);
-      roleId = matchedRole?.roleId;
-    }
+    // Find the roleId for the selected role from availableRoles (which is already filtered)
+    const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
+    roleId = matchedRole?.roleId || '';
 
     if (!roleId) {
       console.error('RoleId not found for role:', roleName);
@@ -557,7 +565,7 @@ export class AppTopbar {
           // Update RoleManagementService with new role data
           this.roleManagementService.switchRole(roleName, newRoleData);
 
-          // Update localStorage
+          // Update localStorage for selectedRole only (do NOT update defaultRoleName)
           localStorage.setItem('selectedRole', JSON.stringify({
             role: roleName,
             roleId: newRoleData.roleId
@@ -569,7 +577,7 @@ export class AppTopbar {
             roleId: newRoleData.roleId
           });
 
-          // Update defaultRole in localStorage
+          // Update defaultRole object in localStorage (do NOT update defaultRoleName)
           const loginInfo = this.auth.getLoginInfo();
           if (loginInfo?.userData) {
             loginInfo.userData.defaultRole = newRoleData;
@@ -592,8 +600,6 @@ export class AppTopbar {
       }
     });
   }
-
-
   onRoleChange(event: any) {
     const selectedRole = event.value;
     this.roleManagementService.switchRole(selectedRole);
@@ -634,30 +640,6 @@ export class AppTopbar {
       }
     });
   }
-
-
-  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  userImage: string = '/images/tmsLogin.png';
-  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('companyOverlay') companyOverlay!: any;
-  @ViewChild('branchOverlay') branchOverlay!: any;
-  @ViewChild('roleDropdown') roleDropdown!: any;
-
-  constructor(
-    public router: Router,
-    private http: HttpClient,
-    private commonService: CommonFunctionService,
-    public roleManagementService: RoleManagementService,
-    private branchCommunicationService: BranchCommunicationService
-  ) {
-    this.commonService.profileImage$.subscribe(url => {
-      this.profileImageUrl = url;
-    });
-  }
-
-  model: MegaMenuItem[] = [];
 
   onMenuButtonClick() {
     this.layoutService.onMenuToggle();
@@ -759,7 +741,6 @@ export class AppTopbar {
     this.company = this.loginInfo?.userData?.userCompany || [];
     this.clientName = this.loginInfo?.userData?.clientName || [];
     this.userName = this.loginInfo?.userData?.name;
-    // Restore company from localStorage if exists
     const storedCompanyId = localStorage.getItem('selectCompanyId');
     const storedCompanyName = localStorage.getItem('selectedCompany');
 
@@ -768,31 +749,25 @@ export class AppTopbar {
       this.selectCompany = storedCompanyId as string;
       this.selectedCompany = storedCompanyName as string;
     } else {
-      // fallback to first company
       this.selectCompany = this.company[0]?.companyId || '';
       this.selectedCompany = this.company[0]?.company?.name || '';
     }
     this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    // Load branches for the selected company
     this.filterBranchesByCompany(this.selectCompany);
   }
 
   fetchBranch() {
-    // Find the selected company object from userCompany array
     const userCompanies = this.loginInfo?.userData?.userCompany || [];
     let selectedCompanyObj = null;
     if (this.selectCompany) {
       selectedCompanyObj = userCompanies.find((c: any) => c.companyId === this.selectCompany);
     }
-    // If not found, fallback to first company
     if (!selectedCompanyObj && userCompanies.length > 0) {
       selectedCompanyObj = userCompanies[0];
       this.selectCompany = selectedCompanyObj.companyId;
       this.selectedCompany = selectedCompanyObj.company?.name || '';
     }
-    // Get branches for the selected company
     this.branch = selectedCompanyObj?.userBranch || [];
-    // Restore branch from localStorage if exists and belongs to this company
     const storedBranchId = localStorage.getItem('selectBranchId');
     const storedBranchName = localStorage.getItem('selectedBranch');
     let foundBranch = null;
@@ -803,7 +778,6 @@ export class AppTopbar {
       this.selectBranchId = foundBranch.branchId;
       this.selectedBranch = foundBranch.branch?.branchCode || '';
     } else {
-      // fallback to first branch
       this.selectBranchId = this.branch[0]?.branchId || '';
       this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
       localStorage.setItem('selectBranchId', this.selectBranchId);
@@ -827,9 +801,7 @@ export class AppTopbar {
       this.selectBranchId = this.branch[0]?.branchId || '';
       this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
     }
-    this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
 
-    // Save current company selection
     const selectedCompanyObj = this.company.find((c: any) => c.companyId === companyId);
     if (selectedCompanyObj) {
       this.selectedCompany = selectedCompanyObj.company?.name || '';
@@ -843,17 +815,16 @@ export class AppTopbar {
     if (branchId) {
       this.selectBranchId = branchId;
     } else {
-      // Find branchId by code for safety
       const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
       this.selectBranchId = match?.branchId || '';
     }
     this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
-
-    // Emit branch change to other components (send both code and id)
-    this.branchCommunicationService.emitBranchChange(branchCode, this.selectBranchId);
+    setTimeout(() => {
+      this.router.navigate(['/dashboards/analytics']).then(() => {
+        window.location.reload();
+      });
+    }, 100);
   }
-
-  profileImageUrl: string = '/images/default-image.png';
 
   setProfileImage() {
     // 1. Check for uploaded profile image

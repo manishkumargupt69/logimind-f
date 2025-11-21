@@ -104,25 +104,64 @@ export class UserComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        userCompany: true,
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         department: { select: { nameCode: true } },
-        // userCompany: {
-        //   select: {
-        //     companyId: true,
-        //     company: {
-        //       select: {
-        //         nameCode: true,
-        //         name: true,
-        //         email: true,
-        //         legalName: true
-        //       }
-        //     }
-        //   }
-        // }
+        userCompany: {
+                select: {
+                    companyId: true,
+                    company:{
+                        select:{
+                            name: true,
+                            email: true,
+                            legalName: true,
+                            nameCode: true
+                        }
+                    },
+                    userBranch: {select: {
+                            id: true,
+                            branchId: true,
+                            branch: {
+                                select: {
+                                    id: true,
+                                    branchName: true,
+                                    branchCode: true,
+                                    nameCode: true
+                                },
+                            },
+                        },},
+                    userRole: {select: {
+                            roleId: true,
+                            role: {
+                                select: {
+                                    roleName: true,
+                                    roleComponent: {
+                                        select: {
+                                            componentId: true,
+                                            action: true,
+                                            hasAccess: true,
+                                            component: {
+                                                select: {
+                                                    id: true,
+                                                    moduleName: true,
+                                                    componentName: true,
+                                                    componentType: true,
+                                                    description: true,
+                                                    parentId: true,
+                                                    routeLink:true,
+                                                    icon:true,
+                                                    orderNo: true,
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        }},
+                },
+            }
       }
     };
     this.orgService.getUser(apiPayload).subscribe(response => {
