@@ -1,6 +1,5 @@
 import { Component, ElementRef, inject, viewChild, ViewChild } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { QUICK_CODE_ENDPOINTS } from '../../apiEndPoint';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '@/layout/service/layout.service';
@@ -18,7 +17,6 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
 
@@ -218,7 +216,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 </li>
 
 <!-- Custom Role Dropdown -->
-<li>
+<li *ngIf="availableRoles.length">
   <button type="button"
           class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
           (click)="roleDropdown.toggle($event)">
@@ -304,9 +302,9 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
       <span class="selected-company" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
           {{ userName }} 
         </span>
-        <span class="selected-company" style="color: #fff;font-size: 0.8rem">
-           {{ currentRole }}
-        </span>
+      <span class="selected-company" style="color: #fff;font-size: 0.8rem" *ngIf="isCurrentRoleDefaultForCompany()">
+        {{ currentRole }}
+      </span>
       </li>
     </ul>
   </div>
@@ -411,6 +409,24 @@ export class AppTopbar {
   isDefaultRoleUpdating: boolean = false;
   defaultRoleName: string = '';
 
+  // Helper to set roles for selected company only (all roles for dropdown)
+  setRolesForSelectedCompany() {
+    this.availableRoles = [];
+    const selectedCompanyId = this.selectCompany;
+    const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
+    if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
+      this.availableRoles = companyObj.userRole
+        .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
+        .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+    }
+  }
+
+  // Helper to check if currentRole is the default role for the selected company
+  isCurrentRoleDefaultForCompany(): boolean {
+    const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
+    return this.availableRoles.some(r => r.roleId === defaultRoleId && r.roleName === this.currentRole);
+  }
+
   projectName: string = 'LOGIMIND';
   private projectNameService = inject(ProjectNameService);
 
@@ -452,6 +468,7 @@ export class AppTopbar {
     this.FetchCompany();
     this.fetchBranch();
     this.setProfileImage();
+    this.setRolesForSelectedCompany();
     this.initializeRoleManagement();
   }
   // fetchProjectName removed: now handled by ProjectNameService
@@ -459,54 +476,33 @@ export class AppTopbar {
   onCompanySelect(c: any) {
     this.selectedCompany = c.company?.name;
     this.selectCompany = c.companyId;
-    this.filterBranchesByCompany(c.companyId);
-    // Optionally persist selection
     this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    // Refresh and redirect to landing page
-    this.router.navigate(['/dashboards/analytics']).then(() => {
-      window.location.reload();
-    });
+    this.setRolesForSelectedCompany();
+    // Delay reload to ensure localStorage is updated
+    setTimeout(() => {
+      this.router.navigate(['/dashboards/analytics']).then(() => {
+        window.location.reload();
+      });
+    }, 100); // 100ms is enough
   }
   initializeRoleManagement() {
     const loginInfo = this.auth.getLoginInfo();
-    console.log(loginInfo, 'Login info')
     if (!loginInfo?.userData) return;
-
-    // Flatten all userRoles from all companies
-    const userRoles: { roleId: string; roleName: string }[] = [];
-    (loginInfo.userData.userCompany || []).forEach((company: any) => {
-      (company.userRole || []).forEach((ur: any) => {
-        if (ur.roleId && ur.role?.roleName) {
-          userRoles.push({ roleId: ur.roleId, roleName: ur.role.roleName });
-        }
-      });
-    });
-    console.log(userRoles, ' user role')
-
-    // Set roles in RoleManagementService
+    // Set roles for selected company only
+    this.setRolesForSelectedCompany();
+    // Set roles in RoleManagementService (optional, if needed elsewhere)
     this.roleManagementService.setUserRoles(
-      userRoles,
+      this.availableRoles,
       loginInfo.userData.defaultRoleName,
       loginInfo.userData.defaultRole
     );
-    console.log('Role management service set users data', this.roleManagementService.setUserRoles(
-      userRoles,
-      loginInfo.userData.defaultRoleName,
-      loginInfo.userData.defaultRole
-    ))
-    // Subscribe to observables for binding
+    // Subscribe to observables for binding (if needed)
     this.roleManagementService.userRoles$.subscribe(roles => {
       this.availableRoles = roles;
     });
-    console.log('available roles', this.roleManagementService.userRoles$.subscribe(roles => {
-      this.availableRoles = roles;
-    }))
     this.roleManagementService.currentRole$.subscribe(roleName => {
       this.currentRole = roleName;
     });
-    console.log('current roles', this.roleManagementService.currentRole$.subscribe(roleName => {
-      this.currentRole = roleName;
-    }))
   }
 
   // Method to handle role selection
@@ -516,13 +512,9 @@ export class AppTopbar {
     }
 
     let roleId = '';
-    const loginInfo = this.auth.getLoginInfo();
-
-    // Find the roleId for the selected role
-    if (loginInfo?.userData?.userRole?.length > 0) {
-      const matchedRole = loginInfo.userData.userRole.find((r: any) => r.roleName == roleName);
-      roleId = matchedRole?.roleId;
-    }
+    // Find the roleId for the selected role from availableRoles (which is already filtered)
+    const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
+  roleId = matchedRole?.roleId || '';
 
     if (!roleId) {
       console.error('RoleId not found for role:', roleName);
@@ -568,7 +560,7 @@ export class AppTopbar {
           const loginInfo = this.auth.getLoginInfo();
           if (loginInfo?.userData) {
             loginInfo.userData.defaultRole = newRoleData;
-            localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+            localStorage.setItem('loginInf o', JSON.stringify(loginInfo));
           }
           if (this.roleDropdown) this.roleDropdown.hide();
           // Refresh and redirect to landing page after role switch
@@ -587,8 +579,6 @@ export class AppTopbar {
       }
     });
   }
-
-
   onRoleChange(event: any) {
     const selectedRole = event.value;
     this.roleManagementService.switchRole(selectedRole);
@@ -645,7 +635,6 @@ export class AppTopbar {
     private http: HttpClient,
     private commonService: CommonFunctionService,
     public roleManagementService: RoleManagementService,
-    private branchCommunicationService: BranchCommunicationService
   ) {
     this.commonService.profileImage$.subscribe(url => {
       this.profileImageUrl = url;
@@ -754,7 +743,6 @@ export class AppTopbar {
     this.company = this.loginInfo?.userData?.userCompany || [];
     this.clientName = this.loginInfo?.userData?.clientName || [];
     this.userName = this.loginInfo?.userData?.name;
-    // Restore company from localStorage if exists
     const storedCompanyId = localStorage.getItem('selectCompanyId');
     const storedCompanyName = localStorage.getItem('selectedCompany');
 
@@ -763,31 +751,25 @@ export class AppTopbar {
       this.selectCompany = storedCompanyId as string;
       this.selectedCompany = storedCompanyName as string;
     } else {
-      // fallback to first company
       this.selectCompany = this.company[0]?.companyId || '';
       this.selectedCompany = this.company[0]?.company?.name || '';
     }
     this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    // Load branches for the selected company
     this.filterBranchesByCompany(this.selectCompany);
   }
 
   fetchBranch() {
-    // Find the selected company object from userCompany array
     const userCompanies = this.loginInfo?.userData?.userCompany || [];
     let selectedCompanyObj = null;
     if (this.selectCompany) {
       selectedCompanyObj = userCompanies.find((c: any) => c.companyId === this.selectCompany);
     }
-    // If not found, fallback to first company
     if (!selectedCompanyObj && userCompanies.length > 0) {
       selectedCompanyObj = userCompanies[0];
       this.selectCompany = selectedCompanyObj.companyId;
       this.selectedCompany = selectedCompanyObj.company?.name || '';
     }
-    // Get branches for the selected company
     this.branch = selectedCompanyObj?.userBranch || [];
-    // Restore branch from localStorage if exists and belongs to this company
     const storedBranchId = localStorage.getItem('selectBranchId');
     const storedBranchName = localStorage.getItem('selectedBranch');
     let foundBranch = null;
@@ -798,7 +780,6 @@ export class AppTopbar {
       this.selectBranchId = foundBranch.branchId;
       this.selectedBranch = foundBranch.branch?.branchCode || '';
     } else {
-      // fallback to first branch
       this.selectBranchId = this.branch[0]?.branchId || '';
       this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
       localStorage.setItem('selectBranchId', this.selectBranchId);
@@ -822,9 +803,7 @@ export class AppTopbar {
       this.selectBranchId = this.branch[0]?.branchId || '';
       this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
     }
-    this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
 
-    // Save current company selection
     const selectedCompanyObj = this.company.find((c: any) => c.companyId === companyId);
     if (selectedCompanyObj) {
       this.selectedCompany = selectedCompanyObj.company?.name || '';
@@ -838,14 +817,15 @@ export class AppTopbar {
     if (branchId) {
       this.selectBranchId = branchId;
     } else {
-      // Find branchId by code for safety
       const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
       this.selectBranchId = match?.branchId || '';
     }
     this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
-
-    // Emit branch change to other components (send both code and id)
-    this.branchCommunicationService.emitBranchChange(branchCode, this.selectBranchId);
+    setTimeout(() => {
+      this.router.navigate(['/dashboards/analytics']).then(() => {
+        window.location.reload();
+      });
+    }, 100);
   }
 
   profileImageUrl: string = '/images/default-image.png';
