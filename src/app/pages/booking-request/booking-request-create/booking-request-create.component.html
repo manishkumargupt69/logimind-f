@@ -1,6 +1,6 @@
 <div class="booking-request-create-container">
   <!-- Header Section -->
-  <div class="create-header">
+  <div *ngIf="false" class="create-header">
     <div class="header-content">
       <div class="header-left">
         <app-back-button 
@@ -42,17 +42,6 @@
     </div>
   </div>
 
-  <!-- Progress Bar -->
-  <div class="progress-section">
-    <p-progressBar 
-      [value]="(currentStep - 1) / (totalSteps - 1) * 100"
-      [showValue]="false"
-      styleClass="custom-progress-bar"
-    ></p-progressBar>
-   <span class="percent-bar"> {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete</span>
-  </div>
-
-
   <!-- Multi-Step Form -->
   <div class="form-container">
     <p-card styleClass="form-card">
@@ -70,8 +59,19 @@
       </div>
 
       <div class="step-content">
+         <!-- Progress Bar -->
+          <div class="progress-section">
+            <p-progressBar 
+              [value]="(currentStep - 1) / (totalSteps - 1) * 100"
+              [showValue]="false"
+              styleClass="custom-progress-bar"
+            ></p-progressBar>
+          <span class="percent-bar">  Step {{ currentStep }} of {{ totalSteps }} &nbsp;&nbsp; {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete</span>
+          </div>
+
         <form *ngIf="bookingForm" [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
-          <hr class="custom-line"/>
+          <!-- <hr class="custom-line"/> -->
+
           <!-- Step 1: Basic Information -->
           <div *ngIf="currentStep === 1" class="step-panel">
             <!-- <h5 class="step-title">Basic Information</h5> -->
