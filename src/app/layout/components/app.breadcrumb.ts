@@ -23,6 +23,7 @@ export interface Breadcrumb {
     template: `
         <nav class="layout-breadcrumb">
             <ol>
+                <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem;"></span>
                 <li><i class="pi pi-home"></i></li>
                 <ng-template ngFor let-item let-i="index" let-last="last" [ngForOf]="breadcrumbs$ | async">
                     <li><i class="pi pi-angle-right"></i></li>
