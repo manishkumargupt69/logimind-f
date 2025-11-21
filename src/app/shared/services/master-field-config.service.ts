@@ -6693,44 +6693,44 @@ export class MasterFieldConfigService {
                 },
                 tabular: {
                   columns: [
-                    // {
-                    //   name: 'address1',
-                    //   label: 'Address',
-                    //   colClass: 'col-span-3',
-                    //   type: 'text',
-                    //   config: {
+                    {
+                      name: 'address1',
+                      label: 'Address',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
 
-                    //     editable: true,
-                    //     validations: {
-                    //       required: true,
-                    //       pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
-                    //     },
-                    //     errorMessages: {
-                    //       required: 'Address is required',
-                    //       pattern: 'Address must be 5-100 characters and contain valid characters only'
-                    //     }
-                    //   },
-                    //   placeholder: 'e.g. 123 Main St, Apt 4B',
-                    //   specialCase: "-./#&, ()'"
-                    // },
-                    // {
-                    //   name: 'address2',
-                    //   label: 'Address 2',
-                    //   colClass: 'col-span-3',
-                    //   type: 'text',
-                    //   config: {
+                        editable: true,
+                        validations: {
+                          required: true,
+                          pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                        },
+                        errorMessages: {
+                          required: 'Address is required',
+                          pattern: 'Address must be 5-100 characters and contain valid characters only'
+                        }
+                      },
+                      placeholder: 'e.g. 123 Main St, Apt 4B',
+                      specialCase: "-./#&, ()'"
+                    },
+                    {
+                      name: 'address2',
+                      label: 'Address 2',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
 
-                    //     editable: true,
-                    //     validations: {
-                    //       pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                    //     },
-                    //     errorMessages: {
-                    //       pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                    //     }
-                    //   },
-                    //   placeholder: 'e.g. 12 Main St, Apt 4C',
-                    //   specialCase: "-./#&, ()'"
-                    // },
+                        editable: true,
+                        validations: {
+                          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                        },
+                        errorMessages: {
+                          pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                        }
+                      },
+                      placeholder: 'e.g. 12 Main St, Apt 4C',
+                      specialCase: "-./#&, ()'"
+                    },
                     {
                       name: 'panNo',
                       label: 'PAN No.',
@@ -6796,6 +6796,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'state/search-state',
                         optionLabel: 'nameCode',
+
                         optionValue: 'id',
                         payload: {
                           sortBy: 'nameCode',
@@ -6839,7 +6840,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'customerAddresses',
+              name: 'customerAddress',
               label: 'Customer Addresses',
               colClass: 'col-span-12',
               config: {
@@ -6853,6 +6854,29 @@ export class MasterFieldConfigService {
                 },
                 tabular: {
                   columns: [
+                    {
+                      name: 'addressTypeId',
+                      label: 'Address Type',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Address type  is required'
+                        }
+                      },
+                      placeholder: 'Select Address type ',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: { filters: { codeType: 'Address Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      }
+                    },
                     {
                       name: 'address1',
                       label: 'Address',
@@ -6892,7 +6916,34 @@ export class MasterFieldConfigService {
                       specialCase: "-./#&, ()'"
                     },
                     {
-                      name: 'addressStateId',
+                      name: 'countryId',
+                      label: 'Country Code',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a country'
+                        }
+                      },
+                      placeholder: 'Select a Country',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'country/search-country',
+                        optionLabel: 'nameCode',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        },
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'stateId',
                       label: 'State Name',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -6908,10 +6959,11 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'Select a State',
                       options: {
-                        type: 'dynamic',
+                        type: 'dependent',
                         endpoint: 'state/search-state',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
+                        parentField: 'countryId',
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
@@ -6937,7 +6989,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dependent',
                         endpoint: 'city/search-city',
-                        parentField: 'addressStateId', // <-- Add this line!
+                        parentField: 'stateId', // <-- Add this line!
                         optionLabel: 'name',
                         optionValue: 'id',
                         payload: {
@@ -7567,24 +7619,24 @@ export class MasterFieldConfigService {
                   },
                   placeholder: 'Select sub service'
                 },
-                // {
-                //   name: 'freightRate',
-                //   label: 'Freight Rate',
-                //   colClass: 'col-span-3',
-                //   type: 'number',
-                //   config: {
-                //     editable: true,
-                //     validations: {
-                //       required: true,
-                //       min: 0
-                //     },
-                //     errorMessages: {
-                //       required: 'Freight rate is required',
-                //       min: 'Freight rate must be at least 0'
-                //     }
-                //   },
-                //   placeholder: 'Enter freight rate'
-                // },
+                {
+                  name: 'freightRate',
+                  label: 'Freight Rate',
+                  colClass: 'col-span-3',
+                  type: 'number',
+                  config: {
+                    editable: true,
+                    validations: {
+                      required: true,
+                      min: 0
+                    },
+                    errorMessages: {
+                      required: 'Freight rate is required',
+                      min: 'Freight rate must be at least 0'
+                    }
+                  },
+                  placeholder: 'Enter freight rate'
+                },
                 {
                   name: 'chargeTypeId',
                   label: 'Charge Type',
