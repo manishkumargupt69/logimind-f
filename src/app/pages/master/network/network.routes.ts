@@ -9,6 +9,7 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { PrefixComponent } from "./prefix/prefix.component";
 import { TransportRouteFormComponent } from "./transport-route/transport-route-form/transport-route-form.component";
 import { BranchComponent } from "./branch/branch.component";
+import { ServiceNetworkFormComponent } from "./service-network/service-network-form/service-network-form.component";
 
 export const NETWORK_ROUTES: Routes = [
     {
@@ -27,11 +28,16 @@ export const NETWORK_ROUTES: Routes = [
         data: { breadcrumb: 'Service Network' },
         component: ServiceNetworkComponent
     },
+    // {
+    //     path: 'service-network/service-network-form',
+    //     data: { breadcrumb: 'Service Network Form' },
+    //     component: MasterFormComponent,
+    //     canActivate: [FormAccessGuard]
+    // },
     {
         path: 'service-network/service-network-form',
         data: { breadcrumb: 'Service Network Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
+        component: ServiceNetworkFormComponent,
     },
     {
         path: 'branch',

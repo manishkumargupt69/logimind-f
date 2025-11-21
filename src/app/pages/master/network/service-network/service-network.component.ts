@@ -102,7 +102,8 @@ export class ServiceNetworkComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         serviceType: { select: { nameCode: true } },
-        subServiceType: { select: { name: true } }
+        subServiceType: { select: { name: true } },
+        network: true
       },
       ...extra
     };
@@ -115,13 +116,18 @@ export class ServiceNetworkComponent implements OnDestroy {
     });
   }
 
+  // addData() {
+  //   this.router.navigate(['master/network/service-network/service-network-form'], {
+  //     info: {
+  //       master: 'service-network',
+  //       initialValue: {},
+  //       returnUrl: this.router.url
+  //     }
+  //   });
+  // }
+
   addData() {
     this.router.navigate(['master/network/service-network/service-network-form'], {
-      info: {
-        master: 'service-network',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
     });
   }
 
@@ -137,8 +143,8 @@ export class ServiceNetworkComponent implements OnDestroy {
       return;
     }
     this.router.navigate(['master/network/service-network/service-network-form'], {
-      info: {
-        master: 'service-network',
+      state: {
+
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -151,8 +157,7 @@ export class ServiceNetworkComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['master/network/service-network/service-network-form'], {
-      info: {
-        master: 'service-network',
+      state: {
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
