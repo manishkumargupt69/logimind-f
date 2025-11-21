@@ -73,8 +73,10 @@
 
 
 			<!-- Transport Legs Table: Only show when geoType, fromGeoName, toGeoName, and serviceId are selected -->
-			<div *ngIf="form.get('geoType')?.value && form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('serviceId')?.value" class="form-section" style="grid-column: 1 / -1;">
-				<label class="transport-legs-label">Transport Legs <span class="text-red-500">*</span></label>
+			<div  *ngIf="form.get('geoType')?.value && form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('serviceId')?.value" class="form-section bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6" style="grid-column: 1 / -1; ">
+				<div class="transport-legs-label ">
+				<label class="transport-legs-label ">Transport Legs</label>
+				</div>
 				<!-- Input row for adding a new leg, hidden in viewOnly mode -->
 				<ng-container *ngIf="!viewOnly">
 				<div [formGroup]="newLegForm" class="form-grid mb-2">
