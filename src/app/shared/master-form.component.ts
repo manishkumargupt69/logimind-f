@@ -56,7 +56,7 @@ export class MasterFormComponent {
       this.viewOnly = !!nav.extras.info['viewOnly'];
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
-      this.submitLabel = `${action} ${this.master.charAt(0).toUpperCase() + this.master.slice(1)}`;
+      this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
     } else {
       // Handle direct URL access - extract master from URL path
