@@ -152,6 +152,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   totalSteps = 9;
   isEditMode = false;
   bookingId: string | null = null;
+  minRdd: Date | null = null;
 
   // Editing properties
   editingInvoiceIndex: number | null = null;
@@ -338,7 +339,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempShipmentForm = this.fb.group({
       ghuid: ['', [Validators.required]],
       ghuDescription: ['', [Validators.required]],
-      ghuSrNo: ['',[Validators.required]],
+      ghuSrNo: [''],
       ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
@@ -524,6 +525,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(({ branchCode, branchId }) => {
         this.updateBookingLocation(branchCode, branchId);
+      });
+
+      this.bookingForm.get('edd')?.valueChanges.subscribe(edd => {
+        this.getRDDMinDate(edd);
       });
 
     // Wait for next tick to ensure form is properly initialized
@@ -1102,8 +1107,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeMobile: ['',], // Consignee Mobile
         customerContractId: [[],], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
+        needPickup: [false], // Is Pickup Request (boolean checkbox)
         servingBranchId: [''],
-        pickupBranchId: [''],
+        // pickupBranchId: [''],
         deliveryBranchId: [''], //
         bookingBranchId: [''], // Will be updated by updateBookingLocation 
         rdd: ['',], // RDD (User Enterable, Can't be earlier than EDD)
@@ -1147,8 +1153,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
-    this.loadConsignorOptions();
-    this.loadConsigneeOptions();
+    this.loadConsignorConsigneeOptions();
     // Initialize contract options with "Select Customer First" message
     this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
@@ -1953,7 +1958,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'pickupBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -2375,63 +2380,67 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  onConsignorDropdownTypeahead(event: any): void {
-    this.loadConsignorOptions(event?.filter ?? '');
+  onConsignorDropdownTypeahead(event: any,type: string): void {
+    this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
 
   // Centralized function for loading consignor options (typeahead or initial)
-  private loadConsignorOptions(searchTerm: string = ''): void {
+  private loadConsignorConsigneeOptions(searchTerm: string = '', type: string = ''): void {
     const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { type: 'CONSIGNOR' }
+      // filters: { type: 'CONSIGNOR' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, name: { contains: searchTerm } };
     }
+    payload.include = {
+      state: { select: { name: true } },
+      city: { select: { name: true } },
+      postalCode: {select: {code: true} }
+    }
+    
     if (payload.filter) {
       delete payload.filter;
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
-        this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.nameCode || item?.contactPerson || 'Unknown',
-          value: item?.id,
-          data: item
+        if(type === 'consignor'){
+          this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+        } else if(type === 'consignee'){
+          this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
         }));
+        }else {
+           this.consigneeOptions = this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+        }
+        
       }, (error: any) => {
-        this.consignorOptions = [];
+        if(type === 'consignor'){
+          this.consignorOptions = [];
+        } else if(type === 'consignee'){
+          this.consigneeOptions = [];
+        }else {
+          this.consigneeOptions = this.consignorOptions = [];
+        }
       });
   }
   // Typeahead handler for the consignee dropdown
-  onConsigneeDropdownTypeahead(event: any): void {
-    this.loadConsigneeOptions(event?.filter ?? '');
+  onConsigneeDropdownTypeahead(event: any,type: string): void {
+    this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
-  private loadConsigneeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
-    const payload: any = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      filters: { type: 'CONSIGNEE' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, name: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
-      .subscribe((response: any) => {
-        this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.nameCode || item?.contactPerson || 'Unknown',
-          value: item?.id,
-          data: item
-        }));
-      }, (error: any) => {
-        this.consigneeOptions = [];
-      });
-  }
+
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
@@ -2441,7 +2450,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorName: selectedOption.label,
         consignorId: selectedOption.value,
         consignorCode: selectedOption.data.consignorCode,
-        consignorAddress: selectedOption.data.address,
+        consignorAddress: this.getFormattedAddress(selectedOption.data),
         consignorEmail: selectedOption.data.email,
         consignorMobile: selectedOption.data.phone,
       });
@@ -2449,6 +2458,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.loadServingBranchOptions();
     }
   }
+
+  getFormattedAddress(addressObj: any): string {
+  const parts = [
+    addressObj.address?.trim(),
+    addressObj.city?.name?.trim(),
+    addressObj.state?.name?.trim()
+  ];
+
+  let result = parts.filter(Boolean).join(", ");
+
+    const postal = addressObj.postalCode?.code?.trim();
+    if (postal) {
+      result += ` - ${postal}`;
+    }
+
+    return result;
+  }
+
 
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
@@ -2459,7 +2486,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeName: selectedOption.label,
         consigneeId: selectedOption.value,
         consigneeCode: selectedOption.data.consigneeCode,
-        consigneeAddress: selectedOption.data.address,
+        consigneeAddress: this.getFormattedAddress(selectedOption.data),
         consigneeEmail: selectedOption.data.email,
         consigneeMobile: selectedOption.data.phone,
       });
@@ -2537,6 +2564,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (searchTerm) {
       payload.filters = { "ghuCode.itemName": { contains: searchTerm } };
     }
+    payload.include = {
+      ghuCode: { select: { itemName: true, serialNumber: true } }
+    };
     if (payload.filter) {
       delete payload.filter;
     }
@@ -2882,6 +2912,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuName: selectedOption?.data?.name,
         ghuid: selectedOption?.value,
       });
+      if(selectedOption?.data?.ghuCode?.serialNumber){
+        this.tempShipmentForm.get('ghuSrNo')?.setValidators([Validators.required]);
+        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+      }else{
+        this.tempShipmentForm.get('ghuSrNo')?.clearValidators();
+        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+      }
     }
   }
 
@@ -3065,6 +3102,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Typeahead handler for TransportServiceType
   onTransportServiceTypeTypeahead(event: any): void {
     this.loadTransportServiceTypeOptions(event?.filter ?? '');
+  }
+
+
+  getRDDMinDate(edd: Date | null): void {
+      if (edd) {
+        this.minRdd = new Date(edd); // Update minRdd with EDD value
+      } else {
+        this.minRdd = this.today; // If EDD is empty, default to today
+      }
   }
 
   // Centralized loader for TransportServiceType with typeahead and common service
