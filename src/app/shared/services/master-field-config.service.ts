@@ -8581,26 +8581,26 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-            {
-              name: 'type',
-              label: 'Type',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: false,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select type'
-                }
-              },
-              options: [
-                { label: 'Consignor', value: 'CONSIGNOR' },
-                { label: 'Consignee', value: 'CONSIGNEE' }
-              ],
-              placeholder: 'type'
-            },
+            // {
+            //   name: 'type',
+            //   label: 'Type',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'select',
+            //     editable: false,
+            //     validations: {
+            //       required: true
+            //     },
+            //     errorMessages: {
+            //       required: 'Please select type'
+            //     }
+            //   },
+            //   options: [
+            //     { label: 'Consignor', value: 'CONSIGNOR' },
+            //     { label: 'Consignee', value: 'CONSIGNEE' }
+            //   ],
+            //   placeholder: 'type'
+            // },
             {
               name: 'name',
               label: 'Name',
