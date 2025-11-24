@@ -1473,8 +1473,94 @@ export class MasterFieldConfigService {
               placeholder: 'Select Department'
             },
             {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a State',
+              options: {
+                type: 'dynamic',
+                endpoint: 'state/search-state',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'postalCodeId',
+              label: 'Postal Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
+              },
+              placeholder: 'Select postal Code',
+              options: {
+                type: 'dependent',
+                endpoint: 'postalCode/search-postalCode',
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
+              }
+            },
+            {
               name: 'companyList',
-              label: 'GST Details',
+              label: 'Company Details',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
