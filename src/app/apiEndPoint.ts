@@ -657,3 +657,10 @@ export const HSN_CODE_ENDPOINTS = {
     DELETE: `hsnCode/delete-hsnCode`,
     GET_DETAIL: `hsnCode/details-hsnCode`
 };
+export const EMPLOYEE_ENDPOINTS = {
+    ADD: `employee/add-employee`,
+    GET_ALL: `employee/search-employee`,
+    UPDATE: `employee/update-employee`,
+    DELETE: `employee/delete-employee`,
+    GET_DETAIL: `employee/details-employee`
+};

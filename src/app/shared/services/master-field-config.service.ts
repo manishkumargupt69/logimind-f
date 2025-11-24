@@ -1473,8 +1473,94 @@ export class MasterFieldConfigService {
               placeholder: 'Select Department'
             },
             {
+              name: 'stateId',
+              label: 'State Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a state'
+                }
+              },
+              placeholder: 'Select a State',
+              options: {
+                type: 'dynamic',
+                endpoint: 'state/search-state',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'cityId',
+              label: 'City Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a city'
+                }
+              },
+              placeholder: 'Select a city',
+              options: {
+                type: 'dependent',
+                endpoint: 'city/search-city',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                parentField: 'stateId',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'postalCodeId',
+              label: 'Postal Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select postal code'
+                }
+              },
+              placeholder: 'Select postal Code',
+              options: {
+                type: 'dependent',
+                endpoint: 'postalCode/search-postalCode',
+                parentField: 'cityId',
+                payload: {
+                  include: { area: { orderBy: { code: 'asc' } } }
+                },
+                optionLabel: 'code',
+                optionValue: 'id',
+                responseTransform: (response: any) => {
+                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+                  return areas.sort((a: { code: string }, b: { code: string }) =>
+                    a.code.localeCompare(b.code)
+                  );
+                }
+              }
+            },
+            {
               name: 'companyList',
-              label: 'GST Details',
+              label: 'Company Details',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -16598,6 +16684,262 @@ export class MasterFieldConfigService {
         }
       ]
     }
+
+  if(master === 'employee') {
+    return [
+      {
+        group: 'Basic Information',
+        fields: [
+          {
+              name: 'firstName',
+              label: 'First Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                },
+                errorMessages: {
+                  required: 'First name is required',
+                  pattern: 'First name can only contain letters, spaces, hyphens, underscores, and dots'
+                }
+               },
+              placeholder: 'Enter First Name',
+              specialCase: './-_',
+              transformType: 'capitalWithNumber'
+            },
+            {
+              name: 'middleName',
+              label: 'Middle Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                },
+                errorMessages: {
+                  pattern: 'Middle name can only contain letters, spaces, hyphens, underscores, and dots'
+                }
+               },
+              placeholder: 'Enter Middle Name',
+              specialCase: './-_',
+              transformType: 'capitalWithNumber'
+            },
+            {
+              name: 'lastName',
+              label: 'Last Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                },
+                errorMessages: {
+                  required: 'Last name is required',
+                  pattern: 'Last name can only contain letters, spaces, hyphens, underscores, and dots'
+                }
+              },
+              placeholder: 'Enter Last Name',
+              specialCase: './-_',
+              transformType: 'capitalWithNumber'
+            },
+            {
+              name: 'fullName',
+              label: 'Full Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-generated full name',
+              responseTransform: (row: any) => {
+                const first = row.firstName ? String(row.firstName).trim() : '';
+                const middle = row.middleName ? String(row.middleName).trim() : '';
+                const last = row.lastName ? String(row.lastName).trim() : '';
+                if (first && last && middle) return `${first} ${middle} ${last}`;
+                if (first && last) return `${first} ${last}`;
+                if (first) return first;
+                if (last) return last;
+                return '';
+              }
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                  pattern: 'Please enter a valid email address format'
+                }
+              },
+              placeholder: 'e.g. example@email.com',
+            },
+            {
+              name: 'phoneNumber',
+              label: 'Phone No.',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  required: 'Mobile number is required',
+                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
+                  minlength: 'Mobile number must be exactly 10 digits',
+                  maxlength: 'Mobile number must be exactly 10 digits'
+                }
+              },
+              placeholder: 'e.g. 9876543210',
+              transformType: 'numbers-only'
+            },
+            {
+              name: 'employeeCode',
+              label: 'Employee Code',
+              placeholder: 'e.g., ABCD123',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z0-9-\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Employee code is required',
+                  pattern: 'Employee code must contain only uppercase letters , Hyphens  and numbers'
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              specialCase: '- '
+            },
+            {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Please select a department' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+              },
+              placeholder: 'Select Department'
+            },
+            {
+              name: 'roleId',
+              label: 'Role Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a role'
+                }
+              },
+              placeholder: 'Select a role',
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                }
+              },
+            },
+            {
+              name: 'dob',
+              label: 'DOB',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date('1900-01-01'),
+                maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18)),
+                validations: {
+                  required: true,
+                  maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+                },
+                errorMessages: {
+                  required: 'Date of Birth is required',
+                  maxDate: 'You must be at least 18 years old'
+                }
+              },
+              placeholder: 'Age must be at least 18 years',
+            },
+            {
+              name: 'doj',
+              label: 'Date Of Joining',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Date of Joining is required'
+                }
+              },
+              placeholder: 'Date of joining',
+            },
+            {
+              name: 'designationId',
+              label: 'Designation',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Designation is required'
+                }
+              },
+              placeholder: 'Select Designation',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Designation' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+        ]
+      }
+    ]
+  }
     // Add more master configs as needed
     return [];
 
