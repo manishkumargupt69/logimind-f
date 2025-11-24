@@ -2,11 +2,11 @@
   <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
-        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1.5 mb-0.5rem">
           <div class="flex items-center mb-0.5">
             <h3 class="text-lg font-semibold text-gray-800">{{ group?.group }}</h3>
           </div>
-          <div class="grid grid-cols-12 gap-6">
+          <div class="grid grid-cols-12 gap-5">
             <ng-container *ngFor="let field of getVisibleFields(group?.fields)">
               <ng-container *ngTemplateOutlet="fieldTemplate; context: { $implicit: field }"></ng-container>
             </ng-container>
@@ -262,9 +262,9 @@
     <!-- Tabular Fields Section -->
 <div *ngFor="let field of flattenedFields">
   <!-- Check if this field is a tabular field -->
-  <div *ngIf="isTabularField(field)" class="tabular-field-container mb-8">
+  <div *ngIf="isTabularField(field)" class="tabular-field-container">
     <!-- Header -->
-   <div class="tabular-field-header mb-4 flex items-center justify-between">
+   <div class="tabular-field-header mb-1 flex items-center justify-between">
   <!-- Left: Section title -->
   <h3 class="text-lg font-semibold">{{ field?.label }}</h3>
 
@@ -607,8 +607,7 @@
 
     <!-- Confirmation Dialog for Delete -->
     <p-confirmDialog></p-confirmDialog>
-
-    <div class="mt-8 flex justify-between items-center gap-4" *ngIf="!viewOnly">
+      <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
       <div class="flex gap-2">
         <p-button
           *ngIf="showCancel"
