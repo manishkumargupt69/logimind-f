@@ -3798,7 +3798,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     const value = item[column.name];
 
-    if (column.type === 'select' && column.options) {
+    // Show label for select and multi-select columns
+    if ((column.type === 'select' || column.type === 'multi-select') && column.options) {
       return this.getTabularSelectDisplayValue(item, column);
     }
 
@@ -3829,7 +3830,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const getLabel = (value: any): string => {
       let options: any[] = [];
 
-      if (column.options?.type === 'dynamic') {
+      // Support dynamic, dependent, and static options
+      if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
         const fieldName = this.findTabularFieldNameForColumn(column); // This must return correct tabular field name
         const optionsKey = `tabular_${fieldName}_${column.name}`;
         options = this.fieldOptions[optionsKey] || [];
@@ -4148,7 +4150,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (column.type === 'select' || column.type === 'multi-select') {
         const formFieldValue = formValue[column.name];
         if (formFieldValue) {
-          if (column.options.type === 'dynamic') {
+          if (column.options.type === 'dynamic' || column.options.type === 'dependent') {
             const optionsKey = `tabular_${fieldName}_${column.name}`;
             const cachedOptions = this.fieldOptions[optionsKey];
 
@@ -4160,17 +4162,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 // Map each selected display value to its actual value
                 convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
                   const matchingOption = cachedOptions.find((opt: any) =>
-                    opt[optionLabel] === displayVal || opt.label === displayVal || opt.name === displayVal
+                    opt[optionLabel] === displayVal || opt.label === displayVal || opt.name === displayVal || opt[optionValue] === displayVal
                   );
-                  return matchingOption ? matchingOption[optionValue] || matchingOption.id || matchingOption.value : displayVal;
+                  return matchingOption ? (matchingOption[optionValue] ?? matchingOption.id ?? matchingOption.value) : displayVal;
                 });
               } else {
                 // Single select
                 const matchingOption = cachedOptions.find((opt: any) =>
-                  opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue
+                  opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue || opt[optionValue] === formFieldValue
                 );
                 if (matchingOption) {
-                  convertedValue[column.name] = matchingOption[optionValue] || matchingOption.id || matchingOption.value;
+                  convertedValue[column.name] = matchingOption[optionValue] ?? matchingOption.id ?? matchingOption.value;
                 }
               }
             }

@@ -47,7 +47,7 @@ export const appConfig: ApplicationConfig = {
         provideAnimationsAsync(),
         providePrimeNG({
             ripple: true,
-            inputStyle: 'filled',
+            inputStyle: 'outlined',
             theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } }
         })
     ]
