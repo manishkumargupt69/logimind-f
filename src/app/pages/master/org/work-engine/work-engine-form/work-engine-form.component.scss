@@ -22,18 +22,6 @@
 :host ::ng-deep .p-multiselect-panel {
 	z-index: 9999 !important;
 }
-/* Container */
-.form-container {
-	display: flex;
-	flex-direction: column;
-	gap: 32px;
-	padding: 24px;
-	height: 100vh;
-	overflow-y: auto;
-	background-color: #f6f8fa;
-	box-sizing: border-box;
-	font-family: 'Segoe UI', sans-serif;
-}
 
 /* Card Section */
 .form-section {
@@ -72,7 +60,21 @@
 		min-width: 0;
 	}
 }
+.work-engine-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: #F1F5F9;
+  /* Light background for contrast */
+  padding: 1rem 1.5rem 0.5rem 1.5rem;
+  /* Add left and right padding */
 
+  button,
+  p-button {
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+  }
+}
 
 .form-field {
 	display: flex;

@@ -68,7 +68,7 @@ export class MasterFormComponent {
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction',
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction','employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType'].includes(segment)
       );
@@ -225,7 +225,8 @@ export class MasterFormComponent {
       'trip': '/master/org/trip',
       'codeType': '/master/quick-code/quick-code',
       'fleet Traffic': '/master/party/fleet-traffic',
-      'HSN Code': '/master/item/hsncode'
+      'HSN Code': '/master/item/hsncode',
+      'employee': '/master/config/employee'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
