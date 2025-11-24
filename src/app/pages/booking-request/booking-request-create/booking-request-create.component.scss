@@ -232,7 +232,7 @@
         border: none;
         
         .p-card-body {
-          padding: 1rem;
+          padding: 0.5rem;
           margin: 0;
         }
       }
@@ -332,8 +332,8 @@
         
         .form-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1.5rem;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 0.5rem;
           
           .form-field {
             &.full-width {

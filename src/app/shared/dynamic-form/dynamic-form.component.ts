@@ -154,9 +154,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // For company master with gstDetail or vendorBranches tabular field
     if (!this.form) return;
     const mainPanControl = this.form.get('panNo');
-    // Helper to get state code from stateId
+    // Helper to get state code from stateId or gstStateId
     const getStateCode = (stateId: string) => {
-      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
+      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId) ||
+        this.fieldOptions['gstStateId']?.find((s: any) => s.id === stateId);
       return stateOpt?.stateCode || '';
     };
 
@@ -169,7 +170,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         let pan = tabularForm.get('panNo')?.value;
         if (!pan && mainPanControl) pan = mainPanControl.value;
         pan = pan ? String(pan).toUpperCase() : '';
-        const stateId = tabularForm.get('stateId')?.value;
+        // Support both stateId and gstStateId
+        const stateId = tabularForm.get('stateId')?.value || tabularForm.get('gstStateId')?.value;
         const gstControl = tabularForm.get('gstNo');
         if (!pan || pan.length < 10 || !stateId || !gstControl) return;
         const stateCode = getStateCode(stateId);
@@ -186,7 +188,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Listen to both PAN in tabular and main form
       if (mainPanControl) mainPanControl.valueChanges.subscribe(() => updateTabularGST());
       if (tabularForm.get('panNo')) tabularForm.get('panNo')?.valueChanges.subscribe(() => updateTabularGST());
-      tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
+      // Listen to both stateId and gstStateId changes
+      if (tabularForm.get('stateId')) tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
+      if (tabularForm.get('gstStateId')) tabularForm.get('gstStateId')?.valueChanges.subscribe(() => updateTabularGST());
     };
 
     // Apply to both gstDetail and vendorBranches if present
@@ -198,14 +202,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private setupgstDetailGSTAutoFill() {
     // Only for company master with gstDetail tabular field
     if (!this.form || !this.tabularFieldData['gstDetail']) {
-      console.log('[GST-AUTO] Form or gstDetail not found');
       return;
     }
     const mainPanControl = this.form.get('panNo');
-    // Helper to get state code from stateId
+    // Helper to get state code from stateId or gstStateId
     const getStateCode = (stateId: string) => {
-      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
-      console.log('[GST-AUTO] getStateCode', stateId, stateOpt);
+      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId) ||
+        this.fieldOptions['gstStateId']?.find((s: any) => s.id === stateId);
       return stateOpt?.stateCode || '';
     };
 
@@ -217,8 +220,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         let pan = row.panNo;
         if (!pan && mainPanControl) pan = mainPanControl.value;
         pan = pan ? String(pan).toUpperCase() : '';
-        const stateId = row.stateId;
-        console.log(`[GST-AUTO] Row ${idx} stateId:`, stateId, 'row:', row);
+        // Support both stateId and gstStateId
+        const stateId = row.stateId || row.gstStateId;
         if (!pan || pan.length < 10 || !stateId) return;
         const stateCode = getStateCode(stateId);
         const prefix = `${stateCode}${pan}`;
@@ -229,18 +232,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Only set prefix if gstNo is empty or matches prefix
         if (!row.gstNo || row.gstNo === prefix) {
           row.gstNo = prefix;
-          console.log(`[GST-AUTO] Row ${idx} GST updated to:`, prefix);
         }
       });
     };
 
     // Listen for PAN changes in main form
     if (mainPanControl) mainPanControl.valueChanges.subscribe(() => {
-      console.log('[GST-AUTO] PAN changed');
       updateAllRowsGST();
     });
 
-    // Listen for PAN changes in each row and stateId changes (using polling for new rows)
+    // Listen for PAN changes in each row and stateId/gstStateId changes (using polling for new rows)
     let lastRowCount = 0;
     setInterval(() => {
       const rows = this.tabularFieldData['gstDetail'] || [];
@@ -252,13 +253,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               value: true,
               enumerable: false
             });
-            // Use a getter/setter for stateId and panNo to react to changes
+            // Use a getter/setter for stateId, gstStateId, and panNo to react to changes
             let _stateId = row.stateId;
+            let _gstStateId = row.gstStateId;
             let _panNo = row.panNo;
             Object.defineProperty(row, 'stateId', {
               get() { return _stateId; },
               set(val) {
                 _stateId = val;
+                updateAllRowsGST();
+              },
+              configurable: true,
+              enumerable: true
+            });
+            Object.defineProperty(row, 'gstStateId', {
+              get() { return _gstStateId; },
+              set(val) {
+                _gstStateId = val;
                 updateAllRowsGST();
               },
               configurable: true,
@@ -1095,7 +1106,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   //   }
   // }
   buildForm() {
-    console.log('build called')
     const group: { [key: string]: FormControl } = {};
 
     if (!this.fields || !Array.isArray(this.fields)) return;
@@ -2020,7 +2030,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
   setupDependentFields() {
-    console.log('[setupDependentFields] Called. Fields:', this.fields, 'TabularFields:', this.tabularFields);
 
     // Handle both grouped and flat field structures
     let fieldsToProcess: any[] = [];
@@ -2037,7 +2046,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     fieldsToProcess.forEach(field => {
       if (field.options?.type === 'dependent' && field.options?.parentField) {
         if (field.options?.type === 'dependent' && field.options?.parentField) {
-          console.log('[setupDependentFields] Setting up main form dependent field:', field.name, 'Parent:', field.options.parentField);
         }
         this.setupDependentField(field);
       }
@@ -2045,11 +2053,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Process tabular form dependent fields
     this.tabularFields?.forEach(tabularField => {
-      console.log('[setupDependentFields] Processing tabular field:', tabularField.name);
       if (tabularField.config?.tabular?.columns) {
         tabularField.config.tabular.columns.forEach((column: any) => {
           if (column.options?.type === 'dependent' && column.options?.parentField) {
-            console.log('[setupDependentFields] Setting up tabular dependent column:', column.name, 'Parent:', column.options.parentField, 'Tabular:', tabularField.name);
             // For tabular fields, we need to handle dependencies differently
             this.setupTabularDependentField(column, tabularField.name);
           }
@@ -2107,20 +2113,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Setup dependent field for tabular form columns
    */
   private setupTabularDependentField(column: any, tabularFieldName: string) {
-    console.log('[setupTabularDependentField] Called for column:', column.name, 'Tabular:', tabularFieldName, 'ParentField:', column.options.parentField);
     const parentField = column.options.parentField;
 
     // Try to get parentControl from the tabular row (if available)
     let parentControl = null;
     if (this.tabularForms && this.tabularForms[tabularFieldName]) {
       parentControl = this.tabularForms[tabularFieldName].get(parentField);
-      console.log('[setupTabularDependentField] parentControl from tabular row:', !!parentControl);
     }
 
     if (parentControl) {
-      console.log('[setupTabularDependentField] Parent field found in tabular row:', parentField, 'Tabular:', tabularFieldName);
       parentControl.valueChanges.subscribe(parentValue => {
-        console.log('[setupTabularDependentField] Tabular row parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
         if (parentValue) {
           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
           this.loadDependentOptions(column, parentValue, null, fieldName);
@@ -2129,7 +2131,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Handle initial value
       const initialParentValue = parentControl.value;
       if (initialParentValue) {
-        console.log('[setupTabularDependentField] Tabular row initial parent value:', parentField, 'Value:', initialParentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
         const fieldName = `tabular_${tabularFieldName}_${column.name}`;
         if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
           this.loadDependentOptions(column, initialParentValue, null, fieldName);
@@ -2138,11 +2139,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     } else {
       // Fallback to main form
       parentControl = this.form.get(parentField);
-      console.log('[setupTabularDependentField] parentControl from main form:', !!parentControl);
       if (parentControl) {
-        console.log('[setupTabularDependentField] Parent field found in main form:', parentField);
         parentControl.valueChanges.subscribe(parentValue => {
-          console.log('[setupTabularDependentField] Main form parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
           if (parentValue) {
             const fieldName = `tabular_${tabularFieldName}_${column.name}`;
             this.loadDependentOptions(column, parentValue, null, fieldName);
@@ -2151,14 +2149,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Handle initial value
         const initialParentValue = parentControl.value;
         if (initialParentValue) {
-          console.log('[setupTabularDependentField] Main form initial parent value:', parentField, 'Value:', initialParentValue, 'Dependent column:', column.name, 'Tabular:', tabularFieldName);
           const fieldName = `tabular_${tabularFieldName}_${column.name}`;
           if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
             this.loadDependentOptions(column, initialParentValue, null, fieldName);
           }
         }
       } else {
-        console.log('[setupTabularDependentField] Parent field not found in tabular row or main form, setting up tabular dependency for:', column.name, 'Tabular:', tabularFieldName, 'ParentField:', parentField);
         // Parent field is in the same tabular form - set up tabular form dependency
         this.setupTabularFormDependency(column, tabularFieldName, parentField);
       }
@@ -2194,11 +2190,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * Set up dependency listener for columns within the same tabular form
    */
   private setupTabularFormColumnDependency(tabularFieldName: string, parentField: string, dependentColumn: any) {
-    console.log('[setupTabularFormColumnDependency] Called for tabular:', tabularFieldName, 'ParentField:', parentField, 'DependentColumn:', dependentColumn.name);
     // Get the tabular form
     const tabularForm = this.tabularForms[tabularFieldName];
     if (!tabularForm) {
-      console.log('[setupTabularFormColumnDependency] Tabular form not found for:', tabularFieldName, 'Will retry.');
       // If form doesn't exist yet, wait for it to be created
       setTimeout(() => {
         this.setupTabularFormColumnDependency(tabularFieldName, parentField, dependentColumn);
@@ -2209,22 +2203,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Get the parent field control from the tabular form
     const parentControl = tabularForm.get(parentField);
     if (!parentControl) {
-      console.log('[setupTabularFormColumnDependency] Parent control not found in tabular form:', parentField, 'Tabular:', tabularFieldName);
       return;
     }
 
     // Subscribe to value changes of the parent field in the tabular form
     parentControl.valueChanges.subscribe(parentValue => {
-      console.log('[setupTabularFormColumnDependency] Tabular parent value changed:', parentField, 'New value:', parentValue, 'Dependent column:', dependentColumn.name, 'Tabular:', tabularFieldName);
       if (parentValue) {
         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
         // Always reload dependent options when parent value changes
-        console.log('[setupTabularFormColumnDependency] Loading dependent options for:', dependentColumn.name, 'with parent value:', parentValue, 'Field key:', fieldName);
         this.loadDependentOptions(dependentColumn, parentValue, null, fieldName);
       } else {
         // Clear options when parent value is empty
         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
-        console.log('[setupTabularFormColumnDependency] Clearing options for:', dependentColumn.name, 'because parent value is empty. Field key:', fieldName);
         this.fieldOptions[fieldName] = [];
       }
     });
@@ -2233,7 +2223,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const initialParentValue = parentControl.value;
     if (initialParentValue) {
       const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
-      console.log('[setupTabularFormColumnDependency] Initial load of dependent options for:', dependentColumn.name, 'with parent value:', initialParentValue, 'Field key:', fieldName);
       if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
         this.loadDependentOptions(dependentColumn, initialParentValue, null, fieldName);
       }
