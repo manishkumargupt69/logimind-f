@@ -8,7 +8,10 @@ import {LayoutService} from "@/layout/service/layout.service";
     selector: '[app-footer]',
     imports: [ButtonModule],
   template: ` <span class="font-md text-md text-secondary-color">
-    © {{ currentYear }} {{ projectName }}. All Rights Reserved.
+    © {{ currentYear }} {{ projectName }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact: Mr. Manish Gupta&nbsp;
+      <a href="mailto:manish.gupta@agarwalpackers.com">
+        &nbsp;✉️ manish.gupta&#64;agarwalpackers.com
+      </a>
     <!-- <img src="/layout/images/logo/footer-ultima{{layoutService.isDarkTheme() ? '-dark.svg' : '.svg'}}"/> -->
   </span>
         <div class="flex gap-2">
