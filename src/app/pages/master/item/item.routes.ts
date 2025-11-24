@@ -17,12 +17,12 @@ import { HSNCodeComponent } from "./hsncode/hsncode.component";
 export const ITEM_ROUTES: Routes = [
     {
         path: 'item',
-        data: { breadcrumb: 'Item' },
+        data: { breadcrumb: 'Item Master' },
         component: ItemsComponent
     },
     {
         path: 'item/item-form',
-        data: { breadcrumb: 'Item Form' },
+        data: { breadcrumb: 'Item Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
