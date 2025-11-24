@@ -1,19 +1,6 @@
-
-<form [formGroup]="form" class="service-network-form" (ngSubmit)="onSubmit()">
-
-	<div class="flex items-center gap-4 mb-4">
-		<button type="button"
-			(click)="goBack()"
-			class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
-			style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
-			<i class="pi pi-arrow-left text-xl text-blue-700"></i>
-		</button>
-		<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-green-50 border-green-400 text-green-700">
-			<span class="text-base font-semibold tracking-wide">Service Network Form</span>
-		</div>
-		<div style="position: relative; height: 0; flex: 1;"></div>
-	</div>
-		<div class="form-grid bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+<div class="card w-full mt-1.5 p-8">
+		<div class="form-grid bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-1">
 			<!-- Network Name -->
 			<div class="form-section">
 				<label>Network Name <span class="text-red-500">*</span></label>
@@ -155,9 +142,10 @@
 					</tbody>
 				</table>
 			</div>
-
-	<!-- Submit/Cancel/Reset Buttons -->
-			<div class="form-actions mt-8 flex justify-between items-center" style="grid-column: 1 / -1;" *ngIf="!viewOnly">
+		</div>
+		</div>
+			<!-- Submit/Cancel/Reset Buttons -->
+			<div class="service-network-form-sticky-actions mt-8 flex justify-between items-center gap-4" style="grid-column: 1 / -1;" *ngIf="!viewOnly">
 				   <div class="flex gap-2">
 					   <p-button type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" (onClick)="onCancel()"></p-button>
 					   <p-button type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined" (onClick)="onReset()"></p-button>
@@ -166,6 +154,5 @@
 					<button pButton type="submit" [disabled]="form.invalid || (form.errors && form.errors['networkLastToMismatch'])" [label]="initialValue && initialValue.id ? 'Update' : 'Save'" class="p-button-primary"></button>
 				</div>
 			</div>
-		</div>
 	</form>
 	<p-confirmDialog></p-confirmDialog>

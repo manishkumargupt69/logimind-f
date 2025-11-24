@@ -1,16 +1,6 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="transport-route-form">
-
-
-    <div class="flex items-center gap-4 mb-4">
-      <button type="button"
-        (click)="goBack()"
-        class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
-  style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
-        <i class="pi pi-arrow-left text-xl text-blue-700"></i>
-      </button>
-      <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-        <span class="text-base font-semibold tracking-wide">Transport Route Form</span>
-      </div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="card w-full mt-1.5 p-8">
+        <div class="flex items-center gap-4 mb-4">
       <div style="position: relative; height: 0; flex: 1;">
         <!-- Desktop button -->
         <!-- Mobile button -->
@@ -279,9 +269,10 @@
         </div>
       </div>
     </div>
-    <div class="form-actions mt-8 flex justify-between items-center">
+    </div>
+        <div class="transport-route-form-sticky-actions mt-8 flex justify-between items-center gap-4">
       <div class="flex gap-2">
-    <p-button *ngIf="mode !== 'view'" type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" (onClick)="onCancel()"></p-button>
+  <p-button *ngIf="mode !== 'view'" type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" (onClick)="onCancel()"></p-button>
       <p-button *ngIf="mode !== 'view'" type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined" (onClick)="onReset()"></p-button>
       </div>
       <div>
