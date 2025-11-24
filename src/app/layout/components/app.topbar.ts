@@ -21,308 +21,287 @@ import { MasterDataService } from '@/pages/booking-request/services/master-data.
 import { ProjectNameService } from '../../shared/services/project-name.service';
 
 @Component({
-  selector: '[app-topbar]',
-  standalone: true,
-  imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule,
-    ButtonModule,
-    MegaMenuModule,
-    OverlayPanelModule,
-    DropdownModule,
-    FormsModule,
-    BreadcrumbModule,
-    TruncatePipe,
-    TooltipModule
-  ],
-  template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
-  <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
-    <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
-      <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
-    </span>
-  <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
-    <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim">
-    </svg>
-  </a>
-  <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
-    <i class="pi pi-chevron-right"></i>
-  </a>
+    selector: '[app-topbar]',
+    standalone: true,
+    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule],
+    template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
+            <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
+                <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
+                    <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </span>
+                <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
+                <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
+            </a>
+            <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
+                <i class="pi pi-chevron-right"></i>
+            </a>
 
-  <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()">
-    <i class="pi pi-cog"></i>
-  </button>
+            <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()">
+                <i class="pi pi-cog"></i>
+            </button>
 
-  <a #mobileMenuButton class="layout-topbar-mobile-button" (click)="onTopbarMenuToggle()">
-    <i class="pi pi-ellipsis-v"></i>
-  </a>
-</div>
+            <a #mobileMenuButton class="layout-topbar-mobile-button" (click)="onTopbarMenuToggle()">
+                <i class="pi pi-ellipsis-v"></i>
+            </a>
+        </div>
 
-<div class="layout-topbar-center">
-  <div app-breadcrumb></div>
-</div>
+        <div class="layout-topbar-center">
+            <div app-breadcrumb></div>
+        </div>
 
-<div class="layout-topbar-end">
-  <div class="layout-topbar-actions-start">
-  <ul class="layout-topbar-items">    
-    <!-- <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
+        <div class="layout-topbar-end">
+            <div class="layout-topbar-actions-start">
+                <ul class="layout-topbar-items">
+                    <!-- <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
     <span class="pi pi-arrow-right" pTooltip="Forward" onclick="window.history.forward()" style="font-size: 2rem; cursor: pointer;"></span> -->
-  </ul>
-</div>
-
-
-  <div class="layout-topbar-actions-end">
-    <ul class="layout-topbar-items">
-      <li ngi>
-        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-          <i class="pi pi-building" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{clientName}}
-        </span>
-        <span *ngIf="selectedCompany||selectedBranch" class="selected-company" pTooltip="Company"  style="color: #fff;font-size: 0.8rem">
-           <i class="pi pi-building-columns" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ selectedBranch ? (selectedCompany + ' - ' + selectedBranch) : selectedCompany }}
-        </span>
-      </li>
-      <li>
-        <button class="app-config-button" (click)="toggleConfigSidebar()">
-          <i class="pi pi-cog"></i>
-        </button>
-      </li>
-      <li>
-        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-          <i class="pi pi-table"></i>
-        </a>
-        <div class="hidden">
-          <div class="flex flex-wrap">
-            <div class="w-4/12 flex flex-col items-center p-4">
-              <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-              <span>Products</span>
+                </ul>
             </div>
-          </div>
-        </div>
-      </li>
-      <li>
-        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein"
-          leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-          <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
-        </a>
 
-        <div class="hidden">
-          <ul class="list-none p-0 m-0">
-                <li>
-        <button type="button"
-                class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
-          <i class="pi pi-globe mr-2"></i>
-          <span>Language</span>
-          <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
-            <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
-            {{ selectedLanguage?.name }}
-          </span>
-        </button>
+            <div class="layout-topbar-actions-end">
+                <ul class="layout-topbar-items">
+                    <li ngi>
+                        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+                            <i class="pi pi-building" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ clientName }}
+                        </span>
+                        <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="color: #fff;font-size: 0.8rem">
+                            <i class="pi pi-building-columns" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ selectedBranch ? selectedCompany + ' - ' + selectedBranch : selectedCompany }}
+                        </span>
+                    </li>
+                    <li>
+                        <button class="app-config-button" (click)="toggleConfigSidebar()">
+                            <i class="pi pi-cog"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+                            <i class="pi pi-table"></i>
+                        </a>
+                        <div class="hidden">
+                            <div class="flex flex-wrap">
+                                <div class="w-4/12 flex flex-col items-center p-4">
+                                    <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
+                                    <span>Products</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+                            <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                        </a>
 
-        <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
-          <div class="w-48 max-h-60 overflow-y-auto py-2">
-            <div *ngFor="let lang of quickCode"
-                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-                [ngClass]="{
-                  'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
-                  'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
-                }"
-                (click)="selectLanguage(lang); langOverlay.hide()">
-              <span class="fi fi-{{ lang.flag }}"></span>
-              <span>{{ lang.name }}</span>
-              <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                        <div class="hidden">
+                            <ul class="list-none p-0 m-0">
+
+                                <!-- Language Dropdown -->
+                                <li>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
+                                        <i class="pi pi-globe mr-2"></i>
+                                        <span>Language</span>
+                                        <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
+                                            <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
+                                            {{ selectedLanguage?.name }}
+                                        </span>
+                                    </button>
+
+                                    <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
+                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
+                                            <div
+                                                *ngFor="let lang of quickCode"
+                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
+                                                    'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
+                                                }"
+                                                (click)="selectLanguage(lang); langOverlay.hide()"
+                                            >
+                                                <span class="fi fi-{{ lang.flag }}"></span>
+                                                <span>{{ lang.name }}</span>
+                                                <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Financial Year Dropdown -->
+                                <li>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="fyOverlay.toggle($event)">
+                                        <i class="pi pi-calendar mr-2"></i>
+                                        <span>Financial Year</span>
+                                        <span class="ml-auto">{{ selectedYear }}</span>
+                                    </button>
+
+                                    <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
+                                            <div
+                                                *ngFor="let y of year"
+                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
+                                                    'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
+                                                }"
+                                                (click)="selectYear(y); fyOverlay.hide()"
+                                            >
+                                                <span>{{ y.label }}</span>
+                                                <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Companey Dropdown -->
+                                <li *ngIf="company.length">
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="companyOverlay.toggle($event)">
+                                        <i class="pi pi-briefcase mr-2"></i>
+                                        <span>Company</span>
+                                        <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip">
+                                            {{ selectedCompany | truncate: 15 : '...' }}
+                                        </span>
+                                    </button>
+
+                                    <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
+                                            <div
+                                                *ngFor="let c of company"
+                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
+                                                    'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
+                                                }"
+                                                (click)="onCompanySelect(c); companyOverlay.hide()"
+                                            >
+                                                <span>{{ c.company?.name }}</span>
+                                                <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Branch Dropdown -->
+                                <li *ngIf="branch.length">
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="branchOverlay.toggle($event)">
+                                        <i class="pi pi-map-marker mr-2"></i>
+                                        <span>Branch</span>
+                                        <span class="ml-auto" [pTooltip]="selectedBranch" tooltipPosition="top" tooltipStyleClass="branch-tooltip">
+                                            {{ selectedBranch | truncate: 15 : '...' }}
+                                        </span>
+                                    </button>
+
+                                    <p-overlayPanel *ngIf="company.length" #branchOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
+                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
+                                            <div
+                                                *ngFor="let b of branch"
+                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'bg-gray-100 text-primary font-semibold': selectedBranch === b.branch?.branchCode,
+                                                    'hover:bg-gray-50 cursor-pointer': selectedBranch !== b.branch?.branchCode
+                                                }"
+                                                (click)="onBranchSelect(b.branch?.branchCode); branchOverlay.hide()"
+                                            >
+                                                <span>{{ b.branch?.branchCode }}</span>
+                                                <i *ngIf="selectedBranch === b.branch?.branchCode" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Custom Role Dropdown -->
+                                <li>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
+                                        <i class="pi pi-user mr-2"></i>
+                                        <span>Select Role</span>
+                                        <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+                                        <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
+                                    </button>
+
+                                    <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
+                                        <div class="w-56 max-h-60 overflow-y-auto py-2">
+                                            <!-- Header -->
+                                            <div class="px-2 font-semibold text-base mb-2 flex">
+                                                <div class="flex-1">Switch role</div>
+                                                <div class="w-[90px] text-center">Set default</div>
+                                            </div>
+
+                                            <!-- Role List -->
+                                            <div
+                                                *ngFor="let role of availableRoles"
+                                                class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'hover:bg-gray-50': currentRole !== role.roleName,
+                                                    'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
+                                                    'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
+                                                }"
+                                                (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
+                                                [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'"
+                                            >
+                                                <!-- Role Name & Status (highlight only this) -->
+                                                <div
+                                                    class="flex-1 flex items-center rounded px-2 py-1"
+                                                    [ngClass]="{
+                                                        'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
+                                                    }"
+                                                >
+                                                    <span>{{ role.roleName }}</span>
+
+                                                    <!-- Check icon for current role -->
+                                                    <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+
+                                                    <!-- Spinner while switching -->
+                                                    <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+
+                                                    <!-- Exchange icon for switchable roles -->
+                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" title="Click to switch to this role"></i>
+                                                </div>
+
+                                                <!-- Default Role Checkbox (no highlight) -->
+                                                <div class="w-[90px] flex justify-center items-center">
+                                                    <input type="checkbox" class="round-checkbox" [checked]="isRoleDefault(role.roleName)" [disabled]="isDefaultRoleUpdating" (click)="$event.stopPropagation()" (change)="onDefaultRoleChange(role)" />
+                                                    <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Logout Button -->
+                                <li>
+                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
+                                        <i class="pi pi-power-off mr-2"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </li>
+
+                                <!-- Reset Password Button -->
+                                <li>
+                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" pRipple (click)="router.navigate(['/auth/reset-password'])">
+                                        <i class="pi pi-key mr-2"></i>
+                                        <span>Reset password</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="selected-company" pTooltip="User Name" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
+                            <i class="pi pi-users" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ userName }}
+                        </span>
+                        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem">
+                            <i class="pi pi-lock" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ currentRole }}
+                        </span>
+                    </li>
+                </ul>
             </div>
-          </div>
-        </p-overlayPanel>
-      </li>
-
-
-      <li>
-  <button type="button"
-          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-          (click)="fyOverlay.toggle($event)">
-    <i class="pi pi-calendar mr-2"></i>
-    <span>Financial Year</span>
-    <span class="ml-auto">{{ selectedYear }}</span>
-  </button>
-
-  <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-    <div class="w-48 max-h-60 overflow-y-auto py-2">
-      <div *ngFor="let y of year"
-           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-           [ngClass]="{
-             'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
-             'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
-           }"
-           (click)="selectYear(y); fyOverlay.hide()">
-        <span>{{ y.label }}</span>
-        <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-      </div>
-    </div>
-  </p-overlayPanel>
-</li>
-
-
-<li *ngIf="company.length">
-  <button type="button"
-          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-          (click)="companyOverlay.toggle($event)">
-    <i class="pi pi-briefcase mr-2"></i>
-    <span>Company</span>
-    <span class="ml-auto"
-          [pTooltip]="selectedCompany"
-          tooltipPosition="top"
-          tooltipStyleClass="company-tooltip">
-      {{ selectedCompany | truncate:15:'...' }}
-    </span>
-  </button>
-
-  <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-    <div class="w-48 max-h-60 overflow-y-auto py-2">
-    <div *ngFor="let c of company"
-    class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-     [ngClass]="{
-       'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
-       'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
-     }"
-  (click)="onCompanySelect(c); companyOverlay.hide()">
-  <span>{{ c.company?.name }}</span>
-  <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-</div>
-    </div>
-  </p-overlayPanel>
-
-</li>
-
-<li *ngIf="branch.length">
-  <button type="button"
-          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-          (click)="branchOverlay.toggle($event)">
-    <i class="pi pi-map-marker mr-2"></i>
-    <span>Branch</span>
-    <span class="ml-auto"
-          [pTooltip]="selectedBranch"
-          tooltipPosition="top"
-          tooltipStyleClass="branch-tooltip">
-      {{ selectedBranch | truncate:15:'...' }}
-    </span>
-  </button>
-
-  <p-overlayPanel *ngIf="company.length" #branchOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-    <div class="w-48 max-h-60 overflow-y-auto py-2">
-      <div *ngFor="let b of branch"
-           class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-           [ngClass]="{
-             'bg-gray-100 text-primary font-semibold': selectedBranch === b.branch?.branchCode,
-             'hover:bg-gray-50 cursor-pointer': selectedBranch !== b.branch?.branchCode
-           }"
-           (click)="onBranchSelect(b.branch?.branchCode); branchOverlay.hide()"           >
-        <span>{{ b.branch?.branchCode }}</span>
-        <i *ngIf="selectedBranch === b.branch?.branchCode" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
-      </div>
-    </div>
-  </p-overlayPanel>
-</li>
-
-<!-- Custom Role Dropdown -->
-<li *ngIf="availableRoles.length">
-  <button type="button"
-          class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-          (click)="roleDropdown.toggle($event)">
-    <i class="pi pi-user mr-2"></i>
-    <span>Select Role</span>
-    <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
-    <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
-  </button>
-
-  <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
-    <div class="w-56 max-h-60 overflow-y-auto py-2">
-      <!-- Header -->
-      <div class="px-2 font-semibold text-base mb-2 flex">
-        <div class="flex-1">Switch role</div>
-        <div class="w-[90px] text-center">Set default</div>
-      </div>
-
-      <!-- Role List -->
-      <div *ngFor="let role of availableRoles" 
-           class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
-           [ngClass]="{
-             'hover:bg-gray-50': currentRole !== role.roleName,
-             'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
-             'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
-           }"
-           (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
-           [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'">
-
-        <!-- Role Name & Status (highlight only this) -->
-        <div class="flex-1 flex items-center rounded px-2 py-1"
-             [ngClass]="{
-               'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
-             }">
-          <span>{{ role.roleName }}</span>
-
-          <!-- Check icon for current role -->
-          <i *ngIf="currentRole === role.roleName && !isRoleSwitching"
-             class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
-
-          <!-- Spinner while switching -->
-          <i *ngIf="currentRole === role.roleName && isRoleSwitching"
-             class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-
-          <!-- Exchange icon for switchable roles -->
-          <i *ngIf="currentRole !== role.roleName"
-             class="pi pi-exchange text-gray-400 ml-2 text-sm"
-             title="Click to switch to this role"></i>
-        </div>
-        <!-- Default Role Checkbox (no highlight) -->
-        <div class="w-[90px] flex justify-center items-center">
-          <input type="checkbox"
-                 class="round-checkbox"
-                 [checked]="isRoleDefault(role.roleName)"
-                 [disabled]="isDefaultRoleUpdating"
-                 (click)="$event.stopPropagation()"
-                 (change)="onDefaultRoleChange(role)" />
-          <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)"
-             class="pi pi-spinner pi-spin ml-1"></i>
-        </div>
-      </div>
-    </div>
-  </p-overlayPanel>
-</li>
-            <li>
-              <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
-                  <i class="pi pi-power-off mr-2"></i>
-                  <span>Logout</span>
-              </button>
-            </li>
-            <li>
-              <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
-                      pRipple
-                      (click)="router.navigate(['/auth/reset-password'])">
-                  <i class="pi pi-key mr-2"></i>
-                  <span>Reset password</span>
-              </button>
-            </li>
-          </ul>
-        </div> 
-      </li>
-      <li>
-      <span class="selected-company" pTooltip="User Name" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-           <i class="pi pi-users" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ userName }} 
-        </span>
-        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem" *ngIf="!isCurrentRoleDefaultForCompany()">
-            <i class="pi pi-lock" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ currentRole }}
-        </span>
-      </li>
-    </ul>
-  </div>
-</div>`,
-  host: {
-    class: 'layout-topbar'
-  },
-  styles: `
+        </div>`,
+    host: {
+        class: 'layout-topbar'
+    },
+    styles: `
         :host ::ng-deep .p-overlaybadge .p-badge {
             outline-width: 0px;
         }
         .logo-hover img:hover {
             transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         .role-switcher {
             margin-right: 1rem;
@@ -332,7 +311,9 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
             border: 1px solid var(--surface-border);
             border-radius: 6px;
         }
-        .admin-button, .manager-button, .master-button {
+        .admin-button,
+        .manager-button,
+        .master-button {
             margin-right: 0.5rem;
             padding: 0.5rem 1rem;
             border-radius: 6px;
@@ -389,471 +370,476 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
     `
 })
 export class AppTopbar {
-  layoutService = inject(LayoutService);
-  auth = inject(AuthService);
-  masterDataService = inject(MasterDataService);
-  quickCode: any[] = [];
-  errorMessage: string = '';
-  selectedLanguage: any = null;
-  year: any[] = [];
-  company: any[] = [];
-  clientName: any[] = [];
-  selectedYear: string = '';
-  selectedCompany: string = '';
-  selectCompany: string = '';
-  userName: string = '';
-  loginInfo = this.auth.getLoginInfo();
-  branch: any[] = [];
-  selectedBranch: string = '';
-  selectBranchId: string = '';
-  availableRoles: { roleId: string; roleName: string }[] = [];
-  currentRole: string = '';
-  isRoleSwitching: boolean = false; // Add loading state for role switching
-  isDefaultRoleUpdating: boolean = false;
-  defaultRoleName: string = '';
-  projectName: string = 'LOGIMIND';
-  model: MegaMenuItem[] = [];
-  profileImageUrl: string = '/images/default-image.png';
-  private projectNameService = inject(ProjectNameService);
+    layoutService = inject(LayoutService);
+    auth = inject(AuthService);
+    masterDataService = inject(MasterDataService);
+    quickCode: any[] = [];
+    errorMessage: string = '';
+    selectedLanguage: any = null;
+    year: any[] = [];
+    company: any[] = [];
+    clientName: any[] = [];
+    selectedYear: string = '';
+    selectedCompany: string = '';
+    selectCompany: string = '';
+    userName: string = '';
+    loginInfo = this.auth.getLoginInfo();
+    branch: any[] = [];
+    selectedBranch: string = '';
+    selectBranchId: string = '';
+    availableRoles: { roleId: string; roleName: string }[] = [];
+    currentRole: string = '';
+    isRoleSwitching: boolean = false; // Add loading state for role switching
+    isDefaultRoleUpdating: boolean = false;
+    defaultRoleName: string = '';
+    projectName: string = 'LOGIMIND';
+    model: MegaMenuItem[] = [];
+    profileImageUrl: string = '/images/default-image.png';
+    private projectNameService = inject(ProjectNameService);
 
-  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  userImage: string = '/images/tmsLogin.png';
-  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('companyOverlay') companyOverlay!: any;
-  @ViewChild('branchOverlay') branchOverlay!: any;
-  @ViewChild('roleDropdown') roleDropdown!: any;
+    @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+    userImage: string = '/images/tmsLogin.png';
+    @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+    @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
+    @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
+    @ViewChild('companyOverlay') companyOverlay!: any;
+    @ViewChild('branchOverlay') branchOverlay!: any;
+    @ViewChild('roleDropdown') roleDropdown!: any;
 
-  ngOnInit() {
-    this.projectNameService.loadProjectName().then((name) => {
-      this.projectName = name && name.trim() ? name : 'LOGIMIND';
-    });
-    this.fetchLanguage();
-    this.financialYear();
-    this.FetchCompany();
-    this.fetchBranch();
-    this.setProfileImage();
-    this.setRolesForSelectedCompany();
-    this.initializeRoleManagement();
-  }
-  constructor(
-    public router: Router,
-    private http: HttpClient,
-    private commonService: CommonFunctionService,
-    public roleManagementService: RoleManagementService,
-  ) {
-    this.commonService.profileImage$.subscribe(url => {
-      this.profileImageUrl = url;
-    });
-  }
-
-  private persistLanguageSelection(language: { code?: string; name?: string } | null) {
-    if (!language) return;
-    localStorage.setItem('selectedLanguageCode', language.code || '');
-    localStorage.setItem('selectedLanguage', language.name || '');
-  }
-
-  private persistFinancialYear(yearCode: string) {
-    localStorage.setItem('selectedYear', yearCode || '');
-  }
-
-  private persistCompanySelection(companyId: string, companyName: string) {
-    localStorage.setItem('selectCompanyId', companyId || '');
-    localStorage.setItem('selectedCompany', companyName || '');
-  }
-
-  private persistBranchSelection(branchId: string, branchCode: string) {
-    localStorage.setItem('selectBranchId', branchId || '');
-    localStorage.setItem('selectedBranch', branchCode || '');
-  }
-
-  // Helper to set roles for selected company only (all roles for dropdown)
-  setRolesForSelectedCompany() {
-    this.availableRoles = [];
-    const selectedCompanyId = this.selectCompany;
-    const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
-    if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
-      this.availableRoles = companyObj.userRole
-        .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
-        .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+    ngOnInit() {
+        this.projectNameService.loadProjectName().then((name) => {
+            this.projectName = name && name.trim() ? name : 'LOGIMIND';
+        });
+        this.fetchLanguage();
+        this.financialYear();
+        this.FetchCompany();
+        this.fetchBranch();
+        this.setProfileImage();
+        this.setRolesForSelectedCompany();
+        this.initializeRoleManagement();
     }
-  }
-
-  // Helper to check if currentRole is the default role for the selected company
-  isCurrentRoleDefaultForCompany(): boolean {
-    const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
-    return this.availableRoles.some(r => r.roleId === defaultRoleId && r.roleName === this.currentRole);
-  }
-
-  getFinancialYearCode(date: Date): string {
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const fyStartYear = month >= 4 ? year : year - 1;
-    const fyEndYear = (fyStartYear + 1).toString().slice(-2);
-    return `${fyStartYear}-${fyEndYear}`;
-  }
-
-  // fetchProjectName removed: now handled by ProjectNameService
-  // Handle company selection: update, refresh, and redirect
-  onCompanySelect(c: any) {
-    this.selectedCompany = c.company?.name;
-    this.selectCompany = c.companyId;
-    this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    this.setRolesForSelectedCompany();
-    // Delay reload to ensure localStorage is updated
-    setTimeout(() => {
-      this.router.navigate(['/dashboards/analytics']).then(() => {
-        window.location.reload();
-      });
-    }, 100); // 100ms is enough
-  }
-  initializeRoleManagement() {
-    const loginInfo = this.auth.getLoginInfo();
-    if (!loginInfo?.userData) return;
-    // Set roles for selected company only
-    this.setRolesForSelectedCompany();
-    // Set roles in RoleManagementService (optional, if needed elsewhere)
-    this.roleManagementService.setUserRoles(
-      this.availableRoles,
-      loginInfo.userData.defaultRoleName,
-      loginInfo.userData.defaultRole
-    );
-    // Subscribe to observables for binding (if needed)
-    this.roleManagementService.userRoles$.subscribe(roles => {
-      this.availableRoles = roles;
-    });
-    this.roleManagementService.currentRole$.subscribe(roleName => {
-      this.currentRole = roleName;
-    });
-  }
-
-  selectRole(roleName: string) {
-    if (this.isRoleSwitching) {
-      return;
-    }
-    let roleId = '';
-    // Find the roleId for the selected role from availableRoles (which is already filtered)
-    const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
-    roleId = matchedRole?.roleId || '';
-
-    if (!roleId) {
-      console.error('RoleId not found for role:', roleName);
-      return;
+    constructor(
+        public router: Router,
+        private http: HttpClient,
+        private commonService: CommonFunctionService,
+        public roleManagementService: RoleManagementService
+    ) {
+        this.commonService.profileImage$.subscribe((url) => {
+            this.profileImageUrl = url;
+        });
     }
 
-    // Set loading state
-    this.isRoleSwitching = true;
+    private persistLanguageSelection(language: { code?: string; name?: string } | null) {
+        if (!language) return;
+        localStorage.setItem('selectedLanguageCode', language.code || '');
+        localStorage.setItem('selectedLanguage', language.name || '');
+    }
 
-    // Call the API to switch role
-    this.auth.switchRole(roleId).subscribe({
-      next: (response: any) => {
-        this.isRoleSwitching = false;
-        // Expected response format: { status: 'success', data: { roleId, roleName, roleComponent } }
-        if (response?.status === 'success' && response?.data) {
-          const newRoleData = response.data;
+    private persistFinancialYear(yearCode: string) {
+        localStorage.setItem('selectedYear', yearCode || '');
+    }
 
-          // Validate the response data structure
-          if (!newRoleData.roleId || !newRoleData.roleName || !newRoleData.roleComponent) {
-            console.error('Invalid role data structure:', newRoleData);
+    private persistCompanySelection(companyId: string, companyName: string) {
+        localStorage.setItem('selectCompanyId', companyId || '');
+        localStorage.setItem('selectedCompany', companyName || '');
+    }
+
+    private persistBranchSelection(branchId: string, branchCode: string) {
+        localStorage.setItem('selectBranchId', branchId || '');
+        localStorage.setItem('selectedBranch', branchCode || '');
+    }
+
+    private persistRoleSelection(roleId: string, roleName: string) {
+        localStorage.setItem('selectedRole', JSON.stringify({ roleId: roleId || '', role: roleName || '' }));
+    }
+
+    // Helper to set roles for selected company only (all roles for dropdown)
+    setRolesForSelectedCompany() {
+        this.availableRoles = [];
+        const selectedCompanyId = this.selectCompany;
+        const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
+        if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
+            this.availableRoles = companyObj.userRole.filter((ur: any) => ur.roleId && ur.role && ur.role.roleName).map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+        }
+    }
+
+    // Helper to check if currentRole is the default role for the selected company
+    isCurrentRoleDefaultForCompany(): boolean {
+        const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
+        return this.availableRoles.some((r) => r.roleId === defaultRoleId && r.roleName === this.currentRole);
+    }
+
+    getFinancialYearCode(date: Date): string {
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const fyStartYear = month >= 4 ? year : year - 1;
+        const fyEndYear = (fyStartYear + 1).toString().slice(-2);
+        return `${fyStartYear}-${fyEndYear}`;
+    }
+
+    // fetchProjectName removed: now handled by ProjectNameService
+    // Handle company selection: update, refresh, and redirect
+    onCompanySelect(c: any) {
+        this.selectedCompany = c.company?.name;
+        this.selectCompany = c.companyId;
+        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+        this.setRolesForSelectedCompany();
+        // Delay reload to ensure localStorage is updated
+        setTimeout(() => {
+            this.router.navigate(['/dashboards/analytics']).then(() => {
+                window.location.reload();
+            });
+        }, 100); // 100ms is enough
+    }
+    initializeRoleManagement() {
+        const loginInfo = this.auth.getLoginInfo();
+        if (!loginInfo?.userData) return;
+        // Set roles for selected company only
+        this.setRolesForSelectedCompany();
+        // Set roles in RoleManagementService (optional, if needed elsewhere)
+        const roleName = localStorage.getItem('selectedRole') ? JSON.parse(localStorage.getItem('selectedRole') || '{}').role : loginInfo.userData.defaultRoleName;
+        this.roleManagementService.setUserRoles(this.availableRoles, roleName, loginInfo.userData.defaultRole);
+        // Subscribe to observables for binding (if needed)
+        this.roleManagementService.userRoles$.subscribe((roles) => {
+            this.availableRoles = roles;
+        });
+        this.roleManagementService.currentRole$.subscribe((roleName) => {
+            this.currentRole = roleName;
+        });
+    }
+
+    selectRole(roleName: string) {
+        if (this.isRoleSwitching) {
             return;
-          }
+        }
+        let roleId = '';
+        // Find the roleId for the selected role from availableRoles (which is already filtered)
+        const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
+        roleId = matchedRole?.roleId || '';
 
-          // Update the current role
-          this.currentRole = roleName;
+        if (!roleId) {
+            console.error('RoleId not found for role:', roleName);
+            return;
+        }
 
-          // Update RoleManagementService with new role data
-          this.roleManagementService.switchRole(roleName, newRoleData);
+        this.persistRoleSelection(roleId, roleName);
 
-          // Update localStorage for selectedRole only (do NOT update defaultRoleName)
-          localStorage.setItem('selectedRole', JSON.stringify({
-            role: roleName,
-            roleId: newRoleData.roleId
-          }));
+        // Set loading state
+        this.isRoleSwitching = true;
 
-          // Update selected role in AuthService
-          this.auth.getSelectedRole({
-            role: roleName,
-            roleId: newRoleData.roleId
-          });
+        // Call the API to switch role
+        this.auth.switchRole(roleId).subscribe({
+            next: (response: any) => {
+                this.isRoleSwitching = false;
+                // Expected response format: { status: 'success', data: { roleId, roleName, roleComponent } }
+                if (response?.status === 'success' && response?.data) {
+                    const newRoleData = response.data;
 
-          // Update defaultRole object in localStorage (do NOT update defaultRoleName)
-          const loginInfo = this.auth.getLoginInfo();
-          if (loginInfo?.userData) {
-            loginInfo.userData.defaultRole = newRoleData;
-            localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
-          }
-          if (this.roleDropdown) this.roleDropdown.hide();
-          // Refresh and redirect to landing page after role switch
-          this.router.navigate(['/dashboards/analytics']).then(() => {
-            window.location.reload();
-          });
+                    // Validate the response data structure
+                    if (!newRoleData.roleId || !newRoleData.roleName || !newRoleData.roleComponent) {
+                        console.error('Invalid role data structure:', newRoleData);
+                        return;
+                    }
+
+                    // Update the current role
+                    this.currentRole = roleName;
+
+                    // Update RoleManagementService with new role data
+                    this.roleManagementService.switchRole(roleName, newRoleData);
+
+                    // Update localStorage for selectedRole only (do NOT update defaultRoleName)
+                    localStorage.setItem(
+                        'selectedRole',
+                        JSON.stringify({
+                            role: roleName,
+                            roleId: newRoleData.roleId
+                        })
+                    );
+
+                    // Update selected role in AuthService
+                    this.auth.getSelectedRole({
+                        role: roleName,
+                        roleId: newRoleData.roleId
+                    });
+
+                    // Update defaultRole object in localStorage (do NOT update defaultRoleName)
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRole = newRoleData;
+
+
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                    // Refresh and redirect to landing page after role switch
+                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    console.error('Failed to switch role:', response);
+                    // You might want to show a toast/notification here for error
+                }
+            },
+            error: (error) => {
+                this.isRoleSwitching = false;
+                console.error('Error switching role:', error);
+                // You might want to show a toast/notification here for error
+            }
+        });
+    }
+    onRoleChange(event: any) {
+        const selectedRole = event.value;
+        this.roleManagementService.switchRole(selectedRole);
+    }
+
+    isRoleDefault(roleName: string): boolean {
+        return this.defaultRoleName === roleName;
+    }
+
+    onDefaultRoleChange(role: { roleId: string; roleName: string }) {
+        if (this.isDefaultRoleUpdating) return;
+        this.isDefaultRoleUpdating = true;
+        const loginInfo = this.auth.getLoginInfo();
+        const userId = loginInfo?.userData?.id;
+        if (!userId) {
+            this.isDefaultRoleUpdating = false;
+            return;
+        }
+        this.auth.updateDefaultRole(userId, role.roleId, role.roleName).subscribe({
+            next: (res: any) => {
+                this.isDefaultRoleUpdating = false;
+                if (res?.status === 'success') {
+                    this.defaultRoleName = role.roleName;
+                    // Update localStorage (update loginInfo.userData.defaultRoleName)
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData) {
+                        loginInfo.userData.defaultRoleName = role.roleName;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                } else {
+                    // Optionally show error
+                }
+            },
+            error: () => {
+                this.isDefaultRoleUpdating = false;
+                // Optionally show error
+            }
+        });
+    }
+
+    onMenuButtonClick() {
+        this.layoutService.onMenuToggle();
+    }
+
+    openImageOptions() {
+        this.fileInput.nativeElement.click();
+    }
+    getProfileImage(): string {
+        return this.commonService.getProfileImage();
+    }
+    toggleConfigSidebar() {
+        let layoutState = this.layoutService.layoutState();
+
+        if (this.layoutService.isSidebarActive()) {
+            layoutState.overlayMenuActive = false;
+            layoutState.overlaySubmenuActive = false;
+            layoutState.staticMenuMobileActive = false;
+            layoutState.menuHoverActive = false;
+            layoutState.configSidebarVisible = false;
+        }
+        layoutState.configSidebarVisible = !layoutState.configSidebarVisible;
+        this.layoutService.layoutState.set({ ...layoutState });
+    }
+
+    onTopbarMenuToggle() {
+        this.layoutService.layoutState.update((val) => ({ ...val, topbarMenuActive: !val.topbarMenuActive }));
+    }
+
+    logout() {
+        this.auth.logoutFunction();
+    }
+    fetchLanguage() {
+        this.quickCode = this.loginInfo?.languageData?.map((lang: any) => ({
+            ...lang,
+            flag: this.mapLanguageToFlag(lang.code)
+        }));
+
+        // Restore from localStorage if available
+        const storedLangCode = localStorage.getItem('selectedLanguageCode');
+        const storedLangName = localStorage.getItem('selectedLanguage'); // backward compatibility
+
+        if (storedLangCode) {
+            this.selectedLanguage = this.quickCode.find((l: any) => l.code === storedLangCode) || null;
+        }
+        if (!this.selectedLanguage && storedLangName) {
+            this.selectedLanguage = this.quickCode.find((l: any) => l.name === storedLangName) || null;
+        }
+        if (!this.selectedLanguage) {
+            this.selectedLanguage = this.quickCode.find((l: any) => l.code === 'en') || this.quickCode[0] || null;
+        }
+
+        if (this.selectedLanguage) {
+            this.persistLanguageSelection(this.selectedLanguage);
+        }
+    }
+
+    mapLanguageToFlag(code: string): string {
+        const map: Record<string, string> = {
+            en: 'us',
+            ja: 'jp',
+            hi: 'in',
+            'zh-CN': 'cn'
+        };
+        return map[code] || code;
+    }
+
+    selectLanguage(lang: any) {
+        this.selectedLanguage = lang;
+        this.persistLanguageSelection(this.selectedLanguage);
+    }
+
+    financialYear() {
+        this.year = this.loginInfo?.financialYear;
+        // Try restore from localStorage first
+        const storedYear = localStorage.getItem('selectedYear');
+        const exists = this.year?.some((y: any) => y.code === storedYear);
+        if (storedYear && exists) {
+            this.selectedYear = storedYear;
         } else {
-          console.error('Failed to switch role:', response);
-          // You might want to show a toast/notification here for error
+            const today = new Date();
+            const currentFY = this.getFinancialYearCode(today);
+            const match = this.year?.find((y: any) => y.code === currentFY);
+            if (match) {
+                this.selectedYear = match.code;
+            } else {
+                this.selectedYear = this.year?.[0]?.code || '';
+            }
         }
-      },
-      error: (error) => {
-        this.isRoleSwitching = false;
-        console.error('Error switching role:', error);
-        // You might want to show a toast/notification here for error
-      }
-    });
-  }
-  onRoleChange(event: any) {
-    const selectedRole = event.value;
-    this.roleManagementService.switchRole(selectedRole);
-  }
-
-  isRoleDefault(roleName: string): boolean {
-    return this.defaultRoleName === roleName;
-  }
-
-  onDefaultRoleChange(role: { roleId: string; roleName: string }) {
-    if (this.isDefaultRoleUpdating) return;
-    this.isDefaultRoleUpdating = true;
-    const loginInfo = this.auth.getLoginInfo();
-    const userId = loginInfo?.userData?.id;
-    if (!userId) {
-      this.isDefaultRoleUpdating = false;
-      return;
+        this.persistFinancialYear(this.selectedYear);
     }
-    this.auth.updateDefaultRole(userId, role.roleId, role.roleName).subscribe({
-      next: (res: any) => {
-        this.isDefaultRoleUpdating = false;
-        if (res?.status === 'success') {
-          this.defaultRoleName = role.roleName;
-          // Update localStorage (update loginInfo.userData.defaultRoleName)
-          const loginInfo = this.auth.getLoginInfo();
-          if (loginInfo?.userData) {
-            loginInfo.userData.defaultRoleName = role.roleName;
-            localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
-          }
-          if (this.roleDropdown) this.roleDropdown.hide();
+    selectYear(year: any) {
+        this.selectedYear = year.code;
+        this.persistFinancialYear(this.selectedYear);
+    }
+
+    FetchCompany() {
+        this.company = this.loginInfo?.userData?.userCompany || [];
+        this.clientName = this.loginInfo?.userData?.clientName || [];
+        this.userName = this.loginInfo?.userData?.name;
+        const storedCompanyId = localStorage.getItem('selectCompanyId');
+        const storedCompanyName = localStorage.getItem('selectedCompany');
+
+        const companyExists = this.company.some((c: any) => c.companyId === storedCompanyId || c.company?.name === storedCompanyName);
+        if (storedCompanyId && storedCompanyName && companyExists) {
+            this.selectCompany = storedCompanyId as string;
+            this.selectedCompany = storedCompanyName as string;
         } else {
-          // Optionally show error
+            this.selectCompany = this.company[0]?.companyId || '';
+            this.selectedCompany = this.company[0]?.company?.name || '';
         }
-      },
-      error: () => {
-        this.isDefaultRoleUpdating = false;
-        // Optionally show error
-      }
-    });
-  }
-
-  onMenuButtonClick() {
-    this.layoutService.onMenuToggle();
-  }
-
-
-  openImageOptions() {
-    this.fileInput.nativeElement.click();
-  }
-  getProfileImage(): string {
-    return this.commonService.getProfileImage();
-  }
-  toggleConfigSidebar() {
-    let layoutState = this.layoutService.layoutState();
-
-    if (this.layoutService.isSidebarActive()) {
-      layoutState.overlayMenuActive = false;
-      layoutState.overlaySubmenuActive = false;
-      layoutState.staticMenuMobileActive = false;
-      layoutState.menuHoverActive = false;
-      layoutState.configSidebarVisible = false;
-    }
-    layoutState.configSidebarVisible = !layoutState.configSidebarVisible;
-    this.layoutService.layoutState.set({ ...layoutState });
-  }
-
-  onTopbarMenuToggle() {
-    this.layoutService.layoutState.update((val) => ({ ...val, topbarMenuActive: !val.topbarMenuActive }));
-  }
-
-  logout() {
-    this.auth.logoutFunction();
-  }
-  fetchLanguage() {
-    this.quickCode = this.loginInfo?.languageData?.map((lang: any) => ({
-      ...lang,
-      flag: this.mapLanguageToFlag(lang.code)
-    }));
-
-    // Restore from localStorage if available
-    const storedLangCode = localStorage.getItem('selectedLanguageCode');
-    const storedLangName = localStorage.getItem('selectedLanguage'); // backward compatibility
-
-    if (storedLangCode) {
-      this.selectedLanguage = this.quickCode.find((l: any) => l.code === storedLangCode) || null;
-    }
-    if (!this.selectedLanguage && storedLangName) {
-      this.selectedLanguage = this.quickCode.find((l: any) => l.name === storedLangName) || null;
-    }
-    if (!this.selectedLanguage) {
-      this.selectedLanguage = this.quickCode.find((l: any) => l.code === 'en') || this.quickCode[0] || null;
+        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+        this.filterBranchesByCompany(this.selectCompany);
     }
 
-    if (this.selectedLanguage) {
-      this.persistLanguageSelection(this.selectedLanguage);
-    }
-  }
-
-  mapLanguageToFlag(code: string): string {
-    const map: Record<string, string> = {
-      en: 'us',
-      ja: 'jp',
-      hi: 'in',
-      'zh-CN': 'cn',
-    };
-    return map[code] || code;
-  }
-
-  selectLanguage(lang: any) {
-    this.selectedLanguage = lang;
-    this.persistLanguageSelection(this.selectedLanguage);
-  }
-
-  financialYear() {
-    this.year = this.loginInfo?.financialYear;
-    // Try restore from localStorage first
-    const storedYear = localStorage.getItem('selectedYear');
-    const exists = this.year?.some((y: any) => y.code === storedYear);
-    if (storedYear && exists) {
-      this.selectedYear = storedYear;
-    } else {
-      const today = new Date();
-      const currentFY = this.getFinancialYearCode(today);
-      const match = this.year?.find((y: any) => y.code === currentFY);
-      if (match) {
-        this.selectedYear = match.code;
-      } else {
-        this.selectedYear = this.year?.[0]?.code || '';
-      }
-    }
-    this.persistFinancialYear(this.selectedYear);
-  }
-  selectYear(year: any) {
-    this.selectedYear = year.code;
-    this.persistFinancialYear(this.selectedYear);
-  }
-
-  FetchCompany() {
-    this.company = this.loginInfo?.userData?.userCompany || [];
-    this.clientName = this.loginInfo?.userData?.clientName || [];
-    this.userName = this.loginInfo?.userData?.name;
-    const storedCompanyId = localStorage.getItem('selectCompanyId');
-    const storedCompanyName = localStorage.getItem('selectedCompany');
-
-    const companyExists = this.company.some((c: any) => c.companyId === storedCompanyId || c.company?.name === storedCompanyName);
-    if (storedCompanyId && storedCompanyName && companyExists) {
-      this.selectCompany = storedCompanyId as string;
-      this.selectedCompany = storedCompanyName as string;
-    } else {
-      this.selectCompany = this.company[0]?.companyId || '';
-      this.selectedCompany = this.company[0]?.company?.name || '';
-    }
-    this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-    this.filterBranchesByCompany(this.selectCompany);
-  }
-
-  fetchBranch() {
-    const userCompanies = this.loginInfo?.userData?.userCompany || [];
-    let selectedCompanyObj = null;
-    if (this.selectCompany) {
-      selectedCompanyObj = userCompanies.find((c: any) => c.companyId === this.selectCompany);
-    }
-    if (!selectedCompanyObj && userCompanies.length > 0) {
-      selectedCompanyObj = userCompanies[0];
-      this.selectCompany = selectedCompanyObj.companyId;
-      this.selectedCompany = selectedCompanyObj.company?.name || '';
-    }
-    this.branch = selectedCompanyObj?.userBranch || [];
-    const storedBranchId = localStorage.getItem('selectBranchId');
-    const storedBranchName = localStorage.getItem('selectedBranch');
-    let foundBranch = null;
-    if (storedBranchId && storedBranchName) {
-      foundBranch = this.branch.find((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranchName);
-    }
-    if (foundBranch) {
-      this.selectBranchId = foundBranch.branchId;
-      this.selectedBranch = foundBranch.branch?.branchCode || '';
-    } else {
-      this.selectBranchId = this.branch[0]?.branchId || '';
-      this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
-      localStorage.setItem('selectBranchId', this.selectBranchId);
-      localStorage.setItem('selectedBranch', this.selectedBranch);
-    }
-  }
-
-  filterBranchesByCompany(companyId: string) {
-    const allBranches = this.loginInfo?.userData?.userBranch || [];
-    this.branch = allBranches.filter((b: any) => b.companyId === companyId);
-
-    // Restore branch from localStorage if it belongs to this company
-    const storedBranchId = localStorage.getItem('selectBranchId');
-    const storedBranch = localStorage.getItem('selectedBranch');
-    const branchExists = this.branch.some((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranch);
-
-    if (storedBranchId && storedBranch && branchExists) {
-      this.selectBranchId = storedBranchId as string;
-      this.selectedBranch = storedBranch as string;
-    } else {
-      this.selectBranchId = this.branch[0]?.branchId || '';
-      this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
-    }
-
-    const selectedCompanyObj = this.company.find((c: any) => c.companyId === companyId);
-    if (selectedCompanyObj) {
-      this.selectedCompany = selectedCompanyObj.company?.name || '';
-    }
-    this.selectCompany = companyId || '';
-    this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
-  }
-
-  onBranchSelect(branchCode: string, branchId?: string) {
-    this.selectedBranch = branchCode || '';
-    if (branchId) {
-      this.selectBranchId = branchId;
-    } else {
-      const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
-      this.selectBranchId = match?.branchId || '';
-    }
-    this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
-    setTimeout(() => {
-      this.router.navigate(['/dashboards/analytics']).then(() => {
-        window.location.reload();
-      });
-    }, 100);
-  }
-
-  setProfileImage() {
-    // 1. Check for uploaded profile image
-    const uploaded = localStorage.getItem('ProfileImage');
-    if (uploaded) {
-      this.profileImageUrl = uploaded;
-      return;
-    }
-    // 2. Check for login profile image
-    const loginDataInfo = localStorage.getItem('loginDataInfo');
-    if (loginDataInfo) {
-      try {
-        const parsed = JSON.parse(loginDataInfo);
-        if (parsed?.userData?.profile) {
-          this.profileImageUrl = parsed.userData.profile;
-          return;
+    fetchBranch() {
+        const userCompanies = this.loginInfo?.userData?.userCompany || [];
+        let selectedCompanyObj = null;
+        if (this.selectCompany) {
+            selectedCompanyObj = userCompanies.find((c: any) => c.companyId === this.selectCompany);
         }
-      } catch (e) { }
-    }
-    const loginInfo = localStorage.getItem('loginInfo');
-    if (loginInfo) {
-      try {
-        const parsed = JSON.parse(loginInfo);
-        if (parsed?.userData?.profile) {
-          this.profileImageUrl = parsed.userData.profile;
-          return;
+        if (!selectedCompanyObj && userCompanies.length > 0) {
+            selectedCompanyObj = userCompanies[0];
+            this.selectCompany = selectedCompanyObj.companyId;
+            this.selectedCompany = selectedCompanyObj.company?.name || '';
         }
-      } catch (e) { }
+        this.branch = selectedCompanyObj?.userBranch || [];
+        const storedBranchId = localStorage.getItem('selectBranchId');
+        const storedBranchName = localStorage.getItem('selectedBranch');
+        let foundBranch = null;
+        if (storedBranchId && storedBranchName) {
+            foundBranch = this.branch.find((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranchName);
+        }
+        if (foundBranch) {
+            this.selectBranchId = foundBranch.branchId;
+            this.selectedBranch = foundBranch.branch?.branchCode || '';
+        } else {
+            this.selectBranchId = this.branch[0]?.branchId || '';
+            this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
+            localStorage.setItem('selectBranchId', this.selectBranchId);
+            localStorage.setItem('selectedBranch', this.selectedBranch);
+        }
     }
-    // 3. Fallback to default avatar
-  }
+
+    filterBranchesByCompany(companyId: string) {
+        const allBranches = this.loginInfo?.userData?.userBranch || [];
+        this.branch = allBranches.filter((b: any) => b.companyId === companyId);
+
+        // Restore branch from localStorage if it belongs to this company
+        const storedBranchId = localStorage.getItem('selectBranchId');
+        const storedBranch = localStorage.getItem('selectedBranch');
+        const branchExists = this.branch.some((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranch);
+
+        if (storedBranchId && storedBranch && branchExists) {
+            this.selectBranchId = storedBranchId as string;
+            this.selectedBranch = storedBranch as string;
+        } else {
+            this.selectBranchId = this.branch[0]?.branchId || '';
+            this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
+        }
+
+        const selectedCompanyObj = this.company.find((c: any) => c.companyId === companyId);
+        if (selectedCompanyObj) {
+            this.selectedCompany = selectedCompanyObj.company?.name || '';
+        }
+        this.selectCompany = companyId || '';
+        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+    }
+
+    onBranchSelect(branchCode: string, branchId?: string) {
+        this.selectedBranch = branchCode || '';
+        if (branchId) {
+            this.selectBranchId = branchId;
+        } else {
+            const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
+            this.selectBranchId = match?.branchId || '';
+        }
+        this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
+        setTimeout(() => {
+            this.router.navigate(['/dashboards/analytics']).then(() => {
+                window.location.reload();
+            });
+        }, 100);
+    }
+
+    setProfileImage() {
+        // 1. Check for uploaded profile image
+        const uploaded = localStorage.getItem('ProfileImage');
+        if (uploaded) {
+            this.profileImageUrl = uploaded;
+            return;
+        }
+        // 2. Check for login profile image
+        const loginDataInfo = localStorage.getItem('loginDataInfo');
+        if (loginDataInfo) {
+            try {
+                const parsed = JSON.parse(loginDataInfo);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) { }
+        }
+        const loginInfo = localStorage.getItem('loginInfo');
+        if (loginInfo) {
+            try {
+                const parsed = JSON.parse(loginInfo);
+                if (parsed?.userData?.profile) {
+                    this.profileImageUrl = parsed.userData.profile;
+                    return;
+                }
+            } catch (e) { }
+        }
+        // 3. Fallback to default avatar
+    }
 }
