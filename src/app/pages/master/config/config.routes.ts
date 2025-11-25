@@ -21,6 +21,7 @@ import { ServiceMasterFormComponent } from "./service-master/service-master-form
 import { JobMasterFormComponent } from "./job/job-master-form/job-master-form.component";
 import { ServiceEditComponent } from './service-master/service-edit.component';
 import { JobMasterEditComponent } from './job/job-master-edit/job-master-edit.component';
+import { EmployeeComponent } from "./employee/employee.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -195,6 +196,17 @@ export const CONFIG_ROUTES: Routes = [
         path: 'service/service-edit',
         data: { breadcrumb: 'Service/Sub Service Master Form' },
         component: ServiceEditComponent
-    }
+    },
+        {
+        path: 'employee',
+        data: { breadcrumb: 'Employee Master' },
+        component: EmployeeComponent,
+    },
+    {
+        path: 'employee/employee-form',
+        data: { breadcrumb: 'Employee Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 
 ]

@@ -1,4 +1,3 @@
-
 import { Component, inject, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -71,6 +70,12 @@ export class WorkEngineFormComponent implements OnInit {
     const state = this.location.getState() as any;
     if (state && state.initialValue) {
       this.mode = 'edit';
+      // Set valueBaseChecked from state (edit mode)
+      if (typeof state.initialValue.valueBase === 'boolean') {
+        this.valueBaseChecked = state.initialValue.valueBase;
+      } else {
+        this.valueBaseChecked = true;
+      }
       // Convert fromDate and toDate to Date objects if they are strings
       let fromDate = state.initialValue.fromDate;
       let toDate = state.initialValue.toDate;
@@ -99,6 +104,9 @@ export class WorkEngineFormComponent implements OnInit {
           }));
         });
       }
+    } else {
+      // Add mode: default to true
+      this.valueBaseChecked = true;
     }
     // Detect viewOnly mode from navigation state
     if (state && state.viewOnly) {
@@ -133,6 +141,7 @@ export class WorkEngineFormComponent implements OnInit {
       documentTypeId: formValue.documentTypeId,
       fromDate: formValue.fromDate ? new Date(formValue.fromDate).toISOString() : null,
       toDate: formValue.toDate ? new Date(formValue.toDate).toISOString() : null,
+      valueBase: this.valueBaseChecked,
       levels: (formValue.details || []).map((row: any) => ({
         levelId: row.levelId,
         level: row.level, // If you have a 'level' property
@@ -160,7 +169,20 @@ export class WorkEngineFormComponent implements OnInit {
       }
     });
   }
-
+  valueBaseChecked = true;
+  onValueBaseChange(event: Event) {
+    const input = event?.target as HTMLInputElement | null;
+    this.valueBaseChecked = !!input && !!input.checked;
+    if (!this.valueBaseChecked && this.details?.length) {
+      // Set all from/to to 0 and make non-editable
+      for (let i = 0; i < this.details.length; i++) {
+        const rowCtrl = this.details.at(i);
+        rowCtrl.get('from')?.setValue(0);
+        rowCtrl.get('to')?.setValue(0);
+      }
+    }
+    // If checked, fields become editable again (no value change)
+  }
   loadDocumentTypeOptions() {
     const url = environment.baseUrl + 'quick/search-generalCode';
     const payload = { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' };

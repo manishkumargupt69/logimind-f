@@ -1,5 +1,5 @@
-<div class="card w-full mt-1.5 p-8">
   <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="card w-full mt-1.5 p-8">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1.5 mb-0.5rem">
@@ -12,7 +12,7 @@
             </ng-container>
           </div>
         </div>
-        <hr *ngIf="!last" class="my-8 border-gray-300" />
+        <div *ngIf="!last" class="my-5 border-gray-300"></div>
       </ng-container>
     </ng-container>
 
@@ -604,6 +604,7 @@
   </div>
   </div>
 </div>
+</div>
 
     <!-- Confirmation Dialog for Delete -->
     <p-confirmDialog></p-confirmDialog>
@@ -660,4 +661,3 @@
       </div>
     </p-dialog>
   </form>
-</div>

@@ -120,6 +120,31 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  private setupFullNameAutoFill() {
+    // Only for employee master and if fullName field exists
+    if (this.master !== 'employee' || !this.form) return;
+    const firstNameCtrl = this.form.get('firstName');
+    const middleNameCtrl = this.form.get('middleName');
+    const lastNameCtrl = this.form.get('lastName');
+    const fullNameCtrl = this.form.get('fullName');
+    if (!firstNameCtrl || !lastNameCtrl || !fullNameCtrl) return;
+    const updateFullName = () => {
+      const first = firstNameCtrl.value ? String(firstNameCtrl.value).trim() : '';
+      const middle = middleNameCtrl ? String(middleNameCtrl.value || '').trim() : '';
+      const last = lastNameCtrl.value ? String(lastNameCtrl.value).trim() : '';
+      let fullName = '';
+      if (first && last && middle) fullName = `${first} ${middle} ${last}`;
+      else if (first && last) fullName = `${first} ${last}`;
+      else if (first) fullName = first;
+      else if (last) fullName = last;
+      fullNameCtrl.setValue(fullName, { emitEvent: false });
+    };
+    firstNameCtrl.valueChanges.subscribe(updateFullName);
+    if (middleNameCtrl) middleNameCtrl.valueChanges.subscribe(updateFullName);
+    lastNameCtrl.valueChanges.subscribe(updateFullName);
+    // Initial fill
+    updateFullName();
+  }
   // Helper for viewOnly dropdown display
   getDropdownDisplayValue(field: any): string {
     const value = this.form?.get(field.name)?.value;
@@ -776,6 +801,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
     this.buildForm();
+    this.setupFullNameAutoFill();
     // Setup GST autofill for gstDetail tabular form (add/edit row form)
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
     // Setup GST autofill for gstDetail tabular rows (company master)
