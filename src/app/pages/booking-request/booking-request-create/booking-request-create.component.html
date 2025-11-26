@@ -127,49 +127,28 @@
                     Customer Name is required
                   </div>
                 </div>
-              
-              <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
-                <label for="transportServiceTypeId">
-                  Transportation Service Type <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
-                </label>
-                <p-select 
-                  id="transportServiceTypeId" 
-                  [options]="transportServiceTypeOptions" 
-                  formControlName="transportServiceTypeId"
-                  placeholder="Select Service Type (FTL, PTL etc.)"
-                 class="w-full"
-                  optionLabel="label"
-                  optionValue="value"
-                  [filter]="'true'"
-                  (onFilter)="onTransportServiceTypeTypeahead($event)"
-                    ></p-select>
-                <div class="error-message" *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
-                  Transportation Service Type is required
+
+                <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
+                  <label for="customerContractId">
+                    Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
+                  </label>
+                  <p-select 
+                    id="customerContractId" 
+                    [options]="customerContractOptions" 
+                    [readonly]="true"
+                    formControlName="customerContractId"
+                    placeholder="Select Customer Contract"
+                    class="w-full readonly-field"
+                    [showClear]="true"
+                    optionLabel="label"
+                    optionValue="value"
+                  ></p-select>
+                  <div class="error-message" *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
+                    Customer Contract is required
+                  </div>
                 </div>
-              </div>
-              
-              <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
-                <label for="transportSubServiceId">
-                  Transportation Sub Service Type <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
-                </label>
-                <p-select 
-                  id="transportSubServiceId" 
-                  [options]="transportSubServiceIdOptions" 
-                  formControlName="transportSubServiceId"
-                  placeholder="Select Sub Service Type"
-                  class="w-full"
-                  optionLabel="label"
-                  optionValue="value"
-                  [filter]="'true'"
-                  (onFilter)="onTransportSubServiceIdTypeahead($event)"
-                ></p-select>
-                <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
-                  Transportation Sub Service Type is required
-                </div>
-              </div>
-              
-          
-                
+
+
                 <div class="form-field" *ngIf="isFieldVisible('consignorName')">
                   <label for="consignorName">
                     Consignor Name <span class="required" *ngIf="isFieldRequired('consignorName')">*</span>
@@ -184,7 +163,7 @@
                   optionLabel="label"
                   optionValue="label"
                   [filter]="true"
-                  (onFilter)="onConsignorDropdownTypeahead($event)">
+                  (onFilter)="onConsignorDropdownTypeahead($event, 'consignor')">
                 </p-select>
                   <div class="error-message" *ngIf="bookingForm.get('consignorName')?.invalid && bookingForm.get('consignorName')?.touched">
                     Consignor Name is required
@@ -207,13 +186,13 @@
                     Consignor Address is required
                   </div>
                 </div>
-                
 
-                <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
+
+                 <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
                   <label for="consigneeId">
                     Consignee Name <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
                   </label>
-                                   <p-select 
+                    <p-select 
                     id="consigneeId" 
                     [options]="consigneeOptions" 
                     formControlName="consigneeId"
@@ -223,7 +202,7 @@
                     optionLabel="label"
                     optionValue="value"
                     [filter]="true"
-                  (onFilter)="onConsigneeDropdownTypeahead($event)">
+                  (onFilter)="onConsigneeDropdownTypeahead($event, 'consignee')">
                  </p-select>
                   <div class="error-message" *ngIf="bookingForm.get('consigneeId')?.invalid && bookingForm.get('consigneeId')?.touched">
                     Consignee Name is required
@@ -246,6 +225,69 @@
                     Consignee Address is required
                   </div>
                 </div>
+
+
+              
+              <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
+                <label for="transportServiceTypeId">
+                  Transportation Service <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
+                </label>
+                <p-select 
+                  id="transportServiceTypeId" 
+                  [options]="transportServiceTypeOptions" 
+                  formControlName="transportServiceTypeId"
+                  placeholder="Select Service (FTL, PTL etc.)"
+                 class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="'true'"
+                  (onFilter)="onTransportServiceTypeTypeahead($event)"
+                    ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
+                  Transportation Service is required
+                </div>
+              </div>
+              
+              <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
+                <label for="transportSubServiceId">
+                  Transportation Sub Service <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
+                </label>
+                <p-select 
+                  id="transportSubServiceId" 
+                  [options]="transportSubServiceIdOptions" 
+                  formControlName="transportSubServiceId"
+                  placeholder="Select Sub Service"
+                  class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="'true'"
+                  (onFilter)="onTransportSubServiceIdTypeahead($event)"
+                ></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
+                  Transportation Sub Service is required
+                </div>
+              </div>
+
+            <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
+                  <label for="riskCoverId">
+                    Risk Cover <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
+                  </label>
+                <p-select 
+                  id="riskCoverId" 
+                  [options]="riskCoverOptions" 
+                  formControlName="riskCoverId"
+                  placeholder="Select Risk Cover (Carrier or Customer)"
+                    class="w-full"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter] = "'true'"
+                  (onFilter)="onRiskCoverTypeahead($event)"
+                  ></p-select>
+                  <div class="error-message" *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
+                    Risk Cover is required
+                  </div>
+                </div>
+
               
                 
                 <div class="form-field" *ngIf="isFieldVisible('pickupDateTime')">
@@ -277,6 +319,7 @@
                     id="edd" 
                     formControlName="edd"
                     dateFormat="dd-M-yy"
+                    (onSelect)="getRDDMinDate($event)"
                     [minDate]="isEditMode ? null : today"
                     placeholder="System Calculated"
                     class="w-full"
@@ -299,7 +342,7 @@
                     dateFormat="dd-M-yy"
                     placeholder="Select RDD (Cannot be earlier than EDD)"
                     class="w-full"
-                    [minDate]="isEditMode ? null : today"
+                    [minDate]="isEditMode ? null : minRdd"
                     [style]="{
                       'minHeight': '2.5rem',
                       'maxWidth': '24.5rem',
@@ -310,76 +353,18 @@
                     RDD is required and cannot be earlier than EDD
                   </div>
                 </div>
-                
-                <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
-                  <label for="riskCoverId">
-                    Risk Cover <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
+
+                <div class="form-field" *ngIf="isFieldVisible('needPickup')">
+                  <label for="needPickup">
+                    Need Pickup Request
                   </label>
-                <p-select 
-                  id="riskCoverId" 
-                  [options]="riskCoverOptions" 
-                  formControlName="riskCoverId"
-                  placeholder="Select Risk Cover (Carrier or Customer)"
-                    class="w-full"
-                  optionLabel="label"
-                  optionValue="value"
-                  [filter] = "'true'"
-                  (onFilter)="onRiskCoverTypeahead($event)"
-                  ></p-select>
-                  <div class="error-message" *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
-                    Risk Cover is required
-                  </div>
+                  <p-checkbox 
+                    id="needPickup" 
+                    formControlName="needPickup"
+                    binary="true"
+                  ></p-checkbox>
                 </div>
                 
-                <div class="form-field" *ngIf="isFieldVisible('brStatusId')">
-                    <label for="brStatusId">
-                      BR Status
-                    </label>
-                    <ng-container *ngIf="!isEditMode">
-                      <p-select
-                        id="brStatusId"
-                        [options]="bookingStatusOptions"
-                        formControlName="brStatusId"
-                        optionLabel="label"
-                        optionValue="value"
-                        class="w-full"
-                        [disabled] = "true"
-                        [readonly]="true"
-                      ></p-select>
-                    
-                    </ng-container>
-                    <ng-container *ngIf="isEditMode">
-                      <p-select 
-                        id="brStatusId" 
-                        [options]="bookingStatusOptions" 
-                        formControlName="brStatusId"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                        [showClear]="true"
-                      ></p-select>
-                    
-                    </ng-container>
-                </div>
-                <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
-                  <label for="customerContractId">
-                    Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
-                  </label>
-                  <p-select 
-                    id="customerContractId" 
-                    [options]="customerContractOptions" 
-                    [readonly]="true"
-                    formControlName="customerContractId"
-                    placeholder="Select Customer Contract"
-                    class="w-full readonly-field"
-                    [showClear]="true"
-                    optionLabel="label"
-                    optionValue="value"
-                  ></p-select>
-                  <div class="error-message" *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
-                    Customer Contract is required
-                  </div>
-                </div>
                 <div class="form-field" *ngIf="isFieldVisible('bookingBranchId')">
                   <label for="bookingBranchId">
                     Booking Branch <span class="required" *ngIf="isFieldRequired('bookingBranchId')">*</span>
@@ -415,7 +400,7 @@
                     Serving/Origin Branch is required
                   </div>
                 </div>
-                <div class="form-field" *ngIf="isFieldVisible('servingBranchId')">
+                <!-- <div class="form-field" *ngIf="isFieldVisible('servingBranchId')">
                   <label for="pickupBranchId">
                     Pick Up Branch <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
                   </label>
@@ -428,7 +413,7 @@
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
-                </div>
+                </div> -->
                 <div class="form-field" *ngIf="isFieldVisible('deliveryBranchId')">
                   <label for="deliveryBranchId">
                     Delivery Branch <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
@@ -448,6 +433,39 @@
                     Delivery Branch is required
                   </div>
                 </div>
+
+                <div class="form-field" *ngIf="isFieldVisible('brStatusId')">
+                    <label for="brStatusId">
+                      BR Status
+                    </label>
+                    <ng-container *ngIf="!isEditMode">
+                      <p-select
+                        id="brStatusId"
+                        [options]="bookingStatusOptions"
+                        formControlName="brStatusId"
+                        optionLabel="label"
+                        optionValue="value"
+                        class="w-full"
+                        [disabled] = "true"
+                        [readonly]="true"
+                      ></p-select>
+                    
+                    </ng-container>
+                    <ng-container *ngIf="isEditMode">
+                      <p-select 
+                        id="brStatusId" 
+                        [options]="bookingStatusOptions" 
+                        formControlName="brStatusId"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [showClear]="true"
+                      ></p-select>
+                    
+                    </ng-container>
+                </div>
+
+
               <div class="form-field full-width" *ngIf="isFieldVisible('BookingService')">
                 <label for="BookingService">
                   Additional Services <span class="required" *ngIf="isFieldRequired('BookingService')">*</span>
