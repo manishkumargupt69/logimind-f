@@ -97,45 +97,45 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
    * @returns true if duplicate exists, false otherwise
    */
   isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any, editingIndex: number | null): boolean {
-  if (!array || !newValue) return false;
+    if (!array || !newValue) return false;
 
-  const keyList = Array.isArray(keys) ? keys : [keys];
-  
-  return array.controls.some((control, idx) => {
-    // If editing and the index is the same as the one being edited, skip the duplicate check
-    if (editingIndex !== null && editingIndex !== -1 && idx === editingIndex) {
-      return false;
-    }
+    const keyList = Array.isArray(keys) ? keys : [keys];
 
-    let duplicateField: string | null = null;
-    const isDuplicate = keyList.every(key => {
-      let result;
-      if (key === 'dimensions') {
-        const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-        const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-        result = valA === valB;
-      } else {
-        result = control.get(key)?.value === newValue[key];
+    return array.controls.some((control, idx) => {
+      // If editing and the index is the same as the one being edited, skip the duplicate check
+      if (editingIndex !== null && editingIndex !== -1 && idx === editingIndex) {
+        return false;
       }
 
-      if (!result && duplicateField === null) duplicateField = key;
-      return result;
-    });
-
-    if (isDuplicate) {
-      console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
-      keyList.forEach(key => {
-        let valA = control.get(key)?.value;
-        let valB = newValue[key];
+      let duplicateField: string | null = null;
+      const isDuplicate = keyList.every(key => {
+        let result;
         if (key === 'dimensions') {
-          valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
-          valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          const valA = (control.get(key)?.value || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          const valB = (newValue[key] || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          result = valA === valB;
+        } else {
+          result = control.get(key)?.value === newValue[key];
         }
-      });
-    }
 
-    return isDuplicate;
-  });
+        if (!result && duplicateField === null) duplicateField = key;
+        return result;
+      });
+
+      if (isDuplicate) {
+        console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
+        keyList.forEach(key => {
+          let valA = control.get(key)?.value;
+          let valB = newValue[key];
+          if (key === 'dimensions') {
+            valA = (valA || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+            valB = (valB || '').replace(/\s+/g, '').replace(/\.0+$/g, '');
+          }
+        });
+      }
+
+      return isDuplicate;
+    });
   }
 
   previewedDocumentUrl: string | null = null;
@@ -209,6 +209,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
+  documentTypeOptionsConfig: any;
   containsOptions: any[] = [];
 
   // Additional Services Reorder
@@ -319,7 +320,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempChargeForm = this.fb.group({
       chargeTypeId: ['', [Validators.required]],
       chargeRate: [null, [Validators.required, Validators.min(1)]],
-      chargeName:[''],
+      chargeName: [''],
       chargeable: [null, [Validators.required, Validators.min(1)]],
       UOMId: ['', [Validators.required]],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
@@ -328,9 +329,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       totalAmount: [null, [Validators.required, Validators.min(1)]]
     });
 
-     this.tempArticleForm = this.fb.group({
+    this.tempArticleForm = this.fb.group({
       articleId: ['', [Validators.required]],
-      articleName:[''],
+      articleName: [''],
       quantity: [null, [Validators.required, Validators.min(1)]],
       unitPrice: [''],
       totalPrice: ['']
@@ -527,9 +528,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.updateBookingLocation(branchCode, branchId);
       });
 
-      this.bookingForm.get('edd')?.valueChanges.subscribe(edd => {
-        this.getRDDMinDate(edd);
-      });
+    this.bookingForm.get('edd')?.valueChanges.subscribe(edd => {
+      this.getRDDMinDate(edd);
+    });
 
     // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
@@ -591,7 +592,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         shipmentDetails: true,
         invoice: true,
         attachments: true,
-        articles:true,
+        articles: true,
         BookingService: { include: { service: true } }
       },
     }
@@ -1191,6 +1192,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'Customs Declaration', value: 'Customs Declaration' },
       { label: 'Other', value: 'Other' }
     ];
+    this.documentTypeOptionsConfig = {
+      staticOptions: this.documentTypeOptions,
+      labelField: 'label',
+      valueField: 'value'
+    };
 
     // Packing type options (keeping for backward compatibility)
     this.packingTypeOptions = [
@@ -1304,7 +1310,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Check for duplicate by all required fields
     const requiredFields = ['chargeTypeId'];
-    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value,this.editingChargeIndex)) {
+    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
       this.showErrorMessage('Duplicate charge entry not allowed.');
       return;
     }
@@ -1357,8 +1363,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   editArticle(index: number): void {
-    let selectedArticle=this.ArticleArray.at(index);
-    this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}]
+    let selectedArticle = this.ArticleArray.at(index);
+    this.articleTypeOptions = [{ label: selectedArticle.get('articleName')?.value, value: selectedArticle.get('articleId')?.value }]
     this.editArrayItemGeneric(this.ArticleArray, this.tempArticleForm, index, 'Article');
     this.editingArticleIndex = index;
   }
@@ -1395,7 +1401,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Check for duplicate by all required fields
     const requiredFields = ['articleId'];
-    if (this.isDuplicateEntry(this.ArticleArray, requiredFields, this.tempArticleForm.value,this.editingArticleIndex)) {
+    if (this.isDuplicateEntry(this.ArticleArray, requiredFields, this.tempArticleForm.value, this.editingArticleIndex)) {
       this.showErrorMessage('Duplicate charge entry not allowed.');
       return;
     }
@@ -1457,7 +1463,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Check for duplicate by all required fields
     const requiredFields = ['instructionType'];
-    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value,this.editingInstructionIndex)) {
+    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value, this.editingInstructionIndex)) {
       this.showErrorMessage('Duplicate instruction entry not allowed.');
       return;
     }
@@ -1585,7 +1591,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
     const requiredFields = ['ghuid'];
-    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value,this.editingShipmentIndex)) {
+    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value, this.editingShipmentIndex)) {
       this.showErrorMessage('Duplicate goods entry not allowed.');
       return;
     }
@@ -1649,7 +1655,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Check for duplicate by all required fields (excluding current index)
     const requiredFields = ['invoiceNumber'];
-    if (this.isDuplicateEntry(this.invoiceArray, requiredFields, this.tempInvoiceForm.value,this.editingInvoiceIndex)) {
+    if (this.isDuplicateEntry(this.invoiceArray, requiredFields, this.tempInvoiceForm.value, this.editingInvoiceIndex)) {
       this.showErrorMessage('Duplicate invoice entry not allowed.');
       return;
     }
@@ -2380,7 +2386,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  onConsignorDropdownTypeahead(event: any,type: string): void {
+  onConsignorDropdownTypeahead(event: any, type: string): void {
     this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
 
@@ -2398,46 +2404,46 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     payload.include = {
       state: { select: { name: true } },
       city: { select: { name: true } },
-      postalCode: {select: {code: true} }
+      postalCode: { select: { code: true } }
     }
-    
+
     if (payload.filter) {
       delete payload.filter;
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
-        if(type === 'consignor'){
+        if (type === 'consignor') {
           this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
             label: item?.nameCode || item?.contactPerson || 'Unknown',
             value: item?.id,
             data: item
           }));
-        } else if(type === 'consignee'){
+        } else if (type === 'consignee') {
           this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
             label: item?.nameCode || item?.contactPerson || 'Unknown',
             value: item?.id,
             data: item
-        }));
-        }else {
-           this.consigneeOptions = this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
+          }));
+        } else {
+          this.consigneeOptions = this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
             label: item?.nameCode || item?.contactPerson || 'Unknown',
             value: item?.id,
             data: item
           }));
         }
-        
+
       }, (error: any) => {
-        if(type === 'consignor'){
+        if (type === 'consignor') {
           this.consignorOptions = [];
-        } else if(type === 'consignee'){
+        } else if (type === 'consignee') {
           this.consigneeOptions = [];
-        }else {
+        } else {
           this.consigneeOptions = this.consignorOptions = [];
         }
       });
   }
   // Typeahead handler for the consignee dropdown
-  onConsigneeDropdownTypeahead(event: any,type: string): void {
+  onConsigneeDropdownTypeahead(event: any, type: string): void {
     this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
 
@@ -2460,13 +2466,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   getFormattedAddress(addressObj: any): string {
-  const parts = [
-    addressObj.address?.trim(),
-    addressObj.city?.name?.trim(),
-    addressObj.state?.name?.trim()
-  ];
+    const parts = [
+      addressObj.address?.trim(),
+      addressObj.city?.name?.trim(),
+      addressObj.state?.name?.trim()
+    ];
 
-  let result = parts.filter(Boolean).join(", ");
+    let result = parts.filter(Boolean).join(", ");
 
     const postal = addressObj.postalCode?.code?.trim();
     if (postal) {
@@ -2587,12 +2593,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadArticleTypeOptions(event?.filter ?? '');
   }
   loadArticleTypeOptions(searchTerm: string = ''): void {
-    if(searchTerm && searchTerm.length < 2){
+    if (searchTerm && searchTerm.length < 2) {
       return;
     }
     const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
     const payload: any = {
-      search: {name: searchTerm||''},
+      search: { name: searchTerm || '' },
     };
     this.commonFunctionService.searchDropdown(endpoint, payload)
       .subscribe((response: any) => {
@@ -2606,7 +2612,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
-  
+
 
   // Typeahead handler and loader for Charge Type
   onChargeTypeTypeahead(event: any): void {
@@ -2912,10 +2918,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuName: selectedOption?.data?.name,
         ghuid: selectedOption?.value,
       });
-      if(selectedOption?.data?.ghuCode?.serialNumber){
+      if (selectedOption?.data?.ghuCode?.serialNumber) {
         this.tempShipmentForm.get('ghuSrNo')?.setValidators([Validators.required]);
         this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
-      }else{
+      } else {
         this.tempShipmentForm.get('ghuSrNo')?.clearValidators();
         this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
       }
@@ -3106,11 +3112,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   getRDDMinDate(edd: Date | null): void {
-      if (edd) {
-        this.minRdd = new Date(edd); // Update minRdd with EDD value
-      } else {
-        this.minRdd = this.today; // If EDD is empty, default to today
-      }
+    if (edd) {
+      this.minRdd = new Date(edd); // Update minRdd with EDD value
+    } else {
+      this.minRdd = this.today; // If EDD is empty, default to today
+    }
   }
 
   // Centralized loader for TransportServiceType with typeahead and common service
@@ -3463,7 +3469,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       } else {
         this.displayArticleArray.push({ ...values });
       }
-    }else if (array === this.instructionsArray) {
+    } else if (array === this.instructionsArray) {
       if (index < this.displayInstructionsArray.length) {
         this.displayInstructionsArray[index] = { ...values };
       } else {

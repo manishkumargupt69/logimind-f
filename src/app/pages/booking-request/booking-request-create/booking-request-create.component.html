@@ -1622,7 +1622,7 @@
               <!-- Reusable File Upload Component -->
               <app-file-upload
                 [config]="fileUploadConfig"
-                [documentTypeOptions]="documentTypeOptions"
+                [documentTypeOptionsConfig]="documentTypeOptionsConfig"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)"
                 (filePreview)="onFilePreview($event)"
