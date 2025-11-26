@@ -6863,7 +6863,7 @@ export class MasterFieldConfigService {
                       transformType: 'uppercase'
                     },
                     {
-                      name: 'gstStateId',
+                      name: 'stateId',
                       label: 'State Name',
                       colClass: 'col-span-3',
                       type: 'select',
@@ -6882,7 +6882,7 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'state/search-state',
                         optionLabel: 'nameCode',
-
+                        // parentField: 'countryId',
                         optionValue: 'id',
                         payload: {
                           sortBy: 'nameCode',
@@ -16685,12 +16685,12 @@ export class MasterFieldConfigService {
       ]
     }
 
-  if(master === 'employee') {
-    return [
-      {
-        group: 'Basic Information',
-        fields: [
-          {
+    if (master === 'employee') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
               name: 'firstName',
               label: 'First Name',
               colClass: 'col-span-3',
@@ -16705,7 +16705,7 @@ export class MasterFieldConfigService {
                   required: 'First name is required',
                   pattern: 'First name can only contain letters, spaces, hyphens, underscores, and dots'
                 }
-               },
+              },
               placeholder: 'Enter First Name',
               specialCase: './-_',
               transformType: 'capitalWithNumber'
@@ -16724,7 +16724,7 @@ export class MasterFieldConfigService {
                 errorMessages: {
                   pattern: 'Middle name can only contain letters, spaces, hyphens, underscores, and dots'
                 }
-               },
+              },
               placeholder: 'Enter Middle Name',
               specialCase: './-_',
               transformType: 'capitalWithNumber'
@@ -16872,8 +16872,8 @@ export class MasterFieldConfigService {
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
                 }
               },
             },
@@ -16936,10 +16936,10 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-        ]
-      }
-    ]
-  }
+          ]
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
 
