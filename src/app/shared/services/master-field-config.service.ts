@@ -7266,30 +7266,30 @@ export class MasterFieldConfigService {
           transformType: 'none',
           placeholder: 'RFP Date'
         },
-        // {
-        //   name: 'categoryId',
-        //   label: 'Category',
-        //   colClass: 'col-span-3',
-        //   type: 'select',
-        //   config: {
-        //     type: 'select',
-        //     editable: true,
-        //     validations: {
-        //       required: true
-        //     },
-        //     errorMessages: {
-        //       required: 'Category is required'
-        //     }
-        //   },
-        //   options: {
-        //     type: 'dynamic',
-        //     endpoint: 'quick/search-generalCode',
-        //     payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
-        //     optionLabel: 'codeValue',
-        //     optionValue: 'id'
-        //   },
-        //   placeholder: 'Select Category',
-        // },
+        {
+          name: 'categoryId',
+          label: 'Category',
+          colClass: 'col-span-3',
+          type: 'select',
+          config: {
+            type: 'select',
+            editable: true,
+            validations: {
+              required: true
+            },
+            errorMessages: {
+              required: 'Category is required'
+            }
+          },
+          options: {
+            type: 'dynamic',
+            endpoint: 'quick/search-generalCode',
+            payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+            optionLabel: 'codeValue',
+            optionValue: 'id'
+          },
+          placeholder: 'Select Category',
+        },
         {
           name: 'contractStartDate',
           label: 'Contract Start Date',
