@@ -664,3 +664,12 @@ export const EMPLOYEE_ENDPOINTS = {
     DELETE: `employee/delete-employee`,
     GET_DETAIL: `employee/details-employee`
 };
+export const CHANGE_LOG_CONFIG_ENDPOINTS = {
+    ADD: `changeLogConfig/save-changeLogConfig`,
+    GET_ALL: `changeLogConfig/search-changeLogConfig`,
+    GET_DETAIL: `changeLogConfig/details-changeLogConfig`
+};
+export const GET_TABLE_SETTINGS = {
+    GET_ALL: `tableSetting/search-tableSetting`,
+    GET_DETAIL : `tableSetting/get-effective-setting`
+}
