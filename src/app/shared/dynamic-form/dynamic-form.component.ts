@@ -26,6 +26,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { CommonFunctionService } from '../services/common-function.service';
+import { FileUploadComponent } from '../components/file-upload';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -113,7 +114,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule
+    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -179,10 +180,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // For company master with gstDetail or vendorBranches tabular field
     if (!this.form) return;
     const mainPanControl = this.form.get('panNo');
-    // Helper to get state code from stateId or gstStateId
+    // Helper to get state code from stateId only
     const getStateCode = (stateId: string) => {
-      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId) ||
-        this.fieldOptions['gstStateId']?.find((s: any) => s.id === stateId);
+      const stateOpt = this.fieldOptions['stateId']?.find((s: any) => s.id === stateId);
       return stateOpt?.stateCode || '';
     };
 
@@ -195,8 +195,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         let pan = tabularForm.get('panNo')?.value;
         if (!pan && mainPanControl) pan = mainPanControl.value;
         pan = pan ? String(pan).toUpperCase() : '';
-        // Support both stateId and gstStateId
-        const stateId = tabularForm.get('stateId')?.value || tabularForm.get('gstStateId')?.value;
+        // Only use stateId
+        const stateId = tabularForm.get('stateId')?.value;
         const gstControl = tabularForm.get('gstNo');
         if (!pan || pan.length < 10 || !stateId || !gstControl) return;
         const stateCode = getStateCode(stateId);
@@ -213,9 +213,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Listen to both PAN in tabular and main form
       if (mainPanControl) mainPanControl.valueChanges.subscribe(() => updateTabularGST());
       if (tabularForm.get('panNo')) tabularForm.get('panNo')?.valueChanges.subscribe(() => updateTabularGST());
-      // Listen to both stateId and gstStateId changes
+      // Listen to stateId changes only
       if (tabularForm.get('stateId')) tabularForm.get('stateId')?.valueChanges.subscribe(() => updateTabularGST());
-      if (tabularForm.get('gstStateId')) tabularForm.get('gstStateId')?.valueChanges.subscribe(() => updateTabularGST());
     };
 
     // Apply to both gstDetail and vendorBranches if present
@@ -3836,29 +3835,44 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (!item || !column) return '';
 
     const rawValue = item[column.name];
-    if (!rawValue) return '';
+    if (rawValue === null || rawValue === undefined) return '';
 
     const isMulti = Array.isArray(rawValue);
 
     const getNestedValue = (obj: any, path: any): any => {
       if (!obj || !path) return '';
       if (typeof path === 'function') {
-        try {
-          return path(obj);
-        } catch {
-          return '';
-        }
+        try { return path(obj); } catch { return ''; }
       }
       if (typeof path !== 'string') return obj[path] ?? '';
       return path.split('.').reduce((acc, key) => acc && acc[key], obj);
     };
 
+    // Try to infer the nested object key (e.g., city, state, postalCode) from column name
+    const getNestedObjectLabel = (item: any, column: any): string | undefined => {
+      let baseKey = column.name;
+      if (baseKey.endsWith('Id')) baseKey = baseKey.slice(0, -2);
+      baseKey = baseKey.charAt(0).toLowerCase() + baseKey.slice(1);
+      const nestedObj = item[baseKey];
+      if (nestedObj && typeof nestedObj === 'object') {
+        return (
+          nestedObj.nameCode ||
+          nestedObj.name ||
+          nestedObj.code ||
+          nestedObj.codeValue ||
+          nestedObj.label ||
+          nestedObj.value ||
+          undefined
+        );
+      }
+      return undefined;
+    };
+
     const getLabel = (value: any): string => {
       let options: any[] = [];
 
-      // Support dynamic, dependent, and static options
       if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
-        const fieldName = this.findTabularFieldNameForColumn(column); // This must return correct tabular field name
+        const fieldName = this.findTabularFieldNameForColumn(column);
         const optionsKey = `tabular_${fieldName}_${column.name}`;
         options = this.fieldOptions[optionsKey] || [];
       } else if (Array.isArray(column.options?.data)) {
@@ -3868,17 +3882,30 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const optionValue = column.options?.optionValue || 'value';
       const optionLabel = column.options?.optionLabel || 'label';
 
+      // If value is an object, try to extract label directly
+      if (typeof value === 'object' && value !== null) {
+        const label = getNestedValue(value, optionLabel) || value.nameCode || value.name || value.label || value.code || value.codeValue;
+        if (label) return label;
+      }
+
+      // Otherwise, look up in options
       const match = options.find(opt => getNestedValue(opt, optionValue) === value);
-      return match ? getNestedValue(match, optionLabel) : value;
+      if (match) return getNestedValue(match, optionLabel);
+
+      // fallback: show value as string
+      return value !== undefined && value !== null ? String(value) : '';
     };
 
     if (isMulti) {
-      return rawValue.map((val: any) => getLabel(val)).join(', ');
+      return rawValue.map((val: any) => getLabel(val)).filter(Boolean).join(', ');
     }
+
+    // Prefer nested object label if present
+    const nestedLabel = getNestedObjectLabel(item, column);
+    if (nestedLabel) return nestedLabel;
 
     return getLabel(rawValue);
   }
-
 
 
 
