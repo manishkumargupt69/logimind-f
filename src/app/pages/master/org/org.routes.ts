@@ -168,12 +168,12 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'work-engine',
-        data: { breadcrumb: 'WorkFlow Engine' },
+        data: { breadcrumb: 'WorkFlow' },
         component: WorkEngineComponent
     },
     {
         path: 'work-engine/work-engine-form',
-        data: { breadcrumb: 'WorkFlow Engine Form' },
+        data: { breadcrumb: 'WorkFlow Form' },
         component: WorkEngineFormComponent,
         // canActivate: [FormAccessGuard]
     },
