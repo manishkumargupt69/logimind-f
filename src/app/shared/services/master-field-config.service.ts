@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { environment } from '../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -7135,6 +7136,27 @@ export class MasterFieldConfigService {
     if (master === 'customerContract') {
       return [
         {
+          name: 'documents',
+          label: 'Documents',
+          colClass: 'col-span-12',
+          config: {
+            type: 'file-upload',
+            editable: true,
+            multipleFiles: true,
+            allowedFileTypes: ['.pdf', '.jpg', '.png'],
+            groupByDocumentType: true,
+            showDownload: true,
+            showDelete: true,
+            viewMode: 'both',
+            documentTypeOptionsConfig: {
+              apiUrl: environment.baseUrl + 'quick/search-generalCode',
+              payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+              labelField: 'codeValue',
+              valueField: 'id'
+            },
+          }
+        },
+        {
           name: 'contractName',
           label: 'Contract Name',
           colClass: 'col-span-3',
@@ -7244,30 +7266,30 @@ export class MasterFieldConfigService {
           transformType: 'none',
           placeholder: 'RFP Date'
         },
-        {
-          name: 'categoryId',
-          label: 'Category',
-          colClass: 'col-span-3',
-          type: 'select',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Category is required'
-            }
-          },
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'id'
-          },
-          placeholder: 'Select Category',
-        },
+        // {
+        //   name: 'categoryId',
+        //   label: 'Category',
+        //   colClass: 'col-span-3',
+        //   type: 'select',
+        //   config: {
+        //     type: 'select',
+        //     editable: true,
+        //     validations: {
+        //       required: true
+        //     },
+        //     errorMessages: {
+        //       required: 'Category is required'
+        //     }
+        //   },
+        //   options: {
+        //     type: 'dynamic',
+        //     endpoint: 'quick/search-generalCode',
+        //     payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+        //     optionLabel: 'codeValue',
+        //     optionValue: 'id'
+        //   },
+        //   placeholder: 'Select Category',
+        // },
         {
           name: 'contractStartDate',
           label: 'Contract Start Date',

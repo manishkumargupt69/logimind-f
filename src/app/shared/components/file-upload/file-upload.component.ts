@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Subject, takeUntil } from 'rxjs';
@@ -12,6 +13,15 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
+
+export interface DropdownOptionsConfig {
+  apiUrl?: string; // If provided, fetch options from here
+  staticOptions?: any[]; // If provided, use these options
+  labelField?: string; // e.g. 'name' or 'label'
+  valueField?: string; // e.g. 'id' or 'value'
+  mapFn?: (item: any) => { label: string; value: any }; // Optional custom mapping
+  payload?: any; // Optional payload for POST requests
+}
 
 export interface FileUploadConfig {
   maxFileSize?: number; // in MB
@@ -55,7 +65,7 @@ export interface UploadedFile {
     TableModule,
     DialogModule,
     TooltipModule,
-    
+
   ]
 })
 export class FileUploadComponent implements OnInit, OnDestroy {
@@ -70,7 +80,14 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     groupByDocumentType: false
   };
 
-  @Input() documentTypeOptions: any[] = [];
+  /**
+   * Config for the document type dropdown. Supports static or dynamic (API) options.
+   * Example:
+   * { apiUrl: '/api/document-types', labelField: 'name', valueField: 'id' }
+   * or { staticOptions: [{id: 1, name: 'Invoice'}], labelField: 'name', valueField: 'id' }
+   */
+  @Input() documentTypeOptionsConfig?: DropdownOptionsConfig;
+  documentTypeOptions: any[] = [];
   @Input() existingFiles: UploadedFile[] = [];
   @Input() disabled: boolean = false;
 
@@ -82,7 +99,7 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   // Component state
   selectedFiles: UploadedFile[] = [];
   currentViewMode: 'grid' | 'list' = 'grid';
-  
+
   // Preview modals
   filePreviewVisible: boolean = false;
   currentPreviewFile: UploadedFile | null = null;
@@ -98,7 +115,8 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private http: HttpClient
   ) {
     this.documentForm = this.fb.group({
       documentType: ['', Validators.required],
@@ -108,6 +126,37 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Debug: Log the config received
+    console.log('[FileUploadComponent] documentTypeOptionsConfig:', this.documentTypeOptionsConfig);
+    // Fetch or set document type options dynamically
+    if (this.documentTypeOptionsConfig) {
+      if (this.documentTypeOptionsConfig.apiUrl) {
+        const payload = this.documentTypeOptionsConfig.payload || {};
+        this.http.post<any[]>(this.documentTypeOptionsConfig.apiUrl, payload).subscribe({
+          next: (data) => {
+            console.log('[FileUploadComponent] API response:', data);
+            if (!Array.isArray(data)) {
+              console.warn('[FileUploadComponent] API response is not an array. Check your endpoint or mapping. Raw response:', data);
+            }
+            this.documentTypeOptions = this.mapDropdownOptions(data);
+            console.log('[FileUploadComponent] documentTypeOptions after mapping:', this.documentTypeOptions);
+          },
+          error: (err) => {
+            console.error('[FileUploadComponent] Error fetching document type options:', err);
+            if (err && err.error) {
+              console.error('[FileUploadComponent] Error body:', err.error);
+            }
+            if (err.status === 200 && err.ok === false) {
+              console.error('[FileUploadComponent] Status 200 but ok=false. This usually means a CORS issue, invalid JSON, or a response type mismatch. Check the network response in dev tools.');
+            }
+          }
+        });
+      } else if (this.documentTypeOptionsConfig.staticOptions) {
+        this.documentTypeOptions = this.mapDropdownOptions(this.documentTypeOptionsConfig.staticOptions);
+        console.log('[FileUploadComponent] documentTypeOptions from staticOptions:', this.documentTypeOptions);
+      }
+    }
+
     // Map backend files (edit mode) to UploadedFile shape if needed
     this.selectedFiles = (this.existingFiles || []).map((file: any) => {
       // If already an UploadedFile (has objectURL or originalFile), return as is
@@ -120,7 +169,7 @@ export class FileUploadComponent implements OnInit, OnDestroy {
         const baseUrl = url.split('?')[0];
         const ext = baseUrl.split('.').pop()?.toLowerCase();
         if (ext === 'pdf') inferredType = 'application/pdf';
-        if (["jpg","jpeg","png","gif","bmp","webp"].includes(ext || '')) {
+        if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext || '')) {
           if (ext === 'jpg' || ext === 'jpeg') {
             inferredType = 'image/jpeg';
           } else if (ext) {
@@ -154,19 +203,56 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     this.cleanupObjectURLs();
   }
 
+  /**
+   * Maps raw options to {label, value} using config
+   */
+  private mapDropdownOptions(options: any): { label: string; value: any }[] {
+    if (!this.documentTypeOptionsConfig) return options;
+    // If options is an object with a 'data' property, use that if it's an array
+    if (options && typeof options === 'object' && !Array.isArray(options) && 'data' in options) {
+      if (Array.isArray(options.data)) {
+        options = options.data;
+      } else if (options.data && typeof options.data === 'object') {
+        // Try to find the first array property in options.data
+        const arrayKey = Object.keys(options.data).find(key => Array.isArray(options.data[key]));
+        if (arrayKey) {
+          options = options.data[arrayKey];
+        } else {
+          console.warn('[FileUploadComponent] options.data exists but contains no array. Keys:', Object.keys(options.data));
+          return [];
+        }
+      } else {
+        console.warn('[FileUploadComponent] options.data exists but is not an array or object. Keys:', Object.keys(options));
+        return [];
+      }
+    }
+    if (!Array.isArray(options)) {
+      console.warn('[FileUploadComponent] Dropdown options is not an array after extraction:', options, 'Keys:', options && typeof options === 'object' ? Object.keys(options) : undefined);
+      return [];
+    }
+    if (this.documentTypeOptionsConfig.mapFn) {
+      return options.map(this.documentTypeOptionsConfig.mapFn);
+    }
+    const labelField = this.documentTypeOptionsConfig.labelField || 'label';
+    const valueField = this.documentTypeOptionsConfig.valueField || 'value';
+    return options.map((opt: any) => ({
+      label: opt[labelField],
+      value: opt[valueField]
+    }));
+  }
   // File selection and validation
   onFileSelect(event: any) {
     if (this.disabled) return;
-    
+
     const files = Array.from(event.target.files) as File[];
     const currentFormValues = this.documentForm.value;
-    
+
     // If no document type is selected, don't upload
     if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
       console.warn('Please select document type and enter document number before uploading files');
       return;
     }
-    
+
     files.forEach(file => {
       if (this.validateFile(file)) {
         const fileWithPreview: UploadedFile = {
@@ -184,10 +270,10 @@ export class FileUploadComponent implements OnInit, OnDestroy {
         this.selectedFiles.push(fileWithPreview);
       }
     });
-    
+
     this.emitFilesChange();
     event.target.value = ''; // Reset input
-    
+
     // Auto-reset form after upload to allow new document type selection
     this.resetFormAfterUpload();
   }
@@ -324,18 +410,18 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   onDrop(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (this.disabled) return;
-    
+
     const files = Array.from(event.dataTransfer?.files || []);
     const currentFormValues = this.documentForm.value;
-    
+
     // If no document type is selected, don't upload
     if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
       console.warn('Please select document type and enter document number before uploading files');
       return;
     }
-    
+
     files.forEach(file => {
       if (this.validateFile(file)) {
         const fileWithPreview: UploadedFile = {
@@ -369,7 +455,7 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext === 'pdf') file.type = 'application/pdf';
-      if (["jpg","jpeg","png","gif","bmp","webp"].includes(ext || '')) file.type = 'image/' + ext;
+      if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext || '')) file.type = 'image/' + ext;
     }
     // Set preview URL for dialog
     this.currentPreviewFile = { ...file, objectURL: previewUrl };
