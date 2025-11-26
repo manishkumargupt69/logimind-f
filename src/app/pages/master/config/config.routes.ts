@@ -22,6 +22,7 @@ import { JobMasterFormComponent } from "./job/job-master-form/job-master-form.co
 import { ServiceEditComponent } from './service-master/service-edit.component';
 import { JobMasterEditComponent } from './job/job-master-edit/job-master-edit.component';
 import { EmployeeComponent } from "./employee/employee.component";
+import { ChangeLogConfigurationComponent } from "./change-log-configuration/change-log-configuration.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -208,5 +209,9 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-
+    {
+        path: 'change-log-configuration',
+        data: { breadcrumb: 'Change Log Configuration' },
+        component: ChangeLogConfigurationComponent
+    }
 ]
