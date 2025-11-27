@@ -118,7 +118,14 @@ export class CustomerComponent implements OnDestroy {
         country: { select: { nameCode: true } },
         contacts: true,
         gstDetail: {
-          include: { gstState: { select: { nameCode: true } } }
+          include: { state: { select: { nameCode: true } } }
+        },
+        customerAddress: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            postalCode: { select: { code: true } }
+          }
         }
       }
     };
@@ -144,6 +151,7 @@ export class CustomerComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;

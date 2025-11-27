@@ -31,6 +31,7 @@
         </label>
 
         <ng-container [ngSwitch]="field.config?.type">
+             
           <ng-container *ngSwitchCase="'text'" [ngTemplateOutlet]="textField" [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
           <ng-container *ngSwitchCase="'textarea'" [ngTemplateOutlet]="textareaField" [ngTemplateOutletContext]="{ $implicit: field }">
@@ -53,6 +54,8 @@
           </ng-container>
           <ng-container *ngSwitchCase="'file'" [ngTemplateOutlet]="fileField" [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+          <ng-container *ngSwitchCase="'file-upload'" [ngTemplateOutlet]="fileUploadField" [ngTemplateOutletContext]="{ $implicit: field }">
+                    </ng-container>
         </ng-container>
 
         <div
@@ -64,7 +67,16 @@
         </div>
       </div>
     </ng-template>
-
+       
+              <ng-template #fileUploadField let-field>
+                <app-file-upload
+                  [formControlName]="field.name"
+                  [config]="field.config"
+                  [documentTypeOptionsConfig]="field.config?.documentTypeOptionsConfig"
+                  [disabled]="viewOnly || field.config?.editable === false"
+                  (filesChange)="form.get(field.name)?.setValue($event)">
+                </app-file-upload>
+              </ng-template>
     <ng-template #textField let-field>
       <input
         pInputText
@@ -542,12 +554,12 @@
                 </ng-container>
 
                 <!-- Select fields -->
-                <ng-container *ngSwitchCase="'select'">
-                 {{ getTabularSelectDisplayValue(item, column) }}
-                </ng-container>
-<!-- Multi-select fields -->
-<ng-container *ngSwitchCase="'multi-select'">
-  {{ getTabularSelectDisplayValue(item, column) }}
+            <ng-container *ngSwitchCase="'select'">
+  {{ getTabularSelectDisplayValue(item, column) || '-' }}
+</ng-container>
+                <!-- Multi-select fields -->
+            <ng-container *ngSwitchCase="'multi-select'">
+  {{ getTabularSelectDisplayValue(item, column) || '-' }}
 </ng-container>
 
                 <!-- Date fields -->
