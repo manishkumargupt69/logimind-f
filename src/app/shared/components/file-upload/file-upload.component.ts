@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -68,7 +68,61 @@ export interface UploadedFile {
 
   ]
 })
-export class FileUploadComponent implements OnInit, OnDestroy {
+export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
+      // Map backend files (edit mode) to UploadedFile shape if needed
+      this.selectedFiles = (this.existingFiles || []).map((file: any) => {
+        // If already an UploadedFile (has objectURL or originalFile), return as is
+        if (file.objectURL || file.originalFile) return file;
+        // Infer type from extension if missing
+        let inferredType = file.type || '';
+        if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
+          const url = file.attachmentUrl || file.signedUrl;
+          // Remove query params
+          const baseUrl = url.split('?')[0];
+          const ext = baseUrl.split('.').pop()?.toLowerCase();
+          if (ext === 'pdf') inferredType = 'application/pdf';
+          if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext || '')) {
+            if (ext === 'jpg' || ext === 'jpeg') {
+              inferredType = 'image/jpeg';
+            } else if (ext) {
+              inferredType = 'image/' + ext;
+            }
+          }
+        }
+        // Set dummy size if missing
+        const fileSize = file.size && file.size > 0 ? file.size : 1;
+        // Ensure objectURL is set to a valid image URL if available, else fallback to a placeholder
+        let objectURL = '';
+        if (file.signedUrl) {
+          objectURL = file.signedUrl;
+        } else if (file.attachmentUrl) {
+          objectURL = file.attachmentUrl;
+        } else if (file.url) {
+          objectURL = file.url;
+        } else {
+          // Fallback placeholder image (optional: replace with your own placeholder if needed)
+          objectURL = 'https://via.placeholder.com/150?text=No+Image';
+        }
+        return {
+          id: file.id || this.generateId(),
+          name: file.name || file.documentName || file.documentNumber || 'Document',
+          size: fileSize,
+          type: inferredType,
+          lastModified: file.lastModified || 0,
+          objectURL: objectURL,
+          signedUrl: file.signedUrl,
+          originalFile: null,
+          documentType: file.documentType,
+          documentNumber: file.documentNumber || file.documentName,
+          description: file.description,
+          attachmentUrl: file.attachmentUrl
+        };
+      });
+      this.emitFilesChange();
+    }
+  }
   @Input() config: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -126,34 +180,25 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // Debug: Log the config received
-    console.log('[FileUploadComponent] documentTypeOptionsConfig:', this.documentTypeOptionsConfig);
     // Fetch or set document type options dynamically
     if (this.documentTypeOptionsConfig) {
       if (this.documentTypeOptionsConfig.apiUrl) {
         const payload = this.documentTypeOptionsConfig.payload || {};
         this.http.post<any[]>(this.documentTypeOptionsConfig.apiUrl, payload).subscribe({
           next: (data) => {
-            console.log('[FileUploadComponent] API response:', data);
             if (!Array.isArray(data)) {
-              console.warn('[FileUploadComponent] API response is not an array. Check your endpoint or mapping. Raw response:', data);
             }
             this.documentTypeOptions = this.mapDropdownOptions(data);
-            console.log('[FileUploadComponent] documentTypeOptions after mapping:', this.documentTypeOptions);
           },
           error: (err) => {
-            console.error('[FileUploadComponent] Error fetching document type options:', err);
             if (err && err.error) {
-              console.error('[FileUploadComponent] Error body:', err.error);
             }
             if (err.status === 200 && err.ok === false) {
-              console.error('[FileUploadComponent] Status 200 but ok=false. This usually means a CORS issue, invalid JSON, or a response type mismatch. Check the network response in dev tools.');
             }
           }
         });
       } else if (this.documentTypeOptionsConfig.staticOptions) {
         this.documentTypeOptions = this.mapDropdownOptions(this.documentTypeOptionsConfig.staticOptions);
-        console.log('[FileUploadComponent] documentTypeOptions from staticOptions:', this.documentTypeOptions);
       }
     }
 
@@ -218,16 +263,13 @@ export class FileUploadComponent implements OnInit, OnDestroy {
         if (arrayKey) {
           options = options.data[arrayKey];
         } else {
-          console.warn('[FileUploadComponent] options.data exists but contains no array. Keys:', Object.keys(options.data));
           return [];
         }
       } else {
-        console.warn('[FileUploadComponent] options.data exists but is not an array or object. Keys:', Object.keys(options));
         return [];
       }
     }
     if (!Array.isArray(options)) {
-      console.warn('[FileUploadComponent] Dropdown options is not an array after extraction:', options, 'Keys:', options && typeof options === 'object' ? Object.keys(options) : undefined);
       return [];
     }
     if (this.documentTypeOptionsConfig.mapFn) {
@@ -249,7 +291,6 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
     // If no document type is selected, don't upload
     if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
-      console.warn('Please select document type and enter document number before uploading files');
       return;
     }
 
@@ -281,7 +322,6 @@ export class FileUploadComponent implements OnInit, OnDestroy {
   validateFile(file: File): boolean {
     // Check file size
     if (this.config.maxFileSize && file.size > this.config.maxFileSize * 1024 * 1024) {
-      console.warn(`File ${file.name} exceeds maximum size of ${this.config.maxFileSize}MB`);
       return false;
     }
 
@@ -289,7 +329,6 @@ export class FileUploadComponent implements OnInit, OnDestroy {
     if (this.config.allowedFileTypes && this.config.allowedFileTypes.length > 0) {
       const fileExtension = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
       if (!this.config.allowedFileTypes.includes(fileExtension)) {
-        console.warn(`File ${file.name} is not in allowed types: ${this.config.allowedFileTypes.join(', ')}`);
         return false;
       }
     }
@@ -418,7 +457,6 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
     // If no document type is selected, don't upload
     if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
-      console.warn('Please select document type and enter document number before uploading files');
       return;
     }
 
@@ -481,7 +519,8 @@ export class FileUploadComponent implements OnInit, OnDestroy {
 
   // Utility methods
   isImageFile(file: UploadedFile): any {
-    return file && file.type && file.type.startsWith('image/');
+    const result = file && file.type && file.type.startsWith('image/');
+    return result;
   }
 
   isPdfFile(file: UploadedFile): any {

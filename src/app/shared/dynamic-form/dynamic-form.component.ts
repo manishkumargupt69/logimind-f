@@ -27,6 +27,8 @@ import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { CommonFunctionService } from '../services/common-function.service';
 import { FileUploadComponent } from '../components/file-upload';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environment/environment';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -665,7 +667,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
     private orgService: OrgService,
-    private commonFunctionService: CommonFunctionService
+    private commonFunctionService: CommonFunctionService,
+    private http: HttpClient
+
 
   ) {
   }
@@ -862,6 +866,25 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupFieldSync();
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
+    if (this.fields) {
+      const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
+      if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
+        const url = `${environment.baseUrl}${fileUploadField.config.fetchEndpoint}/${this.initialValue.id}`;
+        const payload = fileUploadField.config.fetchPayload || {};
+        // Use POST and send payload as body
+        this.http.post(url, payload).subscribe({
+          next: (response: any) => {
+            // Prefer attachments if present, fallback to documents, from response.data.data
+            const filesArr = response.data?.data?.attachments || response.data?.data?.documents || [];
+            this.form.get(fileUploadField.name)?.setValue(filesArr);
+            // Debug: Immediately log the value in the form control after setting
+            const currentVal = this.form.get(fileUploadField.name)?.value;
+          },
+          error: (err) => {
+          }
+        });
+      }
+    }
   }
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
@@ -892,6 +915,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
     return null;
+
   }
   ngOnChanges(changes: SimpleChanges) {
 
@@ -1352,8 +1376,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.isSubmitting = true;
 
+    this.isSubmitting = true;
     const rawMainFormValue = this.form.getRawValue();
     this.form.disable();
 
@@ -1361,6 +1385,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const fieldsToProcess: any[] = this.fields?.[0]?.group
       ? this.flattenGroupedFields(this.fields)
       : this.fields;
+
+    // Detect file-upload fields
+    const fileUploadFields = fieldsToProcess.filter(f => f.config?.type === 'file-upload' || f.config?.type === 'file');
 
     // Transform main form values based on field config dynamically
     const transformedMainFormValue = Object.entries(rawMainFormValue).reduce((acc, [key, value]) => {
@@ -1598,8 +1625,53 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         if (isNaN(finalPayload.routeKm)) delete finalPayload.routeKm;
       }
     }
-    // Emit combined payload to parent / API caller
-    this.formSubmit.emit(finalPayload);
+    // If file-upload fields exist, build FormData and emit
+    if (fileUploadFields.length > 0) {
+      const formData = new FormData();
+      const payloadForJson = { ...finalPayload };
+      let filesMetaArr: any[] = [];
+      let filesInfo = { deleted: [], retained: [] };
+      let fileAppended = false;
+      let filesToSend: any[] = [];
+
+      fileUploadFields.forEach(field => {
+        const docs = rawMainFormValue[field.name];
+        delete payloadForJson[field.name];
+        if (Array.isArray(docs)) {
+          docs.forEach(doc => {
+            if (doc && doc.fileUpload) {
+            }
+            if (doc?.fileUpload instanceof File) {
+              // Prepend uniqueId (documentNumber) to file name if available
+              const uniqueId = doc.documentNumber || '';
+              const fileName = doc.fileUpload.name ? `${uniqueId}_${doc.fileUpload.name}` : doc.fileUpload.name;
+              formData.append('files', doc.fileUpload, fileName);
+              filesToSend.push(doc.fileUpload);
+              fileAppended = true;
+              filesMetaArr.push({
+                documentNumber: doc.documentNumber,
+                documentType: doc.documentType,
+                description: doc.description,
+                uniqueId: doc.documentNumber // or whatever unique id you want
+              });
+            }
+          });
+        }
+      });
+
+
+
+      formData.append('data', JSON.stringify(payloadForJson));
+      if (filesMetaArr.length === 1) {
+        formData.append('filesMeta', JSON.stringify(filesMetaArr[0]));
+      } else {
+        formData.append('filesMeta', JSON.stringify(filesMetaArr));
+      }
+      formData.append('filesInfo', JSON.stringify(filesInfo));
+      this.formSubmit.emit(formData);
+    } else {
+      this.formSubmit.emit(finalPayload);
+    }
 
     // Re-enable form after short delay
     setTimeout(() => {
@@ -1607,7 +1679,40 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.form.enable();
     }, 1000);
   }
+  onFilesChange(fieldName: string, files: any[]) {
 
+    const value = Array.isArray(files)
+      ? files.map(file => {
+        let fileObj = null;
+        if (file instanceof File) {
+          fileObj = file;
+        } else if (file.originalFile instanceof File) {
+          fileObj = file.originalFile;
+        } else if (file.file instanceof File) {
+          fileObj = file.file;
+        } else if (file.fileUpload instanceof File) {
+          fileObj = file.fileUpload;
+        }
+        return {
+          documentNumber: file.documentNumber || file.name,
+          documentType: file.documentType || '',
+          description: file.description || '',
+          fileUpload: fileObj
+        };
+      })
+      : [];
+    // Only update the form control if the value is actually different
+    const currentValue = this.form.get(fieldName)?.value || [];
+    const isDifferent =
+      value.length !== currentValue.length ||
+      value.some((v, i) => {
+        const c = currentValue[i];
+        return !c || v.documentNumber !== c.documentNumber || v.documentType !== c.documentType || v.description !== c.description;
+      });
+    if (isDifferent) {
+      this.form.get(fieldName)?.setValue(value);
+    }
+  }
 
   getVisibleFields(fields: any[]) {
     if (!this.form) return fields;
@@ -1767,72 +1872,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return this.form.get(fieldName) as FormControl;
   }
 
-  // onNumberInput(event: any, field: any) {
-  //   const input = event.target;
-  //   let value = input.value;
 
-  //   value = value.replace(/[^0-9]/g, '');
-
-  //   const maxLength = field.config?.validations?.maxlength;
-  //   if (maxLength && value.length > maxLength) {
-  //     value = value.substring(0, maxLength);
-  //   }
-
-  //   input.value = value;
-  //   const control = this.form.get(field.name);
-  //   if (control) {
-  //     control.setValue(value, { emitEvent: false });
-  //   }
-  // }
-  // onNumberInput(event: any, field: any) {
-  //   const input = event.target;
-  //   let value = input.value;
-
-  //   // Save initial cursor position
-  //   const selectionStart = input.selectionStart ?? 0;
-  //   const selectionEnd = input.selectionEnd ?? 0;
-
-  //   // Only allow digits and dot
-  //   let newValue = value.replace(/[^0-9.]/g, '');
-
-  //   // Allow only one dot
-  //   const firstDotIndex = newValue.indexOf('.');
-  //   if (firstDotIndex !== -1) {
-  //     // Keep only first dot, remove other dots
-  //     const beforeDot = newValue.slice(0, firstDotIndex + 1);
-  //     const afterDot = newValue.slice(firstDotIndex + 1).replace(/\./g, '');
-  //     newValue = beforeDot + afterDot;
-
-  //     // Limit to 2 digits after decimal
-  //     const decimalPart = afterDot.slice(0, 2);
-  //     newValue = beforeDot + decimalPart;
-  //   }
-
-  //   // If value didn't change, just return
-  //   if (newValue === value) {
-  //     return;
-  //   }
-
-  //   // Calculate how many characters were removed before cursor
-  //   let charsRemovedBeforeCursor = 0;
-  //   for (let i = 0; i < selectionStart; i++) {
-  //     if (value[i] !== newValue[i]) {
-  //       charsRemovedBeforeCursor++;
-  //     }
-  //   }
-
-  //   input.value = newValue;
-
-  //   // Restore cursor position adjusted for removed chars
-  //   const newCursorPos = Math.max(selectionStart - charsRemovedBeforeCursor, 0);
-  //   input.setSelectionRange(newCursorPos, newCursorPos);
-
-  //   // Update form control value without triggering event
-  //   const control = this.form.get(field.name);
-  //   if (control) {
-  //     control.setValue(newValue, { emitEvent: false });
-  //   }
-  // }
   onNumberInput(event: any, field: any) {
     const input = event.target as HTMLInputElement;
     const originalValue = input.value;
