@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { MasterFormComponent } from '@/shared/master-form.component';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 // Routes
 const routes: Routes = [
@@ -20,6 +22,11 @@ const routes: Routes = [
     path: 'create',
     data: { breadcrumb: 'Booking Request Form' },
     loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
+  },
+  {
+    path: 'consignor-consignee/consignor-consignee-form',
+    component: MasterFormComponent,
+    canActivate: [FormAccessGuard]
   },
   {
     path: 'view/:id',
