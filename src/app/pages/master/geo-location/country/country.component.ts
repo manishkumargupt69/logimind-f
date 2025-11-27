@@ -58,7 +58,10 @@ export class CountryComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.geoService.getCountry(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.geoService.getCountry(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -91,15 +94,20 @@ export class CountryComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {})
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra
     };
+  }
+
+  getData(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
     this.geoService.getCountry(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
