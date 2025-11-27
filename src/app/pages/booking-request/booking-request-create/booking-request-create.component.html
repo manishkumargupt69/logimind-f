@@ -239,6 +239,7 @@
                   placeholder="Select Service (FTL, PTL etc.)"
                  class="w-full"
                   optionLabel="label"
+                  (onChange)="addChargetable()"
                   optionValue="value"
                   [filter]="'true'"
                   (onFilter)="onTransportServiceTypeTypeahead($event)"
@@ -259,6 +260,7 @@
                   placeholder="Select Sub Service"
                   class="w-full"
                   optionLabel="label"
+                  (onChange)="addChargetable()"
                   optionValue="value"
                   [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"
@@ -915,22 +917,22 @@
                       </div>
                     </div>
                     
-                    <div class="form-field" *ngIf="isFieldVisible('UOMId')">
+                    <div class="form-field" *ngIf="isFieldVisible('rateBasisCodeId')">
                       <label>
-                        UOM <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'UOMId')">*</span>
+                        Rate Basis <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCodeId')">*</span>
                       </label>
                       <p-select 
-                        [options]="UOMIdOptions" 
-                        formControlName="UOMId"
-                        placeholder="Select UOM"
+                        [options]="rateBasisCodeIdOptions" 
+                        formControlName="rateBasisCodeId"
+                        placeholder="Select Rate Basis"
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
                         [filter]="true"
-                         (onFilter)="onUOMIdTypeahead($event)"
+                         (onFilter)="onRateBasisCodeIdTypeahead($event)"
                       ></p-select>
-                      <div class="error-message" *ngIf="tempChargeForm.get('UOMId')?.invalid && tempChargeForm.get('UOMId')?.touched">
-                        UOMId is required
+                      <div class="error-message" *ngIf="tempChargeForm.get('rateBasisCodeId')?.invalid && tempChargeForm.get('rateBasisCodeId')?.touched">
+                        Rate Basis is required
                       </div>
                     </div>
                     
@@ -1038,7 +1040,7 @@
                       <th>Charge Type</th>
                       <th>Charge Rate</th>
                       <th>Chargeable</th>
-                      <th>UOMId</th>
+                      <th>Rate Basis</th>
                       <th>Charge Value</th>
                       <th>Tax Rate</th>
                       <th>Tax Value</th>
@@ -1050,8 +1052,8 @@
                     <tr>
                       <td>{{ charge.get('chargeName')?.value }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('chargeable')?.value }}</td>
-                      <td>{{ getUOMIdLabel(charge.get('UOMId')?.value) }}</td>
+                      <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
+                      <td>{{ charge.get('rateBasisName')?.value }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
                       <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
@@ -1129,6 +1131,26 @@
                 <h5>{{ editingArticleIndex >= 0 ? 'Edit Article' : 'Add New Article' }}</h5>
                 <form [formGroup]="tempArticleForm">
                   <div class="form-grid">
+                    <div class="form-field" *ngIf="isFieldVisible('articleCategoryId')">
+                      <label>
+                        Article Category <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'articleCategoryId')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="articleCategoryOptions" 
+                        formControlName="articleCategoryId"
+                        placeholder="Select Article Category"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        (onChange)="onArticleCategorySelect($event)"
+                        [filter]="true"
+                        (onFilter)="onArticleCategoryChange($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempArticleForm.get('articleCategoryId')?.invalid && tempArticleForm.get('articleCategoryId')?.touched">
+                        Article Category is required
+                      </div>
+                    </div>
+
                     <div class="form-field" *ngIf="isFieldVisible('articleId')">
                       <label>
                         Article <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
@@ -1140,11 +1162,31 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
+                        (onChange)="onArticleSelect($event)"
                         [filter]="true"
                         (onFilter)="onArticleChange($event)"
                       ></p-select>
                       <div class="error-message" *ngIf="tempArticleForm.get('articleId')?.invalid && tempArticleForm.get('articleId')?.touched">
                         Article Type is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('articleLocationId')">
+                      <label>
+                        Article Location <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'articleLocationId')">*</span>
+                      </label>
+                      <p-select 
+                        [options]="articleLocationOptions" 
+                        formControlName="articleLocationId"
+                        placeholder="Select Article Location"
+                        class="w-full"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        (onFilter)="onArticleLocationChange($event)"
+                      ></p-select>
+                      <div class="error-message" *ngIf="tempArticleForm.get('articleLocationId')?.invalid && tempArticleForm.get('articleLocationId')?.touched">
+                        Article Location is required
                       </div>
                     </div>
                     
@@ -1201,6 +1243,17 @@
                         Total Price is required
                       </div>
                     </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('packingRequired')">
+                      <label for="packingRequired">
+                        Packing Required <span class="required" *ngIf="isTempFieldRequired(tempArticleForm, 'packingRequired')">*</span>
+                      </label>
+                      <p-checkbox 
+                        id="packingRequired" 
+                        formControlName="packingRequired"
+                        binary="true"
+                      ></p-checkbox>
+                    </div>
                     
                     <div class="form-field">
                       <button 
@@ -1230,7 +1283,10 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>Sl. No.</th>
+                      <th>Article Category</th>
                       <th>Article Name</th>
+                      <th>Article Location</th>
+                      <th>Packing Required</th>
                       <th>Article Qty.</th>
                       <th>Unit Price</th>
                       <th>Total Price</th>
@@ -1241,7 +1297,10 @@
                     <tr>
                       <td>{{ i + 1 }}</td>
                       <!-- <td>{{ getArticleTypeLabel(article.get('articleId')?.value) }}</td> -->
+                      <td>{{ article.get('categoryName')?.value}}</td>
                       <td>{{ article.get('articleName')?.value}}</td>
+                      <td>{{ article.get('locationName')?.value}}</td>
+                      <td>{{ article.get('packingRequired')?.value?"Yes":"No"}}</td>
                       <td>{{ article.get('quantity')?.value }}</td>
                       <td>{{ article.get('unitPrice')?.value }}</td>
                       <td>{{ article.get('totalPrice')?.value }}</td>
@@ -1622,7 +1681,7 @@
               <!-- Reusable File Upload Component -->
               <app-file-upload
                 [config]="fileUploadConfig"
-                [documentTypeOptions]="documentTypeOptions"
+                [documentTypeOptionsConfig]="documentTypeOptionsConfig"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)"
                 (filePreview)="onFilePreview($event)"
@@ -1812,13 +1871,19 @@
                        <h6>Article Details</h6>
                        <div class="preview-table">
                          <div class="preview-header">
+                           <span>Article Category</span>
                            <span>Article Name</span>
+                           <span>Article Location</span>
+                           <span>Packing Required</span>
                            <span>Article Qty.</span>
                            <span>Unit Price</span>
                            <span>Total Price</span>
                          </div>
                          <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index" [class.even]="i % 2 === 0">
+                           <span>{{ article.get('categoryName')?.value }}</span>
                            <span>{{ article.get('articleName')?.value }}</span>
+                           <span>{{ article.get('locationName')?.value }}</span>
+                           <span>{{ article.get('packingRequired')?.value?"Yes":"No"}}</span>
                            <span>{{ article.get('quantity')?.value }}</span>
                            <span>{{ article.get('unitPrice')?.value }}</span>
                            <span>{{ article.get('totalPrice')?.value }}</span>

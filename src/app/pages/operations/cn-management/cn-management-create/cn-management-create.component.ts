@@ -188,6 +188,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   customerContractId: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
+  documentTypeOptionsConfig: any;
   containsOptions: any[] = [];
 
   // Additional Services Reorder
@@ -1122,6 +1123,11 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'Customs Declaration', value: 'Customs Declaration' },
       { label: 'Other', value: 'Other' }
     ];
+    this.documentTypeOptionsConfig = {
+      staticOptions: this.documentTypeOptions,
+      labelField: 'label',
+      valueField: 'value'
+    };
 
     // Packing type options (keeping for backward compatibility)
     this.packingTypeOptions = [
