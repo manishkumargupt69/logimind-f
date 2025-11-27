@@ -18,8 +18,10 @@
 
 .search-bar-row {
   display: flex;
-  justify-content: flex-start;
-  margin-bottom: 6px;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
 
 .search-group {
