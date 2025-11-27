@@ -6421,6 +6421,19 @@ export class MasterFieldConfigService {
                 }
               }
             },
+            {
+              name: 'isCNSAddAllowed',
+              label: 'Show Consignor-Consignee Add in BR',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
             // New Tabular Field Configuration
             {
               name: 'contacts',
@@ -7325,7 +7338,8 @@ export class MasterFieldConfigService {
             payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
             optionLabel: 'nameCode',
             optionValue: 'id'
-          }
+          },
+          showWhen:{field:'standardContract',value:false},
         },
         {
           name: 'standardContract',
