@@ -35,7 +35,6 @@
   font-size: 14px;
   border: 1.3px solid #9aa5b8;
 }
-
 .search-input:focus {
   border-color: #3c6ae7;
 }
@@ -46,12 +45,15 @@
   border-radius: 6px !important;
 }
 
-
-.search-bar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.tracking-info-label {
+  font-size: 14px;
+  color: #1d3557;
+  line-height: 18px;
+  background: #f4f6ff;
+  padding: 2px 2px;
+  border-radius: 6px;
+  min-width: 150px;
+  margin-bottom: 1rem;
 }
 
 .view-detail-btn {
@@ -63,8 +65,6 @@
   font-weight: 300;
   margin: 12px 0 18px 0;
   cursor: pointer;
-  // box-shadow: 0 2px 8px rgba(60,106,231,0.08);
-  // transition: background 0.18s, box-shadow 0.18s;
 }
 
 /* Progress Bar */
@@ -80,6 +80,17 @@
   position: relative;
   cursor: pointer;
 }
+.step.completed .circle {
+  background: #3c6ae7;
+  border: 2px solid #2546b8;
+}
+.step.completed .step-label {
+  color: #3c6ae7;
+  font-weight: 600;
+}
+.step.completed .line {
+  background: #3c6ae7;
+}
 
 .circle {
   width: 16px;
@@ -89,7 +100,6 @@
   margin: 0 auto;
   transition: 0.25s;
 }
-
 .step.active .circle {
   background: #3c6ae7;
 }
@@ -101,7 +111,6 @@
   font-weight: 500;
   text-transform: capitalize;
 }
-
 .step.active .step-label {
   color: #1d3557;
   font-weight: 600;
@@ -116,19 +125,13 @@
   background: #c7d0da;
 }
 
-// .step.active+.step .line {
-//   background: #3c6ae7;
-// }
-
-/* Selected Detail Card */
+/* Cards */
 .track-card {
   background: #f9fbff;
   border: 1px solid #e6ebf5;
-  padding: 1px 1px;
+  padding: 6px 8px;
   border-radius: 8px;
-  z-index: 10;
 }
-
 .tooltip-card {
   position: absolute;
   top: 38px;
@@ -139,39 +142,6 @@
   pointer-events: none;
 }
 
-/* No Data */
-.no-data {
-  margin-top: 6px;
-  font-size: 14px;
-  color: #b10000;
-  padding: 6px 0;
-}
-
-/* Horizontal detail cards */
-.timeline-horizontal {
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-}
-
-.timeline-horizontal::-webkit-scrollbar {
-  height: 6px;
-}
-
-// .timeline-horizontal::-webkit-scrollbar-thumb {
-//   background: #c5c5c5;
-//   border-radius: 4px;
-// }
-
-.track-card {
-  min-width: 200px;
-  background: #f9fbff;
-  border: 1px solid #e6ebf5;
-  padding: 4px 4px;
-  border-radius: 8px;
-}
-
 .track-title {
   font-size: 14px;
   font-weight: 600;
@@ -179,9 +149,27 @@
   margin-bottom: 0.5rem;
   text-transform: capitalize;
 }
-
 .track-info {
   font-size: 13px;
   color: #4a5568;
   line-height: 18px;
+}
+
+/* Horizontal view */
+.timeline-horizontal {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.timeline-arrow {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+.no-data {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #b10000;
+  padding: 6px 0;
 }
