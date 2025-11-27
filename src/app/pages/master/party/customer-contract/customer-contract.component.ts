@@ -95,8 +95,8 @@ export class CustomerContractComponent implements OnDestroy {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         liabilities: {
@@ -116,7 +116,7 @@ export class CustomerContractComponent implements OnDestroy {
             vehicleType: { select: { vehicleType: true } }
           }
         },
-        versions: true
+        versions: true,
       }
     };
     this.partyService.getContract(apiPayload).subscribe(response => {

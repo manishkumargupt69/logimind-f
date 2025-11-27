@@ -209,7 +209,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   deliveryBranchOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
-  documentTypeOptionsConfig: any;
+  documentTypeOptionsConfig: any = {
+    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+    labelField: 'codeValue',
+    valueField: 'id'
+  };
   containsOptions: any[] = [];
 
   // Additional Services Reorder
@@ -1181,22 +1186,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       { label: 'EWB123457', value: 'EWB123457' }
     ];
 
-    // Document Type Options
-    this.documentTypeOptions = [
-      { label: 'Invoice', value: 'Invoice' },
-      { label: 'Packing List', value: 'Packing List' },
-      { label: 'Bill of Lading', value: 'Bill of Lading' },
-      { label: 'Certificate of Origin', value: 'Certificate of Origin' },
-      { label: 'Insurance Certificate', value: 'Insurance Certificate' },
-      { label: 'Commercial Invoice', value: 'Commercial Invoice' },
-      { label: 'Customs Declaration', value: 'Customs Declaration' },
-      { label: 'Other', value: 'Other' }
-    ];
-    this.documentTypeOptionsConfig = {
-      staticOptions: this.documentTypeOptions,
-      labelField: 'label',
-      valueField: 'value'
-    };
+    // Document Type Options (now loaded dynamically via API config)
+    // this.documentTypeOptions and this.documentTypeOptionsConfig are set in the property initializer above
 
     // Packing type options (keeping for backward compatibility)
     this.packingTypeOptions = [
