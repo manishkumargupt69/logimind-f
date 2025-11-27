@@ -152,6 +152,21 @@
                 <div class="form-field" *ngIf="isFieldVisible('consignorName')">
                   <label for="consignorName">
                     Consignor Name <span class="required" *ngIf="isFieldRequired('consignorName')">*</span>
+                    <button 
+                      *ngIf="showConsignorConsigneeAddButton"
+                      pButton 
+                      type="button" 
+                      icon="pi pi-user-plus"
+                      class="p-button-rounded p-button-primary"
+                      style="
+                          width: 20px;
+                          height: 20px;
+                          padding: 0;
+                          align-items: center;
+                          justify-content: center;
+                        "
+                      (click)="openAddConsignorConsigneePopup('consignor')">
+                    </button>
                   </label>
                  <p-select 
                   id="consignorName" 
@@ -191,6 +206,21 @@
                  <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
                   <label for="consigneeId">
                     Consignee Name <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
+                    <button 
+                      *ngIf="showConsignorConsigneeAddButton"
+                      pButton 
+                      type="button" 
+                      icon="pi pi-user-plus"
+                      class="p-button-rounded p-button-primary"
+                      style="
+                          width: 20px;
+                          height: 20px;
+                          padding: 0;
+                          align-items: center;
+                          justify-content: center;
+                        "
+                      (click)="openAddConsignorConsigneePopup('consignee')">
+                    </button>
                   </label>
                     <p-select 
                     id="consigneeId" 
@@ -2053,6 +2083,25 @@
     acceptLabel="Yes" 
     rejectLabel="No"
   ></p-confirmDialog>
+
+  <p-dialog
+      header="Add Consignor/Consignee"
+      [(visible)]="showAddConsignorConsigneeDialog"
+      [modal]="true"
+      [closable]="true"
+      [style]="{width: '1200px', height: 'auto' }">
+      <!-- Render your form component inside dialog -->
+      <app-dynamic-form
+        [fields]="consignorConsigneeFieldConfig"
+        [initialValue]="initialValue"
+        [submitLabel]="submitLabel"
+        [master]="master"
+        [isAddMode]="isAddMode"
+        [showSubmitButton]="showSubmitButton"
+        (formSubmit)="submitConsignorConsignee($event)"
+        (formCancel)="closeDialog()"
+      ></app-dynamic-form>
+  </p-dialog>
 
   <!-- Toast Messages -->
   <p-toast></p-toast>

@@ -12,6 +12,10 @@ import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-e
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import {DynamicFormComponent} from '@/shared/dynamic-form/dynamic-form.component';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterApiService } from '@/shared/services/master-api.service';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -65,6 +69,7 @@ interface StepItem {
     ConfirmDialogModule,
     ToastModule,
     TooltipModule,
+    DynamicFormComponent,
     ProgressBarModule,
     TableModule,
     DialogModule,
@@ -77,6 +82,9 @@ interface StepItem {
 })
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
+  private masterFieldConfigService = inject(MasterFieldConfigService);
+  private masterApiService = inject(MasterApiService);
 
   endpoints = {
     customer: 'customer/search-customer',
@@ -153,6 +161,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   isEditMode = false;
   bookingId: string | null = null;
   minRdd: Date | null = null;
+  showAddConsignorConsigneeDialog = false;
+
+// add consignor/consignee button visibility
+  consignorConsigneeFieldConfig: any[] = this.masterFieldConfigService.getFields('consignor-consignee') || [];  
+  initialValue: any = {};
+  submitLabel = 'Add';
+  master: string = 'consignor-consignee';
+  action =  'Add'
+  isAddMode: boolean = true;
+  showSubmitButton: boolean = false;
+  private isSubmitting = false;
+  viewOnly: boolean = false;
+  consignorConsigneeType: string = '';
 
   // Editing properties
   editingInvoiceIndex: number | null = null;
@@ -222,6 +243,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   contractRateChartList: any[] = [];
   consignorCity='';
   consigneeCity='';
+  showConsignorConsigneeAddButton: boolean = false;
 
 
   // Additional Services Reorder
@@ -276,6 +298,60 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     width: 1,
     height: 1
   };
+
+
+  async openAddConsignorConsigneePopup(type: string): Promise<void> {
+    const customerId = this.bookingForm.get('customerId')?.value;
+    const customerLabel = this.getLabelFromOptions(customerId, this.customerOptions);
+    this.initialValue={customerId: customerLabel, Customer: {"nameCode": customerLabel,id:customerId}};
+    this.showAddConsignorConsigneeDialog = true;
+    this.consignorConsigneeType = type;
+  }
+
+  submitConsignorConsignee(value: any) {
+    if (this.isSubmitting) {
+      return;
+    }
+    value.customerId=this.initialValue?.Customer?.id;
+    this.isSubmitting = true;
+    if (true) {
+      this.masterApiService.addMaster(this.master, value).subscribe({
+        next: (response: any) => {
+          this.utilityService.openSnackBar('Data Created Successfully');
+          this.isSubmitting = false;
+          this.showAddConsignorConsigneeDialog = false;
+          if(!response || !response?.data||!response?.data?.id) {
+            return;
+          }
+          response.data= {...response?.data};
+          const data = response?.data||{};
+          let optionObj= {
+                          label: data?.nameCode || data?.contactPerson || 'Unknown',
+                          value: data?.id,
+                          data: data
+                        }
+          if(this.consignorConsigneeType==='consignor'){
+            this.consignorOptions.push(optionObj);
+            this.onConsignorChange({value: optionObj?.label});
+          }else if(this.consignorConsigneeType==='consignee'){
+            this.consigneeOptions.push(optionObj);
+            this.onConsigneeChange({value: optionObj?.label});
+          }
+          console.log('New Consignor/Consignee added:', response);
+        },
+        error: (err: any) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.isSubmitting = false;
+          this.showAddConsignorConsigneeDialog = false;
+        }
+      });
+      this.showAddConsignorConsigneeDialog = false;
+    }
+  }
+
+  closeDialog() {
+    this.showAddConsignorConsigneeDialog = false;
+  }
 
 
   // Form arrays
@@ -525,6 +601,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bookingId = params['id'];
+      }
+    });
+
+    this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
+      if(field.group==='Basic Information'){
+        field.fields.length && field.fields.forEach((subField: any) => {
+          if (subField.name === 'customerId') {
+              subField.config.type = 'text'
+              subField.config.editable = false;
+          }
+        });
       }
     });
 
@@ -3230,6 +3317,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onCustomerChange(event: any): void {
     const selected = event.value;
+    this.showConsignorConsigneeAddButton = false;
     const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
@@ -3239,6 +3327,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
       // Filter contract options based on selected customer
       this.contractRateChartList = [];
+      if(selectedOption?.data?.isCNSAddAllowed){
+        this.showConsignorConsigneeAddButton = true;
+      }
       this.bookingForm.get('customerContractId')?.reset();
       this.loadContractOptionsByCustomer(selectedOption.value);
     }
