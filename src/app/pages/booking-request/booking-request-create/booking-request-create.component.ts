@@ -303,6 +303,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   async openAddConsignorConsigneePopup(type: string): Promise<void> {
     const customerId = this.bookingForm.get('customerId')?.value;
     const customerLabel = this.getLabelFromOptions(customerId, this.customerOptions);
+    if(!customerId){
+      this.utilityService.openSnackBar('Please select a customer first');
+      return;
+    }
     this.initialValue={customerId: customerLabel, Customer: {"nameCode": customerLabel,id:customerId}};
     this.showAddConsignorConsigneeDialog = true;
     this.consignorConsigneeType = type;
