@@ -64,7 +64,7 @@ export class ServiceMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filter: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
     });
