@@ -10,8 +10,13 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import {DynamicFormComponent} from '@/shared/dynamic-form/dynamic-form.component';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterApiService } from '@/shared/services/master-api.service';
+
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -66,6 +71,7 @@ interface StepItem {
     ConfirmDialogModule,
     ToastModule,
     TooltipModule,
+    DynamicFormComponent,
     ProgressBarModule,
     TableModule,
     DialogModule,
@@ -77,22 +83,40 @@ interface StepItem {
   ]
 })
 export class CnManagementCreateComponent implements OnInit, OnDestroy {
-
   private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
+  private masterFieldConfigService = inject(MasterFieldConfigService);
+  private masterApiService = inject(MasterApiService);
 
   endpoints = {
     customer: 'customer/search-customer',
     consignorConsignee: 'consignorConsignee/search-consignorConsignee',
     service: 'service/search-service',
+    subService: 'subService/search-subService',
     material: 'material/search-material',
     quickCode: 'quick/search-generalCode',
-    ghu: 'GHU/search-GHU'
+    ghu: 'GHU/search-GHU',
+    article: 'article/search-article'
   }
-  // Helper: get label from value for a given field (same as booking create)
-  isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any): boolean {
+  // Controls visibility of shipment form  /**
+  /**
+   * Checks for duplicate entry in a FormArray based on one or more keys
+   * @param array - FormArray to check
+   * @param keys - string or array of strings to compare
+   * @param newValue - object with values to check
+   * @returns true if duplicate exists, false otherwise
+   */
+  isDuplicateEntry(array: FormArray, keys: string | string[], newValue: any, editingIndex: number | null): boolean {
     if (!array || !newValue) return false;
+
     const keyList = Array.isArray(keys) ? keys : [keys];
+
     return array.controls.some((control, idx) => {
+      // If editing and the index is the same as the one being edited, skip the duplicate check
+      if (editingIndex !== null && editingIndex !== -1 && idx === editingIndex) {
+        return false;
+      }
+
       let duplicateField: string | null = null;
       const isDuplicate = keyList.every(key => {
         let result;
@@ -103,9 +127,11 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         } else {
           result = control.get(key)?.value === newValue[key];
         }
+
         if (!result && duplicateField === null) duplicateField = key;
         return result;
       });
+
       if (isDuplicate) {
         console.warn(`Duplicate found at index ${idx}. First mismatched field: ${duplicateField}`);
         keyList.forEach(key => {
@@ -117,14 +143,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           }
         });
       }
+
       return isDuplicate;
     });
   }
-  fieldVisibilityConfig = CN_MANAGEMENT_FORM_VISIBILITY_CONFIG;
 
   previewedDocumentUrl: string | null = null;
   previewType: 'pdf' | 'image' | 'download' | null = null;
   documentsToDelete: string[] = [];
+  fieldVisibilityConfig = CN_MANAGEMENT_FORM_VISIBILITY_CONFIG;
 
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
@@ -132,13 +159,28 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Form and step properties
   cnForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 8;
+  totalSteps = 9;
   isEditMode = false;
   bookingId: string | null = null;
+  minRdd: Date | null = null;
+  showAddConsignorConsigneeDialog = false;
+
+// add consignor/consignee button visibility
+  consignorConsigneeFieldConfig: any[] = this.masterFieldConfigService.getFields('consignor-consignee') || [];  
+  initialValue: any = {};
+  submitLabel = 'Add';
+  master: string = 'consignor-consignee';
+  action =  'Add'
+  isAddMode: boolean = true;
+  showSubmitButton: boolean = false;
+  private isSubmitting = false;
+  viewOnly: boolean = false;
+  consignorConsigneeType: string = '';
 
   // Editing properties
   editingInvoiceIndex: number | null = null;
   editingChargeIndex: number | null = null;
+  editingArticleIndex: number | null = null;
   editingShipmentIndex: number | null = null;
   editingInstructionIndex: number | null = null;
   editingDocumentIndex: number | null = null;
@@ -146,6 +188,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Temporary form groups for editing
   tempInvoiceForm!: FormGroup;
   tempChargeForm!: FormGroup;
+  tempArticleForm!: FormGroup;
   tempShipmentForm!: FormGroup;
   tempInstructionForm!: FormGroup;
   tempDocumentForm!: FormGroup;
@@ -155,11 +198,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     { label: 'Basic Info', command: () => this.goToStep(1) },
     { label: 'Goods Info', command: () => this.goToStep(2) },
     { label: 'Charges', command: () => this.goToStep(3) },
-    { label: 'Instructions', command: () => this.goToStep(4) },
-    { label: 'Invoice', command: () => this.goToStep(5) },
-    { label: 'Documents', command: () => this.goToStep(6) },
-    { label: 'Service Jobs', command: () => this.goToStep(7) },
-    { label: 'Review', command: () => this.goToStep(8) }
+    { label: 'Article List', command: () => this.goToStep(4) },
+    { label: 'Instructions', command: () => this.goToStep(5) },
+    { label: 'Invoice', command: () => this.goToStep(6) },
+    { label: 'Documents', command: () => this.goToStep(7) },
+    { label: 'Service Jobs', command: () => this.goToStep(8) },
+    { label: 'Review', command: () => this.goToStep(9) }
   ];
 
   // Dropdown options
@@ -173,23 +217,39 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   servingBranchOptions: any[] = [];
   deliveryBranchOptions: any[] = [];
   selectedBranch: string = '';
+
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
   chargeTypeOptions: any[] = [];
+  articleCategoryOptions: any[] = [];
+  articleLocationOptions: any[] = [];
+  articleTypeOptions: any[] = [];
   customerOptions: any[] = [];
   transportSubServiceIdOptions: any[] = [];
+  selectedTransportServiceTypeId: string | null = null;
   BookingServiceOptions: any[] = [];
   ghuOptions: any[] = [];
-  UOMIdOptions: any[] = [];
+  rateBasisCodeIdOptions: any[] = [];
   hazardousOptions: any[] = [];
-  // locationOptions: any[] = []; // Removed as booking location now comes from localStorage
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
-  customerContractId: any[] = [];
+  customerContractOptions: any[] = [];
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
-  documentTypeOptionsConfig: any;
+  documentTypeOptionsConfig: any = {
+    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+    labelField: 'codeValue',
+    valueField: 'id'
+  };
   containsOptions: any[] = [];
+  selectedCategoryId: any = '';
+  contractRateChartList: any[] = [];
+  consignorCity='';
+  consigneeCity='';
+  showConsignorConsigneeAddButton: boolean = false;
+  getDefaultContract=true;
+
 
   // Additional Services Reorder
   selectedBookingService: any[] = [];
@@ -204,6 +264,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
   displayChargeArray: any[] = [];
+  displayArticleArray: any[] = [];
   displayInstructionsArray: any[] = [];
   displayInvoiceArray: any[] = [];
   displayDocumentArray: any[] = [];
@@ -244,9 +305,71 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   };
 
 
+  async openAddConsignorConsigneePopup(type: string): Promise<void> {
+    const customerId = this.cnForm.get('customerId')?.value;
+    const customerLabel = this.getLabelFromOptions(customerId, this.customerOptions);
+    if(!customerId){
+      this.utilityService.openSnackBar('Please select a customer first');
+      return;
+    }
+    this.initialValue={customerId: customerLabel, Customer: {"nameCode": customerLabel,id:customerId}};
+    this.showAddConsignorConsigneeDialog = true;
+    this.consignorConsigneeType = type;
+  }
+
+  submitConsignorConsignee(value: any) {
+    if (this.isSubmitting) {
+      return;
+    }
+    value.customerId=this.initialValue?.Customer?.id;
+    this.isSubmitting = true;
+    if (true) {
+      this.masterApiService.addMaster(this.master, value).subscribe({
+        next: (response: any) => {
+          this.utilityService.openSnackBar('Data Created Successfully');
+          this.isSubmitting = false;
+          this.showAddConsignorConsigneeDialog = false;
+          if(!response || !response?.data||!response?.data?.id) {
+            return;
+          }
+          response.data= {...response?.data};
+          const data = response?.data||{};
+          let optionObj= {
+                          label: data?.nameCode || data?.contactPerson || 'Unknown',
+                          value: data?.id,
+                          data: data
+                        }
+          if(this.consignorConsigneeType==='consignor'){
+            this.consignorOptions.push(optionObj);
+            this.onConsignorChange({value: optionObj?.value});
+          }else if(this.consignorConsigneeType==='consignee'){
+            this.consigneeOptions.push(optionObj);
+            this.onConsigneeChange({value: optionObj?.value});
+          }
+          console.log('New Consignor/Consignee added:', response);
+        },
+        error: (err: any) => {
+          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.isSubmitting = false;
+          this.showAddConsignorConsigneeDialog = false;
+        }
+      });
+      this.showAddConsignorConsigneeDialog = false;
+    }
+  }
+
+  closeDialog() {
+    this.showAddConsignorConsigneeDialog = false;
+  }
+
+
   // Form arrays
   get ChargeArray(): FormArray {
     return this.cnForm?.get('Charge') as FormArray || this.fb.array([]);
+  }
+
+  get ArticleArray(): FormArray {
+    return this.cnForm?.get('articles') as FormArray || this.fb.array([]);
   }
 
   get instructionsArray(): FormArray {
@@ -277,7 +400,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     private partyService: PartyService,
     private masterDataService: MasterDataService,
     private branchCommunicationService: BranchCommunicationService
-  ) { }
+  ) {
+
+  }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -289,29 +414,45 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       expiryDate: [null]
     });
 
-
     this.tempChargeForm = this.fb.group({
       chargeTypeId: ['', [Validators.required]],
+      isAutoPopulated: [false],
       chargeRate: [null, [Validators.required, Validators.min(1)]],
+      chargeName: [''],
       chargeable: [null, [Validators.required, Validators.min(1)]],
-      UOMId: ['', [Validators.required]],
+      rateBasisCodeId: ['', [Validators.required]],
+      rateBasisName:[''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
       totalAmount: [null, [Validators.required, Validators.min(1)]]
     });
+
+    this.tempArticleForm = this.fb.group({
+      articleId: ['', [Validators.required]],
+      articleCategoryId : ['', [Validators.required]],
+      articleLocationId : ['', [Validators.required]],
+      packingRequired : [false],
+      articleName:[''],
+      categoryName:[''],
+      locationName:[''],
+      quantity: [null, [Validators.required, Validators.min(1)]],
+      unitPrice: [''],
+      totalPrice: ['']
+    });
+
     this.tempShipmentForm = this.fb.group({
       ghuid: ['', [Validators.required]],
       ghuDescription: ['', [Validators.required]],
       ghuSrNo: [''],
-      ghuName: ['', [Validators.required]],
+      ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
       weight: [null, [Validators.required, Validators.min(1)]],
       dimensions: [''],
       volume: [null, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
-      goodsValue: [null, [Validators.min(1)]],
+      goodsValue: [''],
       hsnCode: [''],
       isHazardous: [null, [Validators.required]]
     });
@@ -330,13 +471,16 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       description: [''],
     });
   }
+
   isFieldVisible(fieldKey: string): boolean {
-    const config = this.fieldVisibilityConfig.find((f: any) => f.key === fieldKey);
+    const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
     if (!config) return true;
     if (config.visible === false) return false;
     if (!config.condition || Object.keys(config.condition).length === 0) {
       return config.visible === undefined || config.visible === true;
     }
+
+    // Helper: get label from value for a given field
     const getLabel = (field: string, value: any): string => {
       if (value === null || value === undefined) return '';
       switch (field) {
@@ -354,8 +498,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'gcTypeId':
           return this.getLabelFromOptions(value, this.gcTypeOptions);
+        case 'gcStatusId':
+          return this.getLabelFromOptions(value, this.cnStatusOptions);  
         case 'customerContractId':
-          return this.getLabelFromOptions(value, this.customerContractId);
+          return this.getLabelFromOptions(value, this.customerContractOptions);
         case 'bookingBranchId':
           return this.getLabelFromOptions(value, this.servingBranchOptions);
         case 'servingBranchId':
@@ -366,8 +512,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.ghuOptions);
         case 'materialId':
           return this.getLabelFromOptions(value, this.materialMasterOptions);
-        case 'UOMId':
-          return this.getLabelFromOptions(value, this.UOMIdOptions);
+        case 'rateBasisCodeId':
+          return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
         case 'chargeTypeId':
           return this.getLabelFromOptions(value, this.chargeTypeOptions);
         case 'taxRate':
@@ -404,6 +550,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           if (rule.operator === 'AND' || rule.operator === 'OR') {
             return evaluateConditionGroup(rule);
           } else {
+            // Leaf rule: { field, operator, value }
             return evaluateSingleRule(rule);
           }
         });
@@ -458,6 +605,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       return evals.every(Boolean);
     }
   }
+
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.route.queryParams.subscribe(params => {
@@ -467,10 +615,26 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
+      if(field.group==='Basic Information'){
+        field.fields.length && field.fields.forEach((subField: any) => {
+          if (subField.name === 'customerId') {
+              subField.config.type = 'text'
+              subField.config.editable = false;
+          }
+        });
+      }
+    });
+
     // Initialize form first
     this.initializeForm();
+    // Listen for changes to transportServiceTypeId to trigger sub service loading
+    this.cnForm.get('transportServiceTypeId')?.valueChanges.subscribe((val) => {
+      this.onTransportServiceTypeChange(val);
+    });
     // Now set booking location from local storage (so form exists for patching)
     this.setBookingLocationFromStorage();
+
     // Initialize temp forms immediately
     this.initializeTempForms();
 
@@ -480,6 +644,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       .subscribe(({ branchCode, branchId }) => {
         this.updateBookingLocation(branchCode, branchId);
       });
+
+    this.cnForm.get('edd')?.valueChanges.subscribe(edd => {
+      this.getRDDMinDate(edd);
+    });
+
+    // Wait for next tick to ensure form is properly initialized
     setTimeout(() => {
       this.initializeOptions();
       // Load booking data if in edit mode
@@ -494,7 +664,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         });
       }
     }, 0);
-
   }
 
   private setBookingLocationFromStorage(): void {
@@ -530,15 +699,17 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.bookingLocationDisplay = 'Error updating location';
     }
   }
+
   private loadBookingForEdit(): void {
     if (!this.bookingId) return;
     const payload = {
       include: {
-        Charge: true,
+        Charge: {include:{rateBasisCode:{select:{codeValue:true}}}},
         instructions: true,
         shipmentDetails: true,
         invoice: true,
         attachments: true,
+        articles:{include:{articleCategory:{select:{codeValue:true}},articleLocation:{select:{codeValue:true}}}},
         BookingService: { include: { service: true } }
       },
     }
@@ -586,16 +757,30 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             });
           }
         }
+        if(mockBookingData.Charge && Array.isArray( mockBookingData.Charge) &&  mockBookingData.Charge.length>0){
+          mockBookingData.Charge.forEach((charge: any)=>{
+            charge.rateBasisName=charge.rateBasisCode?.codeValue;
+          });
+        }
+
+        if(mockBookingData.articles && Array.isArray( mockBookingData.articles) &&  mockBookingData.articles.length>0){
+          mockBookingData.articles.forEach((article: any)=>{
+            article.categoryName=article.articleCategory?.codeValue;
+            article.locationName=article.articleLocation?.codeValue;
+          });
+        }
+
 
         // Now load dependent branch options
         setTimeout(() => {
-          if (consignorId) this.loadDeliveryBranchOptions();
-          if (consigneeId) this.loadServingBranchOptions();
+          if (consignorId) this.loadServingBranchOptions();
+          if (consigneeId) this.loadDeliveryBranchOptions();
+          // Load contract options if customerContractId is present
           if (mockBookingData.customerContractId && customerId) {
             this.loadContractOptionsByCustomer(customerId);
             // Wait for contract options to load, then patch the contract value
             setTimeout(() => {
-              const contractOpt = this.customerContractId.find(opt => opt.value === mockBookingData.customerContractId);
+              const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
               if (contractOpt) {
                 this.cnForm.patchValue({ customerContractId: contractOpt.value });
               }
@@ -609,8 +794,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                 this.cnForm.patchValue({ deliveryBranchId: deliveryOpt.value });
               }
             }
-            if (mockBookingData?.servingBranchId) {
-              const servingOpt = this.servingBranchOptions?.find(opt => opt.value === mockBookingData.servingBranchId);
+            if (mockBookingData.servingBranchId) {
+              const servingOpt = this.servingBranchOptions.find(opt => opt.value === mockBookingData.servingBranchId);
               if (servingOpt) {
                 this.cnForm.patchValue({ servingBranchId: servingOpt.value });
               }
@@ -619,6 +804,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             // Patch simple fields (exclude arrays)
             const {
               Charge = [],
+              articles = [],
               instructions = [],
               shipmentDetails = [],
               invoice = [],
@@ -626,7 +812,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               // if present
               ...simpleFields
             } = mockBookingData || {};
-
             // Patch dropdowns with full object from options if id is present
             const dropdownFields = [
               { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
@@ -634,7 +819,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
               { key: 'gcTypeId', options: this.gcTypeOptions },
-              { key: 'customerContractId', options: this.customerContractId }
+              { key: 'gcStatusId', options: this.cnStatusOptions },
+              { key: 'customerContractId', options: this.customerContractOptions }
             ];
             const patchedFields: any = { ...simpleFields };
             dropdownFields.forEach(field => {
@@ -645,10 +831,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               }
               if (value && Array.isArray(field.options)) {
                 if (field.key === 'BookingService') {
-                  // BookingService is an array, need to map to option values
+                  // BookingService is an array of objects with serviceId and order from API
                   let bookingServiceIds: any[] = [];
                   let bookingServiceOrder: any[] = [];
-
                   if (Array.isArray(value)) {
                     bookingServiceIds = value.map((item: any) => item.serviceId);
                     bookingServiceOrder = value.map((item: any) => item.order);
@@ -724,13 +909,34 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             (Charge || []).forEach((item: any) => {
               chargeArray.push(this.fb.group({
                 chargeTypeId: [item.chargeTypeId],
+                isAutoPopulated: [false],
                 chargeRate: [item.chargeRate],
+                chargeName: [item.chargeName],
                 chargeable: [item.chargeable],
-                UOMId: [item.UOMId],
+                rateBasisCodeId: [item.rateBasisCodeId],
+                rateBasisName: [item.rateBasisName],
                 chargeValue: [item.chargeValue],
                 taxRate: [item.taxRate],
                 taxValue: [item.taxValue],
                 totalAmount: [item.totalAmount]
+              }));
+            });
+
+            // Patch Article array
+            const articleArray = this.cnForm.get('articles') as FormArray;
+            articleArray.clear();
+            (articles || []).forEach((item: any) => {
+              articleArray.push(this.fb.group({
+                articleId: [item.articleId],
+                articleName: [item.articleName],
+                articleCategoryId : [item.articleCategoryId],
+                articleLocationId : [item.articleLocationId],
+                categoryName:[item.categoryName],
+                locationName:[item.locationName],
+                packingRequired : [item.packingRequired],
+                quantity: [item.quantity],
+                unitPrice: [item.unitPrice],
+                totalPrice: [item.totalPrice]
               }));
             });
 
@@ -809,7 +1015,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             (mockBookingData.attachments || []).forEach((doc: any) => {
               documentsArray.push(this.fb.group({
                 documentName: [doc.documentNumber],
+                documentNumber: [doc.documentNumber],
                 documentType: [doc.documentType],
+                createdAt: [doc.createdAt],
                 fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
                 signedUrl: [doc.signedUrl],
@@ -836,7 +1044,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           }, 300);
         }, 300);
       },
-
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update booking request. Please try again.'
+        });
+      }
     });
 
 
@@ -970,7 +1184,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     console.log('Download file:', file.name);
   }
 
-
   onFileDelete(fileId: string) {
 
     // Find the file in displayDocumentArray or uploadedFiles
@@ -990,12 +1203,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Remove legacy/unused deletion logic
   }
 
-
   private updateDocumentsArray() {
-    // Convert uploaded files to document form array format (match BR logic)
+    // Convert uploaded files to document form array format
     const documentsArray = this.cnForm.get('documents') as FormArray;
     documentsArray.clear();
+
     this.uploadedFiles.forEach(file => {
+      // If file itself is a File, use it; otherwise, fallback to the original value
       let fileObj = file instanceof File ? file : file;
       const documentGroup = this.fb.group({
         documentNumber: [file.documentNumber || file.name],
@@ -1036,15 +1250,16 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         customerContractId: [[],], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
         servingBranchId: [''],
+        // pickupBranchId: [''],
+        materialId: [''], // Main Product/Material (for API)
+        gcStatusId: [this.isEditMode ? null : 'b98fcb2f-ef20-4232-9bce-fdbfd99d6ac0', Validators.required],
         deliveryBranchId: [''], //
         bookingBranchId: [''], // Will be updated by updateBookingLocation 
         rdd: ['',], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['',], // Risk Cover (Carrier or Customer)
-        materialId: [''], // Main Product/Material (for API)
-        gcStatusId: [''], // CN Status (Display only – Draft)
-
-        // Arrays
+        // Arrays 
         Charge: this.fb.array([]),
+        articles: this.fb.array([]),
         instructions: this.fb.array([]),
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
@@ -1069,29 +1284,25 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Customer options will be loaded from API
     this.loadCustomerOptions();
     this.loadServiceTypeOptions();
-
-    // Use typeahead API for TransportServiceType on load
     this.loadTransportServiceTypeOptions();
-    this.loadGcTypeOptions();
     this.loadTaxRateOptions();
     this.loadChargeTypeOptions();
+    this.loadArticleTypeOptions();
+    this.loadArticleCategoryOptions();
+    this.loadGcTypeOptions();
+    this.loadArticleLocationOptions();
     this.loadUOMIdOptions();
-    this.loadTransportSubServiceIdOptions();
     this.loadRiskCoverOptions();
     this.loadCnStatusOptions();
-
-    this.loadTransportServiceTypeOptions();
     // this.loadConsignorConsigneeOptions();
-    this.loadConsignorOptions();
-    this.loadConsigneeOptions();
     this.loadGHUOptions();
-
+    this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
+    this.loadConsignorConsigneeOptions();
     // Initialize contract options with "Select Customer First" message
-    this.customerContractId = [
+    this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
-
     this.deliveryBranchOptions = [
       { label: 'Select Consignor First', value: '', disabled: true }
     ];
@@ -1099,7 +1310,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'Select Consignee First', value: '', disabled: true }
     ];
 
-
+    this.cnStatusOptions = [
+      { label: 'Draft', value: 'b98fcb2f-ef20-4232-9bce-fdbfd99d6ac0' }
+    ];
 
     // Hazardous options
     this.hazardousOptions = [
@@ -1112,22 +1325,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: 'EWB123457', value: 'EWB123457' }
     ];
 
-    // Document Type Options
-    this.documentTypeOptions = [
-      { label: 'Invoice', value: 'Invoice' },
-      { label: 'Packing List', value: 'Packing List' },
-      { label: 'Bill of Lading', value: 'Bill of Lading' },
-      { label: 'Certificate of Origin', value: 'Certificate of Origin' },
-      { label: 'Insurance Certificate', value: 'Insurance Certificate' },
-      { label: 'Commercial Invoice', value: 'Commercial Invoice' },
-      { label: 'Customs Declaration', value: 'Customs Declaration' },
-      { label: 'Other', value: 'Other' }
-    ];
-    this.documentTypeOptionsConfig = {
-      staticOptions: this.documentTypeOptions,
-      labelField: 'label',
-      valueField: 'value'
-    };
+    // Document Type Options (now loaded dynamically via API config)
+    // this.documentTypeOptions and this.documentTypeOptionsConfig are set in the property initializer above
 
     // Packing type options (keeping for backward compatibility)
     this.packingTypeOptions = [
@@ -1150,23 +1349,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Load consignor and consignee options
 
   }
-
-  // Document management - removed as it's now handled by invoice array
-  // addDocument(): void {
-  //   const documentGroup = this.fb.group({
-  //     documentType: ['', ],
-  //     documentNumber: ['', ],
-  //     documentValue: [null, [, Validators.min(0)]],
-  //     expiryDate: [null]
-  //   });
-  //   this.documentsArray.push(documentGroup);
-  // }
-
-  // removeDocument(index: number): void {
-  //   if (this.documentsArray.length > 1) {
-  //     this.documentsArray.removeAt(index);
-  //   }
-  // }
 
   // Common array management functions - These are now replaced by generic versions above
   // Keeping removeArrayItem as it's still used
@@ -1224,8 +1406,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // If you use a dialog, open it here
   }
 
-
   editCharge(index: number): void {
+    // let selectedArticle=this.ChargeArray.at(index);
+    // this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}]
     this.editArrayItemGeneric(this.ChargeArray, this.tempChargeForm, index, 'Charge');
     this.editingChargeIndex = index;
     this.addChargeCalculationListeners();
@@ -1239,16 +1422,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
     // Ensure taxValue is auto-calculated before validation
     this.calculateTaxValue();
+
     // Only rely on Validators.min(1) for all except taxRate
     // taxRate can be 0 or more, but must not be null/undefined
     if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
       this.showErrorMessage('Tax Rate is required.');
       return;
-
     }
     // If taxValue is auto-calculated and present, do not show required error
     if (this.tempChargeForm.get('taxValue')?.value === null || this.tempChargeForm.get('taxValue')?.value === undefined) {
-
       this.showErrorMessage('Tax Value is required.');
       return;
     }
@@ -1257,15 +1439,34 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['chargeTypeId', 'chargeRate', 'chargeable', 'UOMId', 'chargeValue', 'taxRate', 'taxValue', 'totalAmount'];
-    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value)) {
+    const requiredFields = ['chargeTypeId'];
+    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
       this.showErrorMessage('Duplicate charge entry not allowed.');
       return;
     }
+
+    const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
+    const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
+
+    const rateBasisSelected = this.tempChargeForm.get('rateBasisCodeId')?.value;
+    const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
+
+    if (rateBasisOption && rateBasisOption.label) {
+      this.tempChargeForm.patchValue({
+        rateBasisName: rateBasisOption.label
+      });
+    }
+
+    if (selectedOption && selectedOption.label) {
+      this.tempChargeForm.patchValue({
+        chargeName: selectedOption.label
+      });
+    }
+
     // Save the charge
     const validators = {
-      chargeTypeId: [], chargeRate: [, Validators.min(1)],
-      chargeable: [, Validators.min(1)], UOMId: [],
+      chargeTypeId: [], chargeName: [], chargeRate: [, Validators.min(1)],isAutoPopulated: [],
+      chargeable: [, Validators.min(1)], rateBasisCodeId: [],rateBasisName: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
       taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
     };
@@ -1279,6 +1480,95 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   removeCharge(index: number): void {
     this.removeArrayItem(this.ChargeArray, index, 1);
     this.displayChargeArray = this.ChargeArray.value;
+  }
+
+  calculateTotal(): void {
+    const quantity = this.tempArticleForm.get('quantity')?.value || 0;
+    const unitPrice = this.tempArticleForm.get('unitPrice')?.value || 0;
+    const totalPrice = quantity * unitPrice;
+    this.tempArticleForm.patchValue({ totalPrice }, { emitEvent: false });
+  }
+
+  addArticle(): void {
+    this.editingArticleIndex = -1;
+    this.tempArticleForm.reset();
+    Object.keys(this.tempArticleForm.controls).forEach(key => {
+      this.tempArticleForm.get(key)?.markAsUntouched();
+      this.tempArticleForm.get(key)?.setErrors(null);
+    });
+    // Show the add charge form (UI logic)
+    // Do not validate here; validation will be checked on save
+    // If you use a dialog, open it here
+  }
+
+  editArticle(index: number): void {
+    let selectedArticle=this.ArticleArray.at(index);
+    this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}];
+    this.articleCategoryOptions=[{label:selectedArticle.get('categoryName')?.value,value:selectedArticle.get('articleCategoryId')?.value}];
+    this.articleLocationOptions=[{label:selectedArticle.get('locationName')?.value,value:selectedArticle.get('articleLocationId')?.value}];
+    this.editArrayItemGeneric(this.ArticleArray, this.tempArticleForm, index, 'Article');
+    this.editingArticleIndex = index;
+  }
+
+  saveArticle(): void {
+    // Mark all controls as touched to trigger validation
+    Object.keys(this.tempArticleForm.controls).forEach(key => {
+      this.tempArticleForm.get(key)?.markAsTouched();
+    });
+
+    const articleSelected = this.tempArticleForm.get('articleId')?.value;
+    const articleOption = this.articleTypeOptions.find(option => option.value === articleSelected);
+
+    const categorySelected= this.tempArticleForm.get('articleCategoryId')?.value;
+    const categoryOption = this.articleCategoryOptions.find(option => option.value === categorySelected);
+
+    const locationSelected= this.tempArticleForm.get('articleLocationId')?.value;
+    const locationOption = this.articleLocationOptions.find(option => option.value === locationSelected);
+
+    if (true) {
+      this.tempArticleForm.patchValue({
+        articleName: articleOption ? articleOption.label : '',
+        categoryName: categoryOption ? categoryOption.label : '',
+        locationName: locationOption ? locationOption.label : '',
+      });
+    }
+
+    // Only rely on Validators.min(1) for all except taxRate
+    // taxRate can be 0 or more, but must not be null/undefined
+    if (this.tempArticleForm.get('articleId')?.value === null || this.tempArticleForm.get('articleId')?.value === undefined) {
+      this.showErrorMessage('Article is required.');
+      return;
+    }
+    // If taxValue is auto-calculated and present, do not show required error
+    if (this.tempArticleForm.get('quantity')?.value === null || this.tempArticleForm.get('quantity')?.value === undefined) {
+      this.showErrorMessage('Article Quantity is required.');
+      return;
+    }
+    if (this.tempArticleForm.invalid) {
+      this.showErrorMessage('Please fill all required charge fields before saving.');
+      return;
+    }
+    // Check for duplicate by all required fields
+    const requiredFields = ['articleId'];
+    if (this.isDuplicateEntry(this.ArticleArray, requiredFields, this.tempArticleForm.value, this.editingArticleIndex)) {
+      this.showErrorMessage('Duplicate charge entry not allowed.');
+      return;
+    }
+    // Save the charge
+    const validators = {
+      articleId: [], quantity: [, Validators.min(1)],
+      unitPrice: [, Validators.min(1)], totalPrice: [, Validators.min(1)]
+    };
+    this.saveArrayItemGeneric(this.ArticleArray, this.tempArticleForm, this.editingArticleIndex, validators, 'Article', 'editingArticleIndex');
+  }
+
+  cancelArticleEdit(): void {
+    this.cancelArrayEditGeneric(this.tempArticleForm, 'editingArticleIndex', 'Article');
+  }
+
+  removeArticle(index: number): void {
+    this.removeArrayItem(this.ArticleArray, index, 1);
+    this.displayArticleArray = this.ArticleArray.value;
   }
 
   // Instruction management - Refactored to use common functions
@@ -1309,6 +1599,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     // Dynamically set required validators for manual instructions
     this.setInstructionValidators();
   }
+
   saveInstruction(): void {
     Object.keys(this.tempInstructionForm.controls).forEach(key => {
       this.tempInstructionForm.get(key)?.markAsTouched();
@@ -1320,8 +1611,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['instructionType', 'instructionName', 'description', 'isAutoPopulated'];
-    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value)) {
+    const requiredFields = ['instructionType'];
+    if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value, this.editingInstructionIndex)) {
       this.showErrorMessage('Duplicate instruction entry not allowed.');
       return;
     }
@@ -1331,6 +1622,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     };
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
   }
+
   /**
    * Dynamically sets required validators for instructionType and instructionName
    * Only required for manual instructions (isAutoPopulated: false)
@@ -1347,7 +1639,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.tempInstructionForm.get('instructionType')?.updateValueAndValidity();
     this.tempInstructionForm.get('instructionName')?.updateValueAndValidity();
   }
-
 
   cancelInstructionEdit(): void {
     this.cancelArrayEditGeneric(this.tempInstructionForm, 'editingInstructionIndex', 'Instruction');
@@ -1427,7 +1718,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     }
   }
-
   saveShipmentDetail(): void {
 
     // Mark all controls as touched to trigger validation
@@ -1439,9 +1729,18 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.showErrorMessage('Please fill all required goods fields before saving.');
       return;
     }
+
+    const selectedValue = this.tempShipmentForm.get('ghuid')?.value;
+    const selectedOption = this.ghuOptions.find(option => option.value === selectedValue);
+
+    if (selectedOption && selectedOption.label) {
+      this.tempShipmentForm.patchValue({
+        ghuName: selectedOption.label
+      });
+    }
     // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-    const requiredFields = ['ghuid', 'ghuDescription', 'ghuSrNo', 'ghuName', 'ghuCode', 'quantity', 'weight', 'materialId', 'isHazardous', 'goodsValue', 'hsnCode'];
-    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value)) {
+    const requiredFields = ['ghuid'];
+    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value, this.editingShipmentIndex)) {
       this.showErrorMessage('Duplicate goods entry not allowed.');
       return;
     }
@@ -1452,6 +1751,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
+
   cancelShipmentEdit(): void {
     this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
   }
@@ -1459,8 +1759,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   removeShipmentDetail(index: number): void {
     this.removeArrayItem(this.shipmentDetailsArray, index, 1);
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
-
   }
+
   // Invoice management - Refactored to use common functions
   addInvoice(): void {
     const defaultValues = { invoiceNumber: '', invoiceDate: null, value: null, eWaybill: null, expiryDate: null };
@@ -1470,10 +1770,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.tempInvoiceForm.get(key)?.markAsUntouched();
       this.tempInvoiceForm.get(key)?.setErrors(null);
     });
-    // Show the add invoice form (UI logic)
-    // Do not validate here; validation will be checked on save
-  }
 
+  }
 
   editInvoice(index: number): void {
     // Patch: Ensure invoiceDate and expiryDate are set as Date objects
@@ -1505,21 +1803,19 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields (excluding current index)
-    const requiredFields = ['invoiceNumber', 'invoiceDate', 'value'];
-    const isDuplicate = this.invoiceArray.controls.some((control, idx) => {
-      if (idx === this.editingInvoiceIndex) return false;
-      return requiredFields.every(key => control.get(key)?.value === this.tempInvoiceForm.get(key)?.value);
-    });
-    if (isDuplicate) {
+    const requiredFields = ['invoiceNumber'];
+    if (this.isDuplicateEntry(this.invoiceArray, requiredFields, this.tempInvoiceForm.value, this.editingInvoiceIndex)) {
       this.showErrorMessage('Duplicate invoice entry not allowed.');
       return;
     }
+
     const validators = {
       invoiceNumber: [Validators.required], invoiceDate: [Validators.required],
       value: [Validators.required], eWaybill: [], expiryDate: []
     };
     this.saveArrayItemGeneric(this.invoiceArray, this.tempInvoiceForm, this.editingInvoiceIndex, validators, 'Invoice', 'editingInvoiceIndex');
   }
+
   cancelInvoiceEdit(): void {
     this.cancelArrayEditGeneric(this.tempInvoiceForm, 'editingInvoiceIndex', 'Invoice');
   }
@@ -1527,7 +1823,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   removeInvoice(index: number): void {
     this.removeArrayItem(this.invoiceArray, index, 1);
     this.displayInvoiceArray = this.invoiceArray.value;
-
   }
 
   // Document management
@@ -1713,7 +2008,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   }
 
   getUOMIdLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.UOMIdOptions);
+    return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
   }
 
   getHazardousLabel(value: string): string {
@@ -1735,6 +2030,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   getChargeTypeLabel(chargeTypeId: string): string {
     return this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions);
+  }
+
+  getArticleTypeLabel(articleId: string): string {
+    return this.getLabelFromOptions(articleId, this.articleTypeOptions);
   }
 
   // Step navigation
@@ -1814,7 +2113,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'remarks', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId','remarks', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -1874,6 +2173,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     return obj;
   }
   private submitcn(): void {
+
     const formValue = this.cnForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
@@ -1967,23 +2267,23 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
     if (this.isEditMode && this.bookingId) {
-      // Update existing booking (FormData)
+
       this.cnManagementService.updateCNManagement(this.bookingId, formData).subscribe({
         next: (response) => {
           if (response) {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
-              detail: 'CN Management updated successfully!'
+              detail: 'Booking request updated successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/cn-management/list']);
+              this.router.navigate(['/operations/booking-request/list']);
             }, 2000);
           } else {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Failed to update CN Management'
+              detail: 'Failed to update booking request'
             });
           }
         },
@@ -1991,7 +2291,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to updateCN Management. Please try again.'
+            detail: 'Failed to update booking request. Please try again.'
           });
         }
       });
@@ -2003,16 +2303,16 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
-              detail: 'CN Management  submitted successfully!'
+              detail: 'Booking request submitted successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/cn-management/list']);
+              this.router.navigate(['/operations/booking-request/list']);
             }, 2000);
           } else {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: response || 'Failed to submit CN Management'
+              detail: response || 'Failed to submit booking request'
             });
           }
         },
@@ -2154,32 +2454,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Load customer options from API
-  // private loadCustomerOptions(): void {
-  //   const payload = {
-  //     "page": 1,
-  //     "limit": 50,
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc',
-  //     "include": { "country": true },
-  //     "select": { "id": true, "name": true, "code": true }
-  //   };
-
-  //   this.partyService.getCustomer(payload).subscribe({
-  //     next: (response: any) => {
-  //       this.customerOptions = response?.data?.data?.map((item: any) => ({
-  //         label: `${item.code || ''} - ${item.name || ''}`,
-  //         value: item.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading customers:', error);
-  //       this.customerOptions = [];
-  //     }
-  //   });
-  // }
-  // Typeahead handler for the customer dropdown
   onCustomerDropdownTypeahead(event: any): void {
     this.loadCustomerOptions(event?.filter ?? '');
   }
@@ -2193,8 +2467,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       limit: 50,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      include: { country: true },
-      select: { id: true, name: true, code: true }
+      include: { country: { select: { id: true, name: true, code: true } } },
     };
     if (searchTerm) {
       payload.filters = { name: { contains: searchTerm } };
@@ -2206,7 +2479,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         this.customerOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.code || ''} - ${item.name || ''}`,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
@@ -2215,129 +2488,256 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.customerOptions = [];
       });
   }
-
-  // Load consignor and consignee options from API
-  // private loadConsignorConsigneeOptions(): void {
-
-  //   // Load consignors - using original structure
-  //   const consignorPayload = {
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc',
-  //     filters: { type: "CONSIGNOR" }
-  //   };
-  //   this.configService.getConsignorConsignee(consignorPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.consignorOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item?.name || item?.contactPerson || 'Unknown',
-  //         value: item?.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading consignors:', error);
-  //       this.consignorOptions = [];
-  //     }
-  //   });
-
-  //   // Load consignees - using original structure
-  //   const consigneePayload = {
-  //     sortBy: 'nameCode',
-  //     sortOrder: 'asc',
-  //     filters: { type: "CONSIGNEE" }
-  //   };
-  //   this.configService.getConsignorConsignee(consigneePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.consigneeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item?.name || item?.contactPerson || 'Unknown',
-  //         value: item?.id,
-  //         data: item
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading consignees:', error);
-  //       this.consigneeOptions = [];
-  //     }
-  //   });
-  // }
-  // Typeahead handler for the consignor dropdown
-  onConsignorDropdownTypeahead(event: any): void {
-    this.loadConsignorOptions(event?.filter ?? '');
+  // Typeahead handler and loader for Transport Sub Service
+  onTransportSubServiceIdTypeahead(event: any): void {
+    const transportServiceTypeId = this.cnForm?.get('transportServiceTypeId')?.value;
+    if (transportServiceTypeId) {
+      this.loadTransportSubServiceIdOptions(transportServiceTypeId, event?.filter ?? '');
+    } else {
+      this.transportSubServiceIdOptions = [];
+    }
+  }
+  loadTransportSubServiceIdOptions(transportServiceTypeId: string, searchTerm: string = ''): void {
+    if (!transportServiceTypeId) {
+      this.transportSubServiceIdOptions = [];
+      return;
+    }
+    const endpoint = environment.baseUrl + this.endpoints.subService;
+    const payload: any = {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {
+        serviceMasterId: { eq: transportServiceTypeId }
+      }
+    };
+    if (searchTerm) {
+      payload.filters.name = { contains: searchTerm };
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.transportSubServiceIdOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.name || item.label || item.codeValue,
+          value: item.id || item.value
+        }));
+      }, (error: any) => {
+        this.transportSubServiceIdOptions = [];
+      });
+  }
+  onTransportServiceTypeChange(event: any): void {
+    const selectedId = event?.value || event;
+    this.selectedTransportServiceTypeId = selectedId;
+    if (this.cnForm) {
+      this.cnForm.get('transportSubServiceId')?.setValue(null);
+    }
+    this.transportSubServiceIdOptions = [];
+    if (selectedId) {
+      this.loadTransportSubServiceIdOptions(selectedId);
+    }
   }
 
-  // Typeahead handler for the consignee dropdown
-  onConsigneeDropdownTypeahead(event: any): void {
-    this.loadConsigneeOptions(event?.filter ?? '');
+  onConsignorDropdownTypeahead(event: any, type: string): void {
+    this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
 
   // Centralized function for loading consignor options (typeahead or initial)
-  private loadConsignorOptions(searchTerm: string = ''): void {
+  private loadConsignorConsigneeOptions(searchTerm: string = '', type: string = ''): void {
     const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { type: 'CONSIGNOR' }
+      // filters: { type: 'CONSIGNOR' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, name: { contains: searchTerm } };
     }
+    payload.include = {
+      state: { select: { name: true } },
+      city: { select: { name: true } },
+      postalCode: { select: { code: true } }
+    }
+
     if (payload.filter) {
       delete payload.filter;
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
-        this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.name || item?.contactPerson || 'Unknown',
-          value: item?.id,
-          data: item
-        }));
+        if (type === 'consignor') {
+          this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+        } else if (type === 'consignee') {
+          this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+        } else {
+          this.consigneeOptions = this.consignorOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+        }
+
       }, (error: any) => {
-        this.consignorOptions = [];
+        if (type === 'consignor') {
+          this.consignorOptions = [];
+        } else if (type === 'consignee') {
+          this.consigneeOptions = [];
+        } else {
+          this.consigneeOptions = this.consignorOptions = [];
+        }
       });
+  }
+  // Typeahead handler for the consignee dropdown
+  onConsigneeDropdownTypeahead(event: any, type: string): void {
+    this.loadConsignorConsigneeOptions(event?.filter ?? '', type);
   }
 
-  // Centralized function for loading consignee options (typeahead or initial)
-  private loadConsigneeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
-    const payload: any = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      filters: { type: 'CONSIGNEE' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, name: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
-      .subscribe((response: any) => {
-        this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.name || item?.contactPerson || 'Unknown',
-          value: item?.id,
-          data: item
-        }));
-      }, (error: any) => {
-        this.consigneeOptions = [];
-      });
-  }
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
-    const selectedOption = this.consignorOptions.find(opt => opt.label === event.value);
+    const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
       this.cnForm.patchValue({
         consignorName: selectedOption.label,
         consignorId: selectedOption.value,
         consignorCode: selectedOption.data.consignorCode,
-        consignorAddress: selectedOption.data.address,
+        consignorAddress: this.getFormattedAddress(selectedOption.data),
         consignorEmail: selectedOption.data.email,
         consignorMobile: selectedOption.data.phone,
       });
-      // Reload delivery branch options when consignor changes
-      this.loadDeliveryBranchOptions();
-
+      this.consignorCity = selectedOption?.data?.city?.name || '';
+      // Reverse: Reload serving branch options (origin) when consignor changes
+      this.loadServingBranchOptions();
+      this.addChargetable();
     }
   }
+
+  addChargetable(): void {
+    const serviceId = this.cnForm.get('transportServiceTypeId')?.value;
+    const subServiceId = this.cnForm.get('transportSubServiceId')?.value;
+    const fromCity = this.consignorCity;
+    const toCity = this.consigneeCity;
+
+    this.ChargeArray.controls.forEach((control: any, index: number) => {
+      if (control.get('isAutoPopulated')?.value === true) {
+        this.ChargeArray.removeAt(index);
+      }
+    });
+    
+    if (serviceId && subServiceId && fromCity && toCity) {
+      const charge = this.contractRateChartList.filter((item: any) =>
+        item.serviceId === serviceId &&
+        item.subServiceId === subServiceId && 
+        item.fromGeoName.toLowerCase() === fromCity.toLowerCase() &&
+        item.toGeoName.toLowerCase() === toCity.toLowerCase()
+      )?.[0];
+
+      this.editingChargeIndex = -1;
+
+      if (charge?.id) {
+        const taxRate=12;
+        const chargeValue = charge.freightRate || 0;
+        const taxValue = (chargeValue * taxRate) / 100;
+        const totalAmount = chargeValue + taxValue;
+
+        this.tempChargeForm.patchValue({
+            chargeTypeId:charge.chargeTypeId || '',
+            chargeRate: charge.freightRate || 0,
+            chargeName: charge.chargeType?.codeValue || '',
+            chargeable: charge.freightRate? true : false,
+            rateBasisCodeId: charge.rateBasisCodeId || '',
+            rateBasisName: charge?.rateBasisCode?.codeValue || '',
+            chargeValue: chargeValue || 0,
+            isAutoPopulated: true,
+            taxRate: charge.taxRate || taxRate,
+            taxValue: taxValue || 0,
+            totalAmount: totalAmount || 0
+          });
+        this.autoSaveCharge();     
+      }
+    }
+
+  }
+
+
+  autoSaveCharge(): void {
+    // Mark all controls as touched to trigger validation
+    // Object.keys(this.tempChargeForm.controls).forEach(key => {
+    //   this.tempChargeForm.get(key)?.markAsTouched();
+    // });
+
+    // Ensure taxValue is auto-calculated before validation
+    this.calculateTaxValue();
+
+    // Only rely on Validators.min(1) for all except taxRate
+    // taxRate can be 0 or more, but must not be null/undefined
+    if (this.tempChargeForm.get('taxRate')?.value === null || this.tempChargeForm.get('taxRate')?.value === undefined) {
+      this.showErrorMessage('Tax Rate is required.');
+      return;
+    }
+    // If taxValue is auto-calculated and present, do not show required error
+    if (this.tempChargeForm.get('taxValue')?.value === null || this.tempChargeForm.get('taxValue')?.value === undefined) {
+      this.showErrorMessage('Tax Value is required.');
+      return;
+    }
+    if (this.tempChargeForm.invalid) {
+      return;
+    }
+    // Check for duplicate by all required fields
+    const requiredFields = ['chargeTypeId'];
+    if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value,this.editingChargeIndex)) {
+      return;
+    }
+
+    const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
+    const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
+
+    const rateBasisSelected = this.tempChargeForm.get('rateBasisCodeId')?.value;
+    const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
+
+    if (rateBasisOption && rateBasisOption.label) {
+      this.tempChargeForm.patchValue({
+        rateBasisName: rateBasisOption.label
+      });
+    }
+
+    if (selectedOption && selectedOption.label) {
+      this.tempChargeForm.patchValue({
+        chargeName: selectedOption.label
+      });
+    }
+
+    // Save the charge
+    const validators = {
+      chargeTypeId: [], chargeName: [], chargeRate: [, Validators.min(1)],isAutoPopulated: [],
+      chargeable: [, Validators.min(1)], rateBasisCodeId: [],rateBasisName: [],
+      chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
+      taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
+    };
+    this.saveArrayItemGeneric(this.ChargeArray, this.tempChargeForm, this.editingChargeIndex, validators, 'Charge', 'editingChargeIndex');
+  }
+
+  getFormattedAddress(addressObj: any): string {
+    const parts = [
+      addressObj.address?.trim(),
+      addressObj.city?.name?.trim(),
+      addressObj.state?.name?.trim()
+    ];
+
+    let result = parts.filter(Boolean).join(", ");
+
+    const postal = addressObj.postalCode?.code?.trim();
+    if (postal) {
+      result += ` - ${postal}`;
+    }
+
+    return result;
+  }
+
 
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
@@ -2348,184 +2748,70 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         consigneeName: selectedOption.label,
         consigneeId: selectedOption.value,
         consigneeCode: selectedOption.data.consigneeCode,
-        consigneeAddress: selectedOption.data.address,
+        consigneeAddress: this.getFormattedAddress(selectedOption.data),
         consigneeEmail: selectedOption.data.email,
         consigneeMobile: selectedOption.data.phone,
       });
-      this.loadServingBranchOptions();
+      this.consigneeCity = selectedOption?.data?.city?.name || '';
+      // Reverse: Reload delivery branch options (delivery) when consignee changes
+      this.loadDeliveryBranchOptions();
+      this.addChargetable();
     }
   }
-
-
-  // loadMaterialMasterOptions(): void {
-  //   const payload = {
-  //     "page": 1,
-  //     "limit": 50,
-  //     sortBy: 'materialName',
-  //     sortOrder: 'asc',
-  //     "select": {
-  //       "materialCode": true,
-  //       "materialName": true,
-  //       "id": true,
-  //       "hsnCode": true,
-  //       "remarks": true,
-  //       "Instruction": {
-  //         "select": {
-  //           "instruction": {
-  //             "select": {
-  //               "name": true,
-  //               "code": true,
-  //               "description": true,
-  //               "instructionType": {
-  //                 "select": {
-  //                   "codeValue": true
-  //                 }
-  //               }
-  //             }
-  //           }
-  //         }
-  //       }
-  //     }
-  //   }
-
-  //   this.loadPaginatedOptions(
-  //     () => this.configService.getMaterials(payload),
-  //     this.materialMasterOptions,
-  //     ['materialName', 'hsnCode'], // Using materialName and hsnCode fields
-  //     'id',
-  //     'Error loading materials'
-  //   );
-  // }
-  loadMaterialMasterOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.material; // Adjust endpoint if needed
-    const payload: any = {
-      page: 1,
-      limit: 50,
-      sortBy: 'materialName',
-      sortOrder: 'asc',
-      select: {
-        materialCode: true,
-        materialName: true,
-        id: true,
-        hsnCode: true,
-        remarks: true,
-        Instruction: {
-          select: {
-            instruction: {
-              select: {
-                name: true,
-                code: true,
-                description: true,
-                instructionType: {
-                  select: {
-                    codeValue: true
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    };
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'materialName', payload)
-      .subscribe((response: any) => {
-        this.containsOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.materialName || ''} - ${item.hsnCode || ''}`,
-          value: item.id,
-          data: item
-        }));
-      }, (error: any) => {
-        this.containsOptions = [];
-      });
+  // Typeahead handler and loader for Risk Cover
+  onRiskCoverTypeahead(event: any): void {
+    this.loadRiskCoverOptions(event?.filter ?? '');
   }
-
-  // Typeahead handler for the material master dropdown
-  onMaterialMasterDropdownTypeahead(event: any): void {
-    this.loadMaterialMasterOptions(event?.filter ?? '');
-  }
-  loadServingBranchOptions(): void {
-    const selectedConsigneeId = this.cnForm.get('consigneeId')?.value;
-
-    const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-
-    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
-
-    this.loadBranchOptions(
-      postalCodeId,
-      this.servingBranchOptions,
-      'Select Consignee First',
-      () => {
-        // Always prefill the first value if available
-        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
-          this.cnForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
-        }
-      }
-    );
-  }
-
-  loadDeliveryBranchOptions(): void {
-    const selectedConsignorId = this.cnForm.get('consignorId')?.value;
-
-    const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-
-    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
-
-    this.loadBranchOptions(
-      postalCodeId,
-      this.deliveryBranchOptions,
-      'Select Consignor First',
-      () => {
-        // Always prefill the first value if available
-        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
-          this.cnForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
-        }
-      }
-    );
-  }
-
-  // Typeahead handler for TransportServiceType
-  onTransportServiceTypeTypeahead(event: any): void {
-    this.loadTransportServiceTypeOptions(event?.filter ?? '');
-  }
-
-  // Centralized loader for TransportServiceType with typeahead and common service
-  private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Adjust if needed
+  loadRiskCoverOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'TransportServiceType' }
+      filters: { codeType: 'RiskCover' }
     };
     if (searchTerm) {
-      payload.filters.codeValue = { contains: searchTerm };
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
       .subscribe((response: any) => {
-        this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id,
-          data: item
+        this.riskCoverOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue,
+          // ...existing code...
+          value: item.id
         }));
       }, (error: any) => {
-        this.transportServiceTypeOptions = [];
+        this.riskCoverOptions = [];
       });
   }
-
-
-  // loadGHUOptions(): void {
-  //   const payload = {
-  //     "page": 1, "limit": 100, sortBy: 'nameCode',
-  //     sortOrder: 'asc'
-  //   };
-  //   this.loadPaginatedOptions(
-  //     () => this.masterDataService.getGHUs(payload),
-  //     this.ghuOptions,
-  //     ['name', 'code'], // Using name and code fields
-  //     'id',
-  //     'Error loading GHUs'
-  //   );
-  // }
-  // Typeahead handler for the GHU dropdown
+  onCnStatusTypeahead(event: any): void {
+    this.loadCnStatusOptions(event?.filter ?? '');
+  }
+  loadCnStatusOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'CNStatus'}
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.cnStatusOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.cnStatusOptions = [];
+      });
+  }
   onGHUTypeahead(event: any): void {
     this.loadGHUOptions(event?.filter ?? '');
   }
@@ -2540,15 +2826,18 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       sortOrder: 'asc'
     };
     if (searchTerm) {
-      payload.filters = { name: { contains: searchTerm } };
+      payload.filters = { "ghuCode.itemName": { contains: searchTerm } };
     }
+    payload.include = {
+      ghuCode: { select: { itemName: true, serialNumber: true } }
+    };
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, '', payload)
       .subscribe((response: any) => {
         this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.name || ''} - ${item.code || ''}`,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));
@@ -2556,65 +2845,197 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.ghuOptions = [];
       });
   }
-  // loadServiceTypeOptions(): void {
-  //   const payload = {
-  //     "page": 1,
-  //     "limit": 50,
-  //     sortBy: 'serviceName.codeValue',
-  //     sortOrder: 'asc',
-  //     "select": {
-  //       "id": true,
-  //       "serviceCode": true,
-  //       "description": true,
-  //       "serviceName": {
-  //         "select": {
-  //           "codeValue": true
-  //         }
-  //       },
-  //       "SubService": {
-  //         "select": {
-  //           "id": true,
-  //           "name": true,
-  //           "description": true,
-  //           "JobMaster": {
-  //             "select": {
-  //               "jobCode": true,
-  //               "jobName": {
-  //                 "select": {
-  //                   "codeValue": true
-  //                 }
-  //               },
-  //               "instructions": true,
-  //               "description": true,
-  //               "TaskMaster": {
-  //                 "select": {
-  //                   "id": true,
-  //                   "name": true,
-  //                   "description": true,
-  //                   "title": true,
-  //                   "sequence": true,
-  //                   "madatory": true
-  //                 }
-  //               }
-  //             }
-  //           }
-  //         }
-  //       }
-  //     }
-  //   }
-  //   this.masterDataService.getServiceType(payload).subscribe((response: any) => {
-  //     // Store full service data for service jobs component
-  //     this.serviceJobsData = response?.data?.data || [];
 
-  //     // Map for additional services dropdown - using the correct field structure
-  //     this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
-  //       label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
-  //       value: this.getFieldValue(item, 'id'),
-  //       data: item // Store full item data
-  //     }));
-  //   });
-  // }
-  // Typeahead handler for the service type dropdown
+
+  onArticleSelect(event: any): void {
+    const selectedOption = this.articleTypeOptions.find(opt => opt.value === event.value);
+    if (selectedOption?.articleLocationId) {
+      this.tempArticleForm.patchValue({
+        articleLocationId: selectedOption.articleLocationId
+      });
+    }
+  }
+
+
+  onArticleCategorySelect(event: any): void {
+    const selectedOption = this.articleCategoryOptions.find(opt => opt.value === event.value);
+    if (selectedOption) {
+      this.selectedCategoryId = selectedOption.value;
+      this.loadArticleTypeOptions();
+    }
+  }
+
+  onArticleCategoryChange(event: any): void {
+    this.loadArticleCategoryOptions(event?.filter ?? '');
+  }
+
+
+  loadArticleCategoryOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'ArticleCategory' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.articleCategoryOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.articleCategoryOptions = [];
+      });
+  }
+
+
+  onArticleLocationChange(event: any): void {
+    this.loadArticleLocationOptions(event?.filter ?? '');
+  }
+
+
+  loadArticleLocationOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'ArticleLocation' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.articleLocationOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id,
+        }));
+      }, (error: any) => {
+        this.articleLocationOptions = [];
+      });
+  }
+
+
+  onArticleChange(event: any): void {
+    this.loadArticleTypeOptions(event?.filter ?? '');
+  }
+  loadArticleTypeOptions(searchTerm: string = ''): void {
+    if (searchTerm && searchTerm.length < 2) {
+      return;
+    }
+    const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
+    const payload: any = {
+      search: { name: searchTerm || '' },
+    };
+    if(this.selectedCategoryId){
+      payload.filters = { articleCategoryId: this.selectedCategoryId };
+    }
+    this.commonFunctionService.searchDropdown(endpoint, payload)
+      .subscribe((response: any) => {
+        this.articleTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.articleName || item.name || 'Unknown',
+          value: item.id,
+          articleLocationId: item.articleLocationId
+        }));
+      }, (error: any) => {
+        this.articleTypeOptions = [];
+      });
+  }
+
+
+
+
+  // Typeahead handler and loader for Charge Type
+  onChargeTypeTypeahead(event: any): void {
+    this.loadChargeTypeOptions(event?.filter ?? '');
+  }
+  loadChargeTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'ChargeType' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.chargeTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.chargeTypeOptions = [];
+      });
+  }
+  // Typeahead handler and loader for UOM
+  onRateBasisCodeIdTypeahead(event: any): void {
+    this.loadUOMIdOptions(event?.filter ?? '');
+  }
+  loadUOMIdOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'RateBasisCode' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.rateBasisCodeIdOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || item.name || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.rateBasisCodeIdOptions = [];
+      });
+  }
+
+  // Typeahead handler and loader for Tax Rate
+  onTaxRateTypeahead(event: any): void {
+    this.loadTaxRateOptions(event?.filter ?? '');
+  }
+  loadTaxRateOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'TaxRate' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.taxRateOptions = (response?.data?.data || []).map((item: any) => ({
+          label: `${item.codeValue || 'Unknown'}%`,
+          value: parseFloat(item.codeValue || '0')
+        }));
+      }, (error: any) => {
+        this.taxRateOptions = [];
+      });
+  }
   onServiceTypeDropdownTypeahead(event: any): void {
     this.loadServiceTypeOptions(event?.filter ?? '');
   }
@@ -2680,6 +3101,154 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         // Do nothing for transportServiceTypeOptions here
       });
   }
+
+  loadDeliveryBranchOptions(): void {
+    const selectedConsigneeId = this.cnForm.get('consigneeId')?.value;
+
+    const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
+
+    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
+
+    this.loadBranchOptions(
+      postalCodeId,
+      this.deliveryBranchOptions,
+      'Select Consignee First',
+      () => {
+        // Always prefill the first value if available
+        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+        }
+      }
+    );
+  }
+
+  loadServingBranchOptions(): void {
+    const selectedConsignorId = this.cnForm.get('consignorId')?.value;
+
+    const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
+
+    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
+
+    this.loadBranchOptions(
+      postalCodeId,
+      this.servingBranchOptions,
+      'Select Consignor First',
+      () => {
+        // Always prefill the first value if available
+        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
+          this.cnForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+        }
+      }
+    );
+  }
+  // Typeahead handler for the material master dropdown
+  onMaterialMasterDropdownTypeahead(event: any): void {
+    this.loadMaterialMasterOptions(event?.filter ?? '');
+  }
+
+  loadMaterialMasterOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.material; // Adjust endpoint if needed
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        materialCode: true,
+        materialName: true,
+        nameCode: true,
+        id: true,
+        hsnCode: true,
+        remarks: true,
+        Instruction: {
+          select: {
+            instruction: {
+              select: {
+                name: true,
+                code: true,
+                description: true,
+                instructionType: {
+                  select: {
+                    codeValue: true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'materialName', payload)
+      .subscribe((response: any) => {
+        this.containsOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.containsOptions = [];
+      });
+  }
+
+  loadServiveTypeOptions(): void {
+    const payload = {
+      "page": 1,
+      "limit": 50,
+      sortBy: 'serviceName.codeValue',
+      sortOrder: 'asc',
+      "select": {
+        "id": true,
+        "serviceCode": true,
+        "description": true,
+        "serviceName": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "SubService": {
+          "select": {
+            "id": true,
+            "name": true,
+            "description": true,
+            "JobMaster": {
+              "select": {
+                "jobCode": true,
+                "jobName": {
+                  "select": {
+                    "codeValue": true
+                  }
+                },
+                "instructions": true,
+                "description": true,
+                "TaskMaster": {
+                  "select": {
+                    "id": true,
+                    "name": true,
+                    "description": true,
+                    "title": true,
+                    "sequence": true,
+                    "madatory": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    this.masterDataService.getServiceType(payload).subscribe((response: any) => {
+      // Store full service data for service jobs component
+      this.serviceJobsData = response?.data?.data || [];
+
+      // Map for additional services dropdown - using the correct field structure
+      this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
+        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+        value: this.getFieldValue(item, 'id'),
+        data: item // Store full item data
+      }));
+    });
+  }
+
   onGHUChange(event: any): void {
     const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption?.label) {
@@ -2689,6 +3258,13 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         ghuName: selectedOption?.data?.name,
         ghuid: selectedOption?.value,
       });
+      if (selectedOption?.data?.ghuCode?.serialNumber) {
+        this.tempShipmentForm.get('ghuSrNo')?.setValidators([Validators.required]);
+        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+      } else {
+        this.tempShipmentForm.get('ghuSrNo')?.clearValidators();
+        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+      }
     }
   }
 
@@ -2700,6 +3276,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     }
     const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
+
+      this.tempShipmentForm.patchValue({
+        hsnCode: selectedOption.data?.hsnCode?.hsnSacCode || '',
+      });
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
       if (selectedOption.data.Instruction && selectedOption.data.Instruction.length > 0) {
@@ -2723,6 +3303,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     }
   }
+
   // Clear auto-populated instructions
   private clearAutoPopulatedInstructions(): void {
     const instructionsToRemove: number[] = [];
@@ -2750,9 +3331,9 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
 
-
   onCustomerChange(event: any): void {
     const selected = event.value;
+    this.showConsignorConsigneeAddButton = false;
     const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
       this.cnForm.patchValue({
@@ -2761,6 +3342,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         customerName: selectedOption.data.name
       });
       // Filter contract options based on selected customer
+      this.contractRateChartList = [];
+      if(selectedOption?.data?.isCNSAddAllowed){
+        this.showConsignorConsigneeAddButton = true;
+      }
+      this.cnForm.get('customerContractId')?.reset();
+      this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
     }
   }
@@ -2776,7 +3363,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.selectedBookingService = [];
     }
   }
-
 
   onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
@@ -2837,14 +3423,55 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadContractOptionsByCustomer(customerId: string): void {
-    const payload = {
+  loadContractOptionsByCustomer(customerId: string=''): void {
+    let payload = {
       "page": 1,
       "limit": 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      "filters": { "customerId": customerId }
+      filters: {},
+      "include": { rateCharts:
+                  {include:{
+                  "rateBasisCode": 
+                    {"select": 
+                      {"codeValue": true}},
+                  "service": {
+                      "select": {
+                          "nameCode": true
+                      }
+                  },
+                  "chargeType": {
+                      "select": {
+                          "codeValue": true
+                      }
+                  },
+                  "subService": {
+                      "select": {
+                          "name": true
+                      }
+                  },
+                  "materialType": {
+                      "select": {
+                          "nameCode": true
+                      }
+                  },
+                  "vehicleType": {
+                      "select": {
+                          "vehicleType": true
+                      }
+                  }
+                }
+              }
+                
+              }
     };
+
+    if(customerId){
+      payload.filters = { "customerId": customerId };
+    }else{
+      payload.filters = { "standardContract": true };
+    }
+    
 
     this.loadDropdownOptions(
       () => this.masterDataService.getContract(payload),
@@ -2858,335 +3485,59 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         // Always prefill the first value if available
         if (options.length > 0) {
           this.cnForm.patchValue({ customerContractId: options[0].value });
+          this.contractRateChartList = options[0]?.data?.rateCharts || [];
+          this.addChargetable();
+        }else{
+          this.cnForm.get('customerContractId')?.reset();
+          if(this.getDefaultContract){
+            this.getDefaultContract = false;
+            this.loadContractOptionsByCustomer('');
+          }
+          
         }
 
         return options;
       },
-      this.customerContractId,
+      this.customerContractOptions,
       'Error loading contracts'
     );
   }
-  // loadTransportServiceTypeOptions(): void {
-
-  //   // Load TransportServiceType
-  //   const transportPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'TransportServiceType' }
-  //   };
-  //   this.masterDataService.getQuickCode(transportPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.transportServiceTypeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.transportServiceTypeOptions = [];
-  //     }
-  //   });
-  //   // Load booking Status
-  //   const cnPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'CNSTATUS' }
-  //   };
-  //   this.masterDataService.getQuickCode(cnPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.cnStatusOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || 'Generated',
-  //         value: item.id
-  //       })) || [];
-
-  //       // Set default to 'Generated' if not already set
-  //       const draftOption = this.cnStatusOptions.find(opt => opt.label.toLowerCase() === 'generated');
-  //       if (draftOption && !this.cnForm.get('gcStatusId')?.value) {
-  //         this.cnForm.patchValue({ gcStatusId: draftOption.value });
-  //       }
-  //     },
-  //     error: (error: any) => {
-  //       this.cnStatusOptions = [];
-  //     }
-  //   });
-  //   // Load Risk Cover
-  //   const riskCoverPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'RiskCover' }
-  //   };
-  //   this.masterDataService.getQuickCode(riskCoverPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.riskCoverOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue,
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.riskCoverOptions = [];
-  //     }
-  //   });
-
-  //   // Load transportSubServiceId
-  //   const subServicePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'transportSubServiceId' }
-  //   };
-  //   this.masterDataService.getQuickCode(subServicePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.transportSubServiceIdOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.transportSubServiceIdOptions = [];
-  //     }
-  //   });
-
-  //   // Load UOMId
-  //   const UOMIdPayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'UOM' }
-  //   };
-  //   this.masterDataService.getQuickCode(UOMIdPayload).subscribe({
-  //     next: (response: any) => {
-  //       this.UOMIdOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading UOMId:', error);
-  //       this.UOMIdOptions = [];
-  //     }
-  //   });
-
-  //   // Load ChargeType
-  //   const chargeTypePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'ChargeType' }
-  //   };
-  //   this.masterDataService.getQuickCode(chargeTypePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.chargeTypeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || item.name || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       console.error('Error loading ChargeType:', error);
-  //       this.chargeTypeOptions = [];
-  //     }
-  //   });
-
-  //   // Load TaxRate
-  //   const taxRatePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'TaxRate' }
-  //   };
-  //   this.masterDataService.getQuickCode(taxRatePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.taxRateOptions = response?.data?.data?.map((item: any) => ({
-  //         label: `${item.codeValue || 'Unknown'}%`,
-  //         value: parseFloat(item.codeValue || '0')
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.taxRateOptions = [];
-  //     }
-  //   });
-  //   // Load GC Type
-  //   const gcTypePayload = {
-  //     sortBy: 'codeValue',
-  //     sortOrder: 'asc',
-  //     filters: { codeType: 'CNTYPE' }
-  //   };
-  //   this.masterDataService.getQuickCode(gcTypePayload).subscribe({
-  //     next: (response: any) => {
-  //       this.gcTypeOptions = response?.data?.data?.map((item: any) => ({
-  //         label: item.codeValue || 'Unknown',
-  //         value: item.id
-  //       })) || [];
-  //     },
-  //     error: (error: any) => {
-  //       this.gcTypeOptions = [];
-  //     }
-  //   });
-  // }
-  // Typeahead handler and loader for CN Status
-  onCnStatusTypeahead(event: any): void {
-    this.loadCnStatusOptions(event?.filter ?? '');
+  // Typeahead handler for TransportServiceType
+  onTransportServiceTypeTypeahead(event: any): void {
+    this.loadTransportServiceTypeOptions(event?.filter ?? '');
   }
-  loadCnStatusOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+
+
+  getRDDMinDate(edd: Date | null): void {
+    if (edd) {
+      this.minRdd = new Date(edd); // Update minRdd with EDD value
+    } else {
+      this.minRdd = this.today; // If EDD is empty, default to today
+    }
+  }
+
+  // Centralized loader for TransportServiceType with typeahead and common service
+  private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.service; // Adjust if needed
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { codeType: 'CNSTATUS' }
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters.nameCode = { contains: searchTerm };
     }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', payload)
       .subscribe((response: any) => {
-        this.cnStatusOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || 'Generated',
-          value: item.id
+        this.transportServiceTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item
         }));
       }, (error: any) => {
-        this.cnStatusOptions = [];
+        this.transportServiceTypeOptions = [];
       });
   }
-
-  // Typeahead handler and loader for Risk Cover
-  onRiskCoverTypeahead(event: any): void {
-    this.loadRiskCoverOptions(event?.filter ?? '');
-  }
-  loadRiskCoverOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'RiskCover' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.riskCoverOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue,
-          value: item.id
-        }));
-      }, (error: any) => {
-        this.riskCoverOptions = [];
-      });
-  }
-
-  // Typeahead handler and loader for Transport Sub Service
-  onTransportSubServiceIdTypeahead(event: any): void {
-    this.loadTransportSubServiceIdOptions(event?.filter ?? '');
-  }
-  loadTransportSubServiceIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'TransportSubServiceId' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.transportSubServiceIdOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        }));
-      }, (error: any) => {
-        this.transportSubServiceIdOptions = [];
-      });
-  }
-
-  // Typeahead handler and loader for UOM
-  onUOMIdTypeahead(event: any): void {
-    this.loadUOMIdOptions(event?.filter ?? '');
-  }
-  loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'UOM' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.UOMIdOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        }));
-      }, (error: any) => {
-        this.UOMIdOptions = [];
-      });
-  }
-
-  // Typeahead handler and loader for Charge Type
-  onChargeTypeTypeahead(event: any): void {
-    this.loadChargeTypeOptions(event?.filter ?? '');
-  }
-  loadChargeTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'ChargeType' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.chargeTypeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        }));
-      }, (error: any) => {
-        this.chargeTypeOptions = [];
-      });
-  }
-
-  // Typeahead handler and loader for Tax Rate
-  onTaxRateTypeahead(event: any): void {
-    this.loadTaxRateOptions(event?.filter ?? '');
-  }
-  loadTaxRateOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'TaxRate' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.taxRateOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.codeValue || 'Unknown'}%`,
-          value: parseFloat(item.codeValue || '0')
-        }));
-      }, (error: any) => {
-        this.taxRateOptions = [];
-      });
-  }
-
-  // Typeahead handler and loader for GC Type
-  onGcTypeTypeahead(event: any): void {
+onGcTypeTypeahead(event: any): void {
     this.loadGcTypeOptions(event?.filter ?? '');
   }
   loadGcTypeOptions(searchTerm: string = ''): void {
@@ -3212,8 +3563,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.gcTypeOptions = [];
       });
   }
-
-
   // Charge calculation methods
   private addChargeCalculationListeners(): void {
 
@@ -3313,7 +3662,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     return this.roundToDecimals(total, 3);
   }
   getSelectedServicesData(): any[] {
-
+    // Debug: Log selectedBookingService and serviceJobsData
     // Use the reordered services from drag and drop
     const mapped = this.selectedBookingService.map(selectedService => {
       // Find the full service data from serviceJobsData
@@ -3364,7 +3713,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         targetArray.push(...mappedOptions);
 
         // Update contains options if this is for article or material master
-        if (targetArray === this.materialMasterOptions) {
+        if (targetArray === this.containsOptions) {
           this.containsOptions = [...targetArray];
         }
       },
@@ -3432,12 +3781,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   }
 
   /**
-    * Load branch options based on postal code
-    * @param postalCodeId - The postal code ID
-    * @param targetArray - The array to store the options
-    * @param placeholderMessage - Message to show when no postal code selected
-    * @param autoSelectCallback - Callback function to auto-select the first value
-    */
+   * Load branch options based on postal code
+   * @param postalCodeId - The postal code ID
+   * @param targetArray - The array to store the options
+   * @param placeholderMessage - Message to show when no postal code selected
+   * @param autoSelectCallback - Callback function to auto-select the first value
+   */
   private loadBranchOptions(
     postalCodeId: string | null,
     targetArray: any[],
@@ -3453,8 +3802,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
     const payload = {
       sortBy: 'branchCode',
-      sortOrder: 'asc',
-      filters: { postalCodeId }
+      sortOrder: 'asc', filters: { postalCodeId }
     };
 
     // Make the API call directly to handle the callback properly
@@ -3480,6 +3828,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       }
     });
   }
+
   // ==================== COMMON FORM ARRAY MANAGEMENT ====================
 
   /**
@@ -3536,6 +3885,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.displayChargeArray[index] = { ...values };
       } else {
         this.displayChargeArray.push({ ...values });
+      }
+    } else if (array === this.ArticleArray) {
+      if (index < this.displayArticleArray.length) {
+        this.displayArticleArray[index] = { ...values };
+      } else {
+        this.displayArticleArray.push({ ...values });
       }
     } else if (array === this.instructionsArray) {
       if (index < this.displayInstructionsArray.length) {
