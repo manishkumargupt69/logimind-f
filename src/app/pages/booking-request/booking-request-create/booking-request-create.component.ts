@@ -244,6 +244,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consignorCity='';
   consigneeCity='';
   showConsignorConsigneeAddButton: boolean = false;
+  getDefaultContract=true;
 
 
   // Additional Services Reorder
@@ -3335,6 +3336,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.showConsignorConsigneeAddButton = true;
       }
       this.bookingForm.get('customerContractId')?.reset();
+      this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
     }
   }
@@ -3476,7 +3478,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.addChargetable();
         }else{
           this.bookingForm.get('customerContractId')?.reset();
-          this.loadContractOptionsByCustomer('');
+          if(this.getDefaultContract){
+            this.getDefaultContract = false;
+            this.loadContractOptionsByCustomer('');
+          }
+          
         }
 
         return options;
