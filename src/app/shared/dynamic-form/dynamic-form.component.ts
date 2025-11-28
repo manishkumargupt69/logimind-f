@@ -123,6 +123,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  isInitialPageLoad: boolean = true;
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
     if (this.master !== 'employee' || !this.form) return;
@@ -786,6 +787,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+    this.isInitialPageLoad=false;
     this.initializeTabularFields();
     // Set default status to 'Created' in add mode before building the form
     if (this.isAddMode && this.fields) {
@@ -919,6 +921,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   }
   ngOnChanges(changes: SimpleChanges) {
+    if(this.isInitialPageLoad){
+      return;
+    }
 
     if ((changes['fields'] || changes['initialValue']) && this.master) {
       this.initializeTabularFields();
