@@ -638,6 +638,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
+  fieldOptionsLoading: { [key: string]: boolean } = {}; // Prevent duplicate API calls
   private isSubmitting = false;
   private subscriptions: any[] = [];
   tabularVisibility: { [key: string]: boolean } = {};
@@ -1716,9 +1717,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   getVisibleFields(fields: any[]) {
     if (!this.form) return fields;
-
     const formValue = this.form.getRawValue();
-
     // Only hide from UI, not from form group
     return fields.filter(field => {
       if (field.hide === true) return false; // Hide from UI only
@@ -1726,11 +1725,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const isVisible = this.evaluateShowWhen(field.showWhen, formValue);
       // If field is a dropdown and just became visible, trigger dynamic options load
       if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
-        // Only load if not already loaded
         const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-        if (!this.fieldOptions[key] || this.fieldOptions[key].length === 0) {
+        // Only load if not already loaded or loading
+        if ((!this.fieldOptions[key] || this.fieldOptions[key].length === 0) && !this.fieldOptionsLoading[key]) {
+          this.fieldOptionsLoading[key] = true;
           this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
+            this.fieldOptionsLoading[key] = false;
+          }, () => {
+            this.fieldOptionsLoading[key] = false;
           });
         }
       }
