@@ -244,6 +244,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consignorCity='';
   consigneeCity='';
   showConsignorConsigneeAddButton: boolean = false;
+  getDefaultContract=true;
 
 
   // Additional Services Reorder
@@ -303,6 +304,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   async openAddConsignorConsigneePopup(type: string): Promise<void> {
     const customerId = this.bookingForm.get('customerId')?.value;
     const customerLabel = this.getLabelFromOptions(customerId, this.customerOptions);
+    if(!customerId){
+      this.utilityService.openSnackBar('Please select a customer first');
+      return;
+    }
     this.initialValue={customerId: customerLabel, Customer: {"nameCode": customerLabel,id:customerId}};
     this.showAddConsignorConsigneeDialog = true;
     this.consignorConsigneeType = type;
@@ -332,10 +337,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                         }
           if(this.consignorConsigneeType==='consignor'){
             this.consignorOptions.push(optionObj);
-            this.onConsignorChange({value: optionObj?.label});
+            this.onConsignorChange({value: optionObj?.value});
           }else if(this.consignorConsigneeType==='consignee'){
             this.consigneeOptions.push(optionObj);
-            this.onConsigneeChange({value: optionObj?.label});
+            this.onConsigneeChange({value: optionObj?.value});
           }
           console.log('New Consignor/Consignee added:', response);
         },
@@ -2583,7 +2588,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
-    const selectedOption = this.consignorOptions.find(opt => opt.label === event.value);
+    const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
         consignorName: selectedOption.label,
@@ -3331,6 +3336,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.showConsignorConsigneeAddButton = true;
       }
       this.bookingForm.get('customerContractId')?.reset();
+      this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
     }
   }
@@ -3472,7 +3478,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.addChargetable();
         }else{
           this.bookingForm.get('customerContractId')?.reset();
-          this.loadContractOptionsByCustomer('');
+          if(this.getDefaultContract){
+            this.getDefaultContract = false;
+            this.loadContractOptionsByCustomer('');
+          }
+          
         }
 
         return options;
