@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
 import { RoleManagementService, Component as RoleComponent } from '@/shared/services/role-management.service';
@@ -11,15 +13,142 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
 @Component({
     selector: 'app-menu, [app-menu]',
     standalone: true,
-    imports: [CommonModule, AppMenuitem, RouterModule],
-    template: ` <ul class="layout-menu" #menuContainer>
+    imports: [CommonModule, AppMenuitem, RouterModule, FormsModule],
+    template: `
+    <div class="search-container">
+        <input type="text"
+               placeholder="Search menu..."
+               [(ngModel)]="searchTerm"
+               (input)="onSearchChange()"
+               class="search-input" />
+
+        <ul *ngIf="searchResults && searchResults.length"
+            class="search-results">
+            <li *ngFor="let res of searchResults; let i = index"
+                (click)="navigateToResult(res)"
+                class="search-item">
+                {{ res.componentName }}
+            </li>
+        </ul>
+    </div>
+
+    <ul class="layout-menu" #menuContainer>
         <ng-container *ngFor="let item of model; let i = index">
-        <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>       
-        <li *ngIf="item.separator" class="menu-separator"></li>
+            <li app-menuitem *ngIf="!item.separator"
+                [item]="item"
+                [index]="i"
+                [root]="true">
+            </li>       
+            <li *ngIf="item.separator" class="menu-separator"></li>
         </ng-container>
-    </ul>`
+    </ul>
+    `,
+    styles: [`
+        .search-container {
+            padding: 0.25rem;
+            width: 100%;
+            max-width: 320px; /* responsive limit */
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: #ffffff; /* keep readable when sticky */
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        /* INPUT FIELD */
+        .search-input {
+            width: 100%;
+            padding: 0.25rem 0.25rem;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color .2s ease;
+        }
+
+        .search-input:focus {
+            border-color: #4099ff;
+        }
+
+        /* SEARCH DROPDOWN LIST */
+        .search-results {
+            list-style: none;
+            margin: 0.35rem 0 0 0;
+            padding: 0.35rem;
+            max-height: 80px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #dcdcdc;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            z-index: 40;
+        }
+
+        /* EACH ITEM */
+        .search-item {
+            padding: 0.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid #efefef;
+            white-space: normal;  /* MULTILINE text allowed */
+            overflow: visible;    /* No hiding */
+            text-overflow: unset; /* No ... */
+            word-wrap: break-word; /* Long words bhi wrap ho jayenge */
+        }
+        .search-item:hover {
+            background: #f6f8fa;
+        }
+
+        .search-item:last-child {
+            border-bottom: none;
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 480px) {
+            .search-container {
+                max-width: 100%;
+            }
+        }
+    `]
 })
+
 export class AppMenu implements OnInit {
+    searchTerm: string = '';
+    searchResults: any[] = [];
+    private flatMenuItems: any[] = [];
+
+    public onSearchChange() {
+        const term = this.searchTerm?.trim().toLowerCase() || '';
+        if (!term) {
+            this.searchResults = [];
+            return;
+        }
+        // Only consider items that have a defined componentName and a truthy routerLink
+        this.searchResults = this.flatMenuItems
+            .filter(item => item.componentName && item.routerLink && String(item.componentName).toLowerCase().includes(term))
+            .slice(0, 10);
+    }
+
+    public navigateToResult(result: any) {
+        if (!result) return;
+        this.contextService?.setContext?.(
+            result.moduleName || '',
+            result.componentName || ''
+        );
+        if (result.routerLink) {
+            this.router.navigate(result.routerLink, {
+                queryParams: result.queryParams || {}
+            });
+        }
+        this.searchTerm = '';
+        this.searchResults = [];
+        if (this.layoutService.isMobile()) {
+            this.layoutService.layoutState.update(state => ({
+                ...state,
+                staticMenuMobileActive: false
+            }));
+        }
+    }
+
     // Programmatically expand a menu item and all its parents by label path
     public expandMenuByLabelPath(labels: string[]): void {
         // Find the index path to the menu item by breadcrumb label path
@@ -78,12 +207,13 @@ export class AppMenu implements OnInit {
     constructor(
         private roleManagementService: RoleManagementService,
         private contextService: ContextService,
-        public layoutService: LayoutService
+        public layoutService: LayoutService,
+        private router: Router
     ) { }
 
     ngOnInit() {
         this.buildMenu();
-
+        this.buildFlatMenuList();
         // Rebuild menu when access control changes
         this.roleManagementService.accessControl$.subscribe(() => {
             this.buildMenu();
@@ -105,7 +235,6 @@ export class AppMenu implements OnInit {
 
     private buildMenu() {
         const menuItems = this.generateAllMenus();
-
         this.model = [
             {
                 label: '',
@@ -113,8 +242,38 @@ export class AppMenu implements OnInit {
                 items: menuItems
             }
         ];
-
         this.logMenuStructure(this.model, 0);
+        this.buildFlatMenuList();
+    }
+
+    // Build a flattened list of menu items (leaf nodes) with their label path and routing info
+    private buildFlatMenuList() {
+        this.flatMenuItems = [];
+        const rootItems: any[] = this.model?.[0]?.items || [];
+        const traverse = (items: any[], parentLabels: string[]) => {
+            if (!items) return;
+            items.forEach((it) => {
+                const labels = [...parentLabels];
+                if (it.label) labels.push(it.label);
+                if (it.items && it.items.length) {
+                    traverse(it.items, labels);
+                } else {
+                    // Only add leaf nodes that have a valid routerLink (skip routerLink === null)
+                    if (it.routerLink) {
+                        this.flatMenuItems.push({
+                            labelPath: labels.join(' > '),
+                            routerLink: it.routerLink,
+                            queryParams: it.queryParams,
+                            moduleName: it.moduleName,
+                            componentName: it.componentName
+                        });
+                    }
+                }
+                }
+            );
+        };
+
+        traverse(rootItems, []);
     }
 
     private logMenuStructure(items: MenuItem[], level: number) {
