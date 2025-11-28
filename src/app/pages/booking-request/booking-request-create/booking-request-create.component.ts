@@ -332,10 +332,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                         }
           if(this.consignorConsigneeType==='consignor'){
             this.consignorOptions.push(optionObj);
-            this.onConsignorChange({value: optionObj?.label});
+            this.onConsignorChange({value: optionObj?.value});
           }else if(this.consignorConsigneeType==='consignee'){
             this.consigneeOptions.push(optionObj);
-            this.onConsigneeChange({value: optionObj?.label});
+            this.onConsigneeChange({value: optionObj?.value});
           }
           console.log('New Consignor/Consignee added:', response);
         },
@@ -2583,7 +2583,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
-    const selectedOption = this.consignorOptions.find(opt => opt.label === event.value);
+    const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
         consignorName: selectedOption.label,
