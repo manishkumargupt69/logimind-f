@@ -9,15 +9,12 @@
         [disabled]="!gcNumber || loading"></button>
     </div>
 
-    <!-- tracking basic details only show if tracking available -->
-    <ng-container *ngIf="gcNumber && trackingTimeline?.length as timeline">
-      <div class="tracking-info-label">
-        <span><b>GC Number</b> <br> {{ trackingTimeline[0]?.cnNumber }}</span>
-      </div>
-    </ng-container>
   </div>
 
   <div class="search-bar-row" *ngIf="showInfo">
+    <div class="tracking-info-label">
+      <span><b>GC Number</b> <br> {{ trackingTimeline[0]?.cnNumber }}</span>
+    </div>
     <div class="tracking-info-label">
       <span><b>Consignor</b><br>{{ trackingTimeline[0]?.gc?.consignorName }}</span><br>
     </div>
@@ -29,10 +26,10 @@
         }})</span>
     </div>
     <div class="tracking-info-label">
-      <span><b>Booking Branch</b><br>{{ trackingTimeline[0]?.gc?.bookingBranch?.nameCode }}</span>
+      <span><b>Origin</b><br>{{ trackingTimeline[0]?.gc?.bookingBranch?.nameCode }}</span>
     </div>
     <div class="tracking-info-label">
-      <span><b>Delivery Branch</b><br>{{ trackingTimeline[0]?.gc?.servingBranch?.nameCode }}</span>
+      <span><b>Destination</b><br>{{ trackingTimeline[0]?.gc?.servingBranch?.nameCode }}</span>
     </div>
   </div>
 
