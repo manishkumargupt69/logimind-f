@@ -15,9 +15,60 @@
     max-width: 260px;
   }
 }
+@media (max-width: 700px) {
+  .create-header .header-content {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 1rem;
+    gap: 1rem;
+    text-align: left;
+  }
+  .title-section {
+    text-align: left;
+    width: 100%;
+  }
+  .main-title {
+    font-size: 1.1rem;
+    gap: 0.5rem;
+    justify-content: flex-start;
+  }
+  .main-title i {
+    font-size: 1.1rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+  }
+  .progress-info {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+  .header-actions {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-left: 0;
+  }
+  .custom-steps {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: #667eea #e9ecef;
+  }
+  .step-item {
+    min-width: 90px;
+    flex: 0 0 auto;
+    font-size: 0.95rem;
+  }
+}
 .booking-request-create-container {
   // Removed padding-bottom since footer is no longer fixed
-  
+  padding-bottom: 80px; 
   // Global date picker width fix
   :host ::ng-deep .p-datepicker {
     width: 100% !important;
@@ -146,8 +197,11 @@
   .progress-section {
     // Removed fixed width constraint to make it truly responsive
     // max-width: 1200px;
-    margin: 0 auto 1rem auto;
-    padding: 1rem;
+    align-items: center;  /* Centers horizontally */
+    justify-content: center;
+    margin: 0 0 1rem 0;
+    padding: 0;
+    // padding: 1rem;
     // Removed position: fixed to let it flow naturally
     
     :host ::ng-deep .custom-progress-bar {
@@ -166,9 +220,10 @@
   }
   
   .form-container {
-    max-width: 1200px;
-    margin: 0 auto;
+    // max-width: 1200px;
+    margin: 0.4rem 0;
     padding: 0 2rem;
+    width: 100%;
     
     .form-card {
       .p-card {
@@ -177,7 +232,8 @@
         border: none;
         
         .p-card-body {
-          padding: 2rem;
+          padding: 0.5rem;
+          margin: 0;
         }
       }
     }
@@ -276,8 +332,8 @@
         
         .form-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1.5rem;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 0.5rem;
           
           .form-field {
             &.full-width {
@@ -1031,84 +1087,55 @@
       }
     }
   }
-  
+
+
   .navigation-footer {
-    background: white;
-    border-top: 1px solid #e9ecef;
-    padding: 1.5rem 0;
-    margin-top: 3rem;
-    // Removed position: fixed to let it flow naturally
-    // bottom: 0;
-    z-index: 100;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
-    // Removed fixed width constraints to make it truly responsive
-    // width: 100%;
-    // max-width: 1200px;
-    // margin-left: auto;
-    // margin-right: auto;
-    
+    position: sticky;     /* Footer stays visible */
+    bottom: 0;
+    background: #f1f5f9;
+    // border-top: 1px solid #e9ecef;
+    padding: 0.8rem 0;    /* Smaller height */
+    z-index: 999;
+    // box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+
     .footer-content {
-      max-width: 1200px;
+      max-width: 1000px;
       margin: 0 auto;
-      padding: 0 2rem;
+      padding: 0 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
-      
+      gap: 0.6rem;
+
       .footer-left, .footer-right {
         display: flex;
-        gap: 1rem;
+        gap: 0.5rem;
         flex-wrap: wrap;
       }
-      
-      .footer-center {
-        .step-indicator {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-weight: 600;
-          color: #2c3e50;
-          
-          .current-step {
-            color: #667eea;
-            font-size: 1.5rem;
-          }
-          
-          .separator {
-            color: #6c757d;
-            font-size: 1.2rem;
-          }
-          
-          .total-steps {
-            color: #6c757d;
-            font-size: 1.2rem;
-          }
-        }
-      }
-      
+
       .p-button {
-        min-width: 120px;
-        height: 44px;
-        border-radius: 8px;
+        min-width: 50px;
+        height: 30px;
+        font-size: 0.9rem;
+        border-radius: 6px;
         font-weight: 600;
-        transition: all 0.3s ease;
-        
+        transition: all 0.2s ease;
+
         &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        
+
         &:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
+          opacity: 0.5;
           transform: none;
           box-shadow: none;
         }
       }
     }
   }
+
 }
 
 .custom-steps {
@@ -1229,6 +1256,13 @@
   }
 }
 
+.percent-bar {
+    align-self: center;
+    color: blue;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
 // Dimensions Input Styling
 .dimensions-input {
   display: flex;
@@ -1339,7 +1373,7 @@
     }
     
     .form-container {
-      padding: 0 1rem;
+      padding: 0.4rem 1rem;
       
       .step-content .step-panel .form-grid {
         grid-template-columns: 1fr;
@@ -1388,7 +1422,7 @@
     }
     
     .progress-section, .form-container {
-      padding: 1rem;
+      padding: 0.4rem;
     }
     
     .form-container .form-card .p-card .p-card-body {
@@ -1548,6 +1582,12 @@
   color: #495057;
   border-bottom: 2px solid #3498db;
   padding-bottom: 0.5rem;
+}
+
+.custom-line {
+  margin: 1rem 0 1rem 0;
+  color: #495057;
+  border-bottom: 2px solid #3498db;
 }
 
 .summary-grid {
