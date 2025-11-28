@@ -47,7 +47,8 @@ export const CN_MANAGEMENT_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
     //     }
     //   ]
     // }
-  },  { key: 'consignorName', visible: true },
+  },  
+  { key: 'consignorName', visible: true },
   { key: 'consignorAddress', visible: true },
   { key: 'consigneeId', visible: true },
   { key: 'consigneeAddress', visible: true },
@@ -59,6 +60,7 @@ export const CN_MANAGEMENT_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'gcStatusId', visible: true },
   { key: 'customerContractId', visible: true },
   { key: 'remarks', visible: true },
+  { key: 'riskCoverAmount', visible: true },
   { key: 'bookingBranchId', visible: true },
   { key: 'servingBranchId', visible: true },
   { key: 'deliveryBranchId', visible: true },
