@@ -149,9 +149,9 @@
                 </div>
 
 
-                <div class="form-field" *ngIf="isFieldVisible('consignorName')">
-                  <label for="consignorName">
-                    Consignor Name <span class="required" *ngIf="isFieldRequired('consignorName')">*</span>
+                <div class="form-field" *ngIf="isFieldVisible('consignorId')">
+                  <label for="consignorId">
+                    Consignor Name <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
                     <button 
                       *ngIf="showConsignorConsigneeAddButton"
                       pButton 
@@ -169,18 +169,18 @@
                     </button>
                   </label>
                  <p-select 
-                  id="consignorName" 
+                  id="consignorId" 
                   [options]="consignorOptions" 
-                  formControlName="consignorName"
+                  formControlName="consignorId"
                   placeholder="Select Consignor"
                   class="w-full"
                   (onChange)="onConsignorChange($event)"
                   optionLabel="label"
-                  optionValue="label"
+                  optionValue="value"
                   [filter]="true"
                   (onFilter)="onConsignorDropdownTypeahead($event, 'consignor')">
                 </p-select>
-                  <div class="error-message" *ngIf="bookingForm.get('consignorName')?.invalid && bookingForm.get('consignorName')?.touched">
+                  <div class="error-message" *ngIf="bookingForm.get('consignorId')?.invalid && bookingForm.get('consignorId')?.touched">
                     Consignor Name is required
                   </div>
                 </div>
