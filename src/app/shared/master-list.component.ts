@@ -111,6 +111,9 @@ ModuleRegistry.registerModules([]);
       (clearFilters)="onClearFilters()"
       (dispatch)="dispatch.emit()"
       (receive)="receive.emit()"
+      [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
+      [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
+      (rejectApproval)="rejectApproval.emit()"
       [showConfirmBr]="showConfirmBr"
       [enableConfirmBr]="enableConfirmBr"
       (confirmBr)="confirmBr.emit(selectedRow)"
@@ -222,6 +225,7 @@ ModuleRegistry.registerModules([]);
 export class MasterListComponent implements OnInit, OnChanges {
 
   @Output() addCodeType = new EventEmitter<void>();
+  @Output() rejectApproval = new EventEmitter<void>();
 
   // addCodeType() {
   //   this.addCodeType.emit();
@@ -312,6 +316,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showConfirmCn = false;
   @Input() showAddApproval = false;
   @Input() enableAddApproval = false;
+  @Input() showRejectApproval = false;
+  @Input() enableRejectApproval = false;
   @Output() addApproval = new EventEmitter<void>();
   @Output() confirmBr = new EventEmitter<void>();
   @Output() confirmCn = new EventEmitter<void>();

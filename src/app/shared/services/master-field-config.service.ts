@@ -7172,24 +7172,6 @@ export class MasterFieldConfigService {
               placeholder: 'Name'
             },
             {
-              name: 'contractVersion',
-              label: 'Contract Version',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9!@#$%^&*()_+\\-={}\\[\\]|:;"\'<>,.?/~` ]+$'
-                },
-                errorMessages: {
-                  required: 'Contract version is required'
-                }
-              },
-              specialCase: `!@#$%^&*()_+-={}[]|:;"'<>,.?/~\` `,
-              placeholder: 'Enter version'
-            },
-            {
               name: 'contractDescription',
               label: 'Contract Description',
               colClass: 'col-span-3',
@@ -7837,83 +7819,6 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'Enter clause details'
                     }
-                  ],
-                  defaultData: [],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true,
-                  allowView: true,
-                  maxRows: 10,
-                  minRows: 0
-                }
-              }
-            },
-            {
-              name: 'versions',
-              label: 'Contract Versions',
-              colClass: 'col-span-3',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'At least one version is required'
-                },
-                tabular: {
-                  columns: [
-                    {
-                      name: 'versionNo',
-                      label: 'Version Number',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true,
-                          pattern: '^[A-Za-z0-9._-]+$'
-                        },
-                        errorMessages: {
-                          required: 'Version number is required',
-                          pattern: 'Version number can contain letters, numbers, dots, underscores, and hyphens only'
-                        }
-                      },
-                      placeholder: 'e.g. v1.0, 2023-release'
-                    },
-                    {
-                      name: 'versionDate',
-                      label: 'Version Date',
-                      colClass: 'col-span-3',
-                      type: 'date',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Version date is required'
-                        }
-                      },
-                      placeholder: 'Enter version date'
-                    },
-                    {
-                      name: 'viewUrl',
-                      label: 'View URL',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: false,
-                          url: true
-                        },
-                        errorMessages: {
-                          url: 'Please enter a valid URL'
-                        }
-                      },
-                      placeholder: 'https://example.com/contracts/version'
-                    },
                   ],
                   defaultData: [],
                   allowAdd: true,
