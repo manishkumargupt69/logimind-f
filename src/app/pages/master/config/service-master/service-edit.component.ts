@@ -24,9 +24,12 @@ export class ServiceEditComponent implements OnInit {
     endpoints = {
         quickCode: 'quick/search-generalCode',
         updateService: 'config/update-service',
+        addService: 'service/add-service',
         // Add more endpoints here as needed
     };
     private typeaheadTimeout: any;
+    addEditType: 'Add' | 'Update' = 'Add';
+    url = environment.baseUrl + this.endpoints.addService;
 
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
@@ -69,6 +72,12 @@ export class ServiceEditComponent implements OnInit {
             codeValue: [{ value: '', disabled: true }, Validators.required],
             description: ['', Validators.required]
         });
+
+        if (window.history.state && window.history.state.row) {
+            this.addEditType = 'Update';
+        } else {
+            this.addEditType = 'Add';
+        }
 
         // Direct API call to quick/search-generalCode for ServiceName
         const payload = { filters: { codeType: 'ServiceName', isActive: true }, sortBy: 'codeValue', sortOrder: 'asc' };
@@ -116,28 +125,47 @@ export class ServiceEditComponent implements OnInit {
     }
 
     onUpdateService() {
-        if (this.editForm.valid && window.history.state.row?.id) {
+        if (this.editForm.valid) {
             this.loading = true;
-            const id = window.history.state.row.id;
+            const id = window?.history?.state?.row?.id;
             const data = {
                 serviceNameId: this.editForm.value.serviceNameId,
                 description: this.editForm.value.description
             };
             // Example usage of endpoints.updateService if you want to use it here
             // const endpoint = `${environment.baseUrl}${endpoints.updateService}`;
-            this.configService.updateService(id, data).subscribe({
-                next: () => {
-                    this.updateSuccess = true;
-                    this.loading = false;
-                    this.utilityService.openSnackBar('Service updated successfully');
-                    this.router.navigate(['/master/config/service']); // Navigate after successful update
-                },
-                error: () => {
-                    this.updateSuccess = false;
-                    this.loading = false;
-                    this.utilityService.openSnackBar('Error updating service');
-                }
-            });
+            if(id){
+                this.configService.updateService(id, data).subscribe({
+                    next: () => {
+                        this.updateSuccess = true;
+                        this.loading = false;
+                        this.utilityService.openSnackBar('Service updated successfully');
+                        this.router.navigate(['/master/config/service']); // Navigate after successful update
+                    },
+                    error: () => {
+                        this.updateSuccess = false;
+                        this.loading = false;
+                        this.utilityService.openSnackBar('Error updating service');
+                    }
+                });
+            }else {
+                this.http.post(this.url, data).subscribe({
+                    next: () => {
+                        this.loading = false;
+                        this.updateSuccess = true;
+                        this.utilityService.openSnackBar('service added successfully ');
+                        this.router.navigate(['/master/config/service']);
+                    },
+                    error: (err) => {
+                        this.loading = false;
+                        this.updateSuccess = false;
+                        const errorMessage = err?.error?.message || 'Failed to add service.';
+                        this.utilityService.openSnackBar(errorMessage);
+                    }
+                });
+
+            }
+            
         }
     }
 
