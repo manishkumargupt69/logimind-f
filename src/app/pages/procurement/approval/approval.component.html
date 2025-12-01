@@ -20,8 +20,11 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [showAddApproval]="showAddApproval"
-  [enableAddApproval]="enableAddApproval"
+  [enableAddApproval]="enableApproval"
   (addApproval)="onAddApproval()"
+  [showRejectApproval]="showRejectApproval"
+  [enableRejectApproval]="enableApproval"
+  (rejectApproval)="onRejectApproval()"
   (selectionChange)="onSelectionChange($event)"
 >
 </app-master-list>

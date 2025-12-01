@@ -21,14 +21,15 @@ import { ProcurementService } from '../procurement.service';
 export class ApprovalComponent implements OnInit, OnDestroy {
 
   showAddApproval = true;
+  showRejectApproval = true;
   selectedRow: any = null;
 
-  get enableAddApproval() {
+  get enableApproval() {
     const selected = this.selectedRow;
     if (Array.isArray(selected)) {
-      return selected.length === 1 && selected[0]?.status?.toUpperCase() !== 'APPROVED';
+      return selected.length === 1 && selected[0]?.status?.toUpperCase() !== 'REJECTED' && selected[0]?.status?.toUpperCase() !== 'APPROVED';
     } else if (selected) {
-      return selected.status?.toUpperCase() !== 'APPROVED';
+      return selected.status?.toUpperCase() !== 'APPROVED' && selected.status?.toUpperCase() !== 'REJECTED';
     }
     return false;
   }
@@ -63,6 +64,36 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         const msg = err?.error?.message || 'Approval failed.';
+        this.utilityService.openSnackBar(msg);
+      }
+    });
+  }
+  onRejectApproval() {
+    let id = '';
+    if (Array.isArray(this.selectedRow)) {
+      if (this.selectedRow.length !== 1) {
+        this.utilityService.openSnackBar('Please select exactly one row to reject.');
+        return;
+      }
+      id = this.selectedRow[0]?.id;
+    } else {
+      id = this.selectedRow?.id;
+    }
+    if (!id) {
+      this.utilityService.openSnackBar('No row selected for reject.');
+      return;
+    }
+    this.process_Service.rejectById(id).subscribe({
+      next: (response) => {
+        if (response?.status === 'error') {
+          this.utilityService.openSnackBar(response?.message);
+        } else {
+          this.utilityService.openSnackBar(response?.message);
+          this.getData(this.lastPayload);
+        }
+      },
+      error: (err) => {
+        const msg = err?.error?.message;
         this.utilityService.openSnackBar(msg);
       }
     });
