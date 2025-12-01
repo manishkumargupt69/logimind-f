@@ -8,7 +8,7 @@
         <i class="pi pi-arrow-left text-xl text-blue-700"></i>
       </button>
       <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-        <span class="text-base font-semibold tracking-wide">Service Edit Form</span>
+        <span class="text-base font-semibold tracking-wide">Service {{ addEditType }} Form</span>
       </div>
       <div style="position: relative; height: 0; flex: 1;"></div>
     </div>
@@ -40,7 +40,7 @@
         <button pButton type="reset" label="Reset" icon="pi pi-refresh" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" [disabled]="loading" (click)="editForm.reset({ codeValue: '', description: '' })"></button>
       </div>
       <div>
-        <button pButton type="button" label="Update" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
+        <button pButton type="button" [label]="addEditType" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
       </div>
     </div>
     <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>
