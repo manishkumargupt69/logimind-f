@@ -3063,12 +3063,12 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                 jobCode: true,
                 jobName: { select: { codeValue: true } },
                 instructions: true,
-                description: true,
+                descriptions: true,
                 TaskMaster: {
                   select: {
                     id: true,
                     name: true,
-                    description: true,
+                    descriptions: true,
                     title: true,
                     sequence: true,
                     madatory: true
