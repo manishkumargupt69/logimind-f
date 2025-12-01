@@ -100,6 +100,10 @@ ModuleRegistry.registerModules([]);
       [enableRetry]="enableRetry"
       (retry)="onRetryClicked()"
       (add)="add.emit()"
+      [showUpsert]="tableKey === 'SERVICE' && showUpsert"
+      [enableUpsert]="!!selectedRow"
+      [upsertButtonLabel]="upsertButtonLabel"
+      (upsert)="upsert.emit(selectedRow)"
       (edit)="edit.emit(selectedRow)"
       (view)="view.emit(selectedRow)"
       (customize)="openColumnSettings()"
@@ -292,6 +296,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showExportButtons: boolean = true;
   @Input() showPagination: boolean = true;
   @Input() showAdd = true;
+  @Input() showUpsert = false;
+  @Input() upsertButtonLabel!: string;
   @Input() showAddCodeType = false;
   @Input() showEdit = true;
   @Input() showDelete = true;
@@ -314,6 +320,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() edit = new EventEmitter<any>();
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
+  @Output() upsert = new EventEmitter<void>();
   @Output() dispatch = new EventEmitter<void>();
   @Output() receive = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();

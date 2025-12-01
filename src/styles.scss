@@ -36,6 +36,11 @@
   text-align: center;
 }
 
+.mat-mdc-snack-bar-container .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled) {
+    --mat-text-button-state-layer-color: rgb(255, 0, 0)!important;
+}
+
+
 .layout-sidebar {top: 3.4rem;}
 .max-w-8xl {
     max-width: 92rem;

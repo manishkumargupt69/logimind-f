@@ -40,6 +40,8 @@ export class ServiceMasterComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showUpsert = false;
+  buttonLabel = 'Upsert Sub-Service';
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -92,6 +94,7 @@ export class ServiceMasterComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showUpsert = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -119,6 +122,23 @@ export class ServiceMasterComponent implements OnDestroy {
         mode: 'add',
         returnUrl: this.router.url
       }
+    });
+  }
+
+  upsertSubService(row: any) {
+    this.router.navigate(['/master/config/service/service-master-form'], {
+      state: { row: row },
+      queryParams: {
+        mode: 'add',
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+
+  addService() {
+    this.router.navigate(['/master/config/service/service-edit'], {
+      state: { }
     });
   }
 
