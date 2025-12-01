@@ -97,6 +97,14 @@ export class PrefixComponent implements OnDestroy {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
+      include: {
+        branch: {
+          select: {nameCode: true}
+        },
+        type: {
+          select: {codeValue: true}
+        }
+      },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',

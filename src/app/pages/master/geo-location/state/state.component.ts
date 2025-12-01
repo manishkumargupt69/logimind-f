@@ -60,7 +60,10 @@ export class StateListComponent implements OnDestroy {
     },
   };
 
-  exportFn = (payload: any) => this.geoService.getStates(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.geoService.getStates(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -82,6 +85,21 @@ export class StateListComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      include: {
+        country: { select: { nameCode: true } }
+      },
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
+    };
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -95,19 +113,7 @@ export class StateListComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    // Build API params including sort if present
-    const apiPayload: any = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        country: { select: { nameCode: true } }
-      },
-    };
-    this.geoService.getStates(apiPayload).subscribe(response => {
+    this.geoService.getStates(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -144,7 +150,10 @@ export class StateListComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.geoService.getStates(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

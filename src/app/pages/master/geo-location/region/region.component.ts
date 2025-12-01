@@ -57,7 +57,11 @@ export class RegionListComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.geoService.getRegion(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.geoService.getRegion(finalPayload);
+  };
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -79,6 +83,30 @@ export class RegionListComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      include: {
+        geo: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            zone: { select: { name: true } },
+            suburb: { select: { name: true } },
+            region: { select: { name: true } },
+            postalCode: { select: { code: true } }
+          }
+        }
+      },
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
+    };
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -92,7 +120,10 @@ export class RegionListComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.geoService.getRegion(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -107,28 +138,7 @@ export class RegionListComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    // Build API params including sort if present
-    const apiPayload: any = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        geo: {
-          include: {
-            state: { select: { nameCode: true } },
-            city: { select: { name: true } },
-            zone: { select: { name: true } },
-            suburb: { select: { name: true } },
-            region: { select: { name: true } },
-            postalCode: { select: { code: true } }
-          }
-        }
-      }
-    };
-    this.geoService.getRegion(apiPayload).subscribe(response => {
+    this.geoService.getRegion(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
