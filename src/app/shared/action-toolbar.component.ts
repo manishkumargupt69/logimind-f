@@ -1,5 +1,6 @@
 import { NgIf, NgClass, NgStyle } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { I } from 'node_modules/@angular/cdk/a11y-module.d-DBHGyKoh';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -37,6 +38,10 @@ import { TooltipModule } from 'primeng/tooltip';
         </button>
         <button *ngIf="showAddCodeType" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add CodeType
+        </button>
+
+        <button *ngIf="showUpsert" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{upsertButtonLabel || 'Upsert'}}
         </button>
 
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
@@ -90,6 +95,10 @@ export class ActionToolbarComponent {
   @Input() showAddCodeType = false;
   @Input() enableAddCodeType = false;
   @Output() addCodeType = new EventEmitter<void>();
+  @Input() showUpsert = false;
+  @Input() upsertButtonLabel: string = 'Upsert';
+  @Input() enableUpsert = false;
+  @Output() upsert = new EventEmitter<void>();
   @Input() showResponse = false;
   @Input() enableResponse = false;
   @Output() response = new EventEmitter<void>();

@@ -139,7 +139,7 @@ export class ServiceMasterFormComponent implements OnInit {
       this.viewOnly = true;
     }
     // Prefill form if data is passed via router state
-    const formData = this.navigationDataService.getData();
+    const formData = this.navigationDataService.getData()|| nav?.row?.SubService?.[0] || {serviceMasterId: nav?.row?.id};
     if (formData) {
       this.model = { ...this.model, ...formData };
       // Set the dropdown selection if serviceMasterId is present
