@@ -10,16 +10,22 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
-    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule],
+    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule],
     templateUrl: './job-master-edit.component.html',
     styleUrl: './job-master-edit.component.scss'
 })
 export class JobMasterEditComponent implements OnInit {
     viewOnly = false;
+
+    jobTypeOptions = [
+        { label: 'TRANSPORT', value: 'TRANSPORT' },
+        { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
+    ];
 
     // Centralized API endpoints as a class property
     endpoints = {
@@ -27,6 +33,7 @@ export class JobMasterEditComponent implements OnInit {
         searchSubService: 'subService/search-subService',
         quickCode: 'quick/search-generalCode',
         updateJob: 'job/update-job',
+        addJob: 'job/add-job'
     };
 
     private commonFunctionService = inject(CommonFunctionService);
@@ -39,6 +46,7 @@ export class JobMasterEditComponent implements OnInit {
     quickCodeOptions: any[] = [];
     jobId: string = '';
     editForm!: FormGroup;
+    addEditType: 'Add' | 'Update' = 'Add';
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
@@ -86,11 +94,20 @@ export class JobMasterEditComponent implements OnInit {
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
+        if (window.history.state && window.history.state.row) {
+            this.addEditType = 'Update';
+        } else {
+            this.addEditType = 'Add';
+        }
         this.editForm = new FormGroup({
             service: new FormControl(null),
             subService: new FormControl(null),
-            quickCode: new FormControl(null),
-            jobDescription: new FormControl('')
+            quickCodeId: new FormControl(null),
+            jobType: new FormControl(null),
+            descriptions: new FormControl(''),
+            instructions: new FormControl(''),
+            sequence: new FormControl(1),
+            mandatory: new FormControl(true)
         });
         this.loadServiceOptions();
         this.loadQuickCodeOptions();
@@ -108,8 +125,12 @@ export class JobMasterEditComponent implements OnInit {
                 this.editForm.patchValue({
                     service: state.row.subService && state.row.subService.serviceMaster ? state.row.subService.serviceMaster.id : null,
                     subService: state.row.subService ? state.row.subService.id : null,
-                    quickCode: state.row.jobName ? state.row.jobName.id : null,
-                    jobDescription: state.row.instructions || ''
+                    quickCodeId: state.row.jobName ? state.row.jobName.id : null,
+                    jobType: state.row.jobType || null,
+                    instructions: state.row.instructions || '',
+                    descriptions: state.row.descriptions || '',
+                    sequence: state.row.sequence || 1,
+                    mandatory: state.row.mandatory || false
                 });
                 this.onServiceChange(false);
                 if (this.viewOnly) {
@@ -124,8 +145,12 @@ export class JobMasterEditComponent implements OnInit {
             this.editForm.patchValue({
                 service: this.initialState.subService && this.initialState.subService.serviceMaster ? this.initialState.subService.serviceMaster.id : null,
                 subService: this.initialState.subService ? this.initialState.subService.id : null,
-                quickCode: this.initialState.jobName ? this.initialState.jobName.id : null,
-                jobDescription: this.initialState.instructions || ''
+                quickCodeId: this.initialState.jobName ? this.initialState.jobName.id : null,
+                jobType: this.initialState.jobType || null,
+                instructions: this.initialState.instructions || '',
+                descriptions: this.initialState.descriptions || '',
+                sequence: this.initialState.sequence || 1,
+                mandatory: this.initialState.mandatory || false
             });
             this.onServiceChange(false);
         }
@@ -183,27 +208,51 @@ export class JobMasterEditComponent implements OnInit {
     saveJob() {
         const service = this.editForm.get('service')?.value;
         const subService = this.editForm.get('subService')?.value;
-        const quickCode = this.editForm.get('quickCode')?.value;
-        const jobDescription = this.editForm.get('jobDescription')?.value;
-        if (!service || !subService || !quickCode || !jobDescription) {
+        const quickCodeId = this.editForm.get('quickCodeId')?.value;
+        const instructions = this.editForm.get('instructions')?.value;
+        const descriptions = this.editForm.get('descriptions')?.value;
+        const sequence = this.editForm.get('sequence')?.value;
+        const mandatory = this.editForm.get('mandatory')?.value;
+        const jobType = this.editForm.get('jobType')?.value;
+
+        if (!service || !subService || !quickCodeId) {
             this.errorMessage = 'All fields are required.';
             return;
         }
-        const url = environment.baseUrl + this.endpoints.updateJob + '/' + this.jobId;
+        const id = window?.history?.state?.row?.id;
         const payload = {
             subServiceId: subService,
-            quickCodeId: quickCode,
-            instructions: jobDescription
+            quickCodeId: quickCodeId,
+            jobType: jobType,
+            instructions: instructions,
+            descriptions: descriptions,
+            sequence: sequence,
+            mandatory: mandatory
         };
-        this.http.put(url, payload).subscribe({
-            next: () => {
-                this.utilityService.openSnackBar('Job updated successfully.');
-                this.router.navigate(['/master/config/job']);
-            },
-            error: (err) => {
-                this.errorMessage = err?.error?.message || 'Failed to update job.';
-            }
-        });
+        if (id) {
+            const url = environment.baseUrl + this.endpoints.updateJob + '/' + id;
+            this.http.put(url, payload).subscribe({
+                next: () => {
+                    this.utilityService.openSnackBar('Job updated successfully.');
+                    this.router.navigate(['/master/config/job']);
+                },
+                error: (err) => {
+                    this.errorMessage = err?.error?.message || 'Failed to update job.';
+                }
+            });
+        }else{
+            const url = environment.baseUrl + this.endpoints.addJob;
+            this.http.post(url, payload).subscribe({
+                next: () => {
+                    this.utilityService.openSnackBar('Job added successfully.');
+                    this.router.navigate(['/master/config/job']);
+                },
+                error: (err) => {
+                    this.errorMessage = err?.error?.message || 'Failed to add job.';
+                }
+            });
+        }
+       
     }
 
     cancelEdit() {

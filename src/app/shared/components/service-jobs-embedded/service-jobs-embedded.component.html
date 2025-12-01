@@ -12,9 +12,11 @@
         <i class="pi pi-info-circle"></i>
       </div>
       <h3>No Services Selected</h3>
-      <p>Please go back to <strong>Step 1: Basic Info</strong> and select additional services to view the service execution plan.</p>
+      <p>Please go back to <strong>Step 1: Basic Info</strong> and select additional services to view the service
+        execution plan.</p>
       <div class="no-services-actions">
-        <button pButton type="button" label="Go to Step 1" icon="pi pi-arrow-left" class="p-button-outlined" (click)="goToBasicInfo()"></button>
+        <button pButton type="button" label="Go to Step 1" icon="pi pi-arrow-left" class="p-button-outlined"
+          (click)="goToBasicInfo()"></button>
       </div>
     </div>
   </div>
@@ -52,97 +54,75 @@
       </div>
     </div>
 
-    <!-- Services List -->
-    <div class="services-list">
-      <div *ngFor="let service of services" class="service-card">
-        <div class="service-header" (click)="toggleServiceExpansion(service)">
-          <div class="service-info">
-            <div class="service-title">
-              <h4>{{ service.serviceName.codeValue }}</h4>
-              <span class="service-code">{{ service.serviceCode }}</span>
-            </div>
-          </div>
-          <div class="service-stats">
-            <span class="jobs-count">{{ service.SubService?.length || 0 }} subservices</span>
-          </div>
-          <div class="service-actions">
-            <button 
-              pButton 
-              type="button" 
-              [icon]="service.isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-              class="p-button-text p-button-sm"
-              pTooltip="Toggle Details"
-            ></button>
-          </div>
-        </div>
+    <!-- Table view: each flattened row represents a job entry -->
+    <div class="table-container" *ngIf="tableRows && tableRows.length > 0">
+      <table (cdkDropListDropped)="drop($event)" class="services-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Service</th>
+            <th>SubService</th>
+            <th>Job</th>
+            <th>Job Type</th>
+            <th>Sequence</th>
+            <th>Mandatory</th>
+            <th>Tasks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody cdkDropList [cdkDropListData]="tableRows" (cdkDropListDropped)="dropTable($event)">
+          <ng-container *ngFor="let row of tableRows; let i = index">
+            <tr class="draggable-row" cdkDrag>
+              <td class="drag-handle">
+                <span class="handle" cdkDragHandle>☰</span>
+              </td>
 
-        <!-- SubServices -->
-        <div class="service-jobs" *ngIf="service.isExpanded">
-          <div class="jobs-header">
-            <h5>SubServices</h5>
-            <span class="jobs-subtitle">Execution plan for {{ service.serviceName.codeValue }}</span>
-          </div>
-          <div class="jobs-list">
-            <div *ngFor="let sub of service.SubService" class="subservice-item">
-              <div class="subservice-title">
-                <strong>{{ sub.name }}</strong>
-                <span class="subservice-desc">{{ sub.description }}</span>
-              </div>
-              <!-- Jobs -->
-              <div *ngIf="sub.JobMaster && sub.JobMaster.length > 0">
-                <div class="jobs-header">
-                  <h6>Jobs</h6>
-                </div>
-                <div class="jobs-list">
-                  <div *ngFor="let job of sub.JobMaster" class="job-item">
-                    <div class="job-title">
-                      <span class="job-name">{{ job.jobName.codeValue }}</span>
-                      <span class="job-code">{{ job.jobCode }}</span>
-                      <span class="job-status-badge" [ngClass]="{
-                        'badge-pending': job.status === 'Pending',
-                        'badge-completed': job.status === 'Completed',
-                        'badge-inprogress': job.status === 'In Progress'
-                      }">{{ job.status || 'Pending' }}</span>
-                    </div>
-                    <div class="job-description">
-                  
-                      <div *ngIf="job.description || job.instructions">
-                        {{ job.description || job.instructions || 'No description available' }}
-                      </div>
-                    </div>
-                    <!-- Tasks -->
-                    <div *ngIf="job.TaskMaster && job.TaskMaster.length > 0">
-                      <div class="tasks-header">
-                        <strong>Tasks</strong>
-                      </div>
-                      <div class="tasks-list">
-                        <div *ngFor="let task of job.TaskMaster" class="task-item">
-                          <div class="task-title">
-                            <span>{{ task.title }}</span>
-                            <span class="task-seq">Seq: {{ task.sequence }}</span>
-                            <span class="task-status-badge" [ngClass]="{
-                              'badge-pending': task.status === 'Pending',
-                              'badge-completed': task.status === 'Completed',
-                              'badge-inprogress': task.status === 'In Progress'
-                            }">{{ task.status || 'Pending' }}</span>
-                          </div>
-                          <div class="task-desc">
-                         
-                            <div >
-                              {{ task.description }}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div *ngIf="!sub.JobMaster || sub.JobMaster.length === 0" class="no-jobs">No jobs for this subservice.</div>
-            </div>
-          </div>
-        </div>
-      </div>
+              <ng-template cdkDragPreview>
+                <div class="drag-preview">{{ row.jobName }}</div>
+              </ng-template>
+
+              <ng-template cdkDragPlaceholder>
+            <tr class="drag-placeholder"></tr>
+            </ng-template>
+
+            <td>{{ row.serviceName }}</td>
+            <td>{{ row.subServiceName }}</td>
+            <td>{{ row.jobName }}</td>
+            <td>{{ row.jobType }}</td>
+            <td>{{ row.sequence }}</td>
+            <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
+            <td>{{ row.tasksCount }}</td>
+            <td>
+              <button pButton type="button" class="p-button-text p-button-sm" (click)="toggleRowTasks(i)">
+                {{ expandedRow === i ? 'Hide' : 'Show' }} Tasks
+              </button>
+            </td>
+            </tr>
+            <tr class="tasks-row" *ngIf="expandedRow === i" cdkDragDisabled>
+              <td colspan="9">
+                <table class="inner-tasks">
+                  <thead>
+                    <tr>
+                      <th>Seq</th>
+                      <th>Task</th>
+                      <th>Mandatory</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let t of row.tasks">
+                      <td>{{ t.sequence }}</td>
+                      <td>{{ t.taskName }}</td>
+                      <td>{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                      <td>{{ t.description }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
     </div>
-    </div> <!-- Close services content div -->
+  </div> <!-- Close services content div -->
 </div>

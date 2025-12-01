@@ -27,14 +27,6 @@
 					(onFilter)="onServiceDropdownTypeahead($event)" [disabled]="isEditMode"
 					class="w-full">
 				</p-dropdown>
-
-				<!-- Button (Moved to Right) -->
-				<button pButton type="button" label="Add Sub Service" icon="pi pi-plus" class="p-button-sm"
-					(click)="addNewSubServiceRow()" style="
-                flex-shrink: 0;
-                position: right;
-            ">
-				</button>
 			</div>
 
 		</div>
@@ -43,6 +35,10 @@
 
 	<!-- Card for SubService Table -->
 	<div *ngIf="model.serviceId" class="subservice-card" style="border-radius:8px; padding:1.5rem; overflow:visible;">
+		<div class="ali flex justify-end mb-4">
+				<button pButton type="button" label="Add Sub Service" icon="pi pi-plus" class="p-button-sm"
+					style="margin-top:1rem;" (click)="addNewSubServiceRow()"></button>
+		</div>
 		<p-table [value]="selectedServiceSubServices" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
 			paginatorPosition="bottom" responsiveLayout="scroll"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"

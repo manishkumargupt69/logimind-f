@@ -39,6 +39,8 @@ export class JobComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
+  showUpsert = false;
+  buttonLabel = 'Upsert Tasks';
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -91,6 +93,17 @@ export class JobComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showUpsert = permissions.includes('write');
+  }
+
+   upsertTask(row: any) {
+    this.router.navigate(['/master/config/job/job-master-form'], {
+      state: { row: row },
+      queryParams: {
+        mode: 'add',
+        returnUrl: this.router.url
+      }
+    });
   }
 
   getData(payload: any) {
@@ -105,12 +118,15 @@ export class JobComponent implements OnDestroy {
       "select": {
         "id": true,
         "instructions": true,
-        "description": true,
+        "descriptions": true,
         "TaskMaster": true,
         "createdAt": true,
         "createdBy": true,
         "createdById": true,
         "createdByRole": true,
+        "mandatory": true,
+        "sequence": true,
+        "jobType": true,
         "updateBy": true,
         "updateAt": true,
         "clientId": true,
@@ -143,7 +159,8 @@ export class JobComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/config/job/job-master-form']);
+    // this.router.navigate(['/master/config/job/job-master-form']);
+    this.router.navigate(['/master/config/job/job-master-edit'], { state: { } });
   }
 
   async editData(row: any) {
