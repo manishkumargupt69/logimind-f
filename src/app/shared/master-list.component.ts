@@ -100,7 +100,7 @@ ModuleRegistry.registerModules([]);
       [enableRetry]="enableRetry"
       (retry)="onRetryClicked()"
       (add)="add.emit()"
-      [showUpsert]="tableKey === 'SERVICE' && showUpsert"
+      [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB')  && showUpsert"
       [enableUpsert]="!!selectedRow"
       [upsertButtonLabel]="upsertButtonLabel"
       (upsert)="upsert.emit(selectedRow)"
