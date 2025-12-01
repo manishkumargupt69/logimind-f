@@ -622,7 +622,8 @@ export const GSRN_ENDPOINTS = {
 };
 export const APPROVAL_ENDPOINTS = {
     GET_ALL: 'approval/search-approval',
-    APPROVE: 'approval/approve/'
+    APPROVE: 'approval/approve/',
+    REJECT: 'approval/reject/'
 }
 export const TRIP_ENDPOINTS = {
     GET_ALL: 'trip/search-trip',

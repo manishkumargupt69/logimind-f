@@ -3052,15 +3052,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobCode: true,
                 jobName: { select: { codeValue: true } },
                 instructions: true,
-                description: true,
+                descriptions: true,
                 TaskMaster: {
                   select: {
                     id: true,
                     name: true,
-                    description: true,
+                    descriptions: true,
                     title: true,
                     sequence: true,
-                    madatory: true
+                    mandatory: true
                   }
                 }
               }
@@ -3208,15 +3208,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                   }
                 },
                 "instructions": true,
-                "description": true,
+                "descriptions": true,
                 "TaskMaster": {
                   "select": {
                     "id": true,
                     "name": true,
-                    "description": true,
+                    "descriptions": true,
                     "title": true,
                     "sequence": true,
-                    "madatory": true
+                    "mandatory": true
                   }
                 }
               }

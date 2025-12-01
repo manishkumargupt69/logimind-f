@@ -36,6 +36,9 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showAddApproval" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Approval" tooltipPosition="top" [disabled]="!enableAddApproval" (click)="addApproval.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Approve
         </button>
+        <button *ngIf="showRejectApproval" pButton class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
+          <i class="pi pi-times" style="margin-right: 8px;"></i> Reject
+        </button>
         <button *ngIf="showAddCodeType" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add CodeType
         </button>
@@ -136,6 +139,9 @@ export class ActionToolbarComponent {
   @Input() showAddApproval = false;
   @Input() enableAddApproval = false;
   @Output() addApproval = new EventEmitter<void>();
+  @Input() showRejectApproval = false;
+  @Input() enableRejectApproval = false;
+  @Output() rejectApproval = new EventEmitter<void>();
 
   @Input() enableAdd = false;
   @Input() enableView = true;
