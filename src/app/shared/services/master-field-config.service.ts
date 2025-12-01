@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
+import { IftaLabel } from 'primeng/iftalabel';
+import { last } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -7345,7 +7347,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select a Customer',
-              showWhen: {field: 'standardContract', value: false},
+              showWhen: { field: 'standardContract', value: false },
               options: {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
@@ -11165,16 +11167,15 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Zone name is required',
-                  pattern: 'Zone name cannot contain numbers',
+                  required: 'Prefix name is required'
                 },
               },
               placeholder: 'Name',
               transformType: 'capitalize',
             },
             {
-              name: 'branchCode',
-              label: 'Branch Code',
+              name: 'branchId',
+              label: 'Branch',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -11191,7 +11192,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 optionLabel: 'nameCode',
-                optionValue: 'branchCode',
+                optionValue: 'id',
                 payload: {
                   sortBy: 'nameCode',
                   sortOrder: 'asc'
@@ -11199,43 +11200,148 @@ export class MasterFieldConfigService {
               },
             },
             {
-              name: 'length',
-              label: 'Length',
+              name: 'typeId',
+              label: 'Prefix Type',
+              type: 'select',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  pattern: '^[0-9]+$',
-                  min: 0,
-                  max: 10000,
-                },
-                errorMessages: {
-                  pattern: 'Length must be a positive number',
-                  min: 'Length must be at least 0',
-                  max: 'Length cannot exceed 10,000',
-                },
-              },
-              placeholder: 'e.g. 4',
-            },
-            {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description cannot contain numbers',
+                  required: 'Please select a prefix type',
                 },
+
               },
-              placeholder: 'Enter Description',
-              transformType: 'capitalize'
+              placeholder: 'Select Prefix Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Prefix Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
+            {
+              name: 'year',
+              label: 'Year',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Select Year',
+              options: [
+                { label: 'YYYY', value: 'YYYY' },
+                { label: 'YY', value: 'YY' },
+              ]
+            },
+            {
+              name: 'month',
+              label: 'Month',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Select Month',
+              options: [
+                { label: 'MM', value: 'MM' },
+                { label: 'MOM', value: 'MOM' }
+              ]
+            },
+            {
+              name: 'day',
+              label: 'Day',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Select Day',
+              options: [
+                { label: 'DD', value: 'DD' }
+              ]
+            },
+            {
+              name: 'startNumber',
+              label: 'Start Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 1
+                },
+                errorMessages: {
+                  required: 'Start number is required',
+                  min: 'Start number must be at least 1'
+                }
+              },
+              placeholder: 'Enter Start Number',
+            },
+            {
+              name: 'endNumber',
+              label: 'End Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 1
+                },
+                errorMessages: {
+                  required: 'End number is required',
+                  min: 'End number must be at least 1'
+                }
+              },
+              placeholder: 'Enter End Number',
+            },
+            {
+              name: 'padding',
+              label: 'Padding',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 1
+                },
+                errorMessages: {
+                  required: 'Padding is required',
+                  min: 'Padding must be at least 1'
+                }
+              },
+              placeholder: 'Enter Padding',
+            },
+            {
+              name: 'suffix',
+              label: 'Suffix',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Enter Suffix',
+              transformType: 'capitalize',
+            }
           ],
         },
       ];
