@@ -142,4 +142,7 @@ export class ProcurementService {
   approveById(id: string): Observable<any> {
     return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.APPROVE}${id}`, {});
   }
+  rejectById(id: string): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.REJECT}${id}`, {});
+  }
 }
