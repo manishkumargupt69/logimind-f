@@ -14,11 +14,12 @@ import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Router } from '@angular/router';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @Component({
   selector: 'app-job-master-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule],
   templateUrl: './job-master-form.component.html',
   styleUrl: './job-master-form.component.scss'
 })
@@ -40,7 +41,7 @@ export class JobMasterFormComponent implements OnInit {
   };
 
   // --- Class properties ---
-  isEditMode: boolean = false; // Indicates if the form is in edit mode (prefilled with data)
+  isEditMode: boolean = true; // Indicates if the form is in edit mode (prefilled with data)
   // (already declared at top)
   mainFormErrorMessage: string = '';
   errorMessage: string = '';
@@ -77,7 +78,7 @@ export class JobMasterFormComponent implements OnInit {
     if (tasks.some((t: any) => t.editing)) return true;
     // If last row is empty (name, title, or description is empty)
     const last = tasks[tasks.length - 1];
-    if (!last.name || !last.title || !last.description) return true;
+    if (!last.name || !last.title || !last.descriptions) return true;
     return false;
   }
   private commonFunctionService = inject(CommonFunctionService);
@@ -227,7 +228,7 @@ export class JobMasterFormComponent implements OnInit {
     const tasks = this.model?.taskMaster || [];
     if (Array.isArray(tasks) && tasks.length > 0) {
       const last = tasks[tasks.length - 1];
-      if (last.editing || !last.name || !last.title || !last.description) {
+      if (last.editing || !last.name || !last.title || !last.descriptions) {
         this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
         return;
       }
@@ -243,9 +244,9 @@ export class JobMasterFormComponent implements OnInit {
       id: null,
       name: '',
       title: '',
-      description: '',
+      descriptions: '',
       sequence: this.model.taskMaster.length + 1,
-      madatory: false,
+      mandatory: false,
       editing: true
     });
   }
@@ -256,7 +257,7 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   saveJobRoleEdit(task: any) {
-    if (!task.name || !task.title || !task.description) {
+    if (!task.name || !task.title || !task.descriptions) {
       this.utilityService.openSnackBar('Please fill all fields before saving.');
       return;
     }
@@ -270,9 +271,9 @@ export class JobMasterFormComponent implements OnInit {
     const payload = {
       name: task.name,
       title: task.title,
-      description: task.description,
+      descriptions: task.descriptions,
       sequence: task.sequence,
-      madatory: !!task.madatory,
+      mandatory: !!task.mandatory,
       jobMasterId: this.model.jobId
     };
     if (!task.id) {
@@ -396,9 +397,9 @@ export class JobMasterFormComponent implements OnInit {
                     id: task.id || null,
                     name: task.name || '',
                     title: task.title || '',
-                    description: task.description || '',
+                    descriptions: task.descriptions || '',
                     sequence: task.sequence != null ? task.sequence : idx + 1,
-                    madatory: !!task.madatory,
+                    mandatory: !!task.mandatory,
                     editing: false
                   });
                 });
@@ -492,14 +493,18 @@ export class JobMasterFormComponent implements OnInit {
     const payload = {
       subServiceId: this.popupForm.get('popupSelectedSubService')?.value,
       quickCodeId: this.popupForm.get('popupSelectedQuickCode')?.value,
-      instructions: this.popupForm.get('popupNewJobDescription')?.value,
-      jobType: this.popupForm.get('popupJobType')?.value
+      instructions: this.popupForm.get('popupInstructions')?.value,
+      descriptions: this.popupForm.get('popupNewJobDescription')?.value,
+      jobType: this.popupForm.get('popupJobType')?.value,
+      sequence: this.popupForm.get('popupSequence')?.value,
+      mandatory: this.popupForm.get('popupMandatory')?.value
     };
     this.http.post(url, payload).subscribe({
       next: () => {
         this.utilityService.openSnackBar('Job added successfully.');
         this.closeAddJobDialog();
         this.errorMessage = '';
+        this.router.navigate(['/master/config/job']);
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Failed to add job.';
@@ -522,9 +527,9 @@ export class JobMasterFormComponent implements OnInit {
           id: task.id || null,
           name: task.name || '',
           title: task.title || '',
-          description: task.description || '',
+          descriptions: task.descriptions || '',
           sequence: task.sequence != null ? task.sequence : idx + 1,
-          madatory: !!task.madatory,
+          mandatory: !!task.mandatory,
           editing: false
         });
       });
@@ -544,7 +549,10 @@ export class JobMasterFormComponent implements OnInit {
       popupSelectedSubService: new FormControl(null),
       popupSelectedQuickCode: new FormControl(null),
       popupJobType: new FormControl(null),
-      popupNewJobDescription: new FormControl('')
+      popupNewJobDescription: new FormControl(''),
+      popupInstructions : new FormControl(''),
+      popupSequence: new FormControl(null),
+      popupMandatory: new FormControl(true)
     });
     this.mainForm = new FormGroup({
       mainSelectedService: new FormControl(null),
@@ -558,9 +566,12 @@ export class JobMasterFormComponent implements OnInit {
       newJobDescription: new FormControl('')
     });
     // Store formData for later prefill if needed
-    const formData = this.navigationDataService.getData();
+    const nav = window.history.state;
+    const formData = this.navigationDataService.getData()|| nav?.row?.TaskMaster?.[0] || null;
     this._pendingFormData = formData;
     this.loading = false;
+
+
     // Always fetch jobs, and after jobs are loaded, try prefill if formData exists
     this.fetchJobs(() => {
       if (this._pendingFormData) {
@@ -576,28 +587,29 @@ export class JobMasterFormComponent implements OnInit {
     // Log the job object from API if available
     if (formData && formData.jobMasterId && this.optionsMap['jobId']) {
       const apiJob = this.optionsMap['jobId'].find(j => String(j.id) === String(formData.jobMasterId));
+       Object.keys(apiJob).forEach(key => {
+        this.model[key] = apiJob[key];
+      });
+      this.model.jobId = formData.jobMasterId || null;
     }
     if (formData) {
-      Object.keys(formData).forEach(key => {
-        this.model[key] = formData[key];
-      });
       // EDIT: If formData has jobName/subService, treat as edit and prefill dropdowns/task table
       if (formData.jobName && formData.subService) {
         this.prefillData = formData;
         // Dropdowns and table will be prefilled after service options load
       } else if (
-        formData.name && formData.title && formData.description && formData.sequence &&
+        formData.name && formData.title && formData.descriptions && formData.sequence &&
         !formData.jobName && !formData.subService
       ) {
         // Treat as single task prefill (edit from task row)
-        this.model.taskMaster = [
+        this.model.taskMaster = this.model?.TaskMaster||[
           {
             id: formData.id,
             name: formData.name,
             title: formData.title,
-            description: formData.description,
+            descriptions: formData.descriptions,
             sequence: formData.sequence,
-            madatory: formData.madatory,
+            mandatory: formData.mandatory,
             jobMasterId: formData.jobMasterId,
             isActive: formData.isActive,
             clientId: formData.clientId,
@@ -617,14 +629,14 @@ export class JobMasterFormComponent implements OnInit {
             this.prefillData = {
               jobName: { id: job.id },
               subService: job.subService ? { id: job.subService.id, serviceMaster: job.subService.serviceMaster } : undefined,
-              TaskMaster: [
+              TaskMaster: this.model?.TaskMaster || [
                 {
                   id: formData?.id,
                   name: formData?.name,
                   title: formData?.title,
-                  description: formData?.description,
+                  descriptions: formData?.descriptions,
                   sequence: formData?.sequence,
-                  madatory: formData?.madatory,
+                  mandatory: formData?.mandatory,
                   jobMasterId: formData?.jobMasterId,
                   isActive: formData?.isActive,
                   clientId: formData?.clientId,
@@ -637,6 +649,12 @@ export class JobMasterFormComponent implements OnInit {
                 }
               ]
             };
+            this.serviceOptions=[{id:job.subService.serviceMaster.id,codeValue:job.subService.serviceMaster.serviceName.codeValue}];
+            this.mainForm.get('mainSelectedService')?.setValue(job.subService.serviceMaster.id);
+            this.mainSubServiceOptions=[{id:job.subService.id,name:job.subService.name}];
+            this.mainForm.get('mainSelectedSubService')?.setValue(job.subService.id);
+            this.mainJobOptions=[job];
+            this.mainForm.get('jobId')?.setValue(job.id);
           } else {
             // If not found, fallback to clearing dropdowns
             this.mainForm.get('mainSelectedService')?.setValue(null);
@@ -689,7 +707,7 @@ export class JobMasterFormComponent implements OnInit {
       select: {
         id: true,
         instructions: true,
-        description: true,
+        descriptions: true,
         TaskMaster: true,
         jobName: {
           select: {
