@@ -47,9 +47,9 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   incrementCounter() {
     this.show = !this.show;
     if (this.show) {
-      this.tableRows=[...this.tableRows];
-    }else{
-      this.tableRows=[];
+      this.tableRows = [...this.tableRows];
+    } else {
+      this.tableRows = [];
     }
   }
 
@@ -112,7 +112,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
             if (insertIdx < 0) insertIdx = 0;
             if (insertIdx > sub.JobMaster.length) insertIdx = sub.JobMaster.length;
             sub.JobMaster.splice(insertIdx, 0, newJob);
-            
+
             found = true;
             break;
           }
@@ -216,63 +216,60 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     }
   }
 
-  sortBySequence(arr: any[]): any[]  {
+  sortBySequence(arr: any[]): any[] {
     return arr.sort((a, b) => a.sequence - b.sequence);
   }
 
   moveByIndex(arr: any[], fromIndex: number, toIndex: number) {
-  if (fromIndex === toIndex) return;
+    if (fromIndex === toIndex) return;
 
-  const fromSeq = arr[fromIndex].sequence;
-  const toSeq = arr[toIndex].sequence;
+    const fromSeq = arr[fromIndex].sequence;
+    const toSeq = arr[toIndex].sequence;
 
-  const fromId = arr[fromIndex].id;
-  const toId = arr[toIndex].id;
+    const fromId = arr[fromIndex].id;
+    const toId = arr[toIndex].id;
 
-  const movingUp = fromIndex > toIndex;
+    const movingUp = fromIndex > toIndex;
 
-  for (const item of arr) {
-    // ---- MOVING UP (ex: 8 → 4) ----
-    if (movingUp) {
-      // Sequence shift
-      if (item.sequence === fromSeq) {
-        item.sequence = toSeq;
-      } else if (item.sequence >= toSeq && item.sequence < fromSeq) {
-        item.sequence += 1;
+    for (const item of arr) {
+      // ---- MOVING UP (ex: 8 → 4) ----
+      if (movingUp) {
+        // Sequence shift
+        if (item.sequence === fromSeq) {
+          item.sequence = toSeq;
+        } else if (item.sequence >= toSeq && item.sequence < fromSeq) {
+          item.sequence += 1;
+        }
+
+        // ID shift (same pattern, independent values)
+        if (item.id === fromId) {
+          item.id = toId;
+        } else if (item.id >= toId && item.id < fromId) {
+          item.id += 1;
+        }
       }
 
-      // ID shift (same pattern, independent values)
-      if (item.id === fromId) {
-        item.id = toId;
-      } else if (item.id >= toId && item.id < fromId) {
-        item.id += 1;
+      // ---- MOVING DOWN (ex: 4 → 8) ----
+      else {
+        // Sequence shift
+        if (item.sequence === fromSeq) {
+          item.sequence = toSeq;
+        } else if (item.sequence > fromSeq && item.sequence <= toSeq) {
+          item.sequence -= 1;
+        }
+
+        // ID shift (same pattern)
+        if (item.id === fromId) {
+          item.id = toId;
+        } else if (item.id > fromId && item.id <= toId) {
+          item.id -= 1;
+        }
       }
     }
 
-    // ---- MOVING DOWN (ex: 4 → 8) ----
-    else {
-      // Sequence shift
-      if (item.sequence === fromSeq) {
-        item.sequence = toSeq;
-      } else if (item.sequence > fromSeq && item.sequence <= toSeq) {
-        item.sequence -= 1;
-      }
-
-      // ID shift (same pattern)
-      if (item.id === fromId) {
-        item.id = toId;
-      } else if (item.id > fromId && item.id <= toId) {
-        item.id -= 1;
-      }
-    }
+    // Sort final list by sequence
+    arr.sort((a, b) => a.sequence - b.sequence);
   }
-
-  // Sort final list by sequence
-  arr.sort((a, b) => a.sequence - b.sequence);
-  }
-
-
-
 
   onJobTableDrop(event: DragEvent, targetIndex: number): void {
     event.preventDefault();
@@ -301,5 +298,40 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
   trackById(index: number, item: any) {
     return item.id;
+  }
+
+  getJobTablePayload() {
+    interface TaskPayload {
+      sequence: number;
+      taskName: string;
+      mandatory: boolean;
+      description: string;
+    }
+
+    interface JobTableRow {
+      sequence: number;
+      serviceName: string;
+      subServiceName: string;
+      jobName: string;
+      jobType: string;
+      mandatory: boolean;
+      tasks?: TaskPayload[];
+    }
+
+    const payload = this.tableRows.map((row: JobTableRow) => ({
+      sequence: row.sequence,
+      serviceName: row.serviceName,
+      subServiceName: row.subServiceName,
+      jobName: row.jobName,
+      jobType: row.jobType,
+      mandatory: row.mandatory,
+      tasks: row.tasks?.map((t: TaskPayload) => ({
+        sequence: t.sequence,
+        taskName: t.taskName || (t as any).name,
+        mandatory: t.mandatory,
+        description: t.description
+      })) || []
+    }));
+    return payload;
   }
 }

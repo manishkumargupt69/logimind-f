@@ -116,7 +116,8 @@ export class ServiceEditComponent implements OnInit {
 
     onSubmit() {
         if (this.editForm.valid) {
-            this.router.navigate(['/master/config/service']);
+            this.onUpdateService();
+            // this.router.navigate(['/master/config/service']);
         }
     }
 
