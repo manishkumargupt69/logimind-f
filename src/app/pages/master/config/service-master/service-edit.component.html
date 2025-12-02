@@ -1,20 +1,12 @@
-<div class="edit-form-container">
-  <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="service-edit-form">
-    <div class="flex items-center gap-4 mb-4">
-      <button pButton type="button"
-        (click)="onCancel()"
-        class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
-        style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%;">
-        <i class="pi pi-arrow-left text-xl text-blue-700"></i>
-      </button>
-      <div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-        <span class="text-base font-semibold tracking-wide">Service {{ addEditType }} Form</span>
-      </div>
-      <div style="position: relative; height: 0; flex: 1;"></div>
-    </div>
-    <div class="form-grid">
-      <div class="form-section">
-        <label for="serviceNameId">Service *</label>
+
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  <div class="card w-full mt-1.5 p-8">
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Service Dropdown -->
+      <div class="col-span-12 md:col-span-6">
+        <label for="serviceNameId" class="block text-gray-700 font-medium mb-2">
+          Service <span class="text-red-500">*</span>
+        </label>
         <p-dropdown
           id="serviceNameId"
           formControlName="serviceNameId"
@@ -23,27 +15,69 @@
           optionValue="id"
           [filter]="true"
           placeholder="Select a service"
-          class="w-full"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           (onChange)="onServiceChange($event)"
           (onFilter)="onServiceDropdownTypeahead($event)"
           [appendTo]="'body'"
         ></p-dropdown>
+        <div *ngIf="editForm.get('serviceNameId')?.invalid && editForm.get('serviceNameId')?.touched" class="text-red-500 text-sm mt-1">
+          Service is required.
+        </div>
       </div>
-      <div class="form-section">
-        <label for="description">Description *</label>
-        <input pInputText id="description" type="text" formControlName="description" class="w-full" placeholder="Enter description" />
+
+      <!-- Description Input -->
+      <div class="col-span-12 md:col-span-6">
+        <label for="description" class="block text-gray-700 font-medium mb-2">
+          Description <span class="text-red-500">*</span>
+        </label>
+        <input
+          pInputText
+          id="description"
+          type="text"
+          formControlName="description"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
+          style="min-height:2.5rem;"
+          placeholder="Enter description"
+        />
+        <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched" class="text-red-500 text-sm mt-1">
+          Description is required.
+        </div>
       </div>
     </div>
-    <div class="form-actions mt-8 flex justify-between items-center">
-      <div class="flex gap-2">
-        <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" (click)="onCancel()"></button>
-        <button pButton type="reset" label="Reset" icon="pi pi-refresh" class="p-button-outlined" style="color: var(--p-button-primary-color); border-color: var(--p-button-primary-background); background: var(--p-button-primary-background);" [disabled]="loading" (click)="editForm.reset({ codeValue: '', description: '' })"></button>
-      </div>
-      <div>
-        <button pButton type="button" [label]="addEditType" icon="pi pi-check" class="p-button-primary" style="color: var(--p-button-primary-color); background: var(--p-button-primary-background); border-color: var(--p-button-primary-background);" (click)="onUpdateService()" [disabled]="!editForm.valid || loading"></button>
-      </div>
-    </div>
+
     <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>
     <div *ngIf="loading" class="text-blue-600 mt-2">Updating...</div>
-  </form>
-</div>
+  </div>
+
+  <div class="service-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+    <div class="flex gap-2">
+      <button
+        pButton
+        type="button"
+        (click)="onCancel()"
+        label="Cancel"
+        icon="pi pi-times"
+        class="p-button-primary"
+      ></button>
+      <button
+        pButton
+        type="reset"
+        (click)="editForm.reset({ serviceNameId: '', description: '' })"
+        label="Reset"
+        icon="pi pi-refresh"
+        class="p-button-primary"
+        [disabled]="loading"
+      ></button>
+    </div>
+    <div class="flex gap-2">
+      <button
+        pButton
+        type="submit"
+        [label]="addEditType"
+        icon="pi pi-check"
+        class="p-button-primary"
+        [disabled]="!editForm.valid || loading"
+      ></button>
+    </div>
+  </div>
+</form>
