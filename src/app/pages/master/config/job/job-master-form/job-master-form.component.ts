@@ -567,7 +567,14 @@ export class JobMasterFormComponent implements OnInit {
     });
     // Store formData for later prefill if needed
     const nav = window.history.state;
-    const formData = this.navigationDataService.getData()|| nav?.row?.TaskMaster?.[0] || null;
+    const formData = this.navigationDataService.getData()|| nav?.row?.TaskMaster?.[0] || nav?.row || null;
+    this.serviceOptions=[{id:nav?.row?.subService.serviceMaster.id,codeValue:nav?.row?.subService.serviceMaster.serviceName.codeValue}];
+    this.mainForm.get('mainSelectedService')?.setValue(nav?.row?.subService.serviceMaster.id);
+    this.mainSubServiceOptions=[{id:nav?.row?.subService.id,name:nav?.row?.subService.name}];
+    this.mainForm.get('mainSelectedSubService')?.setValue(nav?.row?.subService.id);
+    this.mainJobOptions=[nav?.row];
+    this.mainForm.get('jobId')?.setValue(nav?.row?.id);
+    formData.jobMasterId=formData.jobMasterId||nav?.row?.id;
     this._pendingFormData = formData;
     this.loading = false;
 
