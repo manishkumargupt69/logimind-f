@@ -206,8 +206,8 @@ bookingStatusOptions:any[] = [];
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
      // Set default to 'Draft' if not already set
-     const confirmed = this.bookingStatusOptions.find((opt:any) => opt.id === selected?.brStatusId);
-     if (confirmed ) {
+    //  const confirmed = this.bookingStatusOptions.find((opt:any) => opt.id === selected?.brStatusId);
+     if (true ) {
    this.router.navigate(['operations/booking-request/create'], {
       info: {
         master: 'BR',
