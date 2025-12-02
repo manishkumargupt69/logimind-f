@@ -56,10 +56,10 @@
 
     <!-- Table view: each flattened row represents a job entry -->
     <div class="table-container" *ngIf="tableRows && tableRows.length > 0">
-      <table (cdkDropListDropped)="drop($event)" class="services-table">
+      <table class="services-table">
         <thead>
           <tr>
-            <th></th>
+            <th>#</th>
             <th>Service</th>
             <th>SubService</th>
             <th>Job</th>
@@ -70,35 +70,24 @@
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody cdkDropList [cdkDropListData]="tableRows" (cdkDropListDropped)="dropTable($event)">
+        <tbody>
           <ng-container *ngFor="let row of tableRows; let i = index">
-            <tr class="draggable-row" cdkDrag>
-              <td class="drag-handle">
-                <span class="handle" cdkDragHandle>☰</span>
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td>{{ row.serviceName }}</td>
+              <td>{{ row.subServiceName }}</td>
+              <td>{{ row.jobName }}</td>
+              <td>{{ row.jobType }}</td>
+              <td>{{ row.sequence }}</td>
+              <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
+              <td>{{ row.tasksCount }}</td>
+              <td>
+                <button pButton type="button" class="p-button-text p-button-sm" (click)="toggleRowTasks(i)">
+                  {{ expandedRow === i ? 'Hide' : 'Show' }} Tasks
+                </button>
               </td>
-
-              <ng-template cdkDragPreview>
-                <div class="drag-preview">{{ row.jobName }}</div>
-              </ng-template>
-
-              <ng-template cdkDragPlaceholder>
-            <tr class="drag-placeholder"></tr>
-            </ng-template>
-
-            <td>{{ row.serviceName }}</td>
-            <td>{{ row.subServiceName }}</td>
-            <td>{{ row.jobName }}</td>
-            <td>{{ row.jobType }}</td>
-            <td>{{ row.sequence }}</td>
-            <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
-            <td>{{ row.tasksCount }}</td>
-            <td>
-              <button pButton type="button" class="p-button-text p-button-sm" (click)="toggleRowTasks(i)">
-                {{ expandedRow === i ? 'Hide' : 'Show' }} Tasks
-              </button>
-            </td>
             </tr>
-            <tr class="tasks-row" *ngIf="expandedRow === i" cdkDragDisabled>
+            <tr class="tasks-row" *ngIf="expandedRow === i">
               <td colspan="9">
                 <table class="inner-tasks">
                   <thead>

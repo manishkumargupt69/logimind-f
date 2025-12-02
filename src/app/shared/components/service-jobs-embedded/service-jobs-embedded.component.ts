@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
-import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-service-jobs-embedded',
@@ -16,17 +15,12 @@ import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-
     CardModule,
     ButtonModule,
     TooltipModule,
-    DragDropModule
   ]
 })
 export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   @Input() BookingService: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   services: any[] = [];
-  drop(event: CdkDragDrop<any[]>) {
-    moveItemInArray(this.services, event.previousIndex, event.currentIndex);
-  }
-  // Hardcoded raw data (flattened) provided by user
   private readonly HARDCODED_RAW: any[] = [
     {
       serviceName: 'Service A',
@@ -153,10 +147,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
       ]
     }
   ];
-  // Flattened rows for table display
   tableRows: any[] = [];
-  // Drag handled by Angular CDK
-  // Toggle expanded row to show tasks
   expandedRow: number | null = null;
 
   ngOnInit(): void {
@@ -173,7 +164,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     }
   }
 
-  // Transform flattened raw items into the nested structure used by the template
   private buildServicesFromRaw(raw: any[]): any[] {
     const servicesMap = new Map<string, any>();
 
@@ -223,9 +213,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     return Array.from(servicesMap.values());
   }
 
-  // Build flat rows for table; each raw item becomes one row
   private buildTableRowsFromRaw(raw: any[]): any[] {
-    // initialize sequence to current row position (1-based)
     return raw.map((item, idx) => ({
       id: idx,
       serviceName: item.serviceName || '',
@@ -239,15 +227,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     }));
   }
 
-  // CDK drop handler
-  dropTable(event: CdkDragDrop<any[]>) {
-    console.log('drop event', event.previousIndex, event.currentIndex);
-    if (event.previousIndex === event.currentIndex) return;
-    moveItemInArray(this.tableRows, event.previousIndex, event.currentIndex);
-    // update sequence to reflect new order
-    this.tableRows = this.tableRows.map((r, i) => ({ ...r, id: i, sequence: i + 1 }));
-  }
-
   toggleRowTasks(index: number) {
     this.expandedRow = this.expandedRow === index ? null : index;
   }
@@ -259,12 +238,10 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   goToBasicInfo(): void {
     this.navigateToStep.emit(1);
   }
-  // Returns total number of services
   getTotalServices(): number {
     return this.services.length;
   }
 
-  // Returns total number of jobs (JobMaster)
   getTotalJobs(): number {
     let count = 0;
     for (const service of this.services) {
