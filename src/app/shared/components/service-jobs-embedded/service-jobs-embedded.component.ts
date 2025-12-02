@@ -5,6 +5,7 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { TableModule } from 'primeng/table';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-service-jobs-embedded',
@@ -17,6 +18,7 @@ import { TableModule } from 'primeng/table';
     ButtonModule,
     TooltipModule,
     TableModule,
+    FormsModule,
   ]
 })
 export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
@@ -28,6 +30,17 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   services: any[] = [];
   tableRows: any[] = [];
   expandedRow: number | null = null;
+  selectedRowIndex: number | null = null;
+  showAddJobDialog: boolean = false;
+  addJobFormData: any = {
+    serviceName: '',
+    subServiceName: '',
+    jobType: '',
+    jobName: '',
+    instruction: '',
+    description: '',
+    sequence: 1
+  };
 
   show: boolean = false;
 
@@ -38,7 +51,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     }else{
       this.tableRows=[];
     }
-    console.log('Toggled show to', this.tableRows);
   }
 
   ngOnInit(): void {
@@ -50,6 +62,66 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     if (changes['BookingService'] && !changes['BookingService']?.firstChange) {
       this.services = this.BookingService || [];
     }
+  }
+
+  onRowSelect(index: number, event: Event) {
+    if ((event.target as HTMLInputElement).checked) {
+      this.selectedRowIndex = index;
+    } else {
+      this.selectedRowIndex = null;
+    }
+  }
+
+  openAddJobDialog() {
+    if (this.selectedRowIndex === null) return;
+    const row = this.tableRows[this.selectedRowIndex];
+    this.addJobFormData = {
+      serviceName: row.serviceName,
+      subServiceName: row.subServiceName,
+      jobType: row.jobType,
+      jobName: '',
+      instruction: '',
+      description: '',
+      sequence: this.tableRows.length + 1
+    };
+    this.showAddJobDialog = true;
+  }
+
+  closeAddJobDialog() {
+    this.showAddJobDialog = false;
+  }
+
+  addJob() {
+    const { serviceName, subServiceName, jobType, jobName, instruction, description } = this.addJobFormData;
+    let found = false;
+    for (const service of this.services) {
+      const sName = service.serviceName?.codeValue || service.serviceName || '';
+      if (sName === serviceName && Array.isArray(service.SubService)) {
+        for (const sub of service.SubService) {
+          if ((sub.name || '') === subServiceName) {
+            if (!Array.isArray(sub.JobMaster)) sub.JobMaster = [];
+            const newJob = {
+              jobName: jobName,
+              jobType: jobType,
+              mandatory: false,
+              TaskMaster: [],
+              instruction: instruction,
+              description: description
+            };
+            let insertIdx = Number(this.addJobFormData.sequence) - 1;
+            if (insertIdx < 0) insertIdx = 0;
+            if (insertIdx > sub.JobMaster.length) insertIdx = sub.JobMaster.length;
+            sub.JobMaster.splice(insertIdx, 0, newJob);
+            
+            found = true;
+            break;
+          }
+        }
+      }
+      if (found) break;
+    }
+    this.tableRows = this.buildTableRowsFromServices(this.services);
+    this.closeAddJobDialog();
   }
 
   private buildTableRowsFromServices(services: any[]): any[] {
@@ -70,7 +142,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
             serviceName,
             subServiceName,
             jobName: job.jobName?.codeValue || job.jobName || '',
-            jobType: job.jobCode || '',
+            jobType: job.jobType || '',
             sequence: jobIdx + 1,
             mandatory: job.mandatory ?? false,
             tasks: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
@@ -131,7 +203,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDragStart(event: DragEvent, index: number): void {
-    console.log('HARD DragStart', index);
     this.jobTableDragIndex = index;
     this.jobTableDragging = index;
   }
@@ -139,7 +210,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   onJobTableDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    console.log('HARD DragOver');
 
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
@@ -216,18 +286,15 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDragEnter(event: DragEvent, index: number): void {
-    // console.log('HARD DragEnter', index);
     event.preventDefault();
     this.dragOverRow = index;
   }
 
   onJobTableDragLeave(event: DragEvent, index: number): void {
-    console.log('HARD DragLeave', index);
     this.dragOverRow = index;
   }
 
   onJobTableDragEnd(event: DragEvent): void {
-    console.log('HARD DragEnd');
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
     this.dragOverRow = null;
