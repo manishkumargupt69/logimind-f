@@ -59,26 +59,33 @@
       <table class="services-table">
         <thead>
           <tr>
-            <th>#</th>
+            <th>Sequence</th>
             <th>Service</th>
             <th>SubService</th>
             <th>Job</th>
             <th>Job Type</th>
-            <th>Sequence</th>
             <th>Mandatory</th>
             <th>Tasks</th>
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <ng-container *ngFor="let row of tableRows; let i = index">
-            <tr>
-              <td>{{ i + 1 }}</td>
+        <tbody (dragover)="onJobTableDragOver($event)">
+          <ng-container *ngFor="let row of tableRows; let i = index; trackBy: trackById">
+            <tr 
+              class="job-row"
+              [class.dragging]="jobTableDragging === i"
+              [class.drag-over]="dragOverRow === i"
+              [draggable]="true"
+              (dragstart)="onJobTableDragStart($event, i)"
+              (drop)="onJobTableDrop($event, i)"
+              (dragenter)="onJobTableDragEnter($event, i)"
+              (dragleave)="onJobTableDragLeave($event, i)"
+              (dragend)="onJobTableDragEnd($event)">
+              <td>{{ row.sequence }}</td>
               <td>{{ row.serviceName }}</td>
               <td>{{ row.subServiceName }}</td>
               <td>{{ row.jobName }}</td>
               <td>{{ row.jobType }}</td>
-              <td>{{ row.sequence }}</td>
               <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
               <td>{{ row.tasksCount }}</td>
               <td>
@@ -113,5 +120,5 @@
         </tbody>
       </table>
     </div>
-  </div> <!-- Close services content div -->
+  </div>
 </div>
