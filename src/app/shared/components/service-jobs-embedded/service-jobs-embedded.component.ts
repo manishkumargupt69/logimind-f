@@ -173,9 +173,9 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
 
       // ID shift (same pattern, independent values)
       if (item.id === fromId) {
-        // item.id = toId;
+        item.id = toId;
       } else if (item.id >= toId && item.id < fromId) {
-        // item.id += 1;
+        item.id += 1;
       }
     }
 
@@ -190,9 +190,9 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
 
       // ID shift (same pattern)
       if (item.id === fromId) {
-        // item.id = toId;
+        item.id = toId;
       } else if (item.id > fromId && item.id <= toId) {
-        // item.id -= 1;
+        item.id -= 1;
       }
     }
   }
