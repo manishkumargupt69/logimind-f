@@ -210,8 +210,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     if (this.jobTableDragIndex !== null && this.jobTableDragIndex !== targetIndex) {
       this.moveByIndex(this.tableRows, this.jobTableDragIndex, targetIndex);
       this.tableRows = [...this.tableRows];
-      console.log('New tableRows order:', this.tableRows);
-      const newValues = this.tableRows.map(row => row.value);
     }
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
