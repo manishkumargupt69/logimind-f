@@ -29,6 +29,18 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   tableRows: any[] = [];
   expandedRow: number | null = null;
 
+  show: boolean = false;
+
+  incrementCounter() {
+    this.show = !this.show;
+    if (this.show) {
+      this.tableRows=[...this.tableRows];
+    }else{
+      this.tableRows=[];
+    }
+    console.log('Toggled show to', this.tableRows);
+  }
+
   ngOnInit(): void {
     this.services = this.BookingService || [];
     this.tableRows = this.buildTableRowsFromServices(this.services);
@@ -37,7 +49,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['BookingService'] && !changes['BookingService']?.firstChange) {
       this.services = this.BookingService || [];
-      this.tableRows = this.buildTableRowsFromServices(this.services);
     }
   }
 
@@ -126,31 +137,79 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDragOver(event: DragEvent): void {
-    // console.log('HARD DragOver');
     event.preventDefault();
+    event.stopPropagation();
+    console.log('HARD DragOver');
+
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
     }
   }
 
-  onJobTableDrop(event: DragEvent, targetIndex: number): void {
-    // console.log('HARD Drop', targetIndex);
-    event.preventDefault();
-    let dragIndex = this.jobTableDragIndex;
-    // Try to get drag index from dataTransfer for robustness
-    if (event.dataTransfer) {
-      const dtIndex = event.dataTransfer.getData('application/x-job-index');
-      if (dtIndex !== '' && !isNaN(Number(dtIndex))) {
-        dragIndex = Number(dtIndex);
+  sortBySequence(arr: any[]): any[]  {
+    return arr.sort((a, b) => a.sequence - b.sequence);
+  }
+
+  moveByIndex(arr: any[], fromIndex: number, toIndex: number) {
+  if (fromIndex === toIndex) return;
+
+  const fromSeq = arr[fromIndex].sequence;
+  const toSeq = arr[toIndex].sequence;
+
+  const fromId = arr[fromIndex].id;
+  const toId = arr[toIndex].id;
+
+  const movingUp = fromIndex > toIndex;
+
+  for (const item of arr) {
+    // ---- MOVING UP (ex: 8 → 4) ----
+    if (movingUp) {
+      // Sequence shift
+      if (item.sequence === fromSeq) {
+        item.sequence = toSeq;
+      } else if (item.sequence >= toSeq && item.sequence < fromSeq) {
+        item.sequence += 1;
+      }
+
+      // ID shift (same pattern, independent values)
+      if (item.id === fromId) {
+        item.id = toId;
+      } else if (item.id >= toId && item.id < fromId) {
+        item.id += 1;
       }
     }
-    if (dragIndex !== null && dragIndex !== targetIndex) {
-      const draggedItem = this.tableRows[dragIndex];
-      this.tableRows.splice(dragIndex, 1);
-      this.tableRows.splice(targetIndex, 0, draggedItem);
-      this.tableRows.forEach((row, idx) => row.sequence = idx + 1);
-      this.tableRows = [...this.tableRows]; // Force change detection
-      console.log('New tableRows order:', this.tableRows.map(r => r.id));
+
+    // ---- MOVING DOWN (ex: 4 → 8) ----
+    else {
+      // Sequence shift
+      if (item.sequence === fromSeq) {
+        item.sequence = toSeq;
+      } else if (item.sequence > fromSeq && item.sequence <= toSeq) {
+        item.sequence -= 1;
+      }
+
+      // ID shift (same pattern)
+      if (item.id === fromId) {
+        item.id = toId;
+      } else if (item.id > fromId && item.id <= toId) {
+        item.id -= 1;
+      }
+    }
+  }
+
+  // Sort final list by sequence
+  arr.sort((a, b) => a.sequence - b.sequence);
+  }
+
+
+
+
+  onJobTableDrop(event: DragEvent, targetIndex: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.jobTableDragIndex !== null && this.jobTableDragIndex !== targetIndex) {
+      this.moveByIndex(this.tableRows, this.jobTableDragIndex, targetIndex);
+      this.tableRows = [...this.tableRows];
     }
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
@@ -164,13 +223,14 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
 
   onJobTableDragLeave(event: DragEvent, index: number): void {
     console.log('HARD DragLeave', index);
-    this.dragOverRow = null;
+    this.dragOverRow = index;
   }
 
   onJobTableDragEnd(event: DragEvent): void {
     console.log('HARD DragEnd');
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
+    this.dragOverRow = null;
   }
   trackById(index: number, item: any) {
     return item.id;
