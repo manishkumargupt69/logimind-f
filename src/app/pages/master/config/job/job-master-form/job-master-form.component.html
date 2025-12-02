@@ -84,14 +84,14 @@
 		</div>
 	</div>
 
-	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->
-	<div *ngIf="model?.jobId ? true : false" class="subservice-card"
-		style=" box-shadow:0 2px 8px #eee; border-radius:8px; padding:1.5rem; background:#fff; overflow:visible;">
-
-		<div class="ali flex justify-end mb-4">
+	<div class="ali flex justify-end mb-4">
 			<button pButton type="button" label="Add Task" icon="pi pi-plus" class="p-button-sm"
 				style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
-		</div>		
+	</div>
+
+	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->
+	<div *ngIf="model?.jobId ? true : false" class="subservice-card"
+		style=" box-shadow:0 2px 8px #eee; border-radius:8px; padding:1.5rem; background:#fff; overflow:visible;">		
 
 		<p-table [value]="model?.taskMaster || []" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
 			paginatorPosition="bottom" responsiveLayout="scroll"
