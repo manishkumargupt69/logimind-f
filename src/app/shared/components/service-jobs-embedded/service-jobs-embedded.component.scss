@@ -340,7 +340,15 @@
 
         .drag-handle { width: 44px; text-align: center; cursor: grab; }
 
-        tr.draggable-row.dragging { opacity: 0.5; background: #f1f5f9; }
+        tr.job-row {
+          cursor: move;
+          user-select: none;
+        }
+        tr.job-row.dragging { opacity: 0.5; background: #f1f5f9; }
+        tr.job-row.drag-over {
+          background: #e0f7fa !important;
+          outline: 2px dashed #009688;
+        }
 
         .tasks-row td { background: #f8fafc; }
       }
