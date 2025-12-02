@@ -126,7 +126,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDragOver(event: DragEvent): void {
-    console.log('HARD DragOver');
+    // console.log('HARD DragOver');
     event.preventDefault();
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
@@ -134,7 +134,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDrop(event: DragEvent, targetIndex: number): void {
-    console.log('HARD Drop', targetIndex);
+    // console.log('HARD Drop', targetIndex);
     event.preventDefault();
     let dragIndex = this.jobTableDragIndex;
     // Try to get drag index from dataTransfer for robustness
@@ -157,7 +157,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   onJobTableDragEnter(event: DragEvent, index: number): void {
-    console.log('HARD DragEnter', index);
+    // console.log('HARD DragEnter', index);
     event.preventDefault();
     this.dragOverRow = index;
   }
