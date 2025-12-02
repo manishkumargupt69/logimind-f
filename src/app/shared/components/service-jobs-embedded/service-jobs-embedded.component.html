@@ -54,11 +54,19 @@
       </div>
     </div>
 
+    <!-- Add Job Button (top right) -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+      <button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-success"
+        [disabled]="selectedRowIndex === null" (click)="openAddJobDialog()">
+      </button>
+    </div>
+
     <!-- Table view: each flattened row represents a job entry -->
     <div class="table-container" *ngIf="tableRows && tableRows.length > 0">
       <table class="services-table">
         <thead>
           <tr>
+            <th>#</th>
             <th>Sequence</th>
             <th>Service</th>
             <th>SubService</th>
@@ -80,7 +88,11 @@
               (drop)="onJobTableDrop($event, i)"
               (dragenter)="onJobTableDragEnter($event, i)"
               (dragleave)="onJobTableDragLeave($event, i)"
-              (dragend)="onJobTableDragEnd($event)">
+              (dragend)="onJobTableDragEnd($event)"
+              [class.selected-row]="selectedRowIndex === i">
+              <td>
+                <input type="checkbox" [checked]="selectedRowIndex === i" (change)="onRowSelect(i, $event)" />
+              </td>
               <td>{{ row.sequence }}</td>
               <td>{{ row.serviceName }}</td>
               <td>{{ row.subServiceName }}</td>
@@ -95,22 +107,24 @@
               </td>
             </tr>
             <tr class="tasks-row" *ngIf="expandedRow === i">
-              <td colspan="9">
+              <td colspan="10">
                 <table class="inner-tasks">
                   <thead>
                     <tr>
                       <th>Seq</th>
-                      <th>Task</th>
-                      <th>Mandatory</th>
+                      <th>Title</th>
+                      <th>Name</th>
                       <th>Description</th>
+                      <th>Mandatory</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngFor="let t of row.tasks">
                       <td>{{ t.sequence }}</td>
-                      <td>{{ t.taskName }}</td>
-                      <td>{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                      <td>{{ t.title }}</td>
+                      <td>{{ t.name }}</td>
                       <td>{{ t.description }}</td>
+                      <td>{{ t.mandatory ? 'Yes' : 'No' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -119,6 +133,50 @@
           </ng-container>
         </tbody>
       </table>
+    </div>
+
+    <!-- Add Job Dialog -->
+    <div *ngIf="showAddJobDialog">
+      <div class="add-job-dialog">
+        <div class="dialog-backdrop" (click)="closeAddJobDialog()"></div>
+        <div class="dialog-content">
+          <h3>Add Job</h3>
+          <form (ngSubmit)="addJob()" #addJobForm="ngForm">
+            <div class="form-group">
+              <label>Service</label>
+              <input type="text" [value]="addJobFormData.serviceName" readonly />
+            </div>
+            <div class="form-group">
+              <label>SubService</label>
+              <input type="text" [value]="addJobFormData.subServiceName" readonly />
+            </div>
+            <div class="form-group">
+              <label>Job Type</label>
+              <input type="text" [value]="addJobFormData.jobType" readonly />
+            </div>
+              <div class="form-group">
+                <label>Job Name <span style="color:rgb(8, 8, 8)">*</span></label>
+                <input type="text" [(ngModel)]="addJobFormData.jobName" name="jobName" required />
+              </div>
+              <div class="form-group">
+                <label>Instruction</label>
+                <input type="text" [(ngModel)]="addJobFormData.instruction" name="instruction" />
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <input type="text" [(ngModel)]="addJobFormData.description" name="description" />
+              </div>
+              <div class="form-group">
+                <label>Sequence</label>
+                <input type="number" [(ngModel)]="addJobFormData.sequence" name="sequence" min="1" />
+              </div>
+              <div class="dialog-actions">
+                <button pButton type="button" class="p-button-text" (click)="closeAddJobDialog()">Cancel</button>
+                <button pButton type="submit" class="p-button-success" [disabled]="!addJobFormData.jobName">Add</button>
+              </div>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 </div>
