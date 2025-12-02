@@ -3209,6 +3209,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 },
                 "instructions": true,
                 "descriptions": true,
+                "jobType": true,
                 "TaskMaster": {
                   "select": {
                     "id": true,
