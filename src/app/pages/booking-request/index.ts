@@ -3,4 +3,5 @@ export { BookingRequestCreateComponent } from './booking-request-create/booking-
 export { BookingRequestViewComponent } from './booking-request-view/booking-request-view.component';
 export { BookingRequestEditComponent } from './booking-request-edit/booking-request-edit.component';
 export { BookingRequestStatusComponent } from './booking-request-status/booking-request-status.component';
-export { BrExecutionPlanComponent } from './br-execution-plan/br-execution-plan.component';
+export { TransportComponent } from './br-execution-plan/transport/transport.component';
+export { NonTransportComponent } from './br-execution-plan/non-transport/non-transport.component';
