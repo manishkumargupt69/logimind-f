@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy, ViewChild, effect, inject } from '@angula
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { Subject, takeUntil } from 'rxjs';
+import { filter, Subject, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
+import { NetworkService } from '@/pages/master/network/network.service';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -74,7 +75,6 @@ interface StepItem {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    ServiceJobsEmbeddedComponent
   ],
   providers: [
     ConfirmationService,
@@ -88,6 +88,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
+  private networkService = inject(NetworkService);
 
   endpoints = {
     customer: 'customer/search-customer',
@@ -99,6 +100,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ghu: 'GHU/search-GHU',
     article: 'article/search-article'
   }
+  selectedSubService: any = null;
+  selectedAllServices: any[] = [];
+  transportServiceNetwork: any = null;
+  selectedServiceId : string | null = null;
+  selectedSubServiceId : string | null = null;
+  jobList: any[] = [];
   // Controls visibility of shipment form  /**
   /**
    * Checks for duplicate entry in a FormArray based on one or more keys
@@ -706,7 +713,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         invoice: true,
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
-        BookingService: { include: { service: true } }
+        BookingService: { include: { service: true } },
+        bookingJobs: true
       },
     }
 
@@ -716,7 +724,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { customerId, consignorId, consigneeId } = mockBookingData;
+        const { customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, transportSubServiceId } = mockBookingData;
+        this.jobList = bookingJobs || [];
+        this.selectedServiceId=transportServiceTypeId;
+        this.selectedSubServiceId=transportSubServiceId;
+        this.fetchJobLegs();
         if (customerId) {
           const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
           if (customerOpt) {
@@ -1256,7 +1268,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
         documents: this.fb.array([]),
-
       });
 
 
@@ -1904,6 +1915,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm.patchValue({
         BookingService: newValues
       });
+      this.fetchJobLegs();
     }
 
     this.draggedItemIndex = null;
@@ -2222,7 +2234,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
-    // payload.bookingJobs = jobTablePayload;
+    payload.bookingJobs =  this.jobList.length && this.jobList || [];
 
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
@@ -2362,8 +2374,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   saveAsDraft(): void {
-    const formData = this.bookingForm.value;
-
+    let formData = { ...this.bookingForm.value, bookingJobs: this.jobList };
     // Send form data directly without cleaning
     this.bookingService.saveAsDraft(formData).subscribe({
       next: (response) => {
@@ -2500,7 +2511,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortOrder: 'asc',
       filters: {
         serviceMasterId: { eq: transportServiceTypeId }
-      }
+      },
+      include:{JobMaster:true,serviceMaster:true}
     };
     if (searchTerm) {
       payload.filters.name = { contains: searchTerm };
@@ -2509,7 +2521,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       .subscribe((response: any) => {
         this.transportSubServiceIdOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.name || item.label || item.codeValue,
-          value: item.id || item.value
+          value: item.id || item.value,
+          data: item
         }));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
@@ -2608,12 +2621,135 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  assignLegsToJobs(jobs: any[], legs: any[]): any[]  {
+    if (!jobs.length || !legs.length) return jobs;
+
+    // Sort jobs by sequence (do not mutate original)
+    const sortedJobs = [...jobs].sort((a, b) => a.sequence - b.sequence);
+
+    // First and last legs
+    const firstLeg = legs[0];
+    const lastLeg = legs.at(-1);
+
+    // Middle legs
+    const middleLegs = legs.slice(1, -1);
+
+    // Assign legs
+    sortedJobs[0].legs = [firstLeg];                // lowest sequence
+    sortedJobs[sortedJobs.length - 1].legs = [lastLeg]; // highest sequence
+
+    // If middle job exists, assign remaining legs
+    if (sortedJobs.length > 2) {
+      sortedJobs[1].legs = middleLegs;              // sequence 2
+    }
+    return sortedJobs;
+  }
+
+
+  prepareAllServicesSelection(): any [] {
+    let nonTransportServices = this.selectedBookingService.map(d=>d.data) || [];
+    this.selectedAllServices=[...nonTransportServices];
+    if(this.transportServiceNetwork?.id){
+     this.transportServiceNetwork.subServiceType.JobMaster =[...this.assignLegsToJobs(this.transportServiceNetwork.subServiceType.JobMaster||[], this.transportServiceNetwork.network || [])];
+      let obj={
+        SubService: [this.transportServiceNetwork.subServiceType],
+        description: this.transportServiceNetwork?.serviceType?.description || '',
+        id: this.transportServiceNetwork?.serviceId || '',
+        serviceCode: this.transportServiceNetwork?.serviceType?.serviceCode || '',
+        serviceName: this.transportServiceNetwork?.serviceType?.serviceName || {},
+      }
+      this.selectedAllServices.push(obj);
+    }
+    this.jobList = this.buildTableRowsFromServices(this.selectedAllServices);
+    return this.selectedAllServices;
+  }
+
+  buildTableRowsFromServices(services: any[]): any[] {
+    const rows: any[] = [];
+    let rowId = 0;
+    services.forEach(service => {
+      const serviceName = service.serviceName?.codeValue || service.serviceName || '';
+      const subServices = service.SubService || [];
+      subServices.forEach((sub: any) => {
+        const subServiceName = sub.name || '';
+        const jobs = Array.isArray(sub.JobMaster) ? sub.JobMaster : [];
+        if (!jobs || jobs.length === 0) {
+          return;
+        }
+        jobs.forEach((job: any, jobIdx: number) => {
+          rows.push({
+            id: rowId++,
+            serviceName,
+            subServiceName,
+            jobName: job.jobName?.codeValue || job.jobName || '',
+            jobType: job.jobType || '',
+            sequence: jobIdx + 1,
+            mandatory: job.mandatory ?? false,
+            bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
+            bookingJobLeg: Array.isArray(job.legs) ? job.legs : [],
+            tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
+          });
+        });
+      });
+    });
+    return rows;
+  }
+
+  fetchJobLegs(): void {
+    this.transportServiceNetwork = {};
+    if(!this.selectedSubServiceId||!this.selectedServiceId){
+      return
+    }
+
+    let payload: any = {
+      serviceId:this.selectedServiceId,
+      subServiceId:this.selectedSubServiceId,
+      include:{
+        "serviceType": {
+          include: {
+            "serviceName": true
+          }
+        },
+        "subServiceType": {
+          include: {
+            "JobMaster": {
+              include:{
+                TaskMaster:true,
+                jobName:true,
+              }
+            }
+          }
+        },
+        "network": true
+      }
+    }
+
+    this.networkService.getServiceNetwork(payload).subscribe((response: any) => {
+      if (response && response?.data?.data?.length > 0) {
+        this.transportServiceNetwork = response?.data?.data[0]||{};
+        this.prepareAllServicesSelection();
+      }
+    }, (error: any) => {
+      console.error('Error fetching service network:', error);
+    });
+
+  }
+
+  onServiceChange(event: any): void {
+    this.selectedServiceId = event.value;
+    this.fetchJobLegs();
+  }
+
+  onSubServiceChange(event: any): void {
+    this.selectedSubServiceId = event.value;
+    this.fetchJobLegs();
+  }
+
   addChargetable(): void {
-    const serviceId = this.bookingForm.get('transportServiceTypeId')?.value;
-    const subServiceId = this.bookingForm.get('transportSubServiceId')?.value;
+    const serviceId = this.selectedServiceId;
+    const subServiceId = this.selectedSubServiceId;
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
-
     this.ChargeArray.controls.forEach((control: any, index: number) => {
       if (control.get('isAutoPopulated')?.value === true) {
         this.ChargeArray.removeAt(index);
@@ -3073,8 +3209,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     };
     // Only add 'filters' if searchTerm is present
+    payload.filters={transport:false};
     if (searchTerm) {
-      payload.filters = { serviceName: { codeValue: { contains: searchTerm } } };
+      payload.filters = { serviceName: { codeValue: { contains: searchTerm } }};
     }
     // Defensive: remove 'filter' if present
     if (payload.filter) {
@@ -3188,6 +3325,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       "limit": 50,
       sortBy: 'serviceName.codeValue',
       sortOrder: 'asc',
+      filters:{transport:false},
       "select": {
         "id": true,
         "serviceCode": true,
@@ -3355,6 +3493,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else {
       this.selectedBookingService = [];
     }
+    this.fetchJobLegs();
   }
 
   onDragStart(event: DragEvent, index: number): void {
@@ -3520,6 +3659,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
     };
+    payload.filters={transport:true};
     if (searchTerm) {
       payload.filters.nameCode = { contains: searchTerm };
     }
