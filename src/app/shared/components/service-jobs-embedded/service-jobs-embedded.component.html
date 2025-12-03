@@ -52,6 +52,15 @@
           <span class="card-label">Total Tasks</span>
         </div>
       </div>
+      <div class="summary-card">
+        <div class="card-icon">
+          <i class="pi pi-check-square"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-value">{{ getTotalLegs() }}</span>
+          <span class="card-label">Total Legs</span>
+        </div>
+      </div>
     </div>
 
     <!-- Add Job Button (top right) -->
@@ -73,7 +82,6 @@
             <th>Job</th>
             <th>Job Type</th>
             <th>Mandatory</th>
-            <th>Tasks</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -100,19 +108,35 @@
               <td>{{ row.jobName }}</td>
               <td>{{ row.jobType }}</td>
               <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
-              <td>{{ row.tasksCount }}</td>
-              <td>
-                <button pButton type="button" class="p-button-text p-button-sm" (click)="toggleRowTasks(i)">
-                  {{ expandedRow === i ? 'Hide' : 'Show' }} Tasks
-                </button>
+              <td class="flex gap-2">
+                <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-rounded p-button-raised p-button-primary"
+                    (click)="toggleRowTasks(i)"
+                    [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                    [label]="expandedTask === i ? 'Task(' + row.bookingTask.length + ')' : 'Task(' + row.bookingTask.length + ')'">
+                  </button>
+                </ng-container>
+                <ng-container *ngIf="row.jobType === 'TRANSPORT' && row.bookingJobLeg && row.bookingJobLeg.length > 0">
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-rounded p-button-raised p-button-primary"
+                    (click)="toggleRowLegs(i)"
+                    [icon]="expandedLeg === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                    [label]="expandedLeg === i ? 'Legs(' + row.bookingJobLeg.length + ')' : 'Legs(' + row.bookingJobLeg.length + ')'">
+                  </button>
+                </ng-container>
               </td>
             </tr>
-            <tr class="tasks-row" *ngIf="expandedRow === i">
+            <tr class="tasks-row" *ngIf="expandedTask === i">
               <td colspan="10">
                 <table class="inner-tasks">
                   <thead>
                     <tr>
-                      <th>Seq</th>
+                      <th>Sequence</th>
                       <th>Title</th>
                       <th>Name</th>
                       <th>Description</th>
@@ -120,12 +144,32 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let t of row.tasks">
+                    <tr *ngFor="let t of row.bookingTask">
                       <td>{{ t.sequence }}</td>
                       <td>{{ t.title }}</td>
                       <td>{{ t.name }}</td>
-                      <td>{{ t.description }}</td>
+                      <td>{{ t.descriptions }}</td>
                       <td>{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+             <tr class="tasks-row" *ngIf="expandedLeg === i">
+              <td colspan="10">
+                <table class="inner-tasks">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Transit Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let t of row.bookingJobLeg">
+                      <td>{{ t.from }}</td>
+                      <td>{{ t.to }}</td>
+                      <td>{{ t.transitTime }}</td>
                     </tr>
                   </tbody>
                 </table>
