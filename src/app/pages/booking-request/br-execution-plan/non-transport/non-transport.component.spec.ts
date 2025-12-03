@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BrExecutionPlanComponent } from './br-execution-plan.component';
+import { NonTransportComponent } from './non-transport.component';
 
-describe('BrExecutionPlanComponent', () => {
-  let component: BrExecutionPlanComponent;
-  let fixture: ComponentFixture<BrExecutionPlanComponent>;
+describe('NonTransportComponent', () => {
+  let component: NonTransportComponent;
+  let fixture: ComponentFixture<NonTransportComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BrExecutionPlanComponent]
+      imports: [NonTransportComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BrExecutionPlanComponent);
+    fixture = TestBed.createComponent(NonTransportComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

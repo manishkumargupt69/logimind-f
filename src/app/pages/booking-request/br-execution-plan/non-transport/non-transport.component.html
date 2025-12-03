@@ -1,7 +1,4 @@
-<div class="booking-request-list-container">
 <p-confirmDialog></p-confirmDialog>
-
-
   <app-master-list
     [tableKey]="'BR-EXECUTION-PLAN'"
     [rowData]="rowData"
@@ -11,9 +8,6 @@
     [totalItems]="totalItems"
     [page]="lastPayload.page"
     [limit]="lastPayload.limit"
-    (add)="addData()"
-    (edit)="editData($event)"
-    (delete)="confirmDelete($event)"
     [showActionToolbar]="true"
     [showGlobalSearch]="true"
     [showExportButtons]="true"
@@ -29,5 +23,3 @@
     [componentName]="componentName"
   >
   </app-master-list>
-
-</div>
