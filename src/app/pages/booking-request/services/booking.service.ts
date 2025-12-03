@@ -112,7 +112,7 @@ updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
   }
   // Get all bookings with search/filter
   getAllBookingExecutionPlan(searchParams?: any): Observable<BookingResponse> {
-    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_ALL_BR_EXECUTION_PLAN}`, searchParams || {});
+    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS}`, searchParams || {});
   }
 
   // Delete booking

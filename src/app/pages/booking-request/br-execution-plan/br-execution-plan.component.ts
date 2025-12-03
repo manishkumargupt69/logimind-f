@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, takeUntil, Observable } from 'rxjs';
+import { Subject, takeUntil, Observable, filter } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ButtonModule } from 'primeng/button';
@@ -18,7 +18,7 @@ import { MasterDataService } from '../services/master-data.service';
 
 @Component({
   selector: 'app-br-execution-plan',
- imports: [
+  imports: [
     CommonModule,
     MasterListComponent,
     ButtonModule,
@@ -30,7 +30,7 @@ import { MasterDataService } from '../services/master-data.service';
   styleUrl: './br-execution-plan.component.scss'
 })
 export class BrExecutionPlanComponent {
- selectedRow: any = null;
+  selectedRow: any = null;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -51,7 +51,7 @@ export class BrExecutionPlanComponent {
   showEditLabel = "Edit BR";
   showDeleteLabel = "Delete BR";
   showViewLabel = "View BR";
-  
+
   // Service Jobs Dialog
   serviceJobsDialogVisible = false;
   moduleName = '';
@@ -76,7 +76,7 @@ export class BrExecutionPlanComponent {
     }
   };
   exportFn = (payload: any) => this.config_Service.getJob(payload);
-  constructor(private route: ActivatedRoute ,  private masterDataService: MasterDataService,) { }
+  constructor(private route: ActivatedRoute, private masterDataService: MasterDataService,) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -118,67 +118,7 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-    "select": {
-    "bookingNo": true,
-    "servingBranch":{"select":{"branchName":true,"branchCode":true}},
-    "deliveryBranch":{"select":{"branchName":true,"branchCode":true}},
-    "customerName": true,
-    "customerCode": true,
-    "brStatus": {
-      "select": {
-        "codeValue": true
-      }
-    },
-    "BookingService": {
-      "select": {
-        "service": {
-          "select": {
-            "serviceCode": true,
-            "description": true,
-            "serviceName": {
-              "select": {
-                "codeValue": true
-              }
-            },
-            "SubService": {
-              "select": {
-                "id": true,
-                "name": true,
-                "description": true,
-                "JobMaster": {
-                  "select": {
-                    "status":true,
-                    "jobCode": true,
-                    "jobName": {
-                      "select": {
-                        "codeValue": true
-                      }
-                    },
-                    "instructions": true,
-                    "descriptions": true,
-                    "TaskMaster": {
-                      "select": {
-                        "id": true,
-                        "name": true,
-                        "descriptions": true,
-                        "title": true,
-                        "sequence": true,
-                        "mandatory": true
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-};
-
-
-
+    };
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
@@ -202,22 +142,22 @@ export class BrExecutionPlanComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-   
-   this.router.navigate(['operations/booking-request/create'], {
+
+    this.router.navigate(['operations/booking-request/create'], {
       info: {
         master: 'BR',
         initialValue: selected,
         returnUrl: this.router.url
       },
-      queryParams: { 
-        mode: 'edit', 
-        id: selected.id 
-      } 
+      queryParams: {
+        mode: 'edit',
+        id: selected.id
+      }
     });
-      
-  
- 
-   
+
+
+
+
   }
 
   confirmDelete(ids: string | string[]) {

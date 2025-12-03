@@ -1,22 +1,18 @@
-// Styles copied from job-master-form for consistency
-// Match job-master-form style
-.job-master-edit {
-  max-width: 90%;
-  width: 100%;
-  margin: 2rem auto;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-  padding: 2rem 2.5rem;
-}
+.job-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: #F1F5F9;
+  /* Light background for contrast */
+  padding: 1rem 1.5rem 0.5rem 1.5rem;
+  /* Add left and right padding */
 
-.job-master-edit h2 {
-  margin-bottom: 1.5rem;
-  font-size: 2rem;
-  font-weight: 600;
-  color: #333;
+  button,
+  p-button {
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+  }
 }
-
 
 .form-group {
   display: grid;
