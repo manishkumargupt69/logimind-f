@@ -2374,7 +2374,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   saveAsDraft(): void {
-    let formData = { ...this.bookingForm.value, bookingJobs: this.jobList };
+    let formData = { ...this.bookingForm.value, bookingJobs: this.jobList||[] };
     // Send form data directly without cleaning
     this.bookingService.saveAsDraft(formData).subscribe({
       next: (response) => {
