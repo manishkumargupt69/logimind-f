@@ -12,12 +12,13 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
+import { CheckboxModule } from 'primeng/checkbox';
 @Component({
     selector: 'app-service-edit',
     templateUrl: './service-edit.component.html',
     styleUrl: './service-edit.component.scss',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
 })
 export class ServiceEditComponent implements OnInit {
     // Centralized API endpoints as a class property
@@ -70,7 +71,8 @@ export class ServiceEditComponent implements OnInit {
         this.editForm = this.fb.group({
             serviceNameId: [null, Validators.required],
             codeValue: [{ value: '', disabled: true }, Validators.required],
-            description: ['', Validators.required]
+            description: ['', Validators.required],
+            transport: [false]
         });
 
         if (window.history.state && window.history.state.row) {
@@ -92,6 +94,7 @@ export class ServiceEditComponent implements OnInit {
             let serviceNameId = null;
             let codeValue = '';
             let description = '';
+            let transport = false;
             // Prefer row, fallback to direct state
             if (state && (state.row || state.serviceNameId)) {
                 const data = state.row || state;
@@ -101,11 +104,14 @@ export class ServiceEditComponent implements OnInit {
                     codeValue = found.codeValue || '';
                 }
                 description = data.description || '';
+                transport = data.transport || false;
+
             }
             this.editForm.patchValue({
                 serviceNameId,
                 codeValue,
-                description
+                description,
+                transport
             });
             // If viewOnly, disable the form
             if (state && state.viewOnly) {
@@ -131,7 +137,8 @@ export class ServiceEditComponent implements OnInit {
             const id = window?.history?.state?.row?.id;
             const data = {
                 serviceNameId: this.editForm.value.serviceNameId,
-                description: this.editForm.value.description
+                description: this.editForm.value.description,
+                transport: this.editForm.value.transport
             };
             // Example usage of endpoints.updateService if you want to use it here
             // const endpoint = `${environment.baseUrl}${endpoints.updateService}`;

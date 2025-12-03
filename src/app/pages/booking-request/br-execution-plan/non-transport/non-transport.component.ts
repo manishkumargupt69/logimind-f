@@ -107,7 +107,7 @@ export class NonTransportComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      filter: { jobType: 'NON_TRANSPORT' }
+      filters: { jobType: 'NON_TRANSPORT' }
     };
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
