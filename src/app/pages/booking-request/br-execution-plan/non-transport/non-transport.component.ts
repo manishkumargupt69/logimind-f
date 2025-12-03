@@ -8,16 +8,14 @@ import { TooltipModule } from 'primeng/tooltip';
 import type { ColDef } from 'ag-grid-community';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ConfigService } from '@/pages/master/config/config.service';
-
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { BookingService } from '../services/booking.service';
+import { MasterDataService } from '../../services/master-data.service';
+import { BookingService } from '../../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
-import { MasterDataService } from '../services/master-data.service';
-
 @Component({
-  selector: 'app-br-execution-plan',
+  selector: 'app-non-transport',
   imports: [
     CommonModule,
     MasterListComponent,
@@ -26,10 +24,10 @@ import { MasterDataService } from '../services/master-data.service';
     ConfirmDialogModule,
   ],
   providers: [ConfirmationService],
-  templateUrl: './br-execution-plan.component.html',
-  styleUrl: './br-execution-plan.component.scss'
+  templateUrl: './non-transport.component.html',
+  styleUrl: './non-transport.component.scss'
 })
-export class BrExecutionPlanComponent {
+export class NonTransportComponent {
   selectedRow: any = null;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -37,7 +35,6 @@ export class BrExecutionPlanComponent {
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
-  private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -45,15 +42,7 @@ export class BrExecutionPlanComponent {
   showAdd = false;
   showEdit = false;
   showDelete = false;
-  showConfirmBr = true;
   showView = false;
-  showAddLabel = "Create BR";
-  showEditLabel = "Edit BR";
-  showDeleteLabel = "Delete BR";
-  showViewLabel = "View BR";
-
-  // Service Jobs Dialog
-  serviceJobsDialogVisible = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -118,6 +107,7 @@ export class BrExecutionPlanComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
+      filter: { jobType: 'NON_TRANSPORT' }
     };
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -125,70 +115,4 @@ export class BrExecutionPlanComponent {
     });
   }
 
-  async addData() {
-    this.router.navigate(['operations/booking-request/create'], {
-      info: {
-        master: 'BR',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    // Before navigating, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-
-    this.router.navigate(['operations/booking-request/create'], {
-      info: {
-        master: 'BR',
-        initialValue: selected,
-        returnUrl: this.router.url
-      },
-      queryParams: {
-        mode: 'edit',
-        id: selected.id
-      }
-    });
-
-
-
-
-  }
-
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one BR to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} Br(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.bookingService.deleteBooking(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('BR(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.openSnackBar('Error deleting Br(s).');
-          }
-        });
-      },
-    });
-  }
-
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
 }
