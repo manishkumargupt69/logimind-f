@@ -405,17 +405,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     });
   }
 
-
-  // private finishInit() {
-  //   this.isSettingsLoaded = true;
-  //   this.cdr.detectChanges();
-
-  //   if (this.gridApi && !this.hasAppliedSavedSettings) {
-  //     this.applySettingsToGrid(this.columnSettings);
-  //     this.hasAppliedSavedSettings = true;
-  //   }
-  // }
-
   private finishInit() {
     // ✅ Apply readonly-safe defaultColDef
     this.defaultColDef = {
@@ -480,9 +469,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.loadTableSettings();
   }
 
-
-
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes['tableKey'] && !changes['tableKey'].firstChange) {
 
@@ -510,7 +496,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
   }
 
-
   onGridReady(params: any) {
     this.gridApi = params.api;
     if (this.isSettingsLoaded && this.columnSettings.length && !this.hasAppliedSavedSettings) {
@@ -518,7 +503,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.hasAppliedSavedSettings = true;
     }
   }
-
 
   emitPayload(filterModel: any = this.lastFilterModel) {
     const payload: any = {

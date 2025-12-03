@@ -12,47 +12,44 @@
   </div>
 
   <div class="search-bar-row" *ngIf="showInfo">
-    <div class="tracking-info-label">
-      <span><b>GC Number</b> <br> {{ trackingTimeline[0]?.cnNumber }}</span>
-    </div>
-    <div class="tracking-info-label">
-      <span><b>Consignor</b><br>{{ trackingTimeline[0]?.gc?.consignorName }}</span><br>
-    </div>
-    <div class="tracking-info-label">
-      <span><b>Consignee</b><br>{{ trackingTimeline[0]?.gc?.consigneeName }}</span>
-    </div>
-    <div class="tracking-info-label">
-      <span><b>Customer</b><br>{{ trackingTimeline[0]?.gc?.customerName }} ({{ trackingTimeline[0]?.gc?.customerCode
-        }})</span>
-    </div>
-    <div class="tracking-info-label">
-      <span><b>Origin</b><br>{{ trackingTimeline[0]?.gc?.bookingBranch?.nameCode }}</span>
-    </div>
-    <div class="tracking-info-label">
-      <span><b>Destination</b><br>{{ trackingTimeline[0]?.gc?.servingBranch?.nameCode }}</span>
+    <div class="track-card">
+      <div class="tracking-info-label">
+        <span><b>GC Number</b> <br> {{ trackingTimeline[0]?.cnNumber }}</span>
+      </div>
+      <div class="tracking-info-label">
+        <span><b>Consignor</b><br>{{ trackingTimeline[0]?.gc?.consignorName }}</span><br>
+      </div>
+      <div class="tracking-info-label">
+        <span><b>Consignee</b><br>{{ trackingTimeline[0]?.gc?.consigneeName }}</span>
+      </div>
+      <div class="tracking-info-label">
+        <span><b>Customer</b><br>{{ trackingTimeline[0]?.gc?.customerName }} ({{ trackingTimeline[0]?.gc?.customerCode }})</span>
+      </div>
     </div>
   </div>
 
   <!-- Progress Bar -->
-  <div class="tracking-step-bar" *ngIf="allStatuses?.length">
-    <div *ngFor="let status of allStatuses; let i = index" class="step"
-      [ngClass]="{ 'active': selectedStep === i, 'completed': i <= getLastCompletedStatusIndex() }"
-      (mouseenter)="onStepHover(i)" (mouseleave)="onStepLeave()">
-
-      <div class="circle"></div>
-      <span class="step-label">{{ status.codeValue }}</span>
-      <div *ngIf="i < allStatuses.length - 1" class="line"></div>
-
-      <div *ngIf="selectedStep === i && !showAllDetails && getTrackingForStatus(status.codeValue)"
-        class="track-card tooltip-card">
-        <div class="track-title">{{ status.codeValue }}</div>
-        <div class="track-info">
-          <strong>From:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }} <br>
-          <strong>To:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }} <br>
-          <strong>Date:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'medium' }}
+  <div class="tracking-step-bar" *ngIf="allStatuses?.length && showInfo">
+      <span  style="color: rgb(67, 34, 233);"><strong>Origin</strong><br><small>{{ trackingTimeline[0]?.gc?.bookingBranch?.nameCode }}</small></span>
+    <ng-container *ngFor="let status of allStatuses; let i = index">
+      <div class="step"
+        [ngClass]="{ 'active': selectedStep === i, 'completed': i <= getLastCompletedStatusIndex() }"
+        (mouseenter)="onStepHover(i)" (mouseleave)="onStepLeave()">
+        <div class="circle"></div>
+        <span class="step-label">{{ status.codeValue }}</span>
+        <div *ngIf="i < allStatuses.length - 1" class="line"></div>
+        <div *ngIf="selectedStep === i && !showAllDetails && getTrackingForStatus(status.codeValue)"
+          class="track-card tooltip-card">
+          <div class="track-title">{{ status.codeValue }}</div>
+          <div class="track-info">
+            <strong>From:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }} <br>
+            <strong>To:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }} <br>
+            <strong>Date:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'medium' }}
+          </div>
         </div>
       </div>
-    </div>
+    </ng-container>
+      <span style="color: rgb(67, 34, 233);"><strong>Destination</strong><br><small>{{ trackingTimeline[0]?.gc?.servingBranch?.nameCode }}</small></span>
   </div>
 
   <button *ngIf="trackingTimeline?.length" class="view-detail-btn" (click)="onViewDetail()">
@@ -75,7 +72,6 @@
         <i class="pi pi-arrow-right"></i>
       </div>
     </ng-container>
-  </div>
 
   <div *ngIf="searched && trackingTimeline && !trackingTimeline.length" class="no-data">
     No tracking info found.
