@@ -2164,7 +2164,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return obj;
   }
   private submitBookingRequest(): void {
-    const jobTablePayload = this.serviceJobsEmbeddedComponentRef.getJobTablePayload();
+    // const jobTablePayload = this.serviceJobsEmbeddedComponentRef.getJobTablePayload();
 
     const formValue = this.bookingForm.value;
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
@@ -2222,7 +2222,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
-    payload.serviceJobs = jobTablePayload;
+    // payload.bookingJobs = jobTablePayload;
 
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
