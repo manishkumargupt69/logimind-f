@@ -26,10 +26,12 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   jobTableDragging: number | null = null;
   dragOverRow: number | null = null;
   @Input() BookingService: any[] = [];
+  @Input() jobList: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   services: any[] = [];
   tableRows: any[] = [];
-  expandedRow: number | null = null;
+  expandedTask: number | null = null;
+  expandedLeg: number | null = null;
   selectedRowIndex: number | null = null;
   showAddJobDialog: boolean = false;
   addJobFormData: any = {
@@ -55,7 +57,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.services = this.BookingService || [];
-    this.tableRows = this.buildTableRowsFromServices(this.services);
+    this.tableRows = this.jobList.length > 0 ? this.jobList : this.buildTableRowsFromServices(this.services);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -145,7 +147,8 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
             jobType: job.jobType || '',
             sequence: jobIdx + 1,
             mandatory: job.mandatory ?? false,
-            tasks: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
+            bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
+            bookingJobLeg: Array.isArray(job.legs) ? job.legs : [],
             tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
           });
         });
@@ -155,7 +158,11 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
   }
 
   toggleRowTasks(index: number) {
-    this.expandedRow = this.expandedRow === index ? null : index;
+    this.expandedTask = this.expandedTask === index ? null : index;
+  }
+
+  toggleRowLegs(index: number) {
+    this.expandedLeg = this.expandedLeg === index ? null : index;
   }
 
   toggleServiceExpansion(service: any): void {
@@ -193,6 +200,24 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
             for (const job of subService.JobMaster) {
               if (job.TaskMaster && Array.isArray(job.TaskMaster)) {
                 count += job.TaskMaster.length;
+              }
+            }
+          }
+        }
+      }
+    }
+    return count;
+  }
+
+  getTotalLegs(): number {
+    let count = 0;
+    for (const service of this.services) {
+      if (service.SubService && Array.isArray(service.SubService)) {
+        for (const subService of service.SubService) {
+          if (subService.JobMaster && Array.isArray(subService.JobMaster)) {
+            for (const job of subService.JobMaster) {
+              if (job.legs && Array.isArray(job.legs)) {
+                count += job.legs.length;
               }
             }
           }
@@ -332,6 +357,6 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
         description: t.description
       })) || []
     }));
-    return payload;
+    return this.tableRows;
   }
 }
