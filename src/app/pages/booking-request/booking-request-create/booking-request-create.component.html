@@ -269,7 +269,7 @@
                   placeholder="Select Service (FTL, PTL etc.)"
                  class="w-full"
                   optionLabel="label"
-                  (onChange)="addChargetable()"
+                  (onChange)="onServiceChange($event);"
                   optionValue="value"
                   [filter]="'true'"
                   (onFilter)="onTransportServiceTypeTypeahead($event)"
@@ -290,7 +290,7 @@
                   placeholder="Select Sub Service"
                   class="w-full"
                   optionLabel="label"
-                  (onChange)="addChargetable()"
+                  (onChange)="onSubServiceChange($event);"
                   optionValue="value"
                   [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"
@@ -1734,7 +1734,8 @@
             <div class="service-jobs-section">
               <p class="step-description">Booking Execution Plan</p>
               <app-service-jobs-embedded 
-                [BookingService]="getSelectedServicesData()"
+                [BookingService]="prepareAllServicesSelection()"
+                [jobList]="jobList"
                 (navigateToStep)="goToStep($event)">
               </app-service-jobs-embedded>
             </div>
