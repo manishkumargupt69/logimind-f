@@ -385,17 +385,6 @@
                     RDD is required and cannot be earlier than EDD
                   </div>
                 </div>
-
-                <div class="form-field" *ngIf="isFieldVisible('needPickup')">
-                  <label for="needPickup">
-                    Need Pickup Request
-                  </label>
-                  <p-checkbox 
-                    id="needPickup" 
-                    formControlName="needPickup"
-                    binary="true"
-                  ></p-checkbox>
-                </div>
                 
                 <div class="form-field" *ngIf="isFieldVisible('bookingBranchId')">
                   <label for="bookingBranchId">
@@ -466,7 +455,7 @@
                   </div>
                 </div>
 
-                <div class="form-field" *ngIf="isFieldVisible('brStatusId')">
+                <div class="form-field" *ngIf="false && isFieldVisible('brStatusId')">
                     <label for="brStatusId">
                       BR Status
                     </label>
@@ -495,6 +484,31 @@
                       ></p-select>
                     
                     </ng-container>
+                </div>
+
+
+                <div class="form-field" *ngIf="isFieldVisible('needPickup')">
+                  <label for="needPickup">
+                    Need Pickup Request
+                  </label>
+                  <p-checkbox 
+                    id="needPickup" 
+                    formControlName="needPickup"
+                    (onChange)="onCheckboxNeedPickupChange()"
+                    binary="true"
+                  ></p-checkbox>
+                </div>
+
+                <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
+                  <label for="pickupByConsignee">
+                    Pickup By Consignee
+                  </label>
+                  <p-checkbox 
+                    id="pickupByConsignee" 
+                    formControlName="pickupByConsignee"
+                    (onChange)="onCheckboxPickupByConsigneeChange()"
+                    binary="true"
+                  ></p-checkbox>
                 </div>
 
 
@@ -1733,9 +1747,9 @@
             <!-- <h5 class="step-title">Service Jobs</h5> -->
             <div class="service-jobs-section">
               <p class="step-description">Booking Execution Plan</p>
-              <app-service-jobs-embedded 
-                [BookingService]="prepareAllServicesSelection()"
-                [jobList]="jobList"
+              <app-service-jobs-embedded
+                [bookingJobs]="bookingJobs"
+                (bookingJobsChange)="onBookingJobsUpdated($event)"
                 (navigateToStep)="goToStep($event)">
               </app-service-jobs-embedded>
             </div>
