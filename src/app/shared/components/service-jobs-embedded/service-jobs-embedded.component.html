@@ -6,7 +6,7 @@
   <i class="pi pi-send floating-icon icon-4"></i>
 
   <!-- No Services Selected Message -->
-  <div *ngIf="services.length === 0" class="no-services-message">
+  <div *ngIf="bookingJobsTable.length === 0" class="no-services-message">
     <div class="no-services-content">
       <div class="no-services-icon">
         <i class="pi pi-info-circle"></i>
@@ -22,7 +22,7 @@
   </div>
 
   <!-- Services Content (only show when services are selected) -->
-  <div *ngIf="services.length > 0">
+  <div *ngIf="bookingJobsTable.length > 0">
     <!-- Summary Cards -->
     <div class="summary-cards">
       <div class="summary-card">
@@ -52,15 +52,6 @@
           <span class="card-label">Total Tasks</span>
         </div>
       </div>
-      <div class="summary-card">
-        <div class="card-icon">
-          <i class="pi pi-check-square"></i>
-        </div>
-        <div class="card-content">
-          <span class="card-value">{{ getTotalLegs() }}</span>
-          <span class="card-label">Total Legs</span>
-        </div>
-      </div>
     </div>
 
     <!-- Add Job Button (top right) -->
@@ -69,116 +60,105 @@
         [disabled]="selectedRowIndex === null" (click)="openAddJobDialog()">
       </button>
     </div>
+    <!-- Jobs Table -->
+  <div *ngIf="bookingJobsTable && bookingJobsTable.length > 0" class="w-full overflow-x-auto bg-white rounded-lg shadow-lg border border-gray-200">
+  <table class="min-w-full table-fixed border-collapse services-table">
+    <thead class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+      <tr>
+        <th class="px-4 py-3 text-center border">#</th>
+        <th class="px-4 py-3 text-center border">Sl.</th>
+        <th class="px-4 py-3 text-center border">Service</th>
+        <th class="px-4 py-3 text-center border">SubService</th>
+        <th class="px-4 py-3 text-center border">Job</th>
+        <th class="px-4 py-3 text-center border">Job Type</th>
+        <th class="px-4 py-3 text-center border">From</th>
+        <th class="px-4 py-3 text-center border">To</th>
+        <th class="px-4 py-3 text-center border">Transit Time</th>
+        <th class="px-4 py-3 text-center border">Inst.</th>
+        <th class="px-4 py-3 text-center border">Desc.</th>
+        <th class="px-4 py-3 text-center border">Mandatory</th>
+        <th class="px-4 py-3 text-center border">Actions</th>
+      </tr>
+    </thead>
 
-    <!-- Table view: each flattened row represents a job entry -->
-    <div class="table-container" *ngIf="tableRows && tableRows.length > 0">
-      <table class="services-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Sequence</th>
-            <th>Service</th>
-            <th>SubService</th>
-            <th>Job</th>
-            <th>Job Type</th>
-            <th>Mandatory</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody (dragover)="onJobTableDragOver($event)">
-          <ng-container *ngFor="let row of tableRows; let i = index; trackBy: trackById">
-            <tr 
-              class="job-row"
-              [class.dragging]="jobTableDragging === i"
-              [class.drag-over]="dragOverRow === i"
-              [draggable]="true"
-              (dragstart)="onJobTableDragStart($event, i)"
-              (dragover)="onJobTableDragOver($event)"
-              (drop)="onJobTableDrop($event, i)"
-              (dragenter)="onJobTableDragEnter($event, i)"
-              (dragleave)="onJobTableDragLeave($event, i)"
-              (dragend)="onJobTableDragEnd($event)"
-              [class.selected-row]="selectedRowIndex === i">
-              <td>
-                <input type="checkbox" [checked]="selectedRowIndex === i" (change)="onRowSelect(i, $event)" />
-              </td>
-              <td>{{ row.sequence }}</td>
-              <td>{{ row.serviceName }}</td>
-              <td>{{ row.subServiceName }}</td>
-              <td>{{ row.jobName }}</td>
-              <td>{{ row.jobType }}</td>
-              <td>{{ row.mandatory ? 'Yes' : 'No' }}</td>
-              <td class="flex gap-2">
-                <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
-                  <button
-                    pButton
-                    type="button"
-                    class="p-button-sm p-button-rounded p-button-raised p-button-primary"
-                    (click)="toggleRowTasks(i)"
-                    [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                    [label]="expandedTask === i ? 'Task(' + row.bookingTask.length + ')' : 'Task(' + row.bookingTask.length + ')'">
-                  </button>
-                </ng-container>
-                <ng-container *ngIf="row.jobType === 'TRANSPORT' && row.bookingJobLeg && row.bookingJobLeg.length > 0">
-                  <button
-                    pButton
-                    type="button"
-                    class="p-button-sm p-button-rounded p-button-raised p-button-primary"
-                    (click)="toggleRowLegs(i)"
-                    [icon]="expandedLeg === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                    [label]="expandedLeg === i ? 'Legs(' + row.bookingJobLeg.length + ')' : 'Legs(' + row.bookingJobLeg.length + ')'">
-                  </button>
-                </ng-container>
-              </td>
-            </tr>
-            <tr class="tasks-row" *ngIf="expandedTask === i">
-              <td colspan="10">
-                <table class="inner-tasks">
-                  <thead>
-                    <tr>
-                      <th>Sequence</th>
-                      <th>Title</th>
-                      <th>Name</th>
-                      <th>Description</th>
-                      <th>Mandatory</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let t of row.bookingTask">
-                      <td>{{ t.sequence }}</td>
-                      <td>{{ t.title }}</td>
-                      <td>{{ t.name }}</td>
-                      <td>{{ t.descriptions }}</td>
-                      <td>{{ t.mandatory ? 'Yes' : 'No' }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </td>
-            </tr>
-             <tr class="tasks-row" *ngIf="expandedLeg === i">
-              <td colspan="10">
-                <table class="inner-tasks">
-                  <thead>
-                    <tr>
-                      <th>From</th>
-                      <th>To</th>
-                      <th>Transit Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let t of row.bookingJobLeg">
-                      <td>{{ t.from }}</td>
-                      <td>{{ t.to }}</td>
-                      <td>{{ t.transitTime }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </td>
-            </tr>
-          </ng-container>
-        </tbody>
-      </table>
-    </div>
+    <tbody (dragover)="onJobTableDragOver($event)" class="divide-y divide-gray-200">
+      <ng-container *ngFor="let row of bookingJobsTable; let i = index; trackBy: trackById">
+        
+        <tr 
+          class="job-row hover:bg-gray-50 transition cursor-move"
+          [class.dragging]="jobTableDragging === i"
+          [class.drag-over]="dragOverRow === i"
+          [ngClass]="{ 'bg-blue-100': selectedRowIndex === i }"
+          draggable="true"
+          (click)="onRowSelect(i, $event)"
+          (dragstart)="onJobTableDragStart($event, i)"
+          (dragover)="onJobTableDragOver($event)"
+          (drop)="onJobTableDrop($event, i)"
+          (dragenter)="onJobTableDragEnter($event, i)"
+          (dragleave)="onJobTableDragLeave($event, i)"
+          (dragend)="onJobTableDragEnd($event)"
+        >
+          <td class="px-3 py-2 border">
+            <input type="checkbox"
+                   [checked]="selectedRowIndex === i"
+                   (change)="onRowSelect(i, $event)"
+                   class="h-4 w-4 text-indigo-600 rounded" />
+          </td>
+          <td class="px-3 py-2 text-center border font-semibold">{{ row.sequence }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.jobType }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.from }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.to }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.transitTime }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.instructions }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.descriptions }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
+          <td class="px-3 py-2 border space-x-2">
+            <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+              <button
+                pButton
+                type="button"
+                class="px-3 py-1 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700"
+                (click)="toggleRowTasks(i)"
+                [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                [label]="'Task(' + row.bookingTask.length + ')'">
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+
+        <!-- TASK ROW -->
+        <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
+          <td colspan="10" class="p-3 border">
+            <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
+              <thead class="bg-indigo-600 text-white">
+                <tr>
+                  <th class="px-3 py-2 border">Sequence</th>
+                  <th class="px-3 py-2 border">Title</th>
+                  <th class="px-3 py-2 border">Name</th>
+                  <th class="px-3 py-2 border">Description</th>
+                  <th class="px-3 py-2 border">Mandatory</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr *ngFor="let t of row.bookingTask">
+                  <td class="px-3 py-2 border">{{ t.sequence }}</td>
+                  <td class="px-3 py-2 border">{{ t.title }}</td>
+                  <td class="px-3 py-2 border">{{ t.name }}</td>
+                  <td class="px-3 py-2 border">{{ t.descriptions }}</td>
+                  <td class="px-3 py-2 border">{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>
+
 
     <!-- Add Job Dialog -->
     <div *ngIf="showAddJobDialog">
@@ -205,11 +185,11 @@
               </div>
               <div class="form-group">
                 <label>Instruction</label>
-                <input type="text" [(ngModel)]="addJobFormData.instruction" name="instruction" />
+                <input type="text" [(ngModel)]="addJobFormData.instructions" name="instructions" />
               </div>
               <div class="form-group">
                 <label>Description</label>
-                <input type="text" [(ngModel)]="addJobFormData.description" name="description" />
+                <input type="text" [(ngModel)]="addJobFormData.descriptions" name="descriptions" />
               </div>
               <div class="form-group">
                 <label>Sequence</label>
