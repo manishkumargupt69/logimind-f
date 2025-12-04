@@ -1,0 +1,141 @@
+/* ---------- Sticky action buttons ---------- */
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: #F1F5F9;
+  padding: 1rem 1.5rem 0.5rem;
+
+  button,
+  p-button {
+    margin: 0 0.25rem;
+  }
+}
+
+/* ---------- General label styling ---------- */
+.form-label .required-mark {
+  color: #dc2626;
+  margin-left: 0.25rem;
+  font-weight: 600;
+}
+
+/* ---------- Tabular Form Section ---------- */
+.tabular-field-container {
+  .tabular-field-header h3 {
+    color: #374151;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .tabular-input-form {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .form-field {
+      .form-label {
+        display: block;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      input,
+      p-dropdown,
+      p-multiselect {
+        width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        padding: 0.15rem 0.15rem;
+        font-size: 0.875rem;
+        transition: border-color 0.15s, box-shadow 0.15s;
+
+        &:focus {
+          outline: none;
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+      }
+
+      .error-message {
+        color: #dc2626;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+
+      button {
+        min-width: 80px;
+      }
+    }
+  }
+
+  .tabular-table-container {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    overflow: hidden;
+
+    ::ng-deep .p-datatable {
+      .p-datatable-header {
+        background-color: #f3f4f6;
+      }
+
+      .p-datatable-thead > tr > th {
+        background-color: #3b82f6;
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem;
+      }
+
+      .p-datatable-tbody > tr > td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      .p-datatable-tbody > tr:nth-child(even) {
+        background-color: #f9fafb;
+      }
+
+      .p-datatable-tbody > tr:hover {
+        background-color: #f3f4f6;
+      }
+    }
+  }
+}
+
+/* ---------- Responsive Grid Fix ---------- */
+@media (max-width: 768px) {
+  .tabular-field-container .tabular-input-form .form-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+
+/* ---------- Improve Dropdown Label Text Visibility ---------- */
+:host ::ng-deep .p-dropdown .p-select-label {
+  max-width: 180px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* ---------- Fix Textarea Height ---------- */
+:host ::ng-deep .p-textarea {
+  height: 3.2rem !important;
+}

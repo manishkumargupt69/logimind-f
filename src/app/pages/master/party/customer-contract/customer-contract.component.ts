@@ -125,15 +125,15 @@ export class CustomerContractComponent implements OnDestroy {
     });
   }
 
-  async addData() {
-    this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-      info: {
-        master: 'customerContract',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
+async addData() {
+  this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
+    info: {
+      master: 'customerContract',
+      initialValue: null,
+      returnUrl: this.router.url
+    }
+  });
+}
 
   async editData(row: any) {
     if (!row) {
