@@ -2679,11 +2679,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
     }
     this.bookingJobs = this.buildTableRowsFromServices(this.selectedAllServices);
-    let secquence=1;
+    let sequence=1;
     this.bookingJobs.forEach(b=>{
-      b.sequence=secquence++;
+      b.sequence=sequence++;
+      b.status='No due';
+      if(b.sequence===1){
+        b.status='Pending';
+      }
     })
-
   }
 
   onCheckboxNeedPickupChange(): void {
