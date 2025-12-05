@@ -395,6 +395,8 @@ export const BOOKING_ENDPOINTS = {
     GET_DETAIL: 'booking/details-booking',
     GET_BY_ID: 'booking/details-booking',
     CONFIRM: 'booking/confirm',
+    INPROGRESS: 'bookingJob/inProgress',
+    COMPLETE: 'bookingJob/complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob'
 };
 export const CNMANAGEMENT_ENDPOINTS = {

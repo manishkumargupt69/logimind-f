@@ -43,6 +43,8 @@ export class NonTransportComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showInProgress = false;
+  showComplete = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -87,6 +89,28 @@ export class NonTransportComponent {
 
   }
 
+  inpProgressJob(row: any) {
+    if (!row || !row.id) {
+      this.utilityService.openSnackBar('Please select a valid job to In Progress.');
+      return;
+    }
+    this.bookingService.inprogressBookingJob(row).subscribe(response => {
+      this.utilityService.openSnackBar('Job marked as In Progress successfully.');
+      this.onTablePayload({});
+    });
+  }
+
+  completeJob(row: any) {
+    if (!row || !row.id) {
+      this.utilityService.openSnackBar('Please select a valid job to complete.');
+      return;
+    }
+    this.bookingService.completeBookingJob(row).subscribe(response => {
+      this.utilityService.openSnackBar('Job completed successfully.');
+      this.onTablePayload({});
+    });
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -97,6 +121,8 @@ export class NonTransportComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showInProgress = permissions.includes('write');
+    this.showComplete = permissions.includes('write');
   }
 
   getData(payload: any) {
