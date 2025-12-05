@@ -1093,7 +1093,7 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
-                    <tr>
+                    <tr [class.auto-populated]="charge.get('isAutoPopulated')?.value">
                       <td>{{ charge.get('chargeName')?.value }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
@@ -1105,6 +1105,7 @@
                       <td>
                         <button 
                           pButton 
+                          *ngIf="!charge.get('isAutoPopulated')?.value"
                           type="button" 
                           icon="pi pi-pencil" 
                           class="p-button-rounded p-button-info p-button-text"
@@ -1113,12 +1114,16 @@
                         ></button>
                         <button 
                           pButton 
+                          *ngIf="!charge.get('isAutoPopulated')?.value"
                           type="button" 
                           icon="pi pi-trash" 
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"
                           pTooltip="Delete Charge"
                         ></button>
+                        <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
+                          <i class="pi pi-lock"></i> Read-only
+                        </span>
                       </td>
                     </tr>
                   </ng-template>
@@ -1485,14 +1490,6 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-instruction let-i="rowIndex">
                     <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
-                      <!-- <td>
-                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
-                          <i class="pi pi-box"></i> Goods
-                        </span>
-                        <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
-                          <i class="pi pi-plus-circle"></i> Custom
-                        </span>
-                      </td> -->
                       <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
                       <td>{{ instruction.get('instructionName')?.value }}</td>
                       <td>{{ instruction.get('description')?.value }}</td>
@@ -1746,7 +1743,7 @@
            <div *ngIf="currentStep === 8" class="step-panel">
             <!-- <h5 class="step-title">Service Jobs</h5> -->
             <div class="service-jobs-section">
-              <p class="step-description">Job Execution Plan</p>
+              <p class="step-description">Booking Execution Plan</p>
               <app-service-jobs-embedded
                 [bookingJobs]="bookingJobs"
                 (bookingJobsChange)="onBookingJobsUpdated($event)"
@@ -2045,6 +2042,7 @@
       <div class="footer-left">
         <button 
           pButton 
+          *ngIf="!isBookingSubmitted"
           type="button" 
           label="Save as Draft" 
           icon="pi pi-save" 
@@ -2054,10 +2052,10 @@
       </div>
       
       <div class="footer-center">
-                 <button 
+       <button 
          pButton 
          type="button" 
-         [label]="isEditMode ? 'Update' : 'Submit'"
+         [label]="'Submit'"
          icon="pi pi-check" 
          [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
          (click)="onSubmit()"
