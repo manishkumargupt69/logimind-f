@@ -289,7 +289,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         from: ctrl.get('from')?.value,
         to: ctrl.get('to')?.value,
         // Send transportModeId if available, else fallback to mode value
-        mode: selectedRoute?.data?.transportModeId || ctrl.get('mode')?.value,
+        mode: ctrl.get('mode')?.value,
         transitTime: ctrl.get('transitTime')?.value
       };
     });
@@ -354,7 +354,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         legGroup.patchValue({
           from: selectedRoute.data.fromGeoName || null,
           to: selectedRoute.data.toGeoName || null,
-          mode: selectedRoute.data.transportModeId || null,
+          mode: selectedRoute.data.transportMode?.codeValue || null,
           transitTime: selectedRoute.data.t_hrs || null
         }, { emitEvent: false });
       } else {
@@ -417,7 +417,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       routeLabel: selectedRoute ? selectedRoute.label : '',
       from: this.newLegForm.get('from')?.value,
       to: this.newLegForm.get('to')?.value,
-      mode: this.selectedTransportModeIdForNewLeg || '', // Store id in FormArray
+      mode: this.newLegForm.get('mode')?.value || '', // Store id in FormArray
       transitTime: this.newLegForm.get('transitTime')?.value
     };
     // If table is empty, check from location matches main form

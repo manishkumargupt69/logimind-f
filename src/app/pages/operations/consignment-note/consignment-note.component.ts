@@ -107,6 +107,61 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
+      include: {
+            "gcType": {
+            "select": { 
+              "codeValue": true } },
+                "gcStatus": {
+            "select": { 
+              "codeValue": true } },
+            "customer": {
+            "select": { 
+              "nameCode": true } },
+            "shipmentDetails": {
+              "select": {
+              "ghuName": true ,  "ghuDescription": true, "quantity": true , "goodsValue": true, "weight": true } },
+            "invoice": {
+              "select": {
+              "invoiceNumber": true ,  "invoiceDate": true, "value": true , "eWaybill": true } },
+            "Charge": {
+              "select": {
+            "chargeName": true , "isAutoPopulated": true, "chargeRate": true, "chargeValue": true , "taxRate": true, "taxValue": true, "totalAmount": true } },
+            "instructions": {
+              "select": {
+            "instructionName": true , "isAutoPopulated": true,  "instructionType": true, "description": true } },
+            "articles": {
+              "select": {
+              "articleName": true ,  "quantity": true, "unitPrice": true, "totalPrice": true  } },
+            "riskCover": {
+              "select": { "codeValue": true }
+            },
+            "bookingBranch": {
+              "select": { "branchName": true }
+            },
+            "servingBranch": {
+              "select": { "branchName": true }
+            },
+            "deliveryBranch": {
+              "select": { "branchName": true }
+            },
+            "customerContract": {
+              "select": { "contractName": true }
+            },
+          "transportServiceType": {
+            "select": {
+              "serviceName": {
+                "select": {
+                  "codeValue": true
+                }
+              }
+            }
+          },
+          "transportSubService": {
+            "select": {
+              "name": true
+            }
+          }
+      },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
