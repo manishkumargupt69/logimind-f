@@ -279,7 +279,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     const valueField = this.documentTypeOptionsConfig.valueField || 'value';
     return options.map((opt: any) => ({
       label: opt[labelField],
-      value: opt[valueField]
+      value: opt[labelField]
     }));
   }
   // File selection and validation

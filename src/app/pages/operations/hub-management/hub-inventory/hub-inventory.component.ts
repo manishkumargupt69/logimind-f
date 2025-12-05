@@ -110,11 +110,19 @@ selectedRow: any = null;
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
+      include: {
+        "transactions": {
+        "select": {
+            "packageNumber": true ,  "weight": true, "volume": true , "scan": true, "activityType": true, "remarks": true, "damage": true, "damageRemarks": true } },
+        "branch": { 
+        "select": { "nameCode": true } },
+        "nextLocation": { 
+        "select": { "nameCode": true } }
+      },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { branch: true }
     };
     this.hubService.geteligibleCnList(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];

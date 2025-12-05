@@ -43,6 +43,7 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
+import { mode } from 'crypto-js';
 interface StepItem {
   label: string;
   command: () => void;
@@ -104,6 +105,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedServiceId : string | null = null;
   selectedSubServiceId : string | null = null;
   bookingJobs: any[] = [];
+  isBookingSubmitted: boolean = false;
   // Controls visibility of shipment form  /**
   /**
    * Checks for duplicate entry in a FormArray based on one or more keys
@@ -208,7 +210,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     { label: 'Instructions', command: () => this.goToStep(5) },
     { label: 'Invoice', command: () => this.goToStep(6) },
     { label: 'Documents', command: () => this.goToStep(7) },
-    { label: 'Job Execution Plan', command: () => this.goToStep(8) },
+    { label: 'Booking Execution Plan', command: () => this.goToStep(8) },
     { label: 'Review', command: () => this.goToStep(9) }
   ];
 
@@ -734,6 +736,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.selectedSubServiceId=transportSubServiceId;
         this.consignorCity=mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.city?.name || '';
+        this.isBookingSubmitted=mockBookingData?.submit ? true : false;
         if(!this.bookingJobs.length){
             this.fetchJobLegs();
         }
@@ -925,7 +928,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             (Charge || []).forEach((item: any) => {
               chargeArray.push(this.fb.group({
                 chargeTypeId: [item.chargeTypeId],
-                isAutoPopulated: [false],
+                isAutoPopulated: [item.isAutoPopulated || false],
                 chargeRate: [item.chargeRate],
                 chargeName: [item.chargeName],
                 chargeable: [item.chargeable],
@@ -964,7 +967,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 instructionType: [item.instructionType],
                 instructionName: [item.instructionName],
                 description: [item.description],
-                isAutoPopulated: [false]
+                isAutoPopulated: [item.isAutoPopulated || false]
               }));
             });
 
@@ -2249,6 +2252,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       payload.submit= true;
     }
 
+    payload.totalWeight = this.getTotalWeight();
+    payload.totalVolume = this.getTotalVolume();
+    payload.totalPackages = this.getTotalGoodsQuantity();
+
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
@@ -2374,6 +2381,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
     }
     return totalValue;
+  }
+
+  getTotalGoodsQuantity(): number {
+    let totalQuantity = 0;
+    if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
+      this.shipmentDetailsArray.controls.forEach((control: any) => {
+        totalQuantity += control.get('quantity')?.value || 0;
+      });
+    }
+    return totalQuantity;
   }
 
   getTotalInvoiceValue(): number {
@@ -2715,7 +2732,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             serviceName,
             subServiceName,
             from: job.from || '',
-            to: job.to || '', 
+            to: job.to || '',
+            mode: job.mode || '',
             transitTime:job.transitTime || 0,
             descriptions: job.descriptions || '',
             instructions: job.instructions || '',
@@ -2805,11 +2823,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const subServiceId = this.selectedSubServiceId;
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
-    this.ChargeArray.controls.forEach((control: any, index: number) => {
-      if (control.get('isAutoPopulated')?.value === true) {
-        this.ChargeArray.removeAt(index);
-      }
-    });
+    // this.ChargeArray.controls.forEach((control: any, index: number) => {
+    //   if (control.get('isAutoPopulated')?.value === true) {
+    //     this.ChargeArray.removeAt(index);
+    //   }
+    // });
 
     if (serviceId && subServiceId && fromCity && toCity) {
       const charge = this.contractRateChartList.filter((item: any) =>
