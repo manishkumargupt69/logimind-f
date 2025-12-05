@@ -127,10 +127,12 @@ export class CustomerContractComponent implements OnDestroy {
 
 async addData() {
   this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-    info: {
-      master: 'customerContract',
-      initialValue: null,
-      returnUrl: this.router.url
+    state: {
+      info: {
+        master: 'customerContract',
+        initialValue: null,
+        returnUrl: this.router.url
+      }
     }
   });
 }
@@ -141,11 +143,14 @@ async addData() {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    console.log(' selected row', selected)
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-      info: {
-        master: 'customerContract',
-        initialValue: selected,
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
       }
     });
   }
@@ -156,11 +161,13 @@ async addData() {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-      info: {
-        master: 'customerContract',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }

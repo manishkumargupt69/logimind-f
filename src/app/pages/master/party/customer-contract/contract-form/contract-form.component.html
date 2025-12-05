@@ -4,27 +4,32 @@
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
             <label class="form-label">Contract Name <span class="required-mark">*</span></label>
-            <input formControlName="contractName" type="text" placeholder="Name"           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
+            <input formControlName="contractName" type="text" placeholder="Name"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
             <label class="form-label">Contract Description <span class="required-mark">*</span></label>
-            <input formControlName="contractDescription" type="text" placeholder="Contract Description" />
+            <input formControlName="contractDescription" type="text" placeholder="Contract Description"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
             <label class="form-label">Customer Project Name <span class="required-mark">*</span></label>
-            <input formControlName="customerProjectName" type="text" placeholder="Customer Project Name" />
+            <input formControlName="customerProjectName" type="text" placeholder="Customer Project Name"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
             <label class="form-label">RFP Number <span class="required-mark">*</span></label>
-            <input formControlName="rfpNumber" type="text" placeholder="RFP Number" />
+            <input formControlName="rfpNumber" type="text" placeholder="RFP Number"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
             <label class="form-label">RFP Date <span class="required-mark">*</span></label>
-            <input formControlName="rfpDate" type="date" />
+            <input formControlName="rfpDate" type="date"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
@@ -36,12 +41,14 @@
 
         <div class="col-span-3 form-field">
             <label class="form-label">Contract Start Date <span class="required-mark">*</span></label>
-            <input formControlName="contractStartDate" type="date" />
+            <input formControlName="contractStartDate" type="date"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 form-field">
             <label class="form-label">Contract End Date <span class="required-mark">*</span></label>
-            <input formControlName="contractEndDate" type="date" />
+            <input formControlName="contractEndDate" type="date"
+                class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]" />
         </div>
 
         <div class="col-span-3 flex items-center mt-6">
@@ -57,96 +64,90 @@
         </div>
     </div>
 
-    <!-- Rate Charts -->
+
+    <!-- Rate Charts Section -->
     <div class="tabular-field-container mt-8">
         <div class="tabular-input-form" [formGroup]="rateChartInputForm">
+            <h3 class="font-semibold mb-2">Rate Charts</h3>
             <div class="form-row">
-
+                <!-- Rate Chart Inputs -->
                 <div class="form-field col-span-3">
                     <label class="form-label">Rate Basis</label>
                     <p-dropdown formControlName="rateBasisCodeId" [options]="rateBasisCodeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Rate Basis"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Charge Type</label>
                     <p-dropdown formControlName="chargeTypeId" [options]="chargeTypeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Charge Type"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Service</label>
                     <p-dropdown formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Service"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Sub Service</label>
                     <p-dropdown formControlName="subServiceId" [options]="subServiceIdOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Sub Service"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Material Type</label>
                     <p-dropdown formControlName="materialTypeId" [options]="materialTypes" optionLabel="label"
                         optionValue="value" placeholder="Select Material Type"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Vehicle Type</label>
                     <p-dropdown formControlName="vehicleTypeId" [options]="vehicleTypes" optionLabel="label"
                         optionValue="value" placeholder="Select Vehicle Type"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Geo Type</label>
                     <p-dropdown formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select Geo Type"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">From Geo Name</label>
                     <p-dropdown formControlName="fromGeoName" [options]="fromGeoNameOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select From Geo Name"
                         (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">To Geo Name</label>
                     <p-dropdown formControlName="toGeoName" [options]="toGeoNameOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select To Geo Name"
                         (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">Start Date</label>
                     <input formControlName="startDate" type="date" />
                 </div>
-
                 <div class="form-field col-span-3">
                     <label class="form-label">End Date</label>
                     <input formControlName="endDate" type="date" />
                 </div>
-
-                <div class="form-field col-span-3 flex items-center">
-                    <input formControlName="freightRate" type="checkbox" class="mr-2" />
+                <div class="form-field col-span-3">
                     <label class="form-label">Freight Rate</label>
+                    <input formControlName="freightRate" type="number" step="0.01" min="0"
+                        class="w-full border rounded-md" placeholder="Freight Rate" />
                 </div>
-
                 <div class="form-actions">
                     <button type="button" class="p-button p-button-primary" [disabled]="rateChartInputForm.invalid"
-                        (click)="addRateChart()">
-                        Add
+                        (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
+                        {{ rateChartEditIndex !== null ? 'Update' : 'Add' }}
                     </button>
+                    <button *ngIf="rateChartEditIndex !== null" type="button" class="p-button p-button-secondary ml-2" (click)="cancelRateChartEdit()">Cancel</button>
                 </div>
             </div>
         </div>
-
-        <!-- Table -->
         <div class="tabular-table-container mt-4">
             <p-table [value]="rateCharts.controls">
                 <ng-template pTemplate="header">
                     <tr>
+                        <th>Rate Basis</th>
+                        <th>Charge Type</th>
+                        <th>Service</th>
+                        <th>Sub Service</th>
                         <th>Material Type</th>
                         <th>Vehicle Type</th>
                         <th>Geo Type</th>
@@ -155,27 +156,100 @@
                         <th>Start Date</th>
                         <th>End Date</th>
                         <th>Freight Rate</th>
-                        <th>Rate Basis</th>
-                        <th>Charge Type</th>
-                        <th>Service</th>
-                        <th>Sub Service</th>
+                        <th>Actions</th>
                     </tr>
                 </ng-template>
-
-                <ng-template pTemplate="body" let-rc>
+                <ng-template pTemplate="body" let-rate let-i="rowIndex">
                     <tr>
-                        <td>{{ getMaterialLabel(rc.value.materialTypeId) }}</td>
-                        <td>{{ getVehicleLabel(rc.value.vehicleTypeId) }}</td>
-                        <td>{{ getGeoLabel(rc.value.geoType) }}</td>
-                        <td>{{ rc.value.fromGeoName }}</td>
-                        <td>{{ rc.value.toGeoName }}</td>
-                        <td>{{ rc.value.startDate }}</td>
-                        <td>{{ rc.value.endDate }}</td>
-                        <td><input type="checkbox" [checked]="rc.value.freightRate" disabled /></td>
-                        <td>{{ rc.value.rateBasisCodeId }}</td>
-                        <td>{{ rc.value.chargeTypeId }}</td>
-                        <td>{{ rc.value.serviceId }}</td>
-                        <td>{{ rc.value.subServiceId }}</td>
+                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
+                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
+                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
+                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
+                        <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
+                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
+                        <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
+                        <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
+                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
+                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
+                        <td>{{ rate.value.freightRate }}</td>
+                        <td>
+                            <button pButton class="p-button p-button-sm p-button-info mr-2" icon="pi pi-check"(click)="editRateChart(i)"></button>
+                            <button type="button" class="p-button p-button-sm p-button-danger" (click)="deleteRateChart(i)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Liabilities Section -->
+    <div class="tabular-field-container mt-8">
+        <div class="tabular-input-form" [formGroup]="liabilitiesInputForm">
+            <h3 class="font-semibold mb-2">Liabilities</h3>
+            <div class="form-row">
+                <div class="form-field col-span-3">
+                    <label class="form-label">Main Clause</label>
+                    <p-dropdown formControlName="mainClauseCodeId" [options]="mainClauseCodeOptions" optionLabel="label"
+                        optionValue="value" placeholder="Select Main Clause"></p-dropdown>
+                </div>
+                <div class="form-field col-span-3">
+                    <label class="form-label">Sub Clause</label>
+                    <p-dropdown formControlName="subClauseCodeId" [options]="subClauseCodeOptions" optionLabel="label"
+                        optionValue="value" placeholder="Select Sub Clause"></p-dropdown>
+                </div>
+                <div class="form-field col-span-3 flex items-center">
+                    <label class="form-label">Applicable</label>
+                    <input formControlName="applicable" type="checkbox" />
+                </div>
+                <div class="form-field col-span-3">
+                    <label class="form-label">Rate</label>
+                    <input formControlName="rate" type="number" min="0" class="w-full border rounded-md" />
+                </div>
+                <div class="form-field col-span-3">
+                    <label class="form-label">Rate UoM</label>
+                    <p-dropdown formControlName="rateUoMCodeId" [options]="rateUoMCodeOptions" optionLabel="label"
+                        optionValue="value" placeholder="Select Rate UoM"></p-dropdown>
+                </div>
+                <div class="form-field col-span-3">
+                    <label class="form-label">Clause Details</label>
+                    <input formControlName="clauseDetails" type="text" class="w-full border rounded-md"
+                        placeholder="Clause Details" />
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="p-button p-button-primary" [disabled]="liabilitiesInputForm.invalid"
+                        (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
+                        {{ liabilityEditIndex !== null ? 'Update' : 'Add' }}
+                    </button>
+                    <button *ngIf="liabilityEditIndex !== null" type="button" class="p-button p-button-secondary ml-2" (click)="cancelLiabilityEdit()">Cancel</button>
+                </div>
+            </div>
+        </div>
+        <div class="tabular-table-container mt-4">
+            <p-table [value]="liabilities.controls">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Main Clause</th>
+                        <th>Sub Clause</th>
+                        <th>Applicable</th>
+                        <th>Rate</th>
+                        <th>Rate UoM</th>
+                        <th>Clause Details</th>
+                        <th>Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-liab let-i="rowIndex">
+                    <tr>
+                        <td>{{ getMainClauseLabel(liab.value.mainClauseCodeId) }}</td>
+                        <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
+                        <td><input type="checkbox" [checked]="liab.value.applicable" disabled /></td>
+                        <td>{{ liab.value.rate }}</td>
+                        <td>{{ getRateUoMLabel(liab.value.rateUoMCodeId) }}</td>
+                        <td>{{ liab.value.clauseDetails }}</td>
+                        <td>
+                            <button type="button" class="p-button p-button-sm p-button-info mr-2" (click)="editLiability(i)">Edit</button>
+                            <button type="button" class="p-button p-button-sm p-button-danger" (click)="deleteLiability(i)">Delete</button>
+                        </td>
                     </tr>
                 </ng-template>
             </p-table>
@@ -184,25 +258,21 @@
 
     <!-- File Upload -->
     <div class="mt-8">
-        <app-file-upload [config]="{
-        maxFileSize: 10,
-        allowedFileTypes: ['.pdf', '.jpg', '.png'],
-        multipleFiles: true,
-        groupByDocumentType: true,
-        showDownload: true,
-        showDelete: true,
-        viewMode: 'both'
-      }" [documentTypeOptionsConfig]="{
-        staticOptions: documentTypeOptions,
-        labelField: 'label',
-        valueField: 'value'
-      }" [existingFiles]="contractForm.get('documents')?.value || []"
-            (filesChange)="contractForm.get('documents')?.setValue($event)">
-        </app-file-upload>
+              <app-file-upload
+                [config]="fileUploadConfig"
+                [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+                [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
+                (filesChange)="onFilesChange($event)"
+                (filePreview)="onFilePreview($event)"
+                (fileDownload)="onFileDownload($event)"
+                (fileDelete)="onFileDelete($event)">
+              </app-file-upload>
     </div>
 
     <!-- Fixed Bottom Submit -->
     <div class="dynamic-form-sticky-actions mt-8 flex justify-end">
-        <button type="submit" class="p-button p-button-secondary">Submit</button>
+        <button type="submit" class="p-button p-button-secondary">
+            {{ isEditMode ? 'Update' : 'Add' }}
+        </button>
     </div>
 </form>
