@@ -101,6 +101,15 @@ updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
   return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.UPDATE}/${id}`, bookingData);
 }
 
+inprogressBookingJob(payload:any): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.INPROGRESS}/${payload.id}`, {});
+}
+
+completeBookingJob(payload:any): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.COMPLETE}/${payload.id}`, {});
+}
+
+
   // Get booking by ID
   getBookingById(id: string,payload:any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BY_ID}/${id}`, payload);

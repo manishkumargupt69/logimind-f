@@ -44,7 +44,15 @@ import { TooltipModule } from 'primeng/tooltip';
         </button>
 
         <button *ngIf="showUpsert" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{upsertButtonLabel || 'Upsert'}}
+          <i [class]="upsertButtonIcon" style="margin-right: 8px;"></i> {{upsertButtonLabel || ''}}
+        </button>
+
+        <button *ngIf="button1Show" [icon]="button1Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
+          {{button1Label || ''}}
+        </button>
+
+        <button *ngIf="button2Show" [icon]="button2Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
+          {{button2Label || ''}}
         </button>
 
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
@@ -98,10 +106,27 @@ export class ActionToolbarComponent {
   @Input() showAddCodeType = false;
   @Input() enableAddCodeType = false;
   @Output() addCodeType = new EventEmitter<void>();
+
   @Input() showUpsert = false;
-  @Input() upsertButtonLabel: string = 'Upsert';
+  @Input() upsertButtonLabel: string = '';
+  @Input() upsertButtonIcon: string = 'pi pi-plus';
   @Input() enableUpsert = false;
   @Output() upsert = new EventEmitter<void>();
+
+  @Input() button1Show = false;
+  @Input() button1Label: string = '';
+  @Input() button1Icon: string = 'pi pi-plus';
+  @Input() button1Tooltip: string = '';
+  @Input() button1Enable = false;
+  @Output() button1Function = new EventEmitter<void>();
+
+  @Input() button2Show = false;
+  @Input() button2Label: string = '';
+  @Input() button2Icon: string = 'pi pi-plus';
+  @Input() button2Tooltip: string = '';
+  @Input() button2Enable = false;
+  @Output() button2Function = new EventEmitter<void>();
+
   @Input() showResponse = false;
   @Input() enableResponse = false;
   @Output() response = new EventEmitter<void>();
