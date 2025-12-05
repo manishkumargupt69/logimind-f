@@ -47,12 +47,10 @@ import { TooltipModule } from 'primeng/tooltip';
           <i [class]="upsertButtonIcon" style="margin-right: 8px;"></i> {{upsertButtonLabel || ''}}
         </button>
 
-        <button *ngIf="button1Show" [icon]="button1Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
-          {{button1Label || ''}}
+        <button *ngIf="button1Show" [label]="button1Label" [icon]="button1Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
         </button>
 
-        <button *ngIf="button2Show" [icon]="button2Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
-          {{button2Label || ''}}
+        <button *ngIf="button2Show" [label]="button2Label" [icon]="button2Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
         </button>
 
         <button *ngIf="showResponse" pButton class="bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
