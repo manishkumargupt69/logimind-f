@@ -74,8 +74,7 @@
         <th class="px-4 py-3 text-center border">From</th>
         <th class="px-4 py-3 text-center border">To</th>
         <th class="px-4 py-3 text-center border">Transit Time</th>
-        <th class="px-4 py-3 text-center border">Inst.</th>
-        <th class="px-4 py-3 text-center border">Desc.</th>
+        <th class="px-4 py-3 text-center border">Status</th>
         <th class="px-4 py-3 text-center border">Mandatory</th>
         <th class="px-4 py-3 text-center border">Actions</th>
       </tr>
@@ -112,8 +111,7 @@
           <td class="px-3 py-2 border text-left">{{ row.from }}</td>
           <td class="px-3 py-2 border text-left">{{ row.to }}</td>
           <td class="px-3 py-2 border text-left">{{ row.transitTime }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.instructions }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.descriptions }}</td>
+          <td class="px-3 py-2 border text-left">{{ row.status }}</td>
           <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
           <td class="px-3 py-2 border space-x-2">
             <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
@@ -131,7 +129,7 @@
 
         <!-- TASK ROW -->
         <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-          <td colspan="10" class="p-3 border">
+          <td colspan="12" class="p-3 border">
             <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
               <thead class="bg-indigo-600 text-white">
                 <tr>

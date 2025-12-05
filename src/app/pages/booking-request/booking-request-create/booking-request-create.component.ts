@@ -208,7 +208,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     { label: 'Instructions', command: () => this.goToStep(5) },
     { label: 'Invoice', command: () => this.goToStep(6) },
     { label: 'Documents', command: () => this.goToStep(7) },
-    { label: 'Service Jobs', command: () => this.goToStep(8) },
+    { label: 'Job Execution Plan', command: () => this.goToStep(8) },
     { label: 'Review', command: () => this.goToStep(9) }
   ];
 
@@ -2679,11 +2679,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
     }
     this.bookingJobs = this.buildTableRowsFromServices(this.selectedAllServices);
-    let secquence=1;
+    let sequence=1;
     this.bookingJobs.forEach(b=>{
-      b.sequence=secquence++;
+      b.sequence=sequence++;
+      b.status='No due';
+      if(b.sequence===1){
+        b.status='Pending';
+      }
     })
-
   }
 
   onCheckboxNeedPickupChange(): void {
