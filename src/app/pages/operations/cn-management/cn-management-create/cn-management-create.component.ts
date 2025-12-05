@@ -715,7 +715,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { customerId, consignorId, consigneeId } = mockBookingData;
+        const {gcTypeId, customerId, consignorId, consigneeId } = mockBookingData;
+
+        if(gcTypeId) {
+          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcTypeId);
+          if (gcTypeOpt) {
+            this.cnForm.patchValue({ gcTypeId: gcTypeOpt.value });
+          }
+        }
+
         if (customerId) {
           const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
           if (customerOpt) {
@@ -726,6 +734,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             });
           }
         }
+
         if (consignorId) {
           const consignorOpt = this.consignorOptions.find(opt => opt.value === consignorId);
           if (consignorOpt) {
@@ -2272,7 +2281,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               detail: 'Booking request updated successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
+              this.router.navigate(['/operations/cn-management/list']);
             }, 2000);
           } else {
             this.messageService.add({
@@ -2301,7 +2310,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               detail: 'Booking request submitted successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
+              this.router.navigate(['/operations/cn-management/list']);
             }, 2000);
           } else {
             this.messageService.add({
@@ -2502,7 +2511,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       sortBy: 'name',
       sortOrder: 'asc',
       filters: {
-        serviceMasterId: { eq: transportServiceTypeId }
+        serviceMasterId: { equals: transportServiceTypeId }
       }
     };
     if (searchTerm) {
@@ -3066,7 +3075,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                     descriptions: true,
                     title: true,
                     sequence: true,
-                    madatory: true
+                    mandatory: true
                   }
                 }
               }
@@ -3214,15 +3223,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                   }
                 },
                 "instructions": true,
-                "description": true,
+                "descriptions": true,
                 "TaskMaster": {
                   "select": {
                     "id": true,
                     "name": true,
-                    "description": true,
+                    "descriptions": true,
                     "title": true,
                     "sequence": true,
-                    "madatory": true
+                    "mandatory": true
                   }
                 }
               }
