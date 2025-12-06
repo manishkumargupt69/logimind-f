@@ -106,6 +106,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedSubServiceId : string | null = null;
   bookingJobs: any[] = [];
   isBookingSubmitted: boolean = false;
+  isReadOnly: boolean = false;
   // Controls visibility of shipment form  /**
   /**
    * Checks for duplicate entry in a FormArray based on one or more keys
@@ -737,6 +738,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consignorCity=mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.city?.name || '';
         this.isBookingSubmitted=mockBookingData?.submit ? true : false;
+        if(mockBookingData?.isGCGenerated){
+          this.isReadOnly = true;
+        }
         if(!this.bookingJobs.length){
             this.fetchJobLegs();
         }
