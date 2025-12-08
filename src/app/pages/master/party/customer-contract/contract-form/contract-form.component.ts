@@ -26,6 +26,7 @@ import { Router } from '@angular/router';
 })
 export class ContractFormComponent implements OnInit {
   contractId: string | null = null;
+  isSubmitted: boolean = false;
   mainClauseCodeOptions: any[] = [];
   subClauseCodeOptions: any[] = [];
   rateUoMCodeOptions: any[] = [];
@@ -166,9 +167,9 @@ export class ContractFormComponent implements OnInit {
         initialValue = nav.initialValue;
         this.isEditMode = true;
         this.contractId = initialValue.id || null;
+        this.isSubmitted = !!initialValue.submit;
       }
     } catch (e) { this.isEditMode = false; }
-
     // Patch immediately after form and arrays are initialized
     if (this.isEditMode && initialValue) {
       this.patchFormWithInitialValue(initialValue);
@@ -179,7 +180,6 @@ export class ContractFormComponent implements OnInit {
   }
   patchFormWithInitialValue(initialValue: any) {
     if (!initialValue) return;
-    // Patch simple fields
     this.contractForm.patchValue({
       contractName: initialValue.contractName || '',
       contractDescription: initialValue.contractDescription || '',
@@ -192,8 +192,6 @@ export class ContractFormComponent implements OnInit {
       standardContract: initialValue.standardContract || false,
       customerId: initialValue.customerId || null
     });
-
-    // Patch rateCharts array
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       initialValue.rateCharts.forEach((rc: any) => {
@@ -213,8 +211,6 @@ export class ContractFormComponent implements OnInit {
         }));
       });
     }
-
-    // Patch liabilities array
     if (Array.isArray(initialValue.liabilities)) {
       this.liabilities.clear();
       initialValue.liabilities.forEach((liab: any) => {
@@ -347,9 +343,6 @@ export class ContractFormComponent implements OnInit {
     this.addContract(submitFlag);
   }
 
-  /**
-   * Add or submit contract. If submitFlag is true, adds submit: true to payload.
-   */
   addContract(submitFlag: boolean = false) {
     if (!this.contractForm.valid) return;
 
@@ -440,11 +433,9 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  /**
-   * Returns true if all mandatory fields are filled and valid.
-   */
+
   isFormValid(): boolean {
-    return this.contractForm && this.contractForm.valid;
+    return this.contractForm.valid;
   }
 
   formatDisplayDate(dateStr: string): string {
@@ -694,6 +685,22 @@ export class ContractFormComponent implements OnInit {
       this.liabilitiesInputForm.reset();
       this.liabilityEditIndex = null;
     }
+  }
+
+  onReset(): void {
+    this.contractForm.reset();
+    this.rateChartInputForm.reset();
+    this.liabilitiesInputForm.reset();
+    this.rateCharts.clear();
+    this.liabilities.clear();
+    this.uploadedFiles = [];
+    this.displayDocumentArray = [];
+    this.rateChartEditIndex = null;
+    this.liabilityEditIndex = null;
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/master/party/customer-contract']);
   }
 
   getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
