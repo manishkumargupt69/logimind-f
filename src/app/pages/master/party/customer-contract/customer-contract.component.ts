@@ -118,6 +118,7 @@ export class CustomerContractComponent implements OnDestroy {
           }
         },
         versions: true,
+        status: { select: { codeValue: true } }
       }
     };
     this.partyService.getContract(apiPayload).subscribe(response => {
