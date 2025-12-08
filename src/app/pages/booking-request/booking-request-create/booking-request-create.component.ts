@@ -721,7 +721,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
         BookingService: { include: { service: true } },
-        bookingJobs: {include: { bookingTask: true }}
+        bookingJobs: {include: { bookingTask: true }},
+        brStatus: {select: { codeValue: true }}
       },
     }
 
@@ -738,7 +739,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consignorCity=mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.city?.name || '';
         this.isBookingSubmitted=mockBookingData?.submit ? true : false;
-        if(mockBookingData?.isGCGenerated){
+        if(mockBookingData?.brStatus?.codeValue === 'SUBMITTED'){
           this.isReadOnly = true;
         }
         if(!this.bookingJobs.length){
