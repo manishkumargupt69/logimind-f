@@ -91,7 +91,7 @@ export class CustomerContractComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
+    let apiPayload : any = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
@@ -117,10 +117,12 @@ export class CustomerContractComponent implements OnDestroy {
             vehicleType: { select: { vehicleType: true } }
           }
         },
-        versions: true,
         status: { select: { codeValue: true } }
       }
     };
+    let versions=structuredClone(apiPayload.include);
+    delete versions.status;
+    apiPayload.include = {...apiPayload.include, versions:{include:versions}};
     this.partyService.getContract(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
