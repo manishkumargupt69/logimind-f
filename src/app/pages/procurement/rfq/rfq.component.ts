@@ -197,7 +197,8 @@ export class RfqComponent {
       info: {
         master: 'rfq',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }
@@ -213,7 +214,8 @@ export class RfqComponent {
       info: {
         master: 'rfq',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }
