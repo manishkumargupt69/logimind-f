@@ -9,7 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-customer-contract',
@@ -99,6 +99,7 @@ export class CustomerContractComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
+        attachments: true,
         liabilities: {
           include: {
             mainClauseCode: { select: { codeValue: true } },
@@ -125,15 +126,17 @@ export class CustomerContractComponent implements OnDestroy {
     });
   }
 
-  async addData() {
-    this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
+async addData() {
+  this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
+    state: {
       info: {
         master: 'customerContract',
-        initialValue: {},
+        initialValue: null,
         returnUrl: this.router.url
       }
-    });
-  }
+    }
+  });
+}
 
   async editData(row: any) {
     if (!row) {
@@ -141,11 +144,14 @@ export class CustomerContractComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    console.log(' selected row', selected)
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-      info: {
-        master: 'customerContract',
-        initialValue: selected,
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
       }
     });
   }
@@ -156,11 +162,13 @@ export class CustomerContractComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-      info: {
-        master: 'customerContract',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
