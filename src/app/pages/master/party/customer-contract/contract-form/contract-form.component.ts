@@ -25,117 +25,34 @@ import { Router } from '@angular/router';
   styleUrls: ['./contract-form.component.scss']
 })
 export class ContractFormComponent implements OnInit {
+  contractId: string | null = null;
+  mainClauseCodeOptions: any[] = [];
+  subClauseCodeOptions: any[] = [];
+  rateUoMCodeOptions: any[] = [];
+  liabilitiesInputForm: FormGroup;
+  rateBasisCodeOptions: any[] = [];
+  chargeTypeOptions: any[] = [];
+  serviceIdOptions: any[] = [];
+  subServiceIdOptions: any[] = [];
+  allSubServices: any[] = []; // Master list for all subservices
+  contractForm: FormGroup;
+  rateChartInputForm: FormGroup;
+  rateCharts!: FormArray;
+  liabilities!: FormArray;
+  documentTypeOptions: any[] = [];
+  isEditMode: boolean = false;
+  displayDocumentArray: any[] = [];
+  uploadedFiles: any[] = [];
+  geoTypeOptions: { label: string; value: string }[] = [];
+  fromGeoNameOptions: { label: string; value: string }[] = [];
+  toGeoNameOptions: { label: string; value: string }[] = [];
+  categories: any[] = [];
+  customers: any[] = [];
+  materialTypes: any[] = [];
+  vehicleTypes: any[] = [];
+  rateChartEditIndex: number | null = null;
+  liabilityEditIndex: number | null = null;
 
-        cancelLiabilityEdit() {
-          this.liabilitiesInputForm.reset();
-          this.liabilityEditIndex = null;
-        }
-
-        deleteLiability(index: number) {
-          this.liabilities.removeAt(index);
-          if (this.liabilityEditIndex === index) {
-            this.liabilitiesInputForm.reset();
-            this.liabilityEditIndex = null;
-          }
-        }
-      contractId: string | null = null;
-      mainClauseCodeOptions: any[] = [];
-      subClauseCodeOptions: any[] = [];
-      rateUoMCodeOptions: any[] = [];
-      liabilitiesInputForm: FormGroup;
-      rateBasisCodeOptions: any[] = [];
-      chargeTypeOptions: any[] = [];
-      serviceIdOptions: any[] = [];
-      subServiceIdOptions: any[] = [];
-      contractForm: FormGroup;
-      rateChartInputForm: FormGroup;
-      rateCharts!: FormArray;
-      liabilities!: FormArray;
-      documentTypeOptions: any[] = [];
-      isEditMode: boolean = false;
-      displayDocumentArray: any[] = [];
-      uploadedFiles: any[] = [];
-      geoTypeOptions: { label: string; value: string }[] = [];
-      fromGeoNameOptions: { label: string; value: string }[] = [];
-      toGeoNameOptions: { label: string; value: string }[] = [];
-      categories: any[] = [];
-      customers: any[] = [];
-      materialTypes: any[] = [];
-      vehicleTypes: any[] = [];
-    rateChartEditIndex: number | null = null;
-    liabilityEditIndex: number | null = null;
-
-    editRateChart(index: number) {
-      const rc = this.rateCharts.at(index).value;
-      this.rateChartInputForm.patchValue({
-        materialTypeId: rc.materialTypeId,
-        vehicleTypeId: rc.vehicleTypeId,
-        geoType: rc.geoType,
-        fromGeoName: rc.fromGeoName,
-        toGeoName: rc.toGeoName,
-        startDate: rc.startDate,
-        endDate: rc.endDate,
-        freightRate: rc.freightRate,
-        rateBasisCodeId: rc.rateBasisCodeId,
-        chargeTypeId: rc.chargeTypeId,
-        serviceId: rc.serviceId,
-        subServiceId: rc.subServiceId
-      });
-      this.rateChartEditIndex = index;
-    }
-
-    updateRateChart() {
-      if (this.rateChartInputForm.valid && this.rateChartEditIndex !== null) {
-        this.rateCharts.at(this.rateChartEditIndex).patchValue(this.rateChartInputForm.value);
-        this.rateChartInputForm.reset();
-        this.fromGeoNameOptions = [];
-        this.toGeoNameOptions = [];
-        this.subServiceIdOptions = [];
-        this.rateChartEditIndex = null;
-      }
-    }
-
-    deleteRateChart(index: number) {
-      this.rateCharts.removeAt(index);
-      if (this.rateChartEditIndex === index) {
-        this.rateChartInputForm.reset();
-        this.fromGeoNameOptions = [];
-        this.toGeoNameOptions = [];
-        this.subServiceIdOptions = [];
-        this.rateChartEditIndex = null;
-      }
-    }
-
-    cancelRateChartEdit() {
-      this.rateChartInputForm.reset();
-      this.fromGeoNameOptions = [];
-      this.toGeoNameOptions = [];
-      this.subServiceIdOptions = [];
-      this.rateChartEditIndex = null;
-    }
-
-    editLiability(index: number) {
-      const liab = this.liabilities.at(index).value;
-      this.liabilitiesInputForm.patchValue({
-        mainClauseCodeId: liab.mainClauseCodeId,
-        subClauseCodeId: liab.subClauseCodeId,
-        applicable: liab.applicable,
-        rate: liab.rate,
-        rateUoMCodeId: liab.rateUoMCodeId,
-        clauseDetails: liab.clauseDetails
-      });
-      this.liabilityEditIndex = index;
-    }
-
-    updateLiability() {
-      if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
-        this.liabilities.at(this.liabilityEditIndex).patchValue(this.liabilitiesInputForm.value);
-        this.liabilitiesInputForm.reset();
-        this.liabilityEditIndex = null;
-      }
-    }
-
-    
   private router = inject(Router);
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
     'State': {
@@ -231,6 +148,7 @@ export class ContractFormComponent implements OnInit {
     this.loadRateBasisCode();
     this.loadChargeTypes();
     this.loadServiceOptions();
+    this.loadAllSubServices();
     this.serviceChangeListener();
     this.initContractForm();
     this.loadCategories();
@@ -326,167 +244,6 @@ export class ContractFormComponent implements OnInit {
     }
   }
 
-  getRateBasisLabel(id: number): string {
-    const item = this.rateBasisCodeOptions.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getChargeTypeLabel(id: number): string {
-    const item = this.chargeTypeOptions.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getServiceLabel(id: number): string {
-    const item = this.serviceIdOptions.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getSubServiceLabel(id: number): string {
-    const item = this.subServiceIdOptions.find(m => m.value === id);
-    return item ? (item.name || item.label) : id?.toString() || '';
-  }
-
-  getMaterialTypeLabel(id: number): string {
-    const item = this.materialTypes.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getVehicleTypeLabel(id: number): string {
-    const item = this.vehicleTypes.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getGeoTypeLabel(id: string): string {
-    const item = this.geoTypeOptions.find(g => g.value === id);
-    return item ? item.label : id?.toString() || '';
-  }
-
-  getFromGeoNameLabel(val: string): string {
-    const item = this.fromGeoNameOptions.find(g => g.value === val);
-    return item ? item.label : val?.toString() || '';
-  }
-
-  getToGeoNameLabel(val: string): string {
-    const item = this.toGeoNameOptions.find(g => g.value === val);
-    return item ? item.label : val?.toString() || '';
-  }
-
-  getMainClauseLabel(id: number): string {
-    const item = this.mainClauseCodeOptions.find(m => m.value === id);
-    return item ? (item.name || item.label) : id?.toString() || '';
-  }
-
-  getSubClauseLabel(id: number): string {
-    const item = this.subClauseCodeOptions.find(m => m.value === id);
-    return item ? (item.name || item.label) : id?.toString() || '';
-  }
-
-  getRateUoMLabel(id: number): string {
-    const item = this.rateUoMCodeOptions.find(m => m.value === id);
-    return item ? (item.name || item.label) : id?.toString() || '';
-  }
-
-  loadMainClauseCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'MainClause' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  loadSubClauseCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'SubClause' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  loadRateUoMCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'RateUomCode' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.rateUoMCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  loadRateBasisCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'RateBasisCode' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.rateBasisCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  loadChargeTypes() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'ChargeType' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  loadServiceOptions() {
-    this.configService.getService({
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
-        value: item.id
-      }));
-    });
-  }
-
-  serviceChangeListener() {
-    this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      if (serviceId) {
-        const payload = {
-          sortBy: 'name',
-          sortOrder: 'asc',
-          filters: {
-            serviceMasterId: { equals: serviceId }
-          }
-        };
-        this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
-          .subscribe((res: any) => {
-            this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({
-              label: item.name,
-              value: item.id
-            }));
-          });
-      } else {
-        this.subServiceIdOptions = [];
-      }
-      this.rateChartInputForm.patchValue({ subServiceId: null });
-    });
-  }
-
   onFromGeoNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const geoType = this.rateChartInputForm.get('geoType')?.value;
@@ -580,19 +337,123 @@ export class ContractFormComponent implements OnInit {
     }
   }
 
-  getMaterialLabel(id: number): string {
-    const item = this.materialTypes.find(m => m.value === id);
-    return item ? item.label : id?.toString() || '';
+  // Generic label lookup utility
+  private getLabel(options: any[], id: any, fallback: string = ''): string {
+    const item = options.find(opt => opt.value === id);
+    return item ? (item.label || item.name) : (id?.toString() || fallback);
   }
 
-  getGeoLabel(id: string): string {
-    const item = this.geoTypeOptions.find(g => g.value === id);
-    return item ? item.label : id?.toString() || '';
+  onSubmit(submitFlag: boolean = false) {
+    this.addContract(submitFlag);
   }
 
-  getVehicleLabel(id: number): string {
-    const item = this.vehicleTypes.find(v => v.value === id);
-    return item ? item.label : id?.toString() || '';
+  /**
+   * Add or submit contract. If submitFlag is true, adds submit: true to payload.
+   */
+  addContract(submitFlag: boolean = false) {
+    if (!this.contractForm.valid) return;
+
+    const { documents, ...formDataWithoutDocs } = this.contractForm.value;
+
+    // Utility to deeply clean objects/arrays
+    const cleanDeep = (obj: any): any => {
+      if (Array.isArray(obj)) {
+        return obj.map(cleanDeep).filter(v => !isEmpty(v));
+      } else if (obj && typeof obj === 'object') {
+        return Object.entries(obj).reduce((acc, [key, val]) => {
+          if (!isEmpty(val)) acc[key] = cleanDeep(val);
+          return acc;
+        }, {} as any);
+      }
+      return obj;
+    };
+
+    const isEmpty = (val: any) =>
+      val === null ||
+      val === undefined ||
+      val === '' ||
+      (Array.isArray(val) && val.length === 0);
+
+    // Utility to convert all dates to ISO string
+    const convertDates = (obj: any): any => {
+      if (obj instanceof File || obj instanceof Blob) return obj;
+      if (obj && typeof obj === 'object' && obj.fileUpload) return obj;
+      if (Array.isArray(obj)) return obj.map(convertDates);
+      if (obj && typeof obj === 'object') {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, val]) => {
+            if (val instanceof Date) return [key, val.toISOString()];
+            if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+              return [key, new Date(val).toISOString()];
+            }
+            return [key, convertDates(val)];
+          })
+        );
+      }
+      return obj;
+    };
+
+    let payload = convertDates(cleanDeep(formDataWithoutDocs));
+    if (submitFlag) {
+      payload = { ...payload, submit: true };
+    }
+
+    // Prepare FormData
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+
+    // Attach uploaded files with metadata
+    (this.uploadedFiles || []).forEach((fileObj: any, idx: number) => {
+      const file = fileObj.originalFile;
+      if (file) {
+        formData.append('files', file, file.name || `document_${idx}`);
+        formData.append(
+          'filesMeta',
+          JSON.stringify({
+            documentType: fileObj.documentType,
+            documentNumber: fileObj.documentNumber,
+            description: fileObj.description,
+            uniqueId: fileObj.id,
+          })
+        );
+      }
+    });
+
+    // Prepare filesInfo for edit mode
+    const retainedDocuments =
+      this.isEditMode && this.contractId
+        ? (this.uploadedFiles || []).filter(
+          doc => doc.id && (this.displayDocumentArray || []).some(d => d.id === doc.id)
+        )
+        : [];
+
+    formData.append('filesInfo', JSON.stringify({ deleted: [], retained: retainedDocuments }));
+
+    // Submit via service
+    const request$ = this.isEditMode && this.contractId
+      ? this.partyService.updateContract(this.contractId, formData)
+      : this.partyService.addContract(formData);
+
+    request$.subscribe({
+      next: () => this.router.navigate(['/master/party/customer-contract']),
+      error: (error) => console.error('Error submitting contract:', error),
+    });
+  }
+
+  /**
+   * Returns true if all mandatory fields are filled and valid.
+   */
+  isFormValid(): boolean {
+    return this.contractForm && this.contractForm.valid;
+  }
+
+  formatDisplayDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   loadCategories() {
@@ -624,84 +485,237 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
-  onSubmit() {
-    if (this.contractForm.valid) {
-      const value = { ...this.contractForm.value };
-      // Format contract-level dates
-      value.rfpDate = value.rfpDate ? new Date(value.rfpDate).toISOString() : null;
-      value.contractStartDate = value.contractStartDate ? new Date(value.contractStartDate).toISOString() : null;
-      value.contractEndDate = value.contractEndDate ? new Date(value.contractEndDate).toISOString() : null;
-      // Format rateCharts dates
-      if (value.rateCharts && Array.isArray(value.rateCharts)) {
-        value.rateCharts = value.rateCharts.map((rc: any) => ({
-          ...rc,
-          startDate: rc.startDate ? new Date(rc.startDate).toISOString() : null,
-          endDate: rc.endDate ? new Date(rc.endDate).toISOString() : null
-        }));
-      }
+  loadMainClauseCode() {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'MainClause' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
 
-      // Prepare FormData for contract (including documents)
-      const formData = new FormData();
-      // Remove documents from payload, handle files separately
-      const { documents, ...payloadRest } = value;
-      formData.append('data', JSON.stringify(payloadRest));
-      // Always send the full documents array
-      // formData.append('documents', JSON.stringify(documents));
-      // Attach files and their metadata if present
-      if (documents && Array.isArray(documents)) {
-        documents.forEach((doc: any, idx: number) => {
-          const docVal = doc.value ? doc.value : doc;
-          const { fileUpload, ...meta } = docVal;
-          if (fileUpload) {
-            let realFile = null;
-            if (fileUpload instanceof File || fileUpload instanceof Blob) {
-              realFile = fileUpload;
-            } else if (fileUpload.originalFile) {
-              const f = fileUpload.originalFile;
-              if ((typeof f === 'object') && f.name && f.size) {
-                realFile = f;
-              }
-            }
-            if (realFile) {
-              formData.append('files', realFile, docVal.documentName || `document_${idx}`);
-              formData.append('filesMeta', JSON.stringify(meta));
-            }
-          }
-        });
+  loadSubClauseCode() {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'SubClause' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadRateUoMCode() {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'RateUomCode' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.rateUoMCodeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadRateBasisCode() {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'RateBasisCode' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.rateBasisCodeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadChargeTypes() {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'ChargeType' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadServiceOptions() {
+    this.configService.getService({
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
+      }));
+    });
+  }
+
+  loadSubServiceIdOptions(serviceId: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!serviceId) {
+        this.subServiceIdOptions = [];
+        this.rateChartInputForm.patchValue({ subServiceId: null });
+        resolve();
+        return;
       }
-      if (this.isEditMode && this.contractId) {
-        // Update contract
-        this.partyService.updateContract(this.contractId, formData).subscribe({
-          next: (res) => {
-            this.router.navigate(['/master/party/customer-contract']);
-          },
-          error: (err) => {
-            console.error('Error updating contract:', err);
-            // Optionally show an error message
-          }
+      const payload = {
+        sortBy: 'name',
+        sortOrder: 'asc',
+        filters: { serviceMasterId: { equals: serviceId } }
+      };
+      this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+        .subscribe((res: any) => {
+          this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({
+            label: item.name,
+            value: item.id
+          }));
+          resolve();
         });
-      } else {
-        // Add contract
-        this.partyService.addContract(formData).subscribe({
-          next: (res) => {
-            this.router.navigate(['/master/party/customer-contract']);
-          },
-          error: (err) => {
-            console.error('Error adding contract:', err);
-            // Optionally show an error message
-          }
-        });
-      }
+    });
+  }
+
+  serviceChangeListener() {
+    this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
+      this.loadSubServiceIdOptions(serviceId).then(() => {
+        this.rateChartInputForm.patchValue({ subServiceId: null });
+      });
+    });
+  }
+
+  loadAllSubServices() {
+    const payload = {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {}
+    };
+    this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+      .subscribe((res: any) => {
+        this.allSubServices = (res?.data?.data || []).map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }));
+      });
+  }
+
+  editRateChart(index: number) {
+    const rc = this.rateCharts.at(index).value;
+    this.rateChartInputForm.patchValue({
+      materialTypeId: rc.materialTypeId,
+      vehicleTypeId: rc.vehicleTypeId,
+      geoType: rc.geoType,
+      fromGeoName: rc.fromGeoName,
+      toGeoName: rc.toGeoName,
+      startDate: rc.startDate,
+      endDate: rc.endDate,
+      freightRate: rc.freightRate,
+      rateBasisCodeId: rc.rateBasisCodeId,
+      chargeTypeId: rc.chargeTypeId,
+      serviceId: rc.serviceId,
+      subServiceId: null
+    });
+    this.rateChartEditIndex = index;
+    if (rc.serviceId) {
+      this.loadSubServiceIdOptions(rc.serviceId).then(() => {
+        this.rateChartInputForm.patchValue({ subServiceId: rc.subServiceId });
+      });
     }
   }
 
-  // Format date for UI display as dd-MMM-yyyy
-  formatDisplayDate(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = date.toLocaleString('en-US', { month: 'short' });
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
+  updateRateChart() {
+    if (this.rateChartInputForm.valid && this.rateChartEditIndex !== null) {
+      this.rateCharts.at(this.rateChartEditIndex).patchValue(this.rateChartInputForm.value);
+      this.rateChartInputForm.reset();
+      this.fromGeoNameOptions = [];
+      this.toGeoNameOptions = [];
+      this.subServiceIdOptions = [];
+      this.rateChartEditIndex = null;
+    }
   }
+
+  deleteRateChart(index: number) {
+    this.rateCharts.removeAt(index);
+    if (this.rateChartEditIndex === index) {
+      this.rateChartInputForm.reset();
+      this.fromGeoNameOptions = [];
+      this.toGeoNameOptions = [];
+      this.subServiceIdOptions = [];
+      this.rateChartEditIndex = null;
+    }
+  }
+
+  cancelRateChartEdit() {
+    this.rateChartInputForm.reset();
+    this.fromGeoNameOptions = [];
+    this.toGeoNameOptions = [];
+    this.subServiceIdOptions = [];
+    this.rateChartEditIndex = null;
+  }
+
+  editLiability(index: number) {
+    const liab = this.liabilities.at(index).value;
+    this.liabilitiesInputForm.patchValue({
+      mainClauseCodeId: liab.mainClauseCodeId,
+      subClauseCodeId: liab.subClauseCodeId,
+      applicable: liab.applicable,
+      rate: liab.rate,
+      rateUoMCodeId: liab.rateUoMCodeId,
+      clauseDetails: liab.clauseDetails
+    });
+    this.liabilityEditIndex = index;
+  }
+
+  updateLiability() {
+    if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
+      this.liabilities.at(this.liabilityEditIndex).patchValue(this.liabilitiesInputForm.value);
+      this.liabilitiesInputForm.reset();
+      this.liabilityEditIndex = null;
+    }
+  }
+  cancelLiabilityEdit() {
+    this.liabilitiesInputForm.reset();
+    this.liabilityEditIndex = null;
+  }
+
+  deleteLiability(index: number) {
+    this.liabilities.removeAt(index);
+    if (this.liabilityEditIndex === index) {
+      this.liabilitiesInputForm.reset();
+      this.liabilityEditIndex = null;
+    }
+  }
+
+  getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
+  getGeoLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getVehicleLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
+  getRateBasisLabel(id: number): string { return this.getLabel(this.rateBasisCodeOptions, id); }
+  getChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
+  getServiceLabel(id: number): string { return this.getLabel(this.serviceIdOptions, id); }
+  getSubServiceLabel(id: number): string {
+    let item = this.subServiceIdOptions.find(m => m.value === id);
+    // if (item && (item.label || item.name)) return item.label || item.name;
+    item = this.allSubServices.find(m => m.value === id);
+    if (item && (item.label || item.name)) return item.label || item.name;
+    return id ? id.toString() : 'Unknown';
+  }
+  getMaterialTypeLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
+  getVehicleTypeLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
+  getGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
+  getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
+  getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
+  getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
+  getRateUoMLabel(id: number): string { return this.getLabel(this.rateUoMCodeOptions, id); }
+
 }
