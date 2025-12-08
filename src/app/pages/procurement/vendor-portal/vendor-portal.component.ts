@@ -59,7 +59,10 @@ export class VendorPortalComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getVendorPortal(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.process_Service.getVendorPortal(finalPayload);
+  };
 
   ngOnInit(): void {
     // Always initialize the form group and controls here
@@ -79,22 +82,27 @@ export class VendorPortalComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      "vendorId": "ff0a0b22-3e84-4fb2-977a-88cf977039d6",
-      include: {
-        rfq: true
-      }
-    };
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
     this.process_Service.getVendorPortal(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+  buildPayload(extra: any = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      vendorId: "ff0a0b22-3e84-4fb2-977a-88cf977039d6",
+      include: {
+        rfq: true
+      },
+      ...extra
+    };
   }
 
   showResponseDialog = false;

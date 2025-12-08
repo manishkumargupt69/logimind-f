@@ -35,7 +35,8 @@ export class PrTableComponent {
         itemName: item.item?.nameCode || '',
         itemGroup: item.item?.itemGroup?.nameCode || '',
         uom: item.uom || item.item?.uom?.nameCode || '',
-        prQty: item.qty || item.quantity || ''
+        prQty: item.qty || item.quantity || '',
+        specifications: item.specifications || ''
       }));
     }
   }
@@ -57,6 +58,7 @@ export class PrTableComponent {
         {
           itemCode: row?.itemCode,
           itemId: row?.itemId,
+          specifications: row?.specifications,
           uom: row?.uom,
           quantity: row?.qty || row.quantity,
           remarks: row?.remarks || ''
@@ -65,12 +67,11 @@ export class PrTableComponent {
     };
     this.purchasingService.addRfq(payload).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar('RFQ created successfully!');
+        this.utilityService.openSnackBar(res.message);
         this.router.navigate(['/procurement/purchaserequisition']);
       },
       error: (err: any) => {
-        // this.utilityService.openSnackBar('Failed to create RFQ.');
-        console.error(err);
+        this.utilityService.openSnackBar(err.error.message);
       }
     });
   }

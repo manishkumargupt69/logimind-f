@@ -107,6 +107,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   bookingJobs: any[] = [];
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
+  consignorId: string | null = null;
+  consigneeId: string | null = null;
   // Controls visibility of shipment form  /**
   /**
    * Checks for duplicate entry in a FormArray based on one or more keys
@@ -739,6 +741,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consignorCity=mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.city?.name || '';
         this.isBookingSubmitted=mockBookingData?.submit ? true : false;
+        this.consignorId = consignorId || null;
+        this.consigneeId = consigneeId || null;
         if(mockBookingData?.brStatus?.codeValue === 'CONFIRMED'){
           this.isReadOnly = true;
         }
@@ -1200,12 +1204,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onFilePreview(file: UploadedFile) {
     // Handle file preview if needed
-    console.log('Preview file:', file.name);
   }
 
   onFileDownload(file: UploadedFile) {
     // Handle file download if needed
-    console.log('Download file:', file.name);
   }
 
   onFileDelete(fileId: string) {
@@ -2614,6 +2616,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
     const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
+    if(selectedOption.value === this.consigneeId){
+      this.showErrorMessage('Consignor and Consignee cannot be the same.');
+      this.bookingForm.controls['consignorId'].setValue(null);
+      this.consignorId = null;
+      return;
+    }
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
         consignorName: selectedOption.label,
@@ -2624,6 +2632,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consignorMobile: selectedOption.data.phone,
       });
       this.consignorCity = selectedOption?.data?.city?.name || '';
+      this.consignorId = selectedOption?.value || null;
       // Reverse: Reload serving branch options (origin) when consignor changes
       this.loadServingBranchOptions();
       this.addChargetable();
@@ -2757,7 +2766,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   fetchJobLegs(): void {
     this.transportServiceNetwork = {};
-    if(!this.selectedSubServiceId||!this.selectedServiceId){
+    if(!this.selectedSubServiceId||!this.selectedServiceId && !this.consigneeId && !this.consignorId){
       return
     }
 
@@ -2765,6 +2774,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       filters:{
         serviceId:this.selectedServiceId,
         subServiceId:this.selectedSubServiceId,
+        consignorId:this.consignorId,
+        consigneeId:this.consigneeId,
       },
       include:{
         "serviceType": {
@@ -2948,6 +2959,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
+    if(selectedOption.value === this.consignorId){
+      this.showErrorMessage('Consignor and Consignee cannot be the same.');
+      this.bookingForm.controls['consigneeId'].setValue(null);
+      this.consigneeId = null;
+      return;
+    }
 
     if (selectedOption && selectedOption.data) {
       this.bookingForm.patchValue({
@@ -2959,6 +2976,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeMobile: selectedOption.data.phone,
       });
       this.consigneeCity = selectedOption?.data?.city?.name || '';
+      this.consigneeId = selectedOption?.value || null;
       // Reverse: Reload delivery branch options (delivery) when consignee changes
       this.loadDeliveryBranchOptions();
       this.addChargetable();
