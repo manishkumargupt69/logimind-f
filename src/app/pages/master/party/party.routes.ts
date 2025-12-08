@@ -46,7 +46,7 @@ export const PARTY_ROUTES: Routes = [
         path: 'customer-contract/customer-contract-form',
         data: { breadcrumb: 'Customer Contract Form' },
         component: ContractFormComponent,
-        // canActivate: [FormAccessGuard]
+        canActivate: [FormAccessGuard]
     },
     {
         path: 'billing-party',
