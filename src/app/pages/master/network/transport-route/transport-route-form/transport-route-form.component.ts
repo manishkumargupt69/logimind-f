@@ -90,9 +90,6 @@ export class TransportRouteFormComponent implements OnInit {
     const googleTotalHours = (googleDays * 24) + googleHours;
     return Math.ceil(googleTotalHours * 1.1);
   }
-  goBack() {
-    this.close.emit();
-  }
   // Used for Add Route button in header
   isMobile: boolean = false; // Set this based on your app's mobile detection logic
 

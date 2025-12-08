@@ -12,6 +12,7 @@ import { DriverComponent } from "./driver/driver.component";
 import { VehicleComponent } from "./vehicle/vehicle.component";
 import { StoreComponent } from "./store/store.component";
 import { FleetTrafficComponent } from "./fleet-traffic/fleet-traffic.component";
+import { ContractFormComponent } from "./customer-contract/contract-form/contract-form.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -43,9 +44,9 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'customer-contract/customer-contract-form',
-        data: { breadcrumb: 'Customer-Contract Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
+        data: { breadcrumb: 'Customer Contract Form' },
+        component: ContractFormComponent,
+        // canActivate: [FormAccessGuard]
     },
     {
         path: 'billing-party',
