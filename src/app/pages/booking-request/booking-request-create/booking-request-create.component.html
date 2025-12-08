@@ -593,6 +593,7 @@
                       <span class="service-name">{{ service.label }}</span>
                       <button 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         class="remove-service-btn"
                         (click)="removeService(i)"
                       >
