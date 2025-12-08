@@ -110,7 +110,7 @@
 
     <!-- Rate Charts Section -->
     <div class="tabular-field-container mt-8">
-        <div class="tabular-input-form" [formGroup]="rateChartInputForm">
+        <div *ngIf="!isReadOnly" class="tabular-input-form" [formGroup]="rateChartInputForm">
             <h3 class="font-semibold mb-2">Rate Charts</h3>
             <div class="form-row">
                 <!-- Rate Chart Inputs -->
@@ -268,7 +268,7 @@
 
     <!-- Liabilities Section -->
     <div class="tabular-field-container mt-8">
-        <div class="tabular-input-form" [formGroup]="liabilitiesInputForm">
+        <div *ngIf="!isReadOnly" class="tabular-input-form" [formGroup]="liabilitiesInputForm">
             <h3 class="font-semibold mb-2">Liabilities</h3>
             <div class="form-row">
                 <div class="form-field col-span-3">
@@ -354,7 +354,7 @@
     </div>
 
     <!-- File Upload -->
-    <div class="mt-8">
+    <div *ngIf="!isReadOnly" class="mt-8">
         <app-file-upload [config]="fileUploadConfig" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
