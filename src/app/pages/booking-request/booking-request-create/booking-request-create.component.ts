@@ -739,7 +739,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consignorCity=mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.city?.name || '';
         this.isBookingSubmitted=mockBookingData?.submit ? true : false;
-        if(mockBookingData?.brStatus?.codeValue === 'SUBMITTED'){
+        if(mockBookingData?.brStatus?.codeValue === 'CONFIRMED'){
           this.isReadOnly = true;
         }
         if(!this.bookingJobs.length){
