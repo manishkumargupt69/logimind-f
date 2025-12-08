@@ -145,7 +145,6 @@ async addData() {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    console.log(' selected row', selected)
     this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
       state: {
         info: {
