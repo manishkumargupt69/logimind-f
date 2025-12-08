@@ -4,13 +4,29 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
-import { DropdownModule } from 'primeng/dropdown';
 import { PartyService } from '../../party.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { TableModule } from 'primeng/table';
 import { Router } from '@angular/router';
+
+import { CardModule } from 'primeng/card';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
+
 @Component({
   selector: 'app-contract-form',
   standalone: true,
@@ -19,7 +35,21 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     DropdownModule,
     FileUploadComponent,
-    TableModule
+    CardModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    InputNumberModule,
+    SelectModule,
+    DatePickerModule,
+    CheckboxModule,
+    MultiSelectModule,
+    ConfirmDialogModule,
+    ToastModule,
+    TooltipModule,
+    ProgressBarModule,
+    TableModule,
+    DialogModule,
   ],
   templateUrl: './contract-form.component.html',
   styleUrls: ['./contract-form.component.scss']
@@ -53,6 +83,9 @@ export class ContractFormComponent implements OnInit {
   vehicleTypes: any[] = [];
   rateChartEditIndex: number | null = null;
   liabilityEditIndex: number | null = null;
+  isReadOnly: boolean = false;
+  contractVersions: any[] = [];
+
 
   private router = inject(Router);
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
@@ -162,7 +195,6 @@ export class ContractFormComponent implements OnInit {
     this.loadCustomers();
     this.loadMaterialType();
     this.loadVehicleType();
-    // this.geoTypeOptions = Object.keys(this.geoTypeEndpoints).map(key => ({ label: key, value: key }));
     this.geoTypeChangeListener();
 
      // Fetch geoType options
@@ -179,9 +211,13 @@ export class ContractFormComponent implements OnInit {
       const nav = (window && window.history && window.history.state && window.history.state.info) ? window.history.state.info : null;
       if (nav && nav.initialValue) {
         initialValue = nav.initialValue;
+        this.contractVersions = nav.contractVersions || initialValue.versions || [];
         this.isEditMode = true;
         this.contractId = initialValue.id || null;
-        this.isSubmitted = !!initialValue.submit;
+        this.isSubmitted = (initialValue.status?.codeValue === 'Submitted'|| initialValue.status?.codeValue === 'Resubmitted') ? true : false;
+      }
+      if(nav.viewOnly){
+        this.isReadOnly = nav.viewOnly || false;
       }
     } catch (e) { this.isEditMode = false; }
     // Patch immediately after form and arrays are initialized
@@ -199,10 +235,10 @@ export class ContractFormComponent implements OnInit {
       contractDescription: initialValue.contractDescription || '',
       customerProjectName: initialValue.customerProjectName || '',
       rfpNumber: initialValue.rfpNumber || '',
-      rfpDate: initialValue.rfpDate ? initialValue.rfpDate.split(' ')[0] : '',
+      rfpDate: initialValue.rfpDate ? this.convertToDate(initialValue.rfpDate) : '',
       categoryId: initialValue.categoryId || null,
-      contractStartDate: initialValue.contractStartDate ? initialValue.contractStartDate.split(' ')[0] : '',
-      contractEndDate: initialValue.contractEndDate ? initialValue.contractEndDate.split(' ')[0] : '',
+      contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
+      contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
       standardContract: initialValue.standardContract || false,
       customerId: initialValue.customerId || null
     });
@@ -215,8 +251,8 @@ export class ContractFormComponent implements OnInit {
           geoType: rc.geoType || null,
           fromGeoName: rc.fromGeoName || null,
           toGeoName: rc.toGeoName || null,
-          startDate: rc.startDate ? rc.startDate.split(' ')[0] : '',
-          endDate: rc.endDate ? rc.endDate.split(' ')[0] : '',
+          startDate: rc.startDate ? this.convertToDate(rc.startDate) : '',
+          endDate: rc.endDate ? this.convertToDate(rc.endDate) : '',
           freightRate: rc.freightRate || 0,
           rateBasisCodeId: rc.rateBasisCodeId || null,
           chargeTypeId: rc.chargeTypeId || null,
@@ -238,6 +274,27 @@ export class ContractFormComponent implements OnInit {
         }));
       });
     }
+  }
+
+
+  convertToDate(value: any): Date | null {
+    if (value instanceof Date) {
+      return value;
+    } else if (typeof value === 'string' || typeof value === 'number') {
+      const parsedDate = new Date(value);
+      return isNaN(parsedDate.getTime()) ? null : parsedDate;
+    }
+    return null;
+  }
+
+
+
+  showContractVersion(index: number) {
+    const version = this.contractVersions[index];
+    this.patchFormWithInitialValue(version);
+      if (version.documents && Array.isArray(version.documents)) {
+        this.displayDocumentArray = version.documents;
+      }
   }
 
   addLiability() {
@@ -357,23 +414,50 @@ export class ContractFormComponent implements OnInit {
     this.addContract(submitFlag);
   }
 
+
+  cleanPayload(payload: any): any {
+    return Object.fromEntries(
+      Object.entries(payload).filter(([key, value]) => value !== null && value !== '' && value !== undefined)
+    );
+  }    
+
   addContract(submitFlag: boolean = false) {
     if (!this.contractForm.valid) return;
 
     const { documents, ...formDataWithoutDocs } = this.contractForm.value;
 
     // Utility to deeply clean objects/arrays
-    const cleanDeep = (obj: any): any => {
-      if (Array.isArray(obj)) {
-        return obj.map(cleanDeep).filter(v => !isEmpty(v));
-      } else if (obj && typeof obj === 'object') {
-        return Object.entries(obj).reduce((acc, [key, val]) => {
-          if (!isEmpty(val)) acc[key] = cleanDeep(val);
-          return acc;
-        }, {} as any);
-      }
-      return obj;
-    };
+    // const cleanDeep = (obj: any): any => {
+    //   if (Array.isArray(obj)) {
+    //     return obj.map(cleanDeep).filter(v => !isEmpty(v));
+    //   } else if (obj && typeof obj === 'object') {
+    //     return Object.entries(obj).reduce((acc, [key, val]) => {
+    //       if (!isEmpty(val)) acc[key] = cleanDeep(val);
+    //       return acc;
+    //     }, {} as any);
+    //   }
+    //   return obj;
+    // };
+
+    // const cleanDeep = (obj: any): any => {
+    //   if (Array.isArray(obj)) {
+    //     return obj.map(cleanDeep).filter(v => v instanceof Date || (v !== null && v !== undefined && v !== ''));
+    //   }
+    //   if (obj && typeof obj === 'object') {
+    //     return Object.entries(obj).reduce((acc, [key, val]) => {
+    //       if (val instanceof Date || (val !== null && val !== undefined && val !== '')) {
+    //         acc[key] = cleanDeep(val);
+    //       }
+    //       return acc;
+    //     }, {} as any);
+    //   }
+    //   return obj;
+    // };
+
+
+  
+
+
 
     const isEmpty = (val: any) =>
       val === null ||
@@ -400,7 +484,7 @@ export class ContractFormComponent implements OnInit {
       return obj;
     };
 
-    let payload = convertDates(cleanDeep(formDataWithoutDocs));
+    let payload = convertDates(this.cleanPayload(formDataWithoutDocs));
     if (submitFlag) {
       payload = { ...payload, submit: true };
     }

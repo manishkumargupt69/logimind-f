@@ -42,7 +42,6 @@ export function getSidebarMenuTree(roleManagementService: RoleManagementService,
                 moduleName: module.moduleName,
                 componentName: module.componentName
             };
-            console.log('Module as dropdown:', dropdownObj);
             return dropdownObj;
         } else {
             // No children: set routerLink only
@@ -53,7 +52,6 @@ export function getSidebarMenuTree(roleManagementService: RoleManagementService,
                 moduleName: module.moduleName,
                 componentName: module.componentName
             };
-            console.log('Module as link:', linkObj);
             return linkObj;
         }
     }
@@ -82,8 +80,6 @@ export function getSidebarMenuTree(roleManagementService: RoleManagementService,
                 componentName: subModule.componentName
             };
         } else {
-            // Log to console if a submodule has no route and no children
-            console.warn('Sidebar menu: submodule has no route and no children, will not redirect on click:', subModule.componentName, subModule);
             return {
                 label: subModule.componentName,
                 icon: subModule.icon || 'pi pi-fw pi-user',
