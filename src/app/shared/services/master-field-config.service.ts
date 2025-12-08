@@ -295,7 +295,59 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Name',
               transformType: 'capitalize'
-            }
+            },
+            {
+              name: 'salesOfficeId',
+              label: 'Sales Office',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Sales Office is required'
+                }
+              },
+              placeholder: 'Select Sales Office',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'serviceOfficeId',
+              label: 'Service Office',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a service office'
+                }
+              },
+              placeholder: 'Select a Service Office',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                optionLabel: 'nameCode',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionValue: 'id'
+              }
+            },
           ]
         }
       ]
@@ -385,6 +437,58 @@ export class MasterFieldConfigService {
                   sortBy: 'name',
                   sortOrder: 'asc'
                 }
+              }
+            },
+             {
+              name: 'salesOfficeId',
+              label: 'Sales Office',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Sales Office is required'
+                }
+              },
+              placeholder: 'Select Sales Office',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'serviceOfficeId',
+              label: 'Service Office',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a service office'
+                }
+              },
+              placeholder: 'Select a Service Office',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                optionLabel: 'nameCode',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionValue: 'id'
               }
             },
             {
@@ -5794,7 +5898,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'shipPointType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'ShipPointType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
