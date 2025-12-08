@@ -341,7 +341,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             this.consigneeOptions.push(optionObj);
             this.onConsigneeChange({value: optionObj?.value});
           }
-          console.log('New Consignor/Consignee added:', response);
         },
         error: (err: any) => {
           this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
@@ -1180,12 +1179,10 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   onFilePreview(file: UploadedFile) {
     // Handle file preview if needed
-    console.log('Preview file:', file.name);
   }
 
   onFileDownload(file: UploadedFile) {
     // Handle file download if needed
-    console.log('Download file:', file.name);
   }
 
   onFileDelete(fileId: string) {

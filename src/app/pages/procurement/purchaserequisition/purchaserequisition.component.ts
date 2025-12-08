@@ -60,7 +60,10 @@ export class PurchaserequisitionComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getPurchaseRequisition(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.process_Service.getPurchaseRequisition(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -82,27 +85,14 @@ export class PurchaserequisitionComponent {
     this.setToolbarPermissions();
   }
 
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
-  setToolbarPermissions() {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
-    this.showAddRfq = permissions.includes('write');
-  }
-
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+  buildPayload(extra: any = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         department: { select: { nameCode: true } },
         priority: { select: { codeValue: true } },
@@ -118,15 +108,51 @@ export class PurchaserequisitionComponent {
             preferredVendor: { select: { nameCode: true } }
           }
         }
-      }
-
+      },
+      ...extra
     };
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+    this.showAddRfq = permissions.includes('write');
+  }
+
+  getData(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
     this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
+  viewData(row: any) {
+    if (!row) {
+      this.process_Service.getPurchaseRequisition(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
+      info: {
+        master: 'PR',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   async addData() {
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
       info: {
