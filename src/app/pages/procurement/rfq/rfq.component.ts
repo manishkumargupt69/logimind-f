@@ -98,7 +98,10 @@ export class RfqComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getRfq(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.process_Service.getRfq(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -134,13 +137,21 @@ export class RfqComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
+    this.process_Service.getRfq(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+  buildPayload(extra: any = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         status: {select: {codeValue: true}},
         department: { select: { nameCode: true } },
@@ -158,11 +169,26 @@ export class RfqComponent {
             item: { select: { itemCode: true ,hsnSacCode: true,itemGroupId: true ,itemSubGroupId: true} }
           }
         }
-      }
+      },
+      ...extra
     };
-    this.process_Service.getRfq(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.process_Service.getRfq(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/procurement/rfq/rfq-form'], {
+      info: {
+        master: 'rfq',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
     });
   }
 

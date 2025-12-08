@@ -1200,12 +1200,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onFilePreview(file: UploadedFile) {
     // Handle file preview if needed
-    console.log('Preview file:', file.name);
   }
 
   onFileDownload(file: UploadedFile) {
     // Handle file download if needed
-    console.log('Download file:', file.name);
   }
 
   onFileDelete(fileId: string) {

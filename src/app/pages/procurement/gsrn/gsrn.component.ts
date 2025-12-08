@@ -58,7 +58,10 @@ export class GsrnComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.process_Service.getGsrn(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.process_Service.getGsrn(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -94,13 +97,21 @@ export class GsrnComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
+    this.process_Service.getGsrn(apiPayload).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+  buildPayload(extra: any = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         gsrnDetails: {
           include: {
@@ -108,19 +119,34 @@ export class GsrnComponent {
             itemStatus: { select: { codeValue: true } }
           }
         },
-        vendor: {select: {nameCode: true}},
-        itemNature: {select: {codeValue: true}},
-        branch: {select: {nameCode: true}},
-        store: {select: {storeName: true}},
-        gsrnBasis: {select: {codeValue: true}}
-      }
+        vendor: { select: { nameCode: true } },
+        itemNature: { select: { codeValue: true } },
+        branch: { select: { nameCode: true } },
+        store: { select: { storeName: true } },
+        gsrnBasis: { select: { codeValue: true } }
+      },
+      ...extra
     };
-    this.process_Service.getGsrn(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
   }
 
+  viewData(row: any) {
+    if (!row) {
+      this.process_Service.getGsrn(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/procurement/gsrn/gsrn-form'], {
+      info: {
+        master: 'gsrn',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   async addData() {
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
       info: {
@@ -138,7 +164,7 @@ export class GsrnComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
+    this.router.navigate(['/procurement/gsrn/gsrn-form'], {
       info: {
         master: 'gsrn',
         initialValue: selected,

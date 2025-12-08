@@ -408,7 +408,6 @@ export class ServiceNetworkFormComponent implements OnInit {
   addLegFromInput() {
     if (this.newLegForm.invalid) {
       this.newLegForm.markAllAsTouched();
-      console.log('newLegForm invalid:', this.newLegForm.value);
       return;
     }
     const selectedRoute = this.routeOptions.find(opt => opt.value === this.newLegForm.get('routeId')?.value);
@@ -446,7 +445,6 @@ export class ServiceNetworkFormComponent implements OnInit {
     }));
     this.networkArray.markAsTouched();
     this.form.updateValueAndValidity();
-    console.log('networkArray after push:', this.networkArray.value);
     this.newLegForm.reset({}, { emitEvent: false });
   }
 
@@ -598,7 +596,6 @@ export const networkLastToMatchesToGeoNameValidator: ValidatorFn = (group: Abstr
   if (network && network.length > 0) {
     const lastLeg = network.at(network.length - 1);
     const lastTo = (lastLeg.get('to')?.value || '').toString().trim();
-    console.log('[Validator] lastTo:', lastTo, '| toGeoName:', toGeoName);
     if (lastTo !== toGeoName) {
       return { networkLastToMismatch: true };
     }

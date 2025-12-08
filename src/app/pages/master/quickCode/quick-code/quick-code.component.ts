@@ -145,7 +145,6 @@ export class QuickCodeComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
-    // console.log('selected.clientId:', selected?.clientId, 'userClientId:', userClientId);
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
