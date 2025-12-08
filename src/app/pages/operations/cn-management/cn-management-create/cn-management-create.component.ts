@@ -8,7 +8,6 @@ import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
@@ -57,7 +56,6 @@ interface StepItem {
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    ServiceJobsEmbeddedComponent,
     FileUploadComponent,
     CardModule,
     ButtonModule,
@@ -74,8 +72,7 @@ interface StepItem {
     DynamicFormComponent,
     ProgressBarModule,
     TableModule,
-    DialogModule,
-    ServiceJobsEmbeddedComponent
+    DialogModule
   ],
   providers: [
     ConfirmationService,
@@ -159,7 +156,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   // Form and step properties
   cnForm!: FormGroup;
   currentStep = 1;
-  totalSteps = 9;
+  totalSteps = 7;
   isEditMode = false;
   bookingId: string | null = null;
   minRdd: Date | null = null;
@@ -202,8 +199,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     { label: 'Instructions', command: () => this.goToStep(5) },
     { label: 'Invoice', command: () => this.goToStep(6) },
     { label: 'Documents', command: () => this.goToStep(7) },
-    { label: 'Service Jobs', command: () => this.goToStep(8) },
-    { label: 'Review', command: () => this.goToStep(9) }
   ];
 
   // Dropdown options
@@ -720,7 +715,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { customerId, consignorId, consigneeId } = mockBookingData;
+        const {gcTypeId, customerId, consignorId, consigneeId } = mockBookingData;
+
+        if(gcTypeId) {
+          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcTypeId);
+          if (gcTypeOpt) {
+            this.cnForm.patchValue({ gcTypeId: gcTypeOpt.value });
+          }
+        }
+
         if (customerId) {
           const customerOpt = this.customerOptions.find(opt => opt.value === customerId);
           if (customerOpt) {
@@ -731,6 +734,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             });
           }
         }
+
         if (consignorId) {
           const consignorOpt = this.consignorOptions.find(opt => opt.value === consignorId);
           if (consignorOpt) {
@@ -2277,7 +2281,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               detail: 'Booking request updated successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
+              this.router.navigate(['/operations/cn-management/list']);
             }, 2000);
           } else {
             this.messageService.add({
@@ -2306,7 +2310,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               detail: 'Booking request submitted successfully!'
             });
             setTimeout(() => {
-              this.router.navigate(['/operations/booking-request/list']);
+              this.router.navigate(['/operations/cn-management/list']);
             }, 2000);
           } else {
             this.messageService.add({
@@ -2507,7 +2511,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       sortBy: 'name',
       sortOrder: 'asc',
       filters: {
-        serviceMasterId: { eq: transportServiceTypeId }
+        serviceMasterId: { equals: transportServiceTypeId }
       }
     };
     if (searchTerm) {
@@ -3071,7 +3075,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                     descriptions: true,
                     title: true,
                     sequence: true,
-                    madatory: true
+                    mandatory: true
                   }
                 }
               }
@@ -3219,15 +3223,15 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                   }
                 },
                 "instructions": true,
-                "description": true,
+                "descriptions": true,
                 "TaskMaster": {
                   "select": {
                     "id": true,
                     "name": true,
-                    "description": true,
+                    "descriptions": true,
                     "title": true,
                     "sequence": true,
-                    "madatory": true
+                    "mandatory": true
                   }
                 }
               }

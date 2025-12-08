@@ -100,10 +100,27 @@ ModuleRegistry.registerModules([]);
       [enableRetry]="enableRetry"
       (retry)="onRetryClicked()"
       (add)="add.emit()"
+
       [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB')  && showUpsert"
       [enableUpsert]="!!selectedRow"
       [upsertButtonLabel]="upsertButtonLabel"
+      [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
+
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN')  && button1Show"
+      [button1Label]="button1Label"
+      [button1Icon]="button1Icon"
+      [button1Tooltip]="button1Tooltip"
+      [button1Enable]="!!selectedRow"
+      (button1Function)="button1Function.emit(selectedRow)"
+
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN')  && button2Show"
+      [button2Label]="button2Label"
+      [button2Icon]="button2Icon"
+      [button2Tooltip]="button2Tooltip"
+      [button2Enable]="!!selectedRow"
+      (button2Function)="button2Function.emit(selectedRow)"
+
       (edit)="edit.emit(selectedRow)"
       (view)="view.emit(selectedRow)"
       (customize)="openColumnSettings()"
@@ -302,6 +319,22 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showAdd = true;
   @Input() showUpsert = false;
   @Input() upsertButtonLabel!: string;
+  @Input() upsertButtonIcon: string = 'pi pi-plus';
+
+  @Input() button1Enable: boolean = true;
+  @Input() button1Show: boolean = false;
+  @Input() button1Label: string = '';
+  @Input() button1Icon: string = '';
+  @Input() button1Tooltip: string = '';
+  @Output() button1Function = new EventEmitter<void>();
+
+  @Input() button2Enable: boolean = true;
+  @Input() button2Show: boolean = false;
+  @Input() button2Label: string = '';
+  @Input() button2Icon: string = '';
+  @Input() button2Tooltip: string = '';
+  @Output() button2Function = new EventEmitter<void>();
+
   @Input() showAddCodeType = false;
   @Input() showEdit = true;
   @Input() showDelete = true;

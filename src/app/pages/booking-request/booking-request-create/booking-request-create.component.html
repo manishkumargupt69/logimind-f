@@ -77,6 +77,8 @@
                 <input 
                   pInputText 
                   id="customerPRRef" 
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   formControlName="customerPRRef"
                   placeholder="Enter Customer Reference"
                   class="w-full"
@@ -93,6 +95,9 @@
                 <p-datepicker 
                   id="brDateTime" 
                   formControlName="brDateTime"
+                  [disabled]="isReadOnly"
+                  [showOnFocus]="!isReadOnly"
+                  [readonlyInput]="isReadOnly"
                   dateFormat="dd-M-yy"
                   placeholder="System Date"
                   class="w-full"
@@ -116,6 +121,8 @@
                     [options]="customerOptions" 
                     formControlName="customerId"
                     placeholder="Select Customer Name"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     class="w-full"
                     (onChange)="onCustomerChange($event)"
                     optionLabel="label"
@@ -136,10 +143,12 @@
                     id="customerContractId" 
                     [options]="customerContractOptions" 
                     [readonly]="true"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     formControlName="customerContractId"
                     placeholder="Select Customer Contract"
                     class="w-full readonly-field"
-                    [showClear]="true"
+                    [showClear]="!isReadOnly"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -153,9 +162,9 @@
                   <label for="consignorId">
                     Consignor Name <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
                     <button 
-                      *ngIf="showConsignorConsigneeAddButton"
+                      *ngIf="showConsignorConsigneeAddButton && !isReadOnly"
                       pButton 
-                      type="button" 
+                      type="button"
                       icon="pi pi-user-plus"
                       class="p-button-rounded p-button-primary"
                       style="
@@ -173,6 +182,8 @@
                   [options]="consignorOptions" 
                   formControlName="consignorId"
                   placeholder="Select Consignor"
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   class="w-full"
                   (onChange)="onConsignorChange($event)"
                   optionLabel="label"
@@ -192,6 +203,8 @@
                   <input 
                     pInputText 
                     id="consignorAddress" 
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     formControlName="consignorAddress"
                     placeholder="Enter Consignor Address"
                     rows="3"
@@ -207,9 +220,10 @@
                   <label for="consigneeId">
                     Consignee Name <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
                     <button 
-                      *ngIf="showConsignorConsigneeAddButton"
+                      *ngIf="showConsignorConsigneeAddButton && !isReadOnly"
                       pButton 
                       type="button" 
+                      [disabled]="isReadOnly"
                       icon="pi pi-user-plus"
                       class="p-button-rounded p-button-primary"
                       style="
@@ -227,6 +241,8 @@
                     [options]="consigneeOptions" 
                     formControlName="consigneeId"
                     placeholder="Select Consignee"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     class="w-full"
                     (onChange)="onConsigneeChange($event)"
                     optionLabel="label"
@@ -246,6 +262,8 @@
                   <input 
                     pInputText 
                     id="consigneeAddress" 
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     formControlName="consigneeAddress"
                     placeholder="Enter Consignee Address"
                     rows="3"
@@ -266,6 +284,8 @@
                   id="transportServiceTypeId" 
                   [options]="transportServiceTypeOptions" 
                   formControlName="transportServiceTypeId"
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   placeholder="Select Service (FTL, PTL etc.)"
                  class="w-full"
                   optionLabel="label"
@@ -290,6 +310,8 @@
                   placeholder="Select Sub Service"
                   class="w-full"
                   optionLabel="label"
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   (onChange)="onSubServiceChange($event);"
                   optionValue="value"
                   [filter]="'true'"
@@ -311,6 +333,8 @@
                   placeholder="Select Risk Cover (Carrier or Customer)"
                     class="w-full"
                   optionLabel="label"
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   optionValue="value"
                   [filter] = "'true'"
                   (onFilter)="onRiskCoverTypeahead($event)"
@@ -331,6 +355,9 @@
                     formControlName="pickupDateTime"
                     dateFormat="dd-M-yy"
                     placeholder="PickUp Date"
+                    [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly"
                     class="w-full"
                     [minDate]="isEditMode ? null : today"
                     [style]="{
@@ -352,6 +379,9 @@
                     formControlName="edd"
                     dateFormat="dd-M-yy"
                     (onSelect)="getRDDMinDate($event)"
+                    [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly"
                     [minDate]="isEditMode ? null : today"
                     placeholder="System Calculated"
                     class="w-full"
@@ -360,7 +390,6 @@
                       'maxWidth': '24.5rem',
                       'width': '100%'
                     }"
-                    readonly
                   ></p-datepicker>
                 </div>
                 
@@ -374,6 +403,9 @@
                     dateFormat="dd-M-yy"
                     placeholder="Select RDD (Cannot be earlier than EDD)"
                     class="w-full"
+                    [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly"
                     [minDate]="isEditMode ? null : minRdd"
                     [style]="{
                       'minHeight': '2.5rem',
@@ -385,17 +417,6 @@
                     RDD is required and cannot be earlier than EDD
                   </div>
                 </div>
-
-                <div class="form-field" *ngIf="isFieldVisible('needPickup')">
-                  <label for="needPickup">
-                    Need Pickup Request
-                  </label>
-                  <p-checkbox 
-                    id="needPickup" 
-                    formControlName="needPickup"
-                    binary="true"
-                  ></p-checkbox>
-                </div>
                 
                 <div class="form-field" *ngIf="isFieldVisible('bookingBranchId')">
                   <label for="bookingBranchId">
@@ -405,7 +426,8 @@
                     pInputText 
                     id="bookingBranchId" 
                     [value]="bookingLocationDisplay" 
-                    readonly
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     class="w-full readonly-field"
                     placeholder="Booking Branch"
                   />
@@ -419,12 +441,13 @@
                   </label>
                   <p-select 
                     id="servingBranchId" 
-                    [readonly]="true"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     [options]="servingBranchOptions" 
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
                     class="w-full readonly-field"
-                    [showClear]="true"
+                    [showClear]="!isReadOnly"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -452,21 +475,22 @@
                   </label>
                   <p-select 
                     id="deliveryBranchId" 
-                    [readonly]="true"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
                     [options]="deliveryBranchOptions" 
                     formControlName="deliveryBranchId"
                     placeholder="Select Delivery Branch"
                     class="w-full readonly-field"
                     optionLabel="label"
                     optionValue="value"
-                    [showClear]="true"
+                    [showClear]="!isReadOnly"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                     Delivery Branch is required
                   </div>
                 </div>
 
-                <div class="form-field" *ngIf="isFieldVisible('brStatusId')">
+                <div class="form-field" *ngIf="false && isFieldVisible('brStatusId')">
                     <label for="brStatusId">
                       BR Status
                     </label>
@@ -489,12 +513,43 @@
                         [options]="bookingStatusOptions" 
                         formControlName="brStatusId"
                         class="w-full"
+                        [disabled]="isReadOnly"
+                        [readonly]="isReadOnly"
                         optionLabel="label"
                         optionValue="value"
-                        [showClear]="true"
+                        [showClear]="!isReadOnly"
                       ></p-select>
                     
                     </ng-container>
+                </div>
+
+
+                <div class="form-field" *ngIf="isFieldVisible('needPickup')">
+                  <label for="needPickup">
+                    Need Pickup Request
+                  </label>
+                  <p-checkbox 
+                    id="needPickup" 
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
+                    formControlName="needPickup"
+                    (onChange)="onCheckboxNeedPickupChange()"
+                    binary="true"
+                  ></p-checkbox>
+                </div>
+
+                <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
+                  <label for="pickupByConsignee">
+                    Pickup By Consignee
+                  </label>
+                  <p-checkbox 
+                    id="pickupByConsignee" 
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
+                    formControlName="pickupByConsignee"
+                    (onChange)="onCheckboxPickupByConsigneeChange()"
+                    binary="true"
+                  ></p-checkbox>
                 </div>
 
 
@@ -508,7 +563,9 @@
                   formControlName="BookingService"
                   placeholder="Select Additional Services"
                     class="w-full"
-                  [showClear]="true"
+                  [showClear]="!isReadOnly"
+                  [disabled]="isReadOnly"
+                  [readonly]="isReadOnly"
                   (onChange)="onBookingServiceChange($event)"
                   [filter]="true"
                   (onFilter)="onServiceTypeDropdownTypeahead($event)"
@@ -558,6 +615,7 @@
                 <h4>Shipment Details</h4>
                 <button 
                   pButton 
+                  *ngIf="!isReadOnly"
                   type="button" 
                   label="Add Shipment" 
                   icon="pi pi-plus" 
@@ -778,7 +836,7 @@
                   class="w-full"
                   optionLabel="label"
                   optionValue="value"
-                        [showClear]="true"
+                        [showClear]="!isReadOnly"
                 ></p-select>
                 <div class="error-message" *ngIf="tempShipmentForm.get('isHazardous')?.invalid && tempShipmentForm.get('isHazardous')?.touched">
                   Hazardous selection is required
@@ -788,6 +846,7 @@
                     <div class="form-field">
                       <button 
                         pButton 
+                        *ngIf="!isReadOnly"
                         type="button" 
                         label="Save" 
                         icon="pi pi-check" 
@@ -797,6 +856,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Cancel" 
                         icon="pi pi-times" 
                         class="p-button-outlined p-button-secondary"
@@ -842,6 +902,7 @@
                       <td>
                         <button 
                           pButton 
+                          *ngIf="!isReadOnly"
                           type="button" 
                           icon="pi pi-pencil" 
                           class="p-button-rounded p-button-info p-button-text"
@@ -851,6 +912,7 @@
                         <button 
                           pButton 
                           type="button" 
+                          *ngIf="!isReadOnly"
                           icon="pi pi-trash" 
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeShipmentDetail(i)"
@@ -878,6 +940,7 @@
                 <button 
                   pButton 
                   type="button" 
+                  *ngIf="!isReadOnly"
                   label="Add Charge" 
                   icon="pi pi-plus" 
                   class="p-button-outlined p-button-success"
@@ -940,7 +1003,7 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
-                      [showClear]="true"
+                      [showClear]="!isReadOnly"
                   ></p-select>
                       <div class="error-message" *ngIf="tempChargeForm.get('chargeable')?.invalid && tempChargeForm.get('chargeable')?.touched">
                         select chargeable 
@@ -1044,6 +1107,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Save" 
                         icon="pi pi-check" 
                         class="p-button-success"
@@ -1052,6 +1116,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Cancel" 
                         icon="pi pi-times" 
                         class="p-button-outlined p-button-secondary"
@@ -1079,7 +1144,7 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
-                    <tr>
+                    <tr [class.auto-populated]="charge.get('isAutoPopulated')?.value">
                       <td>{{ charge.get('chargeName')?.value }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
@@ -1091,6 +1156,7 @@
                       <td>
                         <button 
                           pButton 
+                          *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly"
                           type="button" 
                           icon="pi pi-pencil" 
                           class="p-button-rounded p-button-info p-button-text"
@@ -1099,12 +1165,16 @@
                         ></button>
                         <button 
                           pButton 
+                          *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly"
                           type="button" 
                           icon="pi pi-trash" 
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"
                           pTooltip="Delete Charge"
                         ></button>
+                        <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
+                          <i class="pi pi-lock"></i> Read-only
+                        </span>
                       </td>
                     </tr>
                   </ng-template>
@@ -1149,6 +1219,7 @@
                   pButton 
                   type="button" 
                   label="Add Article" 
+                  *ngIf="!isReadOnly"
                   icon="pi pi-plus" 
                   class="p-button-outlined p-button-success"
                   (click)="addArticle()"
@@ -1289,6 +1360,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Add" 
                         icon="pi pi-check" 
                         class="p-button-success"
@@ -1297,6 +1369,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Cancel" 
                         icon="pi pi-times" 
                         class="p-button-outlined p-button-secondary"
@@ -1339,6 +1412,7 @@
                           pButton 
                           type="button" 
                           icon="pi pi-pencil" 
+                          *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text"
                           (click)="editArticle(i)"
                           pTooltip="Edit Article"
@@ -1346,6 +1420,7 @@
                         <button 
                           pButton 
                           type="button" 
+                          *ngIf="!isReadOnly"
                           icon="pi pi-trash" 
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeArticle(i)"
@@ -1375,6 +1450,7 @@
                   pButton 
                   type="button" 
                   label="Add Instruction" 
+                  *ngIf="!isReadOnly"
                   icon="pi pi-plus" 
                   class="p-button-outlined p-button-success"
                   (click)="addInstruction()"
@@ -1397,7 +1473,7 @@
                         class="w-full"
                         optionLabel="label"
                         optionValue="value"
-                        [showClear]="true"
+                        [showClear]="!isReadOnly"
                 ></p-select>
                       <div class="error-message" *ngIf="tempInstructionForm.get('instructionType')?.invalid && tempInstructionForm.get('instructionType')?.touched">
                         Instruction Type is required
@@ -1439,6 +1515,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Save" 
                         icon="pi pi-check" 
                         class="p-button-success"
@@ -1447,6 +1524,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Cancel" 
                         icon="pi pi-times" 
                         class="p-button-outlined p-button-secondary"
@@ -1471,20 +1549,12 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-instruction let-i="rowIndex">
                     <tr [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
-                      <!-- <td>
-                        <span *ngIf="instruction.get('isAutoPopulated')?.value" class="auto-badge">
-                          <i class="pi pi-box"></i> Goods
-                        </span>
-                        <span *ngIf="!instruction.get('isAutoPopulated')?.value" class="manual-badge">
-                          <i class="pi pi-plus-circle"></i> Custom
-                        </span>
-                      </td> -->
                       <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
                       <td>{{ instruction.get('instructionName')?.value }}</td>
                       <td>{{ instruction.get('description')?.value }}</td>
                       <td>
                         <button 
-                          *ngIf="!instruction.get('isAutoPopulated')?.value"
+                          *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly"
                           pButton 
                           type="button" 
                           icon="pi pi-pencil" 
@@ -1493,7 +1563,7 @@
                           pTooltip="Edit Instruction"
                         ></button>
                         <button 
-                          *ngIf="!instruction.get('isAutoPopulated')?.value"
+                          *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly"
                           pButton 
                           type="button" 
                           icon="pi pi-trash" 
@@ -1524,6 +1594,7 @@
                   pButton 
                   type="button" 
                   label="Add Invoice" 
+                  *ngIf="!isReadOnly"
                   icon="pi pi-plus" 
                   class="p-button-outlined p-button-success"
                   (click)="addInvoice()"
@@ -1596,8 +1667,7 @@
                         [options]="eWaybillOptions"
                         placeholder="Select e-Waybill"
                         class="w-full"
-                        [showClear]="true"
-                        [showClear]="true"
+                        [showClear]="!isReadOnly"
                       ></p-select>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('eWaybill')?.invalid && tempInvoiceForm.get('eWaybill')?.touched">
                         e-Waybill is required
@@ -1630,6 +1700,7 @@
                         pButton 
                         type="button" 
                         label="Save" 
+                        *ngIf="!isReadOnly"
                         icon="pi pi-check" 
                         class="p-button-success"
                         (click)="saveInvoice()"
@@ -1637,6 +1708,7 @@
                       <button 
                         pButton 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         label="Cancel" 
                         icon="pi pi-times" 
                         class="p-button-outlined p-button-secondary"
@@ -1672,6 +1744,7 @@
                           pButton 
                           type="button" 
                           icon="pi pi-pencil" 
+                          *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text"
                           (click)="editInvoice(i)"
                           pTooltip="Edit Invoice"
@@ -1679,6 +1752,7 @@
                         <button 
                           pButton 
                           type="button" 
+                          *ngIf="!isReadOnly"
                           icon="pi pi-trash" 
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeInvoice(i)"
@@ -1733,9 +1807,9 @@
             <!-- <h5 class="step-title">Service Jobs</h5> -->
             <div class="service-jobs-section">
               <p class="step-description">Booking Execution Plan</p>
-              <app-service-jobs-embedded 
-                [BookingService]="prepareAllServicesSelection()"
-                [jobList]="jobList"
+              <app-service-jobs-embedded
+                [bookingJobs]="bookingJobs"
+                (bookingJobsChange)="onBookingJobsUpdated($event)"
                 (navigateToStep)="goToStep($event)">
               </app-service-jobs-embedded>
             </div>
@@ -2031,6 +2105,7 @@
       <div class="footer-left">
         <button 
           pButton 
+          *ngIf="!isBookingSubmitted"
           type="button" 
           label="Save as Draft" 
           icon="pi pi-save" 
@@ -2040,10 +2115,10 @@
       </div>
       
       <div class="footer-center">
-                 <button 
+       <button 
          pButton 
          type="button" 
-         [label]="isEditMode ? 'Update' : 'Submit'"
+         [label]="'Submit'"
          icon="pi pi-check" 
          [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
          (click)="onSubmit()"
