@@ -1540,7 +1540,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }, {} as any);
 
     // Force statusId for purchaserequisition if submit: true is not present
-    if (this.master === 'purchaserequisition' && !finalPayload.submit) {
+    if (this.master === 'PR' && !finalPayload.submit) {
       finalPayload.statusId = '996bd5e4-ee5d-440a-9f58-f6a2c3d8e686';
     }
 
@@ -4662,7 +4662,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   private setupPRDetailsTotalAmountSync(): void {
-    if (this.master !== 'purchaserequisition') return;
+    if (this.master !== 'PR') return;
     const prDetailsField = this.tabularFields?.find(f => f.name === 'prDetails');
     if (!prDetailsField) return;
     const tabularForm = this.tabularForms['prDetails'];
@@ -4694,7 +4694,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
   private updateTotalAmountFromPRDetails(): void {
-    if (this.master !== 'purchaserequisition') return;
+    if (this.master !== 'PR') return;
     const prDetailsRows = this.tabularFieldData['prDetails'] || [];
     let total = 0;
     for (const row of prDetailsRows) {

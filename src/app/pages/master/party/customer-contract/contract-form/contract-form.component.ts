@@ -73,6 +73,12 @@ export class ContractFormComponent implements OnInit {
       optionLabel: (item: any) => `${item.code} - ${item.name}`,
       optionValue: 'name',
       payload: {}
+    },
+    'ShipPoint': {
+      endpoint: 'shipPoint/search-shipPoint',
+      optionLabel: (item: any) => item.name,
+      optionValue: 'name',
+      payload: {}
     }
   };
   fileUploadConfig: FileUploadConfig = {
@@ -156,8 +162,16 @@ export class ContractFormComponent implements OnInit {
     this.loadCustomers();
     this.loadMaterialType();
     this.loadVehicleType();
-    this.geoTypeOptions = Object.keys(this.geoTypeEndpoints).map(key => ({ label: key, value: key }));
+    // this.geoTypeOptions = Object.keys(this.geoTypeEndpoints).map(key => ({ label: key, value: key }));
     this.geoTypeChangeListener();
+
+     // Fetch geoType options
+    this.http.post<any>(
+      environment.baseUrl + 'quick/search-generalCode',
+      { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe(res => {
+      this.geoTypeOptions = res?.data?.data?.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
+    });
 
     // Autofill logic for edit mode
     let initialValue: any = null;
