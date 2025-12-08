@@ -17,12 +17,12 @@ export const PROCUREMENT_ROUTES: Routes = [
     children: [
       {
         path: 'purchaserequisition',
-        data: { breadcrumb: 'Purchase Requisition' },
+        data: { breadcrumb: 'PR' },
         component: PurchaserequisitionComponent
       },
       {
         path: 'purchaserequisition/purchaserequisition-form',
-        data: { breadcrumb: 'Purchase Requisition Form' },
+        data: { breadcrumb: 'PR Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
       },
@@ -71,7 +71,7 @@ export const PROCUREMENT_ROUTES: Routes = [
       },
       {
         path: 'prTable',
-        data: { breadcrumb: 'PR Table Form' },
+        data: { breadcrumb: 'PR Form' },
         component: PrTableComponent
       },
     ]

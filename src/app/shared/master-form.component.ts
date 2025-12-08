@@ -226,7 +226,8 @@ export class MasterFormComponent {
       'codeType': '/master/quick-code/quick-code',
       'fleet Traffic': '/master/party/fleet-traffic',
       'HSN Code': '/master/item/hsncode',
-      'employee': '/master/config/employee'
+      'employee': '/master/config/employee',
+      'gsrn': '/procurement/gsrn'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

@@ -1,4 +1,4 @@
-<div class="p-card">
+<div class="card w-full mt-1.5 p-8">
   <div class="hub-header">
     <div class="hub-header-content">
       <div class="hub-title-section">
@@ -7,13 +7,6 @@
           <span>Hub Receipt <span class="hub-title-divider">/</span> Scan In</span>
         </h2>
         <div class="hub-subtitle">Receive and scan consignments arriving at the hub</div>
-      </div>
-      <div class="hub-header-meta">
-        <div><b>Receipt #:</b> HR-20251023-001</div>
-        <div><b>Trip #:</b> 001</div>
-        <div><b>Vehicle #:</b> UP32AB1234</div>
-        <div><b>Date:</b> 23-Oct-2025 10:30 AM</div>
-        <div><b>Location:</b> NCR Hub</div>
       </div>
     </div>
   </div>
@@ -107,10 +100,10 @@
           <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." />
           <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"></button>
         </div>
-        <div class="modern-action-buttons">
-          <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" (click)="onMarkDamage()"></button>
-          <button pButton type="button" label="Select All" icon="pi pi-check" class="p-button-success" (click)="onSelectAll()"></button>
-          <button pButton type="button" label="Mark Missing" icon="pi pi-times" class="p-button-warning" (click)="onMarkMissing()"></button>
+        <div class="action-btn-group">
+          <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="action-btn action-btn-red" (click)="onMarkDamage()"></button>
+          <button pButton type="button" label="Select All" icon="pi pi-check" class="action-btn action-btn-green" (click)="onSelectAll()"></button>
+          <button pButton type="button" label="Mark Missing" icon="pi pi-times" class="action-btn action-btn-blue" (click)="onMarkMissing()"></button>
         </div>
       </div>
     </div>
@@ -120,7 +113,7 @@
         <p-table [value]="expectedConsignments" selectionMode="multiple" [(selection)]="selectedConsignments" dataKey="packageNumber" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
-              <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+              <th style="width: 18.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
               <th>Package Type</th>
               <th>GHU#/CN#</th>
               <th>Package#</th>

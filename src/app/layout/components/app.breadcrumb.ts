@@ -73,7 +73,6 @@ export class AppBreadcrumb implements AfterViewInit {
 
     private updateBreadcrumbs() {
         const url = this.router.url.split('?')[0].split('#')[0];
-        console.log('[Breadcrumb Debug] Current route:', url);
 
         // Recursively search the menu tree for the deepest match by routeLink or componentName
         function findPath(menu: any[], matcher: (item: any) => boolean, path: any[] = []): any[] | null {
@@ -104,7 +103,6 @@ export class AppBreadcrumb implements AfterViewInit {
             return false;
         };
         let breadcrumbPath = findPath(this.sidebarMenuTree, matcher) || [];
-        console.log('[Breadcrumb Debug] Matched breadcrumb path:', breadcrumbPath.map(i => ({ label: i.label, routerLink: i.routerLink, componentName: i.componentName })));
         // Only show breadcrumbs if the last item in the path has a routerLink that matches the current route exactly
         let breadcrumbs: Breadcrumb[] = [];
         if (

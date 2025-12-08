@@ -3,56 +3,107 @@
     <div class="grid grid-cols-12 gap-6">
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
-            <label class="form-label">Contract Name <span class="required-mark">*</span></label>
-            <input formControlName="contractName" type="text" placeholder="Name" class="form-input" />
+            <label for="contractName" class="form-label">Contract Name <span class="required-mark">*</span></label>
+            <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="contractName" type="text" placeholder="Name" class="form-input" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Contract Description <span class="required-mark">*</span></label>
-            <input formControlName="contractDescription" type="text" placeholder="Contract Description"
+            <label for="contractDescription" class="form-label">Contract Description <span class="required-mark">*</span></label>
+            <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="contractDescription" type="text" placeholder="Contract Description"
                 class="form-input" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Customer Project Name <span class="required-mark">*</span></label>
-            <input formControlName="customerProjectName" type="text" placeholder="Customer Project Name"
+            <label for="customerProjectName" class="form-label">Customer Project Name <span class="required-mark">*</span></label>
+            <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="customerProjectName" type="text" placeholder="Customer Project Name"
                 class="form-input" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">RFP Number <span class="required-mark">*</span></label>
-            <input formControlName="rfpNumber" type="text" placeholder="RFP Number" class="form-input" />
+            <label for="rfpNumber" class="form-label">RFP Number <span class="required-mark">*</span></label>
+            <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rfpNumber" type="text" placeholder="RFP Number" class="form-input" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">RFP Date <span class="required-mark">*</span></label>
-            <input formControlName="rfpDate" type="date" class="form-input" />
+            <label for="rfpDate" class="form-label">RFP Date <span class="required-mark">*</span></label>
+            <p-datepicker 
+                id="rfpDate" 
+                formControlName="rfpDate"
+                dateFormat="dd-M-yy"
+                placeholder="Select RFP Date"
+                class="w-full"
+                [disabled]="isReadOnly"
+                [showOnFocus]="!isReadOnly"
+                [readonlyInput]="isReadOnly"
+                [style]="{
+                'minHeight': '2.5rem',
+                'maxWidth': '24.5rem',
+                'width': '100%'
+                }"
+            >
+            </p-datepicker>
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Category</label>
-            <p-dropdown class="form-dropdown" formControlName="categoryId" [options]="categories" optionLabel="label"
+            <label for="categoryId" class="form-label">Category</label>
+            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" class="form-dropdown" formControlName="categoryId" [options]="categories" optionLabel="label"
                 optionValue="value" placeholder="Select Category"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Contract Start Date <span class="required-mark">*</span></label>
-            <input formControlName="contractStartDate" type="date" class="form-input" />
+            <label for="contractStartDate" class="form-label">Contract Start Date <span class="required-mark">*</span></label>
+            <p-datepicker 
+                    id="contractStartDate" 
+                    formControlName="contractStartDate"
+                    dateFormat="dd-M-yy"
+                    placeholder="Select Contract Start Date"
+                    class="w-full"
+                    [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly"
+                    [style]="{
+                      'minHeight': '2.5rem',
+                      'maxWidth': '24.5rem',
+                      'width': '100%'
+                    }"
+                  >
+            </p-datepicker>
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Contract End Date <span class="required-mark">*</span></label>
-            <input formControlName="contractEndDate" type="date" class="form-input" />
+            <label for="contractEndDate" class="form-label">Contract End Date <span class="required-mark">*</span></label>
+            <p-datepicker 
+                    id="contractEndDate" 
+                    formControlName="contractEndDate"
+                    dateFormat="dd-M-yy"
+                    placeholder="Select Contract End Date"
+                    class="w-full"
+                    [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly"
+                    [style]="{
+                      'minHeight': '2.5rem',
+                      'maxWidth': '24.5rem',
+                      'width': '100%'
+                    }"
+                  >
+            </p-datepicker>
         </div>
 
         <div class="col-span-3 form-field checkbox-field">
-            <label class="form-label">Standard Contract</label>
-            <input formControlName="standardContract" type="checkbox" />
+            <label for="standardContract" class="form-label">Standard Contract</label>
+            <p-checkbox 
+                    id="standardContract" 
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
+                    formControlName="standardContract"
+                    binary="true"
+            ></p-checkbox>
         </div>
 
         <div class="col-span-3 form-field">
-            <label class="form-label">Customer</label>
-            <p-dropdown class="form-dropdown" formControlName="customerId" [options]="customers" optionLabel="label"
+            <label for="customerId" class="form-label">Customer</label>
+            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" class="form-dropdown" formControlName="customerId" [options]="customers" optionLabel="label"
                 optionValue="value" placeholder="Select Customer"></p-dropdown>
         </div>
     </div>
@@ -64,73 +115,103 @@
             <div class="form-row">
                 <!-- Rate Chart Inputs -->
                 <div class="form-field col-span-3">
-                    <label class="form-label">Rate Basis</label>
-                    <p-dropdown formControlName="rateBasisCodeId" [options]="rateBasisCodeOptions" optionLabel="label"
+                    <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rateBasisCodeId" [options]="rateBasisCodeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Rate Basis" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Charge Type</label>
-                    <p-dropdown formControlName="chargeTypeId" [options]="chargeTypeOptions" optionLabel="label"
+                    <label for="chargeTypeId" class="form-label">Charge Type</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeTypeId" [options]="chargeTypeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Charge Type" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Service</label>
-                    <p-dropdown formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
+                    <label for="serviceId" class="form-label">Service</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Service" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Sub Service</label>
-                    <p-dropdown formControlName="subServiceId" [options]="subServiceIdOptions" optionLabel="label"
+                    <label for="subServiceId" class="form-label">Sub Service</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="subServiceId" [options]="subServiceIdOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Sub Service" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Material Type</label>
-                    <p-dropdown formControlName="materialTypeId" [options]="materialTypes" optionLabel="label"
+                    <label for="materialTypeId" class="form-label">Material Type</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="materialTypeId" [options]="materialTypes" optionLabel="label"
                         optionValue="value" placeholder="Select Material Type" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Vehicle Type</label>
-                    <p-dropdown formControlName="vehicleTypeId" [options]="vehicleTypes" optionLabel="label"
+                    <label for="vehicleTypeId" class="form-label">Vehicle Type</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vehicleTypeId" [options]="vehicleTypes" optionLabel="label"
                         optionValue="value" placeholder="Select Vehicle Type" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Geo Type</label>
-                    <p-dropdown formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
+                    <label for="geoType" class="form-label">Geo Type</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select Geo Type"
                         class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">From Geo Name</label>
-                    <p-dropdown formControlName="fromGeoName" [options]="fromGeoNameOptions" optionLabel="label"
+                    <label for="fromGeoName" class="form-label">From Geo Name</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="fromGeoName" [options]="fromGeoNameOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select From Geo Name" class="form-dropdown"
                         (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">To Geo Name</label>
-                    <p-dropdown formControlName="toGeoName" [options]="toGeoNameOptions" optionLabel="label"
+                    <label for="toGeoName" class="form-label">To Geo Name</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="toGeoName" [options]="toGeoNameOptions" optionLabel="label"
                         optionValue="value" [filter]="true" placeholder="Select To Geo Name" class="form-dropdown"
                         (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Start Date</label>
-                    <input formControlName="startDate" type="date" class="form-input" />
+                    <label for="startDate" class="form-label">Start Date</label>
+                    <p-datepicker 
+                            id="startDate" 
+                            formControlName="startDate"
+                            dateFormat="dd-M-yy"
+                            placeholder="Select Start Date"
+                            class="w-full"
+                            [disabled]="isReadOnly"
+                            [showOnFocus]="!isReadOnly"
+                            [readonlyInput]="isReadOnly"
+                            [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }"
+                        >
+                    </p-datepicker>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">End Date</label>
-                    <input formControlName="endDate" type="date" class="form-input" />
+                    <label for="endDate" class="form-label">End Date</label>
+                    <p-datepicker 
+                            id="endDate" 
+                            formControlName="endDate"
+                            dateFormat="dd-M-yy"
+                            placeholder="Select End Date"
+                            class="w-full"
+                            [disabled]="isReadOnly"
+                            [showOnFocus]="!isReadOnly"
+                            [readonlyInput]="isReadOnly"
+                            [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }"
+                        >
+                    </p-datepicker>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Freight Rate</label>
-                    <input formControlName="freightRate" type="number" step="0.01" min="0" class="form-input"
+                    <label for="freightRate" class="form-label">Freight Rate</label>
+                    <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="freightRate" type="number" step="0.01" min="0" class="form-input"
                         placeholder="Freight Rate" />
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="p-button p-button-success" [disabled]="rateChartInputForm.invalid"
+                    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success" [disabled]="rateChartInputForm.invalid"
                         (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
                         {{ rateChartEditIndex !== null ? 'Update' : 'Add' }}
                     </button>
-                    <button *ngIf="rateChartEditIndex !== null" type="button" class="p-button p-button-secondary ml-2"
+                    <button *ngIf="!isReadOnly && rateChartEditIndex !== null" pButton type="button" class="p-button p-button-secondary ml-2"
                         (click)="cancelRateChartEdit()">
                         Cancel
                     </button>
@@ -173,9 +254,9 @@
                         <td>{{ rate.value.freightRate }}</td>
                         <td>
                             <div class="action-btn-group">
-                                <button type="button" class="action-btn action-btn-blue" (click)="editRateChart(i)"><i
+                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-blue" (click)="editRateChart(i)"><i
                                         class="pi pi-pencil"></i></button>
-                                <button type="button" class="action-btn action-btn-red" (click)="deleteRateChart(i)"><i
+                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-red" (click)="deleteRateChart(i)"><i
                                         class="pi pi-trash"></i></button>
                             </div>
                         </td>
@@ -191,39 +272,45 @@
             <h3 class="font-semibold mb-2">Liabilities</h3>
             <div class="form-row">
                 <div class="form-field col-span-3">
-                    <label class="form-label">Main Clause</label>
-                    <p-dropdown formControlName="mainClauseCodeId" [options]="mainClauseCodeOptions" optionLabel="label"
+                    <label for="mainClauseCodeId" class="form-label">Main Clause</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="mainClauseCodeId" [options]="mainClauseCodeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Main Clause" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Sub Clause</label>
-                    <p-dropdown formControlName="subClauseCodeId" [options]="subClauseCodeOptions" optionLabel="label"
+                    <label for="subClauseCodeId" class="form-label">Sub Clause</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="subClauseCodeId" [options]="subClauseCodeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Sub Clause" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Applicable</label>
-                    <input formControlName="applicable" type="checkbox" />
+                    <label for="applicable" class="form-label">Applicable</label>
+                    <p-checkbox 
+                            id="applicable" 
+                            [disabled]="isReadOnly"
+                            [readonly]="isReadOnly"
+                            formControlName="applicable"
+                            binary="true"
+                    ></p-checkbox>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Rate</label>
-                    <input formControlName="rate" type="number" min="0" class="form-input" />
+                    <label for="rate" class="form-label">Rate</label>
+                    <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rate" type="number" min="0" class="form-input" />
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Rate UoM</label>
-                    <p-dropdown formControlName="rateUoMCodeId" [options]="rateUoMCodeOptions" optionLabel="label"
+                    <label for="rateUoMCodeId" class="form-label">Rate UoM</label>
+                    <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rateUoMCodeId" [options]="rateUoMCodeOptions" optionLabel="label"
                         optionValue="value" placeholder="Select Rate UoM" class="form-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">Clause Details</label>
-                    <input formControlName="clauseDetails" type="text" class="form-input"
+                    <label for="clauseDetails" class="form-label">Clause Details</label>
+                    <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="clauseDetails" type="text" class="form-input"
                         placeholder="Clause Details" />
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="p-button p-button-success" [disabled]="liabilitiesInputForm.invalid"
+                    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success" [disabled]="liabilitiesInputForm.invalid"
                         (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
                         {{ liabilityEditIndex !== null ? 'Update' : 'Add' }}
                     </button>
-                    <button *ngIf="liabilityEditIndex !== null" type="button" class="p-button p-button-secondary ml-2"
+                    <button *ngIf="!isReadOnly && liabilityEditIndex !== null" pButton type="button" class="p-button p-button-secondary ml-2"
                         (click)="cancelLiabilityEdit()">
                         Cancel
                     </button>
@@ -248,16 +335,15 @@
                     <tr>
                         <td>{{ getMainClauseLabel(liab.value.mainClauseCodeId) }}</td>
                         <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
-                        <td><input type="checkbox" [checked]="liab.value.applicable" disabled class="checkbox-center" />
-                        </td>
+                        <td>{{ liab.value.applicable ? 'Yes' : 'No' }}</td>
                         <td>{{ liab.value.rate }}</td>
                         <td>{{ getRateUoMLabel(liab.value.rateUoMCodeId) }}</td>
                         <td>{{ liab.value.clauseDetails }}</td>
                         <td>
-                            <div class="action-btn-group">
-                                <button type="button" class="action-btn action-btn-blue" (click)="editLiability(i)"><i
+                            <div *ngIf="!isReadOnly" class="action-btn-group">
+                                <button pButton type="button" class="action-btn action-btn-blue" (click)="editLiability(i)"><i
                                         class="pi pi-pencil"></i></button>
-                                <button type="button" class="action-btn action-btn-red" (click)="deleteLiability(i)"><i
+                                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteLiability(i)"><i
                                         class="pi pi-trash"></i></button>
                             </div>
                         </td>
@@ -276,25 +362,51 @@
         </app-file-upload>
     </div>
 
+    <div *ngIf="isReadOnly" class="divider my-8">
+        <div class="tabular-table-container mt-4">
+            <p-table [value]="contractVersions">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Contract Version</th>
+                        <th>Version Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-c let-i="rowIndex">
+                    <tr>
+                        <td>{{ c.versionNo }}</td>
+                        <td>{{ c.versionDate | date:'dd-M-yyyy' }}</td>
+                        <td>
+                            <div class="action-btn-group">
+                                <button pButton type="button" pTooltip="View Version" class="action-btn action-btn-blue" (click)="showContractVersion(i)"><i
+                                        class="pi pi-eye"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
     <!-- Fixed Bottom Submit -->
     <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
         <div class="flex gap-2 flex-grow justify-start">
-            <button type="button" class="p-button p-button-primary" (click)="onReset()">
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
                 <i class="pi pi-refresh mr-1"></i> Reset
             </button>
-            <button type="button" class="p-button p-button-primary" (click)="onCancel()">
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
                 <i class="pi pi-times mr-1"></i> Cancel
             </button>
         </div>
         <div class="flex gap-2">
-            <button type="submit" class="p-button p-button-primary"
-                [disabled]="!isFormValid() || (isEditMode && isSubmitted)" *ngIf="isEditMode">
+            <button *ngIf="isEditMode && !isReadOnly" pButton type="submit" class="p-button p-button-primary"
+                [disabled]="!isFormValid() || (isEditMode && isSubmitted)">
                 <i class="pi pi-check mr-1"></i> Update
             </button>
-            <button type="submit" class="p-button p-button-primary" [disabled]="!isFormValid()" *ngIf="!isEditMode">
+            <button *ngIf="!isReadOnly && !isEditMode" pButton type="submit" class="p-button p-button-primary" [disabled]="!isFormValid()">
                 <i class="pi pi-check mr-1"></i> Add
             </button>
-            <button type="button" class="p-button p-button-primary" [disabled]="!isFormValid() ||(isEditMode && isSubmitted)"
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" [disabled]="!isFormValid() ||(isEditMode && isSubmitted)"
                 (click)="onSubmit(true)">
                 <i class="pi pi-check mr-1"></i>Submit
             </button>
