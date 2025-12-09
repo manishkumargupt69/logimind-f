@@ -7987,7 +7987,7 @@ export class MasterFieldConfigService {
               transformType: 'capitalize'
             },
             {
-              name: 'vendorTypeId',
+              name: 'vendorTypes',
               label: 'Vendor Type',
               colClass: 'col-span-3',
               config: {
@@ -8004,25 +8004,6 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor Type'
-            },
-            {
-              name: 'vendorStatusId',
-              label: 'Vendor Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Vendor status is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Vendor Status'
             },
             {
               name: 'panVerified',
@@ -13531,25 +13512,6 @@ export class MasterFieldConfigService {
               placeholder: 'RFQ Date'
             },
             {
-              name: 'statusId',
-              label: 'Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Status is required' }
-              },
-              placeholder: 'Select Status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
@@ -14969,17 +14931,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'rfqCode',
-              label: 'RFQ Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false // read-only
-              },
-              placeholder: 'Auto-filled from RFQ selection',
-              showWhen: { field: 'rfqCode', isSet: true }
-            },
-            {
               name: 'poNumber',
               label: 'PO Number',
               colClass: 'col-span-3',
@@ -15095,7 +15046,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalize',
               linkedTo: 'vendor',     // Reference the linkKey from vendorId field
-              linkedField: 'code', // The field from selected object to fill this field
+              linkedField: 'name', // The field from selected object to fill this field
               hidden: false,
               placeholder: 'Auto-filled from vendor',
             },
@@ -15303,33 +15254,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'poStatusId',
-              label: 'PO Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              validations: {
-                required: true
-              },
-              errorMessages: {
-                required: 'PO Status is required'
-              },
-              placeholder: 'Select PO Status',
-              options: {
-                payload: {
-                  filters: { codeType: 'Status' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'poPaymentStatusId',
               label: 'PO Payment Status',
               colClass: 'col-span-3',
@@ -15413,7 +15337,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: { include: { uom: { select: { codeValue: true } },hsnSacCode: { select: { hsnSacCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
@@ -15458,7 +15382,7 @@ export class MasterFieldConfigService {
                       config: { editable: true, validations: { required: true }, errorMessages: { required: 'HSN Code is required' } },
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
-                      linkedField: 'hsnSacCode'
+                      linkedField: 'hsnSacCode.hsnSacCode'
                     },
                     {
                       name: 'orderedQuantity',
