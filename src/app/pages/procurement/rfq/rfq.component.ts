@@ -13,6 +13,7 @@ import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ProcurementService } from '../procurement.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-rfq',
@@ -32,6 +33,7 @@ export class RfqComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -208,8 +210,16 @@ export class RfqComponent {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    // Prevent editing if already submitted
+    if (selected && selected.submit === true) {
+      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
+      return;
+    }
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/procurement/rfq/rfq-form'], {
       info: {
         master: 'rfq',
