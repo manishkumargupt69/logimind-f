@@ -22,6 +22,11 @@ const routes: Routes = [
   },
   // Future operations can be added here:
   {
+    path: 'transport-job-planning',
+    loadComponent: () => import('./transport-job-planning/transport-job-planning.component').then(m => m.TransportJobPlanningComponent)
+  },
+
+  {
     path: 'consignment',
     loadComponent: () => import('./consignment-note/consignment-note.component').then(m => m.ConsignmentNoteComponent)
   },
