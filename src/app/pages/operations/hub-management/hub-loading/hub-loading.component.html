@@ -1,253 +1,275 @@
   <p-dialog header="Mark Damage" [(visible)]="showDamageDialog" [modal]="true" [closable]="true" [resizable]="true" [style]="{width: '900px', minWidth: '500px', maxWidth: '98vw'}" (onHide)="cancelDamageDialog()">
     <div *ngIf="editingConsignment" class="damage-dialog-content">
-          <div class="damage-info compact-damage-info" style="font-size: 0.98rem; padding: 0.3rem 0.7rem; min-height: unset;">
-            <span><b>Consignment:</b> {{editingConsignment.ghuOrCn || editingConsignment.packageNumber}}</span>
-            <span class="damage-info-divider">|</span>
-            <span><b>Destination:</b> {{editingConsignment.destination}}</span>
-            <span class="damage-info-divider">|</span>
-            <span><b>Package#:</b> {{editingConsignment.packageNumber}}</span>
-            <button pButton type="button" [label]="showPrevDamageTable ? 'Hide Previous Damages' : 'View Previous Damages'" class="p-button-secondary p-button-sm highlight-action-btn prev-damage-inline-btn" style="margin-left:auto; margin-right:0;" (click)="showPrevDamageTable = !showPrevDamageTable; loadPreviousDamagesForConsignment(editingConsignment)"></button>
+        <div class="damage-info compact-damage-info" style="font-size: 0.98rem; padding: 0.3rem 0.7rem; min-height: unset;">
+          <span><b>Consignment:</b> {{editingConsignment.ghuOrCn || editingConsignment.packageNumber}}</span>
+          <span class="damage-info-divider">|</span>
+          <span><b>Destination:</b> {{editingConsignment.destination}}</span>
+          <span class="damage-info-divider">|</span>
+          <span><b>Package#:</b> {{editingConsignment.packageNumber}}</span>
+          <button pButton type="button" [label]="showPrevDamageTable ? 'Hide Previous Damages' : 'View Previous Damages'" class="p-button-secondary p-button-sm highlight-action-btn prev-damage-inline-btn" style="margin-left:auto; margin-right:0;" (click)="showPrevDamageTable = !showPrevDamageTable; loadPreviousDamagesForConsignment(editingConsignment)"></button>
+        </div>
+        <ng-container *ngIf="showPrevDamageTable">
+          <div style="margin-bottom: 0.5rem; font-weight: 600;">Previous Damages</div>
+          <div class="prev-damage-table-wrapper">
+            <table class="prev-damage-table modern-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Type</th>
+                  <th>Remarks</th>
+                  <!-- <th>Location</th> -->
+                  <th>Photo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let d of previousDamages; let i = index">
+                  <td>{{i+1}}</td>
+                  <td>{{d.type}}</td>
+                  <td>{{d.remarks}}</td>
+                  <td><img *ngIf="d.photoUrl" [src]="d.photoUrl" alt="photo" width="48" style="border-radius:6px;box-shadow:0 1px 4px #764ba233;"></td>
+                </tr>
+                <tr *ngIf="previousDamages.length === 0">
+                  <td colspan="5" style="text-align:center; color: #888;">No previous damages</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <ng-container *ngIf="showPrevDamageTable">
-            <div style="margin-bottom: 0.5rem; font-weight: 600;">Previous Damages</div>
-            <div class="prev-damage-table-wrapper">
-              <table class="prev-damage-table modern-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Type</th>
-                    <th>Remarks</th>
-                    <!-- <th>Location</th> -->
-                    <th>Photo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let d of previousDamages; let i = index">
-                    <td>{{i+1}}</td>
-                    <td>{{d.type}}</td>
-                    <td>{{d.remarks}}</td>
-                    <td><img *ngIf="d.photoUrl" [src]="d.photoUrl" alt="photo" width="48" style="border-radius:6px;box-shadow:0 1px 4px #764ba233;"></td>
-                  </tr>
-                  <tr *ngIf="previousDamages.length === 0">
-                    <td colspan="5" style="text-align:center; color: #888;">No previous damages</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </ng-container>
-          <div class="form-grid damage-form-grid">
-            <div class="form-field" style="flex: 1 1 220px; min-width: 200px;">
-              <label>Damage Type</label>
-              <p-dropdown [options]="damageTypeOptions" [(ngModel)]="damageTypeInput" placeholder="Select damage type" [ngModelOptions]="{standalone: true}" [ngStyle]="{width: '100%'}"></p-dropdown>
-            </div>
-            <div class="form-field" style="flex: 2 1 320px; min-width: 220px;">
-              <label for="damageRemarkInput">Remarks</label>
-              <input 
-                pInputText 
-                id="damageRemarkInput" 
-                [(ngModel)]="damageRemarkInput"
-                placeholder="Enter remarks..."
-                [ngModelOptions]="{standalone: true}"
-                class="w-full"
-              />
-            </div>
-          
-            <div class="form-field" style="flex: 1 1 180px; min-width: 150px;">
-              <label>Upload Photo</label>
-              <input type="file" (change)="onDamagePhotoUpload($event)" style="width: 100%">
-            </div>
+        </ng-container>
+        <div class="form-grid damage-form-grid">
+          <div class="form-field" style="flex: 1 1 220px; min-width: 200px;">
+            <label>Damage Type</label>
+            <p-dropdown [options]="damageTypeOptions" [(ngModel)]="damageTypeInput" placeholder="Select damage type" [ngModelOptions]="{standalone: true}" [ngStyle]="{width: '100%'}"></p-dropdown>
           </div>
-          <!-- prev-damage-header removed, button is now inline above -->
-          
-  <!-- Previous Damages popup removed: now toggled in Mark Damage dialog -->
-          <div class="damage-dialog-actions" style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem; margin-top: 2rem;">
-            <button pButton type="button" label="Cancel" class="p-button-text" (click)="cancelDamageDialog()"></button>
-            <button pButton type="button" label="Add Damage" class="p-button-primary" (click)="saveDamageRemark()"></button>
+          <div class="form-field" style="flex: 2 1 320px; min-width: 220px;">
+            <label for="damageRemarkInput">Remarks</label>
+            <input 
+              pInputText 
+              id="damageRemarkInput" 
+              [(ngModel)]="damageRemarkInput"
+              placeholder="Enter remarks..."
+              [ngModelOptions]="{standalone: true}"
+              class="w-full"
+            />
+          </div>
+        
+          <div class="form-field" style="flex: 1 1 180px; min-width: 150px;">
+            <label>Upload Photo</label>
+            <input type="file" (change)="onDamagePhotoUpload($event)" style="width: 100%">
           </div>
         </div>
-      </p-dialog>
+        <!-- prev-damage-header removed, button is now inline above -->
+        
+        <!-- Previous Damages popup removed: now toggled in Mark Damage dialog -->
+        <div class="damage-dialog-actions" style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem; margin-top: 2rem;">
+          <button pButton type="button" label="Cancel" class="p-button-text" (click)="cancelDamageDialog()"></button>
+          <button pButton type="button" label="Add Damage" class="p-button-primary" (click)="saveDamageRemark()"></button>
+        </div>
+    </div>
+  </p-dialog>
   <!-- Previous Damages popup removed: now always shown in Mark Damage dialog -->
-<div class="p-card">
-  <div class="hub-header">
-    <div class="hub-header-content">
-      <div class="hub-title-section">
-        <h2 class="hub-main-title">
-          <i class="pi pi-truck"></i>
-          <span>Hub Loading <span class="hub-title-divider">/</span> Scan Out</span>
-        </h2>
-        <div class="hub-subtitle">Scan and load consignments for dispatch</div>
+  <div class="p-card">
+    <div *ngIf="false" class="hub-header">
+      <div class="hub-header-content">
+        <div class="hub-title-section">
+          <h2 class="hub-main-title">
+            <i class="pi pi-truck"></i>
+            <span>Hub Loading <span class="hub-title-divider">/</span> Scan Out</span>
+          </h2>
+          <div class="hub-subtitle">Scan and load consignments for dispatch</div>
+        </div>
       </div>
     </div>
-  </div>
-  <form [formGroup]="hubLoadingForm">
-    <div class="form-grid">
-      <div class="form-field">
-        <label for="vehicleNumber">Vehicle Number</label>
-  <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Enter vehicle number" />
+    <form [formGroup]="hubLoadingForm">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="vehicleNumber">Vehicle Number</label>
+    <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Enter vehicle number" />
+        </div>
+        <div class="form-field">
+          <label for="tripNumber">Trip #</label>
+          <p-dropdown id="tripNumber" formControlName="tripNumber" [options]="tripOptions" optionLabel="label" optionValue="value" placeholder="Select Trip"></p-dropdown>
+        </div>
+        <div class="form-field">
+          <label for="driverName">Driver Name</label>
+    <input pInputText id="driverName" formControlName="driverName" placeholder="Enter driver name" />
+        </div>
+        <div class="form-field">
+          <label for="dateTime">Date & Time</label>
+    <p-calendar id="dateTime" formControlName="dateTime" [dateFormat]="'dd-M-yy'"[showTime]="true" [showIcon]="true" placeholder="Select date & time"></p-calendar>
+        </div>
+        <div class="form-field">
+          <label for="location">Location</label>
+    <input pInputText id="location" formControlName="location" readonly placeholder="Auto-filled location" />
+        </div>
+        <div class="form-field">
+          <label for="toLocation">To Location(s)</label>
+    <input pInputText id="toLocation" formControlName="toLocation" placeholder="Enter destination(s)" />
+        </div>
+        <div class="form-field">
+          <label for="transportMode">Transport Mode</label>
+    <input pInputText id="transportMode" formControlName="transportMode" placeholder="Enter transport mode" />
+        </div>
+        <div class="form-field">
+          <label>Total Weight (Kg)</label>
+          <div>{{ totalWeight || 0 }}</div>
+        </div>
+        <div class="form-field">
+          <label>Total Volume (CFT)</label>
+          <div>{{ totalVolume || 0 }}</div>
+        </div>
       </div>
-      <div class="form-field">
-        <label for="tripNumber">Trip #</label>
-        <p-dropdown id="tripNumber" formControlName="tripNumber" [options]="tripOptions" optionLabel="label" optionValue="value" placeholder="Select Trip"></p-dropdown>
-      </div>
-      <div class="form-field">
-        <label for="driverName">Driver Name</label>
-  <input pInputText id="driverName" formControlName="driverName" placeholder="Enter driver name" />
-      </div>
-      <div class="form-field">
-        <label for="dateTime">Date & Time</label>
-  <p-calendar id="dateTime" formControlName="dateTime" [dateFormat]="'dd-M-yy'"[showTime]="true" [showIcon]="true" placeholder="Select date & time"></p-calendar>
-      </div>
-      <div class="form-field">
-        <label for="location">Location</label>
-  <input pInputText id="location" formControlName="location" readonly placeholder="Auto-filled location" />
-      </div>
-      <div class="form-field">
-        <label for="toLocation">To Location(s)</label>
-  <input pInputText id="toLocation" formControlName="toLocation" placeholder="Enter destination(s)" />
-      </div>
-      <div class="form-field">
-        <label for="transportMode">Transport Mode</label>
-  <input pInputText id="transportMode" formControlName="transportMode" placeholder="Enter transport mode" />
-      </div>
-      <div class="form-field">
-        <label>Total Weight (Kg)</label>
-        <div>{{ totalWeight || 0 }}</div>
-      </div>
-      <div class="form-field">
-        <label>Total Volume (CFT)</label>
-        <div>{{ totalVolume || 0 }}</div>
-      </div>
-    </div>
-    <!-- Scan input and action buttons are now in the action bar above the table -->
-        <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
-            <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
-              <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-              <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." style="width: 180px; min-width: 0;" (ngModelChange)="onScanInputChange($event)" />
-              <button pButton type="button" icon="pi pi-search" label="Find &amp; Select" (click)="onScan()"></button>
+      <!-- Scan input and action buttons are now in the action bar above the table -->
+          <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
+              <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
+                <span class="scan-icon"><i class="pi pi-barcode"></i></span>
+                <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan QR/Barcode or enter code..." style="width: 180px; min-width: 0;" (ngModelChange)="onScanInputChange($event)" />
+                <button pButton type="button" icon="pi pi-search" label="Find &amp; Select" (click)="onScan()"></button>
+              </div>
+              <button pButton type="button" label="Scan" icon="pi pi-check" class="p-button-success" style="min-width: 120px;" (click)="onScanSelected(selectedConsignments)" [disabled]="!selectedConsignments || selectedConsignments.length !== filteredEligibleConsignments.length"></button>
+              <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" style="min-width: 140px;"
+                (click)="onMarkDamageLatest()"
+                [disabled]="!latestScannedConsignment"></button>
             </div>
-            <button pButton type="button" label="Scan" icon="pi pi-check" class="p-button-success" style="min-width: 120px;" (click)="onScanSelected(selectedConsignments)" [disabled]="!selectedConsignments || selectedConsignments.length !== filteredEligibleConsignments.length"></button>
-            <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" style="min-width: 140px;"
-              (click)="onMarkDamageLatest()"
-              [disabled]="!latestScannedConsignment"></button>
+
+
+        <div class="consignment-flex-row flex gap-8 w-full items-start">
+          <!-- Eligible Consignments Section -->
+          <div class="consignment-list eligible flex-1 min-w-0">
+              <h3 class="text-lg font-semibold mb-2">Eligible Consignments</h3>
+              <p-table 
+                  [value]="filteredEligibleConsignments" 
+                  dataKey="id" 
+                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+                  [selection]="selectedConsignments" 
+                  (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
+                  
+                  <!-- Header with Tailwind CSS for blue background and white font -->
+                  <ng-template pTemplate="header">
+                      <tr class="bg-blue-600!important text-white!important">
+                          <th class="w-10">
+                              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                          </th>
+                          <th>Package Type</th>
+                          <th>Status</th>
+                          <th>Receipt Date</th>
+                          <th>Branch Name</th>
+                          <th>Next Location</th>
+                          <th>Package #</th>
+                          <th>Weight</th>
+                          <th>Volume</th>
+                          <th>Activity Type</th>
+                          <th>Scan</th>
+                          <th>Remarks</th>
+                          <th>Damage</th>
+                          <th>Damage Remarks</th>
+                      </tr>
+                  </ng-template>
+
+                  <!-- Table Body -->
+                  <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+                      <tr [ngClass]="row.selected ? 'selected-row' : ''" (click)="onRowClick($event, row)" class="hover:bg-gray-50">
+                          <td class="text-center">
+                              <p-checkbox  
+                                  (onChange)="onRowSelect($event, row)" 
+                                  [binary]="true"
+                                  [(ngModel)]="row.selected"
+                                  [ngModelOptions]="{standalone: true}">
+                              </p-checkbox>
+                          </td>
+                          <td>{{ row.docType }}</td>
+                          <td>{{ row.status }}</td>
+                          <td>{{ row.receiptDate ? (row.receiptDate | date: 'dd-M-yy') : '-' }}</td>
+                          <td>{{ row.branchName }}</td>
+                          <td>{{ row.nextLocationName }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].packageNumber : (row.packageNumber || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].weight : (row.weight || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].volume : (row.volume || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].activityType : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].scan ? 'Yes' : 'No') : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].remarks : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].damage ? 'Yes' : 'No') : (row.damage ? 'Yes' : 'No') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].damageRemarks || '-') : (row.damageRemarks || '-') }}</td>
+                      </tr>
+                  </ng-template>
+
+                  <!-- No Data Message -->
+                  <ng-template pTemplate="emptymessage">
+                      <tr>
+                          <td colspan="14" class="text-center text-gray-500">No eligible consignments</td>
+                      </tr>
+                  </ng-template>
+              </p-table>
           </div>
-    <div class="consignment-flex-row" style="display: flex; gap: 2rem; width: 100%; align-items: flex-start;">
-      <div class="consignment-list eligible" style="flex: 1 1 0; min-width: 0;">
-        <h3>Eligible Consignments</h3>
-        <p-table [value]="filteredEligibleConsignments" dataKey="id" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
-          [selection]="selectedConsignments" (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
-          <ng-template pTemplate="header">
-            <tr>
-              <th style="width: 2.5rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-              <th>Package Type</th>
-              <th>Status</th>
-              <th>Receipt Date</th>
-              <th>Branch Name</th>
-              <th>Next Location</th>
-              <th>Package #</th>
-              <th>Weight</th>
-              <th>Volume</th>
-              <th>Activity Type</th>
-              <th>Scan</th>
-              <th>Remarks</th>
-              <th>Damage</th>
-              <th>Damage Remarks</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
-            <tr [ngClass]="getRowClass(row)">
-              <td></td>
-              <td>{{row.docType}}</td>
-              <td>{{row.status}}</td>
-              <td>{{row.receiptDate ? (row.receiptDate | date:'dd-M-yy') : '-'}}</td>
-              <td>{{row.branchName}}</td>
-              <td>{{row.nextLocationName}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].packageNumber : (row.packageNumber || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].weight : (row.weight || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].volume : (row.volume || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].activityType : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].scan ? 'Yes' : 'No') : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].remarks : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damage ? 'Yes' : 'No') : (row.damage ? 'Yes' : 'No')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damageRemarks || '-') : (row.damageRemarks || '-')}}</td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="14" style="text-align:center; color:#888;">No eligible consignments</td>
-            </tr>
-          </ng-template>
-        </p-table>
+          <!-- Scanned Consignments Section -->
+          <div class="consignment-list scanned flex-1 min-w-0">
+              <h3 class="text-lg font-semibold mb-3">Scanned Consignments</h3>
+              <p-table 
+                  [value]="scannedConsignments" 
+                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+                  
+                  <!-- Header -->
+                  <ng-template pTemplate="header">
+                      <tr class="bg-blue-600 text-white">
+                          <th>Package Type</th>
+                          <th>Status</th>
+                          <th>Receipt Date</th>
+                          <th>Branch Name</th>
+                          <th>Next Location</th>
+                          <th>Package #</th>
+                          <th>Weight</th>
+                          <th>Volume</th>
+                          <th>Activity Type</th>
+                          <th>Scan</th>
+                          <th>Remarks</th>
+                          <th>Damage</th>
+                          <th>Damage Remarks</th>
+                          <th>Damage Type</th>
+                          <th>Damage Location</th>
+                          <th>Photo</th>
+                      </tr>
+                  </ng-template>
+
+                  <!-- Body -->
+                  <ng-template pTemplate="body" let-row>
+                      <tr>
+                          <td>{{ row.docType }}</td>
+                          <td>{{ row.status }}</td>
+                          <td>{{ row.receiptDate ? (row.receiptDate | date: 'dd-M-yy') : '-' }}</td>
+                          <td>{{ row.branchName }}</td>
+                          <td>{{ row.nextLocationName }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].packageNumber : (row.packageNumber || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].weight : (row.weight || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].volume : (row.volume || '-') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].activityType : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].scan ? 'Yes' : 'No') : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].remarks : '-' }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].damage ? 'Yes' : 'No') : (row.damage ? 'Yes' : 'No') }}</td>
+                          <td>{{ row.docType === 'GC' && row.transactions?.length > 0 ? (row.transactions[0].damageRemarks || '-') : (row.damageRemarks || '-') }}</td>
+                          <td>{{ row.damageType || '-' }}</td>
+                          <td>{{ row.damageLocation || '-' }}</td>
+                          <td>
+                              <ng-container *ngIf="(row.damage && row.damagePhotoUrl) || (row.docType === 'GC' && row.transactions?.length > 0 && row.transactions[0].damage && row.transactions[0].damagePhotoUrl)">
+                                  <img [src]="row.docType === 'GC' && row.transactions?.length > 0 ? row.transactions[0].damagePhotoUrl : row.damagePhotoUrl" alt="photo" width="40">
+                              </ng-container>
+                              <ng-container *ngIf="!((row.damage && row.damagePhotoUrl) || (row.docType === 'GC' && row.transactions?.length > 0 && row.transactions[0].damage && row.transactions[0].damagePhotoUrl))">-</ng-container>
+                          </td>
+                      </tr>
+                  </ng-template>
+
+                  <!-- No Data Message -->
+                  <ng-template pTemplate="emptymessage">
+                      <tr>
+                          <td colspan="17" class="text-center text-gray-500">No scanned consignments</td>
+                      </tr>
+                  </ng-template>
+              </p-table>
+          </div>
+        </div>
+
+
+
+      <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
+        <button pButton type="submit" label="Load" icon="pi pi-save" class="p-button-primary"></button>
       </div>
-      <div class="consignment-list scanned" style="flex: 1 1 0; min-width: 0;">
-        <h3 style="margin-bottom: 0.75rem;">Scanned Consignments</h3>
-        <p-table [value]="scannedConsignments" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Package Type</th>
-          
-              <th>Status</th>
-              <th>Receipt Date</th>
-              <th>Branch Name</th>
-              <th>Next Location</th>
-              <th>Package #</th>
-              <th>Weight</th>
-              <th>Volume</th>
-              <th>Activity Type</th>
-              <th>Scan</th>
-              <th>Remarks</th>
-              <th>Damage</th>
-              <th>Damage Remarks</th>
-              <th>Damage Type</th>
-              <th>Damage Location</th>
-              <th>Photo</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row>
-            <tr>
-              <td>{{row.docType}}</td>
-            
-              <td>{{row.status}}</td>
-              <td>{{row.receiptDate ? (row.receiptDate | date:'dd-M-yy') : '-'}}</td>
-              <td>{{row.branchName}}</td>
-              <td>{{row.nextLocationName}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].packageNumber : (row.packageNumber || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].weight : (row.weight || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].volume : (row.volume || '-')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].activityType : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].scan ? 'Yes' : 'No') : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].remarks : '-'}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damage ? 'Yes' : 'No') : (row.damage ? 'Yes' : 'No')}}</td>
-              <td>{{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damageRemarks || '-') : (row.damageRemarks || '-')}}</td>
-              <td>
-                <ng-container *ngIf="row.damage || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage)">
-                  {{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damageType || '-') : (row.damageType || '-')}}
-                </ng-container>
-                <ng-container *ngIf="!(row.damage || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage))">-</ng-container>
-              </td>
-              <td>
-                <ng-container *ngIf="row.damage || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage)">
-                  {{row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? (row.transactions[0].damageLocation || '-') : (row.damageLocation || '-')}}
-                </ng-container>
-                <ng-container *ngIf="!(row.damage || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage))">-</ng-container>
-              </td>
-              <td>
-                <ng-container *ngIf="(row.damage && row.damagePhotoUrl) || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage && row.transactions[0].damagePhotoUrl)">
-                  <img [src]="row.docType === 'GC' && row.transactions && row.transactions.length > 0 ? row.transactions[0].damagePhotoUrl : row.damagePhotoUrl" alt="photo" width="40">
-                </ng-container>
-                <ng-container *ngIf="!((row.damage && row.damagePhotoUrl) || (row.docType === 'GC' && row.transactions && row.transactions.length > 0 && row.transactions[0].damage && row.transactions[0].damagePhotoUrl))">-</ng-container>
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="17" style="text-align:center; color:#888;">No scanned consignments</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </div>
-    <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
-      <button pButton type="submit" label="Load" icon="pi pi-save" class="p-button-primary"></button>
-    </div>
-  </form>
-</div>
+    </form>
+  </div>
