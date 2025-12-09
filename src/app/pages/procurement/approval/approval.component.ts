@@ -179,6 +179,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
+    payload.filters = payload.filters || {};
+    payload.filters.status = 'Pending';
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,

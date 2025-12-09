@@ -71,6 +71,12 @@ export class ServiceNetworkFormComponent implements OnInit {
       optionLabel: (item: any) => `${item.code} - ${item.name}`,
       optionValue: 'name',
       payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+    },
+    'ShipPoint': {
+      endpoint: 'shipPoint/search-shipPoint',
+      optionLabel: (item: any) => item.name,
+      optionValue: 'name',
+      payload: {}
     }
   };
 

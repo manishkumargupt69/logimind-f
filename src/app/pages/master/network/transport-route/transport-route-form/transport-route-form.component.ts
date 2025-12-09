@@ -37,6 +37,9 @@ export class TransportRouteFormComponent implements OnInit {
 
   userHrsModel: number = 0;
 
+  fromShipPointLatLng: { lat: number; lng: number } = {lat: 0, lng: 0};
+  toShipPointLatLng: { lat: number; lng: number } = {lat: 0, lng: 0};
+
   onUserHoursChange(event: any) {
 
     let inputHours = event?.value ?? 0;
@@ -198,8 +201,8 @@ export class TransportRouteFormComponent implements OnInit {
   }
   form!: FormGroup;
   geoTypeOptions: { label: string; value: string }[] = [];
-  fromGeoNameOptions: { label: string; value: string }[] = [];
-  toGeoNameOptions: { label: string; value: string }[] = [];
+  fromGeoNameOptions: { label: string; value: string; data?: any}[] = [];
+  toGeoNameOptions: { label: string; value: string; data?: any}[] = [];
   cardToGeoNameOptions: { label: string; value: string }[] = [];
   cardGeoType: string = '';
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
@@ -256,6 +259,12 @@ export class TransportRouteFormComponent implements OnInit {
       optionLabel: (item: any) => item.code,
       optionValue: 'code',
       payload: {}
+    },
+    'ShipPoint': {
+      endpoint: 'shipPoint/search-shipPoint',
+      optionLabel: (item: any) => item.name,
+      optionValue: 'name',
+      payload: {}
     }
   };
 
@@ -297,6 +306,57 @@ export class TransportRouteFormComponent implements OnInit {
     });
   }
 
+  onFromGeonameChange(event: any) {
+    const selected = this.fromGeoNameOptions.find(opt => opt.value === event.value);
+    const fromGeoName = selected?.value;
+    if (selected && selected?.data) {
+      this.fromShipPointLatLng = {
+        lat: selected?.data?.latitude,
+        lng: selected?.data?.longitude
+      };
+    }
+    if (fromGeoName && !this.fromShipPointLatLng?.lat && !this.fromShipPointLatLng?.lng) {
+            this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
+              const loc = res?.data?.location;
+              if (loc) {
+                this.form.patchValue({
+                  fromLatitude: loc.lat,
+                  fromLongitude: loc.lng
+                });
+              }
+            });
+    } else {
+        this.form.patchValue({ fromLatitude: this.fromShipPointLatLng?.lat||null, fromLongitude: this.fromShipPointLatLng?.lng || null });
+    }
+    this.triggerKilometerApi();
+    
+  }
+
+  onToGeonameChange(event: any) {
+    const selected = this.toGeoNameOptions.find(opt => opt.value === event.value);
+    const toGeoName = selected?.value;
+    if (selected && selected?.data) {
+      this.toShipPointLatLng = {
+        lat: selected?.data?.latitude,
+        lng: selected?.data?.longitude
+      };
+    }
+    if (toGeoName && !this.toShipPointLatLng?.lat && !this.toShipPointLatLng?.lng) {
+        this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
+          const loc = res?.data?.location;
+          if (loc) {
+            this.form.patchValue({
+              toLatitude: loc.lat,
+              toLongitude: loc.lng
+            });
+          }
+        });
+      } else {
+        this.form.patchValue({ toLatitude: this.toShipPointLatLng?.lat||null, toLongitude: this.toShipPointLatLng?.lng || null });
+      }
+      this.triggerKilometerApi();
+  }
+
   // Typeahead and sorting for From Geo Name dropdown
   onFromGeoNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
@@ -311,7 +371,7 @@ export class TransportRouteFormComponent implements OnInit {
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
+      this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
     });
   }
 
@@ -329,9 +389,52 @@ export class TransportRouteFormComponent implements OnInit {
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
+      this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
     });
   }
+
+
+  triggerKilometerApi = () => {
+      const fromLat = this.form.get('fromLatitude')?.value;
+      const fromLng = this.form.get('fromLongitude')?.value;
+      const toLat = this.form.get('toLatitude')?.value;
+      const toLng = this.form.get('toLongitude')?.value;
+      const modeId = this.form.get('transportMode')?.value;
+      const modeObj = this.transportModes.find((m: any) => m.value === modeId);
+      const modeLabel = modeObj ? modeObj.label : '';
+      if (fromLat && fromLng && toLat && toLng && modeLabel) {
+        const payload = {
+          origins: `${fromLat},${fromLng}`,
+          destinations: `${toLat},${toLng}`,
+          mode: modeLabel
+        };
+        this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
+          const data = res?.data;
+          let patch: any = {};
+          if (data?.distance) {
+            if (this.form.get('googleKm')?.value !== data.distance.kilometers) {
+              patch.googleKm = data.distance.kilometers || null;
+            }
+          }
+          if (data?.duration) {
+            // Convert duration value (seconds) to days and remaining hours
+            const seconds = data.duration.value || 0;
+            const totalHours = Math.floor(seconds / 3600);
+            const days = Math.floor(totalHours / 24);
+            const hours = totalHours % 24;
+            if (this.form.get('t_days')?.value !== days) {
+              patch.t_days = days;
+            }
+            if (this.form.get('t_hrs')?.value !== hours) {
+              patch.t_hrs = hours;
+            }
+          }
+          if (Object.keys(patch).length > 0) {
+            this.form.patchValue(patch, { emitEvent: false });
+          }
+        });
+      }
+  };
 
   ngOnInit() {
     this.form = new FormBuilder().group({
@@ -436,7 +539,9 @@ export class TransportRouteFormComponent implements OnInit {
           user_hrs: this.model.user_hrs
         });
         // Manually trigger lat/lng fetch for edit values
-        if (this.model.fromGeoName) {
+        if(this.model.fromGoogleLoc?.latitude && this.model.fromGoogleLoc?.longitude) {
+          this.form.patchValue({ fromLatitude: this.model.fromGoogleLoc.latitude, fromLongitude: this.model.fromGoogleLoc.longitude });
+        }else if (this.model.fromGeoName) {
           this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
             const loc = res?.data?.location;
             if (loc) {
@@ -444,7 +549,9 @@ export class TransportRouteFormComponent implements OnInit {
             }
           });
         }
-        if (this.model.toGeoName) {
+        if(this.model.toGoogleLoc?.latitude && this.model.toGoogleLoc?.longitude) {
+          this.form.patchValue({ toLatitude: this.model.toGoogleLoc.latitude, toLongitude: this.model.toGoogleLoc.longitude });
+        } else if (this.model.toGeoName) {
           this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
             const loc = res?.data?.location;
             if (loc) {
@@ -485,7 +592,8 @@ export class TransportRouteFormComponent implements OnInit {
           if (res && res.data && Array.isArray(res.data.data)) {
             const geoNameOptions = res.data.data.map((item: any) => ({
               label: config.optionLabel(item),
-              value: item[config.optionValue]
+              value: item[config.optionValue],
+              data: item
             }));
             this.fromGeoNameOptions = geoNameOptions;
             this.toGeoNameOptions = [...geoNameOptions];
@@ -498,91 +606,19 @@ export class TransportRouteFormComponent implements OnInit {
         this.cardToGeoNameOptions = [];
       }
     });
-    // Fetch and set lat/lng when fromGeoName changes
-    this.form.get('fromGeoName')?.valueChanges.subscribe((fromGeoName: string) => {
-      if (fromGeoName) {
-        this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
-          const loc = res?.data?.location;
-          if (loc) {
-            this.form.patchValue({
-              fromLatitude: loc.lat,
-              fromLongitude: loc.lng
-            });
-          }
-        });
-      } else {
-        this.form.patchValue({ fromLatitude: null, fromLongitude: null });
-      }
-    });
-
-    // Fetch and set lat/lng when toGeoName changes
-    this.form.get('toGeoName')?.valueChanges.subscribe((toGeoName: string) => {
-      if (toGeoName) {
-        this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
-          const loc = res?.data?.location;
-          if (loc) {
-            this.form.patchValue({
-              toLatitude: loc.lat,
-              toLongitude: loc.lng
-            });
-          }
-        });
-      } else {
-        this.form.patchValue({ toLatitude: null, toLongitude: null });
-      }
-    });
+    
 
     // Only trigger kilometer API when geoName or transportMode changes and lat/lng are present
-    const triggerKilometerApi = () => {
-      const fromLat = this.form.get('fromLatitude')?.value;
-      const fromLng = this.form.get('fromLongitude')?.value;
-      const toLat = this.form.get('toLatitude')?.value;
-      const toLng = this.form.get('toLongitude')?.value;
-      const modeId = this.form.get('transportMode')?.value;
-      const modeObj = this.transportModes.find((m: any) => m.value === modeId);
-      const modeLabel = modeObj ? modeObj.label : '';
-      if (fromLat && fromLng && toLat && toLng && modeLabel) {
-        const payload = {
-          origins: `${fromLat},${fromLng}`,
-          destinations: `${toLat},${toLng}`,
-          mode: modeLabel
-        };
-        this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
-          const data = res?.data;
-          let patch: any = {};
-          if (data?.distance) {
-            if (this.form.get('googleKm')?.value !== data.distance.kilometers) {
-              patch.googleKm = data.distance.kilometers || null;
-            }
-          }
-          if (data?.duration) {
-            // Convert duration value (seconds) to days and remaining hours
-            const seconds = data.duration.value || 0;
-            const totalHours = Math.floor(seconds / 3600);
-            const days = Math.floor(totalHours / 24);
-            const hours = totalHours % 24;
-            if (this.form.get('t_days')?.value !== days) {
-              patch.t_days = days;
-            }
-            if (this.form.get('t_hrs')?.value !== hours) {
-              patch.t_hrs = hours;
-            }
-          }
-          if (Object.keys(patch).length > 0) {
-            this.form.patchValue(patch, { emitEvent: false });
-          }
-        });
-      }
-    };
+   
 
-    this.form.get('fromGeoName')?.valueChanges.subscribe(() => {
-      triggerKilometerApi();
-    });
-    this.form.get('toGeoName')?.valueChanges.subscribe(() => {
-      triggerKilometerApi();
-    });
+    // this.form.get('fromGeoName')?.valueChanges.subscribe(() => {
+    //   triggerKilometerApi();
+    // });
+    // this.form.get('toGeoName')?.valueChanges.subscribe(() => {
+    //   triggerKilometerApi();
+    // });
     this.form.get('transportMode')?.valueChanges.subscribe(() => {
-      triggerKilometerApi();
+      this.triggerKilometerApi();
     });
 
     // Fetch geoType options from API with sorting
@@ -679,7 +715,8 @@ export class TransportRouteFormComponent implements OnInit {
           if (res && res.data && Array.isArray(res.data.data)) {
             this.fromGeoNameOptions = res.data.data.map((item: any) => ({
               label: config.optionLabel(item),
-              value: item[config.optionValue]
+              value: item[config.optionValue],
+              data: item
             }));
             this.toGeoNameOptions = [...this.fromGeoNameOptions];
             // Patch fromGeoName and toGeoName after options are loaded (edit mode)

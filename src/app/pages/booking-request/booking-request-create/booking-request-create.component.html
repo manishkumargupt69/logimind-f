@@ -143,12 +143,11 @@
                     id="customerContractId" 
                     [options]="customerContractOptions" 
                     [readonly]="true"
-                    [disabled]="isReadOnly"
-                    [readonly]="isReadOnly"
+                    [disabled]="true"
                     formControlName="customerContractId"
                     placeholder="Select Customer Contract"
                     class="w-full readonly-field"
-                    [showClear]="!isReadOnly"
+                    [showClear]="false"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -593,6 +592,7 @@
                       <span class="service-name">{{ service.label }}</span>
                       <button 
                         type="button" 
+                        *ngIf="!isReadOnly"
                         class="remove-service-btn"
                         (click)="removeService(i)"
                       >
