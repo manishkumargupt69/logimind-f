@@ -85,6 +85,10 @@ export class ContractFormComponent implements OnInit {
   liabilityEditIndex: number | null = null;
   isReadOnly: boolean = false;
   contractVersions: any[] = [];
+  tabularVisibility: { [key: string]: boolean } = {
+    rateCharts: true,
+    liabilities: true
+  };
 
 
   private router = inject(Router);
@@ -197,7 +201,7 @@ export class ContractFormComponent implements OnInit {
     this.loadVehicleType();
     this.geoTypeChangeListener();
 
-     // Fetch geoType options
+    // Fetch geoType options
     this.http.post<any>(
       environment.baseUrl + 'quick/search-generalCode',
       { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
@@ -214,9 +218,9 @@ export class ContractFormComponent implements OnInit {
         this.contractVersions = nav.contractVersions || initialValue.versions || [];
         this.isEditMode = true;
         this.contractId = initialValue.id || null;
-        this.isSubmitted = (initialValue.status?.codeValue === 'Submitted'|| initialValue.status?.codeValue === 'Resubmitted') ? true : false;
+        this.isSubmitted = (initialValue.status?.codeValue === 'Submitted' || initialValue.status?.codeValue === 'Resubmitted') ? true : false;
       }
-      if(nav.viewOnly){
+      if (nav.viewOnly) {
         this.isReadOnly = nav.viewOnly || false;
       }
     } catch (e) { this.isEditMode = false; }
@@ -292,9 +296,9 @@ export class ContractFormComponent implements OnInit {
   showContractVersion(index: number) {
     const version = this.contractVersions[index];
     this.patchFormWithInitialValue(version);
-      if (version.documents && Array.isArray(version.documents)) {
-        this.displayDocumentArray = version.documents;
-      }
+    if (version.documents && Array.isArray(version.documents)) {
+      this.displayDocumentArray = version.documents;
+    }
   }
 
   addLiability() {
@@ -419,7 +423,7 @@ export class ContractFormComponent implements OnInit {
     return Object.fromEntries(
       Object.entries(payload).filter(([key, value]) => value !== null && value !== '' && value !== undefined)
     );
-  }    
+  }
 
   addContract(submitFlag: boolean = false) {
     if (!this.contractForm.valid) return;
@@ -455,7 +459,7 @@ export class ContractFormComponent implements OnInit {
     // };
 
 
-  
+
 
 
 
@@ -822,5 +826,8 @@ export class ContractFormComponent implements OnInit {
   getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
   getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
   getRateUoMLabel(id: number): string { return this.getLabel(this.rateUoMCodeOptions, id); }
+  toggleTabularVisibility(fieldName: string): void {
+    this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
+  }
 
 }

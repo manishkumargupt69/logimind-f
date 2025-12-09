@@ -62,7 +62,35 @@ export class VendorComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getVendor(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getVendor(finalPayload);
+  };
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        country: { select: { nameCode: true } },
+        vendorTypes: true,
+        status: { select: { codeValue: true } },
+        vendorRating: { select: { codeValue: true } },
+        vendorBranches: true,
+        bankDetails: {
+          include: {
+            bankName: { select: { codeValue: true } }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -97,49 +125,22 @@ export class VendorComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        postalCode: { select: { code: true } },
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        country: { select: { nameCode: true } },
-        vendorType: { select: { codeValue: true } },
-        vendorStatus: { select: { codeValue: true } },
-        vendorRating: { select: { codeValue: true } },
-        vendorBranches: true,
-        bankDetails: {
-          include: {
-            bankCode: { select: { codeValue: true } }
-          }
-        }
-      }
-
-    };
-    this.partyService.getVendor(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
-
   async addData() {
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getVendor(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -152,6 +153,13 @@ export class VendorComponent implements OnDestroy {
       }
     });
   }
+  getData(payload: any) {
+    this.partyService.getVendor(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -166,7 +174,8 @@ export class VendorComponent implements OnDestroy {
       info: {
         master: 'vendor',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }

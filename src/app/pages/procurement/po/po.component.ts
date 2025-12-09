@@ -113,20 +113,20 @@ export class PoComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
-        branch: {select: {nameCode: true}},
-        deliveryStore: {select: {storeName: true}},
-        vendor: {select: {nameCode: true}},
-        itemNature: {select: {codeValue: true}},
-        itemGroup: {select: {nameCode: true}},
-        itemSubGroup: {select: {nameCode: true}},
-        paymentTerm: {select: {name: true}},
-        paymentMode: {select: {codeValue: true}},
-        deliveryMode: {select: {codeValue: true}},
-        poStatus: {select: {codeValue: true}},
-        poPaymentStatus: {select: {codeValue: true}},
+        branch: { select: { nameCode: true } },
+        deliveryStore: { select: { storeName: true } },
+        vendor: { select: { nameCode: true } },
+        itemNature: { select: { codeValue: true } },
+        itemGroup: { select: { nameCode: true } },
+        itemSubGroup: { select: { nameCode: true } },
+        paymentTerm: { select: { name: true } },
+        paymentMode: { select: { codeValue: true } },
+        deliveryMode: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
+        poPaymentStatus: { select: { codeValue: true } },
         PODetails: {
           include: {
-            lineStatus: {select: {codeValue: true}}
+            lineStatus: { select: { codeValue: true } }
           }
         }
       },
@@ -157,7 +157,8 @@ export class PoComponent {
       info: {
         master: 'po',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }
@@ -169,11 +170,16 @@ export class PoComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.router.navigate(['/procurement/po/po-form'], {
+    if (selected && selected.submit === true) {
+      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
+      return;
+    }
+    this.router.navigate(['/procurement/po/po-form'], {
       info: {
         master: 'po',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
       }
     });
   }

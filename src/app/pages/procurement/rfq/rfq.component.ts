@@ -139,9 +139,7 @@ export class RfqComponent {
   }
 
   getData(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    const apiPayload = this.buildPayload();
-    this.process_Service.getRfq(apiPayload).subscribe(response => {
+    this.process_Service.getRfq(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

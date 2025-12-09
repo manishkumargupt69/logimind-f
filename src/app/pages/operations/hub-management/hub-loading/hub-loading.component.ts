@@ -1,7 +1,7 @@
 
 
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -10,10 +10,13 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
 import { HubManagementService } from '../hub.service';
 
 interface Consignment {
   packageType: string;
+  id?: string;
+  selected?: boolean; // For checkbox selection
   ghuOrCn: string;
   packageNumber: string;
   docNumber: string; // Added for search and display
@@ -36,12 +39,13 @@ interface Consignment {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-  TableModule,
-  DialogModule,
+    TableModule,
+    DialogModule,
     DropdownModule,
     CalendarModule,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    CheckboxModule
   ],
   templateUrl: './hub-loading.component.html',
   styleUrls: ['./hub-loading.component.scss']
@@ -50,11 +54,37 @@ export class HubLoadingComponent implements OnInit {
   // Handles select all/deselect all from header checkbox in eligible consignment table
   onSelectAllEligible(event: any) {
     if (event && event.checked) {
-      this.selectedConsignments = [...(this.filteredEligibleConsignments || [])];
+      this.selectedConsignments = [...this.filteredEligibleConsignments]; // Select all consignments
+      this.filteredEligibleConsignments.forEach(item => item.selected = true); // Update individual checkbox states
     } else {
-      this.selectedConsignments = [];
+      this.selectedConsignments = []; // Deselect all
+      this.filteredEligibleConsignments.forEach(item => item.selected = false); // Update individual checkbox states
     }
   }
+
+  onRowClick(event: any, row: any) {
+    row.selected = !row.selected;
+    event.checked = row.selected;
+    this.onRowSelect(event, row);
+  }
+
+  onRowSelect(event: any, row: any) {
+    if (event.checked) {
+      this.selectedConsignments.push(row); // Add row to selected list
+    } else {
+      const index = this.selectedConsignments.findIndex(x => x.id === row.id);
+      if (index >= 0) {
+        this.selectedConsignments.splice(index, 1); // Remove row from selected list
+      }
+    }
+    if(this.selectedConsignments.length === this.filteredEligibleConsignments.length) {
+      this.onSelectAllEligible({checked: true});
+    }else{
+      this.selectedConsignments=[...this.selectedConsignments];
+      this.filteredEligibleConsignments=[...this.filteredEligibleConsignments];
+    }
+  }
+
   showPrevDamageTable = false;
   // Show previous damages dialog for a consignment
   showPrevDamageListForConsignment(consignment: any) {
@@ -390,9 +420,7 @@ showScanActionDialog: boolean = false;
       this.showDamageDialogForConsignment(this.latestScannedConsignment);
     }
   }
-  getRowClass(row:any) {
-  return this.selectedConsignments && this.selectedConsignments.includes(row) ? 'selected-row' : '';
-  }
+  
 
   onSearchChange() {
     this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));

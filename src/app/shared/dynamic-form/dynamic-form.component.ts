@@ -1539,11 +1539,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return acc;
     }, {} as any);
 
-    // Force statusId for purchaserequisition if submit: true is not present
-    if (this.master === 'PR' && !finalPayload.submit) {
-      finalPayload.statusId = '996bd5e4-ee5d-440a-9f58-f6a2c3d8e686';
-    }
-
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {
       this.tabularFields.forEach(tabularField => {
