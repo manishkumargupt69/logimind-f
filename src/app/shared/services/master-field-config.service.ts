@@ -2679,7 +2679,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'componentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'ComponentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               }
