@@ -13596,17 +13596,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'prCode',
-              label: 'Purchase Requisition Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false // read-only
-              },
-              placeholder: 'Auto-filled from PR selection',
-              showWhen: { field: 'prCode', isSet: true }
-            },
-            {
               name: 'rfqNumber',
               label: 'RFQ Number',
               colClass: 'col-span-3',
