@@ -374,11 +374,11 @@
     <!-- Fixed Bottom Submit -->
     <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
         <div class="flex gap-2 flex-grow justify-start">
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-                <i class="pi pi-refresh mr-1"></i> Reset
-            </button>
             <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
                 <i class="pi pi-times mr-1"></i> Cancel
+            </button>
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+                <i class="pi pi-refresh mr-1"></i> Reset
             </button>
         </div>
         <div class="flex gap-2">
@@ -392,7 +392,7 @@
             </button>
             <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary"
                 [disabled]="!isFormValid() ||(isEditMode && isSubmitted)" (click)="onSubmit(true)">
-                <i class="pi pi-check mr-1"></i>Submit
+                <i class="pi pi-send mr-1"></i>Submit
             </button>
         </div>
     </div>

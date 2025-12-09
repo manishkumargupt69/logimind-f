@@ -225,12 +225,16 @@ export class PurchaserequisitionComponent {
       return;
     }
     const selected = this.selectedRows[0];
-    this.router.navigate(['/procurement/prTable'], {
-      state: {
-        prRow: selected,
-        returnUrl: this.router.url
-      }
-    });
+    if (selected?.status?.codeValue === 'Approved') {
+      this.router.navigate(['/procurement/prTable'], {
+        state: {
+          prRow: selected,
+          returnUrl: this.router.url
+        }
+      });
+    } else {
+      this.utilityService.openSnackBar('Only Approved PR can be used to create RFQ.');
+    }
   }
   onSelectionChange(selectedRow: any) {
     this.selectedRows = selectedRow ? [selectedRow] : [];
