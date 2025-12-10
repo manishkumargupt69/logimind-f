@@ -385,7 +385,6 @@ export class TransportJobPlanningComponent implements OnInit {
         const idx = this.scannedConsignments.findIndex(c => c.packageNumber === row.packageNumber);
         if (idx !== -1) {
           const consignment = this.scannedConsignments.splice(idx, 1)[0];
-          this.selectedConsignments.push({ ...consignment, selected: false });
         } 
       });
       this.eligibleConsignments = [...this.eligibleConsignments, ...toUndo];
