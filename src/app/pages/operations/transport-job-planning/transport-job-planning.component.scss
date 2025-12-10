@@ -99,8 +99,7 @@
 	border-radius: 10px;
 	box-shadow: 0 1px 4px #667eea0a;
 	padding: 1.2rem 1rem 1rem 1rem;
-	min-width: 220px;
-	flex: 1 1 220px;
+	
 }
 .prev-damage-header {
 	margin: 2rem 0 0.5rem 0;
@@ -487,9 +486,35 @@ form {
 
 .form-grid {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 1.5rem;
-	margin-bottom: 2rem;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.2rem;
+	margin-bottom: 1rem;
+}
+
+ .required {
+	color: #e74c3c;
+	font-weight: bold;
+	margin-left: 0.25rem;
+}
+
+.error-message {
+	color: #e74c3c;
+	font-size: 0.8rem;
+	font-weight: 500;
+	margin-top: 0.25rem;
+	padding: 0.5rem;
+	background: #fdf2f2;
+	border: 1px solid #fecaca;
+	border-radius: 4px;
+	animation: fadeIn 0.3s ease-in;
+	
+	span {
+	display: block;
+	
+	&:not(:last-child) {
+		margin-bottom: 0.25rem;
+	}
+	}
 }
 
 @media (max-width: 900px) {
