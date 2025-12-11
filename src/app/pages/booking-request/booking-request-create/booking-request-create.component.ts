@@ -2259,6 +2259,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       payload.submit= true;
     }
 
+    payload.bookingJobs && payload.bookingJobs.length && payload.bookingJobs.forEach((job: any) => {
+      job.totalPackages = this.getTotalGoodsQuantity() || 0;
+      job.totalWeight = this.getTotalWeight() || 0;
+      job.totalVolume = this.getTotalVolume() || 0;
+    });
+
     payload.totalWeight = this.getTotalWeight();
     payload.totalVolume = this.getTotalVolume();
     payload.totalPackages = this.getTotalGoodsQuantity();
@@ -2675,6 +2681,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.transportServiceNetwork.network.forEach((job: any)=>{
         job.jobType = 'TRANSPORT';
         job.jobName = 'Linehaul';
+        job.legBehavior ='Linehaul';
         job.serviceName=this.transportServiceNetwork.serviceType?.serviceName?.codeValue || '';
         job.subServiceName = this.transportServiceNetwork.subServiceType?.name ||'';
         job.mandatory = true;
@@ -2685,12 +2692,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
       if(needPickup && this.consignorCity){
         pickupJob.jobName = 'Pickup';
+        pickupJob.legBehavior = 'Pickup';
         pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.from = this.consignorCity;
         pickupJob.transitTime = 0;
       }
       if(pickupByConsignee && this.consigneeCity){
         deliveryJob.jobName = 'Delivery';
+        deliveryJob.legBehavior = 'Delivery';
         deliveryJob.from = structuredClone(deliveryJob.to);
         deliveryJob.to = this.consigneeCity;
         deliveryJob.transitTime = 0;
@@ -2752,6 +2761,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             descriptions: job.descriptions || '',
             instructions: job.instructions || '',
             jobName: job.jobName?.codeValue || job.jobName || '',
+            legBehavior: job.legBehavior || '',
             jobType: job.jobType || '',
             sequence: jobIdx + 1,
             mandatory: job.mandatory ?? false,
@@ -2766,8 +2776,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   fetchJobLegs(): void {
     this.transportServiceNetwork = {};
-    if(!this.selectedSubServiceId||!this.selectedServiceId && !this.consigneeId && !this.consignorId){
-      return
+    if(!this.selectedSubServiceId||!this.selectedServiceId || !this.consigneeId || !this.consignorId){
+      return;
     }
 
     let payload: any = {
