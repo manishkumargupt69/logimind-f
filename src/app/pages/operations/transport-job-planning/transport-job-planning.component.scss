@@ -99,8 +99,7 @@
 	border-radius: 10px;
 	box-shadow: 0 1px 4px #667eea0a;
 	padding: 1.2rem 1rem 1rem 1rem;
-	min-width: 220px;
-	flex: 1 1 220px;
+	
 }
 .prev-damage-header {
 	margin: 2rem 0 0.5rem 0;
@@ -487,9 +486,35 @@ form {
 
 .form-grid {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 1.5rem;
-	margin-bottom: 2rem;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.2rem;
+	margin-bottom: 1rem;
+}
+
+ .required {
+	color: #e74c3c;
+	font-weight: bold;
+	margin-left: 0.25rem;
+}
+
+.error-message {
+	color: #e74c3c;
+	font-size: 0.8rem;
+	font-weight: 500;
+	margin-top: 0.25rem;
+	padding: 0.5rem;
+	background: #fdf2f2;
+	border: 1px solid #fecaca;
+	border-radius: 4px;
+	animation: fadeIn 0.3s ease-in;
+	
+	span {
+	display: block;
+	
+	&:not(:last-child) {
+		margin-bottom: 0.25rem;
+	}
+	}
 }
 
 @media (max-width: 900px) {
@@ -556,8 +581,70 @@ form {
 }
 
 .p-button {
-	min-width: 100px;
+	width: auto;
 }
+
+.navigation-footer {
+    position: sticky;     /* Footer stays visible */
+    bottom: 0;
+    background: #ffffff;
+    // border-top: 1px solid #e9ecef;
+    padding: 0.8rem 0;    /* Smaller height */
+    z-index: 999;
+    // box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+
+    .footer-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+
+      .footer-left {
+        display: flex;
+        gap: 0.5rem;
+        align-self: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .footer-center {
+        display: flex;
+        gap: 0.5rem;
+        align-self: center;
+        flex-wrap: wrap;
+      }
+
+      .footer-right {
+        display: flex;
+        gap: 0.5rem;
+        align-self: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .p-button {
+        min-width: 50px;
+        height: 30px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          transform: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
 
 @media (max-width: 600px) {
 	.p-card {
