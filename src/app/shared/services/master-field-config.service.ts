@@ -416,6 +416,7 @@ export class MasterFieldConfigService {
               name: 'cityId',
               label: 'City Name',
               colClass: 'col-span-3',
+              linkKey: 'city',
               config: {
                 type: 'select',
                 editable: true,
@@ -444,52 +445,22 @@ export class MasterFieldConfigService {
               name: 'salesOfficeId',
               label: 'Sales Office',
               colClass: 'col-span-3',
+              linkedField: 'salesOfficeId',
+              linkedTo: 'city',
+              hide: true,
               config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Sales Office is required'
-                }
-              },
-              placeholder: 'Select Sales Office',
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
+                type: 'text'
               }
             },
             {
               name: 'serviceOfficeId',
               label: 'Service Office',
               colClass: 'col-span-3',
+              linkedTo: 'city',
+              linkedField: 'serviceOfficeId',
+              hide: true,
               config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a service office'
-                }
-              },
-              placeholder: 'Select a Service Office',
-              options: {
-                type: 'dynamic',
-                endpoint: 'shipPoint/search-shipPoint',
-                optionLabel: 'nameCode',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionValue: 'id'
+                type: 'text'
               }
             },
             {
@@ -8006,328 +7977,6 @@ export class MasterFieldConfigService {
               placeholder: 'Select Vendor Type'
             },
             {
-              name: 'panVerified',
-              label: 'PAN Verified',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
-            {
-              name: 'panHolderName',
-              label: 'PAN Holder Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true
-              },
-              placeholder: 'e.g. Ravi Kumar',
-              transformType: 'capitalize'
-            },
-            {
-              name: 'panNo',
-              label: 'PAN Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
-                  required: true
-                },
-                errorMessages: {
-                  pattern: 'Invalid PAN (e.g. ABCDE1234F)',
-                  required: 'PAN number is required'
-                }
-              },
-              placeholder: 'e.g. ABCDE1234F',
-              transformType: 'uppercaseWithNumbers',
-            },
-            {
-              name: 'tanNo',
-              label: 'TAN Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$',
-                  required: true
-                },
-                errorMessages: {
-                  pattern: 'Invalid TAN (e.g. ABCD12345E)',
-                  required: 'TAN number is required'
-                }
-              },
-              placeholder: 'e.g. DELH12345F',
-              transformType: 'uppercaseWithNumbers'
-            },
-            {
-              name: 'aadharPanLinked',
-              label: 'Aadhar-PAN Linked',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
-            {
-              name: 'numberOfVehicles',
-              label: 'Number of Vehicles',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  pattern: '^[0-9]+$',
-                  min: 0,
-                },
-                errorMessages: {
-                  pattern: 'Enter a valid number',
-                  min: 'Number of vehicles cannot be negative',
-                }
-              },
-              placeholder: 'e.g. 5'
-            },
-            {
-              name: 'vendorRatingId',
-              label: 'Vendor Rating',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'VendorRating' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Vendor Rating'
-            },
-            {
-              name: 'isErpIdCreated',
-              label: 'Is ERP Id Created',
-              colClass: 'col-span-6',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
-            {
-              name: 'tdsApplicable',
-              label: 'TDS Applicable',
-              colClass: 'col-span-6',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
-            {
-              name: 'bankDetails',
-              label: 'Bank Details',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Bank details are mandatory to fill'
-                },
-                tabular: {
-                  columns: [
-                    {
-                      name: 'bankNameId',
-                      label: 'Bank Name',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Bank Name is required'
-                        }
-                      },
-                      placeholder: 'Select bank name',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'BankName' },
-                          sortBy: 'codeValue',
-                          sortOrder: 'asc'
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      }
-                    },
-                    {
-                      name: 'ifscCode',
-                      label: 'IFSC Code',
-                      type: 'text',
-                      validations: {
-                        required: true,
-                        pattern: '^[A-Z]{4}0[A-Z0-9]{6}$'
-                      },
-                      errorMessages: {
-                        required: 'IFSC code is required',
-                        pattern: 'Invalid IFSC Code (e.g. SBIN0001234)'
-                      },
-                      placeholder: 'e.g. SBIN0001234'
-                    },
-                    {
-                      name: 'accountNumber',
-                      label: 'Account Number',
-                      type: 'text',
-                      validations: {
-                        required: true,
-                        pattern: '^[0-9]{9,18}$'
-                      },
-                      errorMessages: {
-                        required: 'Account number is required',
-                        pattern: 'Account number must be 9–18 digits'
-                      },
-                      placeholder: 'Enter account number'
-                    },
-                    {
-                      name: 'branchName',
-                      label: 'Branch Name',
-                      type: 'text',
-                      validations: {
-                        required: true
-                      },
-                      errorMessages: {
-                        required: 'Branch name is required'
-                      },
-                      placeholder: 'Enter branch name'
-                    }
-                  ],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true
-                }
-              }
-            },
-            {
-              name: 'vendorBranches',
-              label: 'Vendor Branches',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                tabular: {
-                  columns: [
-                    {
-                      name: 'branchName',
-                      label: 'Branch Name',
-                      type: 'text',
-                      validations: { required: true },
-                      errorMessages: { required: 'Branch Name is required' },
-                      placeholder: 'e.g. Bengaluru Branch'
-                    },
-                    {
-                      name: 'contactPerson',
-                      label: 'Contact Person',
-                      type: 'text',
-                      placeholder: 'e.g. Ravi Kumar'
-                    },
-                    {
-                      name: 'email',
-                      label: 'Email',
-                      type: 'email',
-                      validations: {
-                        required: true,
-                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
-
-                      },
-                      errorMessages: {
-                        required: 'Email is required',
-                        pattern: 'Invalid email format'
-                      },
-                      placeholder: 'e.g. ravikumar123@gmail.com'
-                    },
-                    {
-                      name: 'mobile',
-                      label: 'Mobile Number',
-                      type: 'text',
-                      validations: {
-                        required: true,
-                        pattern: '^[6-9][0-9]{9}$'
-                      },
-                      errorMessages: {
-                        required: 'Mobile number is required',
-                        pattern: 'Invalid mobile number (10 digits)'
-                      },
-                      placeholder: 'e.g. 9988776655'
-                    },
-                    {
-                      name: 'stateId',
-                      label: 'State Name',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Please select a state'
-                        }
-                      },
-                      placeholder: 'Select a State',
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'state/search-state',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc'
-                        }
-                      }
-                    },
-                    {
-                      name: 'gstNo',
-                      label: 'GST No.',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: {
-
-                        editable: true,
-                        validations: {
-                          pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
-                        },
-                        errorMessages: {
-                          pattern: 'GST must be in format: 22AAAAA0000A1Z5'
-                        }
-                      },
-                      placeholder: 'e.g. 22AAAAA0000A1Z5',
-                      transformType: 'uppercaseWithNumbers',
-                      syncConfig: {
-                        sourceFields: ['stateId', 'panNo'],
-                        prefixBuilder: 'gstPrefix'
-                      },
-                    },
-
-                  ],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true
-                }
-              }
-            }
-          ]
-        },
-        {
-          group: 'Contact Details',
-          fields: [
-            {
               name: 'contactPerson',
               label: 'Name',
               colClass: 'col-span-3',
@@ -8389,7 +8038,16 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. user@example.com'
-            }
+            },
+            {
+              name: 'isErpIdCreated',
+              label: 'Is ERP Id Created',
+              colClass: 'col-span-6',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
           ]
         },
         {
@@ -8542,6 +8200,326 @@ export class MasterFieldConfigService {
                 }
               }
             },
+          ]
+        },
+        {
+          group: 'Details',
+          fields: [
+            {
+              name: 'panVerified',
+              label: 'PAN Verified',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'panHolderName',
+              label: 'PAN Holder Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'e.g. Ravi Kumar',
+              transformType: 'capitalize'
+            },
+            {
+              name: 'panNo',
+              label: 'PAN Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
+                  required: true
+                },
+                errorMessages: {
+                  pattern: 'Invalid PAN (e.g. ABCDE1234F)',
+                  required: 'PAN number is required'
+                }
+              },
+              placeholder: 'e.g. ABCDE1234F',
+              transformType: 'uppercaseWithNumbers',
+            },
+            {
+              name: 'tanNo',
+              label: 'TAN Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$',
+                  required: true
+                },
+                errorMessages: {
+                  pattern: 'Invalid TAN (e.g. ABCD12345E)',
+                  required: 'TAN number is required'
+                }
+              },
+              placeholder: 'e.g. DELH12345F',
+              transformType: 'uppercaseWithNumbers'
+            },
+            {
+              name: 'aadharPanLinked',
+              label: 'Aadhar-PAN Linked',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            // {
+            //   name: 'numberOfVehicles',
+            //   label: 'Number of Vehicles',
+            //   colClass: 'col-span-3',
+            //   config: {
+            //     type: 'number',
+            //     editable: true,
+            //     validations: {
+            //       pattern: '^[0-9]+$',
+            //       min: 0,
+            //     },
+            //     errorMessages: {
+            //       pattern: 'Enter a valid number',
+            //       min: 'Number of vehicles cannot be negative',
+            //     }
+            //   },
+            //   placeholder: 'e.g. 5'
+            // },
+            {
+              name: 'vendorRatingId',
+              label: 'Vendor Rating',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'VendorRating' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vendor Rating'
+            },
+            {
+              name: 'tdsApplicable',
+              label: 'TDS Applicable',
+              colClass: 'col-span-6',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'bankDetails',
+              label: 'Bank Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Bank details are mandatory to fill'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'bankNameId',
+                      label: 'Bank Name',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Bank Name is required'
+                        }
+                      },
+                      placeholder: 'Select bank name',
+                      options: {
+                        type: 'dynamic',
+                        payload: {
+                          filters: { codeType: 'BankName' },
+                          sortBy: 'codeValue',
+                          sortOrder: 'asc'
+                        },
+                        endpoint: 'quick/search-generalCode',
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'ifscCode',
+                      label: 'IFSC Code',
+                      type: 'text',
+                      validations: {
+                        required: true,
+                        pattern: '^[A-Z]{4}0[A-Z0-9]{6}$'
+                      },
+                      errorMessages: {
+                        required: 'IFSC code is required',
+                        pattern: 'Invalid IFSC Code (e.g. SBIN0001234)'
+                      },
+                      placeholder: 'e.g. SBIN0001234'
+                    },
+                    {
+                      name: 'accountNumber',
+                      label: 'Account Number',
+                      type: 'text',
+                      validations: {
+                        required: true,
+                        pattern: '^[0-9]{9,18}$'
+                      },
+                      errorMessages: {
+                        required: 'Account number is required',
+                        pattern: 'Account number must be 9–18 digits'
+                      },
+                      placeholder: 'Enter account number'
+                    },
+                    {
+                      name: 'branchName',
+                      label: 'Bank Branch Name',
+                      type: 'text',
+                      validations: {
+                        required: true
+                      },
+                      errorMessages: {
+                        required: 'Branch name is required'
+                      },
+                      placeholder: 'Enter branch name'
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            },
+            {
+              name: 'vendorBranches',
+              label: 'Vendor Branches',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'branchName',
+                      label: 'Branch Name',
+                      type: 'text',
+                      validations: { required: true },
+                      errorMessages: { required: 'Branch Name is required' },
+                      placeholder: 'e.g. Bengaluru Branch'
+                    },
+                    {
+                      name: 'contactPerson',
+                      label: 'Contact Person',
+                      type: 'text',
+                      placeholder: 'e.g. Ravi Kumar'
+                    },
+                    {
+                      name: 'email',
+                      label: 'Email',
+                      type: 'email',
+                      validations: {
+                        required: true,
+                        pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
+                      },
+                      errorMessages: {
+                        required: 'Email is required',
+                        pattern: 'Invalid email format'
+                      },
+                      placeholder: 'e.g. ravikumar123@gmail.com'
+                    },
+                    {
+                      name: 'mobile',
+                      label: 'Mobile Number',
+                      type: 'text',
+                      validations: {
+                        required: true,
+                        pattern: '^[6-9][0-9]{9}$'
+                      },
+                      errorMessages: {
+                        required: 'Mobile number is required',
+                        pattern: 'Invalid mobile number (10 digits)'
+                      },
+                      placeholder: 'e.g. 9988776655'
+                    },
+                    {
+                      name: 'stateId',
+                      label: 'State Name',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a state'
+                        }
+                      },
+                      placeholder: 'Select a State',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'state/search-state',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        }
+                      }
+                    },
+                    {
+                      name: 'gstVerified',
+                      label: 'GST Verified',
+                      colClass: 'col-span-6',
+                      type: 'checkbox',
+                      config: {
+                        editable: true
+                      }
+                    },
+                    {
+                      name: 'gstNo',
+                      label: 'GST No.',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+                        },
+                        errorMessages: {
+                          pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+                        }
+                      },
+                      placeholder: 'e.g. 22AAAAA0000A1Z5',
+                      transformType: 'uppercaseWithNumbers',
+                      syncConfig: {
+                        sourceFields: ['stateId', 'panNo'],
+                        prefixBuilder: 'gstPrefix'
+                      },
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            }
           ]
         }
       ];
@@ -12296,6 +12274,7 @@ export class MasterFieldConfigService {
               name: 'vehicleTypeId',
               label: 'Vehicle Type',
               colClass: 'col-span-3',
+              linkKey: 'vehicleType',
               config: {
                 type: 'select',
                 editable: true,
@@ -12361,6 +12340,8 @@ export class MasterFieldConfigService {
               name: 'capacityRcTon',
               label: 'Capacity (Ton)',
               colClass: 'col-span-3',
+              linkedTo: 'vehicleType',
+              linkedField: 'capacity',
               config: {
                 type: 'number',
                 editable: true,
@@ -15337,7 +15318,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } },hsnSacCode: { select: { hsnSacCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
