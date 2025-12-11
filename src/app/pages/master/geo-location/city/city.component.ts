@@ -111,6 +111,12 @@ export class CityComponent implements OnDestroy {
         },
         state: {
           select: { nameCode: true }
+        },
+        salesOffice: {
+          select: { nameCode: true }
+        },
+        serviceOffice: {
+          select: { nameCode: true }
         }
       },
       ...extra

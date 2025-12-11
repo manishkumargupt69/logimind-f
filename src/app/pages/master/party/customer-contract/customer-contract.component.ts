@@ -100,6 +100,7 @@ export class CustomerContractComponent implements OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         attachments: true,
+        customer: { select: { nameCode: true } },
         liabilities: {
           include: {
             mainClauseCode: { select: { codeValue: true } },
