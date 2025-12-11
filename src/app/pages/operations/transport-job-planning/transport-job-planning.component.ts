@@ -28,20 +28,22 @@ import {
 interface bookingJob {
   packageType: string;
   id?: string;
-  selected?: boolean; // For checkbox selection
-  ghuOrCn: string;
+  selected?: boolean;
+  mode: string;
+  vehicleType: string;
+  from: string;
+  legBehavior: string;
+  jobName: string;
   packageNumber: string;
-  docNumber: string; // Added for search and display
-  packageCount: number;
+  to: string;
+  destination: string;
+  ghu: string;
+  br: string;
+  cn: string;
+  customer: string;
+  consignee: string;
   totalWeight: number;
   totalVolume: number;
-  destination: string;
-  damaged?: boolean;
-  damageRemarks?: string;
-  damageType?: string;
-  damageLocation?: string;
-  damagePhotoUrl?: string;
-  previousDamages?: Array<{ type: string; remarks: string; photoUrl?: string }>;
 }
 
 @Component({
@@ -70,6 +72,7 @@ interface bookingJob {
   styleUrl: './transport-job-planning.component.scss'
 })
 export class TransportJobPlanningComponent implements OnInit {
+  constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
 
   modeOptions = [
@@ -77,7 +80,45 @@ export class TransportJobPlanningComponent implements OnInit {
     { label: 'Road', value: 'Road' },
   ];
 
-  vehicleTypeOptions: Array<{ label: string; value: string; data?: any }> = [];
+  legBehaviourOptions = [
+    { label: 'Pickup', value: 'Pickup' },
+    { label: 'Linehaul', value: 'Linehaul' },
+    { label: 'Delivery', value: 'Delivery' }
+  ];
+  selectedBranch:string = '';
+  selectedBranchId:string = '';
+  userCompany:any[] = [];
+  getBranchById=(arr: any[], id: string) => arr.flatMap(item => item.userBranch || []).find(b => b.branchId === id)?.branch || null;
+  selectedBranchObject:any = {};
+  locationOptions: any[] = [];
+  vehicleTypeOptions: any[] = [];
+  jobNameOptions:any[] = [];
+  toLocationOptions: any[] = [];
+  destinationOptions: any[] = [];
+  ghuOptions: any[] = [];
+  brOptions: any[] = [];
+  cnOptions: any[] = [];
+  customerOptions: any[] = [];
+  consigneeOptions: any[] = [];
+  filteredEligibleJobs: bookingJob[] = [];
+  selectedJobs: bookingJob[] = [];
+  selectedPlannedJobs: bookingJob[] = [];
+  plannedJobs: bookingJob[] = [];
+  latestScannedConsignment: bookingJob | null = null;
+  eligibleJobs: bookingJob[] = [];
+  selectedVehicleType: any = {};
+  hubLoadingForm!: FormGroup;
+  get totalWeight(): number {
+    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
+  }
+  get totalVolume(): number {
+    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
+  }
+
+  onVehicleTypeChange(event: any) {
+    const selectedId = event?.value;
+    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.value === selectedId) || {};
+  }
 
   onSelectAllEligible(event: any) {
     if (event && event.checked) {
@@ -96,6 +137,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelect(event: any, row: any) {
+    event.stopPropagation();
+    event.preventDefault();
     if (event.checked) {
       this.selectedJobs.push(row); // Add row to selected list
     } else {
@@ -130,6 +173,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelectScanned(event: any, row: any) {
+    event.stopPropagation();
+    event.preventDefault();
     if (event.checked) {
       this.selectedPlannedJobs.push(row); // Add row to selected list
     } else {
@@ -146,126 +191,22 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
-
-  showPrevDamageTable = false;
-  // Show previous damages dialog for a consignment
-  showPrevDamageListForConsignment(consignment: any) {
-    this.loadPreviousDamagesForConsignment(consignment);
-    this.showPrevDamageList = true;
-  }
-
-  showScanActionDialog: boolean = false;
-  scanActionConsignment: bookingJob | null = null;
-  showDamageDialog = false;
-  showPrevDamageList = false;
-  damageRemarkInput = '';
-  damageTypeInput = '';
-  damagePhotoFile: File | null = null;
-  damagePhotoUrl: string | null = null;
-  editingConsignment: bookingJob | null = null;
-  // Demo static previous damages per consignment
-  allPreviousDamages: { [key: string]: Array<{ type: string; remarks: string; location: string; photoUrl?: string }> } = {
-    'PKG001': [
-      { type: 'Torn Label', remarks: 'Label partially torn, barcode visible', location: 'Top', photoUrl: 'assets/demo/damage1.jpg' },
-      { type: 'Wet', remarks: 'Package wet at bottom, contents dry', location: 'Bottom', photoUrl: 'assets/demo/damage2.jpg' }
-    ],
-    'PKG002': [
-      { type: 'Crushed Corner', remarks: 'Box corner crushed, minor dent', location: 'Front Left', photoUrl: 'assets/demo/damage3.jpg' }
-    ],
-    'PKG011': [
-      { type: 'Seal Broken', remarks: 'Seal broken, contents checked', location: 'Back', photoUrl: 'assets/demo/damage4.jpg' },
-      { type: 'Wet', remarks: 'Minor water marks', location: 'Side', photoUrl: 'assets/demo/damage2.jpg' }
-    ],
-    // Default demo data for any consignment
-    'DEFAULT': [
-      { type: 'Box Tear', remarks: 'Tear on side, tape applied', location: 'Side', photoUrl: 'assets/demo/damage1.jpg' },
-      { type: 'Dented', remarks: 'Corner dented, no content loss', location: 'Corner', photoUrl: 'assets/demo/damage3.jpg' }
-    ]
-  };
-
-  previousDamages: Array<{ type: string; remarks: string; photoUrl?: string }> = [];
-  damageTypeOptions = [
-    { label: 'Full Damage', value: 'Full Damage' },
-    { label: 'Partial Damage', value: 'Partial Damage' },
-    { label: 'Minor Damage', value: 'Minor Damage' }
-  ];
-  legBehaviourOptions = [
-    { label: 'Pickup', value: 'Pickup' },
-    { label: 'Linehaul', value: 'Linehaul' },
-    { label: 'Delivery', value: 'Delivery' }
-  ];
-  selectedBranch = localStorage.getItem('selectedBranch');
-  selectedBranchId = localStorage.getItem('selectedBranchId');
-  locationOptions = [
-    { label: this.selectedBranch || '', value: this.selectedBranchId ||''},
-  ];
-  jobNameOptions:any[] = [];
-  toLocationOptions: any[] = [];
-  destinationOptions: any[] = [];
-  ghuOptions: any[] = [];
-  brOptions: any[] = [];
-  cnOptions: any[] = [];
-  customerOptions: any[] = [];
-  consigneeOptions: any[] = [];
-
-  // getBranchById = (arr: any[], id: string) => arr.flatMap(item => item.userBranch || []).find(b => b.branchId === id)?.branch || null;
-
-  // Call this when opening the damage dialog for a consignment
-  showDamageDialogForConsignment(consignment: any) {
-    this.editingConsignment = consignment;
-    this.showDamageDialog = true;
-    this.loadPreviousDamagesForConsignment(consignment);
-  }
-
-  // Loads static previous damages for the selected consignment
-  loadPreviousDamagesForConsignment(consignment: any) {
-    const key = consignment?.packageNumber || consignment?.ghuOrCn;
-    let damages = this.allPreviousDamages[key] || this.allPreviousDamages['DEFAULT'] || [];
-    // Ensure all entries have a 'location' property
-    damages = damages.map(d => ({
-      ...d,
-      location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
-    }));
-    // For demo: always show data if nothing found
-    if (!damages || damages.length === 0) {
-      damages = this.allPreviousDamages['DEFAULT'].map(d => ({
-        ...d,
-        location: d.location !== undefined ? d.location : '-'
-      }));
-    }
-    this.previousDamages = damages;
-  }
-  search = { ghuOrCn: '', packageNumber: '', destination: '' };
-  filteredEligibleJobs: bookingJob[] = [];
-  selectedJobs: bookingJob[] = [];
-  selectedPlannedJobs: bookingJob[] = [];
-  plannedJobs: bookingJob[] = [];
-  latestScannedConsignment: bookingJob | null = null;
-  eligibleJobs: bookingJob[] = [];
-  hubLoadingForm!: FormGroup;
-  damageDialogConsignments: bookingJob[] = [];
-  tripOptions = [
-    { label: 'Trip 001', value: '001' },
-    { label: 'Trip 002', value: '002' }
-  ];
-  get totalWeight(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
-  }
-  get totalVolume(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
-  }
-  constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
-
   ngOnInit(): void {
-    this.damageDialogConsignments = [];
-    this.editingConsignment = null;
+    this.selectedBranch = localStorage['selectedBranch']|| '';
+    this.selectedBranchId = localStorage['selectBranchId'] || '';
+    this.userCompany= JSON.parse(localStorage['userData']||'[]').userCompany||[];
+    this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
+    this.locationOptions = [
+      { label: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '', value: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch ||''},
+    ];
+
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
       vehicleType: [''],
-      location: [null],
+      from: [null, [Validators.required]],
       legBehavior: [null, [Validators.required]],
       jobName: [''],
-      toLocation: [null, [Validators.required]],
+      to: [null, [Validators.required]],
       destination: [null, [Validators.required]],
       ghu: [''],
       br: [''],
@@ -273,7 +214,6 @@ export class TransportJobPlanningComponent implements OnInit {
       customer: [''],
       consignee: ['']
     });
-    // this.eligibleConsigmentList();
     this.plannedJobs = [];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
@@ -292,9 +232,16 @@ export class TransportJobPlanningComponent implements OnInit {
     this.loadCn();
 
     this.hubLoadingForm.patchValue({
-      location: this.selectedBranchId || ''
+      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
     });
     this.hubLoadingForm.updateValueAndValidity();
+  }
+
+  clearFilters(): void {
+    this.hubLoadingForm.reset();
+     this.hubLoadingForm.patchValue({
+      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
+    });
   }
 
   onCnFilter(event: any): void {
@@ -493,7 +440,8 @@ export class TransportJobPlanningComponent implements OnInit {
         .subscribe((response: any) => {
           const options = (response?.data?.data || []).map((item: any) => ({
             label: item.nameCode,
-            value: item.id,
+            value: item.name,
+            id: item.id,
             data: item
           }));
           if(type === 'destination'){
@@ -531,8 +479,9 @@ export class TransportJobPlanningComponent implements OnInit {
       if(searchTerm && searchTerm?.length<2){
         return;
       }
+      payload.filters = { jobType:'TRANSPORT',status:"Pending"};
       if (searchTerm) {
-        payload.filters = { jobName: { contains: searchTerm }, jobType: { equals: 'Transport' } };
+        payload.filters = {...payload.filters, jobName: { contains: searchTerm }};
       }
       if (payload.filter) {
         delete payload.filter;
@@ -541,6 +490,7 @@ export class TransportJobPlanningComponent implements OnInit {
         .subscribe((response: any) => {
           this.jobNameOptions = (response?.data?.data || []).map((item: any) => ({
             label: item.jobName,
+            labelGcNumber: item.jobName+'('+item?.bookingRequest?.bookingNo+')',
             value: item.id,
             data: item
           }));
@@ -591,8 +541,36 @@ export class TransportJobPlanningComponent implements OnInit {
 
   getTransportationJobs(f: any) {
     console.log('Get Transportation Jobs with filters:', f);
-    const {jobName,jobType,mode} = this.cleanObject(f);
-    this.searchBookingJobs({jobName,jobType,mode});
+    const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
+    let filters: any = {
+        jobName: jobName ? { equals: jobName } : undefined,
+        mode: mode ? { equals: mode } : undefined,
+        from: from ? { equals: from } : undefined,
+        to: to ? { in: to } : undefined,
+        legBehavior: legBehavior ? { in: legBehavior } : undefined
+      };
+      
+      if (br) {
+        filters["bookingRequest"] ={id:{ in: br }};
+      }
+
+      if (cn) {
+        filters["bookingRequest"] ={...filters.bookingRequest, gcId:{ in: cn }};
+      }
+
+      if (customer) {
+        filters["bookingRequest"] = {...filters.bookingRequest, customerId: { equals: customer }};
+      }
+
+      if (consignee) {
+        filters["bookingRequest"] = {...filters.bookingRequest, consigneeId: { equals: consignee }};
+      }
+      
+      Object.keys(filters).forEach(
+        key => filters[key] === undefined && delete filters[key]
+      );
+      this.searchBookingJobs(filters);
+
   }
 
 
@@ -605,7 +583,8 @@ export class TransportJobPlanningComponent implements OnInit {
         sortOrder: 'asc',
         filters: {
           ...filters,
-          jobType:'TRANSPORT'
+          jobType:'TRANSPORT',
+          status:"Pending"
         }
       };
       this.commonFunctionService.searchDropdown(endpoint, payload)
@@ -618,128 +597,6 @@ export class TransportJobPlanningComponent implements OnInit {
         });
   }
 
-  eligibleConsigmentList() {
-    this.hubService.geteligibleCnList({ page: 1, limit: 1000, include: { transactions: true, branch: true, nextLocation: true } }).subscribe((response: any) => {
-      let data = response.data.data;
-      let list: any[] = [];
-      if (Array.isArray(data)) {
-        list = data;
-      } else if (data && typeof data === 'object') {
-        list = [data];
-      }
-      const eligible: any[] = [];
-      const scanned: any[] = [];
-      list.forEach((item: any) => {
-        if (item.docType === 'GC' && Array.isArray(item.transactions) && item.transactions.length > 0) {
-          item.transactions.forEach((tx: any) => {
-            const cons = {
-              ...item,
-              packageNumber: tx.packageNumber,
-              weight: tx.weight,
-              volume: tx.volume,
-              damage: tx.damage,
-              damageRemarks: tx.damageRemarks,
-              activityType: tx.activityType,
-              scan: tx.scan,
-              remarks: tx.remarks,
-              damageType: tx.damageType,
-              damageLocation: tx.damageLocation,
-              damagePhotoUrl: tx.damagePhotoUrl,
-              transactionId: tx.id,
-              docNumber: item.docNumber || '',
-              branchName: item.branch?.branchName || '',
-              nextLocationName: item.nextLocation?.branchName || '',
-              transactions: undefined
-            };
-            if (tx.scan) {
-              scanned.push(cons);
-            } else {
-              eligible.push(cons);
-            }
-          });
-        } else {
-          const cons = {
-            ...item,
-            docNumber: item.docNumber || '',
-            branchName: item.branch?.branchName || '',
-            nextLocationName: item.nextLocation?.branchName || ''
-          };
-          if (item.scan) {
-            scanned.push(cons);
-          } else {
-            eligible.push(cons);
-          }
-        }
-      });
-      this.eligibleJobs = eligible;
-      this.plannedJobs = scanned;
-      this.filteredEligibleJobs = [...this.eligibleJobs];
-      this.selectedJobs = [];
-    });
-  }
-
-  onScan() {
-    // Scan by GHU/CN/Package# (ghuOrCn or packageNumber only)
-    const code = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
-    if (!code) return;
-    const idx = this.eligibleJobs.findIndex(c => {
-      const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
-      const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
-      const searchCode = code.toLowerCase();
-      return ghuOrCn === searchCode || packageNumber === searchCode;
-    });
-    if (idx === -1) {
-      alert('bookingJob not found or already scanned.');
-      this.hubLoadingForm.get('scanInput')?.setValue('');
-      return;
-    }
-    // Before moving to scanned, call scanEligibleList API
-    const consignment = this.eligibleJobs[idx];
-    const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
-    this.hubService.scanEligibleList(payload).subscribe({
-      next: (res: any) => {
-        // On success, move to scanned (preserve previous scanned)
-        this.plannedJobs = [...this.plannedJobs, consignment];
-        this.eligibleJobs.splice(idx, 1);
-        this.filteredEligibleJobs = [...this.eligibleJobs];
-        this.selectedJobs = [];
-        this.hubLoadingForm.get('scanInput')?.setValue('');
-      },
-      error: (err: any) => {
-        alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
-      }
-    });
-  }
-
-  cancelScanActionDialog() {
-    this.showScanActionDialog = false;
-    this.scanActionConsignment = null;
-  }
-
-  onScanFromScanDialog() {
-    if (!this.scanActionConsignment) return;
-    const idx = this.eligibleJobs.findIndex(c => c.packageNumber === this.scanActionConsignment!.packageNumber);
-    if (idx !== -1) {
-      const consignment = this.eligibleJobs.splice(idx, 1)[0];
-      this.plannedJobs.push({ ...consignment, damaged: false });
-      this.filteredEligibleJobs = this.eligibleJobs.filter(c => this.filterConsignment(c));
-    }
-    this.cancelScanActionDialog();
-  }
-
-  onMarkDamageFromScan() {
-    if (!this.scanActionConsignment) return;
-    this.editingConsignment = this.scanActionConsignment;
-    this.damageTypeInput = '';
-    this.damageRemarkInput = '';
-    this.damagePhotoFile = null;
-    this.damagePhotoUrl = null;
-    this.previousDamages = this.editingConsignment.previousDamages || [];
-    this.showDamageDialog = true;
-    this.showScanActionDialog = false;
-    this.scanActionConsignment = null;
-  }
-
   onScanSelected(rows: bookingJob[] | bookingJob) {
     let toScan: bookingJob[] = [];
     if (Array.isArray(rows)) {
@@ -748,13 +605,15 @@ export class TransportJobPlanningComponent implements OnInit {
       toScan = [rows];
     }
     toScan.forEach(row => {
-      const idx = this.eligibleJobs.findIndex(c => c.packageNumber === row.packageNumber);
+      const idx = this.eligibleJobs.findIndex(c => c.id === row.id);
       if (idx !== -1) {
         const consignment = this.eligibleJobs.splice(idx, 1)[0];
-        this.plannedJobs.push({ ...consignment, damaged: false, selected: false });
+        if (!this.plannedJobs.some(job => job.id === consignment.id)) {
+          this.plannedJobs.push({ ...consignment, selected: false });
+        }
       }
     });
-    this.filteredEligibleJobs = this.eligibleJobs.filter(c => this.filterConsignment(c));
+    this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
   }
 
@@ -767,176 +626,21 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     toUndo.forEach(row => {
       row.selected = false;
-      const idx = this.plannedJobs.findIndex(c => c.packageNumber === row.packageNumber);
+      const idx = this.plannedJobs.findIndex(c => c.id === row.id);
       if (idx !== -1) {
         const consignment = this.plannedJobs.splice(idx, 1)[0];
       }
     });
-    this.eligibleJobs = [...this.eligibleJobs, ...toUndo];
-    this.filteredEligibleJobs = this.eligibleJobs.filter(c => this.filterConsignment(c));
-    this.selectedPlannedJobs = [];
-  }
-
-  onMarkDamageSelected(rows: bookingJob[] | bookingJob) {
-    // Only allow if exactly one selected
-    let row: bookingJob | null = null;
-    if (Array.isArray(rows)) {
-      if (rows.length !== 1) return;
-      row = rows[0];
-    } else {
-      row = rows;
-    }
-    if (!row) return;
-    this.editingConsignment = row;
-    this.damageTypeInput = '';
-    this.damageRemarkInput = '';
-    this.damagePhotoFile = null;
-    this.damagePhotoUrl = null;
-    let damages = row.previousDamages || [];
-    damages = damages.map(d => ({
-      ...d,
-      location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
-    }));
-    this.previousDamages = damages;
-    this.showDamageDialog = true;
-  }
-
-  onDamagePhotoUpload(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.damagePhotoFile = file;
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.damagePhotoUrl = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-  // Auto-calc total weight and volume from scanned consignments
-  compareConsignments(a: any, b: any): boolean {
-    if (!a || !b) return false;
-    return (a.packageNumber || a.ghuOrCn) === (b.packageNumber || b.ghuOrCn);
-  }
-
-  saveDamageRemark() {
-    if (this.editingConsignment) {
-      // Save to previous damages
-      const newDamage = {
-        type: this.damageTypeInput,
-        remarks: this.damageRemarkInput,
-        photoUrl: this.damagePhotoUrl || ''
-      };
-      if (!this.editingConsignment.previousDamages) {
-        this.editingConsignment.previousDamages = [];
-      }
-      this.editingConsignment.previousDamages.push(newDamage);
-      // Set current damage info
-      this.editingConsignment.damaged = true;
-      this.editingConsignment.damageType = this.damageTypeInput;
-      this.editingConsignment.damageRemarks = this.damageRemarkInput;
-      this.editingConsignment.damagePhotoUrl = this.damagePhotoUrl || '';
-      // Only update in plannedJobs (do not move)
-      const idx = this.plannedJobs.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
-      if (idx !== -1) {
-        this.plannedJobs[idx] = { ...this.plannedJobs[idx], ...this.editingConsignment };
-      }
-      this.showDamageDialog = false;
-      this.editingConsignment = null;
-      this.damageRemarkInput = '';
-      this.damageTypeInput = '';
-      this.damagePhotoFile = null;
-      this.damagePhotoUrl = null;
-    }
-  }
-
-  cancelDamageDialog() {
-    this.showDamageDialog = false;
-    this.editingConsignment = null;
-    this.damageRemarkInput = '';
-    this.damageTypeInput = '';
-    this.damagePhotoFile = null;
-    this.damagePhotoUrl = null;
-  }
-  // Called when Mark Damage is clicked for the latest scanned consignment
-  onMarkDamageLatest() {
-    if (this.latestScannedConsignment) {
-      this.showDamageDialogForConsignment(this.latestScannedConsignment);
-    }
-  }
-
-  onSearchChange() {
-    this.filteredEligibleJobs = this.eligibleJobs.filter(c => this.filterConsignment(c));
-    this.selectedJobs = [];
-  }
-
-  filterConsignment(c: bookingJob): boolean {
-    const ghuOrCn = this.search.ghuOrCn.trim().toLowerCase();
-    const packageNumber = this.search.packageNumber.trim().toLowerCase();
-    const destination = this.search.destination.trim().toLowerCase();
-    return (
-      (!ghuOrCn || c.ghuOrCn.toLowerCase().includes(ghuOrCn)) &&
-      (!packageNumber || c.packageNumber.toLowerCase().includes(packageNumber)) &&
-      (!destination || c.destination.toLowerCase().includes(destination))
+    const newItems = toUndo.filter(
+      undoItem => !this.eligibleJobs.some(job => job.id === undoItem.id)
     );
-  }
-
-  onSelectAll() {
-    // Move all eligible consignments to scanned
-    while (this.eligibleJobs.length > 0) {
-      const consignment = this.eligibleJobs.shift();
-      if (consignment !== undefined) {
-        this.plannedJobs.push({
-          packageType: consignment.packageType,
-          ghuOrCn: consignment.ghuOrCn,
-          packageNumber: consignment.packageNumber,
-          docNumber: consignment.docNumber,
-          packageCount: consignment.packageCount,
-          totalWeight: consignment.totalWeight,
-          totalVolume: consignment.totalVolume,
-          destination: consignment.destination,
-          damaged: false,
-          damageRemarks: ''
-        });
-      }
-    }
-  }
-  
-  onScanInputChange(value: any) {
-    const code = (value || '').trim();
-    if (!code) {
-      this.latestScannedConsignment = null;
-      return;
-    }
-    // Find in eligibleJobs by ghuOrCn or packageNumber only
-    const idx = this.eligibleJobs.findIndex((c: bookingJob) => {
-      const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
-      const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
-      const searchCode = code.toLowerCase();
-      return ghuOrCn === searchCode || packageNumber === searchCode;
-    });
-    if (idx !== -1) {
-      const consignment = this.eligibleJobs[idx];
-      const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
-      this.hubService.scanEligibleList(payload).subscribe({
-        next: (res: any) => {
-          // On success, move to scanned (preserve previous scanned)
-          this.plannedJobs = [...this.plannedJobs, consignment];
-          this.eligibleJobs.splice(idx, 1);
-          this.filteredEligibleJobs = [...this.eligibleJobs];
-          this.selectedJobs = [];
-          this.latestScannedConsignment = consignment;
-        },
-        error: (err: any) => {
-          alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
-        }
-      });
-    }
-  }
+    this.eligibleJobs = [...this.eligibleJobs, ...newItems];
+    this.filteredEligibleJobs = [...this.eligibleJobs];
+    this.selectedPlannedJobs = [];
+  }  
 
   onFormSubmit() {
-    // Save logic here
-    alert('Hub Loading saved!');
+    alert('Job Plan saved!');
   }
-
 
 }

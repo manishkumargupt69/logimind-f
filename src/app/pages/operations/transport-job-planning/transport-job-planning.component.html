@@ -1,73 +1,3 @@
-<p-dialog header="Mark Damage" [(visible)]="showDamageDialog" [modal]="true" [closable]="true" [resizable]="true"
-  [style]="{width: '900px', minWidth: '500px', maxWidth: '98vw'}" (onHide)="cancelDamageDialog()">
-  <div *ngIf="editingConsignment" class="damage-dialog-content">
-    <div class="damage-info compact-damage-info" style="font-size: 0.98rem; padding: 0.3rem 0.7rem; min-height: unset;">
-      <span><b>Consignment:</b> {{editingConsignment.ghuOrCn || editingConsignment.packageNumber}}</span>
-      <span class="damage-info-divider">|</span>
-      <span><b>Destination:</b> {{editingConsignment.destination}}</span>
-      <span class="damage-info-divider">|</span>
-      <span><b>Package#:</b> {{editingConsignment.packageNumber}}</span>
-      <button pButton type="button" [label]="showPrevDamageTable ? 'Hide Previous Damages' : 'View Previous Damages'"
-        class="p-button-secondary p-button-sm highlight-action-btn prev-damage-inline-btn"
-        style="margin-left:auto; margin-right:0;"
-        (click)="showPrevDamageTable = !showPrevDamageTable; loadPreviousDamagesForConsignment(editingConsignment)"></button>
-    </div>
-    <ng-container *ngIf="showPrevDamageTable">
-      <div style="margin-bottom: 0.5rem; font-weight: 600;">Previous Damages</div>
-      <div class="prev-damage-table-wrapper">
-        <table class="prev-damage-table modern-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Type</th>
-              <th>Remarks</th>
-              <!-- <th>Location</th> -->
-              <th>Photo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let d of previousDamages; let i = index">
-              <td>{{i+1}}</td>
-              <td>{{d.type}}</td>
-              <td>{{d.remarks}}</td>
-              <td><img *ngIf="d.photoUrl" [src]="d.photoUrl" alt="photo" width="48"
-                  style="border-radius:6px;box-shadow:0 1px 4px #764ba233;"></td>
-            </tr>
-            <tr *ngIf="previousDamages.length === 0">
-              <td colspan="5" style="text-align:center; color: #888;">No previous damages</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </ng-container>
-    <div class="form-grid damage-form-grid">
-      <div class="form-field" style="flex: 1 1 220px; min-width: 200px;">
-        <label>Damage Type</label>
-        <p-dropdown [options]="damageTypeOptions" [(ngModel)]="damageTypeInput" placeholder="Select damage type"
-          [ngModelOptions]="{standalone: true}" [ngStyle]="{width: '100%'}"></p-dropdown>
-      </div>
-      <div class="form-field" style="flex: 2 1 320px; min-width: 220px;">
-        <label for="damageRemarkInput">Remarks</label>
-        <input pInputText id="damageRemarkInput" [(ngModel)]="damageRemarkInput" placeholder="Enter remarks..."
-          [ngModelOptions]="{standalone: true}" class="w-full" />
-      </div>
-
-      <div class="form-field" style="flex: 1 1 180px; min-width: 150px;">
-        <label>Upload Photo</label>
-        <input type="file" (change)="onDamagePhotoUpload($event)" style="width: 100%">
-      </div>
-    </div>
-    <!-- prev-damage-header removed, button is now inline above -->
-
-    <!-- Previous Damages popup removed: now toggled in Mark Damage dialog -->
-    <div class="damage-dialog-actions"
-      style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem; margin-top: 2rem;">
-      <button pButton type="button" label="Cancel" class="p-button-text" (click)="cancelDamageDialog()"></button>
-      <button pButton type="button" label="Add Damage" class="p-button-primary" (click)="saveDamageRemark()"></button>
-    </div>
-  </div>
-</p-dialog>
-<!-- Previous Damages popup removed: now always shown in Mark Damage dialog -->
 <div class="p-card">
   <div *ngIf="false" class="hub-header">
     <div class="hub-header-content">
@@ -110,6 +40,7 @@
           formControlName="vehicleType"
           placeholder="Select Vehicle Type"
           class="w-full"
+          (onChange)="onVehicleTypeChange($event)"
           optionLabel="label"
           optionValue="value"
           [showClear]="true"
@@ -123,20 +54,21 @@
       </div>
 
       <div class="form-field">
-        <label for="location">Location<span class="required">*</span></label>
+        <label for="from">Location<span class="required">*</span></label>
         <p-select 
-          id="location" 
+          id="from" 
           [options]="locationOptions" 
-          formControlName="location"
+          formControlName="from"
           placeholder="Select Location"
           class="w-full"
           optionLabel="label"
           optionValue="value"
+          [required]="true"
           readonly="true"
           [disabled]="true"
           >
         </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('location')?.value===null && hubLoadingForm.get('location')?.touched">
+        <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
           Location is required
         </div>
       </div>
@@ -144,7 +76,7 @@
 
       <div class="form-field">
         <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
-        <p-select 
+        <p-multiselect 
           id="legBehavior" 
           [options]="legBehaviourOptions" 
           formControlName="legBehavior"
@@ -155,7 +87,7 @@
           optionValue="label"
           required="true"
           >
-        </p-select>
+        </p-multiselect>
         <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
           Leg Behaviour is required
         </div>
@@ -170,7 +102,7 @@
           formControlName="jobName"
           placeholder="Select Job Name"
           class="w-full"
-          optionLabel="label"
+          optionLabel="labelGcNumber"
           optionValue="label"
           [showClear]="true"
           required="true"
@@ -185,18 +117,18 @@
 
 
       <div class="form-field">
-        <label for="toLocation">To location<span class="required">*</span></label>
+        <label for="to">To Location<span class="required">*</span></label>
         <p-multiselect 
-          id="toLocation" 
+          id="to" 
           [options]="toLocationOptions" 
-          formControlName="toLocation"
+          formControlName="to"
           placeholder="Select To Location(s)"
           class="w-full"
           [showClear]="true"
           [filter]="true"
           (onFilter)="onToLocationFilter($event)"
         ></p-multiselect>
-        <div class="error-message" *ngIf="hubLoadingForm.get('toLocation')?.invalid && hubLoadingForm.get('toLocation')?.touched">
+        <div class="error-message" *ngIf="hubLoadingForm.get('to')?.invalid && hubLoadingForm.get('to')?.touched">
           To Location is required
         </div>
       </div>
@@ -240,40 +172,6 @@
           ></p-multiselect>
       </div>
 
-       <div class="form-field">
-        <label for="customer">
-          Customer Name <span class="required" *ngIf="false">*</span>
-        </label>
-        <p-select 
-          id="customer" 
-          [options]="customerOptions" 
-          formControlName="customer"
-          placeholder="Select Customer Name"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          (onFilter)="onCustomerFilter($event)"
-        ></p-select>
-      </div>
-
-
-      <div class="form-field">
-        <label for="consignee">
-          Consignee Name <span *ngIf="false" class="required">*</span>
-        </label>
-        <p-select 
-          id="consignee" 
-          [options]="consigneeOptions" 
-          formControlName="consignee"
-          placeholder="Select Consignee"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          (onFilter)="onConsigneeFilter($event)"
-        ></p-select>
-      </div>
 
       <div class="form-field">
           <label for="br">
@@ -308,33 +206,77 @@
             (onFilter)="onCnFilter($event)"
           ></p-multiselect>
       </div>
+
+       <div class="form-field">
+        <label for="customer">
+          Customer Name <span class="required" *ngIf="false">*</span>
+        </label>
+        <p-select 
+          id="customer" 
+          [options]="customerOptions" 
+          formControlName="customer"
+          placeholder="Select Customer Name"
+          [showClear]="true"
+          class="w-full"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          (onFilter)="onCustomerFilter($event)"
+        ></p-select>
+      </div>
+
+
+      <div class="form-field">
+        <label for="consignee">
+          Consignee Name <span *ngIf="false" class="required">*</span>
+        </label>
+        <p-select 
+          id="consignee" 
+          [options]="consigneeOptions" 
+          formControlName="consignee"
+          placeholder="Select Consignee"
+          [showClear]="true"
+          class="w-full"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          (onFilter)="onConsigneeFilter($event)"
+        ></p-select>
+      </div>
       
      
     </div>
 
 
     <div class="eligible-action-bar 
-            w-full flex items-center justify-between gap-4 
-            bg-[#f4f6fa] rounded-md p-3 mb-3 shadow-sm">
+            w-full flex items-center justify-between gap-2 
+            bg-[#f4f6fa] rounded-md p-1 mb-3 shadow-sm">
 
       <!-- Left side -->
       <div>
         <button pButton type="button" label="Search" icon="pi pi-search"
-          class="p-button-success min-w-[120px]"
+          class="p-button-success"
           (click)="getTransportationJobs(hubLoadingForm.value)"
           [disabled]="false && hubLoadingForm.invalid">
         </button>
+        <button pButton type="button" label="Clear" icon="pi pi-times"
+          class="p-button-danger ml-1"
+          (click)="clearFilters()"
+          [disabled]="false && hubLoadingForm.invalid">
+        </button>
       </div>
-
-      <div class="form-field">
-        <label>Total Weight (Kg) {{ totalWeight || 0 }}</label>
+      <div *ngIf="selectedVehicleType?.data?.capacity">
+        <label>Vehicle Capacity(Kg) {{ selectedVehicleType?.data?.capacity || 0 }}</label>
       </div>
-      <div class="form-field">
-        <label>Total Volume (CFT) {{ totalVolume || 0 }}</label>
+      <div class="">
+        <label>Total Weight(Kg) {{ totalWeight || 0 }}</label>
+      </div>
+      <div class="">
+        <label>Total Volume(CFT) {{ totalVolume || 0 }}</label>
       </div>
 
       <!-- Right side -->
-      <div class="flex gap-4">
+      <div class="flex gap-2">
         <button pButton type="button" label="Plan" icon="pi pi-check"
           class="p-button-success min-w-[120px]"
           (click)="onScanSelected(selectedJobs)"
@@ -349,7 +291,7 @@
       </div>
     </div>
 
-    <div class="consignment-flex-row flex gap-8 w-full items-start">
+    <div class="consignment-flex-row flex gap-2 w-full items-start">
       <!-- Eligible Jobs Section -->
       <div class="consignment-list eligible flex-1 min-w-0">
         <h3 class="text-lg font-semibold mb-2">Eligible Jobs</h3>
@@ -472,8 +414,28 @@
       </div>
     </div>
 
-    <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
-      <button pButton type="submit" label="Load" icon="pi pi-save" class="p-button-primary"></button>
+    <div class="navigation-footer">
+      <div class="footer-content">
+        <div class="footer-left">
+
+        </div>
+        
+        <div class="footer-center">
+        
+        </div>
+
+        <div class="footer-right">
+          <button
+            pButton
+            type="button"
+            (click)="onFormSubmit()"
+            label="Submit Planned"
+            icon="pi pi-save"
+            class="p-button-primary"
+        ></button>
+        </div>
+      </div>
     </div>
+
   </form>
 </div>
