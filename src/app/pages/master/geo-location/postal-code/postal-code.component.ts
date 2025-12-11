@@ -106,7 +106,9 @@ export class PostalCodeComponent implements OnDestroy {
         country: { select: { nameCode: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
-        area: true
+        area: true,
+        salesOffice: {select: { nameCode: true }},
+        serviceOffice: {select: { nameCode: true }}
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',

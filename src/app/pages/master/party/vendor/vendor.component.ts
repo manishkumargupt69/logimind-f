@@ -75,14 +75,23 @@ export class VendorComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
+        company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         country: { select: { nameCode: true } },
-        vendorTypes: true,
+        vendorTypes: {
+          include: {
+            type: { select: { codeValue: true } }
+          }
+        },
         status: { select: { codeValue: true } },
         vendorRating: { select: { codeValue: true } },
-        vendorBranches: true,
+        vendorBranches: {
+          include: {
+            state: { select: { nameCode: true }  }
+          }
+        },
         bankDetails: {
           include: {
             bankName: { select: { codeValue: true } }
@@ -166,6 +175,16 @@ export class VendorComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    const processed = {
+      ...selected,
+      vendorTypes: Array.isArray(selected.vendorTypes)
+        ? selected.vendorTypes.map((v: any) => v.typeId).filter((id: any) => !!id)
+        : []
+    };
+    if (selected && selected.submit === true) {
+      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
+      return;
+    }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
@@ -173,7 +192,7 @@ export class VendorComponent implements OnDestroy {
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url,
         options: { showSubmitButton: true }
       }
