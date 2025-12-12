@@ -153,7 +153,7 @@ export class RfqComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
-        status: {select: {codeValue: true}},
+        status: { select: { codeValue: true } },
         department: { select: { nameCode: true } },
         itemGroup: { select: { nameCode: true } },
         deliveryLocation: { select: { nameCode: true } },
@@ -166,7 +166,7 @@ export class RfqComponent {
         },
         rfqItem: {
           include: {
-            item: { select: { itemCode: true ,hsnSacCode: true,itemGroupId: true ,itemSubGroupId: true} }
+            item: { select: { itemCode: true, hsnSacCode: true, itemGroupId: true, itemSubGroupId: true } }
           }
         }
       },
@@ -259,188 +259,188 @@ export class RfqComponent {
     this.destroy$.complete();
   }
 
-    showPoDialog = false;
-    vendorResponse: { [itemId: string]: any[] } = {};
-    selectedVendors: { [itemId: string]: any } = {};
-    vendorData:any[] = [];
-    selectedItems: { [itemId: string]: boolean } = {}; // Track checked items
+  showPoDialog = false;
+  vendorResponse: { [itemId: string]: any[] } = {};
+  selectedVendors: { [itemId: string]: any } = {};
+  vendorData: any[] = [];
+  selectedItems: { [itemId: string]: boolean } = {}; // Track checked items
 
-    onAddPo() {
-      if (!this.selectedRows ) {
-        this.utilityService.openSnackBar('Please select exactly one row to create PO.');
-        return;
-      }
-      const rfqId = this.selectedRows[0]?.id;
-      this.selectedRfq = this.rowData.find(rfq => rfq.id === rfqId) || null;
-      // --- DEMO STATIC VENDOR & ITEM DATA ---
-      if (this.selectedRfq) {
-        // Static item list for demo
-        // this.selectedRfq.rfqItem = [
-        //   { itemId: 'ITEM1', itemCode: 'ITM-001', itemDescription: 'Item One', uom: 'PCS', quantity: 10 },
-        //   { itemId: 'ITEM2', itemCode: 'ITM-002', itemDescription: 'Item Two', uom: 'BOX', quantity: 5 },
-        //   { itemId: 'ITEM3', itemCode: 'ITM-003', itemDescription: 'Item Three', uom: 'KG', quantity: 20 },
-        //   { itemId: 'ITEM4', itemCode: 'ITM-004', itemDescription: 'Item Four', uom: 'MTR', quantity: 15 },
-        //   { itemId: 'ITEM5', itemCode: 'ITM-005', itemDescription: 'Item Five', uom: 'PCS', quantity: 25 },
-        //   { itemId: 'ITEM6', itemCode: 'ITM-006', itemDescription: 'Item Six', uom: 'PCS', quantity: 30 },
-        //   { itemId: 'ITEM7', itemCode: 'ITM-007', itemDescription: 'Item Seven', uom: 'KG', quantity: 20 },
-        //   { itemId: 'ITEM8', itemCode: 'ITM-008', itemDescription: 'Item Eight', uom: 'KG', quantity: 20 },
-        // ];
-        // // Static vendors for demo
-        // this.selectedRfq.rfqSupplier = [
-        //   {
-        //     vendorId: 'VEND1',
-        //     vendorName: 'Alpha Supplies',
-        //     vendorCode: 'ALP001',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 100, uom: 'PCS', remarks: 'Alpha best price' },
-        //       { itemId: 'ITEM2', price: 210, uom: 'BOX', remarks: 'Alpha quick ship' },
-        //       { itemId: 'ITEM3', price: 320, uom: 'KG', remarks: 'Alpha warranty' },
-        //       { itemId: 'ITEM4', price: 320, uom: 'MTR', remarks: 'Alpha warranty' },
-        //       { itemId: 'ITEM5', price: 320, uom: 'PCS', remarks: 'Alpha warranty' },
-        //       { itemId: 'ITEM6', price: 320, uom: 'KG', remarks: 'Alpha warranty' },
-        //       { itemId: 'ITEM7', price: 320, uom: 'KG', remarks: 'Alpha warranty' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND2',
-        //     vendorName: 'Beta Traders',
-        //     vendorCode: 'BET002',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 105, uom: 'PCS', remarks: 'Beta discount' },
-        //       { itemId: 'ITEM2', price: 215, uom: 'BOX', remarks: 'Beta fast delivery' },
-        //       { itemId: 'ITEM3', price: 325, uom: 'KG', remarks: 'Beta support' },
-        //       { itemId: 'ITEM4', price: 320, uom: 'MTR', remarks: 'Beta warranty' },
-        //       { itemId: 'ITEM5', price: 320, uom: 'PCS', remarks: 'Beta warranty' },
-        //       { itemId: 'ITEM6', price: 320, uom: 'KG', remarks: 'Beta warranty' },
-        //       { itemId: 'ITEM7', price: 320, uom: 'KG', remarks: 'Beta warranty' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND3',
-        //     vendorName: 'Gamma Exports',
-        //     vendorCode: 'GAM003',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 110, uom: 'PCS', remarks: 'Gamma reliable' },
-        //       { itemId: 'ITEM2', price: 220, uom: 'BOX', remarks: 'Gamma flexible' },
-        //       { itemId: 'ITEM3', price: 330, uom: 'KG', remarks: 'Gamma guarantee' },
-        //       { itemId: 'ITEM4', price: 330, uom: 'MTR', remarks: 'Gamma guarantee' },
-        //       { itemId: 'ITEM5', price: 330, uom: 'PCS', remarks: 'Gamma guarantee' },
-        //       { itemId: 'ITEM6', price: 330, uom: 'KG', remarks: 'Gamma guarantee' },
-        //       { itemId: 'ITEM7', price: 330, uom: 'KG', remarks: 'Gamma guarantee' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND4',
-        //     vendorName: 'Delta Corp',
-        //     vendorCode: 'DEL004',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Delta payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Delta express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Delta after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Delta after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Delta after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Delta after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Delta after sales' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND5',
-        //     vendorName: 'Epsilon Supplies',
-        //     vendorCode: 'EPS005',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND6',
-        //     vendorName: 'Zeta Industries',
-        //     vendorCode: 'ZET006',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Zeta payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Zeta express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Zeta after sales' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND7',
-        //     vendorName: 'Epsilon Supplies',
-        //     vendorCode: 'EPS005',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND8',
-        //     vendorName: 'Zeta Industries',
-        //     vendorCode: 'ZET006',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Zeta payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Zeta express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Zeta after sales' }
-        //     ]
-        //   },
-        //   {
-        //     vendorId: 'VEND9',
-        //     vendorName: 'Epsilon Supplies',
-        //     vendorCode: 'EPS005',
-        //     rfqResponse: [
-        //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
-        //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
-        //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
-        //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
-        //     ]
-        //   }
-        // ];
-        this.showPoDialog = true;
+  onAddPo() {
+    if (!this.selectedRows) {
+      this.utilityService.openSnackBar('Please select exactly one row to create PO.');
+      return;
+    }
+    const rfqId = this.selectedRows[0]?.id;
+    this.selectedRfq = this.rowData.find(rfq => rfq.id === rfqId) || null;
+    // --- DEMO STATIC VENDOR & ITEM DATA ---
+    if (this.selectedRfq) {
+      // Static item list for demo
+      // this.selectedRfq.rfqItem = [
+      //   { itemId: 'ITEM1', itemCode: 'ITM-001', itemDescription: 'Item One', uom: 'PCS', quantity: 10 },
+      //   { itemId: 'ITEM2', itemCode: 'ITM-002', itemDescription: 'Item Two', uom: 'BOX', quantity: 5 },
+      //   { itemId: 'ITEM3', itemCode: 'ITM-003', itemDescription: 'Item Three', uom: 'KG', quantity: 20 },
+      //   { itemId: 'ITEM4', itemCode: 'ITM-004', itemDescription: 'Item Four', uom: 'MTR', quantity: 15 },
+      //   { itemId: 'ITEM5', itemCode: 'ITM-005', itemDescription: 'Item Five', uom: 'PCS', quantity: 25 },
+      //   { itemId: 'ITEM6', itemCode: 'ITM-006', itemDescription: 'Item Six', uom: 'PCS', quantity: 30 },
+      //   { itemId: 'ITEM7', itemCode: 'ITM-007', itemDescription: 'Item Seven', uom: 'KG', quantity: 20 },
+      //   { itemId: 'ITEM8', itemCode: 'ITM-008', itemDescription: 'Item Eight', uom: 'KG', quantity: 20 },
+      // ];
+      // // Static vendors for demo
+      // this.selectedRfq.rfqSupplier = [
+      //   {
+      //     vendorId: 'VEND1',
+      //     vendorName: 'Alpha Supplies',
+      //     vendorCode: 'ALP001',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 100, uom: 'PCS', remarks: 'Alpha best price' },
+      //       { itemId: 'ITEM2', price: 210, uom: 'BOX', remarks: 'Alpha quick ship' },
+      //       { itemId: 'ITEM3', price: 320, uom: 'KG', remarks: 'Alpha warranty' },
+      //       { itemId: 'ITEM4', price: 320, uom: 'MTR', remarks: 'Alpha warranty' },
+      //       { itemId: 'ITEM5', price: 320, uom: 'PCS', remarks: 'Alpha warranty' },
+      //       { itemId: 'ITEM6', price: 320, uom: 'KG', remarks: 'Alpha warranty' },
+      //       { itemId: 'ITEM7', price: 320, uom: 'KG', remarks: 'Alpha warranty' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND2',
+      //     vendorName: 'Beta Traders',
+      //     vendorCode: 'BET002',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 105, uom: 'PCS', remarks: 'Beta discount' },
+      //       { itemId: 'ITEM2', price: 215, uom: 'BOX', remarks: 'Beta fast delivery' },
+      //       { itemId: 'ITEM3', price: 325, uom: 'KG', remarks: 'Beta support' },
+      //       { itemId: 'ITEM4', price: 320, uom: 'MTR', remarks: 'Beta warranty' },
+      //       { itemId: 'ITEM5', price: 320, uom: 'PCS', remarks: 'Beta warranty' },
+      //       { itemId: 'ITEM6', price: 320, uom: 'KG', remarks: 'Beta warranty' },
+      //       { itemId: 'ITEM7', price: 320, uom: 'KG', remarks: 'Beta warranty' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND3',
+      //     vendorName: 'Gamma Exports',
+      //     vendorCode: 'GAM003',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 110, uom: 'PCS', remarks: 'Gamma reliable' },
+      //       { itemId: 'ITEM2', price: 220, uom: 'BOX', remarks: 'Gamma flexible' },
+      //       { itemId: 'ITEM3', price: 330, uom: 'KG', remarks: 'Gamma guarantee' },
+      //       { itemId: 'ITEM4', price: 330, uom: 'MTR', remarks: 'Gamma guarantee' },
+      //       { itemId: 'ITEM5', price: 330, uom: 'PCS', remarks: 'Gamma guarantee' },
+      //       { itemId: 'ITEM6', price: 330, uom: 'KG', remarks: 'Gamma guarantee' },
+      //       { itemId: 'ITEM7', price: 330, uom: 'KG', remarks: 'Gamma guarantee' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND4',
+      //     vendorName: 'Delta Corp',
+      //     vendorCode: 'DEL004',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Delta payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Delta express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Delta after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Delta after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Delta after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Delta after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Delta after sales' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND5',
+      //     vendorName: 'Epsilon Supplies',
+      //     vendorCode: 'EPS005',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND6',
+      //     vendorName: 'Zeta Industries',
+      //     vendorCode: 'ZET006',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Zeta payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Zeta express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Zeta after sales' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND7',
+      //     vendorName: 'Epsilon Supplies',
+      //     vendorCode: 'EPS005',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND8',
+      //     vendorName: 'Zeta Industries',
+      //     vendorCode: 'ZET006',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Zeta payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Zeta express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Zeta after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Zeta after sales' }
+      //     ]
+      //   },
+      //   {
+      //     vendorId: 'VEND9',
+      //     vendorName: 'Epsilon Supplies',
+      //     vendorCode: 'EPS005',
+      //     rfqResponse: [
+      //       { itemId: 'ITEM1', price: 108, uom: 'PCS', remarks: 'Epsilon payment terms' },
+      //       { itemId: 'ITEM2', price: 218, uom: 'BOX', remarks: 'Epsilon express' },
+      //       { itemId: 'ITEM3', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM4', price: 328, uom: 'MTR', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM5', price: 328, uom: 'PCS', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM6', price: 328, uom: 'KG', remarks: 'Epsilon after sales' },
+      //       { itemId: 'ITEM7', price: 328, uom: 'KG', remarks: 'Epsilon after sales' }
+      //     ]
+      //   }
+      // ];
+      this.showPoDialog = true;
 
-        if (!Array.isArray(this.selectedRfq?.rfqItem) || this.selectedRfq?.rfqItem.length === 0) {
-          this.utilityService.openSnackBar('No items found for this RFQ. Cannot create PO.');
-             this.showPoDialog = false;
-        return;
-        }
-        if (!Array.isArray(this.selectedRfq?.rfqSupplier) || this.selectedRfq?.rfqSupplier.length === 0) {
-          this.utilityService.openSnackBar('No suppliers found for this RFQ. Vendor table will be empty.');
-             this.showPoDialog = false;
-        return;
-        }
-      }
-      this.selectedVendors = {};
-      if (!this.selectedRfq || !Array.isArray(this.selectedRfq?.rfqItem) || this.selectedRfq?.rfqItem.length === 0) {
+      if (!Array.isArray(this.selectedRfq?.rfqItem) || this.selectedRfq?.rfqItem.length === 0) {
         this.utilityService.openSnackBar('No items found for this RFQ. Cannot create PO.');
         this.showPoDialog = false;
         return;
       }
-      // By default, uncheck all items
-      this.selectedRfq.rfqItem.forEach((item: any) => {
-        this.selectedItems[item.itemId] = false;
-      });
-      this.showPoDialog = true;
+      if (!Array.isArray(this.selectedRfq?.rfqSupplier) || this.selectedRfq?.rfqSupplier.length === 0) {
+        this.utilityService.openSnackBar('No suppliers found for this RFQ. Vendor table will be empty.');
+        this.showPoDialog = false;
+        return;
+      }
     }
+    this.selectedVendors = {};
+    if (!this.selectedRfq || !Array.isArray(this.selectedRfq?.rfqItem) || this.selectedRfq?.rfqItem.length === 0) {
+      this.utilityService.openSnackBar('No items found for this RFQ. Cannot create PO.');
+      this.showPoDialog = false;
+      return;
+    }
+    // By default, uncheck all items
+    this.selectedRfq.rfqItem.forEach((item: any) => {
+      this.selectedItems[item.itemId] = false;
+    });
+    this.showPoDialog = true;
+  }
 
-    // Called when an item checkbox is toggled
+  // Called when an item checkbox is toggled
   onItemCheckboxChange(item: any) {
     const checked = this.selectedItems[item.itemId];
     const checkedItems = this.selectedRfq.rfqItem.filter((itm: any) => this.selectedItems[itm.itemId]);
@@ -483,82 +483,82 @@ export class RfqComponent {
     }
   }
 
-    isSelectionValid() {
-  // At least one item is checked and vendor is selected for first item
-  if (!this.selectedRfq || !this.selectedRfq.rfqItem) return false;
-  const checkedItems = this.selectedRfq.rfqItem.filter((item: any) => this.selectedItems[item.itemId]);
-  if (checkedItems.length === 0) return false;
-  const firstItem = checkedItems[0];
-  return !!this.selectedVendors[firstItem?.itemId];
-}
+  isSelectionValid() {
+    // At least one item is checked and vendor is selected for first item
+    if (!this.selectedRfq || !this.selectedRfq.rfqItem) return false;
+    const checkedItems = this.selectedRfq.rfqItem.filter((item: any) => this.selectedItems[item.itemId]);
+    if (checkedItems.length === 0) return false;
+    const firstItem = checkedItems[0];
+    return !!this.selectedVendors[firstItem?.itemId];
+  }
 
-    savePoSelection() {
-      if (!this.selectedRfq || !this.selectedRfq.rfqItem) return;
-      // Only include checked items
-      const checkedItems = this.selectedRfq.rfqItem.filter((item: any) => this.selectedItems[item.itemId]);
-      if (checkedItems.length === 0) {
-        this.utilityService.openSnackBar('Please select at least one item.');
-        return;
-      }
-      // Use the vendor selected for the first checked item for all
-      const firstItem = checkedItems[0];
-      const selectedSupplier = this.selectedVendors[firstItem.itemId];
-      if (!selectedSupplier) {
-        this.utilityService.openSnackBar('Please select a vendor for the first item.');
-        return;
-      }
-      // Lock vendor for all checked items
-      checkedItems.forEach((item: any) => {
-        this.selectedVendors[item.itemId] = selectedSupplier;
-      });
-      // Build PODetails
-      let poAmount = 0;
-      const PODetails = checkedItems.map((item: any, idx: number) => {
-        const supplier = this.selectedVendors[item.itemId];
-        let response = supplier.rfqResponse?.find((r: any) => r.itemId === item.itemId);
-        // fallback: if no rfqResponse, use item price if available
-        let unitRate = response?.price / item.quantity || 0;; 
-        let amountWithoutTax = response.price || 0;
-        poAmount += amountWithoutTax;
-        return {
-          srNumber: idx + 1,
-          itemId: item.itemId,
-          itemCode: item.itemCode,
-          itemName: item.itemName || '',
-          hsnCode: item.item?.hsnSacCode || '',
-          orderedQuantity: item.quantity,
-          Uom: item.uom,
-          unitRate: unitRate,
-          amountWithoutTax: amountWithoutTax,
-          igst: 0,
-          cgst: 0,
-          sgst: 0,
-          totalAmount:  amountWithoutTax, // + igst/cgst/sgst if needed
-        };
-      });
-
-      // Build top-level PO payload
-      const payload = {
-        poNumber:'6526627',
-        poDate: new Date().toISOString(),
-        // poStatusId:"",
-        branchId: localStorage.getItem('selectBranchId'),
-        vendorId: selectedSupplier.vendorId,
-        vendorCode: selectedSupplier.vendorCode,
-        vendoraddress: selectedSupplier.vendorAddress || selectedSupplier.vendor?.address1 || '',
-        itemGroupId: checkedItems[0]?.item?.itemGroupId || '',
-        itemSubGroupId: checkedItems[0]?.item?.itemSubGroupId || '',
-        poAmount: poAmount,
-        remarks: '', // Set as needed
-        PODetails
-      };
-      this.showPoDialog = false;
-      this.process_Service.saveVendorResponse(payload).subscribe((response:any) => {
-        if(response){
-          this.utilityService.openSnackBar('Response saved successfully.');
-        }
-    });
+  savePoSelection() {
+    if (!this.selectedRfq || !this.selectedRfq.rfqItem) return;
+    // Only include checked items
+    const checkedItems = this.selectedRfq.rfqItem.filter((item: any) => this.selectedItems[item.itemId]);
+    if (checkedItems.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one item.');
+      return;
     }
+    // Use the vendor selected for the first checked item for all
+    const firstItem = checkedItems[0];
+    const selectedSupplier = this.selectedVendors[firstItem.itemId];
+    if (!selectedSupplier) {
+      this.utilityService.openSnackBar('Please select a vendor for the first item.');
+      return;
+    }
+    // Lock vendor for all checked items
+    checkedItems.forEach((item: any) => {
+      this.selectedVendors[item.itemId] = selectedSupplier;
+    });
+    // Build PODetails
+    let poAmount = 0;
+    const PODetails = checkedItems.map((item: any, idx: number) => {
+      const supplier = this.selectedVendors[item.itemId];
+      let response = supplier.rfqResponse?.find((r: any) => r.itemId === item.itemId);
+      // fallback: if no rfqResponse, use item price if available
+      let unitRate = response?.price / item.quantity || 0;;
+      let amountWithoutTax = response.price || 0;
+      poAmount += amountWithoutTax;
+      return {
+        srNumber: idx + 1,
+        itemId: item.itemId,
+        itemCode: item.itemCode,
+        itemName: item.itemName || '',
+        hsnCode: item.item?.hsnSacCode || '',
+        orderedQuantity: item.quantity,
+        Uom: item.uom,
+        unitRate: unitRate,
+        amountWithoutTax: amountWithoutTax,
+        igst: 0,
+        cgst: 0,
+        sgst: 0,
+        totalAmount: amountWithoutTax, // + igst/cgst/sgst if needed
+      };
+    });
+
+    // Build top-level PO payload
+    const payload = {
+      poNumber: '6526627',
+      poDate: new Date().toISOString(),
+      // poStatusId:"",
+      branchId: localStorage.getItem('selectBranchId'),
+      vendorId: selectedSupplier.vendorId,
+      vendorCode: selectedSupplier.vendorCode,
+      vendoraddress: selectedSupplier.vendorAddress || selectedSupplier.vendor?.address1 || '',
+      itemGroupId: checkedItems[0]?.item?.itemGroupId || '',
+      itemSubGroupId: checkedItems[0]?.item?.itemSubGroupId || '',
+      poAmount: poAmount,
+      remarks: '', // Set as needed
+      PODetails
+    };
+    this.showPoDialog = false;
+    this.process_Service.saveVendorResponse(payload).subscribe((response: any) => {
+      if (response) {
+        this.utilityService.openSnackBar('Response saved successfully.');
+      }
+    });
+  }
   onSelectionChange(selectedRow: any) {
     this.selectedRows = selectedRow ? [selectedRow] : [];
     this.enableAddPo = this.selectedRows?.length === 1;

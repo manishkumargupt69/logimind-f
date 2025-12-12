@@ -27,6 +27,7 @@ import { ProcurementService } from '../procurement.service';
 })
 
 export class VendorPortalComponent {
+  vendorDetail: any;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -65,7 +66,7 @@ export class VendorPortalComponent {
   };
 
   ngOnInit(): void {
-    // Always initialize the form group and controls here
+    this.vendorDetail = JSON.parse(localStorage.getItem('loginInfo') || '{}');
     this.responseForm = new FormGroup({
       rfqNumber: new FormControl(''),
       rfqDate: new FormControl(''),
@@ -97,7 +98,7 @@ export class VendorPortalComponent {
       ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      vendorId: "ff0a0b22-3e84-4fb2-977a-88cf977039d6",
+      vendorId: this.vendorDetail?.userData?.vendorId,
       include: {
         rfq: true
       },
@@ -125,7 +126,7 @@ export class VendorPortalComponent {
   isTableValid(): boolean {
     if (!this.showItemsTable || !(Array.isArray(this.itemsTableData) && this.itemsTableData.length)) return false;
     return this.itemsTableData.every((item: any) =>
-      !!item.uom && item.enteredPrice !== undefined && item.enteredPrice !== null && item.remarks && item.remarks.trim() !== ''
+      !!item.uom && item.price !== undefined && item.price !== null && item.remarks && item.remarks.trim() !== ''
     );
   }
 
@@ -172,7 +173,7 @@ export class VendorPortalComponent {
     const payload = {
       ...this.responseRow,
       ...formValue,
-      vendorId: 'ff0a0b22-3e84-4fb2-977a-88cf977039d6',
+      vendorId: this.vendorDetail?.userData?.vendorId,
       responseParty
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
@@ -187,17 +188,17 @@ export class VendorPortalComponent {
       }
     });
   }
-setAllUomValue: any = null;
+  setAllUomValue: any = null;
 
-onSetAllUom(uom: any) {
-  if (uom) {
-    this.itemsTableData.forEach(item => item.uom = uom);
+  onSetAllUom(uom: any) {
+    if (uom) {
+      this.itemsTableData.forEach(item => item.uom = uom);
+    }
   }
-}
   onInterestedChange(value: boolean) {
     if (value === true && this.responseRow?.rfqId) {
       const rfqId = this.responseRow.rfqId;
-      const vendorId = 'ff0a0b22-3e84-4fb2-977a-88cf977039d6';
+      const vendorId = this.vendorDetail?.userData?.vendorId;
       this.process_Service.getVendorPortalRfqDetails(rfqId, vendorId).subscribe({
         next: (res: any) => {
           if (res?.data?.items) {
