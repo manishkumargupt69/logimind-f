@@ -3,32 +3,48 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
+import {BookingRequestCreateComponent} from '../../booking-request/booking-request-create/booking-request-create.component';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { CheckboxModule } from 'primeng/checkbox';
+import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { HubManagementService } from '../hub-management/hub.service';
+import { environment } from '../../../../environment/environment';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { 
+  VEHICLE_TYPE_ENDPOINTS, 
+  BOOKING_ENDPOINTS, 
+  SHIP_POINT_ENDPOINTS,
+  GHU_ENDPOINTS,
+  GN,
+  CUSTOMER_ENDPOINTS,
+  CONSIGNOR_CONSIGNEE_ENDPOINTS
+} from '../../../apiEndPoint';
 
-interface Consignment {
+interface bookingJob {
   packageType: string;
   id?: string;
-  selected?: boolean; // For checkbox selection
-  ghuOrCn: string;
+  selected?: boolean;
+  mode: string;
+  vehicleType: string;
+  from: string;
+  legBehavior: string;
+  jobName: string;
   packageNumber: string;
-  docNumber: string; // Added for search and display
-  packageCount: number;
-  weight: number;
-  volume: number;
+  to: string;
   destination: string;
-  damaged?: boolean;
-  damageRemarks?: string;
-  damageType?: string;
-  damageLocation?: string;
-  damagePhotoUrl?: string;
-  previousDamages?: Array<{ type: string; remarks: string; photoUrl?: string }>;
+  ghu: string;
+  br: string;
+  cn: string;
+  customer: string;
+  consignee: string;
+  totalWeight: number;
+  totalVolume: number;
 }
 
 @Component({
@@ -46,511 +62,603 @@ interface Consignment {
     DropdownModule,
     CalendarModule,
     CheckboxModule,
+    SelectModule,
+    MultiSelectModule,
+    BookingRequestCreateComponent
+  ],
+  providers: [
+    ConfirmationService,
+    MessageService
   ],
   templateUrl: './transport-job-planning.component.html',
   styleUrl: './transport-job-planning.component.scss'
 })
 export class TransportJobPlanningComponent implements OnInit {
-  // Handles select all/deselect all from header checkbox in eligible consignment table
-    onSelectAllEligible(event: any) {
-      if (event && event.checked) {
-        this.selectedConsignments = [...this.filteredEligibleConsignments]; // Select all consignments
-        this.filteredEligibleConsignments.forEach(item => item.selected = true); // Update individual checkbox states
-      } else {
-        this.selectedConsignments = []; // Deselect all
-        this.filteredEligibleConsignments.forEach(item => item.selected = false); // Update individual checkbox states
-      }
-    }
-  
-    onRowClick(event: any, row: any) {
-      row.selected = !row.selected;
-      event.checked = row.selected;
-      this.onRowSelect(event, row);
-    }
-  
-    onRowSelect(event: any, row: any) {
-      if (event.checked) {
-        this.selectedConsignments.push(row); // Add row to selected list
-      } else {
-        const index = this.selectedConsignments.findIndex(x => x.id === row.id);
-        if (index >= 0) {
-          this.selectedConsignments.splice(index, 1); // Remove row from selected list
-        }
-      }
-      if(this.selectedConsignments.length === this.filteredEligibleConsignments.length) {
-        this.onSelectAllEligible({checked: true});
-      }else{
-        this.selectedConsignments=[...this.selectedConsignments];
-        this.filteredEligibleConsignments=[...this.filteredEligibleConsignments];
-      }
-    }
+  constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
+  private commonFunctionService = inject(CommonFunctionService);
 
+  modeOptions = [
+    { label: 'Air', value: 'Air' },
+    { label: 'Road', value: 'Road' },
+  ];
 
-    // Handles select all/deselect all from header checkbox in scanned consignment table
+  legBehaviourOptions = [
+    { label: 'Pickup', value: 'Pickup' },
+    { label: 'Linehaul', value: 'Linehaul' },
+    { label: 'Delivery', value: 'Delivery' }
+  ];
+  selectedBranch:string = '';
+  selectedBranchId:string = '';
+  userCompany:any[] = [];
+  getBranchById=(arr: any[], id: string) => arr.flatMap(item => item.userBranch || []).find(b => b.branchId === id)?.branch || null;
+  selectedBranchObject:any = {};
+  locationOptions: any[] = [];
+  vehicleTypeOptions: any[] = [];
+  jobNameOptions:any[] = [];
+  toLocationOptions: any[] = [];
+  destinationOptions: any[] = [];
+  ghuOptions: any[] = [];
+  brOptions: any[] = [];
+  cnOptions: any[] = [];
+  customerOptions: any[] = [];
+  consigneeOptions: any[] = [];
+  filteredEligibleJobs: bookingJob[] = [];
+  selectedJobs: bookingJob[] = [];
+  selectedPlannedJobs: bookingJob[] = [];
+  plannedJobs: bookingJob[] = [];
+  latestScannedConsignment: bookingJob | null = null;
+  eligibleJobs: bookingJob[] = [];
+  selectedVehicleType: any = {};
+  openBookingDialog: boolean = false;
+  selectedBookingRequest: any = null;
+  hubLoadingForm!: FormGroup;
+  get totalWeight(): number {
+    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
+  }
+  get totalVolume(): number {
+    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
+  }
 
-    onSelectAllScanned(event: any) {
-      if (event && event.checked) {
-        this.selectedScannedConsignments = [...this.scannedConsignments]; // Select all consignments
-        this.scannedConsignments.forEach(item => item.selected = true); // Update individual checkbox states
-      } else {
-        this.selectedScannedConsignments = []; // Deselect all
-        this.scannedConsignments.forEach(item => item.selected = false); // Update individual checkbox states
+  onVehicleTypeChange(event: any) {
+    const selectedId = event?.value;
+    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.value === selectedId) || {};
+  }
+
+  onOpenBookingDialog(event: any, bookingRequest: any) {
+    event.stopPropagation();
+    event.preventDefault();
+    this.openBookingDialog = true;
+    this.selectedBookingRequest = bookingRequest;
+    console.log('Selected Booking:', this.selectedBookingRequest);
+
+  }
+
+  closeDialog(): void {
+    this.openBookingDialog = false;
+    this.selectedBookingRequest = null;
+  }
+
+  onSelectAllEligible(event: any) {
+    if (event && event.checked) {
+      this.selectedJobs = [...this.filteredEligibleJobs]; // Select all consignments
+      this.filteredEligibleJobs.forEach(item => item.selected = true); // Update individual checkbox states
+    } else {
+      this.selectedJobs = []; // Deselect all
+      this.filteredEligibleJobs.forEach(item => item.selected = false); // Update individual checkbox states
+    }
+  }
+
+  onRowClick(event: any, row: any) {
+    row.selected = !row.selected;
+    event.checked = row.selected;
+    this.onRowSelect(event, row);
+  }
+
+  onRowSelect(event: any, row: any) {
+    event?.stopPropagation();
+    event?.preventDefault();
+    if (event.checked) {
+      this.selectedJobs.push(row); // Add row to selected list
+    } else {
+      const index = this.selectedJobs.findIndex(x => x.id === row.id);
+      if (index >= 0) {
+        this.selectedJobs.splice(index, 1); // Remove row from selected list
       }
     }
-  
-    onRowClickScanned(event: any, row: any) {
-      row.selected = !row.selected;
-      event.checked = row.selected;
-      this.onRowSelectScanned(event, row);
+    if (this.selectedJobs.length === this.filteredEligibleJobs.length) {
+      this.onSelectAllEligible({ checked: true });
+    } else {
+      this.selectedJobs = [...this.selectedJobs];
+      this.filteredEligibleJobs = [...this.filteredEligibleJobs];
     }
-  
-    onRowSelectScanned(event: any, row: any) {
-      if (event.checked) {
-        this.selectedScannedConsignments.push(row); // Add row to selected list
-      } else {
-        const index = this.selectedScannedConsignments.findIndex(x => x.id === row.id);
-        if (index >= 0) {
-          this.selectedScannedConsignments.splice(index, 1); // Remove row from selected list
-        }
-      }
-      if(this.selectedScannedConsignments.length === this.scannedConsignments.length) {
-        this.onSelectAllScanned({checked: true});
-      }else{
-        this.selectedScannedConsignments=[...this.selectedScannedConsignments];
-        this.scannedConsignments=[...this.scannedConsignments];
-      }
-    }
+  }
+  // Handles select all/deselect all from header checkbox in scanned consignment table
 
-  
-    showPrevDamageTable = false;
-    // Show previous damages dialog for a consignment
-    showPrevDamageListForConsignment(consignment: any) {
-      this.loadPreviousDamagesForConsignment(consignment);
-      this.showPrevDamageList = true;
+  onSelectAllScanned(event: any) {
+    if (event && event.checked) {
+      this.selectedPlannedJobs = [...this.plannedJobs]; // Select all consignments
+      this.plannedJobs.forEach(item => item.selected = true); // Update individual checkbox states
+    } else {
+      this.selectedPlannedJobs = []; // Deselect all
+      this.plannedJobs.forEach(item => item.selected = false); // Update individual checkbox states
     }
-    showScanActionDialog: boolean = false;
-    scanActionConsignment: Consignment | null = null;
-  
-  
-    showDamageDialog = false;
-    showPrevDamageList = false;
-    damageRemarkInput = '';
-    damageTypeInput = '';
-    damagePhotoFile: File | null = null;
-    damagePhotoUrl: string | null = null;
-    editingConsignment: Consignment | null = null;
-    // Demo static previous damages per consignment
-    allPreviousDamages: { [key: string]: Array<{ type: string; remarks: string; location: string; photoUrl?: string }> } = {
-      'PKG001': [
-        { type: 'Torn Label', remarks: 'Label partially torn, barcode visible', location: 'Top', photoUrl: 'assets/demo/damage1.jpg' },
-        { type: 'Wet', remarks: 'Package wet at bottom, contents dry', location: 'Bottom', photoUrl: 'assets/demo/damage2.jpg' }
-      ],
-      'PKG002': [
-        { type: 'Crushed Corner', remarks: 'Box corner crushed, minor dent', location: 'Front Left', photoUrl: 'assets/demo/damage3.jpg' }
-      ],
-      'PKG011': [
-        { type: 'Seal Broken', remarks: 'Seal broken, contents checked', location: 'Back', photoUrl: 'assets/demo/damage4.jpg' },
-        { type: 'Wet', remarks: 'Minor water marks', location: 'Side', photoUrl: 'assets/demo/damage2.jpg' }
-      ],
-      // Default demo data for any consignment
-      'DEFAULT': [
-        { type: 'Box Tear', remarks: 'Tear on side, tape applied', location: 'Side', photoUrl: 'assets/demo/damage1.jpg' },
-        { type: 'Dented', remarks: 'Corner dented, no content loss', location: 'Corner', photoUrl: 'assets/demo/damage3.jpg' }
-      ]
-    };
-  
-    previousDamages: Array<{ type: string; remarks: string; photoUrl?: string }> = [];
-    damageTypeOptions = [
-      { label: 'Full Damage', value: 'Full Damage' },
-      { label: 'Partial Damage', value: 'Partial Damage' },
-      { label: 'Minor Damage', value: 'Minor Damage' }
+  }
+
+  onRowClickScanned(event: any, row: any) {
+    row.selected = !row.selected;
+    event.checked = row.selected;
+    this.onRowSelectScanned(event, row);
+  }
+
+  onRowSelectScanned(event: any, row: any) {
+    event?.stopPropagation();
+    event?.preventDefault();
+    if (event.checked) {
+      this.selectedPlannedJobs.push(row); // Add row to selected list
+    } else {
+      const index = this.selectedPlannedJobs.findIndex(x => x.id === row.id);
+      if (index >= 0) {
+        this.selectedPlannedJobs.splice(index, 1); // Remove row from selected list
+      }
+    }
+    if (this.selectedPlannedJobs.length === this.plannedJobs.length) {
+      this.onSelectAllScanned({ checked: true });
+    } else {
+      this.selectedPlannedJobs = [...this.selectedPlannedJobs];
+      this.plannedJobs = [...this.plannedJobs];
+    }
+  }
+
+  ngOnInit(): void {
+    this.selectedBranch = localStorage['selectedBranch']|| '';
+    this.selectedBranchId = localStorage['selectBranchId'] || '';
+    this.userCompany= JSON.parse(localStorage['loginInfo']||'[]')?.userData?.userCompany||[];
+    this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
+    this.locationOptions = [
+      { label: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '', value: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch ||''},
     ];
-  
-    // Call this when opening the damage dialog for a consignment
-    showDamageDialogForConsignment(consignment: any) {
-      this.editingConsignment = consignment;
-      this.showDamageDialog = true;
-      this.loadPreviousDamagesForConsignment(consignment);
-    }
-  
-    // Loads static previous damages for the selected consignment
-    loadPreviousDamagesForConsignment(consignment: any) {
-      const key = consignment?.packageNumber || consignment?.ghuOrCn;
-      let damages = this.allPreviousDamages[key] || this.allPreviousDamages['DEFAULT'] || [];
-      // Ensure all entries have a 'location' property
-      damages = damages.map(d => ({
-        ...d,
-        location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
-      }));
-      // For demo: always show data if nothing found
-      if (!damages || damages.length === 0) {
-        damages = this.allPreviousDamages['DEFAULT'].map(d => ({
-          ...d,
-          location: d.location !== undefined ? d.location : '-'
-        }));
-      }
-      this.previousDamages = damages;
-    }
-    search = { ghuOrCn: '', packageNumber: '', destination: '' };
-    filteredEligibleConsignments: Consignment[] = [];
-    selectedConsignments: Consignment[] = [];
-    selectedScannedConsignments: Consignment[] = [];
-    scannedConsignments: Consignment[] = [];
-    latestScannedConsignment: Consignment | null = null;
-    eligibleConsignments: Consignment[] = [];
-    hubLoadingForm!: FormGroup;
-    damageDialogConsignments: Consignment[] = [];
-    tripOptions = [
-      { label: 'Trip 001', value: '001' },
-      { label: 'Trip 002', value: '002' }
-    ];
-    get totalWeight(): number {
-      return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.weight || 0), 0);
-    }
-    get totalVolume(): number {
-      return (this.scannedConsignments || [])?.reduce((sum: number, c: Consignment) => sum + (c.volume || 0), 0);
-    }
-    constructor(private fb: FormBuilder ,private hubService: HubManagementService) {}
-  
-    ngOnInit(): void {
-      this.damageDialogConsignments = [];
-      this.editingConsignment = null;
-      this.hubLoadingForm = this.fb.group({
-        vehicleNumber: [''],
-        tripNumber: [''],
-        driverName: [''],
-        dateTime: [new Date()],
-        location: ['Current Hub'],
-        toLocation: [''],
-        transportMode: [''],
-        scanInput: ['']
-      });
-      this.eligibleConsigmentList();
-   
-    this.scannedConsignments = [];
-    this.filteredEligibleConsignments = [...this.eligibleConsignments];
-    this.selectedConsignments = [];
-    }
-    eligibleConsigmentList() {
-    this.hubService.geteligibleCnList({ page: 1, limit: 1000 , include: {  transactions: true ,branch:true, nextLocation:true} }).subscribe((response: any) => {
-      let data = response.data.data;
-      let list: any[] = [];
-      if (Array.isArray(data)) {
-        list = data;
-      } else if (data && typeof data === 'object') {
-        list = [data];
-      }
-      // Map and flatten for UI
-      // For GC, flatten each transaction as a separate consignment row
-      const eligible: any[] = [];
-      const scanned: any[] = [];
-      list.forEach((item: any) => {
-        if (item.docType === 'GC' && Array.isArray(item.transactions) && item.transactions.length > 0) {
-          item.transactions.forEach((tx: any) => {
-            const cons = {
-              ...item,
-              packageNumber: tx.packageNumber,
-              weight: tx.weight,
-              volume: tx.volume,
-              damage: tx.damage,
-              damageRemarks: tx.damageRemarks,
-              activityType: tx.activityType,
-              scan: tx.scan,
-              remarks: tx.remarks,
-              damageType: tx.damageType,
-              damageLocation: tx.damageLocation,
-              damagePhotoUrl: tx.damagePhotoUrl,
-              transactionId: tx.id,
-              docNumber: item.docNumber || '',
-              branchName: item.branch?.branchName || '',
-              nextLocationName: item.nextLocation?.branchName || '',
-              transactions: undefined
-            };
-            if (tx.scan) {
-              scanned.push(cons);
-            } else {
-              eligible.push(cons);
-            }
-          });
-        } else {
-          const cons = {
-            ...item,
-            docNumber: item.docNumber || '',
-            branchName: item.branch?.branchName || '',
-            nextLocationName: item.nextLocation?.branchName || ''
-          };
-          if (item.scan) {
-            scanned.push(cons);
-          } else {
-            eligible.push(cons);
-          }
-        }
-      });
-      this.eligibleConsignments = eligible;
-      this.scannedConsignments = scanned;
-      this.filteredEligibleConsignments = [...this.eligibleConsignments];
-      this.selectedConsignments = [];
+
+    this.hubLoadingForm = this.fb.group({
+      mode: ['', [Validators.required]],
+      vehicleType: [''],
+      from: [null, [Validators.required]],
+      legBehavior: [null, [Validators.required]],
+      jobName: [''],
+      to: [null, [Validators.required]],
+      destination: [null, [Validators.required]],
+      ghu: [''],
+      br: [''],
+      cn: [''],
+      customer: [''],
+      consignee: ['']
+    });
+    this.plannedJobs = [];
+    this.filteredEligibleJobs = [...this.eligibleJobs];
+    this.selectedJobs = [];
+    this.initializeOptions();
+  }
+
+
+  initializeOptions(): void {
+    this.loadvehicleType();
+    this.loadJobName();
+    this.loadToLocation();
+    this.loadGhu();
+    this.loadCustomer();
+    this.loadConsignorConsignee();
+    this.loadBr();
+    this.loadCn();
+
+    this.hubLoadingForm.patchValue({
+      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
+    });
+    this.hubLoadingForm.updateValueAndValidity();
+  }
+
+  clearFilters(): void {
+    this.hubLoadingForm.reset();
+     this.hubLoadingForm.patchValue({
+      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
     });
   }
-    onScan() {
-      // Scan by GHU/CN/Package# (ghuOrCn or packageNumber only)
-      const code = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
-      if (!code) return;
-      const idx = this.eligibleConsignments.findIndex(c => {
-        const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
-        const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
-        const searchCode = code.toLowerCase();
-        return ghuOrCn === searchCode || packageNumber === searchCode;
-      });
-      if (idx === -1) {
-        alert('Consignment not found or already scanned.');
-        this.hubLoadingForm.get('scanInput')?.setValue('');
+
+  onCnFilter(event: any): void {
+    this.loadCn(event?.filter ?? '');
+  }
+
+  private loadCn(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + GN.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'gcNumber',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
         return;
       }
-      // Before moving to scanned, call scanEligibleList API
-      const consignment = this.eligibleConsignments[idx];
-      const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
-      this.hubService.scanEligibleList(payload).subscribe({
-        next: (res: any) => {
-          // On success, move to scanned (preserve previous scanned)
-          this.scannedConsignments = [...this.scannedConsignments, consignment];
-          this.eligibleConsignments.splice(idx, 1);
-          this.filteredEligibleConsignments = [...this.eligibleConsignments];
-          this.selectedConsignments = [];
-          this.hubLoadingForm.get('scanInput')?.setValue('');
-        },
-        error: (err: any) => {
-          alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
-        }
-      });
-    }
-  
-  
-    cancelScanActionDialog() {
-      this.showScanActionDialog = false;
-      this.scanActionConsignment = null;
-    }
-  
-    onScanFromScanDialog() {
-      if (!this.scanActionConsignment) return;
-      const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === this.scanActionConsignment!.packageNumber);
-      if (idx !== -1) {
-        const consignment = this.eligibleConsignments.splice(idx, 1)[0];
-        this.scannedConsignments.push({ ...consignment, damaged: false });
-        this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
+      if (searchTerm) {
+        payload.filters = { gcNumber: { contains: searchTerm } };
       }
-      this.cancelScanActionDialog();
-    }
-  
-    onMarkDamageFromScan() {
-      if (!this.scanActionConsignment) return;
-      this.editingConsignment = this.scanActionConsignment;
-      this.damageTypeInput = '';
-      this.damageRemarkInput = '';
-      this.damagePhotoFile = null;
-      this.damagePhotoUrl = null;
-      this.previousDamages = this.editingConsignment.previousDamages || [];
-      this.showDamageDialog = true;
-      this.showScanActionDialog = false;
-      this.scanActionConsignment = null;
-    }
-  
-    onScanSelected(rows: Consignment[] | Consignment) {
-      let toScan: Consignment[] = [];
-      if (Array.isArray(rows)) {
-        toScan = rows;
-      } else if (rows) {
-        toScan = [rows];
+      if (payload.filter) {
+        delete payload.filter;
       }
-      toScan.forEach(row => {
-        const idx = this.eligibleConsignments.findIndex(c => c.packageNumber === row.packageNumber);
-        if (idx !== -1) {
-          const consignment = this.eligibleConsignments.splice(idx, 1)[0];
-          this.scannedConsignments.push({ ...consignment, damaged: false, selected: false });
-        }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.cnOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.gcNumber,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          this.cnOptions = [];
+        });
+  }
+
+  onBrFilter(event: any): void {
+    this.loadBr(event?.filter ?? '');
+  }
+
+  private loadBr(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'bookingNo',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { bookingNo: { contains: searchTerm } };
+      }
+      if (payload.filter) {
+        delete payload.filter;
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.brOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.bookingNo,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          this.brOptions = [];
+        });
+  }
+
+
+  onCustomerFilter(event: any): void {
+    this.loadCustomer(event?.filter ?? '');
+  }
+
+  private loadCustomer(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + CUSTOMER_ENDPOINTS.GET_ALL; // Adjust if needed
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: { country: { select: { id: true, name: true, code: true } } },
+    };
+    if (searchTerm) {
+      payload.filters = { name: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.customerOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        console.error('Error loading customers:', error);
+        this.customerOptions = [];
       });
-      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
-      this.selectedConsignments = [];
+  }
+
+  onConsigneeFilter(event: any): void {
+    this.loadConsignorConsignee(event?.filter ?? '');
+  }
+
+  private loadConsignorConsignee(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, name: { contains: searchTerm } };
+    }
+    payload.include = {
+      state: { select: { name: true } },
+      city: { select: { name: true } },
+      postalCode: { select: { code: true } }
     }
 
-    onUndoScanSelected(rows: Consignment[] | Consignment) {
-      let toUndo: Consignment[] = [];
-      if (Array.isArray(rows)) {
-        toUndo = rows;
-      } else if (rows) {
-        toUndo = [rows];
-      }
-      toUndo.forEach(row => {
-        row.selected = false;
-        const idx = this.scannedConsignments.findIndex(c => c.packageNumber === row.packageNumber);
-        if (idx !== -1) {
-          const consignment = this.scannedConsignments.splice(idx, 1)[0];
-          this.selectedConsignments.push({ ...consignment, selected: false });
-        } 
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
+      .subscribe((response: any) => {
+        this.consigneeOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item?.nameCode || item?.contactPerson || 'Unknown',
+            value: item?.id,
+            data: item
+          }));
+
+      }, (error: any) => {
+        this.consigneeOptions = [];
       });
-      this.eligibleConsignments = [...this.eligibleConsignments, ...toUndo];
-      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
-      this.selectedScannedConsignments = [];
+  }
+
+  onGhuFilter(event: any): void {
+    this.loadGhu(event?.filter ?? '');
+  }
+
+  loadGhu(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + GHU_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (searchTerm) {
+      payload.filters = { "ghuCode.itemName": { contains: searchTerm } };
     }
-  
-    onMarkDamageSelected(rows: Consignment[] | Consignment) {
-      // Only allow if exactly one selected
-      let row: Consignment | null = null;
-      if (Array.isArray(rows)) {
-        if (rows.length !== 1) return;
-        row = rows[0];
-      } else {
-        row = rows;
-      }
-      if (!row) return;
-      this.editingConsignment = row;
-      this.damageTypeInput = '';
-      this.damageRemarkInput = '';
-      this.damagePhotoFile = null;
-      this.damagePhotoUrl = null;
-      let damages = row.previousDamages || [];
-      damages = damages.map(d => ({
-        ...d,
-        location: Object.prototype.hasOwnProperty.call(d, 'location') ? (d as any).location : '-'
-      }));
-      this.previousDamages = damages;
-      this.showDamageDialog = true;
+    payload.include = {
+      ghuCode: { select: { itemName: true, serialNumber: true } }
+    };
+    if (payload.filter) {
+      delete payload.filter;
     }
-  
-    onDamagePhotoUpload(event: any) {
-      const file = event.target.files[0];
-      if (file) {
-        this.damagePhotoFile = file;
-        const reader = new FileReader();
-        reader.onload = (e: any) => {
-          this.damagePhotoUrl = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-     // Auto-calc total weight and volume from scanned consignments
-    compareConsignments(a: any, b: any): boolean {
-      if (!a || !b) return false;
-      return (a.packageNumber || a.ghuOrCn) === (b.packageNumber || b.ghuOrCn);
-    }
-    saveDamageRemark() {
-      if (this.editingConsignment) {
-        // Save to previous damages
-        const newDamage = {
-          type: this.damageTypeInput,
-          remarks: this.damageRemarkInput,
-          photoUrl: this.damagePhotoUrl || ''
-        };
-        if (!this.editingConsignment.previousDamages) {
-          this.editingConsignment.previousDamages = [];
-        }
-        this.editingConsignment.previousDamages.push(newDamage);
-        // Set current damage info
-        this.editingConsignment.damaged = true;
-        this.editingConsignment.damageType = this.damageTypeInput;
-        this.editingConsignment.damageRemarks = this.damageRemarkInput;
-        this.editingConsignment.damagePhotoUrl = this.damagePhotoUrl || '';
-        // Only update in scannedConsignments (do not move)
-        const idx = this.scannedConsignments.findIndex(c => c.packageNumber === this.editingConsignment!.packageNumber);
-        if (idx !== -1) {
-          this.scannedConsignments[idx] = { ...this.scannedConsignments[idx], ...this.editingConsignment };
-        }
-        this.showDamageDialog = false;
-        this.editingConsignment = null;
-        this.damageRemarkInput = '';
-        this.damageTypeInput = '';
-        this.damagePhotoFile = null;
-        this.damagePhotoUrl = null;
-      }
-    }
-    cancelDamageDialog() {
-      this.showDamageDialog = false;
-      this.editingConsignment = null;
-      this.damageRemarkInput = '';
-      this.damageTypeInput = '';
-      this.damagePhotoFile = null;
-      this.damagePhotoUrl = null;
-    }
-    // Called when Mark Damage is clicked for the latest scanned consignment
-    onMarkDamageLatest() {
-      if (this.latestScannedConsignment) {
-        this.showDamageDialogForConsignment(this.latestScannedConsignment);
-      }
-    }
-    
-  
-    onSearchChange() {
-      this.filteredEligibleConsignments = this.eligibleConsignments.filter(c => this.filterConsignment(c));
-    this.selectedConsignments = [];
-    }
-  
-    filterConsignment(c: Consignment): boolean {
-      const ghuOrCn = this.search.ghuOrCn.trim().toLowerCase();
-      const packageNumber = this.search.packageNumber.trim().toLowerCase();
-      const destination = this.search.destination.trim().toLowerCase();
-      return (
-        (!ghuOrCn || c.ghuOrCn.toLowerCase().includes(ghuOrCn)) &&
-        (!packageNumber || c.packageNumber.toLowerCase().includes(packageNumber)) &&
-        (!destination || c.destination.toLowerCase().includes(destination))
-      );
-    }
-  
-    onSelectAll() {
-      // Move all eligible consignments to scanned
-      while (this.eligibleConsignments.length > 0) {
-        const consignment = this.eligibleConsignments.shift();
-        if (consignment !== undefined) {
-          this.scannedConsignments.push({
-            packageType: consignment.packageType,
-            ghuOrCn: consignment.ghuOrCn,
-            packageNumber: consignment.packageNumber,
-            docNumber: consignment.docNumber,
-            packageCount: consignment.packageCount,
-            weight: consignment.weight,
-            volume: consignment.volume,
-            destination: consignment.destination,
-            damaged: false,
-            damageRemarks: ''
-          });
-        }
-      }
-    }
-    // Auto-move consignment to scanned list when user types in scan input
-    onScanInputChange(value: any) {
-      const code = (value || '').trim();
-      if (!code) {
-        this.latestScannedConsignment = null;
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, '', payload)
+      .subscribe((response: any) => {
+        this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.ghuOptions = [];
+      });
+  }
+
+  onDestinationFilter(event: any): void {
+    this.loadToLocation(event?.filter ?? '','destination');
+  }
+
+  onToLocationFilter(event: any): void {
+   this.loadToLocation(event?.filter ?? '','toLocation');
+  }
+
+  private loadToLocation(searchTerm: string = '', type: string=''): void {
+      const endpoint = environment.baseUrl + SHIP_POINT_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
         return;
       }
-      // Find in eligibleConsignments by ghuOrCn or packageNumber only
-      const idx = this.eligibleConsignments.findIndex((c: Consignment) => {
-        const ghuOrCn = c.ghuOrCn ? c.ghuOrCn.toLowerCase() : '';
-        const packageNumber = c.packageNumber ? c.packageNumber.toLowerCase() : '';
-        const searchCode = code.toLowerCase();
-        return ghuOrCn === searchCode || packageNumber === searchCode;
-      });
-      if (idx !== -1) {
-        const consignment = this.eligibleConsignments[idx];
-        const payload = { docNumber: consignment.docNumber, packageNumber: consignment.packageNumber };
-        this.hubService.scanEligibleList(payload).subscribe({
-          next: (res: any) => {
-            // On success, move to scanned (preserve previous scanned)
-            this.scannedConsignments = [...this.scannedConsignments, consignment];
-            this.eligibleConsignments.splice(idx, 1);
-            this.filteredEligibleConsignments = [...this.eligibleConsignments];
-            this.selectedConsignments = [];
-            this.latestScannedConsignment = consignment;
-          },
-          error: (err: any) => {
-            alert('Scan failed: ' + (err?.error?.message || 'Unknown error'));
+      if (searchTerm) {
+        payload.filters = { nameCode: { contains: searchTerm } };
+      }
+      if (payload.filter) {
+        delete payload.filter;
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          const options = (response?.data?.data || []).map((item: any) => ({
+            label: item.nameCode,
+            value: item.name,
+            id: item.id,
+            data: item
+          }));
+          if(type === 'destination'){
+            this.destinationOptions = options;
+          }else if(type === 'toLocation'){
+            this.toLocationOptions = options;
+          }else{
+            this.toLocationOptions = options;
+            this.destinationOptions = options;
+          }
+        }, (error: any) => {
+          if(type === 'destination'){
+            this.destinationOptions = [];
+          }else if(type === 'toLocation'){
+            this.toLocationOptions = [];
+          }else{
+            this.toLocationOptions = [];
+            this.destinationOptions = [];
           }
         });
+  }
+
+  onJobNameFilter(event: any): void {
+   this.loadJobName(event?.filter ?? '');
+  }
+
+  private loadJobName(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'jobName',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
       }
+      payload.filters = { jobType:'TRANSPORT',status:"Pending"};
+      if (searchTerm) {
+        payload.filters = {...payload.filters, jobName: { contains: searchTerm }};
+      }
+      if (payload.filter) {
+        delete payload.filter;
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.jobNameOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.jobName,
+            labelGcNumber: item.jobName+'('+item?.bookingRequest?.bookingNo+')',
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          this.jobNameOptions = [];
+        });
+  }
+
+  onVehicleTypeFilter(event: any): void {
+      this.loadvehicleType(event?.filter ?? '');
+  }
+  
+  private loadvehicleType(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + VEHICLE_TYPE_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'vehicleType',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { vehicleType: { contains: searchTerm } };
+      }
+      if (payload.filter) {
+        delete payload.filter;
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.vehicleTypeOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.vehicleType,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          console.error('Error loading vehicle types:', error);
+          this.vehicleTypeOptions = [];
+        });
+  }
+
+  cleanObject(obj: any): any {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([_, value]) => value)
+    );
+  }
+
+  getTransportationJobs(f: any) {
+    console.log('Get Transportation Jobs with filters:', f);
+    const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
+    let filters: any = {
+        jobName: jobName ? { equals: jobName } : undefined,
+        mode: mode ? { equals: mode } : undefined,
+        from: from ? { equals: from } : undefined,
+        to: to ? { in: to } : undefined,
+        legBehavior: legBehavior ? { in: legBehavior } : undefined
+      };
+      
+      if (br) {
+        filters["bookingRequest"] ={id:{ in: br }};
+      }
+
+      if (cn) {
+        filters["bookingRequest"] ={...filters.bookingRequest, gcId:{ in: cn }};
+      }
+
+      if (customer) {
+        filters["bookingRequest"] = {...filters.bookingRequest, customerId: { equals: customer }};
+      }
+
+      if (consignee) {
+        filters["bookingRequest"] = {...filters.bookingRequest, consigneeId: { equals: consignee }};
+      }
+      
+      Object.keys(filters).forEach(
+        key => filters[key] === undefined && delete filters[key]
+      );
+      this.searchBookingJobs(filters);
+
+  }
+
+
+  private searchBookingJobs(filters: any={}): void {
+      const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+      const payload: any = {
+        page: 1,
+        limit: 50,
+        sortBy: 'jobName',
+        sortOrder: 'asc',
+        filters: {
+          ...filters,
+          jobType:'TRANSPORT',
+          status:"Pending"
+        }
+      };
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
+            ...item
+          }));
+        }, (error: any) => {
+          this.eligibleJobs = [];
+        });
+  }
+
+  onScanSelected(rows: bookingJob[] | bookingJob) {
+    let toScan: bookingJob[] = [];
+    if (Array.isArray(rows)) {
+      toScan = rows;
+    } else if (rows) {
+      toScan = [rows];
     }
-    onFormSubmit() {
-      // Save logic here
-      alert('Hub Loading saved!');
+    toScan.forEach(row => {
+      const idx = this.eligibleJobs.findIndex(c => c.id === row.id);
+      if (idx !== -1) {
+        const consignment = this.eligibleJobs.splice(idx, 1)[0];
+        if (!this.plannedJobs.some(job => job.id === consignment.id)) {
+          this.plannedJobs.push({ ...consignment, selected: false });
+        }
+      }
+    });
+    this.filteredEligibleJobs = [...this.eligibleJobs];
+    this.selectedJobs = [];
+  }
+
+  onUndoScanSelected(rows: bookingJob[] | bookingJob) {
+    let toUndo: bookingJob[] = [];
+    if (Array.isArray(rows)) {
+      toUndo = rows;
+    } else if (rows) {
+      toUndo = [rows];
     }
-    
+    toUndo.forEach(row => {
+      row.selected = false;
+      const idx = this.plannedJobs.findIndex(c => c.id === row.id);
+      if (idx !== -1) {
+        const consignment = this.plannedJobs.splice(idx, 1)[0];
+      }
+    });
+    const newItems = toUndo.filter(
+      undoItem => !this.eligibleJobs.some(job => job.id === undoItem.id)
+    );
+    this.eligibleJobs = [...this.eligibleJobs, ...newItems];
+    this.filteredEligibleJobs = [...this.eligibleJobs];
+    this.selectedPlannedJobs = [];
+  }  
+
+  onFormSubmit() {
+    alert('Job Plan saved!');
+  }
 
 }

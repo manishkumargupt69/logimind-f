@@ -197,7 +197,8 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         master: 'BR',
         initialValue: {},
         returnUrl: this.router.url
-      }
+      },
+      queryParams: { fromPage: 'BR' }
     });
   }
 loadBookingStatus(){
@@ -230,7 +231,8 @@ bookingStatusOptions:any[] = [];
       },
       queryParams: { 
         mode: 'edit', 
-        id: selected.id 
+        id: selected.id,
+        fromPage: 'BR' 
       } 
     });
        }else{
