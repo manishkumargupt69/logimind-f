@@ -524,7 +524,7 @@ export class RfqComponent {
         srNumber: idx + 1,
         itemId: item.itemId,
         itemCode: item.itemCode,
-        // itemName: item?.itemName || '',
+        itemName: item?.itemName || '',
         hsnCode: item?.item?.hsnSacCode?.hsnSacCode || '',
         orderedQuantity: item.quantity,
         Uom: item.uom,
