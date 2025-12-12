@@ -628,7 +628,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   isSubmitDialogVisible = false;
   onSubmitDialogYes() {
     this.isSubmitDialogVisible = false;
-    const payload = { ...this.getFormValueForSubmit(), submit: true, statusId: '1c4fd96a-42e6-42e6-999c-5e90796594f8' };
+    const payload = { ...this.getFormValueForSubmit(), submit: true };
     this.submitConfirmed.emit(payload);
   }
   onSubmitDialogNo() {
@@ -790,22 +790,22 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.isInitialPageLoad=false;
     this.initializeTabularFields();
     // Set default status to 'Created' in add mode before building the form
-    if (this.isAddMode && this.fields) {
-      // Support grouped fields
-      const fieldsToProcess = this.fields[0]?.group
-        ? this.flattenGroupedFields(this.fields, true)
-        : this.fields;
-      const statusField = fieldsToProcess.find(f => f.name === 'statusId');
-      const statusOptions = statusField?.options?.options || [];
-      const poStatusField = fieldsToProcess.find(f => f.name === 'poStatusId');
-      const poStatusOptions = poStatusField?.options?.options || [];
-      if (statusField && statusOptions.length > 0) {
-        this.dynamicOptionsService.setDefaultStatusOnAdd(statusField, statusOptions, this.isAddMode);
-      }
-      if (poStatusField && poStatusOptions.length > 0) {
-        this.dynamicOptionsService.setDefaultStatusOnAdd(poStatusField, poStatusOptions, this.isAddMode);
-      }
-    }
+    // if (this.isAddMode && this.fields) {
+    //   // Support grouped fields
+    //   const fieldsToProcess = this.fields[0]?.group
+    //     ? this.flattenGroupedFields(this.fields, true)
+    //     : this.fields;
+    //   const statusField = fieldsToProcess.find(f => f.name === 'statusId');
+    //   const statusOptions = statusField?.options?.options || [];
+    //   const poStatusField = fieldsToProcess.find(f => f.name === 'poStatusId');
+    //   const poStatusOptions = poStatusField?.options?.options || [];
+    //   if (statusField && statusOptions.length > 0) {
+    //     this.dynamicOptionsService.setDefaultStatusOnAdd(statusField, statusOptions, this.isAddMode);
+    //   }
+    //   if (poStatusField && poStatusOptions.length > 0) {
+    //     this.dynamicOptionsService.setDefaultStatusOnAdd(poStatusField, poStatusOptions, this.isAddMode);
+    //   }
+    // }
     this.buildForm();
     this.setupFullNameAutoFill();
     // Setup GST autofill for gstDetail tabular form (add/edit row form)
@@ -1763,12 +1763,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (isVisible) {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
-        // Prevent statusId from being enabled in add mode only for master === 'rfq'
-        if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
-          control.disable({ emitEvent: false });
-        } else {
-          control.enable({ emitEvent: false });
-        }
+        // // Prevent statusId from being enabled in add mode only for master === 'rfq'
+        // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+        //   control.disable({ emitEvent: false });
+        // } else {
+        //   control.enable({ emitEvent: false });
+        // }
       } else {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });
@@ -2031,15 +2031,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
               this.fieldOptions[field.name] = options;
               // Autofill 'Created' for statusId (RFQ) dropdown in add mode only for master === 'rfq'
-              if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
-                this.dynamicOptionsService.setDefaultStatusOnAdd(field, options, this.isAddMode);
-                setTimeout(() => {
-                  const control = this.form.get(field.name);
-                  if (control && field.config?.defaultValue) {
-                    control.setValue(field.config.defaultValue, { emitEvent: false });
-                  }
-                });
-              }
+              // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+              //   this.dynamicOptionsService.setDefaultStatusOnAdd(field, options, this.isAddMode);
+              //   setTimeout(() => {
+              //     const control = this.form.get(field.name);
+              //     if (control && field.config?.defaultValue) {
+              //       control.setValue(field.config.defaultValue, { emitEvent: false });
+              //     }
+              //   });
+              // }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
@@ -2066,12 +2066,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               }
             }
             // Autofill 'Created' for statusId (RFQ) dropdown in add mode if options already present
-            if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode && field.config?.defaultValue || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode && field.config?.defaultValue) {
-              const control = this.form.get(field.name);
-              if (control) {
-                control.setValue(field.config.defaultValue, { emitEvent: false });
-              }
-            }
+            // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode && field.config?.defaultValue || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode && field.config?.defaultValue) {
+            //   const control = this.form.get(field.name);
+            //   if (control) {
+            //     control.setValue(field.config.defaultValue, { emitEvent: false });
+            //   }
+            // }
           }
         }
       }
