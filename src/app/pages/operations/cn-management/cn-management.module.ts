@@ -30,6 +30,10 @@ const routes = [
     pathMatch: 'full' as const
   },
   {
+    path: 'list',
+    loadComponent: () => import('../consignment-note/consignment-note.component').then(m => m.ConsignmentNoteComponent)
+  },
+  {
     path: 'create',
     data: { breadcrumb: 'CN Management Form' },
     loadComponent: () => import('./cn-management-create/cn-management-create.component').then(m => m.CnManagementCreateComponent)

@@ -5,6 +5,7 @@ import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
+import {BookingRequestCreateComponent} from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
@@ -62,7 +63,8 @@ interface bookingJob {
     CalendarModule,
     CheckboxModule,
     SelectModule,
-    MultiSelectModule
+    MultiSelectModule,
+    BookingRequestCreateComponent
   ],
   providers: [
     ConfirmationService,
@@ -107,6 +109,8 @@ export class TransportJobPlanningComponent implements OnInit {
   latestScannedConsignment: bookingJob | null = null;
   eligibleJobs: bookingJob[] = [];
   selectedVehicleType: any = {};
+  openBookingDialog: boolean = false;
+  selectedBookingRequest: any = null;
   hubLoadingForm!: FormGroup;
   get totalWeight(): number {
     return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
@@ -118,6 +122,20 @@ export class TransportJobPlanningComponent implements OnInit {
   onVehicleTypeChange(event: any) {
     const selectedId = event?.value;
     this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.value === selectedId) || {};
+  }
+
+  onOpenBookingDialog(event: any, bookingRequest: any) {
+    event.stopPropagation();
+    event.preventDefault();
+    this.openBookingDialog = true;
+    this.selectedBookingRequest = bookingRequest;
+    console.log('Selected Booking:', this.selectedBookingRequest);
+
+  }
+
+  closeDialog(): void {
+    this.openBookingDialog = false;
+    this.selectedBookingRequest = null;
   }
 
   onSelectAllEligible(event: any) {
@@ -137,8 +155,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelect(event: any, row: any) {
-    event.stopPropagation();
-    event.preventDefault();
+    event?.stopPropagation();
+    event?.preventDefault();
     if (event.checked) {
       this.selectedJobs.push(row); // Add row to selected list
     } else {
@@ -173,8 +191,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelectScanned(event: any, row: any) {
-    event.stopPropagation();
-    event.preventDefault();
+    event?.stopPropagation();
+    event?.preventDefault();
     if (event.checked) {
       this.selectedPlannedJobs.push(row); // Add row to selected list
     } else {
@@ -194,7 +212,7 @@ export class TransportJobPlanningComponent implements OnInit {
   ngOnInit(): void {
     this.selectedBranch = localStorage['selectedBranch']|| '';
     this.selectedBranchId = localStorage['selectBranchId'] || '';
-    this.userCompany= JSON.parse(localStorage['userData']||'[]').userCompany||[];
+    this.userCompany= JSON.parse(localStorage['loginInfo']||'[]')?.userData?.userCompany||[];
     this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
     this.locationOptions = [
       { label: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '', value: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch ||''},
