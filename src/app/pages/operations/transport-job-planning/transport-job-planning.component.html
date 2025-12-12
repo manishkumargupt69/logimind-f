@@ -331,7 +331,15 @@
               </td>
               <td>{{ row.jobType }}</td>
               <td>{{ row.jobName }}</td>
-              <td>{{ row.bookingRequest?.bookingNo }}</td>
+              <td>
+                <a 
+                  href="javascript:void(0)" 
+                  (click)="onOpenBookingDialog($event, row.bookingRequest)"
+                  class="booking-link">
+                  <span class="text-blue-600 underline mouse-pointer hover:text-blue-400">{{ row.bookingRequest?.bookingNo }}</span> 
+                </a>
+              </td>
+              
               <td>{{ row.bookingRequest?.gcNumber }}</td>
               <td>{{ row.totalWeight }}</td>
               <td>{{ row.totalVolume }}</td>
@@ -439,3 +447,33 @@
 
   </form>
 </div>
+
+
+<!-- PrimeNG Dialog -->
+  <p-dialog 
+    header="Booking Details - {{ selectedBookingRequest?.bookingNo }}" 
+    [(visible)]="openBookingDialog" 
+    [modal]="true"
+    [style]="{width: '100vw', height: '100vh'}"
+    [draggable]="true"
+    [resizable]="true"
+    [maximizable]="true"
+    styleClass="booking-dialog">
+    
+    <div class="dialog-body" *ngIf="selectedBookingRequest">
+      <app-booking-request-create
+        [selectedData]="selectedBookingRequest"
+        [fromPage]="'BR'"
+        [isViewMode]="true">
+      </app-booking-request-create>
+    </div>
+    
+    <ng-template pTemplate="footer">
+      <p-button 
+        label="Close" 
+        icon="pi pi-times" 
+        (onClick)="closeDialog()"
+        styleClass="p-button-primary">
+      </p-button>
+    </ng-template>
+  </p-dialog>
