@@ -1,8 +1,5 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
-import { IftaLabel } from 'primeng/iftalabel';
-import { last } from 'rxjs';
-import { group } from '@angular/animations';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -13729,7 +13726,7 @@ export class MasterFieldConfigService {
                         endpoint: 'vendor/search-vendor',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc',filters: { isErpIdCreated : true } }
                       },
                     },
                     {

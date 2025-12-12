@@ -83,12 +83,12 @@
 								></p-dropdown>
 							   </td>
 							   <td>
-								<input pInputText type="number" [(ngModel)]="itemsTableData[i].enteredPrice" [ngModelOptions]="{standalone: true}"
+								<input pInputText type="number" [(ngModel)]="itemsTableData[i].price" [ngModelOptions]="{standalone: true}"
 									style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
 									placeholder="Enter price"
-									min="0" max="99999999"
+									min="0"
 								/>
-								   <div *ngIf="row.enteredPrice > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div>
+								   <!-- <div *ngIf="row.price > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div> -->
 							   </td>
 							   <td>
 								<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"

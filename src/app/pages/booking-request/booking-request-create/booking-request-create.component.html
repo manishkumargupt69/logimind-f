@@ -68,9 +68,36 @@
             <!-- <h5 class="step-title">Basic Information</h5> -->
 
             <div class="form-grid">
+
+              <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
+                <label for="gcTypeId">
+                  CN Type <span class="required">*</span>
+                </label>
+                <p-select id="gcTypeId" [options]="gcTypeOptions" formControlName="gcTypeId"
+                  placeholder="Select CN Type (Commercial, HHG)" class="w-full" optionLabel="label" optionValue="value"
+                  [filter]="true" (onFilter)="onGcTypeTypeahead($event)"></p-select>
+                <div class="error-message" *ngIf="bookingForm.get('gcTypeId')?.invalid && bookingForm.get('gcTypeId')?.touched">
+                  CN Type is required
+                </div>
+              </div>
+
+              <div class="form-field" *ngIf="isFieldVisible('gcDate') && fromPage==='CN'">
+                <label for="gcDate">
+                  CN Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
+                </label>
+                <p-datepicker id="gcDate" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
+                  class="w-full" [style]="{
+                    'minHeight': '2.5rem',
+                    'maxWidth': '24.5rem',
+                    'width': '100%'
+                  }"></p-datepicker>
+                <div class="error-message" *ngIf="bookingForm.get('gcDate')?.invalid && bookingForm.get('gcDate')?.touched">
+                  CN Date is required
+                </div>
+              </div>
            
               
-              <div class="form-field" *ngIf="isFieldVisible('customerPRRef')">
+              <div class="form-field" *ngIf="isFieldVisible('customerPRRef') && fromPage==='BR'">
                 <label for="customerPRRef">
                   Customer Ref# <span class="required" *ngIf="isFieldRequired('customerPRRef')">*</span>
                 </label>
@@ -88,7 +115,7 @@
                 </div>
               </div>
               
-              <div class="form-field" *ngIf="isFieldVisible('brDateTime')">
+              <div class="form-field" *ngIf="isFieldVisible('brDateTime') && fromPage==='BR'">
                 <label for="brDateTime">
                   Booking Request Date <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
                 </label>
@@ -344,6 +371,26 @@
                     Risk Cover is required
                   </div>
                 </div>
+
+
+              <div class="form-field" *ngIf="isFieldVisible('riskCoverAmount')">
+                <label>
+                  Risk cover amount <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
+                </label>
+                <input pInputText type="number" formControlName="riskCoverAmount" placeholder="Enter Risk cover amount"
+                  class="w-full" />
+                <div class="error-message"
+                  *ngIf="isFieldRequired('riskCoverAmount') && bookingForm.get('riskCoverAmount')?.invalid && bookingForm.get('riskCoverAmount')?.touched">
+                  Risk cover amount is required
+                </div>
+              </div>
+
+              <div class="form-field" *ngIf="isFieldVisible('remarks')">
+                <label>
+                  Remarks
+                </label>
+                <input pInputText formControlName="remarks" placeholder="Enter Remarks" class="w-full" />
+              </div>
 
               
                 
@@ -2102,7 +2149,7 @@
   </div>
 
   <!-- Navigation Footer -->
-  <div class="navigation-footer">
+  <div *ngIf="!isViewMode" class="navigation-footer">
     <div class="footer-content">
       <div class="footer-left">
         <button 
