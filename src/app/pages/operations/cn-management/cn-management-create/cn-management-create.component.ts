@@ -3538,7 +3538,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         this.transportServiceTypeOptions = [];
       });
   }
-onGcTypeTypeahead(event: any): void {
+  onGcTypeTypeahead(event: any): void {
     this.loadGcTypeOptions(event?.filter ?? '');
   }
   loadGcTypeOptions(searchTerm: string = ''): void {
