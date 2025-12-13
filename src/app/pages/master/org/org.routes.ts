@@ -20,6 +20,7 @@ import { WorkEngineFormComponent } from "./work-engine/work-engine-form/work-eng
 import { BayTransferListComponent } from "@/pages/operations/hub-management/baytransfer/baytransfer.component";
 import { BayTransferFormComponent } from "@/pages/operations/hub-management/baytransfer/bay-transfer-form.component";
 import { TripComponent } from "./trip/trip.component";
+import { WorkEngineLogComponent } from "./work-engine-log/work-engine-log.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -188,4 +189,9 @@ export const ORG_ROUTES: Routes = [
         component: BayTransferFormComponent,
 
     },
+    {
+        path: 'work-engine-log',
+        data: { breadcrumb: 'WorkFlow Log' },
+        component: WorkEngineLogComponent
+    }
 ]

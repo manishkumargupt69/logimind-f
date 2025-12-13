@@ -100,7 +100,7 @@ export class OemComponent implements OnDestroy {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        product: { select: { codeValue: true } }
+        product: { select: { nameCode: true } },
       }
 
     };
