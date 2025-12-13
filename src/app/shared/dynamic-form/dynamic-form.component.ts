@@ -123,6 +123,8 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+    // Internal watcher flag for PODetails tabular auto-calc
+    private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
@@ -717,6 +719,36 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       updateAmt(); // Initial amount setup
     }
     this.detectCompanyChangeAndRecalculate();
+
+    // --- Listen for PODetails tabular data changes to auto-update poAmount ---
+    if (this.master === 'po') {
+      // If already set up, don't set up again
+      if (!this._poDetailsTabularWatcher) {
+        this._poDetailsTabularWatcher = true;
+        // Watch for changes in tabularFieldData['PODetails'] array
+        const recalcPoAmount = () => {
+          const poDetailsRows = this.tabularFieldData['PODetails'] || [];
+          const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => {
+            const amt = +row.totalAmount || 0;
+            return sum + amt;
+          }, 0);
+          if (this.form.get('poAmount')) {
+            this.form.get('poAmount')!.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
+          }
+        };
+
+        // Patch tabular add/edit/delete handlers to recalc
+        const origAdd = this.tabularAdd.emit.bind(this.tabularAdd);
+        this.tabularAdd.emit = (event: any) => { origAdd(event); setTimeout(recalcPoAmount, 0); };
+        const origEdit = this.tabularEdit.emit.bind(this.tabularEdit);
+        this.tabularEdit.emit = (event: any) => { origEdit(event); setTimeout(recalcPoAmount, 0); };
+        const origDelete = this.tabularDelete.emit.bind(this.tabularDelete);
+        this.tabularDelete.emit = (event: any) => { origDelete(event); setTimeout(recalcPoAmount, 0); };
+
+        // Also recalc on direct array mutation (polling fallback)
+        setInterval(recalcPoAmount, 1000);
+      }
+    }
   }
 
   private detectCompanyChangeAndRecalculate() {
@@ -760,7 +792,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (!tabularForm) return;
 
     const amountWithoutTax = +tabularForm.get('amountWithoutTax')?.value || 0;
-    const taxRate = parseFloat(tabularForm.get('taxRate')?.value) || 0;
+    const taxRate = +tabularForm.get('taxRate')?.value || 0;
     const branchId = this.form.get('branchId')?.value;
     if (!branchId) return;
 
@@ -784,6 +816,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     const totalAmount = +(amountWithoutTax + igst + cgst + sgst).toFixed(2);
     tabularForm.patchValue({ igst, cgst, sgst, totalAmount }, { emitEvent: false });
+
+    // --- Sum totalAmount from all PODetails rows and set to poAmount if master === 'po' ---
+    if (this.master === 'po') {
+      // tabularFieldData['PODetails'] is the array of all rows
+      const poDetailsRows = this.tabularFieldData['PODetails'] || [];
+      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => {
+        const amt = +row.totalAmount || 0;
+        return sum + amt;
+      }, 0);
+      if (this.form.get('poAmount')) {
+        this.form.get('poAmount')!.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
+      }
+    }
   }
 
   ngOnInit() {
@@ -4701,9 +4746,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
-  private setPrDetailsData(rows: any[]) {
-    this.tabularFieldData['prDetails'] = Array.isArray(rows) ? [...rows] : [];
-  }
+  // private setPrDetailsData(rows: any[]) {
+  //   this.tabularFieldData['prDetails'] = Array.isArray(rows) ? [...rows] : [];
+  // }
 
 }
 function distanceRouteKmValidator(form: AbstractControl): ValidationErrors | null {
