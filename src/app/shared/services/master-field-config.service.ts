@@ -3837,12 +3837,16 @@ export class MasterFieldConfigService {
               name: 'weightuomId',
               label: 'Weight UOM',
               colClass: 'col-span-3',
+              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
-                }
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Weight UOM is required'
+                },
               },
               placeholder: 'Select Weight UOM',
               options: {
@@ -3882,12 +3886,16 @@ export class MasterFieldConfigService {
               name: 'volumeUomId',
               label: 'Volume UOM',
               colClass: 'col-span-3',
+              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false
-                }
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Volume UOM is required'
+                },
               },
               placeholder: 'Select Volume UOM',
               options: {
@@ -4470,14 +4478,15 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z\\s]{2,50}$',
+                  pattern: '^[A-Za-z0-9 \\s-]+$',
                   required: false
                 },
                 errorMessages: {
                   pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
                 }
               },
-              tranzsformType: 'capitalize'
+              tranzsformType: 'capitalizeWithNumbers',
+              specialCase: '- '
             },
             {
               name: 'depreciationMethodId',
@@ -5214,7 +5223,7 @@ export class MasterFieldConfigService {
           transformType: 'capitalize',
         },
         {
-          name: 'quickCodeId',
+          name: 'productId',
           label: 'Product',
           colClass: 'col-span-3',
           config: {
@@ -5230,9 +5239,9 @@ export class MasterFieldConfigService {
           placeholder: 'Select Product',
           options: {
             type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Product' }, sortBy: 'codeType', sortOrder: 'asc', page: 1, limit: 50 },
-            optionLabel: 'codeValue',
+            endpoint: 'itemGroup/search-itemGroup',
+            payload: { sortBy: 'nameCode', sortOrder: 'asc'},
+            optionLabel: 'nameCode',
             optionValue: 'id'
           },
         }
@@ -13239,14 +13248,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z0-9 ]+$'
                 },
                 errorMessages: {
                   required: 'Remarks are required',
-                  pattern: 'Remarks must contain only letters and spaces'
+                  pattern: 'Remarks must contain only letters,numbers and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'capitalizeWithNumbers',
               placeholder: 'Enter Remarks'
             },
             {
@@ -13312,6 +13321,30 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
+                      name: 'itemSubGroupId',
+                      label: 'Item Sub Group',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Select item sub group',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'itemGroupId',
+                        endpoint: 'itemSubGroup/search-itemSubGroup',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
                       name: 'itemCode',
                       label: 'Item',
                       colClass: 'col-span-3',
@@ -13330,7 +13363,7 @@ export class MasterFieldConfigService {
                       linkKey: 'item',
                       options: {
                         type: 'dependent',
-                        parentField: 'itemGroupId',
+                        parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
@@ -14664,15 +14697,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z0-9\\s\\-,]+$'
                 },
                 errorMessages: {
                   required: 'Store name is required',
-                  pattern: 'Store name cannot contain numbers or special characters'
+                  pattern: 'Store name can only contain letters, spaces, hyphens, commas'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Store Name'
+              placeholder: 'Enter Store Name',
+              specialCase: ',/-_'
             },
             {
               name: 'locationId',
@@ -15123,10 +15156,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 minDate: new Date(),
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Actual Delivery Date is required'
+                  required: false
                 }
               },
               placeholder: 'Actual Delivery Date'
@@ -15162,7 +15192,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
+                editable: false,
               },
               placeholder: 'Enter PO Amount',
               validations: {
@@ -15315,7 +15345,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
@@ -15357,7 +15387,7 @@ export class MasterFieldConfigService {
                       label: 'HSN Code',
                       colClass: 'col-span-3',
                       type: 'text',
-                      config: { editable: true, validations: { required: true }, errorMessages: { required: 'HSN Code is required' } },
+                      config: { editable: false, validations: { required: false }, errorMessages: { required: 'HSN Code is required' } },
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
                       linkedField: 'hsnSacCode.hsnSacCode'
@@ -15394,20 +15424,15 @@ export class MasterFieldConfigService {
                       config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
                       placeholder: 'Enter Amount Without Tax'
                     },
-                    {
+                     {
                       name: 'taxRate',
                       label: 'Tax Rate',
-                      type: 'select',
-                      validations: { required: false },
-                      hidden: false,
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'TaxRate' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                        optionLabel: 'codeValue',
-                        optionValue: 'codeValue'
-                      },
-                      placeholder: 'Tax Rate'
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: false, validations: { required: false }},
+                      placeholder: 'Auto-filled from item code',
+                      linkedTo: 'item',
+                      linkedField: 'hsnSacCode.gstRate'
                     },
                     {
                       name: 'igst',
