@@ -107,8 +107,8 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
       "include": {
-        "fromBranch": true,
-        "toLocation": true,
+        "vehicleType": true,
+        "status": true,
         "driver": true,
         "vehicle": true,
         "cnTrackings": true,

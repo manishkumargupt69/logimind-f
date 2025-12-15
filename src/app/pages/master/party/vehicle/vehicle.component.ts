@@ -58,7 +58,46 @@ export class VehicleComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getVehicle(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getVehicle(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        vehicleStatus: { select: { codeValue: true } },
+        vehicleType: { select: { vehicleType: true } },
+        segment: { select: { codeValue: true } },
+        fleetTraffic: { select: { fleetTrafficName: true } },
+        ownershipType: { select: { codeValue: true } },
+        gpsDevices: {
+          include: {
+            vendor: { select: { nameCode: true } }
+          }
+        },
+        insurances: {
+          include: {
+            insuranceVendor: { select: { nameCode: true } },
+            claimStatus: { select: { codeValue: true } },
+            insuranceType: { select: { codeValue: true } }
+          }
+        },
+        ownershipHistories: true,
+        preferredCustomers: {
+          include: {
+            customer: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -94,40 +133,7 @@ export class VehicleComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        vehicleStatus: { select: { codeValue: true } },
-        vehicleType: { select: { vehicleType: true } },
-        segment: { select: { codeValue: true } },
-        fleetTraffic: { select: { fleetTrafficName: true } },
-        ownershipType: { select: { codeValue: true } },
-        gpsDevices: {
-          include: {
-            vendor: { select: { nameCode: true } }
-          }
-        },
-        insurances: {
-          include: {
-            insuranceVendor: { select: { nameCode: true } },
-            claimStatus: { select: { codeValue: true } },
-            insuranceType: { select: { codeValue: true } }
-          }
-        },
-        ownershipHistories: true,
-        preferredCustomers: {
-          include: {
-            customer: { select: { nameCode: true } }
-          }
-        }
-      }
-    };
-    this.partyService.getVehicle(apiPayload).subscribe(response => {
+    this.partyService.getVehicle(this.buildPayload(payload)).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -163,7 +169,10 @@ export class VehicleComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getVehicle(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
