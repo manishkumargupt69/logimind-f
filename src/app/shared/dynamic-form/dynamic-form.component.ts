@@ -123,8 +123,8 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
-    // Internal watcher flag for PODetails tabular auto-calc
-    private _poDetailsTabularWatcher: boolean = false;
+  // Internal watcher flag for PODetails tabular auto-calc
+  private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
@@ -832,8 +832,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.isInitialPageLoad=false;
+    this.isInitialPageLoad = false;
     this.initializeTabularFields();
+    setTimeout(() => this.setupGSRNDetailsAmountAutoCalc(), 500);
     // Set default status to 'Created' in add mode before building the form
     // if (this.isAddMode && this.fields) {
     //   // Support grouped fields
@@ -934,6 +935,34 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
   }
+  private srNoCounter = 1;
+
+  private setupGSRNDetailsAmountAutoCalc() {
+    const gsrnField = this.tabularFields?.find(f => f.name === 'gsrnDetails');
+    const tabularForm = this.tabularForms['gsrnDetails'];
+    if (!gsrnField || !tabularForm) return;
+
+    const qtyCtrl = tabularForm.get('gsrnQty');
+    const rateCtrl = tabularForm.get('gsrnRate');
+    const amtCtrl = tabularForm.get('amount');
+    const srNoCtrl = tabularForm.get('srNo');
+
+    if (srNoCtrl && (!srNoCtrl.value || srNoCtrl.value.trim() === '')) {
+      srNoCtrl.setValue(this.srNoCounter, { emitEvent: false });
+      this.srNoCounter++;
+    }
+
+    if (qtyCtrl && rateCtrl && amtCtrl) {
+      const updateAmt = () => {
+        const qty = +qtyCtrl.value || 0;
+        const rate = +rateCtrl.value || 0;
+        amtCtrl.setValue(qty * rate, { emitEvent: false });
+      };
+      qtyCtrl.valueChanges.subscribe(updateAmt);
+      rateCtrl.valueChanges.subscribe(updateAmt);
+      updateAmt();
+    }
+  }
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
     // Try to find a valid date field pair
@@ -966,7 +995,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   }
   ngOnChanges(changes: SimpleChanges) {
-    if(this.isInitialPageLoad){
+    if (this.isInitialPageLoad) {
       return;
     }
 
@@ -1808,12 +1837,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (isVisible) {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
-        // // Prevent statusId from being enabled in add mode only for master === 'rfq'
-        // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
-        //   control.disable({ emitEvent: false });
-        // } else {
-        //   control.enable({ emitEvent: false });
-        // }
+        // Prevent statusId from being enabled in add mode only for master === 'rfq'
+        if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+          control.disable({ emitEvent: false });
+        }
+        else {
+          control.enable({ emitEvent: false });
+        }
       } else {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });

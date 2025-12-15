@@ -126,7 +126,12 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
         department: true,
-        documentType: true
+        documentType: true,
+        role: {
+          include: {
+            role: { select: { nameCode: true } }
+          }
+        }
       }
     };
 
