@@ -935,7 +935,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
     }
   }
-  private srNoCounter = 1;
 
   private setupGSRNDetailsAmountAutoCalc() {
     const gsrnField = this.tabularFields?.find(f => f.name === 'gsrnDetails');
@@ -945,12 +944,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const qtyCtrl = tabularForm.get('gsrnQty');
     const rateCtrl = tabularForm.get('gsrnRate');
     const amtCtrl = tabularForm.get('amount');
-    const srNoCtrl = tabularForm.get('srNo');
-
-    if (srNoCtrl && (!srNoCtrl.value || srNoCtrl.value.trim() === '')) {
-      srNoCtrl.setValue(this.srNoCounter, { emitEvent: false });
-      this.srNoCounter++;
-    }
 
     if (qtyCtrl && rateCtrl && amtCtrl) {
       const updateAmt = () => {
@@ -3577,6 +3570,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const defaultValues = this.getTabularFormDefaultValues(fieldName);
     this.tabularForms[fieldName].reset(defaultValues, { emitEvent: false });
 
+
+    // For gsrnDetails, set srNo to next available number
+    if (fieldName === 'gsrnDetails') {
+      this.updateSrNoForGSRNDetails();
+    }
     // Immediately add new row to tabularFieldData
     this.tabularFieldData[fieldName].push({ ...defaultValues });
 
@@ -3766,6 +3764,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (fieldName === 'PODetails') {
         this.updateSrNumbersForPODetails();
       }
+      if (fieldName === 'gsrnDetails' ){
+        this.updateSrNoForGSRNDetails();
+      }
 
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
@@ -3884,6 +3885,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           if (fieldName === 'prDetails') {
             this.updateTotalAmountFromPRDetails();
           }
+          if( fieldName === 'gsrnDetails' ){
+            this.updateSrNoForGSRNDetails();
+          }
         }
 
         // Synchronize FormArray with tabular data
@@ -3901,6 +3905,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (Array.isArray(rows)) {
       rows.forEach((row, idx) => {
         row.srNumber = idx + 1;
+      });
+    }
+  }
+    private updateSrNoForGSRNDetails(): void {
+    const rows = this.tabularFieldData['gsrnDetails'];
+    if (Array.isArray(rows)) {
+      rows.forEach((row, idx) => {
+        row.srNo = idx + 1;
       });
     }
   }
