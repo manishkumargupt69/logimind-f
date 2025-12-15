@@ -95,28 +95,6 @@
 
 
       <div class="form-field">
-        <label for="jobName">Job Name<span class="required">*</span></label>
-        <p-select 
-          id="jobName" 
-          [options]="jobNameOptions" 
-          formControlName="jobName"
-          placeholder="Select Job Name"
-          class="w-full"
-          optionLabel="labelGcNumber"
-          optionValue="label"
-          [showClear]="true"
-          required="true"
-          [filter]="true"
-          (onFilter)="onJobNameFilter($event)"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('jobName')?.invalid && hubLoadingForm.get('jobName')?.touched">
-          Job Name is required
-        </div>
-      </div>
-
-
-      <div class="form-field">
         <label for="to">To Location<span class="required">*</span></label>
         <p-multiselect 
           id="to" 
@@ -152,6 +130,26 @@
         </p-select>
         <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
           Destination is required
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="jobName">Job Name<span *ngIf="false" class="required">*</span></label>
+        <p-select 
+          id="jobName" 
+          [options]="jobNameOptions" 
+          formControlName="jobName"
+          placeholder="Select Job Name"
+          class="w-full"
+          optionLabel="labelGcNumber"
+          optionValue="label"
+          [showClear]="true"
+          [filter]="true"
+          (onFilter)="onJobNameFilter($event)"
+          >
+        </p-select>
+        <div class="error-message" *ngIf="hubLoadingForm.get('jobName')?.invalid && hubLoadingForm.get('jobName')?.touched">
+          Job Name is required
         </div>
       </div>
 
@@ -339,8 +337,15 @@
                   <span class="text-blue-600 underline mouse-pointer hover:text-blue-400">{{ row.bookingRequest?.bookingNo }}</span> 
                 </a>
               </td>
-              
-              <td>{{ row.bookingRequest?.gcNumber }}</td>
+
+              <td>
+                <a 
+                  href="javascript:void(0)" 
+                  (click)="onOpenGcDialog($event, row.bookingRequest)"
+                  class="booking-link">
+                  <span class="text-blue-600 underline mouse-pointer hover:text-blue-400">{{ row.bookingRequest?.gcNumber }}</span> 
+                </a>
+              </td>
               <td>{{ row.totalWeight }}</td>
               <td>{{ row.totalVolume }}</td>
               <td>{{ row.mode }}</td>
@@ -399,8 +404,22 @@
               </td>
               <td>{{ row.jobType }}</td>
               <td>{{ row.jobName }}</td>
-              <td>{{ row.bookingRequest?.bookingNo }}</td>
-              <td>{{ row.bookingRequest?.gcNumber }}</td>
+              <td>
+                <a 
+                  href="javascript:void(0)" 
+                  (click)="onOpenBookingDialog($event, row.bookingRequest)"
+                  class="booking-link">
+                  <span class="text-blue-600 underline mouse-pointer hover:text-blue-400">{{ row.bookingRequest?.bookingNo }}</span> 
+                </a>
+              </td>
+              <td>
+                <a 
+                  href="javascript:void(0)" 
+                  (click)="onOpenGcDialog($event, row.bookingRequest)"
+                  class="booking-link">
+                  <span class="text-blue-600 underline mouse-pointer hover:text-blue-400">{{ row.bookingRequest?.gcNumber }}</span> 
+                </a>
+              </td>
               <td>{{ row.totalWeight }}</td>
               <td>{{ row.totalVolume }}</td>
               <td>{{ row.mode }}</td>
@@ -436,8 +455,9 @@
           <button
             pButton
             type="button"
+            [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
             (click)="onFormSubmit()"
-            label="Submit Planned"
+            label="Allocate Trip"
             icon="pi pi-save"
             class="p-button-primary"
         ></button>
@@ -451,7 +471,8 @@
 
 <!-- PrimeNG Dialog -->
   <p-dialog 
-    header="Booking Details - {{ selectedBookingRequest?.bookingNo }}" 
+   *ngIf="openBookingDialog"
+    header="{{fromPage}} Details - {{fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo }}" 
     [(visible)]="openBookingDialog" 
     [modal]="true"
     [style]="{width: '100vw', height: '100vh'}"
@@ -463,7 +484,7 @@
     <div class="dialog-body" *ngIf="selectedBookingRequest">
       <app-booking-request-create
         [selectedData]="selectedBookingRequest"
-        [fromPage]="'BR'"
+        [fromPage]="fromPage"
         [isViewMode]="true">
       </app-booking-request-create>
     </div>
