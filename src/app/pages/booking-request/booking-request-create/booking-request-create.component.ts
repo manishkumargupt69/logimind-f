@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy, inject, Input } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { filter, Subject, takeUntil } from 'rxjs';
+import { filter, from, Subject, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -110,9 +110,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   isReadOnly: boolean = false;
   consignorId: string | null = null;
   consigneeId: string | null = null;
+  ;
 
   @Input() selectedData: any = null;
-  @Input() fromPage: 'BR' | 'CN' = 'BR';
+  @Input() fromPage: any = 'BR';
   @Input() isViewMode: boolean = false;
 
   // Controls visibility of shipment form  /**
@@ -168,10 +169,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   previewedDocumentUrl: string | null = null;
   previewType: 'pdf' | 'image' | 'download' | null = null;
   documentsToDelete: string[] = [];
-  fieldVisibilityConfig: FieldVisibilityConfig[] = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
-
   private destroy$ = new Subject<void>();
   private chargeCalculationDestroy$ = new Subject<void>();
+
+  fieldVisibilityConfig: FieldVisibilityConfig[] =null as any;
 
   // Form and step properties
   bookingForm!: FormGroup;
@@ -489,8 +490,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     (() => {
     this.route.queryParams.subscribe(params => {
-      this.fromPage = params['fromPage'] || 'BR';
-
+      if(params['fromPage']){
+        this.fromPage = params['fromPage'];
+      }
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bookingId = params['id'];
@@ -636,7 +638,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.route.queryParams.subscribe(params => {
-      this.fromPage = params['fromPage'] || 'BR';
+      if(params['fromPage']){
+        this.fromPage = params['fromPage'];
+      }
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bookingId = params['id'];
@@ -647,6 +651,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.isEditMode = true;
       this.bookingId = this.selectedData.id;
     }
+
+    this.fieldVisibilityConfig = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
 
     this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
       if (field.group === 'Basic Information') {
