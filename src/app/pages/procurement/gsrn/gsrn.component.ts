@@ -123,7 +123,8 @@ export class GsrnComponent {
         itemNature: { select: { codeValue: true } },
         branch: { select: { nameCode: true } },
         store: { select: { storeName: true } },
-        gsrnBasis: { select: { codeValue: true } }
+        gsrnBasis: { select: { codeValue: true } },
+        po: { select: { poCode: true } }
       },
       ...extra
     };
