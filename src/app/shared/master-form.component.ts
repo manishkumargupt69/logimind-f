@@ -54,7 +54,7 @@ export class MasterFormComponent {
       this.initialValue = nav.extras.info['initialValue'] || {};
       this.returnUrl = nav.extras.info['returnUrl'] || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'];
-      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Add';
+      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Save';
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;

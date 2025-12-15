@@ -3711,6 +3711,24 @@ export class MasterFieldConfigService {
 
             },
             {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+            },
+            {
               name: 'goodsServiceId',
               label: 'Item Nature',
               colClass: 'col-span-3',
@@ -5240,7 +5258,7 @@ export class MasterFieldConfigService {
           options: {
             type: 'dynamic',
             endpoint: 'itemGroup/search-itemGroup',
-            payload: { sortBy: 'nameCode', sortOrder: 'asc'},
+            payload: { sortBy: 'nameCode', sortOrder: 'asc' },
             optionLabel: 'nameCode',
             optionValue: 'id'
           },
@@ -13759,7 +13777,7 @@ export class MasterFieldConfigService {
                         endpoint: 'vendor/search-vendor',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc',filters: { isErpIdCreated : true } }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { isErpIdCreated: true } }
                       },
                     },
                     {
@@ -15131,6 +15149,33 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'itemNatureId',
+              label: 'Item Nature',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Item nature is required'
+              },
+              placeholder: 'Select Item Nature',
+              options: {
+                payload: {
+                  filters: { codeType: 'ItemNature' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'expectedDeliveryDate',
               label: 'Expected Delivery Date',
               colClass: 'col-span-3',
@@ -15424,12 +15469,12 @@ export class MasterFieldConfigService {
                       config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
                       placeholder: 'Enter Amount Without Tax'
                     },
-                     {
+                    {
                       name: 'taxRate',
                       label: 'Tax Rate',
                       colClass: 'col-span-3',
                       type: 'text',
-                      config: { editable: false, validations: { required: false }},
+                      config: { editable: false, validations: { required: false } },
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
                       linkedField: 'hsnSacCode.gstRate'
@@ -15773,7 +15818,7 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'po',
+              name: 'isPo',
               label: 'PO',
               colClass: 'col-span-3',
               config: {
@@ -15781,11 +15826,10 @@ export class MasterFieldConfigService {
                 editable: true
               },
               options: [
-                { label: 'No', value: 'No' },
-                { label: 'Yes', value: 'Yes' }
+                { label: 'No', value: false },
+                { label: 'Yes', value: true }
               ],
-              placeholder: 'PO',
-              excludeFromPayload: true
+              placeholder: 'PO'
             },
             {
               name: 'poId',
@@ -15812,7 +15856,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'poCode',
                 optionValue: 'id'
               },
-              showWhen: { field: 'po', value: 'Yes' },
+              showWhen: { field: 'isPo', value: true },
             },
             {
               name: 'vendorId',
@@ -15934,7 +15978,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'gsrnBasisId',
-              label: 'Stock Status',
+              label: 'GSRN Document',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -15944,9 +15988,9 @@ export class MasterFieldConfigService {
                 required: true
               },
               errorMessages: {
-                required: 'Stock status is required'
+                required: 'GSRN Document is required'
               },
-              placeholder: 'Select Stock Status',
+              placeholder: 'Select GSRN Document',
               options: {
                 payload: {
                   filters: { codeType: 'Gsrn Basis' },
@@ -16090,7 +16134,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: { include: { uom: { select: { codeValue: true } }, oem: { select: { nameCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
@@ -16111,12 +16155,31 @@ export class MasterFieldConfigService {
                       label: 'Item Description',
                       colClass: 'col-span-3',
                       type: 'text',
-                      config: {
-                        validations: { required: true },
-                        errorMessages: { required: 'Item description is required' },
-                      },
+                      config: { editable: true },
                       placeholder: 'Enter description',
-                      transFormType: 'capitalize'
+                      transFormType: 'capitalize',
+                      linkedTo: 'item',
+                      linkedField: 'description'
+                    },
+                    {
+                      name: 'make',
+                      label: 'Manufacturer',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: false },
+                      placeholder: 'Enter manufacturer',
+                      linkedTo: 'item',
+                      linkedField: 'oem.nameCode'
+                    },
+                    {
+                      name: 'poUom',
+                      label: 'UOM',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: { editable: true },
+                      placeholder: 'Autofilled from item',
+                      linkedTo: 'item',
+                      linkedField: 'uom.codeValue',
                     },
                     {
                       name: 'poQuantity',
@@ -16130,7 +16193,8 @@ export class MasterFieldConfigService {
                         required: 'PO Quantity is required',
                         min: 'PO Quantity must be at least 1'
                       },
-                      placeholder: 'Enter po qty'
+                      placeholder: 'Enter po qty',
+                      showWhen: { field: 'isPo', value: true }
                     },
                     {
                       name: 'receivedQty',
@@ -16146,7 +16210,8 @@ export class MasterFieldConfigService {
                         min: 'Quantity must be at least 1',
                         max: 'Quantity cannot exceed 5 digits'
                       },
-                      placeholder: 'Enter qty'
+                      placeholder: 'Enter qty',
+                      showWhen: { field: 'isPo', value: true }
                     },
                     {
                       name: 'balanceQty',
@@ -16160,15 +16225,8 @@ export class MasterFieldConfigService {
                         required: 'Quantity is required',
                         min: 'Quantity must be at least 1'
                       },
-                      placeholder: 'Enter qty'
-                    },
-                    {
-                      name: 'poUom',
-                      label: 'PO UOM',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: { editable: true },
-                      placeholder: 'Enter PO UOM'
+                      placeholder: 'Enter qty',
+                      showWhen: { field: 'isPo', value: true }
                     },
                     {
                       name: 'gsrnQty',
@@ -16192,14 +16250,14 @@ export class MasterFieldConfigService {
                       config: { editable: true },
                       placeholder: 'Enter GSRN UOM'
                     },
-                    {
-                      name: 'orderedQuantity',
-                      label: 'Ordered Quantity',
-                      colClass: 'col-span-3',
-                      type: 'number',
-                      config: { editable: true, validations: { required: true, min: 1, max: 100000 }, errorMessages: { required: 'Ordered quantity is required', min: 'Quantity must be at least 1', max: 'Quantity cannot exceed 100,000' } },
-                      placeholder: 'Enter ordered quantity'
-                    },
+                    // {
+                    //   name: 'orderedQuantity',
+                    //   label: 'Ordered Quantity',
+                    //   colClass: 'col-span-3',
+                    //   type: 'number',
+                    //   config: { editable: true, validations: { required: false, min: 1 }, errorMessages: { required: 'Ordered quantity is required' } },
+                    //   placeholder: 'Enter ordered quantity'
+                    // },
                     {
                       name: 'gsrnRate',
                       label: 'GSRN Rate',
@@ -16232,21 +16290,13 @@ export class MasterFieldConfigService {
                       placeholder: 'Select item status'
                     },
                     {
-                      name: 'remark',
-                      label: 'Remark',
+                      name: 'remarks',
+                      label: 'Remarks',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: { editable: true },
-                      placeholder: 'Enter remark'
-                    },
-                    {
-                      name: 'make',
-                      label: 'Manufacturer',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: { editable: true },
-                      placeholder: 'Enter manufacturer'
-                    },
+                      placeholder: 'Enter remarks'
+                    }
                   ],
                   defaultData: [],
                   allowAdd: true,
