@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -159,6 +159,7 @@ export class ContractFormComponent implements OnInit {
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
     private partyService: PartyService,
+    private cdr: ChangeDetectorRef,
     private configService: ConfigService,
     private http: HttpClient
   ) {
@@ -316,19 +317,6 @@ export class ContractFormComponent implements OnInit {
     }
   }
 
-  onFromGeoNameDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    if(searchTerm && searchTerm.length<2) return; // Minimum 2 characters to search
-    const geoType = this.rateChartInputForm.get('geoType')?.value;
-    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
-    const config = this.geoTypeEndpoints[geoType];
-    const endpoint = environment.baseUrl + config.endpoint;
-    this.commonFunctionService.searchDropdown(endpoint,{...config.payload, filter: searchTerm })
-      .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
-      });
-  }
 
   geoTypeChangeListener() {
     this.rateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
@@ -376,18 +364,42 @@ export class ContractFormComponent implements OnInit {
     this.liabilities = this.contractForm.get('liabilities') as FormArray;
   }
 
-  onToGeoNameDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    if(searchTerm && searchTerm.length<2) return; // Minimum 2 characters to search
+  onFromGeoNameDropdownTypeahead(event: { filter: string }) {
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    const endpoint = environment.baseUrl + config.endpoint;
-    this.commonFunctionService.searchDropdown(endpoint,{...config.payload, filter: searchTerm })
-      .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
-      });
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrl + config.endpoint,
+      event.filter,
+      config.optionValue,
+      config.payload
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.fromGeoNameOptions = arr.map((item: any) => ({
+        label: config.optionLabel(item),
+        value: item[config.optionValue]
+      }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onToGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoType = this.rateChartInputForm.get('geoType')?.value;
+    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
+    const config = this.geoTypeEndpoints[geoType];
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrl + config.endpoint,
+      event.filter,
+      config.optionValue,
+      config.payload
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.toGeoNameOptions = arr.map((item: any) => ({
+        label: config.optionLabel(item),
+        value: item[config.optionValue]
+      }));
+      this.cdr.markForCheck();
+    });
   }
 
   addRateChart() {
