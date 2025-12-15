@@ -398,7 +398,7 @@ export const BOOKING_ENDPOINTS = {
     INPROGRESS: 'bookingJob/inProgress',
     COMPLETE: 'bookingJob/complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
-    ALLOCATE_BOOKINGJOBS: 'bookingJob/allocate'
+    ALLOCATE_BOOKINGJOBS: 'bookingJob/allocateTrip'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',

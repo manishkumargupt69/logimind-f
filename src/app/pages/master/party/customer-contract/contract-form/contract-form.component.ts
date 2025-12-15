@@ -9,6 +9,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Router } from '@angular/router';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -89,7 +90,7 @@ export class ContractFormComponent implements OnInit {
     rateCharts: true,
     liabilities: true
   };
-
+ private commonFunctionService = inject(CommonFunctionService);
 
   private router = inject(Router);
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
@@ -317,10 +318,12 @@ export class ContractFormComponent implements OnInit {
 
   onFromGeoNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
+    if(searchTerm && searchTerm.length<2) return; // Minimum 2 characters to search
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    this.quickCodeService.getQuickCode({ endpoint: config.endpoint, ...config.payload, filter: searchTerm })
+    const endpoint = environment.baseUrl + config.endpoint;
+    this.commonFunctionService.searchDropdown(endpoint,{...config.payload, filter: searchTerm })
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -375,10 +378,12 @@ export class ContractFormComponent implements OnInit {
 
   onToGeoNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
+    if(searchTerm && searchTerm.length<2) return; // Minimum 2 characters to search
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    this.quickCodeService.getQuickCode({ endpoint: config.endpoint, ...config.payload, filter: searchTerm })
+    const endpoint = environment.baseUrl + config.endpoint;
+    this.commonFunctionService.searchDropdown(endpoint,{...config.payload, filter: searchTerm })
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
