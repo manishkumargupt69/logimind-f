@@ -568,7 +568,6 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
-    console.log('Get Transportation Jobs with filters:', f);
     const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
@@ -669,17 +668,20 @@ export class TransportJobPlanningComponent implements OnInit {
 
   onFormSubmit() {
     let {mode, vehicleType, from, to, legBehavior, destination}=this.hubLoadingForm.value;
+    if(mode && mode==='Road' && !vehicleType){
+      this.utilityService.openSnackBar('Please select vehicle type for Road transport mode','Close');
+      return;
+    }
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
-      from,
-      to,
+      source:from,
+      destination:destination,
+      via:to,
       legBehavior,
-      destination,
       jobIds:this.plannedJobs.map(j=>j.id)
     }
     Payload = this.cleanObject(Payload);
-    console.log('Form Submitted with Planned Jobs:', Payload);
     this.allocate(Payload);
   }
 
@@ -690,7 +692,7 @@ export class TransportJobPlanningComponent implements OnInit {
           this.utilityService.openSnackBar('Trip allocated successfully','Close');
           window.location.reload();
         }, (error: any) => {
-          this.utilityService.openSnackBar('Error allocating booking jobs:',error.message || 'Unknown error');
+          this.utilityService.openSnackBar(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
   }
 
