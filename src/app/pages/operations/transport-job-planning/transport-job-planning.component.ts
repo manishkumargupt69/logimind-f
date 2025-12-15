@@ -16,6 +16,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { HubManagementService } from '../hub-management/hub.service';
 import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -76,6 +77,8 @@ interface bookingJob {
 export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
+  fromPage: string = '';
 
   modeOptions = [
     { label: 'Air', value: 'Air' },
@@ -125,13 +128,20 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {
+    this.fromPage = 'BR';
     event.stopPropagation();
-    event.preventDefault();
     this.openBookingDialog = true;
     this.selectedBookingRequest = bookingRequest;
-    console.log('Selected Booking:', this.selectedBookingRequest);
-
   }
+
+  onOpenGcDialog(event: any, bookingRequest: any) {
+    this.fromPage = 'CN';
+    event.stopPropagation();
+    this.openBookingDialog = true;
+    this.selectedBookingRequest = {...bookingRequest,id: bookingRequest?.gcId};
+  }
+
+
 
   closeDialog(): void {
     this.openBookingDialog = false;
@@ -220,12 +230,12 @@ export class TransportJobPlanningComponent implements OnInit {
 
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
-      vehicleType: [''],
       from: [null, [Validators.required]],
       legBehavior: [null, [Validators.required]],
-      jobName: [''],
       to: [null, [Validators.required]],
       destination: [null, [Validators.required]],
+      vehicleType: [''],
+      jobName: [''],
       ghu: [''],
       br: [''],
       cn: [''],
@@ -558,7 +568,6 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
-    console.log('Get Transportation Jobs with filters:', f);
     const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
@@ -658,7 +667,33 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    alert('Job Plan saved!');
+    let {mode, vehicleType, from, to, legBehavior, destination}=this.hubLoadingForm.value;
+    if(mode && mode==='Road' && !vehicleType){
+      this.utilityService.openSnackBar('Please select vehicle type for Road transport mode','Close');
+      return;
+    }
+    let Payload={
+      transportMode:mode,
+      vehicleTypeId:vehicleType,
+      source:from,
+      destination:destination,
+      via:to,
+      legBehavior,
+      jobIds:this.plannedJobs.map(j=>j.id)
+    }
+    Payload = this.cleanObject(Payload);
+    this.allocate(Payload);
+  }
+
+  private allocate(payload: any={}): void {
+      const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.utilityService.openSnackBar('Trip allocated successfully','Close');
+          window.location.reload();
+        }, (error: any) => {
+          this.utilityService.openSnackBar(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
+        });
   }
 
 }
