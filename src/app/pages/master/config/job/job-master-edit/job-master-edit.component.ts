@@ -46,7 +46,7 @@ export class JobMasterEditComponent implements OnInit {
     quickCodeOptions: any[] = [];
     jobId: string = '';
     editForm!: FormGroup;
-    addEditType: 'Add' | 'Update' = 'Add';
+    addEditType: 'Save' | 'Update' = 'Save';
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
@@ -97,7 +97,7 @@ export class JobMasterEditComponent implements OnInit {
         if (window.history.state && window.history.state.row) {
             this.addEditType = 'Update';
         } else {
-            this.addEditType = 'Add';
+            this.addEditType = 'Save';
         }
         this.editForm = new FormGroup({
             service: new FormControl(null),
