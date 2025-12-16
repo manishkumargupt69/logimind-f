@@ -1821,7 +1821,7 @@
           </div>
 
           <!-- Step 7: Documents -->
-          <div *ngIf="currentStep === 7" class="step-panel">
+          <div [hidden]="currentStep != 7" class="step-panel">
             <!-- <h5 class="step-title">Documents</h5> -->
             <div class="documents-section">
               <div class="documents-header">
