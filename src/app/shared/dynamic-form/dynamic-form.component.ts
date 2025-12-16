@@ -638,10 +638,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
   getFormValueForSubmit() {
     const rawValue = this.form.getRawValue();
-    if (this.tabularFieldData && typeof this.tabularFieldData === 'object') {
-      Object.keys(this.tabularFieldData).forEach(key => {
-        rawValue[key] = this.tabularFieldData[key];
-      });
+    if (
+      this.tabularFieldData &&
+      typeof this.tabularFieldData === 'object' &&
+      !Array.isArray(this.tabularFieldData)
+    ) {
+      Object.assign(rawValue, this.tabularFieldData);
     }
     return rawValue;
   }
@@ -3770,7 +3772,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (fieldName === 'PODetails') {
         this.updateSrNumbersForPODetails();
       }
-      if (fieldName === 'gsrnDetails' ){
+      if (fieldName === 'gsrnDetails') {
         this.updateSrNoForGSRNDetails();
       }
 
@@ -3891,7 +3893,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           if (fieldName === 'prDetails') {
             this.updateTotalAmountFromPRDetails();
           }
-          if( fieldName === 'gsrnDetails' ){
+          if (fieldName === 'gsrnDetails') {
             this.updateSrNoForGSRNDetails();
           }
         }
@@ -3914,7 +3916,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
   }
-    private updateSrNoForGSRNDetails(): void {
+  private updateSrNoForGSRNDetails(): void {
     const rows = this.tabularFieldData['gsrnDetails'];
     if (Array.isArray(rows)) {
       rows.forEach((row, idx) => {
