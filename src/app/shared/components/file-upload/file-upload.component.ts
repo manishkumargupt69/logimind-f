@@ -13,6 +13,7 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
+import { c } from "../../../../../node_modules/@angular/cdk/a11y-module.d-DBHGyKoh";
 
 export interface DropdownOptionsConfig {
   apiUrl?: string; // If provided, fetch options from here
@@ -133,6 +134,8 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     viewMode: 'both',
     groupByDocumentType: false
   };
+
+  @Input() isReadOnly: boolean = false;
 
   /**
    * Config for the document type dropdown. Supports static or dynamic (API) options.
@@ -352,7 +355,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
       const file = this.selectedFiles[fileIndex];
       URL.revokeObjectURL(file.objectURL);
       this.selectedFiles.splice(fileIndex, 1);
-      this.emitFilesChange();
+      // this.emitFilesChange();
       this.fileDelete.emit(fileId);
     }
   }

@@ -339,8 +339,8 @@
     </div>
 
     <!-- File Upload -->
-    <div *ngIf="!isReadOnly" class="mt-8">
-        <app-file-upload [config]="fileUploadConfig" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+    <div *ngIf="true" class="mt-8">
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
             (fileDelete)="onFileDelete($event)">
