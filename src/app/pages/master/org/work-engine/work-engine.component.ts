@@ -112,10 +112,13 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
             "workEngine": true,
             "level": true,
             "department": true,
-            "role": true
+            "role": {
+              include: {
+                role: {select: {nameCode: true}}
+              }
+            }
           }
         },
-
         // "level": true,
         "documentType": true,
         // "WorkEngineHistory": true,

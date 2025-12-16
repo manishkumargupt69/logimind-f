@@ -118,7 +118,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   showAdd = false;
   showEdit = false;
   showDelete = false;
-
+  role: any;
   moduleName = '';
   componentName = '';
   columnDefs: any[] = [];
@@ -157,7 +157,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
+    this.role = JSON.parse(localStorage.getItem('selectedRole') || '{}');
+    console.log('Current Role:', this.role,);
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -181,6 +182,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   getData(payload: any) {
     payload.filters = payload.filters || {};
     payload.filters.status = 'Pending';
+    payload.filters["role.roleId"] = {
+      in: [this.role?.roleId]
+    };
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
@@ -193,7 +197,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         documentType: true,
         role: {
           include: {
-            role: { select: { nameCode: true } }
+            role: true
           }
         }
       }
