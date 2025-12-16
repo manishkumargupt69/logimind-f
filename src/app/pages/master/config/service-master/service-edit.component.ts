@@ -29,7 +29,7 @@ export class ServiceEditComponent implements OnInit {
         // Add more endpoints here as needed
     };
     private typeaheadTimeout: any;
-    addEditType: 'Add' | 'Update' = 'Add';
+    addEditType: 'Save' | 'Update' = 'Save';
     url = environment.baseUrl + this.endpoints.addService;
 
     onServiceDropdownTypeahead(event: any) {
@@ -78,7 +78,7 @@ export class ServiceEditComponent implements OnInit {
         if (window.history.state && window.history.state.row) {
             this.addEditType = 'Update';
         } else {
-            this.addEditType = 'Add';
+            this.addEditType = 'Save';
         }
 
         // Direct API call to quick/search-generalCode for ServiceName

@@ -71,6 +71,7 @@ export class ContractFormComponent implements OnInit {
   rateChartInputForm: FormGroup;
   rateCharts!: FormArray;
   liabilities!: FormArray;
+  documents!: FormArray;
   documentTypeOptions: any[] = [];
   isEditMode: boolean = false;
   displayDocumentArray: any[] = [];
@@ -119,6 +120,13 @@ export class ContractFormComponent implements OnInit {
       payload: {}
     }
   };
+  endpoints = {
+    ADD: `contract/add-contract`,
+    GET_ALL: `contract/search-contract`,
+    UPDATE: `contract/update-contract`,
+    DELETE: `contract/delete-contract`,
+    GET_DETAIL: `contract/details-contract`
+  }
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -131,12 +139,16 @@ export class ContractFormComponent implements OnInit {
   };
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrl + 'quick/search-generalCode',
-    payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+    payload: { filters: { codeType: 'ContractDocument' }, sortBy: 'codeValue', sortOrder: 'asc' },
     labelField: 'codeValue',
     valueField: 'id'
   };
+
   onFilesChange(files: any[]) {
-    this.uploadedFiles = files;
+    const newFiles = files.filter(f => f && f.originalFile);
+    if(newFiles && newFiles.length) {
+      this.uploadedFiles = newFiles;
+    }
   }
 
   onFilePreview(file: any) {
@@ -151,8 +163,8 @@ export class ContractFormComponent implements OnInit {
   }
 
   onFileDelete(fileId: string) {
-    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    this.displayDocumentArray = this.displayDocumentArray.filter(f => f.id !== fileId);
+    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    // this.displayDocumentArray = this.displayDocumentArray.filter(f => f.id !== fileId);
   }
 
   constructor(
@@ -227,13 +239,50 @@ export class ContractFormComponent implements OnInit {
       }
     } catch (e) { this.isEditMode = false; }
     // Patch immediately after form and arrays are initialized
-    if (this.isEditMode && initialValue) {
-      this.patchFormWithInitialValue(initialValue);
-      if (initialValue.documents && Array.isArray(initialValue.documents)) {
-        this.displayDocumentArray = initialValue.documents;
-      }
+    if (this.isEditMode && initialValue?.id) {
+      this.getContractDetails(initialValue.id);      
     }
   }
+
+
+  private getContractDetails(id: string): void {
+    if (!id) return;
+    let apiPayload : any = {
+      page: 1,
+      limit: 10,
+      include: {
+        attachments: true,
+        customer: { select: { nameCode: true } },
+        liabilities: {
+          include: {
+            mainClauseCode: { select: { codeValue: true } },
+            subClauseCode: { select: { codeValue: true } },
+            rateUoMCode: { select: { codeValue: true } }
+          }
+        },
+        category: { select: { codeValue: true } },
+        rateCharts: {
+          include: {
+            rateBasisCode: { select: { codeValue: true } },
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            vehicleType: { select: { vehicleType: true } }
+          }
+        },
+        status: { select: { codeValue: true } }
+      }
+    };
+    let versions=structuredClone(apiPayload.include);
+    delete versions.status;
+    apiPayload.include = {...apiPayload.include, versions:{include:versions}};
+    const apiEndpoint = environment.baseUrl + this.endpoints.GET_DETAIL;
+    this.commonFunctionService.postApi(apiEndpoint, {id, ...apiPayload }).subscribe((res: any) => {
+      const contractData = res?.data?.data || null;
+      this.patchFormWithInitialValue(contractData);
+    });
+  }
+
   patchFormWithInitialValue(initialValue: any) {
     if (!initialValue) return;
     this.contractForm.patchValue({
@@ -280,6 +329,11 @@ export class ContractFormComponent implements OnInit {
         }));
       });
     }
+    if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
+        this.displayDocumentArray = initialValue.attachments;
+    }
+    this.contractForm.updateValueAndValidity();
+    this.cdr.markForCheck();
   }
 
 
@@ -354,14 +408,15 @@ export class ContractFormComponent implements OnInit {
       contractStartDate: ['', Validators.required],
       contractEndDate: ['', Validators.required],
       standardContract: [false],
-      customerId: [null, Validators.required],
+      customerId: [null],
       rateCharts: this.fb.array([]),
       liabilities: this.fb.array([]),
-      documents: [[]]
+      documents: this.fb.array([]),
     });
 
     this.rateCharts = this.contractForm.get('rateCharts') as FormArray;
     this.liabilities = this.contractForm.get('liabilities') as FormArray;
+    this.documents = this.contractForm.get('documents') as FormArray;
   }
 
   onFromGeoNameDropdownTypeahead(event: { filter: string }) {
@@ -514,32 +569,15 @@ export class ContractFormComponent implements OnInit {
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
 
-    // Attach uploaded files with metadata
-    (this.uploadedFiles || []).forEach((fileObj: any, idx: number) => {
-      const file = fileObj.originalFile;
-      if (file) {
-        formData.append('files', file, file.name || `document_${idx}`);
-        formData.append(
-          'filesMeta',
-          JSON.stringify({
-            documentType: fileObj.documentType,
-            documentNumber: fileObj.documentNumber,
-            description: fileObj.description,
-            uniqueId: fileObj.id,
-          })
-        );
-      }
+
+   this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item, idx) => {
+      const uniqueId = item.id;
+      const meta={ ...item, uniqueId };
+      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
+      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      formData.append(`filesMeta`, JSON.stringify(meta));
     });
 
-    // Prepare filesInfo for edit mode
-    const retainedDocuments =
-      this.isEditMode && this.contractId
-        ? (this.uploadedFiles || []).filter(
-          doc => doc.id && (this.displayDocumentArray || []).some(d => d.id === doc.id)
-        )
-        : [];
-
-    formData.append('filesInfo', JSON.stringify({ deleted: [], retained: retainedDocuments }));
 
     // Submit via service
     const request$ = this.isEditMode && this.contractId
@@ -623,7 +661,7 @@ export class ContractFormComponent implements OnInit {
 
   loadRateUoMCode() {
     this.quickCodeService.getQuickCode({
-      filters: { codeType: 'RateUomCode' },
+      filters: { codeType: 'RateBasisCode' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
