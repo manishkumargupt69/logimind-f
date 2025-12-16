@@ -637,7 +637,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.isSubmitDialogVisible = false;
   }
   getFormValueForSubmit() {
-    return this.form.getRawValue();
+    const rawValue = this.form.getRawValue();
+    if (this.tabularFieldData && typeof this.tabularFieldData === 'object') {
+      Object.keys(this.tabularFieldData).forEach(key => {
+        rawValue[key] = this.tabularFieldData[key];
+      });
+    }
+    return rawValue;
   }
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
