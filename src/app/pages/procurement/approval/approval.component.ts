@@ -158,7 +158,6 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       }
     });
     this.role = JSON.parse(localStorage.getItem('selectedRole') || '{}');
-    console.log('Current Role:', this.role,);
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
