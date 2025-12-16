@@ -866,22 +866,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
               if (contractOpt) {
-                this.bookingForm.patchValue({ customerContractId: contractOpt.value });
+                const control = this.bookingForm.get('customerContractId');
+                control?.reset();
+                control?.setValue(contractOpt.value, { emitEvent: true });
               }
-            }, 10);
+            }, 1000);
           }
           // Wait for branch options to load, then patch branch fields
           setTimeout(() => {
             if (mockBookingData.deliveryBranchId) {
               const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
               if (deliveryOpt) {
-                this.bookingForm.patchValue({ deliveryBranchId: deliveryOpt.value });
+                const control = this.bookingForm.get('deliveryBranchId');
+                control?.reset();
+                control?.setValue(deliveryOpt.value, { emitEvent: true });
               }
             }
             if (mockBookingData.servingBranchId) {
               const servingOpt = this.servingBranchOptions.find(opt => opt.value === mockBookingData.servingBranchId);
               if (servingOpt) {
-                this.bookingForm.patchValue({ servingBranchId: servingOpt.value });
+                const control = this.bookingForm.get('servingBranchId');
+                control?.reset();
+                control?.setValue(servingOpt.value, { emitEvent: true });
               }
             }
             // Now patch the rest of the form (other fields, arrays, etc.)
@@ -1126,9 +1132,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               description: [''],
             });
             this.bookingForm.updateValueAndValidity();
-          }, 10);
+          }, 1000);
           this.bookingForm.updateValueAndValidity();
-        }, 10);
+        }, 1000);
       },
       error: (error) => {
         this.messageService.add({
@@ -1334,7 +1340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeCode: ['',], // Consignee Code
         consigneeEmail: ['',], // Consignee Email
         consigneeMobile: ['',], // Consignee Mobile
-        customerContractId: [[],], // Customer Contract (Display)
+        customerContractId: ['',], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
         needPickup: [false], // Is Pickup Request (boolean checkbox)
         pickupByConsignee: [false], // Pickup by Consignee (boolean checkbox)
@@ -3456,6 +3462,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Always prefill the first value if available
         if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
           this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+          this.bookingForm.updateValueAndValidity();
         }
       }
     );
@@ -3476,6 +3483,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Always prefill the first value if available
         if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
           this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+          this.bookingForm.updateValueAndValidity();
         }
       }
     );
