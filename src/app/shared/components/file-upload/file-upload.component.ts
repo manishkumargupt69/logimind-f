@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -14,6 +14,9 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { c } from "../../../../../node_modules/@angular/cdk/a11y-module.d-DBHGyKoh";
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { environment } from 'src/environment/environment';
 
 export interface DropdownOptionsConfig {
   apiUrl?: string; // If provided, fetch options from here
@@ -70,6 +73,12 @@ export interface UploadedFile {
   ]
 })
 export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
+  private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
+
+  endpoints = {
+    DELETE_IMAGE: `document/delete`
+  }
   ngOnChanges(changes: SimpleChanges) {
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       // Map backend files (edit mode) to UploadedFile shape if needed
@@ -354,9 +363,23 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     if (fileIndex > -1) {
       const file = this.selectedFiles[fileIndex];
       URL.revokeObjectURL(file.objectURL);
-      this.selectedFiles.splice(fileIndex, 1);
-      // this.emitFilesChange();
-      this.fileDelete.emit(fileId);
+
+      if(!(file.originalFile)) {
+        const apiEndpoint = environment.baseUrl + this.endpoints.DELETE_IMAGE;
+        this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
+          if(res && res.status && res.status.toLowerCase() === 'error'){
+            this.utilityService.openSnackBar(res.message || "Error deleting file", res.status || 'Close');
+            return;
+          }else{
+            this.selectedFiles.splice(fileIndex, 1);
+            this.utilityService.openSnackBar(res.message || "File deleted successfully", res.status || 'Close');
+          }
+        });
+      }else{
+        this.selectedFiles.splice(fileIndex, 1);
+      }
+      this.emitFilesChange();
+      // this.fileDelete.emit(fileId);
     }
   }
 
