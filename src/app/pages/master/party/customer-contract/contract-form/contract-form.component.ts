@@ -10,6 +10,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from 'src/app/layout/service/utility.service';
 
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -92,6 +93,7 @@ export class ContractFormComponent implements OnInit {
     liabilities: true
   };
  private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
 
   private router = inject(Router);
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
@@ -125,7 +127,8 @@ export class ContractFormComponent implements OnInit {
     GET_ALL: `contract/search-contract`,
     UPDATE: `contract/update-contract`,
     DELETE: `contract/delete-contract`,
-    GET_DETAIL: `contract/details-contract`
+    GET_DETAIL: `contract/details-contract`,
+    DELETE_IMAGE: `document/delete`
   }
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
@@ -163,8 +166,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   onFileDelete(fileId: string) {
-    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    // this.displayDocumentArray = this.displayDocumentArray.filter(f => f.id !== fileId);
+   
   }
 
   constructor(

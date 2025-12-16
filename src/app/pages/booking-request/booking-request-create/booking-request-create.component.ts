@@ -1254,8 +1254,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-    this.uploadedFiles = files;
-    this.updateDocumentsArray();
+    const newFiles = files.filter(f => f && f.originalFile);
+    if(newFiles && newFiles.length) {
+      this.uploadedFiles = newFiles;
+      this.updateDocumentsArray();
+    }
   }
 
   onFilePreview(file: UploadedFile) {
@@ -1267,22 +1270,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onFileDelete(fileId: string) {
-
-    // Find the file in displayDocumentArray or uploadedFiles
-    const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
-    if (this.isEditMode && doc && doc.id) {
-      if (!this.documentsToDelete.includes(doc.id)) {
-        this.documentsToDelete.push(doc.id);
-      }
-    }
-    // Remove from displayDocumentArray if present
-    this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
-    // Remove from uploadedFiles if present
-    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    // Update form array
-    this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
-    // Only use this handler for deletion
-    // Remove legacy/unused deletion logic
+    // // Find the file in displayDocumentArray or uploadedFiles
+    // const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
+    // if (this.isEditMode && doc && doc.id) {
+    //   if (!this.documentsToDelete.includes(doc.id)) {
+    //     this.documentsToDelete.push(doc.id);
+    //   }
+    // }
+    // // Remove from displayDocumentArray if present
+    // this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    // // Remove from uploadedFiles if present
+    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    // // Update form array
+    // this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
+    // // Only use this handler for deletion
+    // // Remove legacy/unused deletion logic
   }
 
   private updateDocumentsArray() {
@@ -2328,6 +2330,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
         } else if (fileUpload.originalFile) {
+          if(fileUpload?.id){
+            meta.id = fileUpload?.id; // Preserve existing document ID if present
+          }
           // Accept any object with name and size as a File (robust check)
           const f = fileUpload.originalFile;
           if ((typeof f === 'object') && f.name && f.size) {
@@ -2373,7 +2378,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     formData.append('data', JSON.stringify(payload));
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
-      const uniqueId = item.meta.documentNumber;
+      const uniqueId = item.meta.id || item.meta.documentNumber;
       // Use the real file name for backend
       const fileName = item.file instanceof File ? item.file.name : 'unnamed_blob';
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
@@ -2381,24 +2386,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
-    let retainedDocuments: any[] = [];
-    if (this.isEditMode && this.bookingId) {
-      // Only include documents that existed before edit and are still present
-      const originalIds = new Set((this.displayDocumentArray || []).map((d: any) => d.id));
-      retainedDocuments = (formValue.documents || [])
-        .map((doc: any) => {
-          const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
-          return id && originalIds.has(id) && !this.documentsToDelete.includes(id)
-            ? { id, ...doc }
-            : null;
-        })
-        .filter(Boolean);
-    }
-    const filesInfo = {
-      deleted: this.documentsToDelete,
-      retained: retainedDocuments
-    };
-    formData.append('filesInfo', JSON.stringify(filesInfo));
 
 
   if (this.isEditMode && this.bookingId) {
