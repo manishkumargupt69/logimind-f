@@ -239,7 +239,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
         attachmentUrl: file.attachmentUrl
       };
     });
-    this.emitFilesChange();
+    // this.emitFilesChange();
   }
 
   ngOnDestroy() {
