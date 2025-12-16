@@ -166,14 +166,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   onFileDelete(fileId: string) {
-    if(!(this.uploadedFiles.length && this.uploadedFiles.find(f => f.id === fileId))) {
-      const apiEndpoint = environment.baseUrl + this.endpoints.DELETE_IMAGE;
-      this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
-        this.utilityService.openSnackBar(res.message || "File deleted successfully", res.status || 'Close');
-      });
-    }else{
-      this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    }
+   
   }
 
   constructor(
