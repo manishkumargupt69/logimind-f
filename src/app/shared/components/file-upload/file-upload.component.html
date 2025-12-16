@@ -3,7 +3,7 @@
   <div *ngIf="config.groupByDocumentType" class="document-form-section mb-4">
     <h5 class="text-lg font-semibold mb-3">Add Document Details</h5>
     <form [formGroup]="documentForm">
-      <div class="form-row">
+      <div *ngIf="!isReadOnly" class="form-row">
         <div class="form-field">
           <label>
             Document Type <span class="required">*</span>
@@ -132,7 +132,7 @@
               </h6>
               <span class="file-count">{{ group.value.length }} file(s)</span>
             </div>
-            <div class="document-type-actions">
+            <div *ngIf="!isReadOnly && false" class="document-type-actions">
               <button 
                 pButton 
                 type="button" 
@@ -185,7 +185,7 @@
                     
                     <!-- Delete Button -->
                     <button 
-                      *ngIf="config.showDelete"
+                      *ngIf="config.showDelete && !isReadOnly"
                       class="delete-file-btn"
                       (click)="removeFile(file.id, $event)"
                       pTooltip="Remove file">
@@ -252,7 +252,7 @@
               </h6>
               <span class="file-count">{{ group.value.length }} file(s)</span>
             </div>
-            <div class="document-type-actions">
+            <div *ngIf="!isReadOnly && false" class="document-type-actions">
               <button 
                 pButton 
                 type="button" 
@@ -314,7 +314,7 @@
                       pTooltip="Download">
                     </button>
                     <button 
-                      *ngIf="config.showDelete"
+                      *ngIf="config.showDelete && !isReadOnly"
                       pButton 
                       type="button" 
                       icon="pi pi-trash" 
@@ -331,7 +331,7 @@
       </div>
 
     <!-- Clear All Button -->
-    <div class="files-actions mt-4">
+    <div *ngIf="!isReadOnly && false" class="files-actions mt-4">
       <button 
         pButton 
         type="button" 
