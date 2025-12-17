@@ -4,6 +4,9 @@ import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
 import { MasterApiService } from './services/master-api.service';
 import { UtilityService } from '../layout/service/utility.service';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environment/environment';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-master-form',
@@ -40,6 +43,7 @@ export class MasterFormComponent {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private http: HttpClient,
     private configService: MasterFieldConfigService,
     private masterApiService: MasterApiService,
     private utilityService: UtilityService
@@ -68,7 +72,7 @@ export class MasterFormComponent {
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction','employee',
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType'].includes(segment)
       );
@@ -85,6 +89,60 @@ export class MasterFormComponent {
         this.router.navigate(['/dashboards']);
       }
     }
+  }
+  ngOnInit() {
+    this.getMasterData(this.master);
+  }
+
+  masterConfig: any = {
+    'item': {
+      endpoint: 'item/details-item',
+      payload: {
+        include: {
+          oem: { select: { nameCode: true } },
+          goodsService: { select: { codeValue: true } },
+          itemType: { select: { codeValue: true } },
+          purpose: { select: { codeValue: true } },
+          workGroup: { select: { codeValue: true } },
+          workSubGroup: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true } },
+          invTrackingMethod: { select: { codeValue: true } },
+          assetType: { select: { codeValue: true } },
+          fsnCategory: { select: { codeValue: true } },
+          depreciationMethod: { select: { codeValue: true } },
+          hsnSacCode: { select: { hsnSacCode: true } },
+          usedInItemCode: { select: { nameCode: true } }
+        }
+      }
+    }
+
+  };
+
+  getMasterData(masterKey: string) {
+    const id = this.initialValue?.id;
+    if (!id) return;
+    const master = this.masterConfig[masterKey];
+    if (!master) {
+      console.error(`Master config not found for: ${masterKey}`);
+      return;
+    }
+    const { endpoint, payload } = master;
+    this.getMaster(endpoint, id, payload).subscribe({
+      next: (res) => {
+        this.initialValue = res?.data?.data || {};
+      },
+      error: (err) => {
+        console.error(`Error fetching ${masterKey} master`, err);
+      }
+    });
+  }
+
+  getMaster(endpoint: string, id: string, payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${endpoint}/${id}`,
+      payload
+    );
   }
 
   formSubmit(value: any) {
