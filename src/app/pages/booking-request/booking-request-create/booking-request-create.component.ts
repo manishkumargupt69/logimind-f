@@ -873,12 +873,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (consigneeId){
           this.deliveryBranchOptions=[{ label: mockBookingData.deliveryBranch.nameCode, value: mockBookingData.deliveryBranch.id }]; 
           this.loadDeliveryBranchOptions();
-        } 
-        
+        }
 
         // Now load dependent branch options
-        setTimeout(() => {
-          setTimeout(() => {
             const {
               Charge = [],
               articles = [],
@@ -1118,10 +1115,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               fileUpload: [null,],
               description: [''],
             });
-            this.bookingForm.updateValueAndValidity();
-          }, 0);
-          this.bookingForm.updateValueAndValidity();
-        }, 0);
+            this.bookingForm.updateValueAndValidity();        
       },
       error: (error) => {
         this.messageService.add({
