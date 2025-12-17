@@ -22,7 +22,7 @@
 			<div style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem;">
 				<!-- Dropdown -->
 				<p-dropdown [options]="optionsMap['serviceId']" [(ngModel)]="model.serviceId"
-					optionLabel="serviceName.codeValue" optionValue="id" placeholder="Select a service"
+					optionLabel="serviceName.nameCode" optionValue="id" placeholder="Select a service"
 					(onChange)="onServiceChange()" inputId="service" [appendTo]="'body'" [filter]="true"
 					(onFilter)="onServiceDropdownTypeahead($event)" [disabled]="isEditMode"
 					class="w-full">

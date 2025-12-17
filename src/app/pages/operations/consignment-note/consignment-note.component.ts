@@ -151,7 +151,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
             "select": {
               "serviceName": {
                 "select": {
-                  "codeValue": true
+                  "nameCode": true
                 }
               }
             }
