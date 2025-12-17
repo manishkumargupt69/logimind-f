@@ -346,6 +346,86 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
+            {
+              name: 'pickupBranchId',
+              label: 'Pickup Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Please select a branch code',
+                },
+              },
+              placeholder: 'Select a branch code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+            },
+            {
+              name: 'deliveryBranchId',
+              label: 'Delivery Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Please select a branch code',
+                },
+              },
+              placeholder: 'Select a branch code',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+            },
+            {
+              name: 'hubId',
+              label: 'HUB',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Please select a HUB',
+                },
+              },
+              placeholder: 'Select a HUB',
+              options: {
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  filters: { branchType:{codeValue: 'Hub'} },
+
+                }
+              },
+            },
           ]
         }
       ]
@@ -3619,6 +3699,33 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'goodsServiceId',
+              label: 'Item Nature',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select goods or service'
+                }
+              },
+              placeholder: 'e.g., Goods',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'GoodsService' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'itemGroupId',
               label: 'Item Group',
               colClass: 'col-span-3',
@@ -3728,33 +3835,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-            },
-            {
-              name: 'goodsServiceId',
-              label: 'Item Nature',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select goods or service'
-                }
-              },
-              placeholder: 'e.g., Goods',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'GoodsService' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
             },
             {
               name: 'itemTypeId',

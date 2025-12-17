@@ -1316,7 +1316,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm = this.fb.group({
         // Basic Information - in exact sequence as specified
 
-        gcTypeId: [''], // CN Type for CN page
+        gcTypeId: ['',], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
 
         riskCoverAmount: ['',], // Risk Cover Amount,
@@ -2848,7 +2848,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const rows: any[] = [];
     let rowId = 0;
     services.forEach(service => {
-      const serviceName = service.serviceName?.codeValue || service.serviceName || '';
+      const serviceName = service.serviceName?.nameCode || service.serviceName || '';
       const subServices = service.SubService || [];
       subServices.forEach((sub: any) => {
         const subServiceName = sub.name || '';
@@ -3390,13 +3390,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       page: 1,
       limit: 50,
-      sortBy: 'serviceName.codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       select: {
         id: true,
         serviceCode: true,
         description: true,
-        serviceName: { select: { codeValue: true } },
+        serviceName: { select: { nameCode: true } },
         SubService: {
           select: {
             id: true,
@@ -3433,12 +3433,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.nameCode', payload)
       .subscribe((response: any) => {
         this.serviceJobsData = response?.data?.data || [];
         // Do NOT assign to transportServiceTypeOptions here anymore
         this.BookingServiceOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+          label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
           value: this.getFieldValue(item, 'id'),
           data: item
         }));
@@ -3541,7 +3541,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload = {
       "page": 1,
       "limit": 50,
-      sortBy: 'serviceName.codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       // filters:{transport:false},
       "select": {
@@ -3550,7 +3550,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         "description": true,
         "serviceName": {
           "select": {
-            "codeValue": true
+            "nameCode": true
           }
         },
         "SubService": {
@@ -3591,7 +3591,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
       // Map for additional services dropdown - using the correct field structure
       this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
-        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+        label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
       }));

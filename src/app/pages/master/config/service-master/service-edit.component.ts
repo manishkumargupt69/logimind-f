@@ -26,6 +26,7 @@ export class ServiceEditComponent implements OnInit {
         quickCode: 'quick/search-generalCode',
         updateService: 'config/update-service',
         addService: 'service/add-service',
+        searchService: 'item/search-item',
         // Add more endpoints here as needed
     };
     private typeaheadTimeout: any;
@@ -34,17 +35,17 @@ export class ServiceEditComponent implements OnInit {
 
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+        const endpoint = `${environment.baseUrl}${this.endpoints.searchService}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
-            'codeValue',
-            { filters: { codeType: 'ServiceName', isActive: true }, sortBy: 'codeValue', sortOrder: 'asc' }
+            'nameCode',
+            { filters: { goodsService:{codeValue: 'Services'}}, sortBy: 'nameCode', sortOrder: 'asc' }
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.services = arr.map((s: any) => ({
                 id: s.id,
-                codeValue: s.codeValue,
+                codeValue: s.nameCode,
                 description: s.description
             }));
         });
@@ -82,12 +83,12 @@ export class ServiceEditComponent implements OnInit {
         }
 
         // Direct API call to quick/search-generalCode for ServiceName
-        const payload = { filters: { codeType: 'ServiceName', isActive: true }, sortBy: 'codeValue', sortOrder: 'asc' };
-        this.http.post(`${environment.baseUrl}${this.endpoints.quickCode}`, payload).subscribe((res: any) => {
+        const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
+        this.http.post(`${environment.baseUrl}${this.endpoints.searchService}`, payload).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.services = arr.map((s: any) => ({
                 id: s.id,
-                codeValue: s.codeValue,
+                codeValue: s.nameCode,
                 description: s.description
             }));
             const state = window.history.state;
@@ -101,7 +102,7 @@ export class ServiceEditComponent implements OnInit {
                 const found = this.services.find((srv: any) => srv.id === data.serviceNameId);
                 if (found) {
                     serviceNameId = found.id;
-                    codeValue = found.codeValue || '';
+                    codeValue = found.nameCode || '';
                 }
                 description = data.description || '';
                 transport = data.transport || false;

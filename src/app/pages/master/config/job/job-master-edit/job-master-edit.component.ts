@@ -166,7 +166,7 @@ export class JobMasterEditComponent implements OnInit {
         this.http.post(url, payload).subscribe((response: any) => {
             this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
                 id: item.id,
-                codeValue: item.serviceName?.codeValue || '',
+                codeValue: item.serviceName?.nameCode || '',
                 SubService: item.SubService || [],
                 ...item
             }));
