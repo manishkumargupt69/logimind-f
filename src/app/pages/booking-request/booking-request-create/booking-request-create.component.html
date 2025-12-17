@@ -75,7 +75,7 @@
                 </label>
                 <p-select id="gcTypeId" [options]="gcTypeOptions" formControlName="gcTypeId"
                   placeholder="Select CN Type (Commercial, HHG)" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true" (onFilter)="onGcTypeTypeahead($event)"></p-select>
+                  [filter]="true" required (onFilter)="onGcTypeTypeahead($event)"></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('gcTypeId')?.invalid && bookingForm.get('gcTypeId')?.touched">
                   CN Type is required
                 </div>
@@ -85,7 +85,7 @@
                 <label for="gcDate">
                   CN Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
+                <p-datepicker id="gcDate" formControlName="gcDate" required dateFormat="dd-M-yy" placeholder="System Date"
                   class="w-full" [style]="{
                     'minHeight': '2.5rem',
                     'maxWidth': '24.5rem',
@@ -106,6 +106,7 @@
                   id="customerPRRef" 
                   [disabled]="isReadOnly"
                   [readonly]="isReadOnly"
+                  required
                   formControlName="customerPRRef"
                   placeholder="Enter Customer Reference"
                   class="w-full"
@@ -125,6 +126,7 @@
                   [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly"
                   [readonlyInput]="isReadOnly"
+                  required
                   dateFormat="dd-M-yy"
                   placeholder="System Date"
                   class="w-full"
@@ -474,8 +476,8 @@
                     pInputText 
                     id="bookingBranchId" 
                     [value]="bookingLocationDisplay" 
-                    [disabled]="isReadOnly"
-                    [readonly]="isReadOnly"
+                    [disabled]="true"
+                    [readonly]="true"
                     class="w-full readonly-field"
                     placeholder="Booking Branch"
                   />
@@ -489,13 +491,13 @@
                   </label>
                   <p-select 
                     id="servingBranchId" 
-                    [disabled]="isReadOnly"
-                    [readonly]="isReadOnly"
+                    [disabled]="true"
+                    [readonly]="true"
                     [options]="servingBranchOptions" 
                     formControlName="servingBranchId"
                     placeholder="Select Serving/Origin Branch"
                     class="w-full readonly-field"
-                    [showClear]="!isReadOnly"
+                    [showClear]="false"
                     optionLabel="label"
                     optionValue="value"
                   ></p-select>
@@ -523,15 +525,15 @@
                   </label>
                   <p-select 
                     id="deliveryBranchId" 
-                    [disabled]="isReadOnly"
-                    [readonly]="isReadOnly"
+                    [disabled]="true"
+                    [readonly]="true"
                     [options]="deliveryBranchOptions" 
                     formControlName="deliveryBranchId"
                     placeholder="Select Delivery Branch"
                     class="w-full readonly-field"
                     optionLabel="label"
                     optionValue="value"
-                    [showClear]="!isReadOnly"
+                    [showClear]="false"
                   ></p-select>
                   <div class="error-message" *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                     Delivery Branch is required
@@ -2156,6 +2158,7 @@
           pButton 
           *ngIf="!isBookingSubmitted"
           type="button" 
+          [disabled]="bookingForm.invalid"
           label="Save as Draft" 
           icon="pi pi-save" 
           class="p-button-outlined p-button-secondary"
@@ -2168,6 +2171,7 @@
          pButton 
          type="button" 
          [label]="'Submit'"
+         [disabled]="bookingForm.invalid"
          icon="pi pi-check" 
          [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
          (click)="onSubmit()"

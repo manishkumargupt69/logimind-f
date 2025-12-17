@@ -747,6 +747,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         instructions: true,
         shipmentDetails: true,
         invoice: true,
+        bookingBranch:{select: { nameCode: true, id:true }},
+        servingBranch:{select: { nameCode: true, id:true }},
+        deliveryBranch:{select: { nameCode: true, id:true }},
+        customerContract:{include:{rateCharts:true}},
         consignor:{
           include: {city:true}
         },
@@ -854,44 +858,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           });
         }
 
+        if (customerId){
+          if(mockBookingData?.customerContract?.id){
+            this.customerContractOptions = [{ label: mockBookingData.customerContract.nameCode, value: mockBookingData.customerContract.id,data: mockBookingData.customerContract }];
+            this.bookingForm.patchValue({ customerContractId: mockBookingData.customerContract.id }); 
+          }
+        } 
+
+        if (consignorId){
+          this.servingBranchOptions=[{ label: mockBookingData.servingBranch.nameCode, value: mockBookingData.servingBranch.id }];
+          this.loadServingBranchOptions();
+        } 
+
+        if (consigneeId){
+          this.deliveryBranchOptions=[{ label: mockBookingData.deliveryBranch.nameCode, value: mockBookingData.deliveryBranch.id }]; 
+          this.loadDeliveryBranchOptions();
+        }
 
         // Now load dependent branch options
-        setTimeout(() => {
-          if (consignorId) this.loadServingBranchOptions();
-          if (consigneeId) this.loadDeliveryBranchOptions();
-          // Load contract options if customerContractId is present
-          if (mockBookingData.customerContractId && customerId) {
-            this.loadContractOptionsByCustomer(customerId);
-            // Wait for contract options to load, then patch the contract value
-            setTimeout(() => {
-              const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
-              if (contractOpt) {
-                const control = this.bookingForm.get('customerContractId');
-                control?.reset();
-                control?.setValue(contractOpt.value, { emitEvent: true });
-              }
-            }, 1000);
-          }
-          // Wait for branch options to load, then patch branch fields
-          setTimeout(() => {
-            if (mockBookingData.deliveryBranchId) {
-              const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
-              if (deliveryOpt) {
-                const control = this.bookingForm.get('deliveryBranchId');
-                control?.reset();
-                control?.setValue(deliveryOpt.value, { emitEvent: true });
-              }
-            }
-            if (mockBookingData.servingBranchId) {
-              const servingOpt = this.servingBranchOptions.find(opt => opt.value === mockBookingData.servingBranchId);
-              if (servingOpt) {
-                const control = this.bookingForm.get('servingBranchId');
-                control?.reset();
-                control?.setValue(servingOpt.value, { emitEvent: true });
-              }
-            }
-            // Now patch the rest of the form (other fields, arrays, etc.)
-            // Patch simple fields (exclude arrays)
             const {
               Charge = [],
               articles = [],
@@ -1131,10 +1115,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               fileUpload: [null,],
               description: [''],
             });
-            this.bookingForm.updateValueAndValidity();
-          }, 1000);
-          this.bookingForm.updateValueAndValidity();
-        }, 1000);
+            this.bookingForm.updateValueAndValidity();        
       },
       error: (error) => {
         this.messageService.add({
@@ -1318,38 +1299,38 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         gcTypeId: ['',], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
+        customerPRRef: ['',], // Should be Unique for same customer
+        brDateTime: [new Date(),], // Default System Date
 
         riskCoverAmount: ['',], // Risk Cover Amount,
         remarks: ['',], // Remarks
-        customerPRRef: ['',], // Should be Unique for same customer
-        brDateTime: [new Date(),], // Default System Date
-        pickupDateTime: [new Date(),], // Default System Date
-        customerCode: [''], // Customer Code/Name
+        pickupDateTime: [new Date(), Validators.required], // Default System Date
+        customerCode: ['',], // Customer Code/Name
         customerName: [''], // Customer Code/Name
-        customerId: ['',], // Customer Code/Name
-        transportServiceTypeId: ['',], // Transportation Service Type
-        transportSubServiceId: ['',], // Transportation Sub Service Type
-        BookingService: [[],], // Additional Services - Multiple Selection
-        consignorId: ['',], // Consignor ID (for API)
+        customerId: ['',Validators.required], // Customer Code/Name
+        transportServiceTypeId: ['',Validators.required], // Transportation Service Type
+        transportSubServiceId: ['',Validators.required], // Transportation Sub Service Type
+        BookingService: [[],Validators.required], // Additional Services - Multiple Selection
+        consignorId: ['',Validators.required], // Consignor ID (for API)
         consignorCode: ['',], // Consignor Code (for API)
         consignorName: ['',], // Consignor Name (display)
         consignorAddress: ['',], // Consignor Address
-        consigneeId: ['',], // Consignee ID (for API)
+        consigneeId: ['',Validators.required], // Consignee ID (for API)
         consigneeName: ['',], // Consignee Name (display)
         consigneeAddress: ['',], // Consignee Address
         consigneeCode: ['',], // Consignee Code
         consigneeEmail: ['',], // Consignee Email
         consigneeMobile: ['',], // Consignee Mobile
-        customerContractId: ['',], // Customer Contract (Display)
-        edd: [null], // EDD (Display only-System Calculated)
+        customerContractId: ['',Validators.required], // Customer Contract (Display)
+        edd: [null,Validators.required], // EDD (Display only-System Calculated)
         needPickup: [false], // Is Pickup Request (boolean checkbox)
         pickupByConsignee: [false], // Pickup by Consignee (boolean checkbox)
-        servingBranchId: [''],
+        servingBranchId: ['',Validators.required],
         // pickupBranchId: [''],
-        deliveryBranchId: [''], //
-        bookingBranchId: [''], // Will be updated by updateBookingLocation 
-        rdd: ['',], // RDD (User Enterable, Can't be earlier than EDD)
-        riskCoverId: ['',], // Risk Cover (Carrier or Customer)
+        deliveryBranchId: ['',Validators.required], //
+        bookingBranchId: ['',Validators.required], // Will be updated by updateBookingLocation 
+        rdd: ['',Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
+        riskCoverId: ['',Validators.required], // Risk Cover (Carrier or Customer)
         brStatusId: [this.isEditMode ? null : 'bd658fb5-8880-493c-a6d5-eb4717f32c39', Validators.required],
         // Arrays 
         Charge: this.fb.array([]),
@@ -2681,8 +2662,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     payload.include = {
       state: { select: { name: true } },
-      city: { select: { name: true } },
-      postalCode: { select: { code: true } }
+      city: { select: { name: true, pickupBranch: true, deliveryBranch: true } },
+      postalCode: { select: { code: true } },
     }
 
     if (payload.filter) {
@@ -2970,13 +2951,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         item.toGeoName.toLowerCase() === toCity.toLowerCase()
       )?.[0];
 
-      this.editingChargeIndex = -1;
-
       if (charge?.id) {
         const taxRate = 12;
         const chargeValue = charge.freightRate || 0;
         const taxValue = (chargeValue * taxRate) / 100;
         const totalAmount = chargeValue + taxValue;
+
+        this.editingChargeIndex = -1;
 
         this.tempChargeForm.patchValue({
           chargeTypeId: charge.chargeTypeId || '',
@@ -3449,44 +3430,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadDeliveryBranchOptions(): void {
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
-
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-
-    const postalCodeId = selectedConsignee?.data?.postalCodeId || null;
-
-    this.loadBranchOptions(
-      postalCodeId,
-      this.deliveryBranchOptions,
-      'Select Consignee First',
-      () => {
-        // Always prefill the first value if available
-        if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
-          this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
-          this.bookingForm.updateValueAndValidity();
-        }
-      }
-    );
+    this.deliveryBranchOptions = selectedConsignee?.data?.city?.deliveryBranch?.id ? [{ label: selectedConsignee?.data?.city?.deliveryBranch?.nameCode||'Select Consignee First', value: selectedConsignee?.data?.city?.deliveryBranch?.id||'' }]:[];
+    this.bookingForm.patchValue({ deliveryBranchId: selectedConsignee?.data?.city?.deliveryBranch?.id||'' });
   }
 
   loadServingBranchOptions(): void {
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
-
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-
-    const postalCodeId = selectedConsignor?.data?.postalCodeId || null;
-
-    this.loadBranchOptions(
-      postalCodeId,
-      this.servingBranchOptions,
-      'Select Consignor First',
-      () => {
-        // Always prefill the first value if available
-        if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
-          this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
-          this.bookingForm.updateValueAndValidity();
-        }
-      }
-    );
+    this.servingBranchOptions = selectedConsignor?.data?.city?.pickupBranch?.id ? [{ label: selectedConsignor?.data?.city?.pickupBranch?.nameCode||'Select Consignor First', value: selectedConsignor?.data?.city?.pickupBranch?.id||'' }]:[];
+    this.bookingForm.patchValue({ servingBranchId: selectedConsignor?.data?.city?.pickupBranch?.id||'' });
   }
   // Typeahead handler for the material master dropdown
   onMaterialMasterDropdownTypeahead(event: any): void {
@@ -4129,13 +4082,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
    * @param autoSelectCallback - Callback function to auto-select the first value
    */
   private loadBranchOptions(
-    postalCodeId: string | null,
+    filter: any | null,
     targetArray: any[],
     placeholderMessage: string,
-    autoSelectCallback?: () => void
+    autoSelectCallback?: (options: any[]) => void
   ): void {
 
-    if (!postalCodeId) {
+    if (!filter) {
       targetArray.length = 0;
       targetArray.push({ label: placeholderMessage, value: '', disabled: true });
       return;
@@ -4143,7 +4096,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     const payload = {
       sortBy: 'branchCode',
-      sortOrder: 'asc', filters: { postalCodeId }
+      sortOrder: 'asc', filters: { ...filter }
     };
 
     // Make the API call directly to handle the callback properly
@@ -4160,7 +4113,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         // Call callback after options are loaded
         if (options.length > 0 && autoSelectCallback) {
-          autoSelectCallback();
+          autoSelectCallback(options);
         }
       },
       error: (error: any) => {
