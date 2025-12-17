@@ -866,22 +866,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               const contractOpt = this.customerContractOptions.find(opt => opt.value === mockBookingData.customerContractId);
               if (contractOpt) {
-                this.bookingForm.patchValue({ customerContractId: contractOpt.value });
+                const control = this.bookingForm.get('customerContractId');
+                control?.reset();
+                control?.setValue(contractOpt.value, { emitEvent: true });
               }
-            }, 10);
+            }, 1000);
           }
           // Wait for branch options to load, then patch branch fields
           setTimeout(() => {
             if (mockBookingData.deliveryBranchId) {
               const deliveryOpt = this.deliveryBranchOptions.find(opt => opt.value === mockBookingData.deliveryBranchId);
               if (deliveryOpt) {
-                this.bookingForm.patchValue({ deliveryBranchId: deliveryOpt.value });
+                const control = this.bookingForm.get('deliveryBranchId');
+                control?.reset();
+                control?.setValue(deliveryOpt.value, { emitEvent: true });
               }
             }
             if (mockBookingData.servingBranchId) {
               const servingOpt = this.servingBranchOptions.find(opt => opt.value === mockBookingData.servingBranchId);
               if (servingOpt) {
-                this.bookingForm.patchValue({ servingBranchId: servingOpt.value });
+                const control = this.bookingForm.get('servingBranchId');
+                control?.reset();
+                control?.setValue(servingOpt.value, { emitEvent: true });
               }
             }
             // Now patch the rest of the form (other fields, arrays, etc.)
@@ -1126,9 +1132,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               description: [''],
             });
             this.bookingForm.updateValueAndValidity();
-          }, 10);
+          }, 1000);
           this.bookingForm.updateValueAndValidity();
-        }, 10);
+        }, 1000);
       },
       error: (error) => {
         this.messageService.add({
@@ -1254,8 +1260,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-    this.uploadedFiles = files;
-    this.updateDocumentsArray();
+    const newFiles = files.filter(f => f && f.originalFile);
+    if(newFiles && newFiles.length) {
+      this.uploadedFiles = newFiles;
+      this.updateDocumentsArray();
+    }
   }
 
   onFilePreview(file: UploadedFile) {
@@ -1267,22 +1276,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onFileDelete(fileId: string) {
-
-    // Find the file in displayDocumentArray or uploadedFiles
-    const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
-    if (this.isEditMode && doc && doc.id) {
-      if (!this.documentsToDelete.includes(doc.id)) {
-        this.documentsToDelete.push(doc.id);
-      }
-    }
-    // Remove from displayDocumentArray if present
-    this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
-    // Remove from uploadedFiles if present
-    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    // Update form array
-    this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
-    // Only use this handler for deletion
-    // Remove legacy/unused deletion logic
+    // // Find the file in displayDocumentArray or uploadedFiles
+    // const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
+    // if (this.isEditMode && doc && doc.id) {
+    //   if (!this.documentsToDelete.includes(doc.id)) {
+    //     this.documentsToDelete.push(doc.id);
+    //   }
+    // }
+    // // Remove from displayDocumentArray if present
+    // this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    // // Remove from uploadedFiles if present
+    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    // // Update form array
+    // this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
+    // // Only use this handler for deletion
+    // // Remove legacy/unused deletion logic
   }
 
   private updateDocumentsArray() {
@@ -1308,7 +1316,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm = this.fb.group({
         // Basic Information - in exact sequence as specified
 
-        gcTypeId: [''], // CN Type for CN page
+        gcTypeId: ['',], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
 
         riskCoverAmount: ['',], // Risk Cover Amount,
@@ -1332,7 +1340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeCode: ['',], // Consignee Code
         consigneeEmail: ['',], // Consignee Email
         consigneeMobile: ['',], // Consignee Mobile
-        customerContractId: [[],], // Customer Contract (Display)
+        customerContractId: ['',], // Customer Contract (Display)
         edd: [null], // EDD (Display only-System Calculated)
         needPickup: [false], // Is Pickup Request (boolean checkbox)
         pickupByConsignee: [false], // Pickup by Consignee (boolean checkbox)
@@ -2328,6 +2336,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (fileUpload instanceof File || fileUpload instanceof Blob) {
           realFile = fileUpload;
         } else if (fileUpload.originalFile) {
+          if(fileUpload?.id){
+            meta.id = fileUpload?.id; // Preserve existing document ID if present
+          }
           // Accept any object with name and size as a File (robust check)
           const f = fileUpload.originalFile;
           if ((typeof f === 'object') && f.name && f.size) {
@@ -2373,7 +2384,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     formData.append('data', JSON.stringify(payload));
     filesToSend.forEach((item, idx) => {
       // Use documentNumber as unique ID if available, otherwise generate a UUID
-      const uniqueId = item.meta.documentNumber;
+      const uniqueId = item.meta.id || item.meta.documentNumber;
       // Use the real file name for backend
       const fileName = item.file instanceof File ? item.file.name : 'unnamed_blob';
       formData.append('files', item.file, `${uniqueId}_${fileName}`);
@@ -2381,24 +2392,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
     // Add filesInfo key with deleted and retained document info
     // Only include retained documents on edit, not on create
-    let retainedDocuments: any[] = [];
-    if (this.isEditMode && this.bookingId) {
-      // Only include documents that existed before edit and are still present
-      const originalIds = new Set((this.displayDocumentArray || []).map((d: any) => d.id));
-      retainedDocuments = (formValue.documents || [])
-        .map((doc: any) => {
-          const id = doc.id || (doc.fileUpload && doc.fileUpload.id);
-          return id && originalIds.has(id) && !this.documentsToDelete.includes(id)
-            ? { id, ...doc }
-            : null;
-        })
-        .filter(Boolean);
-    }
-    const filesInfo = {
-      deleted: this.documentsToDelete,
-      retained: retainedDocuments
-    };
-    formData.append('filesInfo', JSON.stringify(filesInfo));
 
 
   if (this.isEditMode && this.bookingId) {
@@ -2855,7 +2848,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const rows: any[] = [];
     let rowId = 0;
     services.forEach(service => {
-      const serviceName = service.serviceName?.codeValue || service.serviceName || '';
+      const serviceName = service.serviceName?.nameCode || service.serviceName || '';
       const subServices = service.SubService || [];
       subServices.forEach((sub: any) => {
         const subServiceName = sub.name || '';
@@ -3397,13 +3390,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       page: 1,
       limit: 50,
-      sortBy: 'serviceName.codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       select: {
         id: true,
         serviceCode: true,
         description: true,
-        serviceName: { select: { codeValue: true } },
+        serviceName: { select: { nameCode: true } },
         SubService: {
           select: {
             id: true,
@@ -3440,12 +3433,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.nameCode', payload)
       .subscribe((response: any) => {
         this.serviceJobsData = response?.data?.data || [];
         // Do NOT assign to transportServiceTypeOptions here anymore
         this.BookingServiceOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+          label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
           value: this.getFieldValue(item, 'id'),
           data: item
         }));
@@ -3469,6 +3462,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Always prefill the first value if available
         if (this.deliveryBranchOptions.length > 0 && !this.deliveryBranchOptions[0].disabled) {
           this.bookingForm.patchValue({ deliveryBranchId: this.deliveryBranchOptions[0].value });
+          this.bookingForm.updateValueAndValidity();
         }
       }
     );
@@ -3489,6 +3483,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Always prefill the first value if available
         if (this.servingBranchOptions.length > 0 && !this.servingBranchOptions[0].disabled) {
           this.bookingForm.patchValue({ servingBranchId: this.servingBranchOptions[0].value });
+          this.bookingForm.updateValueAndValidity();
         }
       }
     );
@@ -3546,7 +3541,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload = {
       "page": 1,
       "limit": 50,
-      sortBy: 'serviceName.codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       // filters:{transport:false},
       "select": {
@@ -3555,7 +3550,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         "description": true,
         "serviceName": {
           "select": {
-            "codeValue": true
+            "nameCode": true
           }
         },
         "SubService": {
@@ -3596,7 +3591,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
       // Map for additional services dropdown - using the correct field structure
       this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
-        label: `${this.getFieldValue(item, 'serviceName.codeValue')} - ${this.getFieldValue(item, 'serviceCode')}`,
+        label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
       }));

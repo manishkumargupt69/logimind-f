@@ -153,7 +153,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         "select": {
           "serviceName": {
             "select": {
-              "codeValue": true
+              "nameCode": true
             }
           }
         }

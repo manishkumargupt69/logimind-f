@@ -71,6 +71,16 @@ export class CommonFunctionService {
       return this.httpClient.post(endpoint, payload);
   }
 
+  postApi(endpoint: string, payload: any = {}): any {
+      endpoint=endpoint+'/'+payload.id;
+      return this.httpClient.post(endpoint, payload);
+  }
+
+  putApi(endpoint: string, payload: any = {}): any {
+      endpoint=endpoint+'/'+payload.id;
+      return this.httpClient.put(endpoint, payload);
+  }
+
   /**
    * Debounced typeahead for dropdowns. Emits options after user stops typing for debounceMs.
    * @param endpoint API endpoint URL

@@ -91,12 +91,12 @@ export class JobMasterFormComponent implements OnInit {
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'serviceName.codeValue',
-      { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' }
+      'serviceName.nameCode',
+      { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.nameCode', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
-        codeValue: item.serviceName?.codeValue || '',
+        codeValue: item.serviceName?.nameCode || '',
         SubService: item.SubService || [],
         ...item
       }));
@@ -318,11 +318,11 @@ export class JobMasterFormComponent implements OnInit {
   // Loads service options and, if prefillData is present, triggers the full prefill chain
   loadServiceOptions(callback?: () => void) {
     const url = environment.baseUrl + this.endpoints.searchService;
-    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' };
+    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
-        codeValue: item.serviceName?.codeValue || '',
+        codeValue: item.serviceName?.nameCode || '',
         SubService: item.SubService || [],
         ...item
       }));
@@ -568,7 +568,7 @@ export class JobMasterFormComponent implements OnInit {
     // Store formData for later prefill if needed
     const nav = window.history.state;
     const formData = this.navigationDataService.getData()|| nav?.row?.TaskMaster?.[0] || nav?.row || null;
-    this.serviceOptions=[{id:nav?.row?.subService.serviceMaster.id,codeValue:nav?.row?.subService.serviceMaster.serviceName.codeValue}];
+    this.serviceOptions=[{id:nav?.row?.subService.serviceMaster.id,codeValue:nav?.row?.subService.serviceMaster.serviceName.nameCode}];
     this.mainForm.get('mainSelectedService')?.setValue(nav?.row?.subService.serviceMaster.id);
     this.mainSubServiceOptions=[{id:nav?.row?.subService.id,name:nav?.row?.subService.name}];
     this.mainForm.get('mainSelectedSubService')?.setValue(nav?.row?.subService.id);
@@ -656,7 +656,7 @@ export class JobMasterFormComponent implements OnInit {
                 }
               ]
             };
-            this.serviceOptions=[{id:job.subService.serviceMaster.id,codeValue:job.subService.serviceMaster.serviceName.codeValue}];
+            this.serviceOptions=[{id:job.subService.serviceMaster.id,codeValue:job.subService.serviceMaster.serviceName.nameCode}];
             this.mainForm.get('mainSelectedService')?.setValue(job.subService.serviceMaster.id);
             this.mainSubServiceOptions=[{id:job.subService.id,name:job.subService.name}];
             this.mainForm.get('mainSelectedSubService')?.setValue(job.subService.id);
