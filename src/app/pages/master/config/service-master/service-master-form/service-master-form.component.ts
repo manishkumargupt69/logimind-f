@@ -42,12 +42,12 @@ export class ServiceMasterFormComponent implements OnInit {
     const searchTerm = event?.filter ?? '';
     const endpoint = environment.baseUrl + this.endpoints.searchService;
     // Add sortBy and sortOrder for dropdown
-    const filterKey = 'serviceName.codeValue';
+    const filterKey = 'nameCode';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
       filterKey,
-      { sortBy: 'serviceName.codeValue', sortOrder: 'asc', include: { serviceName: true, SubService: true } }
+      { sortBy: 'nameCode', sortOrder: 'asc', include: { serviceName: true, SubService: true } }
     ).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
@@ -167,7 +167,7 @@ export class ServiceMasterFormComponent implements OnInit {
   loadServiceOptions() {
     // Use real API base URL from environment
     const url = environment.baseUrl + this.endpoints.searchService;
-    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'serviceName.codeValue', sortOrder: 'asc' };
+    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
