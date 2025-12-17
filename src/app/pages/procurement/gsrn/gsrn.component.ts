@@ -150,10 +150,12 @@ export class GsrnComponent {
   }
   async addData() {
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
-      info: {
-        master: 'gsrn',
-        initialValue: {},
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'gsrn',
+          initialValue: null,
+          returnUrl: this.router.url
+        }
       }
     });
   }
