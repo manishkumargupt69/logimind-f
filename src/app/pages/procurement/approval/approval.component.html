@@ -25,7 +25,37 @@
   [showRejectApproval]="showRejectApproval"
   [enableRejectApproval]="enableApproval"
   (rejectApproval)="onRejectApproval()"
+  (hyperLinkClicked)="onHyperLinkClicked($event)"
   (selectionChange)="onSelectionChange($event)"
 >
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
+
+<!-- PrimeNG Dialog -->
+  <p-dialog 
+   *ngIf="openHyperlinkDialog"
+    header="{{fromPage}} Details - {{selectedRow.documentName}}" 
+    [(visible)]="openHyperlinkDialog" 
+    [modal]="true"
+    [style]="{width: '100vw', height: '100vh'}"
+    [draggable]="true"
+    [resizable]="true"
+    [maximizable]="true"
+    styleClass="booking-dialog">
+    
+    <div class="dialog-body" *ngIf="fromPage==='CONTRACT'">
+      <app-contract-form
+        [selectedData]="selectedRow"
+        >
+      </app-contract-form>
+    </div>
+    
+    <ng-template pTemplate="footer">
+      <p-button 
+        label="Close" 
+        icon="pi pi-times" 
+        (onClick)="closeDialog()"
+        styleClass="p-button-primary">
+      </p-button>
+    </ng-template>
+  </p-dialog>
