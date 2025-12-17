@@ -9,6 +9,7 @@ import { GsrnComponent } from "./gsrn/gsrn.component";
 import { VendorPortalComponent } from "./vendor-portal/vendor-portal.component";
 import { ApprovalComponent } from "./approval/approval.component";
 import { PrTableComponent } from "./pr-table/pr-table.component";
+import { GsrnFormComponent } from "./gsrn/gsrn-form/gsrn-form.component";
 
 export const PROCUREMENT_ROUTES: Routes = [
   {
@@ -56,8 +57,8 @@ export const PROCUREMENT_ROUTES: Routes = [
       {
         path: 'gsrn/gsrn-form',
         data: { breadcrumb: 'GSRN Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
+        component: GsrnFormComponent,
+        // canActivate: [FormAccessGuard]
       },
       {
         path: 'vendor-portal',
