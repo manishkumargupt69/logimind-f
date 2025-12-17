@@ -364,6 +364,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() receive = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() hyperLinkClicked = new EventEmitter<void>();
   @Output() addRfq = new EventEmitter<void>();
   @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
@@ -888,6 +889,7 @@ export class MasterListComponent implements OnInit, OnChanges {
             sortable: s.sortable ?? true,
             filter: s.filter ?? true,
             isNested: s.isNested ?? false,
+            isHyperLink: s.isHyperLink ?? false,
             nestedHeaders: s.nestedHeaders ?? [],
             isDate: s.isDate ?? false, // propagate isDate if present
             filterType: s.filterType, // propagate filterType from API
@@ -973,6 +975,19 @@ export class MasterListComponent implements OnInit, OnChanges {
                 },
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
+                }
+              }),
+              ...(setting.isHyperLink && {
+                cellRenderer: (params: any) => {
+                  return `<a 
+                    href="javascript:void(0)" 
+                    style="color: #1976d2; text-decoration: underline; cursor: pointer; transition: color 0.2s ease;"
+                    onmouseover="this.style.color='#1976d2'"
+                    onmouseout="this.style.color='#071cfa'"
+                  >${params.value || 'View'}</a>`;
+                },
+                onCellClicked: (params: any) => {
+                  this.hyperLinkClicked.emit(params.data);
                 }
               }),
               ...(valueFormatter && { valueFormatter }),
