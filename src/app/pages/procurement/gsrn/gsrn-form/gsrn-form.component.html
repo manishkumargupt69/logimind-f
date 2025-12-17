@@ -1,0 +1,267 @@
+<form *ngIf="gsrnForm" [formGroup]="gsrnForm" class="card w-full mt-1.5 p-8">
+    <div class="grid grid-cols-12 gap-6">
+        <!-- Contract fields -->
+        <div class="col-span-3 form-field">
+            <label for="isPo" class="form-label">PO</label>
+            <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
+                optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">
+            <label for="poId" class="form-label">PO</label>
+            <p-dropdown formControlName="poId" [options]="poOptions" [readonly]="isReadOnly" optionLabel="label"
+                optionValue="value" placeholder="Select PO" class="form-dropdown col-span-3"
+                (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="vendorId" class="form-label">Vendor</label>
+            <p-dropdown formControlName="vendorId" [options]="vendorOptions" [readonly]="isReadOnly" optionLabel="label"
+                optionValue="value" placeholder="Select Vendor" class="form-dropdown col-span-3"
+                (onFilter)="onVendorDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="itemNatureId" class="form-label">Item Nature</label>
+            <p-dropdown formControlName="itemNatureId" [options]="itemNatureOptions" [readonly]="isReadOnly"
+                optionLabel="label" optionValue="value" placeholder="Select Item Nature"
+                class="form-dropdown col-span-3" (onFilter)="onItemNatureDropdownTypeahead($event)" filter="true"
+                [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="branchId" class="form-label">Branch</label>
+            <p-dropdown formControlName="branchId" [options]="branchOptions" [readonly]="isReadOnly" optionLabel="label"
+                optionValue="value" placeholder="Select Branch" class="form-dropdown col-span-3"
+                (onFilter)="onBranchDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="storeId" class="form-label">Store</label>
+            <p-dropdown formControlName="storeId" [options]="storeOptions" [readonly]="isReadOnly" optionLabel="label"
+                optionValue="value" placeholder="Select Store" class="form-dropdown col-span-3"
+                (onFilter)="onStoreDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="gsrnDate" class="form-label">GSRN Date</label>
+            <p-datepicker id="gsrnDate" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
+                class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+            </p-datepicker>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="gsrnBasisId" class="form-label">GSRN Basis</label>
+            <p-dropdown formControlName="gsrnBasisId" [options]="gsrnBasisOptions" [readonly]="isReadOnly"
+                optionLabel="label" optionValue="value" placeholder="Select GSRN Basis" class="form-dropdown col-span-3"
+                (onFilter)="onGSRNDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="form-field col-span-3"
+            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            <label for="deliveryChallan" class="form-label">Delivery Challan</label>
+            <input id="deliveryChallan" type="text" pInputText formControlName="deliveryChallan"
+                placeholder="Enter Delivery Challan" [readonly]="isReadOnly" class="w-full" />
+        </div>
+
+        <div class="form-field col-span-3"
+            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
+            <p-datepicker id="deliveryChallanDate" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
+                placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
+                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+            </p-datepicker>
+        </div>
+
+        <div class="form-field col-span-3"
+            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            <label for="invoice" class="form-label">Invoice</label>
+            <input id="invoice" type="text" pInputText formControlName="invoice" placeholder="Enter Invoice"
+                [readonly]="isReadOnly" class="w-full" />
+        </div>
+        <div class="form-field col-span-3"
+            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            <label for="invoiceDate" class="form-label"> Invoice Date</label>
+            <p-datepicker id="invoiceDate" formControlName="invoiceDate" dateFormat="dd-M-yy"
+                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                [readonlyInput]="isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+            </p-datepicker>
+        </div>
+
+        <div class="form-field col-span-3">
+            <label for="description" class="form-label">Description</label>
+            <input id="description" pInputTextarea formControlName="description" rows="3" cols="30"
+                placeholder="Enter Description" pInputText [readonly]="isReadOnly" class="w-full" />
+        </div>
+    </div>
+
+    <div class="tabular-field-container mt-8">
+        <div class="tabular-field-header mb-1 flex items-center justify-between">
+            <h3 class="font-semibold mb-2">GSRN Details</h3>
+            <button type="button" pButton class="p-button p-button-primary p-button-sm"
+                icon="{{ tabularVisibility['gsrnDetails'] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
+                label="{{ tabularVisibility['gsrnDetails'] ? 'Hide' : 'Show' }}" iconPos="left"
+                (click)="toggleTabularVisibility('gsrnDetails')"></button>
+        </div>
+        <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
+            [formGroup]="gsrnDetailsInputForm">
+            <div class="form-field col-span-3">
+                <label for="itemId" class="form-label">Item</label>
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId"
+                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
+                    class="w-full" (filter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+            </div>
+            <div class="form-field col-span-3">
+                <label for="itemCode" class="form-label">Item Code</label>
+                <input id="itemCode" type="text" pInputText formControlName="itemCode" placeholder="Enter Item Code"
+                    class="w-full" readonly />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="itemDescription" class="form-label">Item Description</label>
+                <input id="itemDescription" type="text" pInputText formControlName="itemDescription"
+                    placeholder="Enter Item Description" class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="make" class="form-label">Make</label>
+                <input id="make" type="text" pInputText formControlName="make" placeholder="Enter Make" class="w-full"
+                    readonly />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="poUom" class="form-label">UOM</label>
+                <input id="poUom" type="text" pInputText formControlName="poUom" placeholder="Enter PO UOM"
+                    class="w-full" readonly />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="poQuantity" class="form-label">PO Quantity</label>
+                <input id="poQuantity" type="number" pInputText formControlName="poQuantity"
+                    placeholder="Enter PO Quantity" class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="receivedQty" class="form-label">Received Qty</label>
+                <input id="receivedQty" type="number" pInputText formControlName="receivedQty"
+                    placeholder="Enter Received Qty" class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="balanceQty" class="form-label">Balance Qty</label>
+                <input id="balanceQty" type="number" pInputText formControlName="balanceQty"
+                    placeholder="Enter Balance Qty" class="w-full" readonly />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="gsrnUom" class="form-label">GSRN UOM</label>
+                <input id="gsrnUom" type="text" pInputText formControlName="gsrnUom" placeholder="Enter GSRN UOM"
+                    class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="gsrnQty" class="form-label">GSRN Qty</label>
+                <input id="gsrnQty" type="number" pInputText formControlName="gsrnQty" placeholder="Enter GSRN Qty"
+                    class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="gsrnRate" class="form-label">GSRN Rate</label>
+                <input id="gsrnRate" type="number" pInputText formControlName="gsrnRate" placeholder="Enter GSRN Rate"
+                    class="w-full" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="amount" class="form-label">Amount</label>
+                <input id="amount" type="number" pInputText formControlName="amount" placeholder="Enter Amount"
+                    class="w-full" readonly />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="itemStatusId" class="form-label">Item Status</label>
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
+                    [options]="itemStatusOptions" optionLabel="label" optionValue="value"
+                    placeholder="Select Item Status" class="w-full" (filter)="onItemStatusDropdownTypeahead($event)"
+                    [showClear]="true"></p-dropdown>
+            </div>
+            <div class="form-field col-span-3">
+                <label for="remarks" class="form-label">Remarks</label>
+                <input id="remarks" type="text" pInputText formControlName="remarks" placeholder="Enter Remarks"
+                    class="w-full" />
+            </div>
+            <div class="col-span-12 flex justify-start">
+                <div class="form-actions">
+                    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+                        [disabled]="gsrnDetailsInputForm.invalid"
+                        (click)="gsrnDetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
+                        {{ gsrnDetailsEditIndex !== null ? 'Update' : 'Add' }}
+                    </button>
+                    <button *ngIf="!isReadOnly && gsrnDetailsEditIndex !== null" pButton type="button"
+                        class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="tabularVisibility['gsrnDetails']" class="tabular-table-container mt-4">
+            <p-table [value]="gsrnDetails.controls">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Item ID</th>
+                        <th>Item Code</th>
+                        <th>Item Description</th>
+                        <th>Make</th>
+                        <th>PO UOM</th>
+                        <th>PO Quantity</th>
+                        <th>Received Qty</th>
+                        <th>Balance Qty</th>
+                        <th>GSRN Qty</th>
+                        <th>GSRN UOM</th>
+                        <th>GSRN Rate</th>
+                        <th>Amount</th>
+                        <th>Item Status</th>
+                        <th>Remarks</th>
+                        <th>Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-detail let-i="rowIndex">
+                    <tr>
+                        <td>{{ detail.value.srNo }}</td>
+                        <td>{{ detail.value.itemId }}</td>
+                        <td>{{ detail.value.itemCode }}</td>
+                        <td>{{ detail.value.itemDescription }}</td>
+                        <td>{{ detail.value.make }}</td>
+                        <td>{{ detail.value.poUom }}</td>
+                        <td>{{ detail.value.poQuantity }}</td>
+                        <td>{{ detail.value.receivedQty }}</td>
+                        <td>{{ detail.value.balanceQty }}</td>
+                        <td>{{ detail.value.gsrnQty }}</td>
+                        <td>{{ detail.value.gsrnUom }}</td>
+                        <td>{{ detail.value.gsrnRate }}</td>
+                        <td>{{ detail.value.amount }}</td>
+                        <td>{{ detail.value.itemStatusId }}</td>
+                        <td>{{ detail.value.remarks }}</td>
+                        <td>
+                            <div *ngIf="!isReadOnly" class="action-btn-group">
+                                <button pButton type="button" class="action-btn action-btn-blue"
+                                    (click)="editGsrnDetail(i)"><i class="pi pi-pencil"></i></button>
+                                <button pButton type="button" class="action-btn action-btn-red"
+                                    (click)="deleteGsrnDetail(i)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <div class="flex justify-end mt-8">
+        <button pButton type="button" class="p-button p-button-primary"
+            [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
+            Save
+        </button>
+    </div>
+</form>
