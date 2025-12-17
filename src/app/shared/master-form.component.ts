@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -7,14 +7,16 @@ import { UtilityService } from '../layout/service/utility.service';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-master-form',
   standalone: true,
-  imports: [DynamicFormComponent],
+  imports: [CommonModule, DynamicFormComponent],
   // providers: [MasterFieldConfigService],
   template: `
     <app-dynamic-form
+      *ngIf="showPage"
       [fields]="fields"
       [initialValue]="initialValue"
       [submitLabel]="submitLabel"
@@ -29,7 +31,7 @@ import { HttpClient } from '@angular/common/http';
     ></app-dynamic-form>
   `
 })
-export class MasterFormComponent {
+export class MasterFormComponent implements OnInit {
   fields: any[] = [];
   initialValue: any = {};
   submitLabel = 'Save';
@@ -39,6 +41,7 @@ export class MasterFormComponent {
   showSubmitButton: boolean = false;
   private isSubmitting = false;
   viewOnly: boolean = false;
+  showPage: boolean = true;
 
   constructor(
     private router: Router,
@@ -120,6 +123,7 @@ export class MasterFormComponent {
   };
 
   getMasterData(masterKey: string) {
+    this.showPage = false;
     const id = this.initialValue?.id;
     if (!id) return;
     const master = this.masterConfig[masterKey];
@@ -130,6 +134,7 @@ export class MasterFormComponent {
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
+        this.showPage = true;
         this.initialValue = res?.data?.data || {};
       },
       error: (err) => {
