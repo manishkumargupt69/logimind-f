@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -92,6 +92,7 @@ export class ContractFormComponent implements OnInit {
     rateCharts: true,
     liabilities: true
   };
+  @Input() selectedData: any = null;
  private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
 
@@ -243,6 +244,10 @@ export class ContractFormComponent implements OnInit {
     // Patch immediately after form and arrays are initialized
     if (this.isEditMode && initialValue?.id) {
       this.getContractDetails(initialValue.id);      
+    }
+    if(this.selectedData.id){
+      this.isReadOnly = true;
+      this.getContractDetails(this.selectedData.contractId);
     }
   }
 
