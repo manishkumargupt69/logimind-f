@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,12 +8,16 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
+import {ContractFormComponent} from '../../master/party/customer-contract/contract-form/contract-form.component';
 
 @Component({
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -23,6 +27,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   showAddApproval = true;
   showRejectApproval = true;
   selectedRow: any = null;
+  openHyperlinkDialog = false;
+  fromPage = '';
 
   get enableApproval() {
     const selected = this.selectedRow;
@@ -36,6 +42,19 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   // Called when row selection changes in master-list
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
+  }
+
+  onHyperLinkClicked(row: any) {
+    this.selectedRow = row;
+    this.openHyperlinkDialog = true;
+    if(row.id) {
+      this.fromPage=row.documentType?.codeValue || '';
+    }
+  }
+
+  closeDialog(): void {
+    this.openHyperlinkDialog = false;
+    this.selectedRow = null;
   }
 
   onAddApproval() {
