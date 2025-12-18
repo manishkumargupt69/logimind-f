@@ -54,7 +54,26 @@ export class StoreComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getStore(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getStore(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        status: { select: { codeValue: true } },
+        contactPerson: { select: { nameCode: true } },
+        location: { select: { nameCode: true } }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -90,20 +109,7 @@ export class StoreComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        status: { select: { codeValue: true } },
-        contactPerson: { select: { nameCode: true } },
-        location: { select: { nameCode: true } }
-      }
-    };
-    this.partyService.getStore(apiPayload).subscribe(response => {
+    this.partyService.getStore(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -135,7 +141,10 @@ export class StoreComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getStore(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

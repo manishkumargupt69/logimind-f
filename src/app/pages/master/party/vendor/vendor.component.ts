@@ -89,7 +89,7 @@ export class VendorComponent implements OnDestroy {
         vendorRating: { select: { codeValue: true } },
         vendorBranches: {
           include: {
-            state: { select: { nameCode: true }  }
+            state: { select: { nameCode: true } }
           }
         },
         bankDetails: {
@@ -153,10 +153,16 @@ export class VendorComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    const processed = {
+      ...selected,
+      vendorTypes: Array.isArray(selected.vendorTypes)
+        ? selected.vendorTypes.map((v: any) => v.typeId).filter((id: any) => !!id)
+        : []
+    };
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
-        initialValue: selected,
+        initialValue: processed,
         returnUrl: this.router.url,
         viewOnly: true
       }

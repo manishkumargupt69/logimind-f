@@ -110,7 +110,7 @@ export class VehicleTypeComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.partyService.getVehicleType(this.buildPayload(payload)).subscribe(response => {
+    this.partyService.getVehicleType(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
