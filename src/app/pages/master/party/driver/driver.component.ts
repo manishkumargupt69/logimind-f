@@ -57,7 +57,35 @@ export class DriverComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getDriver(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getDriver(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        tempCity: { select: { name: true } },
+        tempCountry: { select: { name: true } },
+        tempState: { select: { name: true } },
+        tempPincode: { select: { code: true } },
+        permCity: { select: { name: true } },
+        permCountry: { select: { name: true } },
+        permState: { select: { name: true } },
+        permPincode: { select: { code: true } },
+        status: { select: { codeValue: true } },
+        vehicleMaster: { select: { nameCode: true } },
+        licenseType: { select: { codeValue: true } },
+        employmentType: { select: { codeValue: true } }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -93,31 +121,27 @@ export class DriverComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        tempCity: { select: { name: true } },
-        tempCountry: { select: { name: true } },
-        tempState: { select: { name: true } },
-        tempPincode: { select: { code: true } },
-        permCity: { select: { name: true } },
-        permCountry: { select: { name: true } },
-        permState: { select: { name: true } },
-        permPincode: { select: { code: true } },
-        status: { select: { codeValue: true } },
-        vehicleMaster: { select: { nameCode: true } },
-        licenseType: { select: { codeValue: true } },
-        employmentType: { select: { codeValue: true } }
-      }
-    };
-    this.partyService.getDriver(apiPayload).subscribe(response => {
+    this.partyService.getDriver(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.partyService.getDriver(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/driver/driver-form'], {
+      info: {
+        master: 'driver',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
     });
   }
 

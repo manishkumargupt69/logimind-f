@@ -99,10 +99,10 @@ export class PrefixComponent implements OnDestroy {
       limit: this.lastPayload.limit,
       include: {
         branch: {
-          select: {nameCode: true}
+          select: { nameCode: true }
         },
         type: {
-          select: {codeValue: true}
+          select: { codeValue: true }
         }
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
@@ -176,8 +176,11 @@ export class PrefixComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
-      return;
+      this.NetworkService.getPrefix(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); 
+    return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['master/network/prefix/prefix-form'], {

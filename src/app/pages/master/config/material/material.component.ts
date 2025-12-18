@@ -60,7 +60,27 @@ export class MaterialComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.config_Service.getMaterials(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.config_Service.getMaterials(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        Instruction: {
+          include: { instruction: { select: { nameCode: true } } }
+        },
+        hsnCode: { select: { hsnSacCode: true } },
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -95,22 +115,7 @@ export class MaterialComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        Instruction: {
-          include: { instruction: { select: { nameCode: true } } }
-        },
-        hsnCode: { select: { hsnSacCode: true } },
-      }
-    };
-
-    this.config_Service.getMaterials(apiPayload).subscribe(response => {
+    this.config_Service.getMaterials(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -192,7 +197,10 @@ export class MaterialComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.config_Service.getMaterials(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
 
