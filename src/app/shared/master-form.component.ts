@@ -94,7 +94,7 @@ export class MasterFormComponent implements OnInit {
     }
   }
   ngOnInit() {
-    const master = this.masterConfig[this.master]||{};
+    const master = this.masterConfig[this.master] || {};
     if (Object.keys(master).length) this.getMasterData(master);
   }
 
@@ -119,8 +119,28 @@ export class MasterFormComponent implements OnInit {
           usedInItemCode: { select: { nameCode: true } }
         }
       }
+    },
+    'PR': {
+      endpoint: 'pr/details-pr',
+      payload: {
+        include: {
+          department: { select: { nameCode: true } },
+          priority: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          requiredBranch: {
+            select: {
+              nameCode: true
+            }
+          },
+          prDetails: {
+            include: {
+              item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+              preferredVendor: { select: { nameCode: true } }
+            }
+          }
+        },
+      }
     }
-
   };
 
   getMasterData(master: any) {
