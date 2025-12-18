@@ -174,6 +174,7 @@
         [formControlName]="field?.name"
         binary="true"
         [disabled]="viewOnly || field.config?.editable === false"
+        [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
       >
       </p-checkbox>
@@ -202,6 +203,9 @@
         [maxDate]="field?.config?.maxDate"
         [dateFormat]="'dd-M-yy'"
         [disabled]="viewOnly || field.config?.editable === false"
+        [readonlyInput]="viewOnly || field.config?.editable === false"
+        [showIcon]="!viewOnly"
+        [showOnFocus]="!viewOnly"
         [ngClass]="getResponsiveColClass(field) + ' w-full'"
         [style]="{ minWidth: '16rem', width: '20rem' }"
       />
@@ -385,7 +389,8 @@
                       [inputId]="column.name"
                       [formControlName]="column.name"
                       binary="true"
-                      [disabled]="column.config?.editable === false"
+                      [disabled]="viewOnly || column.config?.editable === false"
+                      [readonly]="viewOnly || column.config?.editable === false"
                       [ngClass]="getResponsiveColClass(column)"
                     ></p-checkbox>
                 </ng-container>
@@ -413,7 +418,10 @@
                       [minDate]="column.config?.minDate"
                       [dateFormat]="'dd-M-yy'"
                       [maxDate]="column.config?.maxDate"
-                      [disabled]="column.config?.editable === false"
+                      [disabled]="viewOnly || column.config?.editable === false"
+                      [readonlyInput]="viewOnly || column.config?.editable === false"
+                      [showIcon]="!viewOnly"
+                      [showOnFocus]="!viewOnly"
                       [ngClass]="getResponsiveColClass(column)"
                     ></p-calendar>
                 </ng-container>

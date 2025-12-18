@@ -63,6 +63,41 @@ export class VehicleComponent {
     return this.partyService.getVehicle(finalPayload);
   };
 
+  // buildPayload(extra = {}) {
+  //   return {
+  //     page: this.lastPayload.page,
+  //     limit: this.lastPayload.limit,
+  //     ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+  //     sortBy:  'createdAt',
+  //     sortOrder: this.lastPayload.sortOrder || 'desc',
+  //     ...extra,
+  //     include: {
+  //       vehicleStatus: { select: { codeValue: true } },
+  //       vehicleType: { select: { vehicleType: true } },
+  //       segment: { select: { codeValue: true } },
+  //       fleetTraffic: { select: { fleetTrafficName: true } },
+  //       ownershipType: { select: { codeValue: true } },
+  //       gpsDevices: {
+  //         include: {
+  //           vendor: { select: { nameCode: true } }
+  //         }
+  //       },
+  //       insurances: {
+  //         include: {
+  //           insuranceVendor: { select: { nameCode: true } },
+  //           claimStatus: { select: { codeValue: true } },
+  //           insuranceType: { select: { codeValue: true } }
+  //         }
+  //       },
+  //       ownershipHistories: true,
+  //       preferredCustomers: {
+  //         include: {
+  //           customer: { select: { nameCode: true } }
+  //         }
+  //       }
+  //     }
+  //   };
+  // }
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
@@ -133,7 +168,7 @@ export class VehicleComponent {
   }
 
   getData(payload: any) {
-    this.partyService.getVehicle(this.buildPayload(payload)).subscribe(response => {
+    this.partyService.getVehicle(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
