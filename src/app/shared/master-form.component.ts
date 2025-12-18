@@ -140,6 +140,81 @@ export class MasterFormComponent implements OnInit {
           }
         },
       }
+    },
+    'rfq': {
+      endpoint: 'rfq/details-rfq',
+      payload: {
+        include: {
+          status: { select: { codeValue: true } },
+          department: { select: { nameCode: true } },
+          itemGroup: { select: { nameCode: true } },
+          deliveryLocation: { select: { nameCode: true } },
+          rfqSupplier: {
+            include: {
+              rfqResponse: true,
+              status: { select: { codeValue: true } },
+              vendor: { select: { nameCode: true, name: true, address1: true } }
+            }
+          },
+          rfqItem: {
+            include: {
+              item: { select: { itemCode: true, hsnSacCode: true, itemGroupId: true, itemSubGroupId: true } }
+            }
+          }
+        },
+      }
+    },
+    'po': {
+      endpoint: 'po/details-po',
+      payload: {
+        include: {
+          branch: { select: { nameCode: true } },
+          deliveryStore: { select: { storeName: true } },
+          vendor: { select: { nameCode: true } },
+          itemNature: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true } },
+          paymentTerm: { select: { name: true } },
+          paymentMode: { select: { codeValue: true } },
+          deliveryMode: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          poPaymentStatus: { select: { codeValue: true } },
+          PODetails: {
+            include: {
+              lineStatus: { select: { codeValue: true } }
+            }
+          }
+        }
+      }
+    },
+    'vendor': {
+      endpoint: 'vendor/details-vendor',
+      payload: {
+        include: {
+          company: { select: { nameCode: true } },
+          postalCode: { select: { code: true } },
+          state: { select: { nameCode: true } },
+          city: { select: { name: true } },
+          country: { select: { nameCode: true } },
+          vendorTypes: {
+            include: {
+              type: { select: { codeValue: true } }
+            }
+          },
+          status: { select: { codeValue: true } },
+          vendorRating: { select: { codeValue: true } },
+          vendorBranches: {
+            include: {
+              state: { select: { nameCode: true } }
+            }
+          },
+          bankDetails: {
+            include: {
+              bankName: { select: { codeValue: true } }
+            }
+          }
+        }
+      }
     }
   };
 
