@@ -140,11 +140,13 @@ export class GsrnComponent {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
-      info: {
-        master: 'gsrn',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'gsrn',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
@@ -168,10 +170,12 @@ export class GsrnComponent {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
-      info: {
-        master: 'gsrn',
-        initialValue: selected,
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'gsrn',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
       }
     });
   }

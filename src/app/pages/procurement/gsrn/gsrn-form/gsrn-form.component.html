@@ -210,7 +210,7 @@
                 <ng-template pTemplate="header">
                     <tr>
                         <th>Sr No</th>
-                        <th>Item ID</th>
+                        <th>Item</th>
                         <th>Item Code</th>
                         <th>Item Description</th>
                         <th>Make</th>
@@ -230,7 +230,7 @@
                 <ng-template pTemplate="body" let-detail let-i="rowIndex">
                     <tr>
                         <td>{{ detail.value.srNo }}</td>
-                        <td>{{ detail.value.itemId }}</td>
+                        <td>{{ getItemLabel(detail.value.itemId) }}</td>
                         <td>{{ detail.value.itemCode }}</td>
                         <td>{{ detail.value.itemDescription }}</td>
                         <td>{{ detail.value.make }}</td>
@@ -242,7 +242,7 @@
                         <td>{{ detail.value.gsrnUom }}</td>
                         <td>{{ detail.value.gsrnRate }}</td>
                         <td>{{ detail.value.amount }}</td>
-                        <td>{{ detail.value.itemStatusId }}</td>
+                        <td>{{ getItemStatusLabel(detail.value.itemStatusId) }}</td>
                         <td>{{ detail.value.remarks }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">
@@ -258,10 +258,20 @@
         </div>
     </div>
 
-    <div class="flex justify-end mt-8">
-        <button pButton type="button" class="p-button p-button-primary"
-            [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
-            Save
-        </button>
+    <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+        <div class="flex gap-2 flex-grow justify-start">
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+                <i class="pi pi-times mr-1"></i> Cancel
+            </button>
+            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+                <i class="pi pi-refresh mr-1"></i> Reset
+            </button>
+        </div>
+        <div class="flex gap-2">
+            <button pButton type="button" class="p-button p-button-primary"
+                [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
+                <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+            </button>
+        </div>
     </div>
 </form>
