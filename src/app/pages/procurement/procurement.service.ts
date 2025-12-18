@@ -131,6 +131,10 @@ export class ProcurementService {
     );
   }
 
+  detailGsrn(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${GSRN_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  } 
+
   vendorShowInterest(rfqId: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
     // Use PUT and include environment.baseUrl for consistency
     return this.http.put(`${environment.baseUrl}rfq/VendorShowInterest/${rfqId}`, payload);
