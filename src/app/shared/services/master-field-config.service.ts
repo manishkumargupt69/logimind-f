@@ -328,7 +328,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Please select a service office'
@@ -337,13 +337,13 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Service Office',
               options: {
                 type: 'dynamic',
-                endpoint: 'shipPoint/search-shipPoint',
+                endpoint: 'location/search-location',
                 optionLabel: 'nameCode',
+                optionValue: 'id',
                 payload: {
                   sortBy: 'nameCode',
                   sortOrder: 'asc'
-                },
-                optionValue: 'id'
+                }
               }
             },
             {
