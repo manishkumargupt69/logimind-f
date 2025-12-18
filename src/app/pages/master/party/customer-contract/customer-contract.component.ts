@@ -57,7 +57,47 @@ export class CustomerContractComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getContract(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getContract(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    let basePayload: any = {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        attachments: true,
+        customer: { select: { nameCode: true } },
+        liabilities: {
+          include: {
+            mainClauseCode: { select: { codeValue: true } },
+            subClauseCode: { select: { codeValue: true } },
+            rateUoMCode: { select: { codeValue: true } }
+          }
+        },
+        category: { select: { codeValue: true } },
+        rateCharts: {
+          include: {
+            rateBasisCode: { select: { codeValue: true } },
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            vehicleType: { select: { vehicleType: true } }
+          }
+        },
+        status: { select: { codeValue: true } }
+      }
+    };
+    let versions = structuredClone(basePayload.include);
+    delete versions.status;
+    basePayload.include = { ...basePayload.include, versions: { include: versions } };
+    return basePayload;
+  }
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -91,40 +131,7 @@ export class CustomerContractComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    let apiPayload : any = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        attachments: true,
-        customer: { select: { nameCode: true } },
-        liabilities: {
-          include: {
-            mainClauseCode: { select: { codeValue: true } },
-            subClauseCode: { select: { codeValue: true } },
-            rateUoMCode: { select: { codeValue: true } }
-          }
-        },
-        category: { select: { codeValue: true } },
-        rateCharts: {
-          include: {
-            rateBasisCode: { select: { codeValue: true } },
-            service: { select: { nameCode: true } },
-            subService: { select: { name: true } },
-            materialType: { select: { nameCode: true } },
-            vehicleType: { select: { vehicleType: true } }
-          }
-        },
-        status: { select: { codeValue: true } }
-      }
-    };
-    let versions=structuredClone(apiPayload.include);
-    delete versions.status;
-    apiPayload.include = {...apiPayload.include, versions:{include:versions}};
-    this.partyService.getContract(apiPayload).subscribe(response => {
+    this.partyService.getContract(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -160,7 +167,10 @@ async addData() {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getContract(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

@@ -60,7 +60,57 @@ export class JobComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.config_Service.getJob(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.config_Service.getJob(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      select: {
+        id: true,
+        instructions: true,
+        descriptions: true,
+        TaskMaster: true,
+        createdAt: true,
+        createdBy: true,
+        createdById: true,
+        createdByRole: true,
+        mandatory: true,
+        sequence: true,
+        jobType: true,
+        updateBy: true,
+        updateAt: true,
+        clientId: true,
+        jobName: {
+          select: {
+            id: true,
+            moduleName: true,
+            codeValue: true
+          }
+        },
+        subService: {
+          select: {
+            id: true,
+            name: true,
+            serviceMaster: {
+              select: {
+                id: true,
+                serviceName: true,
+                serviceCode: true
+              }
+            }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -96,7 +146,7 @@ export class JobComponent implements OnDestroy {
     this.showUpsert = permissions.includes('write');
   }
 
-   upsertTask(row: any) {
+  upsertTask(row: any) {
     this.router.navigate(['/master/config/job/job-master-form'], {
       state: { row: row },
       queryParams: {
@@ -107,52 +157,7 @@ export class JobComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-
-      "select": {
-        "id": true,
-        "instructions": true,
-        "descriptions": true,
-        "TaskMaster": true,
-        "createdAt": true,
-        "createdBy": true,
-        "createdById": true,
-        "createdByRole": true,
-        "mandatory": true,
-        "sequence": true,
-        "jobType": true,
-        "updateBy": true,
-        "updateAt": true,
-        "clientId": true,
-        "jobName": {
-          "select": {
-            "id": true,
-            "moduleName": true,
-            "codeValue": true
-          }
-        },
-        "subService": {
-          "select": {
-            "id": true,
-            "name": true,
-            "serviceMaster": {
-              "select": {
-                "id": true,
-                "serviceName": true,
-                "serviceCode": true
-              }
-            }
-          }
-        }
-      }
-    };
-    this.config_Service.getJob(apiPayload).subscribe(response => {
+    this.config_Service.getJob(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -160,7 +165,7 @@ export class JobComponent implements OnDestroy {
 
   async addData() {
     // this.router.navigate(['/master/config/job/job-master-form']);
-    this.router.navigate(['/master/config/job/job-master-edit'], { state: { } });
+    this.router.navigate(['/master/config/job/job-master-edit'], { state: {} });
   }
 
   async editData(row: any) {
@@ -182,7 +187,10 @@ export class JobComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.config_Service.getJob(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
