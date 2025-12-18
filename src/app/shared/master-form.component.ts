@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
   // providers: [MasterFieldConfigService],
   template: `
     <app-dynamic-form
-      *ngIf="showPage"
+      *ngIf="isAddMode||showPage"
       [fields]="fields"
       [initialValue]="initialValue"
       [submitLabel]="submitLabel"
@@ -94,7 +94,8 @@ export class MasterFormComponent implements OnInit {
     }
   }
   ngOnInit() {
-    this.getMasterData(this.master);
+    const master = this.masterConfig[this.master]||{};
+    if (Object.keys(master).length) this.getMasterData(master);
   }
 
   masterConfig: any = {
@@ -122,15 +123,10 @@ export class MasterFormComponent implements OnInit {
 
   };
 
-  getMasterData(masterKey: string) {
+  getMasterData(master: any) {
     this.showPage = false;
     const id = this.initialValue?.id;
     if (!id) return;
-    const master = this.masterConfig[masterKey];
-    if (!master) {
-      console.error(`Master config not found for: ${masterKey}`);
-      return;
-    }
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
@@ -138,7 +134,7 @@ export class MasterFormComponent implements OnInit {
         this.initialValue = res?.data?.data || {};
       },
       error: (err) => {
-        console.error(`Error fetching ${masterKey} master`, err);
+        console.error(`Error fetching master data`, err);
       }
     });
   }
