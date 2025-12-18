@@ -64,8 +64,26 @@ export class ServiceMasterComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.configService.getService(payload); // <-- assumes a getService API method
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        serviceName: true,
+        SubService: true
+      }
+    };
+  }
 
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.configService.getService(finalPayload);
+  };
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -98,19 +116,7 @@ export class ServiceMasterComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        serviceName: true,
-        SubService: true
-      }
-    };
-    this.configService.getService(apiPayload).subscribe(response => {
+    this.configService.getService(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -138,7 +144,7 @@ export class ServiceMasterComponent implements OnDestroy {
 
   addService() {
     this.router.navigate(['/master/config/service/service-edit'], {
-      state: { }
+      state: {}
     });
   }
 
@@ -158,7 +164,10 @@ export class ServiceMasterComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.configService.getService(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

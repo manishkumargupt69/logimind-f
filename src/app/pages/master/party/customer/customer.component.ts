@@ -62,7 +62,44 @@ export class CustomerComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getCustomer(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getCustomer(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        accountManager: { select: { nameCode: true } },
+        salesPerson: { select: { nameCode: true } },
+        LOB: { select: { codeValue: true } },
+        customerGroup: { select: { codeValue: true } },
+        companyType: { select: { codeValue: true } },
+        category: { select: { codeValue: true } },
+        country: { select: { nameCode: true } },
+        contacts: true,
+        gstDetail: {
+          include: { state: { select: { nameCode: true } } }
+        },
+        customerAddress: {
+          include: {
+            state: { select: { nameCode: true } },
+            city: { select: { name: true } },
+            postalCode: { select: { code: true } }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -98,38 +135,7 @@ export class CustomerComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        postalCode: { select: { code: true } },
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        accountManager: { select: { nameCode: true } },
-        salesPerson: { select: { nameCode: true } },
-        LOB: { select: { codeValue: true } },
-        customerGroup: { select: { codeValue: true } },
-        companyType: { select: { codeValue: true } },
-        category: { select: { codeValue: true } },
-        country: { select: { nameCode: true } },
-        contacts: true,
-        gstDetail: {
-          include: { state: { select: { nameCode: true } } }
-        },
-        customerAddress: {
-          include: {
-            state: { select: { nameCode: true } },
-            city: { select: { name: true } },
-            postalCode: { select: { code: true } }
-          }
-        }
-      }
-    };
-    this.partyService.getCustomer(apiPayload).subscribe(response => {
+    this.partyService.getCustomer(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -166,7 +172,10 @@ export class CustomerComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getCustomer(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

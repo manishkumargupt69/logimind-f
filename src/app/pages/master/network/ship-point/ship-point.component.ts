@@ -52,7 +52,7 @@ export class ShipPointComponent implements OnDestroy {
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.networkService.getShipPoint(finalPayload);
-  };  
+  };
   constructor(private route: ActivatedRoute) { }
   gridOptions = {
     rowSelection: {
@@ -129,7 +129,10 @@ export class ShipPointComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.networkService.getShipPoint(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
