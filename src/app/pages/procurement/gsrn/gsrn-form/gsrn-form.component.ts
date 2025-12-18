@@ -86,6 +86,15 @@ export class GsrnFormComponent {
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
     this.gsrnDetailsInputForm.get('receivedQty')?.valueChanges.subscribe(() => this.calcBalanceQty());
     this.gsrnDetailsInputForm.get('poQuantity')?.valueChanges.subscribe(() => this.calcBalanceQty());
+    const navigation = (window as any).history.state;
+    const info = navigation?.info;
+    this.isEditMode = info?.initialValue ? true : false;
+    if (this.isEditMode && info.initialValue.id) {
+      this.fetchAndPatchGsrn(info.initialValue.id);
+    }
+    if (info?.viewOnly) {
+      this.isReadOnly = true;
+    }
   }
   private fb = inject(FormBuilder);
   private route = inject(Router)
@@ -108,6 +117,7 @@ export class GsrnFormComponent {
   itemOptions: any[] = [];
   gsrnDetailsEditIndex: number | null = null;
   tabularFieldData: { [key: string]: any[] } = {};
+  isEditMode: boolean = false;
   tabularVisibility: { [key: string]: boolean } = {
     gsrnDetails: true,
   };
@@ -138,8 +148,8 @@ export class GsrnFormComponent {
       itemDescription: [''],
       make: [''],
       poUom: [''],
-      poQuantity: [null, [Validators.required, Validators.min(0)]],
-      receivedQty: [null, [Validators.required, Validators.min(0)]],
+      poQuantity: [null, [Validators.required, Validators.min(1)]],
+      receivedQty: [null, [Validators.required, Validators.min(1)]],
       balanceQty: [null, [Validators.required, Validators.min(0)]],
       gsrnQty: [null, [Validators.required, Validators.min(0)]],
       gsrnUom: [''],
@@ -493,7 +503,12 @@ export class GsrnFormComponent {
       ...formValue,
       gsrnDetails
     };
-    this.process_service.addGsrn(payload).subscribe({
+    const id = (window as any).history.state?.info?.initialValue?.id;
+    const action$ = this.isEditMode && id
+      ? this.process_service.updateGsrn(id, payload)
+      : this.process_service.addGsrn(payload);
+
+    action$.subscribe({
       next: (res: any) => {
         this.utilityService.openSnackBar(res?.message);
         this.route.navigate(['/procurement/gsrn']);
@@ -504,4 +519,81 @@ export class GsrnFormComponent {
     });
   }
 
+  fetchAndPatchGsrn(id: string) {
+    const include = {
+      include: {
+        gsrnDetails: {
+          include: {
+            item: { select: { nameCode: true } },
+            itemStatus: { select: { codeValue: true } }
+          }
+        },
+        vendor: { select: { nameCode: true } },
+        itemNature: { select: { codeValue: true } },
+        branch: { select: { nameCode: true } },
+        store: { select: { storeName: true } },
+        gsrnBasis: { select: { codeValue: true } },
+        po: { select: { poCode: true } }
+      }
+    }
+    this.process_service.detailGsrn(id, include).subscribe((res: any) => {
+      const data = res?.data?.data;
+      if (!data) return;
+      // Patch main form fields
+      this.gsrnForm.patchValue({
+        isPo: data.isPo ?? null,
+        poId: data.poId ?? null,
+        vendorId: data.vendorId ?? null,
+        itemNatureId: data.itemNatureId ?? null,
+        branchId: data.branchId ?? null,
+        storeId: data.storeId ?? null,
+        gsrnDate: data.gsrnDate ? new Date(data.gsrnDate) : null,
+        gsrnBasisId: data.gsrnBasisId ?? null,
+        deliveryChallan: data.deliveryChallan ?? '',
+        deliveryChallanDate: data.deliveryChallanDate ? new Date(data.deliveryChallanDate) : null,
+        invoice: data.invoice ?? '',
+        invoiceDate: data.invoiceDate ? new Date(data.invoiceDate) : null,
+        description: data.description ?? '',
+      });
+      // Patch gsrnDetails table
+      this.gsrnDetails.clear();
+      (data.gsrnDetails || []).forEach((row: any, idx: number) => {
+        this.gsrnDetails.push(this.fb.group({
+          srNo: idx + 1,
+          itemId: row.itemId ?? null,
+          itemCode: row.itemCode ?? '',
+          itemDescription: row.itemDescription ?? '',
+          make: row.make ?? '',
+          poUom: row.poUom ?? '',
+          poQuantity: row.poQuantity ?? null,
+          receivedQty: row.receivedQty ?? null,
+          balanceQty: row.balanceQty ?? null,
+          gsrnQty: row.gsrnQty ?? null,
+          gsrnUom: row.gsrnUom ?? '',
+          gsrnRate: row.gsrnRate ?? null,
+          amount: row.amount ?? null,
+          itemStatusId: row.itemStatusId ?? null,
+          remarks: row.remarks ?? ''
+        }));
+      });
+    });
+  }
+
+  onCancel(): void {
+    this.route.navigate(['/procurement/gsrn']);
+  }
+  onReset(): void {
+    this.gsrnForm.reset();
+    this.gsrnDetails.clear();
+    this.gsrnDetailsInputForm.reset();
+  }
+
+  getItemLabel(id: number): string {
+    const item = this.itemOptions.find(m => m.value === id);
+    return item ? (item.label) : id?.toString() || '';
+  }
+  getItemStatusLabel(id: number): string {
+    const status = this.itemStatusOptions.find(m => m.value === id);
+    return status ? (status.label) : id?.toString() || '';
+  }
 }
