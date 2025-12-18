@@ -13766,9 +13766,12 @@ export class MasterFieldConfigService {
                       label: 'Description',
                       colClass: 'col-span-3',
                       type: 'text',
+                      linkedTo: 'item',
+                      linkedField: 'description',
                       config: {
                         validations: { required: true },
                         errorMessages: { required: 'Item description is required' },
+                        editable: true
                       },
                       placeholder: 'Enter description',
                       transFormType: 'capitalize'
@@ -15166,7 +15169,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: false
+                editable: true
               },
               transformType: 'capitalize',
               linkedTo: 'vendor',

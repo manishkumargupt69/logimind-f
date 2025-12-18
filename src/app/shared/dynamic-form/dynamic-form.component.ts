@@ -638,15 +638,32 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
   getFormValueForSubmit() {
     const rawValue = this.form.getRawValue();
-    if (
-      this.tabularFieldData &&
-      typeof this.tabularFieldData === 'object' &&
-      !Array.isArray(this.tabularFieldData)
-    ) {
-      Object.assign(rawValue, this.tabularFieldData);
+    if (this.tabularFieldData && typeof this.tabularFieldData === 'object' && !Array.isArray(this.tabularFieldData)) {
+      const updatedTabularData = this.convertDatesToISO(this.tabularFieldData);
+      Object.keys(updatedTabularData).forEach(key => {
+        rawValue[key] = updatedTabularData[key];
+      });
     }
     return rawValue;
   }
+
+  convertDatesToISO(data: any): any {
+    if (Array.isArray(data)) {
+      return data.map(item => this.convertDatesToISO(item));
+    }
+    if (data !== null && typeof data === 'object') {
+      Object.keys(data).forEach(key => {
+        const value = data[key];
+        if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$/.test(value)) {
+          data[key] = new Date(value.replace(' ', 'T')).toISOString();
+        } else {
+          this.convertDatesToISO(value);
+        }
+      });
+    }
+    return data;
+  }
+
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
   fieldOptionsLoading: { [key: string]: boolean } = {}; // Prevent duplicate API calls
@@ -1326,6 +1343,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     // ✅ Patch initial values again to be sure all controls get correct value
     const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
+    console.log('Prepared Value for Patch:', preparedValue, this.initialValue);
 
     // Special handling for multiselect fields before patch
     const multiSelectFields = fieldsToProcess.filter(f => f?.config?.type === 'multi-select');
