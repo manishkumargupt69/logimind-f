@@ -133,7 +133,7 @@ export class VehicleComponent {
   }
 
   getData(payload: any) {
-    this.partyService.getVehicle(this.buildPayload(payload)).subscribe(response => {
+    this.partyService.getVehicle(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
