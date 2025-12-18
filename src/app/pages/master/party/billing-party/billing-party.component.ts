@@ -61,7 +61,29 @@ export class BillingPartyComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.partyService.getBillingParty(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getBillingParty(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        postalCode: true,
+        state: true,
+        city: true,
+        country: true,
+        customer: true,
+        billingBranch: true,
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -96,24 +118,7 @@ export class BillingPartyComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        postalCode: true,
-        state: true,
-        city: true,
-        country: true,
-        customer: true,
-        billingBranch: true,
-      }
-    };
-
-    this.partyService.getBillingParty(apiPayload).subscribe(response => {
+    this.partyService.getBillingParty(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -150,7 +155,10 @@ export class BillingPartyComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.partyService.getBillingParty(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

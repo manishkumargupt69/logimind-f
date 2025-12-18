@@ -59,7 +59,32 @@ export class EmployeeComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.config_Service.getSystemLevel(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.config_Service.getEmployee(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        designation: {
+          select: { codeValue: true }
+        },
+        department: {
+          select: { nameCode: true }
+        },
+        role: {
+          select: { nameCode: true }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -95,28 +120,7 @@ export class EmployeeComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include:{
-        designation: {
-          select: {codeValue: true}
-        },
-        department: {
-          select:{
-            nameCode: true
-          }
-        },
-        role: {
-          select: {nameCode: true}
-        }
-      }
-    };
-    this.config_Service.getEmployee(apiPayload).subscribe(response => {
+    this.config_Service.getEmployee(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -153,7 +157,10 @@ export class EmployeeComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.config_Service.getEmployee(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

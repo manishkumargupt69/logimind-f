@@ -159,8 +159,10 @@ export class AccountComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
-      return;
+      this.finance_Service.getAccount(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/finance/account/account-form'], {

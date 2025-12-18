@@ -54,7 +54,26 @@ export class FleetTrafficComponent {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.partyService.getFleetTraffic(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getFleetTraffic(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        branch: {
+          select: { nameCode: true }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -90,22 +109,27 @@ export class FleetTrafficComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        branch: {
-          select: { nameCode: true }
-        }
-      }
-    };
-    this.partyService.getFleetTraffic(apiPayload).subscribe(response => {
+    this.partyService.getFleetTraffic(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.partyService.getFleetTraffic(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
+      info: {
+        master: 'fleet Traffic',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
     });
   }
 
@@ -130,21 +154,6 @@ export class FleetTrafficComponent {
         master: 'fleet Traffic',
         initialValue: selected,
         returnUrl: this.router.url
-      }
-    });
-  }
-  viewData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
-      info: {
-        master: 'fleet Traffic',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
       }
     });
   }

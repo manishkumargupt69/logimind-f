@@ -57,7 +57,40 @@ export class GhuComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.ghuService.getCusGHUMap(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.ghuService.getGHU(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        uom: { select: { codeValue: true } },
+        internalUom: { select: { codeValue: true } },
+        externalUom: { select: { codeValue: true } },
+        size: { select: { codeValue: true } },
+        ghuCode: { select: { nameCode: true } },
+        materialType: { select: { codeValue: true } },
+        compatibilitiesFrom: {
+          include: {
+            to: { select: { nameCode: true } }
+          }
+        },
+        equipment: {
+          include: {
+            equipment: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -92,33 +125,7 @@ export class GhuComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        uom: { select: { codeValue: true } },
-        internalUom: { select: { codeValue: true } },
-        externalUom: { select: { codeValue: true } },
-        size: { select: { codeValue: true } },
-        ghuCode: { select: { nameCode: true } },
-        materialType: { select: { codeValue: true } },
-        compatibilitiesFrom: {
-          include: {
-            to: { select: { nameCode: true } }
-          }
-        },
-        equipment: {
-          include: {
-            equipment: { select: { nameCode: true } }
-          }
-        }
-      }
-    };
-    this.ghuService.getGHU(apiPayload).subscribe(response => {
+    this.ghuService.getGHU(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -151,7 +158,10 @@ export class GhuComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.ghuService.getGHU(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
