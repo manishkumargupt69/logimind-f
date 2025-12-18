@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -37,11 +37,15 @@ export class MasterFormComponent implements OnInit {
   submitLabel = 'Save';
   returnUrl: string = '/dashboards';
   master: string = '';
-  isAddMode: boolean = true;
+  isAddMode: boolean = false;
   showSubmitButton: boolean = false;
   private isSubmitting = false;
   viewOnly: boolean = false;
   showPage: boolean = true;
+  @Input() selectedData: any = null;
+  @Input() masterType: string = '';
+  @Input() isReadOnly: boolean = false;
+  @Input() fromUrl: string = '';
 
   constructor(
     private router: Router,
@@ -52,15 +56,14 @@ export class MasterFormComponent implements OnInit {
     private utilityService: UtilityService
   ) {
     const nav: any = this.router.getCurrentNavigation();
-
     if (nav?.extras?.info) {
       // Handle navigation with extras (from Add/Edit/View buttons)
-      this.master = nav.extras.info['master'];
+      this.master = nav.extras.info['master'] || this.masterType;
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue = nav.extras.info['initialValue'] || {};
-      this.returnUrl = nav.extras.info['returnUrl'] || '/dashboards';
-      this.viewOnly = !!nav.extras.info['viewOnly'];
+      this.initialValue = nav.extras.info['initialValue'] || this.selectedData || {};
+      this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
+      this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Save';
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action}`;
@@ -76,7 +79,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'purchaserequisition', 'rfq',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType'].includes(segment)
       );
 
@@ -89,13 +92,22 @@ export class MasterFormComponent implements OnInit {
         // For direct access, try to construct a reasonable return URL
         this.returnUrl = '/' + urlSegments.slice(0, masterIndex + 1).join('/');
       } else {
-        this.router.navigate(['/dashboards']);
+       const url =this.fromUrl|| '/dashboards';
+      //  this.router.navigate([url]);
       }
     }
   }
   ngOnInit() {
-    const master = this.masterConfig[this.master]||{};
-    if (Object.keys(master).length) this.getMasterData(master);
+    if(this.selectedData?.id){
+      this.master = this.masterType;
+      this.fields = this.configService.getFields(this.master) || [];
+      this.initialValue =  this.selectedData || {};
+       this.returnUrl = this.fromUrl || '/dashboards';
+      this.viewOnly = this.isReadOnly;
+      const master = this.masterConfig[this.master]||{};
+      this.returnUrl = this.fromUrl || this.returnUrl;
+      if (Object.keys(master).length) this.getMasterData(master);
+    }
   }
 
   masterConfig: any = {
@@ -119,8 +131,103 @@ export class MasterFormComponent implements OnInit {
           usedInItemCode: { select: { nameCode: true } }
         }
       }
+    },
+    'PR': {
+      endpoint: 'pr/details-pr',
+      payload: {
+        include: {
+          department: { select: { nameCode: true } },
+          priority: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          requiredBranch: {
+            select: {
+              nameCode: true
+            }
+          },
+          prDetails: {
+            include: {
+              item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+              preferredVendor: { select: { nameCode: true } }
+            }
+          }
+        },
+      }
+    },
+    'rfq': {
+      endpoint: 'rfq/details-rfq',
+      payload: {
+        include: {
+          status: { select: { codeValue: true } },
+          department: { select: { nameCode: true } },
+          itemGroup: { select: { nameCode: true } },
+          deliveryLocation: { select: { nameCode: true } },
+          rfqSupplier: {
+            include: {
+              rfqResponse: true,
+              status: { select: { codeValue: true } },
+              vendor: { select: { nameCode: true, name: true, address1: true } }
+            }
+          },
+          rfqItem: {
+            include: {
+              item: { select: { itemCode: true, hsnSacCode: true, itemGroupId: true, itemSubGroupId: true } }
+            }
+          }
+        },
+      }
+    },
+    'po': {
+      endpoint: 'po/details-po',
+      payload: {
+        include: {
+          branch: { select: { nameCode: true } },
+          deliveryStore: { select: { storeName: true } },
+          vendor: { select: { nameCode: true } },
+          itemNature: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true } },
+          paymentTerm: { select: { name: true } },
+          paymentMode: { select: { codeValue: true } },
+          deliveryMode: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          poPaymentStatus: { select: { codeValue: true } },
+          PODetails: {
+            include: {
+              lineStatus: { select: { codeValue: true } }
+            }
+          }
+        }
+      }
+    },
+    'vendor': {
+      endpoint: 'vendor/details-vendor',
+      payload: {
+        include: {
+          company: { select: { nameCode: true } },
+          postalCode: { select: { code: true } },
+          state: { select: { nameCode: true } },
+          city: { select: { name: true } },
+          country: { select: { nameCode: true } },
+          vendorTypes: {
+            include: {
+              type: { select: { codeValue: true } }
+            }
+          },
+          status: { select: { codeValue: true } },
+          vendorRating: { select: { codeValue: true } },
+          vendorBranches: {
+            include: {
+              state: { select: { nameCode: true } }
+            }
+          },
+          bankDetails: {
+            include: {
+              bankName: { select: { codeValue: true } }
+            }
+          }
+        }
+      }
     }
-
   };
 
   getMasterData(master: any) {
@@ -130,8 +237,8 @@ export class MasterFormComponent implements OnInit {
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
-        this.showPage = true;
         this.initialValue = res?.data?.data || {};
+        this.showPage = true;
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
