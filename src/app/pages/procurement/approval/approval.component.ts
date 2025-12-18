@@ -12,23 +12,36 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import {ContractFormComponent} from '../../master/party/customer-contract/contract-form/contract-form.component';
+import {MasterFormComponent} from '@/shared/master-form.component';
 
 @Component({
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class ApprovalComponent implements OnInit, OnDestroy {
 
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private process_Service = inject(ProcurementService);
+
+  private formEvents = inject(MasterFormEventsService);
+  private roleManagementService = inject(RoleManagementService);
+  private route = inject(ActivatedRoute);
+  private destroy$ = new Subject<void>();
+
   showAddApproval = true;
   showRejectApproval = true;
   selectedRow: any = null;
   openHyperlinkDialog = false;
   fromPage = '';
+  masterType='';
+  returnUrl = this.router.url;
 
   get enableApproval() {
     const selected = this.selectedRow;
@@ -49,7 +62,23 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.openHyperlinkDialog = true;
     if(row.id) {
       this.fromPage=row.documentType?.codeValue || '';
+      if(this.fromPage==='CONTRACT'){
+        this.masterType='CONTRACT';
+      }else if(this.fromPage==='PO'){
+        this.selectedRow = {...this.selectedRow, id: this.selectedRow.poId};
+        this.masterType='po';
+      }else if(this.fromPage==='PR'){
+        this.selectedRow = {...this.selectedRow, id: this.selectedRow.prId};
+        this.masterType='PR';
+      }else if(this.fromPage==='RFQ'){
+        this.selectedRow = {...this.selectedRow, id: this.selectedRow.rfqId};
+        this.masterType='rfq';
+      }else if(this.fromPage==='VENDOR'){
+        this.selectedRow = {...this.selectedRow, id: this.selectedRow.vendorId};
+        this.masterType='vendor';
+      }
     }
+
   }
 
   closeDialog(): void {
@@ -117,15 +146,6 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       }
     });
   }
-  private router = inject(Router);
-  private confirmationService = inject(ConfirmationService);
-  private utilityService = inject(UtilityService);
-  private process_Service = inject(ProcurementService);
-
-  private formEvents = inject(MasterFormEventsService);
-  private roleManagementService = inject(RoleManagementService);
-  private route = inject(ActivatedRoute);
-  private destroy$ = new Subject<void>();
 
   // Table & Data Properties
   rowData: any[] = [];
