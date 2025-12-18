@@ -49,6 +49,16 @@
         >
       </app-contract-form>
     </div>
+
+     <div class="dialog-body" *ngIf="fromPage!='CONTRACT'">
+      <app-master-form
+        [selectedData]="selectedRow"
+        [masterType]="masterType"
+        [isReadOnly]="true"
+        [fromUrl]="returnUrl"
+        >
+      </app-master-form>
+    </div>
     
     <ng-template pTemplate="footer">
       <p-button 
