@@ -268,11 +268,11 @@
             </button>
         </div>
         <div class="flex gap-2">
-            <button pButton type="button" class="p-button p-button-primary"
+            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
                 [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
                 <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
             </button>
-            <button pButton type="button" class="p-button p-button-primary"
+            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
                 [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="isSubmitDialogVisible = true">
                 <i class="pi pi-send mr-1"></i>Submit
             </button>

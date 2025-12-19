@@ -113,6 +113,7 @@ export class GsrnComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
+        gsrnLot: true,
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
