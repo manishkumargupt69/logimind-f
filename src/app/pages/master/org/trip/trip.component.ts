@@ -62,7 +62,10 @@ export class TripComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.orgService.getTrip(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.orgService.getTrip(finalPayload);
+  };
 
   ngOnInit(): void {
     // Get module/component name from query params or session storage
@@ -96,30 +99,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-
-
-
-      "include": {
-        "vehicleType": true,
-        "status": true,
-        "driver": true,
-        "vehicle": true,
-        "cnTrackings": true,
-        "hubLoadings": true,
-        "hubReceivings": true
-
-
-      }
-    };
-
-    this.orgService.getTrip(apiPayload).subscribe({
+    this.orgService.getTrip(this.buildPayload()).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
@@ -127,6 +107,45 @@ export class TripComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error fetching trip data:', err);
         this.utilityService.openSnackBar('Error fetching trip data.');
+      }
+    });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        vehicleType: true,
+        status: true,
+        driver: true,
+        vehicle: true,
+        cnTrackings: true,
+        hubLoadings: true,
+        hubReceivings: true
+      }
+    };
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.orgService.getTrip(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/org/trip/trip-form'], {
+      info: {
+        master: 'trip',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
       }
     });
   }

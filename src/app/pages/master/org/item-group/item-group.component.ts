@@ -61,7 +61,10 @@ export class ItemGroupComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.orgService.getItemGroup(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.orgService.getItemGroup(finalPayload);
+  };
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -88,20 +91,22 @@ export class ItemGroupComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: { department: true }
-    };
-
-    this.orgService.getItemGroup(apiPayload).pipe(takeUntil(this.destroy$)).subscribe(response => {
+    this.orgService.getItemGroup(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: { department: true }
+    };
   }
 
   onTablePayload(payload: any) {
@@ -140,7 +145,10 @@ export class ItemGroupComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.orgService.getItemGroup(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

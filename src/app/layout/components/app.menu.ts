@@ -117,14 +117,14 @@ export class AppMenu implements OnInit {
     private flatMenuItems: any[] = [];
 
     public onSearchChange() {
-        const term = this.searchTerm?.trim().toLowerCase() || '';
+        const term = this.searchTerm?.trim()?.toLowerCase() || '';
         if (!term) {
             this.searchResults = [];
             return;
         }
         // Only consider items that have a defined componentName and a truthy routerLink
         this.searchResults = this.flatMenuItems
-            .filter(item => item.componentName && item.routerLink && String(item.componentName).toLowerCase().includes(term))
+            .filter(item => item?.componentName && item?.routerLink && String(item?.componentName)?.toLowerCase()?.includes(term))
             .slice(0, 10);
     }
 

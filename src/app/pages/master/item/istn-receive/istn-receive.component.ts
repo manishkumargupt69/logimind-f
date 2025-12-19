@@ -62,7 +62,10 @@ export class IstnReceiveComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.itemService.getIStnReceiveList(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.itemService.getStockTransfers(finalPayload);
+  };
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -81,6 +84,28 @@ export class IstnReceiveComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        fromLocation: { select: { branchName: true } },
+        toLocation: { select: { branchName: true } },
+        status: { select: { codeValue: true } },
+        lines: {
+          include: {
+            stockStatus: { select: { codeValue: true } },
+            item: { select: { itemName: true } }
+          }
+        }
+      }
+    };
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -95,39 +120,7 @@ export class IstnReceiveComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-
-
-
-
-      "include": {
-        "fromLocation": {
-          "select": { "branchName": true }
-        },
-        "toLocation": {
-          "select": { "branchName": true }
-        },
-        "status": {
-          "select": { "codeValue": true }
-        },
-        "lines": {
-          "include": {
-            "stockStatus": { "select": { "codeValue": true } },
-            "item": { "select": { "itemName": true } }
-          }
-
-        }
-
-      }
-    };
-
-    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
+    this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
