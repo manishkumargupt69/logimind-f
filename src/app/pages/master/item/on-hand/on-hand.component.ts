@@ -119,7 +119,15 @@ export class OnHandComponent implements OnDestroy {
         location: { select: { nameCode: true } },
         stockStatus: { select: { codeValue: true } },
         item: { select: { nameCode: true } },
-        inventoryStatus: { select: { codeValue: true } }
+        inventoryStatus: { select: { codeValue: true } },
+        onHandInventoryLot: {
+          include: {
+            location: { select: { nameCode: true } },
+            stockStatus: { select: { codeValue: true } },
+            item: { select: { nameCode: true } },
+            inventoryStatus: { select: { codeValue: true } }
+          }
+        }
       }
     };
   }
@@ -135,10 +143,10 @@ export class OnHandComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-    this.itemService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });      
+      this.itemService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

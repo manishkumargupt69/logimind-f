@@ -114,6 +114,7 @@ export class GsrnComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         gsrnLot: true,
+        status: {select : {codeValue: true}},
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
