@@ -119,68 +119,68 @@
             [formGroup]="gsrnDetailsInputForm">
             <div class="form-field col-span-3">
                 <label for="itemId" class="form-label">Item</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId"
+                <p-dropdown [disabled]="isReadOnly || gsrnForm.get('isPo')?.value === true" [readonly]="isReadOnly || gsrnForm.get('isPo')?.value === true" formControlName="itemId"
                     [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
                     class="w-full" (filter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="itemCode" class="form-label">Item Code</label>
                 <input id="itemCode" type="text" pInputText formControlName="itemCode" placeholder="Enter Item Code"
-                    class="w-full" readonly />
+                    class="w-full" [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="itemDescription" class="form-label">Item Description</label>
                 <input id="itemDescription" type="text" pInputText formControlName="itemDescription"
-                    placeholder="Enter Item Description" class="w-full" />
+                    placeholder="Enter Item Description" class="w-full" [readonly]="gsrnForm.get('isPo')?.value === true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="make" class="form-label">Make</label>
                 <input id="make" type="text" pInputText formControlName="make" placeholder="Enter Make" class="w-full"
-                    readonly />
+                    [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="poUom" class="form-label">UOM</label>
                 <input id="poUom" type="text" pInputText formControlName="poUom" placeholder="Enter PO UOM"
-                    class="w-full" readonly />
+                    class="w-full" [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="poQuantity" class="form-label">PO Quantity</label>
                 <input id="poQuantity" type="number" pInputText formControlName="poQuantity"
-                    placeholder="Enter PO Quantity" class="w-full" />
+                    placeholder="Enter PO Quantity" class="w-full" [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="receivedQty" class="form-label">Received Qty</label>
                 <input id="receivedQty" type="number" pInputText formControlName="receivedQty"
-                    placeholder="Enter Received Qty" class="w-full" />
+                    placeholder="Enter Received Qty" class="w-full" [readonly]="gsrnForm.get('isPo')?.value === false" />
             </div>
             <div class="form-field col-span-3">
                 <label for="balanceQty" class="form-label">Balance Qty</label>
                 <input id="balanceQty" type="number" pInputText formControlName="balanceQty"
-                    placeholder="Enter Balance Qty" class="w-full" readonly />
+                    placeholder="Enter Balance Qty" class="w-full" [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="gsrnUom" class="form-label">GSRN UOM</label>
                 <input id="gsrnUom" type="text" pInputText formControlName="gsrnUom" placeholder="Enter GSRN UOM"
-                    class="w-full" />
+                    class="w-full" [readonly]="gsrnForm.get('isPo')?.value === true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="gsrnQty" class="form-label">GSRN Qty</label>
                 <input id="gsrnQty" type="number" pInputText formControlName="gsrnQty" placeholder="Enter GSRN Qty"
-                    class="w-full" />
+                    class="w-full" [readonly]="gsrnForm.get('isPo')?.value === true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="gsrnRate" class="form-label">GSRN Rate</label>
                 <input id="gsrnRate" type="number" pInputText formControlName="gsrnRate" placeholder="Enter GSRN Rate"
-                    class="w-full" />
+                    class="w-full" [readonly]="gsrnForm.get('isPo')?.value === true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="amount" class="form-label">Amount</label>
                 <input id="amount" type="number" pInputText formControlName="amount" placeholder="Enter Amount"
-                    class="w-full" readonly />
+                    class="w-full" [readonly]="true" />
             </div>
             <div class="form-field col-span-3">
                 <label for="itemStatusId" class="form-label">Item Status</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
+                <p-dropdown [readonly]="isReadOnly" formControlName="itemStatusId"
                     [options]="itemStatusOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Item Status" class="w-full" (filter)="onItemStatusDropdownTypeahead($event)"
                     [showClear]="true"></p-dropdown>
@@ -188,7 +188,7 @@
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
                 <input id="remarks" type="text" pInputText formControlName="remarks" placeholder="Enter Remarks"
-                    class="w-full" />
+                    class="w-full" [readonly]="isReadOnly" />
             </div>
             <div class="col-span-12 flex justify-start">
                 <div class="form-actions">
@@ -268,11 +268,11 @@
             </button>
         </div>
         <div class="flex gap-2">
-            <button pButton type="button" class="p-button p-button-primary"
+            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
                 [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
                 <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
             </button>
-            <button pButton type="button" class="p-button p-button-primary"
+            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
                 [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="isSubmitDialogVisible = true">
                 <i class="pi pi-send mr-1"></i>Submit
             </button>
