@@ -169,6 +169,10 @@ export class GsrnComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    if (selected && selected.submit === true) {
+      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
+      return;
+    }
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
       state: {
         info: {
