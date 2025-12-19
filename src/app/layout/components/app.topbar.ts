@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, viewChild, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -45,8 +45,9 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
             </a>
         </div>
 
-        <div class="layout-topbar-center">
+        <div class="layout-topbar-center" style="display: flex; flex-direction: column; align-items: center;">
             <div app-breadcrumb></div>
+            <span class="p-input-icon-left w-full" style="max-width:100px; text-align: left; margin-left:2rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentTime }}</span>
         </div>
 
         <div class="layout-topbar-end">
@@ -396,6 +397,8 @@ export class AppTopbar {
     model: MegaMenuItem[] = [];
     profileImageUrl: string = '/images/default-image.png';
     private projectNameService = inject(ProjectNameService);
+    currentTime: string = '';
+     private timerId!: number;
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -407,6 +410,10 @@ export class AppTopbar {
     @ViewChild('roleDropdown') roleDropdown!: any;
 
     ngOnInit() {
+        this.updateTime();
+        this.timerId = window.setInterval(() => {
+        this.updateTime();
+        }, 1000);
         this.projectNameService.loadProjectName().then((name) => {
             this.projectName = name && name.trim() ? name : 'LOGIMIND';
         });
@@ -418,6 +425,43 @@ export class AppTopbar {
         this.setRolesForSelectedCompany();
         this.initializeRoleManagement();
     }
+    ngOnDestroy(): void {
+        clearInterval(this.timerId);
+    }
+
+    private updateTime1(): void {
+        const now = new Date();
+        this.currentTime = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+        });
+    }
+
+    private updateTime(): void {
+    const now = new Date();
+
+    // Format date as dd-MMM-yyyy
+    const day = String(now.getDate()).padStart(2, '0');           // 01-31
+    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const month = monthNames[now.getMonth()];
+    const year = now.getFullYear();
+
+    const formattedDate = `${day}-${month}-${year}`;
+
+    // Format time as hh:mm:ss AM/PM
+    const formattedTime = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+
+    this.currentTime = `${formattedDate} ${formattedTime}`;
+    }
+
+
     constructor(
         public router: Router,
         private http: HttpClient,
