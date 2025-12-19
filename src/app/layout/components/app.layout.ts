@@ -23,7 +23,7 @@ import { AppBreadcrumb } from './app.breadcrumb';
             <div app-right-menu></div>
             <div app-sidebar #sidebarRef></div>
             <div class="layout-content-wrapper">
-                <div app-breadcrumb [appMenu]="sidebarRef.appMenu"></div>
+                <div *ngIf="sidebarRef?.appMenu" app-breadcrumb [appMenu]="sidebarRef.appMenu"></div>
                 <div class="layout-content">
                     <router-outlet></router-outlet>
                 </div>
