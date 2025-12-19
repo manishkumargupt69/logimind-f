@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -54,7 +54,7 @@ import { UtilityService } from '@/layout/service/utility.service';
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'
 })
-export class GsrnFormComponent {
+export class GsrnFormComponent implements OnInit {
   ngOnInit(): void {
     this.gsrnForm = this.fb.group({
       isPo: [null, Validators.required],
@@ -95,6 +95,19 @@ export class GsrnFormComponent {
     if (info?.viewOnly) {
       this.isReadOnly = true;
     }
+    this.gsrnForm.get('poId')?.valueChanges.subscribe((poId) => {
+      if (this.gsrnForm.get('isPo')?.value && poId) {
+        const selected = this.poOptions.find(po => po.value === poId);
+        console.log('Selected PO:', selected);
+        if (selected && selected.fullData && selected.fullData.PODetails) {
+          this.selectedPo = selected.fullData;
+          this.setGsrnDetailsFromPo(selected.fullData.PODetails);
+        }
+      } else {
+        this.selectedPo = null;
+        this.gsrnDetails.clear();
+      }
+    });
   }
   private fb = inject(FormBuilder);
   private route = inject(Router)
@@ -132,6 +145,34 @@ export class GsrnFormComponent {
     itemStatus: 'quick/search-generalCode',
     item: 'item/search-item',
   };
+  isSubmitDialogVisible = false;
+  selectedPo: any = null;
+  // Helper to set gsrnDetails from PODetails
+  private setGsrnDetailsFromPo(poDetails: any[]) {
+    this.gsrnDetails.clear();
+    poDetails.forEach((detail: any, idx: number) => {
+      this.gsrnDetails.push(this.fb.group({
+        srNo: idx + 1,
+        itemId: detail.itemId ?? null,
+        itemCode: detail.itemCode ?? '',
+        itemDescription: detail.itemName ?? '',
+        make: detail.make ?? '',
+        poUom: detail.Uom ?? '',
+        poQuantity: detail.orderedQuantity ?? 0,
+        receivedQty: detail.receivedQuantity ?? null,
+        balanceQty: (detail.orderedQuantity ?? 0) - (detail.receivedQuantity ?? 0),
+        gsrnQty: 0,
+        gsrnUom: detail.Uom ?? '',
+        gsrnRate: detail.unitRate ?? 0,
+        amount: detail.amountWithoutTax ?? 0,
+        itemStatusId: '',
+        remarks: ''
+      }));
+    });
+  }
+  onSubmitDialogNo() {
+    this.isSubmitDialogVisible = false;
+  }
 
   constructor(
     private process_service: ProcurementService,
@@ -148,10 +189,10 @@ export class GsrnFormComponent {
       itemDescription: [''],
       make: [''],
       poUom: [''],
-      poQuantity: [null, [Validators.required, Validators.min(1)]],
-      receivedQty: [null, [Validators.required, Validators.min(1)]],
-      balanceQty: [null, [Validators.required, Validators.min(0)]],
-      gsrnQty: [null, [Validators.required, Validators.min(0)]],
+      poQuantity: [0],
+      receivedQty: [0],
+      balanceQty: [0],
+      gsrnQty: [null, [Validators.min(0)]],
       gsrnUom: [''],
       gsrnRate: [null, [Validators.required, Validators.min(0)]],
       amount: [null, [Validators.required, Validators.min(0)]],
@@ -495,14 +536,17 @@ export class GsrnFormComponent {
     }
   }
 
-  onSubmitGsrn() {
+  onSubmitGsrn(isSubmit: boolean = false) {
     if (!this.gsrnForm.valid || this.gsrnDetails.length === 0) return;
     const formValue = this.gsrnForm.getRawValue();
     const gsrnDetails = formValue.gsrnDetails || [];
-    const payload = {
+    const payload: any = {
       ...formValue,
       gsrnDetails
     };
+    if (isSubmit) {
+      payload.submit = true;
+    }
     const id = (window as any).history.state?.info?.initialValue?.id;
     const action$ = this.isEditMode && id
       ? this.process_service.updateGsrn(id, payload)
