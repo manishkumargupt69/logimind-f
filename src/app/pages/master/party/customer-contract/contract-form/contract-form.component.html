@@ -112,7 +112,7 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="materialTypeId" class="form-label">Material Type</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="materialTypeId"
+                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly" formControlName="materialTypeId"
                     [options]="materialTypes" optionLabel="label" optionValue="value" placeholder="Select Material Type"
                     class="form-dropdown"></p-dropdown>
             </div>
