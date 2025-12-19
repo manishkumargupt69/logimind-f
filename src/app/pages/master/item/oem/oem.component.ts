@@ -58,7 +58,10 @@ export class OemComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.itemService.getOem(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.itemService.getOem(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -92,22 +95,25 @@ export class OemComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        product: { select: { nameCode: true } },
-      }
-
-    };
+    const apiPayload = this.buildPayload();
     this.itemService.getOem(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        product: { select: { nameCode: true } },
+      }
+    };
   }
 
   async addData() {
@@ -141,7 +147,10 @@ export class OemComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+    this.itemService.getOem(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

@@ -57,7 +57,10 @@ export class DefaultComponentComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.orgService.getDefaultComponent(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.orgService.getDefaultComponent(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -92,23 +95,26 @@ export class DefaultComponentComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+    this.orgService.getDefaultComponent(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
       include: {
         component: {
           select: { componentName: true }
         }
       }
     };
-    this.orgService.getDefaultComponent(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
   }
 
   async addData() {
@@ -142,7 +148,10 @@ export class DefaultComponentComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.orgService.getDefaultComponent(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

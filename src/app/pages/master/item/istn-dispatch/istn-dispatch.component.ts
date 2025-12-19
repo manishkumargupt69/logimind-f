@@ -58,7 +58,39 @@ export class IstnDispatchComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.itemService.getIStnDispatchList(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.itemService.getStockTransfers(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        fromLocation: {
+          select: { nameCode: true }
+        },
+        toLocation: {
+          select: { nameCode: true }
+        },
+        status: {
+          select: { codeValue: true }
+        },
+        lines: {
+          include: {
+            stockStatus: { select: { codeValue: true } },
+            item: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+  }
 
   constructor(private route: ActivatedRoute) { }
 
@@ -93,66 +125,9 @@ export class IstnDispatchComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-
-
-
-
-      "include": {
-        "fromLocation": {
-          "select": { "nameCode": true }
-        },
-        "toLocation": {
-          "select": { "nameCode": true }
-        },
-        "status": {
-          "select": { "codeValue": true }
-        },
-        "lines": {
-          "include": {
-            "stockStatus": { "select": { "codeValue": true } },
-            "item": { "select": { "nameCode": true } }
-          }
-
-        }
-
-      }
-    };
-
-    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
+    this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
-
-  async addData() {
-    this.router.navigate(['/master/item/istn-dispatch/istn-dispatch-form'], {
-      info: {
-        master: 'istnDispatch',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/istn-dispatch/istn-dispatch-form'], {
-      info: {
-        master: 'istnDispatch',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
     });
   }
 
