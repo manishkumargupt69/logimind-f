@@ -272,6 +272,20 @@
                 [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="onSubmitGsrn()">
                 <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
             </button>
+            <button pButton type="button" class="p-button p-button-primary"
+                [disabled]="!gsrnForm.valid || gsrnDetails.length === 0" (click)="isSubmitDialogVisible = true">
+                <i class="pi pi-send mr-1"></i>Submit
+            </button>
         </div>
     </div>
+
+    <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+        [style]="{width: '400px'}">
+        <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
+            created?</div>
+        <div class="flex justify-end gap-4 mt-6">
+            <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+            <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
+        </div>
+    </p-dialog>
 </form>

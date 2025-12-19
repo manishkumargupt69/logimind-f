@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -132,6 +132,10 @@ export class GsrnFormComponent {
     itemStatus: 'quick/search-generalCode',
     item: 'item/search-item',
   };
+  isSubmitDialogVisible = false;
+  onSubmitDialogNo() {
+    this.isSubmitDialogVisible = false;
+  }
 
   constructor(
     private process_service: ProcurementService,
@@ -495,14 +499,17 @@ export class GsrnFormComponent {
     }
   }
 
-  onSubmitGsrn() {
+  onSubmitGsrn(isSubmit: boolean = false) {
     if (!this.gsrnForm.valid || this.gsrnDetails.length === 0) return;
     const formValue = this.gsrnForm.getRawValue();
     const gsrnDetails = formValue.gsrnDetails || [];
-    const payload = {
+    const payload: any = {
       ...formValue,
       gsrnDetails
     };
+    if (isSubmit) {
+      payload.submit = true;
+    }
     const id = (window as any).history.state?.info?.initialValue?.id;
     const action$ = this.isEditMode && id
       ? this.process_service.updateGsrn(id, payload)
