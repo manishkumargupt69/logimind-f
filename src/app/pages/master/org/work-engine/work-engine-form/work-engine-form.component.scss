@@ -94,3 +94,11 @@
 	margin-bottom: 6px;
 	color: #444;
 }
+
+.work-engine-header {
+    display: flex;
+    align-items: center;          /* vertical alignment */
+    justify-content: space-between; /* h3 left, button right */
+    margin-bottom: 16px;
+}
+
