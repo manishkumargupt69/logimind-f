@@ -95,6 +95,19 @@ export class GsrnFormComponent implements OnInit {
     if (info?.viewOnly) {
       this.isReadOnly = true;
     }
+    this.gsrnForm.get('poId')?.valueChanges.subscribe((poId) => {
+      if (this.gsrnForm.get('isPo')?.value && poId) {
+        const selected = this.poOptions.find(po => po.value === poId);
+        console.log('Selected PO:', selected);
+        if (selected && selected.fullData && selected.fullData.PODetails) {
+          this.selectedPo = selected.fullData;
+          this.setGsrnDetailsFromPo(selected.fullData.PODetails);
+        }
+      } else {
+        this.selectedPo = null;
+        this.gsrnDetails.clear();
+      }
+    });
   }
   private fb = inject(FormBuilder);
   private route = inject(Router)
@@ -133,6 +146,30 @@ export class GsrnFormComponent implements OnInit {
     item: 'item/search-item',
   };
   isSubmitDialogVisible = false;
+  selectedPo: any = null;
+  // Helper to set gsrnDetails from PODetails
+  private setGsrnDetailsFromPo(poDetails: any[]) {
+    this.gsrnDetails.clear();
+    poDetails.forEach((detail: any, idx: number) => {
+      this.gsrnDetails.push(this.fb.group({
+        srNo: idx + 1,
+        itemId: detail.itemId ?? null,
+        itemCode: detail.itemCode ?? '',
+        itemDescription: detail.itemName ?? '',
+        make: detail.make ?? '',
+        poUom: detail.Uom ?? '',
+        poQuantity: detail.orderedQuantity ?? 0,
+        receivedQty: detail.receivedQuantity ?? null,
+        balanceQty: (detail.orderedQuantity ?? 0) - (detail.receivedQuantity ?? 0),
+        gsrnQty: 0,
+        gsrnUom: detail.Uom ?? '',
+        gsrnRate: detail.unitRate ?? 0,
+        amount: detail.amountWithoutTax ?? 0,
+        itemStatusId: '',
+        remarks: ''
+      }));
+    });
+  }
   onSubmitDialogNo() {
     this.isSubmitDialogVisible = false;
   }
@@ -152,10 +189,10 @@ export class GsrnFormComponent implements OnInit {
       itemDescription: [''],
       make: [''],
       poUom: [''],
-      poQuantity: [null, [Validators.required, Validators.min(1)]],
-      receivedQty: [null, [Validators.required, Validators.min(1)]],
-      balanceQty: [null, [Validators.required, Validators.min(0)]],
-      gsrnQty: [null, [Validators.required, Validators.min(0)]],
+      poQuantity: [0, [Validators.required]],
+      receivedQty: [0, [Validators.required]],
+      balanceQty: [0, [Validators.required]],
+      gsrnQty: [null, [Validators.min(0)]],
       gsrnUom: [''],
       gsrnRate: [null, [Validators.required, Validators.min(0)]],
       amount: [null, [Validators.required, Validators.min(0)]],
