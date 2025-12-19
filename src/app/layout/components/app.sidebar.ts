@@ -3,6 +3,7 @@ import { AppMenu } from './app.menu';
 import { AppMenuProfile } from '@/layout/components/app.menuprofile';
 import { CommonModule } from '@angular/common';
 import { LayoutService } from '@/layout/service/layout.service';
+import { ProjectNameService } from '../../shared/services/project-name.service';
 
 @Component({
     selector: '[app-sidebar]',
@@ -15,7 +16,7 @@ import { LayoutService } from '@/layout/service/layout.service';
                     <span style="width:34px; height:34px; border-radius:50%; overflow:hidden; background:#fff; flex-shrink:0;">
                         <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
                     </span>
-                    <span *ngIf="isExpanded" style="color:var(--topbar-item-text-color); font-weight:600; white-space:nowrap;">LOGIMIND</span>
+                    <span *ngIf="isExpanded" style="color:var(--topbar-item-text-color); font-weight:600; white-space:nowrap;">{{projectName}}</span>
                 </span>
             </a>
             <button class="layout-sidebar-anchor" type="button" (click)="anchor()"></button>
@@ -47,13 +48,21 @@ export class AppSidebar implements OnDestroy {
     anchored = computed(() => this.layoutService.layoutState().anchored);
 
     isExpanded:boolean=false;
+    projectName: string = 'LOGIMIND';
 
     timeout: any;
+    private projectNameService = inject(ProjectNameService);
 
     resetOverlay() {
         if (this.overlayMenuActive()) {
             this.layoutService.layoutState.update((val) => ({ ...val, overlayMenuActive: false }));
         }
+    }
+
+    ngOnInit() {
+        this.projectNameService.loadProjectName().then((name) => {
+            this.projectName = name && name.trim() ? name : 'LOGIMIND';
+        });
     }
 
     onMouseEnter() {
