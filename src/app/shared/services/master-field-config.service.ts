@@ -3604,7 +3604,7 @@ export class MasterFieldConfigService {
                           sortOrder: 'asc'
                         },
                         optionLabel: 'nameCode',
-                        optionValue: 'itemCode'
+                        optionValue: 'id'
                       },
                     },
                     {
@@ -3614,8 +3614,8 @@ export class MasterFieldConfigService {
                       type: 'text',
                       placeholder: 'Auto-filled from item',
                       linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'uom.codeValue',
-                      hidden: false,
+                      linkedField: 'weightuomId',
+                      hidden: true,
                       config: {
                         editable: false
                       }

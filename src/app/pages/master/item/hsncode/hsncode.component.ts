@@ -13,7 +13,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 
 @Component({
   selector: 'app-hsncode',
-    standalone: true,
+  standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './hsncode.component.html',
@@ -60,7 +60,7 @@ export class HSNCodeComponent {
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.itemService.gethsnCode(finalPayload);
-  };    
+  };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
@@ -103,6 +103,25 @@ export class HSNCodeComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
     };
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.itemService.gethsnCode(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/item/hsncode/hsncode-form'], {
+      info: {
+        master: 'HSN Code',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
   }
 
   getData(payload: any) {
