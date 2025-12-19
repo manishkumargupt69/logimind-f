@@ -220,9 +220,9 @@ export class WorkEngineFormComponent implements OnInit {
           while (this.details.length > 0) {
             this.details.removeAt(0);
           }
-          for (let i = 0; i < this.levelOptions.length; i++) {
-            this.addDetailRow();
-          }
+          // for (let i = 0; i < this.levelOptions.length; i++) {
+          //   this.addDetailRow();
+          // }
         }
       },
       error: () => {
@@ -244,25 +244,45 @@ export class WorkEngineFormComponent implements OnInit {
     });
   }
 
+  getSortedLevels(): any[] {
+    return [...this.levelOptions].sort((a, b) => {
+      const numA = Number(a.codeValue.replace(/\D/g, ''));
+      const numB = Number(b.codeValue.replace(/\D/g, ''));
+      return numA - numB;
+    });
+  }
+
   addDetailRow() {
-    // Allow as many rows as needed (no hardcoded limit)
-    let fromValue = null;
-    if (this.details.length === 0) {
+    const sortedLevels = this.getSortedLevels();
+    const rowIndex = this.details.length;
+    if (rowIndex >= sortedLevels.length) {
+      return;
+    }
+    let fromValue: number | null = null;
+    const level = sortedLevels[rowIndex];
+    if (rowIndex === 0) {
       fromValue = 1;
     } else {
-      const prev = this.details.at(this.details.length - 1).value;
-      fromValue = (prev && prev.to != null && !isNaN(prev.to)) ? (Number(prev.to) + 1) : null;
+      const prev = this.details.at(rowIndex - 1).value;
+      fromValue =
+        prev && prev.to != null && !isNaN(prev.to)
+          ? Number(prev.to) + 1
+          : null;
     }
-    this.details.push(this.fb.group({
-      departmentId: [null, Validators.required],
-      levelId: [null, Validators.required],
-      from: [fromValue, Validators.required],
-      to: [null, Validators.required],
-      roleIds: [[], Validators.required],
-      error: [null],
-      levelError: [null]
-    }));
+
+    this.details.push(
+      this.fb.group({
+        departmentId: [null, Validators.required],
+        levelId: [level.id, Validators.required],
+        from: [fromValue, Validators.required],
+        to: [null, Validators.required],
+        roleIds: [[], Validators.required],
+        error: [null],
+        levelError: [null]
+      })
+    );
   }
+
 
   onToChange(index: number) {
     // Validate current row: to must be strictly greater than from (not equal or less)
@@ -312,7 +332,9 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   removeDetailRow(index: number) {
-    this.details.removeAt(index);
+    for (let i = this.details.length - 1; i >= index; i--) {
+      this.details.removeAt(i);
+    }
   }
 
   onBack() {
