@@ -60,7 +60,40 @@ export class InventoryTransactionComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.itemService.getInventoryTransactionList(payload);  // service method same
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.itemService.getInventoryTransactionList(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        location: {
+          select: { branchName: true }
+        },
+        TransactionDetail: {
+          include: {
+            stockStatus: {
+              select: { codeValue: true }
+            },
+            item: {
+              select: { itemName: true }
+            },
+            inventoryStatus: {
+              select: { codeValue: true }
+            }
+          }
+        }
+      }
+    };
+  }
 
   constructor(private route: ActivatedRoute) { }
 
@@ -98,42 +131,30 @@ export class InventoryTransactionComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      "include": {
-        "location": {
-          "select": { "branchName": true }
-        },
-        "TransactionDetail": {
-          "include": {
-            "stockStatus": {
-              "select": { "codeValue": true }
-            },
-            "item": {
-              "select": { "itemName": true }
-            },
-            "inventoryStatus": {
-              "select": { "codeValue": true }
-            }
-          }
-        }
-      }
-    };
-
-    this.itemService.getInventoryTransactionList(apiPayload).subscribe(response => {  // service method same
+    this.itemService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-
-
-
+  viewData(row: any) {
+    if (!row) {
+      this.itemService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    // const selected = Array.isArray(row) ? row[0] : row;
+    // this.router.navigate(['/master/item//equipment-form'], {
+    //   info: {
+    //     master: 'equipment',
+    //     initialValue: selected,
+    //     returnUrl: this.router.url,
+    //     viewOnly: true
+    //   }
+    // });
+  }
 
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];

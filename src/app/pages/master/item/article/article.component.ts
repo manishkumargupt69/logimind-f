@@ -58,7 +58,40 @@ export class ArticleComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.itemService.getArticle(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.itemService.getArticle(finalPayload);
+  };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        articleCategory: { select: { codeValue: true } },
+        articleLocation: { select: { codeValue: true } },
+        dimensionUom: { select: { codeValue: true } },
+        volumeUom: { select: { codeValue: true } },
+        skills: {
+          include: {
+            skill: { select: { codeValue: true } }
+          }
+        },
+        packingMaterials: {
+          include: {
+            item: { select: { nameCode: true } },
+            requiredUom: { select: { codeValue: true } },
+            stockedUom: { select: { codeValue: true } }
+          }
+        }
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -93,34 +126,7 @@ export class ArticleComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        articleCategory: { select: { codeValue: true } },
-        articleLocation: { select: { codeValue: true } },
-        dimensionUom: { select: { codeValue: true } },
-        volumeUom: { select: { codeValue: true } },
-        skills: {
-          include: {
-            skill: { select: { codeValue: true } }
-          }
-        },
-        packingMaterials: {
-          include: {
-            item: { select: { nameCode: true } },
-            requiredUom: { select: { codeValue: true } },
-            stockedUom: { select: { codeValue: true } }
-          }
-        }
-      }
-    };
-
-    this.itemService.getArticle(apiPayload).subscribe(response => {
+    this.itemService.getArticle(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -136,95 +142,79 @@ export class ArticleComponent implements OnDestroy {
     });
   }
 
-  normalizeMultiSelectFields<T extends Record<string, any>>(
-    data: T,
-    fieldMap: {
-      [fieldName: string]: {
-        idKey: string;
-        nameKey: string;
-      };
-    }
-  ): T {
-    const cloned: Record<string, any> = { ...data };
+  // normalizeMultiSelectFields<T extends Record<string, any>>(
+  //   data: T,
+  //   fieldMap: {
+  //     [fieldName: string]: {
+  //       idKey: string;
+  //       nameKey: string;
+  //     };
+  //   }
+  // ): T {
+  //   const cloned: Record<string, any> = { ...data };
 
-    for (const fieldName in fieldMap) {
-      const config = fieldMap[fieldName];
-      const rawArray = cloned[fieldName];
+  //   for (const fieldName in fieldMap) {
+  //     const config = fieldMap[fieldName];
+  //     const rawArray = cloned[fieldName];
 
-      if (Array.isArray(rawArray)) {
-        const { idKey, nameKey } = config;
+  //     if (Array.isArray(rawArray)) {
+  //       const { idKey, nameKey } = config;
 
-        const normalized = rawArray
-          .map((item: any) => {
-            const id = this.deepGet(item, idKey);
-            const name = this.deepGet(item, nameKey);
-            return id && name ? { id, name } : null;
-          })
-          .filter(Boolean);
+  //       const normalized = rawArray
+  //         .map((item: any) => {
+  //           const id = this.deepGet(item, idKey);
+  //           const name = this.deepGet(item, nameKey);
+  //           return id && name ? { id, name } : null;
+  //         })
+  //         .filter(Boolean);
 
-        cloned[fieldName] = normalized;
-      }
-    }
+  //       cloned[fieldName] = normalized;
+  //     }
+  //   }
 
-    return cloned as T;
-  }
+  //   return cloned as T;
+  // }
 
-  private deepGet(obj: any, path: string): any {
-    return path.split('.').reduce((acc, key) => {
-      if (acc && typeof acc === 'object') {
-        return acc[key];
-      }
-      return undefined;
-    }, obj);
-  }
+  // private deepGet(obj: any, path: string): any {
+  //   return path.split('.').reduce((acc, key) => {
+  //     if (acc && typeof acc === 'object') {
+  //       return acc[key];
+  //     }
+  //     return undefined;
+  //   }, obj);
+  // }
 
-  editData(row: any) {
+  async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
-    // Normalize ONLY the skills field here
-    const normalized = this.normalizeMultiSelectFields(selected, {
-      skills: {
-        idKey: 'skill.id',
-        nameKey: 'skill.codeValue'  // or 'skill.description' if you prefer
-      }
-    });
-
     this.router.navigate(['/master/item/article/article-form'], {
       info: {
         master: 'article',
-        initialValue: normalized,
+        initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.itemService.getArticle(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
-
-    // Normalize ONLY the skills field here
-    const normalized = this.normalizeMultiSelectFields(selected, {
-      skills: {
-        idKey: 'skill.id',
-        nameKey: 'skill.codeValue'  // or 'skill.description' if you prefer
-      }
-    });
-
     this.router.navigate(['/master/item/article/article-form'], {
       info: {
-        master: 'ghu',
-        initialValue: normalized,
+        master: 'article',
+        initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
