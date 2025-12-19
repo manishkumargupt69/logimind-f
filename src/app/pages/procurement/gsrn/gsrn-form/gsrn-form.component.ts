@@ -95,6 +95,15 @@ export class GsrnFormComponent implements OnInit {
     if (info?.viewOnly) {
       this.isReadOnly = true;
     }
+    this.gsrnForm.get('isPo')?.valueChanges.subscribe((isPoValue) => {
+      if (isPoValue === false) {
+        this.gsrnDetailsInputForm.patchValue({
+          poQuantity: 0,
+          receivedQty: 0,
+          balanceQty: 0
+        });
+      }
+    });
     this.gsrnForm.get('poId')?.valueChanges.subscribe((poId) => {
       if (this.gsrnForm.get('isPo')?.value && poId) {
         const selected = this.poOptions.find(po => po.value === poId);
@@ -502,6 +511,11 @@ export class GsrnFormComponent implements OnInit {
         remarks: this.gsrnDetailsInputForm.value.remarks
       }));
       this.gsrnDetailsInputForm.reset();
+      this.gsrnDetailsInputForm.patchValue({
+        poQuantity: 0,
+        receivedQty: 0,
+        balanceQty: 0
+      });
       this.updateSrNoForGSRNDetails();
     }
   }
