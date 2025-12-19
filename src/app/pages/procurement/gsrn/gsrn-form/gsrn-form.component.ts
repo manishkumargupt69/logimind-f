@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -54,7 +54,7 @@ import { UtilityService } from '@/layout/service/utility.service';
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'
 })
-export class GsrnFormComponent {
+export class GsrnFormComponent implements OnInit {
   ngOnInit(): void {
     this.gsrnForm = this.fb.group({
       isPo: [null, Validators.required],
