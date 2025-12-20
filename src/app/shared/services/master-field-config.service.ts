@@ -421,7 +421,7 @@ export class MasterFieldConfigService {
                 payload: {
                   sortBy: 'nameCode',
                   sortOrder: 'asc',
-                  filters: { branchType:{codeValue: 'Hub'} },
+                  filters: { branchType: { codeValue: 'Hub' } },
 
                 }
               },
@@ -2256,14 +2256,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\-\s]+$'
+                  pattern: '^[A-Za-z0-9\-\\s]+$'
                 },
                 errorMessages: {
                   required: 'Code value is required',
                   pattern: 'Code value can only contain letters and spaces'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'capitalizeWithNumbers',
               specialCase: '- ',
               placeholder: 'Enter Code Value'
             },
@@ -16540,6 +16540,417 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
+            },
+          ]
+        }
+      ]
+    }
+    {
+      if (master === 'dailyFuelRate') {
+        return [
+          {
+            group: 'Basic Information',
+            fields: [
+              {
+                name: 'Date',
+                label: 'Date',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Date is required'
+                  }
+                },
+                placeholder: 'Select Date'
+              },
+              {
+                name: 'fuelCompanyId',
+                label: 'Fuel Company',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'Select fuel company',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'cityId',
+                label: 'City',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a city'
+                  }
+                },
+                placeholder: 'Select a city',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'city/search-city',
+                  params: {},
+                  optionLabel: 'name',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'name',
+                    sortOrder: 'asc'
+                  }
+                }
+              },
+              {
+                name: 'fuelTypeId',
+                label: 'Fuel Type',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a fuel type'
+                  }
+                },
+                placeholder: 'Select a fuel type',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  params: {},
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc',
+                    filters: { codeType: 'Fuel Type' }
+                  }
+                }
+              },
+              {
+                name: 'ratePerLitre',
+                label: 'Rate Per Litre',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Rate per litre must be at least 0',
+                    pattern: 'Rate per litre must be a valid number'
+                  }
+                },
+                placeholder: 'e.g. 12.5',
+                specialCase: '.'
+              },
+            ]
+          }
+        ]
+      }
+    }
+    if (master === 'tripAdvanceBudgetMatrix') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'effectiveDateFrom',
+              label: 'Effective Date From',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Date is required'
+                }
+              },
+              placeholder: 'Select Date'
+            },
+            {
+              name: 'effectiveDateTo',
+              label: 'Effective Date To',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Date is required'
+                }
+              },
+              placeholder: 'Select Date'
+            },
+            {
+              name: 'vehicleNumber',
+              label: 'Vehicle Number',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$'
+                },
+                errorMessages: {
+                  required: 'Vehicle number is required',
+                  pattern: 'e.g. DL01AB1234'
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. DL01AB1234',
+              specialCase: '-'
+            },
+            {
+              name: 'vehicleTypeId',
+              label: 'Vehicle Type',
+              colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'select',
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Vehicle type is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicleType/search-vehicleType',
+                payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
+                optionLabel: 'vehicleType',
+                optionValue: 'id'
+              },
+              placeholder: 'Enter vehicle type'
+            },
+            {
+              name: 'serviceTypeId',
+              label: 'Service Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a service type'
+                }
+              },
+              placeholder: 'Select a service type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                params: {},
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc',
+                  filters: { codeType: 'ServiceType' }
+                }
+              }
+            },
+            {
+              name: 'fromZoneId',
+              label: 'From Zone',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Zone is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'zone/search-zone',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Zone'
+            },
+            {
+              name: 'toZoneId',
+              label: 'To Zone',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Zone is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'zone/search-zone',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Zone'
+            },
+            {
+              name: 'grWtFrom',
+              label: 'Gross Weight From',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$',
+                  required: true
+                },
+                errorMessages: {
+                  min: 'Gross Weight From must be at least 0',
+                  pattern: 'Gross Weight From must be a valid number',
+                  required: 'Gross Weight From is required'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'grWtTo',
+              label: 'Gross Weight To',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$',
+                  required: true
+                },
+                errorMessages: {
+                  min: 'Gross Weight To must be at least 0',
+                  pattern: 'Gross Weight To must be a valid number',
+                  required: 'Gross Weight To is required'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'fuelAvgKmPerLtr',
+              label: 'Fuel Average Km Per Litre',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Fuel Average Km Per Litre must be at least 0',
+                  pattern: 'Fuel Average Km Per Litre must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'cashPerKm',
+              label: 'Cash Per Km',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Cash Per Km must be at least 0',
+                  pattern: 'Cash Per Km must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'additionalFuelAvgKmPerLtr',
+              label: 'Additional Fuel Average Km Per Litre',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Additional Fuel Average Km Per Litre must be at least 0',
+                  pattern: 'Additional Fuel Average Km Per Litre must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'remarks',
+              label: 'Remark',
+              placeholder: 'Enter Remark',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+                },
+                errorMessages: {
+                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                }
+              },
+              specialCase: ".,-",
+              transformType: 'capitalize'
             },
           ]
         }

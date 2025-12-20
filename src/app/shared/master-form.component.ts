@@ -80,7 +80,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType'].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -393,7 +393,9 @@ export class MasterFormComponent implements OnInit {
       'fleet Traffic': '/master/party/fleet-traffic',
       'HSN Code': '/master/item/hsncode',
       'employee': '/master/config/employee',
-      'gsrn': '/procurement/gsrn'
+      'gsrn': '/procurement/gsrn',
+      'dailyFuelRate': '/master/party/daily-fuel-rate',
+      'tripAdvanceBudgetMatrix': '/master/party/trip-advance-budget-matrix'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
