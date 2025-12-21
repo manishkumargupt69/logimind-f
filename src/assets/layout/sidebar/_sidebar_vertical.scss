@@ -130,6 +130,7 @@
                     color: var(--active-menuitem-text-color);
                     background-color: var(--active-menuitem-bg);
                     border-left-color: var(--active-menuitem-text-color);
+                    filter: brightness(0.92);
                 }
 
                 &:hover {
@@ -257,6 +258,31 @@
     }
 }
 
+/* Level 1 (Main menu) background color */
+ .layout-sidebar .layout-menu ul ul {
+     background-color: #e3ffb6;
+ }
+
+/* Level 2 background color */
+.layout-sidebar .layout-menu ul ul ul {
+    background-color: #ffb1dc;
+}
+
+/* Level 3 background color */
+.layout-sidebar .layout-menu ul ul ul ul {
+    background-color: #b5c1ff;
+}
+
+/* Level 4 background color */
+.layout-sidebar .layout-menu ul ul ul ul ul {
+    background-color: #ffc2c2;
+}
+
+/* Level 5 background color */
+.layout-sidebar .layout-menu ul ul ul ul ul ul {
+    background-color: #baffc8;
+}
+
 /* Optional: Add vertical connection lines for better hierarchy visualization */
 .layout-sidebar .layout-menu ul ul li {
     position: relative;
@@ -275,11 +301,11 @@
 }
 
 .layout-sidebar .layout-menu ul ul li li::after {
-    left: 3rem;
+    left: 1rem;
 }
 
 .layout-sidebar .layout-menu ul ul li li li::after {
-    left: 4rem;
+    left: 3rem;
 }
 
 .layout-sidebar .layout-menu ul ul li li li li::after {
@@ -287,7 +313,7 @@
 }
 
 .layout-sidebar .layout-menu ul ul li li li li li::after {
-    left: 6rem;
+    left: 7rem;
 }
 
 /* Smooth scrollbar styling */
