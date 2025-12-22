@@ -1,4 +1,4 @@
-import { Component, OnInit,Input } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -68,7 +68,7 @@ export class MasterFormComponent implements OnInit {
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
-      const master = this.masterConfig[this.master]||{};
+      const master = this.masterConfig[this.master] || {};
       if (Object.keys(master).length) this.getMasterData(master);
     } else {
       // Handle direct URL access - extract master from URL path
@@ -94,19 +94,19 @@ export class MasterFormComponent implements OnInit {
         // For direct access, try to construct a reasonable return URL
         this.returnUrl = '/' + urlSegments.slice(0, masterIndex + 1).join('/');
       } else {
-       const url =this.fromUrl|| '/dashboards';
-      //  this.router.navigate([url]);
+        const url = this.fromUrl || '/dashboards';
+        //  this.router.navigate([url]);
       }
     }
   }
   ngOnInit() {
-    if(this.selectedData?.id){
+    if (this.selectedData?.id) {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue =  this.selectedData || {};
-       this.returnUrl = this.fromUrl || '/dashboards';
+      this.initialValue = this.selectedData || {};
+      this.returnUrl = this.fromUrl || '/dashboards';
       this.viewOnly = this.isReadOnly;
-      const master = this.masterConfig[this.master]||{};
+      const master = this.masterConfig[this.master] || {};
       this.returnUrl = this.fromUrl || this.returnUrl;
       if (Object.keys(master).length) this.getMasterData(master);
     }
@@ -148,7 +148,9 @@ export class MasterFormComponent implements OnInit {
           },
           prDetails: {
             include: {
-              item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+              itemGroup: {select : { nameCode: true } },
+              itemSubGroup: {select : { nameCode: true } },
+              item: {select : { nameCode: true } },
               preferredVendor: { select: { nameCode: true } }
             }
           }
