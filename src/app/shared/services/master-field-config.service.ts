@@ -16708,6 +16708,26 @@ export class MasterFieldConfigService {
               placeholder: 'Select Date'
             },
             {
+              name: 'vehicleIdentifier',
+              label: 'Vehicle Identifier Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: false,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select type'
+                }
+              },
+              options: [
+                { label: 'Vehicle Number', value: 'VEHICLE_NUMBER' },
+                { label: 'Vehicle Type', value: 'VEHICLE_TYPE' }
+              ],
+              placeholder: 'type'
+            },
+            {
               name: 'vehicleNumber',
               label: 'Vehicle Number',
               colClass: 'col-span-3',
@@ -16725,7 +16745,8 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercaseWithNumbers',
               placeholder: 'e.g. DL01AB1234',
-              specialCase: '-'
+              specialCase: '-',
+              showWhen: { field: 'vehicleIdentifier', value: 'VEHICLE_NUMBER' }
             },
             {
               name: 'vehicleTypeId',
@@ -16748,7 +16769,8 @@ export class MasterFieldConfigService {
                 optionLabel: 'vehicleType',
                 optionValue: 'id'
               },
-              placeholder: 'Enter vehicle type'
+              placeholder: 'Enter vehicle type',
+              showWhen: { field: 'vehicleIdentifier', value: 'VEHICLE_TYPE' }
             },
             {
               name: 'serviceTypeId',
