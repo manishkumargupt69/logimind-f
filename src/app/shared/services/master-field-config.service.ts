@@ -13466,6 +13466,7 @@ export class MasterFieldConfigService {
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
+                          filters: { goodsService: { codeValue: "Goods" } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
@@ -13650,22 +13651,52 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessage: {
+                  required: 'Item group id required'
+                }
               },
-              validations: {
-                required: true
-              },
-              errorMessages: {
-                required: 'Item group is required'
-              },
-              placeholder: 'Select Item Group',
+              placeholder: 'e.g., Spare',
               options: {
                 type: 'dynamic',
                 endpoint: 'itemGroup/search-itemGroup',
                 optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'itemSubGroupId',
+              label: 'Item Sub Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessage: {
+                  required: 'Item sub group is required'
+                }
               },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dependent',
+                endpoint: 'itemSubGroup/search-itemSubGroup',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                parentField: 'itemGroupId',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
             },
             {
               name: 'deliveryLocationId',
@@ -13724,10 +13755,11 @@ export class MasterFieldConfigService {
                       linkKey: 'item', // 🔑 This identifies related fields
                       options: {
                         type: 'dependent',
-                        parentField: 'itemGroupId',
+                        parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
                         payload: {
                           include: { uom: { select: { codeValue: true } } },
+                          filters: { goodsService: { codeValue: "Goods" } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
@@ -15472,7 +15504,8 @@ export class MasterFieldConfigService {
                       placeholder: 'Select an item',
                       linkKey: 'item',
                       options: {
-                        type: 'dynamic',
+                        type: 'dependent',
+                        parentField: 'itemSubGroupId && itemNatureId',
                         endpoint: 'item/search-item',
                         payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
