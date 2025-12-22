@@ -1,5 +1,6 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, OnInit, Input } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit, Input, NgModule } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { UtilityService } from '../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
@@ -10,6 +11,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { ProcurementService } from '../procurement.service';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
 import {ContractFormComponent} from '../../master/party/customer-contract/contract-form/contract-form.component';
 import {MasterFormComponent} from '@/shared/master-form.component';
@@ -18,7 +20,7 @@ import {MasterFormComponent} from '@/shared/master-form.component';
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -42,6 +44,10 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   fromPage = '';
   masterType='';
   returnUrl = this.router.url;
+  showRemarksDialog = false;
+  remarks = '';
+  dialogType: 'approve' | 'reject' = 'approve';
+  private selectedId = '';
 
   get enableApproval() {
     const selected = this.selectedRow;
@@ -85,23 +91,59 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.openHyperlinkDialog = false;
     this.selectedRow = null;
   }
-
-  onAddApproval() {
-    let id = '';
-    if (Array.isArray(this.selectedRow)) {
-      if (this.selectedRow.length !== 1) {
-        this.utilityService.openSnackBar('Please select exactly one row to approve.');
-        return;
-      }
-      id = this.selectedRow[0]?.id;
-    } else {
-      id = this.selectedRow?.id;
-    }
-    if (!id) {
-      this.utilityService.openSnackBar('No row selected for approval.');
+  
+onAddApproval() {
+  let id = '';
+  if (Array.isArray(this.selectedRow)) {
+    if (this.selectedRow.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to approve.');
       return;
     }
-    this.process_Service.approveById(id).subscribe({
+    id = this.selectedRow[0]?.id;
+  } else {
+    id = this.selectedRow?.id;
+  }
+  if (!id) {
+    this.utilityService.openSnackBar('No row selected for approval.');
+    return;
+  }
+  
+  this.selectedId = id;
+  this.dialogType = 'approve';
+  this.showRemarksDialog = true;
+}
+
+onRejectApproval() {
+  let id = '';
+  if (Array.isArray(this.selectedRow)) {
+    if (this.selectedRow.length !== 1) {
+      this.utilityService.openSnackBar('Please select exactly one row to reject.');
+      return;
+    }
+    id = this.selectedRow[0]?.id;
+  } else {
+    id = this.selectedRow?.id;
+  }
+  if (!id) {
+    this.utilityService.openSnackBar('No row selected for reject.');
+    return;
+  }
+  
+  this.selectedId = id;
+  this.dialogType = 'reject';
+  this.showRemarksDialog = true;
+}
+
+submitRemarks() {
+  if (!this.remarks || this.remarks.trim() === '') {
+    this.utilityService.openSnackBar('Remarks are mandatory.');
+    return;
+  }
+
+  const payload = { remarks: this.remarks };
+
+  if (this.dialogType === 'approve') {
+    this.process_Service.approveById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
           this.utilityService.openSnackBar(response?.message || 'Approval failed.');
@@ -109,29 +151,16 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           this.utilityService.openSnackBar(response?.message || 'Approved successfully.');
           this.getData(this.lastPayload);
         }
+        this.closeRemarksDialog();
       },
       error: (err) => {
         const msg = err?.error?.message || 'Approval failed.';
         this.utilityService.openSnackBar(msg);
+        this.closeRemarksDialog();
       }
     });
-  }
-  onRejectApproval() {
-    let id = '';
-    if (Array.isArray(this.selectedRow)) {
-      if (this.selectedRow.length !== 1) {
-        this.utilityService.openSnackBar('Please select exactly one row to reject.');
-        return;
-      }
-      id = this.selectedRow[0]?.id;
-    } else {
-      id = this.selectedRow?.id;
-    }
-    if (!id) {
-      this.utilityService.openSnackBar('No row selected for reject.');
-      return;
-    }
-    this.process_Service.rejectById(id).subscribe({
+  } else {
+    this.process_Service.rejectById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
           this.utilityService.openSnackBar(response?.message);
@@ -139,13 +168,26 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           this.utilityService.openSnackBar(response?.message);
           this.getData(this.lastPayload);
         }
+        this.closeRemarksDialog();
       },
       error: (err) => {
         const msg = err?.error?.message;
         this.utilityService.openSnackBar(msg);
+        this.closeRemarksDialog();
       }
     });
   }
+}
+
+closeRemarksDialog() {
+  this.showRemarksDialog = false;
+  this.remarks = '';
+  this.selectedId = '';
+}
+
+getDialogHeader(): string {
+  return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
+}
 
   // Table & Data Properties
   rowData: any[] = [];
