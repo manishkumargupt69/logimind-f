@@ -13587,25 +13587,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'rfqNumber',
-              label: 'RFQ Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: 0,
-                },
-                errorMessages: {
-                  required: 'RFQ number is required',
-                  min: 'RFQ number must be a positive number',
-                }
-              },
-              placeholder: 'e.g. 0001',
-              transformType: 'numbers-only'
-            },
-            {
               name: 'rfqDate',
               label: 'RFQ Date',
               colClass: 'col-span-3',
