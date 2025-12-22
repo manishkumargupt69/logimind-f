@@ -104,7 +104,9 @@ export class PurchaserequisitionComponent {
         },
         prDetails: {
           include: {
-            item: { select: { itemGroup: { select: { nameCode: true } }, nameCode: true } },
+            itemGroup: {select : { nameCode: true } },
+            itemSubGroup: {select : { nameCode: true } },
+            item: {select : { nameCode: true } },
             preferredVendor: { select: { nameCode: true } }
           }
         }
