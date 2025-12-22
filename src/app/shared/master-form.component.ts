@@ -24,6 +24,7 @@ import { CommonModule } from '@angular/common';
       [master]="master"
       [isAddMode]="isAddMode"
       [showSubmitButton]="showSubmitButton"
+      [disableAllDynamicOptions]="!isAddMode"
       [viewOnly]="viewOnly"
       (formSubmit)="formSubmit($event)"
       (formCancel)="formCancel()"
