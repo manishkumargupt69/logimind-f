@@ -114,7 +114,7 @@ export class GsrnComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         gsrnLot: true,
-        status: {select : {codeValue: true}},
+        status: { select: { codeValue: true } },
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
@@ -126,7 +126,9 @@ export class GsrnComponent {
         branch: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         gsrnBasis: { select: { codeValue: true } },
-        po: { select: { poCode: true } }
+        po: { select: { poCode: true } },
+        itemGroup: { select: { nameCode: true } },
+        itemSubGroup: { select: { nameCode: true } }
       },
       ...extra
     };
