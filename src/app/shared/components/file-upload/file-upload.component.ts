@@ -79,6 +79,10 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   endpoints = {
     DELETE_IMAGE: `document/delete`
   }
+  
+  // Cache for safe URLs to prevent re-sanitization and blinking
+  private safeUrlCache = new Map<string, SafeResourceUrl>();
+  
   ngOnChanges(changes: SimpleChanges) {
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       // Map backend files (edit mode) to UploadedFile shape if needed
@@ -130,6 +134,8 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
           attachmentUrl: file.attachmentUrl
         };
       });
+      // Clear cache when files change
+      this.safeUrlCache.clear();
       this.emitFilesChange();
     }
   }
@@ -169,6 +175,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   // Preview modals
   filePreviewVisible: boolean = false;
   currentPreviewFile: UploadedFile | null = null;
+  currentPreviewSafeUrl: SafeResourceUrl | null = null;
 
   // Document form
   documentForm: FormGroup;
@@ -258,6 +265,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     this.destroy$.next();
     this.destroy$.complete();
     this.cleanupObjectURLs();
+    this.safeUrlCache.clear();
   }
 
   /**
@@ -390,6 +398,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     });
     this.cleanupObjectURLs();
     this.selectedFiles = [];
+    this.safeUrlCache.clear();
     this.emitFilesChange();
   }
 
@@ -406,6 +415,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
       }
     });
     this.selectedFiles = this.selectedFiles.filter(file => file.documentType !== documentType);
+    this.safeUrlCache.clear();
     this.emitFilesChange();
   }
 
@@ -523,6 +533,13 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     }
     // Set preview URL for dialog
     this.currentPreviewFile = { ...file, objectURL: previewUrl };
+    
+    // Cache the safe URL to prevent re-sanitization
+    if (previewUrl && !this.safeUrlCache.has(previewUrl)) {
+      this.safeUrlCache.set(previewUrl, this.sanitizer.bypassSecurityTrustResourceUrl(previewUrl));
+    }
+    this.currentPreviewSafeUrl = this.safeUrlCache.get(previewUrl) || null;
+    
     this.filePreviewVisible = true;
     this.filePreview.emit(this.currentPreviewFile);
   }
@@ -530,6 +547,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   closeFilePreview() {
     this.filePreviewVisible = false;
     this.currentPreviewFile = null;
+    this.currentPreviewSafeUrl = null;
   }
 
   downloadFile(file: UploadedFile) {
@@ -572,8 +590,20 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
+  /**
+   * Get cached safe URL or create and cache a new one
+   * This prevents re-sanitization on every change detection cycle
+   */
   getSafeUrl(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    if (!url) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('');
+    }
+    
+    if (!this.safeUrlCache.has(url)) {
+      this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    
+    return this.safeUrlCache.get(url)!;
   }
 
   getDocumentTypeLabel(documentType: string): string {
