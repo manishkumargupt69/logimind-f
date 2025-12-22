@@ -143,10 +143,10 @@ export class ProcurementService {
   getApprovalList(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${APPROVAL_ENDPOINTS.GET_ALL}`, payload);
   }
-  approveById(id: string): Observable<any> {
-    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.APPROVE}${id}`, {});
+  approveById(id: string, payload: any): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.APPROVE}${id}`, payload);
   }
-  rejectById(id: string): Observable<any> {
-    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.REJECT}${id}`, {});
+  rejectById(id: string, payload: any): Observable<any> {
+    return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.REJECT}${id}`, payload);
   }
 }

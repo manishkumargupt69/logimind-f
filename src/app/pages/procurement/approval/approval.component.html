@@ -29,7 +29,51 @@
   (selectionChange)="onSelectionChange($event)"
 >
 </app-master-list>
-<p-confirmDialog></p-confirmDialog>
+
+
+ <!-- Common Remarks Dialog -->
+<p-dialog 
+  [header]="getDialogHeader()" 
+  [(visible)]="showRemarksDialog" 
+  [modal]="true" 
+  [style]="{width: '450px'}"
+  position="top"
+  [baseZIndex]="800"
+  [closable]="false">
+
+  <div class="form-field">
+    <label for="remarks">
+      Remarks <span class="required">*</span>
+    </label>
+    <input 
+      pInputText 
+      id="remarks"
+      [(ngModel)]="remarks"
+      [placeholder]="'Enter ' + dialogType + ' remarks...'"
+      class="w-full"
+    />
+    <div class="error-message" *ngIf="!remarks || remarks.trim() === ''" style="color: red; font-size: 12px; margin-top: 4px;">
+      Remarks are required
+    </div>
+  </div>
+  
+  <ng-template pTemplate="footer">
+    <button 
+      pButton 
+      label="Cancel" 
+      icon="pi pi-times" 
+      class="p-button-text" 
+      (click)="closeRemarksDialog()">
+    </button>
+    <button 
+      pButton 
+      label="Submit" 
+      [disabled]="!remarks"
+      icon="pi pi-check" 
+      (click)="submitRemarks()">
+    </button>
+  </ng-template>
+</p-dialog>
 
 <!-- PrimeNG Dialog -->
   <p-dialog 
@@ -69,3 +113,7 @@
       </p-button>
     </ng-template>
   </p-dialog>
+
+<p-confirmDialog></p-confirmDialog>
+
+ 

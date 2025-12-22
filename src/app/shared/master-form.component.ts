@@ -68,6 +68,8 @@ export class MasterFormComponent implements OnInit {
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
+      const master = this.masterConfig[this.master]||{};
+      if (Object.keys(master).length) this.getMasterData(master);
     } else {
       // Handle direct URL access - extract master from URL path
       const urlSegments = this.router.url.split('/');
