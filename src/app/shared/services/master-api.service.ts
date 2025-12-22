@@ -76,7 +76,9 @@ import {
   ACCESS_MANAGEMENT_ENDPOINTS,
   ACCESS_MANAGEMENT_TABLE_ENDPOINTS,
   HSN_CODE_ENDPOINTS,
-  EMPLOYEE_ENDPOINTS
+  EMPLOYEE_ENDPOINTS,
+  DAILY_FUEL_RATE_ENDPOINTS,
+  TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -161,7 +163,9 @@ export class MasterApiService {
       'codeType': CODETYPE_ENDPOINTS,
       'fleet Traffic': Fleet_TRAFFIC_ENDPOINTS,
       'HSN Code': HSN_CODE_ENDPOINTS,
-      'employee': EMPLOYEE_ENDPOINTS
+      'employee': EMPLOYEE_ENDPOINTS,
+      'dailyFuelRate': DAILY_FUEL_RATE_ENDPOINTS,
+      'tripAdvanceBudgetMatrix': TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS
     };
 
     return endpointMap[master] || null;
