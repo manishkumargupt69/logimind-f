@@ -11129,21 +11129,29 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'prefix',
-              label: 'Prefix Name',
+              name: 'typeId',
+              label: 'Document Type',
+              type: 'select',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Prefix name is required'
+                  required: 'Please select a prefix type',
                 },
+
               },
-              placeholder: 'Name',
-              transformType: 'capitalize',
+              placeholder: 'Select Prefix Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Prefix Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
             {
               name: 'branchId',
@@ -11172,33 +11180,57 @@ export class MasterFieldConfigService {
               },
             },
             {
-              name: 'typeId',
-              label: 'Prefix Type',
-              type: 'select',
+              name: 'prefix',
+              label: 'Prefix',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Please select a prefix type',
+                  required: 'Prefix name is required'
                 },
-
               },
-              placeholder: 'Select Prefix Type',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Prefix Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
+              placeholder: 'Name',
+              transformType: 'capitalize',
             },
             {
-              name: 'year',
-              label: 'Year',
+              name: 'padding',
+              label: 'Padding',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 1
+                },
+                errorMessages: {
+                  required: 'Padding is required',
+                  min: 'Padding must be at least 1'
+                }
+              },
+              placeholder: 'Enter Padding',
+            },
+            {
+              name: 'suffix',
+              label: 'Suffix',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Enter Suffix',
+              transformType: 'capitalize',
+            },
+            {
+              name: 'day',
+              label: 'Day',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -11207,10 +11239,9 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
-              placeholder: 'Select Year',
+              placeholder: 'Select Day',
               options: [
-                { label: 'YYYY', value: 'YYYY' },
-                { label: 'YY', value: 'YY' },
+                { label: 'DD', value: 'DD' }
               ]
             },
             {
@@ -11231,8 +11262,8 @@ export class MasterFieldConfigService {
               ]
             },
             {
-              name: 'day',
-              label: 'Day',
+              name: 'year',
+              label: 'Year',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -11241,9 +11272,10 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
-              placeholder: 'Select Day',
+              placeholder: 'Select Year',
               options: [
-                { label: 'DD', value: 'DD' }
+                { label: 'YYYY', value: 'YYYY' },
+                { label: 'YY', value: 'YY' },
               ]
             },
             {
@@ -11281,38 +11313,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter End Number',
-            },
-            {
-              name: 'padding',
-              label: 'Padding',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: 1
-                },
-                errorMessages: {
-                  required: 'Padding is required',
-                  min: 'Padding must be at least 1'
-                }
-              },
-              placeholder: 'Enter Padding',
-            },
-            {
-              name: 'suffix',
-              label: 'Suffix',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                }
-              },
-              placeholder: 'Enter Suffix',
-              transformType: 'capitalize',
             }
           ],
         },
