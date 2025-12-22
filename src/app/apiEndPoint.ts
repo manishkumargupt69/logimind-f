@@ -678,3 +678,17 @@ export const GET_TABLE_SETTINGS = {
     GET_ALL: `tableSetting/search-tableSetting`,
     GET_DETAIL : `tableSetting/get-effective-setting`
 }
+export const DAILY_FUEL_RATE_ENDPOINTS = {
+    GET_ALL: 'dailyFuelRate/search-dailyFuelRate',
+    ADD: 'dailyFuelRate/add-dailyFuelRate',
+    UPDATE: 'dailyFuelRate/update-dailyFuelRate',
+    DELETE: 'dailyFuelRate/delete-dailyFuelRate',
+    GET_DETAIL: 'dailyFuelRate/details-dailyFuelRate'
+};
+export const TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS = {
+    GET_ALL: 'tripAdvanceBudgetMatrix/search-tripAdvanceBudgetMatrix',
+    ADD: 'tripAdvanceBudgetMatrix/add-tripAdvanceBudgetMatrix',
+    UPDATE: 'tripAdvanceBudgetMatrix/update-tripAdvanceBudgetMatrix',
+    DELETE: 'tripAdvanceBudgetMatrix/delete-tripAdvanceBudgetMatrix',
+    GET_DETAIL: 'tripAdvanceBudgetMatrix/details-tripAdvanceBudgetMatrix'
+};

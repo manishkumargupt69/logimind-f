@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -268,6 +268,53 @@ export class PartyService {
   addFleetTraffic(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${Fleet_TRAFFIC_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // daily fuel rate api
+  getDailyFuelRate(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${DAILY_FUEL_RATE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  addDailyFuelRate(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${DAILY_FUEL_RATE_ENDPOINTS['ADD']}`, data
+    );
+  }
+  updateDailyFuelRate(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${DAILY_FUEL_RATE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+  deleteDailyFuelRate(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${DAILY_FUEL_RATE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  // trip advance budget matrix
+    getTripAdvanceBudgetMatrix(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteTripAdvanceBudgetMatrix(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateTripAdvanceBudgetMatrix(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addTripAdvanceBudgetMatrix(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['ADD']}`, data
     );
   }
 
