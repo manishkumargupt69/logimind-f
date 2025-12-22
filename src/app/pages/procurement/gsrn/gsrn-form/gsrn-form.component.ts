@@ -27,6 +27,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
+import { OrgService } from '@/pages/master/org/org.service';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -60,17 +61,28 @@ export class GsrnFormComponent implements OnInit {
       isPo: [null, Validators.required],
       poId: [null],
       vendorId: [null, Validators.required],
+      itemGroupId: [null],
+      itemSubGroupId: [null],
       itemNatureId: [null, Validators.required],
       branchId: [null, Validators.required],
       storeId: [null, Validators.required],
       gsrnDate: [null, Validators.required],
       gsrnBasisId: [null, Validators.required],
-      deliveryChallan: ['', [Validators.pattern('^[A-Za-z0-9\\-\\s]+$')]],
+      deliveryChallan: ['', [Validators.pattern('^[A-Za-z0-9\-\s]+$')]],
       deliveryChallanDate: [null],
-      invoice: ['', [Validators.pattern('^[A-Za-z0-9\\-\\s]+$')]],
+      invoice: ['', [Validators.pattern('^[A-Za-z0-9\-\s]+$')]],
       invoiceDate: [null],
       description: [''],
       gsrnDetails: this.fb.array([])
+    });
+    this.gsrnForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
+      if (itemGroupId) {
+        this.loadItemSubGroupOptions(itemGroupId);
+        this.gsrnForm.get('itemSubGroupId')?.setValue(null);
+      } else {
+        this.itemSubGroupOptions = [];
+        this.gsrnForm.get('itemSubGroupId')?.setValue(null);
+      }
     });
     this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
     this.loadPoOptions();
@@ -80,7 +92,16 @@ export class GsrnFormComponent implements OnInit {
     this.loadStoreOptions();
     this.loadGsrnBasisOptions();
     this.loadItemStatusOptions();
-    this.loadItemOptions();
+    // this.loadItemOptions();
+    this.loadItemGroupOptions();
+    this.gsrnForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
+      this.loadItemOptions();
+      this.gsrnForm.get('itemId')?.setValue(null);
+    });
+    this.gsrnForm.get('itemNatureId')?.valueChanges.subscribe(() => {
+      this.loadItemOptions();
+      this.gsrnForm.get('itemId')?.setValue(null);
+    });
     this.gsrnDetailsInputForm.get('gsrnQty')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('gsrnRate')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
@@ -107,10 +128,17 @@ export class GsrnFormComponent implements OnInit {
     this.gsrnForm.get('poId')?.valueChanges.subscribe((poId) => {
       if (this.gsrnForm.get('isPo')?.value && poId) {
         const selected = this.poOptions.find(po => po.value === poId);
-        console.log('Selected PO:', selected);
         if (selected && selected.fullData && selected.fullData.PODetails) {
           this.selectedPo = selected.fullData;
           this.setGsrnDetailsFromPo(selected.fullData.PODetails);
+          if ( selected.fullData.itemNature.codeValue) {
+            const matchedNature = this.itemNatureOptions.find(
+              (opt: any) => opt.label === selected.fullData.itemNature.codeValue
+            );
+            if (matchedNature) {
+              this.gsrnForm.patchValue({ itemNatureId: matchedNature.value });
+            }
+          }
         }
       } else {
         this.selectedPo = null;
@@ -131,6 +159,8 @@ export class GsrnFormComponent implements OnInit {
   ]
   poOptions: any[] = [];
   vendorOptions: any[] = [];
+  itemGroupOptions: any[] = [];
+  itemSubGroupOptions: any[] = [];
   itemNatureOptions: any[] = [];
   branchOptions: any[] = [];
   storeOptions: any[] = [];
@@ -188,7 +218,8 @@ export class GsrnFormComponent implements OnInit {
     private partyService: PartyService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
-    private itemService: ItemService
+    private itemService: ItemService,
+    private orgService: OrgService
   ) {
     this.gsrnForm = this.fb.group({});
     this.gsrnDetailsInputForm = this.fb.group({
@@ -216,6 +247,7 @@ export class GsrnFormComponent implements OnInit {
       sortOrder: 'asc',
       include: {
         PODetails: { include: { lineStatus: { select: { codeValue: true } } } },
+        itemNature: { select: { codeValue: true } },
       }
     }).subscribe((res: any) => {
       this.poOptions = (res?.data?.data || []).map((item: any) => ({
@@ -244,6 +276,70 @@ export class GsrnFormComponent implements OnInit {
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.vendorOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
+      }));
+    });
+  }
+
+  loadItemGroupOptions() {
+    this.orgService.getItemGroup({
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
+      }));
+    });
+  }
+
+  loadItemSubGroupOptions(itemGroupId?: string) {
+    const params: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (itemGroupId) {
+      params.filters = { itemGroupId };
+    }
+    this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+      this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
+      }));
+    });
+  }
+
+  onItemGroupDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    this.orgService.getItemGroup({
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: searchTerm ? { nameCode: { $regex: searchTerm, $options: 'i' } } : undefined
+    }).subscribe((res: any) => {
+      this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
+      }));
+    });
+  }
+
+  onItemSubGroupDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const itemGroupId = this.gsrnForm.get('itemGroupId')?.value;
+    const params: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {}
+    };
+    if (itemGroupId) {
+      params.filters.itemGroupId = itemGroupId;
+    }
+    if (searchTerm) {
+      params.filters.nameCode = { $regex: searchTerm, $options: 'i' };
+    }
+    this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+      this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id
       }));
@@ -296,7 +392,24 @@ export class GsrnFormComponent implements OnInit {
   }
 
   loadItemOptions() {
-    this.itemService.getItem({ include: { uom: { select: { codeValue: true } }, oem: { select: { nameCode: true } } }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+    const itemSubGroupId = this.gsrnForm?.get('itemSubGroupId')?.value;
+    const itemNatureId = this.gsrnForm?.get('itemNatureId')?.value;
+    const filters: any = {};
+    if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
+    if (itemNatureId) {
+      // Find the selected codeValue from itemNatureOptions
+      const selectedNature = this.itemNatureOptions.find((n: any) => n.value === itemNatureId);
+      if (selectedNature && selectedNature.label) {
+        filters.goodsService = { codeValue: selectedNature.label };
+      }
+    }
+    const params: any = {
+      include: { uom: { select: { codeValue: true } }, oem: { select: { nameCode: true } },goodsService: { select: { codeValue: true } } },
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (Object.keys(filters).length > 0) params.filters = filters;
+    this.itemService.getItem(params).subscribe((res: any) => {
       this.itemOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id,
@@ -602,6 +715,8 @@ export class GsrnFormComponent implements OnInit {
         isPo: data.isPo ?? null,
         poId: data.poId ?? null,
         vendorId: data.vendorId ?? null,
+        itemGroupId: data.itemGroupId ?? null,
+        itemSubGroupId: data.itemSubGroupId ?? null,
         itemNatureId: data.itemNatureId ?? null,
         branchId: data.branchId ?? null,
         storeId: data.storeId ?? null,
