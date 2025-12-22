@@ -143,6 +143,16 @@
                     (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
+                <label for="km" class="form-label">KMs</label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km"
+                    type="number" step="0.01" min="0" class="form-input" placeholder="KMs" />
+            </div>
+            <div class="form-field col-span-3">
+                <label for="transitTime" class="form-label">Transit Time(hrs.)</label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="transitTime"
+                    type="number" step="0.01" min="0" class="form-input" placeholder="Transit Time" />
+            </div>
+            <div class="form-field col-span-3">
                 <label for="startDate" class="form-label">Start Date</label>
                 <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
                     placeholder="Select Start Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
@@ -201,8 +211,6 @@
             <p-table [value]="rateCharts.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>Rate Basis</th>
-                        <th>Charge Type</th>
                         <th>Service</th>
                         <th>Sub Service</th>
                         <th>Material Type</th>
@@ -210,16 +218,18 @@
                         <th>Geo Type</th>
                         <th>From Geo Name</th>
                         <th>To Geo Name</th>
+                        <th>KMs</th>
+                        <th>Transit Time (hrs.)</th>
                         <th>Start Date</th>
                         <th>End Date</th>
+                        <th>Rate Basis</th>
+                        <th>Charge Type</th>
                         <th>Freight Rate</th>
                         <th>Actions</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-rate let-i="rowIndex">
                     <tr>
-                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
-                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                         <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
                         <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
                         <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
@@ -227,8 +237,12 @@
                         <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
                         <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
                         <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
+                        <td>{{ rate.value.km }}</td>
+                        <td>{{ rate.value.transitTime }}</td>
                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
+                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                         <td>{{ rate.value.freightRate }}</td>
                         <td>
                             <div class="action-btn-group">
