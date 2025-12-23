@@ -13872,7 +13872,7 @@ export class MasterFieldConfigService {
                         endpoint: 'vendor/search-vendor',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { isErpIdCreated: true } }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { } }
                       },
                     },
                     {
@@ -13961,23 +13961,6 @@ export class MasterFieldConfigService {
                         pattern: 'Invalid email format'
                       },
                       placeholder: 'Enter email address'
-                    },
-                    {
-                      name: 'statusId',
-                      label: 'Status',
-                      type: 'select',
-                      validations: { required: false },
-                      hidden: false,
-                      showInEdit: true,
-                      showInAdd: false,
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'RfqResponseStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Status'
                     },
                   ],
                   defaultData: [],

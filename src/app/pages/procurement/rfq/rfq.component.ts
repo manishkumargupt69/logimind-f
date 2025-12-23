@@ -165,7 +165,6 @@ export class RfqComponent {
         rfqSupplier: {
           include: {
             rfqResponse: true,
-            status: { select: { codeValue: true } },
             vendor: { select: { nameCode: true, name: true, address1: true } }
           }
         },
