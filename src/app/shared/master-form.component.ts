@@ -173,7 +173,6 @@ export class MasterFormComponent implements OnInit {
           rfqSupplier: {
             include: {
               rfqResponse: true,
-              status: { select: { codeValue: true } },
               vendor: { select: { nameCode: true, name: true, address1: true } }
             }
           },
