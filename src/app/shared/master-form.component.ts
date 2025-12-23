@@ -199,7 +199,6 @@ export class MasterFormComponent implements OnInit {
           vendor: { select: { nameCode: true } },
           itemNature: { select: { codeValue: true } },
           itemGroup: { select: { nameCode: true } },
-          itemSubGroup: { select: { nameCode: true } },
           paymentTerm: { select: { name: true } },
           paymentMode: { select: { codeValue: true } },
           deliveryMode: { select: { codeValue: true } },
@@ -207,7 +206,14 @@ export class MasterFormComponent implements OnInit {
           poPaymentStatus: { select: { codeValue: true } },
           PODetails: {
             include: {
-              lineStatus: { select: { codeValue: true } }
+              lineStatus: { select: { codeValue: true } },
+              itemSubGroup: { select: { nameCode: true } },
+              item: {
+                    select: {
+                        nameCode: true,
+                        hsnSacCode: true,
+                    }
+                }
             }
           }
         }

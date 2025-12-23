@@ -83,17 +83,19 @@ export class DynamicOptionsService {
     if (!endpoint) return of([]);
 
     // Always merge the include payload for uom and preferredVendor
-    let requestPayload: any = {
-      filters: {
-        [payloadKey]: { equals: filterValue }
-      }
-    };
+    let requestPayload: any = {};
 
     // If fieldOptions.payload exists, merge it
     if (fieldOptions.payload && typeof fieldOptions.payload === 'object') {
       requestPayload = {
         ...requestPayload,
         ...fieldOptions.payload
+      };
+    }
+    if (filterValue) {
+      requestPayload.filters = {
+        ...requestPayload.filters,
+        [payloadKey]: { equals: filterValue }
       };
     }
     return this.http.post(`${this.baseUrl}${endpoint}`, requestPayload).pipe(
