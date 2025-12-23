@@ -118,7 +118,8 @@ export class GsrnComponent {
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } }
+            itemStatus: { select: { codeValue: true } },
+            itemSubGroup: { select: { nameCode: true } }
           }
         },
         vendor: { select: { nameCode: true } },
@@ -128,7 +129,6 @@ export class GsrnComponent {
         gsrnBasis: { select: { codeValue: true } },
         po: { select: { poCode: true } },
         itemGroup: { select: { nameCode: true } },
-        itemSubGroup: { select: { nameCode: true } }
       },
       ...extra
     };
