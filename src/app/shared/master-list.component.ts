@@ -107,7 +107,7 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN')  && button1Show"
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey === 'TRIP')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
