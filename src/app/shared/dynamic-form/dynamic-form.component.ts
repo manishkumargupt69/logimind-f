@@ -3634,7 +3634,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // --- Dependent autofill logic for tabular fields after edit ---
     columns.forEach((col: any) => {
       if (col.options?.type === 'dependent' && col.options?.parentField) {
-        const parentValue = this.tabularForms[fieldName]?.get(col.options.parentField)?.value;
+        const parentValue = this.tabularForms[fieldName]?.get(col.options.parentField)?.value || this.form.value[col.options.parentField];
         // If childValue is present, use it for autofill
         const childValue = patchedItem[col.name];
         const fieldKey = `tabular_${fieldName}_${col.name}`;
