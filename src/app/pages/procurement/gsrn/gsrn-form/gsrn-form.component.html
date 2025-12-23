@@ -4,7 +4,7 @@
         <div class="col-span-3 form-field">
             <label for="isPo" class="form-label">PO</label>
             <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
-                optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
+                optionValue="value" placeholder="Select po" (onChange)="onPoOptionChange($event)" [showClear]="true"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">

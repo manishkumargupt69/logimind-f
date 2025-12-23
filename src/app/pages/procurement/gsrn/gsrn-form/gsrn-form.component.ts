@@ -84,8 +84,6 @@ export class GsrnFormComponent implements OnInit {
         this.gsrnDetails.get('itemSubGroupId')?.setValue(null);
       }
     });
-    
-    this.loadPoOptions();
     this.loadVendorOptions();
     this.loadItemNatureOptions();
     this.loadBanchOptions();
@@ -244,6 +242,12 @@ export class GsrnFormComponent implements OnInit {
       itemStatusId: [null, Validators.required],
       remarks: ['']
     });
+  }
+
+  onPoOptionChange(event: any) {
+    if (event.value === true) {
+      this.loadPoOptions();
+    }
   }
 
   loadPoOptions() {
