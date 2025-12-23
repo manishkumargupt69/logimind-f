@@ -165,6 +165,11 @@ export class MasterFormComponent implements OnInit {
           department: { select: { nameCode: true } },
           itemGroup: { select: { nameCode: true } },
           deliveryLocation: { select: { nameCode: true } },
+          pr: {
+            select: {
+              prCode: true
+            }
+          },
           rfqSupplier: {
             include: {
               rfqResponse: true,
@@ -172,11 +177,17 @@ export class MasterFormComponent implements OnInit {
               vendor: { select: { nameCode: true, name: true, address1: true } }
             }
           },
-          rfqItem: {
+           rfqItem: {
             include: {
-              item: { select: { itemCode: true, hsnSacCode: true, itemGroupId: true, itemSubGroupId: true } }
+                itemSubGroup: {select:{nameCode: true}},
+                item: {
+                    select: {
+                        nameCode: true,
+                        hsnSacCode: true,
+                    }
+                }
             }
-          }
+        }
         },
       }
     },

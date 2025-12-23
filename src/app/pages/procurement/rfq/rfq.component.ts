@@ -157,6 +157,11 @@ export class RfqComponent {
         department: { select: { nameCode: true } },
         itemGroup: { select: { nameCode: true } },
         deliveryLocation: { select: { nameCode: true } },
+        pr: {
+          select: {
+            prCode: true
+          }
+        },
         rfqSupplier: {
           include: {
             rfqResponse: true,
@@ -165,9 +170,15 @@ export class RfqComponent {
           }
         },
         rfqItem: {
-          include: {
-            item: { select: { itemCode: true, hsnSacCode: true, itemGroupId: true, itemSubGroupId: true } }
-          }
+            include: {
+                itemSubGroup: {select:{nameCode: true}},
+                item: {
+                    select: {
+                        nameCode: true,
+                        hsnSacCode: true,
+                    }
+                }
+            }
         }
       },
       ...extra
