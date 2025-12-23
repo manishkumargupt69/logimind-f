@@ -29,13 +29,6 @@
                 [showClear]="true"></p-dropdown>
         </div>
         <div class="form-field col-span-3">
-            <label for="itemSubGroupId" class="form-label">Item Sub Group</label>
-            <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
-                optionLabel="label" optionValue="value" placeholder="Select Item Sub Group"
-                class="form-dropdown col-span-3" (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true"
-                [showClear]="true"></p-dropdown>
-        </div>
-        <div class="form-field col-span-3">
             <label for="itemNatureId" class="form-label">Item Nature</label>
             <p-dropdown formControlName="itemNatureId" [options]="itemNatureOptions" [readonly]="isReadOnly"
                 optionLabel="label" optionValue="value" placeholder="Select Item Nature"
@@ -132,6 +125,13 @@
         <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
             [formGroup]="gsrnDetailsInputForm">
             <div class="form-field col-span-3">
+                <label for="itemSubGroupId" class="form-label">Item Sub Group</label>
+                <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
+                    optionLabel="label" optionValue="value" placeholder="Select Item Sub Group"
+                    class="form-dropdown col-span-3" (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true"
+                    [showClear]="true"></p-dropdown>
+            </div>
+            <div class="form-field col-span-3">
                 <label for="itemId" class="form-label">Item</label>
                 <p-dropdown [disabled]="isReadOnly || gsrnForm.get('isPo')?.value === true" [readonly]="isReadOnly || gsrnForm.get('isPo')?.value === true" formControlName="itemId"
                     [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
@@ -224,6 +224,7 @@
                 <ng-template pTemplate="header">
                     <tr>
                         <th>Sr No</th>
+                        <th>Item Sub Group</th>
                         <th>Item</th>
                         <th>Item Code</th>
                         <th>Item Description</th>
@@ -244,7 +245,8 @@
                 <ng-template pTemplate="body" let-detail let-i="rowIndex">
                     <tr>
                         <td>{{ detail.value.srNo }}</td>
-                        <td>{{ getItemLabel(detail.value.itemId) }}</td>
+                        <td>{{ detail?.value?.itemSubGroup?.nameCode || getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
+                        <td>{{ detail?.value?.item?.nameCode || getItemLabel(detail.value.itemId)}}</td>
                         <td>{{ detail.value.itemCode }}</td>
                         <td>{{ detail.value.itemDescription }}</td>
                         <td>{{ detail.value.make }}</td>
@@ -256,7 +258,7 @@
                         <td>{{ detail.value.gsrnUom }}</td>
                         <td>{{ detail.value.gsrnRate }}</td>
                         <td>{{ detail.value.amount }}</td>
-                        <td>{{ getItemStatusLabel(detail.value.itemStatusId) }}</td>
+                        <td>{{ detail?.value?.itemStatus?.codeValue || getItemStatusLabel(detail.value.itemStatusId) }}</td>
                         <td>{{ detail.value.remarks }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">

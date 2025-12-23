@@ -62,7 +62,6 @@ export class GsrnFormComponent implements OnInit {
       poId: [null],
       vendorId: [null, Validators.required],
       itemGroupId: [null],
-      itemSubGroupId: [null],
       itemNatureId: [null, Validators.required],
       branchId: [null, Validators.required],
       storeId: [null, Validators.required],
@@ -75,16 +74,17 @@ export class GsrnFormComponent implements OnInit {
       description: [''],
       gsrnDetails: this.fb.array([])
     });
+    this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
     this.gsrnForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
       if (itemGroupId) {
         this.loadItemSubGroupOptions(itemGroupId);
-        this.gsrnForm.get('itemSubGroupId')?.setValue(null);
+        this.gsrnDetails.get('itemSubGroupId')?.setValue(null);
       } else {
         this.itemSubGroupOptions = [];
-        this.gsrnForm.get('itemSubGroupId')?.setValue(null);
+        this.gsrnDetails.get('itemSubGroupId')?.setValue(null);
       }
     });
-    this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
+    
     this.loadPoOptions();
     this.loadVendorOptions();
     this.loadItemNatureOptions();
@@ -94,14 +94,14 @@ export class GsrnFormComponent implements OnInit {
     this.loadItemStatusOptions();
     // this.loadItemOptions();
     this.loadItemGroupOptions();
-    this.gsrnForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
+    this.gsrnDetailsInputForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
       this.loadItemOptions();
       this.gsrnForm.get('itemId')?.setValue(null);
     });
-    this.gsrnForm.get('itemNatureId')?.valueChanges.subscribe(() => {
-      this.loadItemOptions();
-      this.gsrnForm.get('itemId')?.setValue(null);
-    });
+    // this.gsrnForm.get('itemNatureId')?.valueChanges.subscribe(() => {
+    //   this.loadItemOptions();
+    //   this.gsrnForm.get('itemId')?.setValue(null);
+    // });
     this.gsrnDetailsInputForm.get('gsrnQty')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('gsrnRate')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
@@ -194,6 +194,10 @@ export class GsrnFormComponent implements OnInit {
         srNo: idx + 1,
         itemId: detail.itemId ?? null,
         itemCode: detail.itemCode ?? '',
+        item: detail.item ?? null,
+        itemSubGroup: detail.itemSubGroup ?? null,
+        itemStatus: detail.itemStatus ?? null,
+        itemSubGroupId: detail.itemSubGroupId ?? null,
         itemDescription: detail.itemName ?? '',
         make: detail.make ?? '',
         poUom: detail.Uom ?? '',
@@ -225,6 +229,7 @@ export class GsrnFormComponent implements OnInit {
     this.gsrnDetailsInputForm = this.fb.group({
       srNo: [''],
       itemId: [null, Validators.required],
+      itemSubGroupId: [null,Validators.required],
       itemCode: [''],
       itemDescription: [''],
       make: [''],
@@ -246,7 +251,11 @@ export class GsrnFormComponent implements OnInit {
       sortBy: 'poCode',
       sortOrder: 'asc',
       include: {
-        PODetails: { include: { lineStatus: { select: { codeValue: true } } } },
+        PODetails: { include: { 
+          lineStatus: { select: { codeValue: true } },
+          item: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true } },
+       } },
         itemNature: { select: { codeValue: true } },
       }
     }).subscribe((res: any) => {
@@ -336,7 +345,7 @@ export class GsrnFormComponent implements OnInit {
       params.filters.itemGroupId = itemGroupId;
     }
     if (searchTerm) {
-      params.filters.nameCode = { $regex: searchTerm, $options: 'i' };
+      params.filters.nameCode = { contains: searchTerm };
     }
     this.orgService.getItemSubGroup(params).subscribe((res: any) => {
       this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
@@ -392,7 +401,7 @@ export class GsrnFormComponent implements OnInit {
   }
 
   loadItemOptions() {
-    const itemSubGroupId = this.gsrnForm?.get('itemSubGroupId')?.value;
+    const itemSubGroupId = this.gsrnDetailsInputForm?.get('itemSubGroupId')?.value;
     const itemNatureId = this.gsrnForm?.get('itemNatureId')?.value;
     const filters: any = {};
     if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
@@ -565,6 +574,7 @@ export class GsrnFormComponent implements OnInit {
       srNo: detail.srNo,
       itemId: detail.itemId,
       itemCode: detail.itemCode,
+      itemSubGroupId: detail.itemSubGroupId,
       itemDescription: detail.itemDescription,
       make: detail.make,
       poUom: detail.poUom,
@@ -610,6 +620,7 @@ export class GsrnFormComponent implements OnInit {
         srNo: this.gsrnDetailsInputForm.value.srNo,
         itemId: this.gsrnDetailsInputForm.value.itemId,
         itemCode: this.gsrnDetailsInputForm.value.itemCode,
+        itemSubGroupId: this.gsrnDetailsInputForm.value.itemSubGroupId,
         itemDescription: this.gsrnDetailsInputForm.value.itemDescription,
         make: this.gsrnDetailsInputForm.value.make,
         poUom: this.gsrnDetailsInputForm.value.poUom,
@@ -696,6 +707,7 @@ export class GsrnFormComponent implements OnInit {
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
+            itemSubGroup: { select: { nameCode: true } },
             itemStatus: { select: { codeValue: true } }
           }
         },
@@ -716,7 +728,6 @@ export class GsrnFormComponent implements OnInit {
         poId: data.poId ?? null,
         vendorId: data.vendorId ?? null,
         itemGroupId: data.itemGroupId ?? null,
-        itemSubGroupId: data.itemSubGroupId ?? null,
         itemNatureId: data.itemNatureId ?? null,
         branchId: data.branchId ?? null,
         storeId: data.storeId ?? null,
@@ -735,6 +746,10 @@ export class GsrnFormComponent implements OnInit {
           srNo: idx + 1,
           itemId: row.itemId ?? null,
           itemCode: row.itemCode ?? '',
+          item: row.item ?? null,
+          itemSubGroup: row.itemSubGroup ?? null,
+          itemStatus: row.itemStatus ?? null,
+          itemSubGroupId: row.itemSubGroupId ?? null,
           itemDescription: row.itemDescription ?? '',
           make: row.make ?? '',
           poUom: row.poUom ?? '',
@@ -759,6 +774,11 @@ export class GsrnFormComponent implements OnInit {
     this.gsrnForm.reset();
     this.gsrnDetails.clear();
     this.gsrnDetailsInputForm.reset();
+  }
+
+  getItemSubGroupLabel(id: number): string {
+    const item = this.itemSubGroupOptions.find(m => m.value === id);
+    return item ? (item.label) : id?.toString() || '';
   }
 
   getItemLabel(id: number): string {
