@@ -33,8 +33,9 @@ export class PrTableComponent {
         ...item,
         itemCode: item.itemCode || item.item?.itemCode || '',
         itemName: item.item?.nameCode || '',
-        itemGroup: item.item?.itemGroup?.nameCode || '',
-        uom: item.uom || item.item?.uom?.nameCode || '',
+        itemGroup: item?.itemGroup?.nameCode || '',
+        itemSubGroup: item?.itemSubGroup?.nameCode || '',
+        uom: item.uom || item?.uom?.nameCode || '',
         prQty: item.qty || item.quantity || '',
         specifications: item.specifications || ''
       }));
@@ -49,6 +50,7 @@ export class PrTableComponent {
       rfqContactName: '',
       rfqContactEmail: '',
       rfqContactPhone: '',
+      prid: this.prRow?.id,
 
       rfqDate: new Date().toISOString(),
       itemGroupId: row?.itemGroupId,
@@ -57,6 +59,7 @@ export class PrTableComponent {
       rfqItem: [
         {
           itemCode: row?.itemCode,
+          itemSubGroupId: row?.itemSubGroupId,
           itemId: row?.itemId,
           specifications: row?.specifications,
           uom: row?.uom,
