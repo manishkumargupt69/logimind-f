@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormGroup, FormArray, Validators, FormControl, FormBuilder } from '@angular/forms';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -9,12 +10,19 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
+import {primeNgModules} from "@/importPrimeNg";
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { environment } from '../../../../../environment/environment';
+import { 
+  QUICK_CODE_ENDPOINTS, 
+  
+} from '../../../../apiEndPoint';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -29,6 +37,9 @@ export class TripComponent implements OnInit, OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
+
+  constructor(private fb: FormBuilder) { }
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -38,9 +49,19 @@ export class TripComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAllocateResource = false;
+  selectedTrip: any = {};
+  resourceAllocationForm!: FormGroup;
+
+  ownershipOptions: any[] = [];
+  driverOptions: any[] = [];
+  vehicleOptions: any[] = [];
+  ownershipType:string = '';
+
 
   moduleName = '';
   componentName = '';
+  openResourceAllocationDialog = false;
 
   columnDefs = [];
   defaultColDef = {
@@ -96,6 +117,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showAllocateResource = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -213,4 +235,75 @@ export class TripComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+  openAllocateResourceDialog(row: any): void {
+    console.log('Opening Resource Allocation Dialog for row:', row);
+    this.selectedTrip = row;
+    this.openResourceAllocationDialog = true;
+    this.initResourceAllocation();
+  }
+
+  initResourceAllocation(): void {
+    console.log('Initializing Resource Allocation');
+    this.resourceAllocationForm = this.fb.group({
+      ownershipType: ['', [Validators.required]],
+      vehicleId: ['', [Validators.required]],
+      driverId: ['', [Validators.required]]
+    });
+    this.loadownershipType();
+  }
+
+
+
+  onOwnershipTypeFilter(event: any): void {
+     this.loadownershipType(event?.filter ?? '');
+  }
+    
+    private loadownershipType(searchTerm: string = ''): void {
+        const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
+        const payload: any = {
+          page: 1,
+          limit: 15,
+          sortBy: 'codeValue',
+          sortOrder: 'asc',
+          filters:{codeType:"OwnershipType"}
+        };
+        if(searchTerm && searchTerm?.length<2){
+          return;
+        }
+        if (searchTerm) {
+          payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+        }
+        this.commonFunctionService.searchDropdown(endpoint, payload)
+          .subscribe((response: any) => {
+            this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
+              label: item.codeValue,
+              value: item.id,
+              data: item
+            }));
+          }, (error: any) => {
+            console.error('Error loading vehicle types:', error);
+            this.ownershipOptions = [];
+          });
+    }
+
+  onOwnershipTypeChange(event: any): void {
+    console.log('Ownership Type changed:', event);
+    this.ownershipType=event?.value;
+    this.resourceAllocationForm.get('vehicleId')?.reset();
+    this.resourceAllocationForm.get('driverId')?.reset();
+  }
+
+  submitResourceAllocation(): void {
+    console.log('Submitting Resource Allocation');
+    this.openResourceAllocationDialog = false;
+    this.selectedTrip = null;
+  }
+
+  closeAllocateResourceDialog(): void {
+    this.openResourceAllocationDialog = false;
+    this.selectedTrip = null;
+  }
+
+
 }
