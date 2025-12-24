@@ -8068,13 +8068,14 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'typeId',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Vendor type is required' }
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
+                // endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'VendorType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
