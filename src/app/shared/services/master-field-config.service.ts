@@ -8068,6 +8068,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'typeId',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Vendor type is required' }
@@ -12418,7 +12419,16 @@ export class MasterFieldConfigService {
               name: 'fleetTrafficId',
               label: 'Fleet Traffic',
               colClass: 'col-span-3',
-              config: { type: 'select', editable: true },
+              config: { 
+                type: 'select', 
+                editable: true, 
+                validations: {
+                  required: true
+                }, 
+                errorMessages: {
+                  required: 'Fleet Traffic is required'
+                }
+              },
               options: {
                 type: 'dynamic',
                 endpoint: 'fleetTraffic/search-fleetTraffic',
