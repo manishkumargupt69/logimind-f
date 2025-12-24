@@ -49,6 +49,10 @@
     
     <div class="dialog-body p-0 bg-gray-50 h-full overflow-auto">
       <div class="card shadow-lg bg-white border-0 h-full flex flex-col">
+        <div class="p-4 border-b border-gray-200">
+          <h6 class="text-md font-bold text-gray-800">Vehicle Type:- {{selectedTrip?.vehicleType?.vehicleType || 'N/A'}}</h6>
+          <h6 class="text-md font-bold text-gray-800">Vehicle Capacity:- {{selectedTrip?.vehicleType?.capacity || 'N/A'}}</h6>
+        </div>
         <p-tabs value="0" scrollable class="flex-1 flex flex-col">
 
             <p-tablist class="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
@@ -93,10 +97,12 @@
                                   formControlName="ownershipType"
                                   placeholder="Select Ownership Type"
                                   (onChange)="onOwnershipTypeChange($event)"
+                                  (onFilter)="onOwnershipTypeFilter($event)"
                                   class="w-full"
                                   optionLabel="label"
                                   [showClear]="true"
                                   optionValue="value"
+                                  [filter]="true"
                                   required="true"
                                   appendTo="body"
                                 >
@@ -108,13 +114,14 @@
 
                               <div *ngIf="ownershipType==='Own'" class="flex flex-col w-full">
                                 <label for="vehicleId" class="mb-2 text-sm font-medium text-gray-700">
-                                  Vehicle Type<span class="text-red-500 ml-0.5">*</span>
+                                  Vehicle<span class="text-red-500 ml-0.5">*</span>
                                 </label>
                                 <p-select 
                                   id="vehicleId" 
                                   [options]="vehicleOptions" 
                                   formControlName="vehicleId"
-                                  placeholder="Select Vehicle Type"
+                                  placeholder="Select Vehicle"
+                                  (onFilter)="onVehicleFilter($event)"
                                   class="w-full"
                                   optionLabel="label"
                                   optionValue="value"
@@ -137,19 +144,21 @@
                                   [options]="driverOptions" 
                                   formControlName="driverId"
                                   placeholder="Select Driver"
+                                  (onFilter)="onDriverFilter($event)"
                                   class="w-full"
                                   optionLabel="label"
                                   optionValue="value"
                                   [required]="true"
-                                  readonly="true"
-                                  [disabled]="true"
+                                  [filter]="true"
+                                  [showClear]="true"
                                   appendTo="body"
                                 >
                                 </p-select>
                                 <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="resourceAllocationForm.get('driverId')?.value===null && resourceAllocationForm.get('driverId')?.touched">
                                   Driver is required
                                 </div>
-                              </div>                              
+                              </div> 
+
                             </div>
                           </form>
                         </div>
