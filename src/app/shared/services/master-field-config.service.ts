@@ -8075,7 +8075,7 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                // endpoint: 'quick/search-generalCode',
+                endpoint: 'quick/search-generalCode',
                 payload: { filters: { codeType: 'VendorType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
