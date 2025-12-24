@@ -3268,6 +3268,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // For multi-selects, patch value after options are loaded
           if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
             // Wait for options to be loaded (simulate async)
+            const key = field.name+'Options';
+            if(this.initialValue?.[key]?.length > 0){
+              this.fieldOptions[field.name] = this.initialValue?.[key] || this.fieldOptions[field.name] || [];
+            }
             setTimeout(() => {
               this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
             }, 200);
@@ -4120,6 +4124,37 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
+   isFormValidForSave(): boolean {
+    if (!this.form) return false;
+
+    const isFormValid = this.form.valid;
+    const hasValidTabularData = this.hasValidTabularData();
+    const hasFormControls = Object.keys(this.form.controls).length > 0;
+
+    // 🔍 Prevent enabling button while dependent fields are still loading options
+    const hasPendingControls = Object.keys(this.form.controls).some(controlName => {
+      const control = this.form.get(controlName);
+      return control?.pending;
+    });
+
+    if (hasPendingControls) {
+      return false; // Don't allow submission until all async validations/options are done
+    }
+
+    const hasOnlyTabularFields =
+      this.tabularFields &&
+      this.tabularFields.length > 0 &&
+      Object.keys(this.form.controls).every(controlName =>
+        this.tabularFields.some(tf => tf.name === controlName)
+      );
+
+    if (hasFormControls) {
+      return hasOnlyTabularFields ? hasValidTabularData : isFormValid;
+    } else {
+      return hasValidTabularData;
+    }
+  }
+
   // Check if form is valid considering both regular form controls and tabular data
   isFormValidForSubmission(): boolean {
     if (!this.form) return false;
@@ -4136,6 +4171,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     if (hasPendingControls) {
       return false; // Don't allow submission until all async validations/options are done
+    }
+
+    if(this.master === 'rfq') {
+      const rfqItemslength = this.getTabularData('rfqItem')?.length||0;
+      const rfqSupplierLength = this.getTabularData('rfqSupplier')?.length||0;
+      return (rfqItemslength && rfqSupplierLength)?true:false;
     }
 
     const hasOnlyTabularFields =
