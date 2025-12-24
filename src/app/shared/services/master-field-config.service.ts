@@ -8068,6 +8068,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'typeId',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Vendor type is required' }

@@ -3268,6 +3268,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // For multi-selects, patch value after options are loaded
           if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
             // Wait for options to be loaded (simulate async)
+            const key = field.name+'Options';
+            if(this.initialValue?.[key]?.length > 0){
+              this.fieldOptions[field.name] = this.initialValue?.[key] || this.fieldOptions[field.name] || [];
+            }
             setTimeout(() => {
               this.form.get(field.name)?.patchValue(this.initialValue[field.name], { emitEvent: false });
             }, 200);
