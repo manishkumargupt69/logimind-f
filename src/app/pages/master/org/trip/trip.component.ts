@@ -238,6 +238,15 @@ export class TripComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+
+  addHandler(): void {
+
+  }
+
+  addEquipment(): void {
+
+  }
+
   openAllocateResourceDialog(row: any): void {
     console.log('Opening Resource Allocation Dialog for row:', row);
     this.selectedTrip = row;
