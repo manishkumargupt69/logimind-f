@@ -14,7 +14,9 @@ import {primeNgModules} from "@/importPrimeNg";
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
 import { 
-  QUICK_CODE_ENDPOINTS, 
+  QUICK_CODE_ENDPOINTS,
+  DRIVER_MASTER_ENDPOINTS,
+  VEHICLE_ENDPOINTS 
   
 } from '../../../../apiEndPoint';
 
@@ -236,6 +238,15 @@ export class TripComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+
+  addHandler(): void {
+
+  }
+
+  addEquipment(): void {
+
+  }
+
   openAllocateResourceDialog(row: any): void {
     console.log('Opening Resource Allocation Dialog for row:', row);
     this.selectedTrip = row;
@@ -253,45 +264,116 @@ export class TripComponent implements OnInit, OnDestroy {
     this.loadownershipType();
   }
 
+  onVehicleFilter(event: any): void {
+     this.loadVehicle(event?.filter ?? '');
+  }
+    
+  private loadVehicle(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + VEHICLE_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'vehicleNumber',
+        sortOrder: 'asc',
+        filters: {
+          ownershipType: {
+            codeValue: "Own"
+          }
+        }
+      };
+
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { ...payload.filters, vehicleNumber: { contains: searchTerm } };
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.vehicleNumber,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          console.error('Error loading vehicle types:', error);
+          this.vehicleOptions = [];
+        });
+  }
+
+  onDriverFilter(event: any): void {
+     this.loadDriver(event?.filter ?? '');
+  }
+    
+  private loadDriver(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + DRIVER_MASTER_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.driverOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.nameCode,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          console.error('Error loading vehicle types:', error);
+          this.driverOptions = [];
+        });
+  }
 
 
   onOwnershipTypeFilter(event: any): void {
      this.loadownershipType(event?.filter ?? '');
   }
     
-    private loadownershipType(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
-        const payload: any = {
-          page: 1,
-          limit: 15,
-          sortBy: 'codeValue',
-          sortOrder: 'asc',
-          filters:{codeType:"OwnershipType"}
-        };
-        if(searchTerm && searchTerm?.length<2){
-          return;
-        }
-        if (searchTerm) {
-          payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-        }
-        this.commonFunctionService.searchDropdown(endpoint, payload)
-          .subscribe((response: any) => {
-            this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
-              label: item.codeValue,
-              value: item.id,
-              data: item
-            }));
-          }, (error: any) => {
-            console.error('Error loading vehicle types:', error);
-            this.ownershipOptions = [];
-          });
-    }
+  private loadownershipType(searchTerm: string = ''): void {
+      const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
+      const payload: any = {
+        page: 1,
+        limit: 15,
+        sortBy: 'codeValue',
+        sortOrder: 'asc',
+        filters:{codeType:"OwnershipType"}
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      }
+      this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.codeValue,
+            value: item.id,
+            data: item
+          }));
+        }, (error: any) => {
+          console.error('Error loading vehicle types:', error);
+          this.ownershipOptions = [];
+        });
+  }
 
   onOwnershipTypeChange(event: any): void {
     console.log('Ownership Type changed:', event);
-    this.ownershipType=event?.value;
+    this.ownershipType=this.ownershipOptions.find(option=>option.value===event?.value).label;
     this.resourceAllocationForm.get('vehicleId')?.reset();
     this.resourceAllocationForm.get('driverId')?.reset();
+    if(this.ownershipType==='Own'){
+      this.loadVehicle();
+      this.loadDriver();
+    }
   }
 
   submitResourceAllocation(): void {
@@ -303,6 +385,8 @@ export class TripComponent implements OnInit, OnDestroy {
   closeAllocateResourceDialog(): void {
     this.openResourceAllocationDialog = false;
     this.selectedTrip = null;
+    this.ownershipType='';
+    this.resourceAllocationForm.reset();
   }
 
 
