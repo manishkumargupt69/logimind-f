@@ -11149,7 +11149,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Prefix Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
