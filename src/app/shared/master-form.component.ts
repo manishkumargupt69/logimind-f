@@ -62,6 +62,20 @@ export class MasterFormComponent implements OnInit {
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || this.selectedData || {};
+      (this.fields as any[]).forEach((group: any) => {
+          (group.fields as any[]).forEach((field: any) => {
+            const idKey = field.config?.mappingIdKey || 'id';
+            const labelKey = field.options?.optionLabel || 'nameCode';
+            if (field.config?.type === 'multi-select') {
+              this.initialValue = this.handleMultiSelect(
+                this.initialValue,
+                field.name,
+                idKey,
+                labelKey
+              );
+            }
+          });
+      });
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
       const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Save';
@@ -111,6 +125,38 @@ export class MasterFormComponent implements OnInit {
       if (Object.keys(master).length) this.getMasterData(master);
     }
   }
+
+  handleMultiSelect(obj: any, arrayKey: string, idKey: string = 'id', labelKey?: string): any {
+    if (!obj || typeof obj !== 'object') {
+      return obj;
+    }
+
+    const value = obj[arrayKey];
+
+    if (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      typeof value[0] === 'object' &&
+      value[0] !== null
+    ) {
+      obj[arrayKey] = value
+        .map(item => item?.[idKey])
+        .filter(id => id !== undefined && id !== null)
+        .map(String);
+      if (labelKey) {
+        const derivedBase = idKey.endsWith('Id')? idKey.replace(/Id$/, '') : idKey;
+        obj[`${arrayKey}Options`] = value.map(item => ({
+          value: item?.[idKey],
+          label: item?.[derivedBase]?.[labelKey],
+          id: item?.[idKey],
+          [labelKey]: item?.[derivedBase]?.[labelKey],
+          data: {...item?.[derivedBase], id: item?.[idKey], [labelKey]: item?.[derivedBase]?.[labelKey]}
+        }));
+      }
+    }
+    return obj;
+  }
+
 
   masterConfig: any = {
     'item': {
@@ -199,7 +245,6 @@ export class MasterFormComponent implements OnInit {
           vendor: { select: { nameCode: true } },
           itemNature: { select: { codeValue: true } },
           itemGroup: { select: { nameCode: true } },
-          itemSubGroup: { select: { nameCode: true } },
           paymentTerm: { select: { name: true } },
           paymentMode: { select: { codeValue: true } },
           deliveryMode: { select: { codeValue: true } },
@@ -207,7 +252,14 @@ export class MasterFormComponent implements OnInit {
           poPaymentStatus: { select: { codeValue: true } },
           PODetails: {
             include: {
-              lineStatus: { select: { codeValue: true } }
+              lineStatus: { select: { codeValue: true } },
+              itemSubGroup: { select: { nameCode: true } },
+              item: {
+                    select: {
+                        nameCode: true,
+                        hsnSacCode: true,
+                    }
+                }
             }
           }
         }
@@ -252,6 +304,20 @@ export class MasterFormComponent implements OnInit {
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
         this.initialValue = res?.data?.data || {};
+        (this.fields as any[]).forEach((group: any) => {
+          (group.fields as any[]).forEach((field: any) => {
+            const idKey = field.config?.mappingIdKey || 'id';
+            const labelKey = field.options?.optionLabel || 'nameCode';
+            if (field.config?.type === 'multi-select') {
+              this.initialValue = this.handleMultiSelect(
+                this.initialValue,
+                field.name,
+                idKey,
+                labelKey
+              );
+            }
+          });
+        });
         this.showPage = true;
       },
       error: (err) => {

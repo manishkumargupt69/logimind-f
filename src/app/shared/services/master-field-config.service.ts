@@ -8068,6 +8068,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'typeId',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Vendor type is required' }
@@ -12418,7 +12419,16 @@ export class MasterFieldConfigService {
               name: 'fleetTrafficId',
               label: 'Fleet Traffic',
               colClass: 'col-span-3',
-              config: { type: 'select', editable: true },
+              config: { 
+                type: 'select', 
+                editable: true, 
+                validations: {
+                  required: true
+                }, 
+                errorMessages: {
+                  required: 'Fleet Traffic is required'
+                }
+              },
               options: {
                 type: 'dynamic',
                 endpoint: 'fleetTraffic/search-fleetTraffic',
@@ -15197,36 +15207,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'itemSubGroupId',
-              label: 'Item Sub Group',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Item sub group is required'
-                }
-              },
-              placeholder: 'e.g., Spare',
-              options: {
-                type: 'dependent',
-                endpoint: 'itemSubGroup/search-itemSubGroup',
-                payload: {
-                  include: {
-                    itemGroup: true
-                  },
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                parentField: 'itemGroupId'
-              }
-            },
-            {
               name: 'itemNatureId',
               label: 'Item Nature',
               colClass: 'col-span-3',
@@ -15453,6 +15433,31 @@ export class MasterFieldConfigService {
                       hidden: true
                     },
                     {
+                      name: 'itemSubGroupId',
+                      label: 'Item Sub Group',
+                      unique: true,
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Select item sub group',
+                      options: {
+                        type: 'dependent',
+                        parentField: 'itemGroupId',
+                        endpoint: 'itemSubGroup/search-itemSubGroup',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      }
+                    },
+                    {
                       name: 'itemId',
                       label: 'Item',
                       colClass: 'col-span-3',
@@ -15467,7 +15472,7 @@ export class MasterFieldConfigService {
                       linkKey: 'item',
                       options: {
                         type: 'dependent',
-                        parentField: 'itemSubGroupId && itemNatureId',
+                        parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
                         payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',

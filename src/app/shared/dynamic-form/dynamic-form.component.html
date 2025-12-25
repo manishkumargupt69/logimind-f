@@ -573,7 +573,7 @@
 
                 <!-- Date fields -->
                 <ng-container *ngSwitchCase="'date'">
-                  {{ getTabularFieldValue(item, column) | date: 'short' }}
+                  {{ getTabularFieldValue(item, column) | date: 'dd-MMM-yyyy' }}
                 </ng-container>
 
                 <!-- Default case -->
@@ -655,7 +655,7 @@
           *ngIf="!hideUpdateRfqButton"
           type="submit"
           [label]="submitLabel"
-          [disabled]="!isFormValidForSubmission()"
+          [disabled]="!isFormValidForSave()"
           icon="pi pi-save"
           class="p-button-primary"
         ></p-button>
