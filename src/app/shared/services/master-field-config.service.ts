@@ -1600,6 +1600,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'password',
                 editable: true,
+                hideInEditMode: true,
                 validations: {
                   required: true
                 },
@@ -1714,8 +1715,52 @@ export class MasterFieldConfigService {
                 }
               }
             },
+
+
             {
-              name: 'companyList',
+              name: 'userVendor',
+              label: 'Vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'vendorId',
+                editable: true,
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id' 
+              },
+              placeholder: 'Select Vendor'
+            },
+
+            {
+              name: 'userCustomer',
+              label: 'Customer',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'customerId',
+                editable: true,
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Customers'
+            },
+
+
+            {
+              name: 'userCompany',
               label: 'Company Details',
               colClass: 'col-span-12',
               config: {
@@ -1753,11 +1798,12 @@ export class MasterFieldConfigService {
                       placeholder: 'Select company'
                     },
                     {
-                      name: 'branchIds',
+                      name: 'userBranch',
                       label: 'Branches',
                       colClass: 'col-span-3',
                       type: 'multi-select',
                       config: {
+                        mappingIdKey: 'branchId',
                         editable: true,
                         validations: {
                           required: false
@@ -1774,11 +1820,12 @@ export class MasterFieldConfigService {
                       placeholder: 'Select branches'
                     },
                     {
-                      name: 'roleIds',
+                      name: 'userRole',
                       label: 'Roles',
                       colClass: 'col-span-3',
                       type: 'multi-select',
                       config: {
+                        mappingIdKey: 'roleId',
                         editable: true,
                         validations: {
                           required: false
