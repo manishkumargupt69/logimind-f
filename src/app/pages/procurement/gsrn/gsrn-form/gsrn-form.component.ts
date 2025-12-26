@@ -252,7 +252,7 @@ export class GsrnFormComponent implements OnInit {
 
   loadPoOptions() {
     this.process_service.getPo({
-      sortBy: 'poCode',
+      sortBy: 'poNumber',
       sortOrder: 'asc',
       include: {
         PODetails: { include: { 
@@ -264,7 +264,7 @@ export class GsrnFormComponent implements OnInit {
       }
     }).subscribe((res: any) => {
       this.poOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.poCode,
+        label: item.poNumber,
         value: item.id,
         fullData: item
       }));
@@ -550,13 +550,13 @@ export class GsrnFormComponent implements OnInit {
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'poCode',
-      { sortBy: 'poCode', sortOrder: 'asc' }
+      'poNumber',
+      { sortBy: 'poNumber', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.poOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.poCode,
+        label: s.poNumber,
       }));
     });
   }
@@ -720,7 +720,7 @@ export class GsrnFormComponent implements OnInit {
         branch: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         gsrnBasis: { select: { codeValue: true } },
-        po: { select: { poCode: true } }
+        po: { select: { poNumber: true } }
       }
     }
     this.process_service.detailGsrn(id, include).subscribe((res: any) => {
