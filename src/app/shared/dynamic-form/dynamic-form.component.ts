@@ -631,6 +631,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   onSubmitDialogYes() {
     this.isSubmitDialogVisible = false;
     const payload = { ...this.getFormValueForSubmit(), submit: true };
+    console.log('Submitting with payload:', payload);
     this.submitConfirmed.emit(payload);
   }
   onSubmitDialogNo() {
@@ -644,6 +645,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         rawValue[key] = updatedTabularData[key];
       });
     }
+    // Remove all fields with blank string, null, or undefined values
+    Object.keys(rawValue).forEach(key => {
+      const val = rawValue[key];
+      if (val === null || val === '' || typeof val === 'undefined') {
+        delete rawValue[key];
+      }
+    });
     return rawValue;
   }
 
@@ -3977,7 +3985,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
         const fieldName = this.findTabularFieldNameForColumn(column);
         const optionsKey = `tabular_${fieldName}_${column.name}`;
-        options = this.fieldOptions[optionsKey] || [];
+        options = item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
       } else if (Array.isArray(column.options?.data)) {
         options = column.options.data;
       }
@@ -4352,6 +4360,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const optionLabel = column.options?.optionLabel || 'label';
 
               if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
+                convertedValue.options = convertedValue.options || {};
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id)));
                 // Map each selected display value to its actual value
                 convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
                   const matchingOption = cachedOptions.find((opt: any) =>
@@ -4361,6 +4371,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 });
               } else {
                 // Single select
+                convertedValue.options = convertedValue.options || {};
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id));
                 const matchingOption = cachedOptions.find((opt: any) =>
                   opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue || opt[optionValue] === formFieldValue
                 );
