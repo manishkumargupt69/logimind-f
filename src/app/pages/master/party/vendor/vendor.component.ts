@@ -153,16 +153,10 @@ export class VendorComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    const processed = {
-      ...selected,
-      vendorTypes: Array.isArray(selected.vendorTypes)
-        ? selected.vendorTypes.map((v: any) => v.typeId).filter((id: any) => !!id)
-        : []
-    };
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
-        initialValue: processed,
+        initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
@@ -181,12 +175,6 @@ export class VendorComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    const processed = {
-      ...selected,
-      vendorTypes: Array.isArray(selected.vendorTypes)
-        ? selected.vendorTypes.map((v: any) => v.typeId).filter((id: any) => !!id)
-        : []
-    };
     if (selected && selected.submit === true) {
       this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
       return;
@@ -198,7 +186,7 @@ export class VendorComponent implements OnDestroy {
     this.router.navigate(['/master/party/vendor/vendor-form'], {
       info: {
         master: 'vendor',
-        initialValue: processed,
+        initialValue: selected,
         returnUrl: this.router.url,
         options: { showSubmitButton: true }
       }

@@ -93,7 +93,7 @@ export class SuburbComponent implements OnDestroy {
         city: { select: { name: true } },
         state: { select: { nameCode: true } },
         country: { select: { nameCode: true } },
-        postalCode: { select: { postalCodeArea: { select: { code: true } } } }
+        postalCode: { include: { postalCodeArea: { select: { code: true } } } }
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',

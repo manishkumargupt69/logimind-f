@@ -2103,16 +2103,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
             this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
               this.fieldOptions[field.name] = options;
-              // Autofill 'Created' for statusId (RFQ) dropdown in add mode only for master === 'rfq'
-              // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
-              //   this.dynamicOptionsService.setDefaultStatusOnAdd(field, options, this.isAddMode);
-              //   setTimeout(() => {
-              //     const control = this.form.get(field.name);
-              //     if (control && field.config?.defaultValue) {
-              //       control.setValue(field.config.defaultValue, { emitEvent: false });
-              //     }
-              //   });
-              // }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
@@ -2138,13 +2128,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 control.setValue(this.initialValue[field.name], { emitEvent: false });
               }
             }
-            // Autofill 'Created' for statusId (RFQ) dropdown in add mode if options already present
-            // if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode && field.config?.defaultValue || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode && field.config?.defaultValue) {
-            //   const control = this.form.get(field.name);
-            //   if (control) {
-            //     control.setValue(field.config.defaultValue, { emitEvent: false });
-            //   }
-            // }
           }
         }
       }
