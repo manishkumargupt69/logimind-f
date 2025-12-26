@@ -683,6 +683,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'postalCodeAreaId',
                 editable: true,
                 validations: {
                   required: true
@@ -3446,6 +3447,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'skillId',
                 editable: true,
                 validations: {
                 },
@@ -5346,56 +5348,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    // if (master === 'userRole') {
-    //   return [
-    //     {
-    //       name: 'roleId',
-    //       label: 'Role',
-    //       colClass: 'col-span-3',
-    //       config: {
-    //         type: 'select',
-    //         editable: true,
-    //         validations: {
-    //           required: true
-    //         },
-    //         errorMessages: {
-    //           required: 'Please select a role'
-    //         }
-    //       },
-    //       placeholder: 'Select a role',
-    //       options: {
-    //         type: 'dynamic',
-    //         endpoint: 'role/search-role',
-    //         optionValue: 'id',
-    //         optionLabel: 'nameCode',
-    //         payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-    //       }
-    //     },
-    //     {
-    //       name: 'userId',
-    //       label: 'User',
-    //       colClass: 'col-span-3',
-    //       config: {
-    //         type: 'select',
-    //         editable: true,
-    //         validations: {
-    //           required: true
-    //         },
-    //         errorMessages: {
-    //           required: 'Please select user'
-    //         }
-    //       },
-    //       placeholder: 'Select User',
-    //       options: {
-    //         type: 'dynamic',
-    //         endpoint: 'user/search-user',
-    //         optionLabel: 'nameCode',
-    //         optionValue: 'id',
-    //         payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-    //       }
-    //     }
-    //   ]
-    // }
     if (master === 'defaultComponent') {
       return [
         {
@@ -8683,26 +8635,6 @@ export class MasterFieldConfigService {
         {
           group: 'Basic Information',
           fields: [
-            // {
-            //   name: 'type',
-            //   label: 'Type',
-            //   colClass: 'col-span-3',
-            //   config: {
-            //     type: 'select',
-            //     editable: false,
-            //     validations: {
-            //       required: true
-            //     },
-            //     errorMessages: {
-            //       required: 'Please select type'
-            //     }
-            //   },
-            //   options: [
-            //     { label: 'Consignor', value: 'CONSIGNOR' },
-            //     { label: 'Consignee', value: 'CONSIGNEE' }
-            //   ],
-            //   placeholder: 'type'
-            // },
             {
               name: 'name',
               label: 'Name',
@@ -9094,6 +9026,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'instructionId',
                 editable: true,
                 validations: {
                 },
@@ -9444,617 +9377,6 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    // if (master === 'transport-route') {
-    //   return [
-    //     {
-    //       group: 'Route Details',
-    //       fields: [
-    //         {
-    //           name: 'name',
-    //           label: 'Route Name',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'text',
-    //             editable: false,
-    //             validations: { required: true },
-    //             errorMessages: { required: 'Route name is required' },
-    //             template: '{{fromGeoName}} to {{toGeoName}}{{via}} – {{transportModeId}}'
-
-    //           },
-    //           placeholder: 'Enter route name (e.g., route1)',
-    //           transformType: 'capitalize'
-    //         },
-    //         {
-    //           name: 'fromGeoType',
-    //           label: 'From Geo Type',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'select',
-    //             editable: true,
-    //             validations: {
-    //               required: true
-    //             },
-    //             errorMessages: {
-    //               required: 'From geo type is required'
-    //             }
-    //           },
-    //           options: {
-    //             type: 'dynamic',
-    //             endpoint: 'quick/search-generalCode',
-    //             payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-    //             optionLabel: 'codeValue',
-    //             optionValue: 'codeValue'
-    //           },
-    //           placeholder: 'Select geo type',
-    //           syncKey: 'fromGeoType',
-
-    //         },
-    //         {
-    //           name: 'fromGeoName',
-    //           label: 'From Geo Name',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             editable: true,
-    //             type: 'select',
-    //             validations: {
-    //               required: true
-    //             },
-    //             errorMessages: {
-    //               required: 'From geo name is required'
-    //             },
-    //           },
-    //           syncKey: 'fromGeoName',
-
-    //           placeholder: 'Enter from location',
-    //           options: {
-    //             type: 'dependent',
-    //             parentField: 'fromGeoType',
-    //             // Dynamic endpoints based on geo type selection
-    //             dynamicEndpoints: {
-    //               'State': {
-    //                 endpoint: 'state/search-state',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'City': {
-    //                 endpoint: 'city/search-city',
-    //                 optionLabel: 'name',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'name',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'District': {
-    //                 endpoint: 'district/search-district',
-    //                 optionLabel: 'name',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'name',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Country': {
-    //                 endpoint: 'country/search-country',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Suburb': {
-    //                 endpoint: 'Suburb/search-Suburb',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Subzone': {
-    //                 endpoint: 'subzone/search-subZone',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Zone': {
-    //                 endpoint: 'zone/search-zone',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Region': {
-    //                 endpoint: 'region/search-region',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 },
-    //               },
-    //               'Postalcode': {
-    //                 endpoint: 'postalCode/search-postalCode',
-    //                 responseTransform: (response: any) => {
-    //                   const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-    //                   return areas.sort((a: { code: string }, b: { code: string }) =>
-    //                     a.code.localeCompare(b.code)
-    //                   );
-    //                 },
-    //                 optionLabel: 'code',
-    //                 optionValue: 'id',
-    //                 payload: {
-    //                   include: { area: true }
-    //                 },
-    //               }
-    //             }
-    //           },
-    //         },
-    //         {
-    //           name: 'fromGoogleLocLatitude',
-    //           label: 'From Latitude',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'text',
-    //             editable: false,
-    //             errorMessages: {
-    //               required: 'Latitude is required',
-
-    //             }
-    //           },
-    //           specialCase: '.',
-    //           placeholder: 'e.g. 28.6448'
-    //         },
-    //         {
-    //           name: 'fromGoogleLocLongitude',
-    //           label: 'From Longitude',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'text',
-    //             editable: false,
-    //             errorMessages: {
-    //               required: 'Longitude is required',
-
-    //             }
-    //           },
-    //           placeholder: 'e.g. 77.2167',
-    //           specialCase: '.',
-
-    //         },
-    //         {
-    //           name: 'toGeoType',
-    //           label: 'To Geo Type',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'select',
-    //             editable: true,
-    //             validations: {
-    //               required: true
-    //             },
-    //             errorMessages: {
-    //               required: 'To geo type is required'
-    //             }
-    //           },
-    //           options: {
-    //             type: 'dynamic',
-    //             endpoint: 'quick/search-generalCode',
-    //             payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-    //             optionLabel: 'codeValue',
-    //             optionValue: 'codeValue'
-    //           },
-    //           placeholder: 'Select geo type',
-    //           syncKey: 'fromGeoType',
-    //         },
-    //         {
-    //           name: 'toGeoName',
-    //           label: 'To Geo Name',
-    //           colClass: 'col-span-3',
-    //           cantSame: "fromGeoName",
-    //           config: {
-    //             type: 'select',
-    //             editable: true,
-    //             validations: {
-    //               required: true
-    //             },
-    //             errorMessages: {
-    //               required: 'To geo name is required',
-    //               cantSame: 'from and to location cant be same'
-    //             }
-    //           },
-
-    //           placeholder: 'Enter to location',
-    //           options: {
-    //             type: 'dependent',
-    //             parentField: 'toGeoType',
-    //             // Dynamic endpoints based on geo type selection
-    //             dynamicEndpoints: {
-    //               'State': {
-    //                 endpoint: 'state/search-state',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'City': {
-    //                 endpoint: 'city/search-city',
-    //                 optionLabel: 'name',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'name',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'District': {
-    //                 endpoint: 'district/search-district',
-    //                 optionLabel: 'name',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'name',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Country': {
-    //                 endpoint: 'country/search-country',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Suburb': {
-    //                 endpoint: 'Suburb/search-Suburb',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Subzone': {
-    //                 endpoint: 'subzone/search-subZone',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Zone': {
-    //                 endpoint: 'zone/search-zone',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Region': {
-    //                 endpoint: 'region/search-region',
-    //                 optionLabel: 'nameCode',
-    //                 optionValue: 'name',
-    //                 payload: {
-    //                   sortBy: 'nameCode',
-    //                   sortOrder: 'asc'
-    //                 }
-    //               },
-    //               'Postalcode': {
-    //                 endpoint: 'postalCode/search-postalCode',
-    //                 responseTransform: (response: any) => {
-    //                   const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-    //                   return areas.sort((a: { code: string }, b: { code: string }) =>
-    //                     a.code.localeCompare(b.code)
-    //                   );
-    //                 },
-    //                 optionLabel: 'code',
-    //                 optionValue: 'id',
-    //                 payload: {
-    //                   include: { area: true }
-    //                 },
-    //               }
-    //             }
-    //           },
-    //         },
-    //         {
-    //           name: 'toGoogleLocLatitude',
-    //           label: 'To Latitude',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'number',
-    //             editable: false,
-    //             errorMessages: {
-    //               required: 'Latitude is required',
-
-    //             }
-    //           },
-    //           placeholder: 'e.g. 19.0760',
-    //           specialCase: '.',
-    //         },
-    //         {
-    //           name: 'toGoogleLocLongitude',
-    //           label: 'To Longitude',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'number',
-    //             editable: false,
-    //             errorMessages: {
-    //               required: 'Longitude is required',
-    //               specialCase: '.',
-
-    //             }
-    //           },
-    //           placeholder: 'e.g. 72.8777'
-    //         },
-    //         {
-    //           name: 'transportMode',
-    //           label: 'Transport Mode',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'select',
-    //             editable: true,
-    //             validations: { required: true },
-    //             errorMessages: { required: 'Transport Mode is required' }
-    //           },
-    //           placeholder: 'Select transport mode',
-
-    //           // 🛠️ Hardcoded static options
-    //           options: {
-    //             type: 'static',
-    //             data: [
-    //               { label: 'Air', value: 'Air' },
-    //               { label: 'Road', value: 'Road' }
-    //             ]
-    //           }
-    //         },
-
-    //         {
-    //           name: 'googleKm',
-    //           label: 'Distance (Google, km)',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'number',
-    //             editable: true,
-    //             validations: {
-    //               required: true, min: 0,
-    //               pattern: '^[0-9]+(\\.[0-9]+)?$'
-
-
-    //             },
-    //             errorMessages: {
-    //               required: 'Distance is required',
-    //               min: 'Distance must be at least 0'
-    //             }
-    //           },
-    //           placeholder: 'e.g. 1400.5'
-    //         },
-    //         {
-    //           name: 'routeKm',
-    //           label: 'Distance (Route, km)',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'text',
-    //             editable: true,
-    //             validations: {
-    //               required: true,
-    //               pattern: '^[0-9]+(\\.[0-9]+)?$'
-    //             },
-    //             errorMessages: {
-    //               required: 'Route distance required',
-    //               pattern: 'Only numbers allowed with at most one dot'
-    //             }
-    //           },
-    //           transformType: 'numbers-only',
-    //           specialCase: '.',  // Allows typing the dot manually
-    //           placeholder: 'e.g. 1450.3'
-    //         },
-    //         {
-    //           name: 't_hrs',
-    //           label: 'Time (hours)',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'number',
-    //             editable: true,
-    //             validations: { required: true, min: 0 },
-    //             errorMessages: {
-    //               required: 'Transit hours are required',
-    //               min: 'Must be at least 0',
-    //             },
-    //             incDecKey: { percent: 10 },
-    //           },
-    //           placeholder: 'Total hours'
-    //         },
-    //         {
-    //           name: 't_days',
-    //           label: 'Time (days)',
-    //           colClass: 'col-span-3',
-    //           config: {
-    //             type: 'number',
-    //             editable: false,
-    //             validations: { required: true, min: 0 },
-    //             errorMessages: {
-    //               required: 'Transit days are required',
-    //               min: 'Must be at least 0'
-    //             }
-    //           },
-    //           placeholder: 'Total days'
-    //         },
-    //         {
-    //           name: 'via',
-    //           label: 'Via Stops',
-    //           colClass: 'col-span-12',
-    //           config: {
-    //             type: 'tabular',
-    //             editable: true,
-    //             validations: { required: false },
-    //             errorMessages: { required: 'Add at least one via segment' },
-    //             tabular: {
-    //               columns: [
-    //                 {
-    //                   name: 'from',
-    //                   label: 'From',
-    //                   colClass: 'col-span-4',
-    //                   type: 'text',
-    //                   placeholder: 'Start location',
-    //                   cantSame: 'to',
-    //                   config: {
-    //                     editable: false,
-    //                     validations: { required: true },
-    //                     errorMessages: {
-    //                       required: 'Required',
-    //                       cantSame: 'from and to location cant be same'
-    //                     }
-    //                   }
-
-
-    //                 },
-    //                 {
-    //                   name: 'to',
-    //                   label: 'To',
-    //                   colClass: 'col-span-4',
-    //                   type: 'select',
-    //                   placeholder: 'Next location',
-    //                   options: {
-    //                     type: 'dependent',
-    //                     parentField: 'toGeoType',
-    //                     dynamicEndpoints: {
-    //                       'State': {
-    //                         endpoint: 'state/search-state',
-    //                         optionLabel: 'name',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'City': {
-    //                         endpoint: 'city/search-city',
-    //                         optionLabel: 'name',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'name',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'District': {
-    //                         endpoint: 'district/search-district',
-    //                         optionLabel: 'name',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'name',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Country': {
-    //                         endpoint: 'country/search-country',
-    //                         optionLabel: 'nameCode',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Suburb': {
-    //                         endpoint: 'Suburb/search-Suburb',
-    //                         optionLabel: 'nameCode',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Subzone': {
-    //                         endpoint: 'subzone/search-subZone',
-    //                         optionLabel: 'nameCode',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Zone': {
-    //                         endpoint: 'zone/search-zone',
-    //                         optionLabel: 'nameCode',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Region': {
-    //                         endpoint: 'region/search-region',
-    //                         optionLabel: 'nameCode',
-    //                         optionValue: 'name',
-    //                         payload: {
-    //                           sortBy: 'nameCode',
-    //                           sortOrder: 'asc'
-    //                         }
-    //                       },
-    //                       'Postalcode': {
-    //                         endpoint: 'postalCode/search-postalCode',
-    //                         responseTransform: (response: any) => {
-    //                           const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-    //                           return areas.sort((a: { code: string }, b: { code: string }) =>
-    //                             a.code.localeCompare(b.code)
-    //                           );
-    //                         },
-    //                         optionLabel: 'code',
-    //                         optionValue: 'id',
-    //                         payload: {
-    //                           include: { area: true }
-    //                         },
-    //                       }
-    //                     }
-    //                   },
-    //                   config: {
-    //                     editable: true,
-    //                     validations: { required: true },
-    //                     errorMessages: { required: 'Required' }
-    //                   }
-    //                 },
-    //                 {
-    //                   name: 'kilometers',
-    //                   label: 'Distance (km)',
-    //                   colClass: 'col-span-4',
-    //                   type: 'number',
-    //                   placeholder: 'Distance in km',
-    //                   config: {
-    //                     editable: true,
-    //                     validations: { required: true, min: 1 },
-    //                     errorMessages: {
-    //                       required: 'Distance is required',
-    //                       min: 'Must be >= 1'
-    //                     }
-    //                   }
-    //                 }
-    //               ],
-
-    //               defaultData: [],
-    //               allowAdd: true,
-    //               allowEdit: true,
-    //               allowDelete: true,
-    //               maxRows: 10,
-    //               minRows: 0,
-    //               allowView: true
-    //             }
-    //           }
-    //         },
-
-    //       ]
-    //     }
-    //   ]
-    // }
     if (master === 'service-network') {
       return [
         {
@@ -11040,90 +10362,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'userBranch') {
-      return [
-        {
-          name: 'userId',
-          label: 'User',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select user'
-            }
-          },
-          placeholder: 'Select User',
-          options: {
-            type: 'dynamic',
-            endpoint: 'user/search-user',
-            optionLabel: 'nameCode',
-            optionValue: 'id',
-            payload: {
-              sortBy: 'nameCode',
-              sortOrder: 'asc'
-            }
-          },
-          optionValue: 'id'
-        },
-        {
-          name: 'companyId',
-          label: 'Company',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select comapany'
-            }
-          },
-          placeholder: 'Select User',
-          options: {
-            type: 'dynamic',
-            endpoint: 'company/search-company',
-            optionLabel: 'nameCode',
-            optionValue: 'id',
-            payload: {
-              sortBy: 'nameCode',
-              sortOrder: 'asc'
-            }
-          }
-        },
-        {
-          name: 'branchIds',
-          label: 'Branch',
-          colClass: 'col-span-3',
-          config: {
-            type: 'multi-select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select at least one branch'
-            }
-          },
-          placeholder: 'Select Branches',
-          options: {
-            type: 'dependent',
-            endpoint: 'location/search-location',
-            parentField: 'companyId',
-            optionLabel: 'nameCode',
-            optionValue: 'id',
-            payload: {
-              sortBy: 'nameCode',
-              sortOrder: 'asc'
-            }
-          }
-        }
-      ]
-    }
     if (master === 'prefix') {
       return [
         {
@@ -11143,7 +10381,6 @@ export class MasterFieldConfigService {
                 errorMessages: {
                   required: 'Please select a prefix type',
                 },
-
               },
               placeholder: 'Select Prefix Type',
               options: {
@@ -11162,11 +10399,8 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Please select a branch code',
-                },
+                  required: false,
+                }
               },
               placeholder: 'Select a branch code',
               options: {
@@ -12419,12 +11653,12 @@ export class MasterFieldConfigService {
               name: 'fleetTrafficId',
               label: 'Fleet Traffic',
               colClass: 'col-span-3',
-              config: { 
-                type: 'select', 
-                editable: true, 
+              config: {
+                type: 'select',
+                editable: true,
                 validations: {
                   required: true
-                }, 
+                },
                 errorMessages: {
                   required: 'Fleet Traffic is required'
                 }
@@ -13368,6 +12602,32 @@ export class MasterFieldConfigService {
               placeholder: 'Enter Remarks'
             },
             {
+              name: 'itemGroupId',
+              label: 'Item Group',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessage: {
+                  required: 'Item group id required'
+                }
+              },
+              placeholder: 'e.g., Spare',
+              options: {
+                type: 'dynamic',
+                endpoint: 'itemGroup/search-itemGroup',
+                optionLabel: 'nameCode',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'totalAmount',
               label: 'Total Amount',
               colClass: 'col-span-3',
@@ -13392,43 +12652,6 @@ export class MasterFieldConfigService {
                 },
                 tabular: {
                   columns: [
-                    {
-                      name: 'itemGroupId',
-                      label: 'Item Group',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Item Group is required'
-                        }
-                      },
-                      placeholder: 'Select item group',
-                      linkKey: 'itemGroup',
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'itemGroup/search-itemGroup',
-                        optionLabel: 'nameCode',
-                        optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-                      }
-                    },
-                    {
-                      name: 'itemGroup',
-                      label: 'Item Group Name',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      placeholder: 'Auto-filled from item group',
-                      linkedTo: 'itemGroup', // should match the itemGroupId dropdown field name
-                      linkedField: 'itemGroupName',
-                      hidden: true,
-                      config: {
-                        editable: false
-                      }
-                    },
                     {
                       name: 'itemSubGroupId',
                       label: 'Item Sub Group',
@@ -13882,7 +13105,7 @@ export class MasterFieldConfigService {
                         endpoint: 'vendor/search-vendor',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { } }
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: {} }
                       },
                     },
                     {
@@ -15048,25 +14271,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'poNumber',
-              label: 'PO Number',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: 1,
-                },
-                errorMessages: {
-                  required: 'PO number is required',
-                  min: 'PO number must be a positive number',
-                }
-              },
-              placeholder: 'e.g. 0001',
-              transformType: 'numbers-only'
-            },
-            {
               name: 'poDate',
               label: 'PO Date',
               colClass: 'col-span-3',
@@ -15173,9 +14377,14 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true
+                editable: true,
+                validations: {required: true, pattern: '^[A-Za-z0-9\\s\\-,/\.#]+$'},
+                errorMessages: {
+                  required: 'Vendor address is required',
+                }
               },
-              transformType: 'capitalize',
+              specialCase: ',.-#/\\ ',
+              transformType: 'capitalizeWithNumbers',
               linkedTo: 'vendor',
               linkedField: 'address1',
               hidden: false,
@@ -15594,21 +14803,6 @@ export class MasterFieldConfigService {
                       type: 'number',
                       config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
                       placeholder: 'Enter Total Amount'
-                    },
-                    {
-                      name: 'lineStatusId',
-                      label: 'Status',
-                      type: 'select',
-                      validations: { required: false },
-                      hidden: false,
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Status'
                     }
                   ],
                   defaultData: [],

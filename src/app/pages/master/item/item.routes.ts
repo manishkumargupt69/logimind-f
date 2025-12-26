@@ -28,12 +28,12 @@ export const ITEM_ROUTES: Routes = [
     },
     {
         path: 'article',
-        data: { breadcrumb: 'Article' },
+        data: { breadcrumb: 'Customer Article Master' },
         component: ArticleComponent
     },
     {
         path: 'article/article-form',
-        data: { breadcrumb: 'Article Form' },
+        data: { breadcrumb: 'Customer Article Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

@@ -187,6 +187,7 @@ export class MasterFormComponent implements OnInit {
           department: { select: { nameCode: true } },
           priority: { select: { codeValue: true } },
           status: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
           requiredBranch: {
             select: {
               nameCode: true
@@ -194,7 +195,6 @@ export class MasterFormComponent implements OnInit {
           },
           prDetails: {
             include: {
-              itemGroup: {select : { nameCode: true } },
               itemSubGroup: {select : { nameCode: true } },
               item: {select : { nameCode: true } },
               preferredVendor: { select: { nameCode: true } }
