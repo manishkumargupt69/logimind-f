@@ -152,12 +152,12 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'material',
-        data: { breadcrumb: 'Material' },
+        data: { breadcrumb: 'Customer Material' },
         component: MaterialComponent
     },
     {
         path: 'material/material-form',
-        data: { breadcrumb: 'Material Master Form' },
+        data: { breadcrumb: 'Customer Material Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

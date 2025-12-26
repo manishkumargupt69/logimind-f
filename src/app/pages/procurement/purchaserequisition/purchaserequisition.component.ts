@@ -97,6 +97,7 @@ export class PurchaserequisitionComponent {
         department: { select: { nameCode: true } },
         priority: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
+        itemGroup: { select: { nameCode: true } },
         requiredBranch: {
           select: {
             nameCode: true
@@ -104,7 +105,6 @@ export class PurchaserequisitionComponent {
         },
         prDetails: {
           include: {
-            itemGroup: {select : { nameCode: true } },
             itemSubGroup: {select : { nameCode: true } },
             item: {select : { nameCode: true } },
             preferredVendor: { select: { nameCode: true } }
@@ -129,9 +129,7 @@ export class PurchaserequisitionComponent {
   }
 
   getData(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    const apiPayload = this.buildPayload();
-    this.process_Service.getPurchaseRequisition(apiPayload).subscribe(response => {
+    this.process_Service.getPurchaseRequisition(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

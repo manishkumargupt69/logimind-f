@@ -63,12 +63,12 @@ export const NETWORK_ROUTES: Routes = [
     },
     {
         path: 'prefix',
-        data: { breadcrumb: 'Prefix' },
+        data: { breadcrumb: 'Document Numbering' },
         component: PrefixComponent
     },
     {
         path: 'prefix/prefix-form',
-        data: { breadcrumb: 'Prefix Form' },
+        data: { breadcrumb: 'Document Numbering Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
