@@ -159,7 +159,7 @@ export class RfqComponent {
         deliveryLocation: { select: { nameCode: true } },
         pr: {
           select: {
-            prCode: true
+            prNumber: true
           }
         },
         rfqSupplier: {
