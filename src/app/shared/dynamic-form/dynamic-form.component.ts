@@ -3985,7 +3985,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
         const fieldName = this.findTabularFieldNameForColumn(column);
         const optionsKey = `tabular_${fieldName}_${column.name}`;
-        options = this.fieldOptions[optionsKey] || [];
+        options = item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
       } else if (Array.isArray(column.options?.data)) {
         options = column.options.data;
       }
@@ -4360,6 +4360,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               const optionLabel = column.options?.optionLabel || 'label';
 
               if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
+                convertedValue.options = convertedValue.options || {};
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id)));
                 // Map each selected display value to its actual value
                 convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
                   const matchingOption = cachedOptions.find((opt: any) =>
@@ -4369,6 +4371,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                 });
               } else {
                 // Single select
+                convertedValue.options = convertedValue.options || {};
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id));
                 const matchingOption = cachedOptions.find((opt: any) =>
                   opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue || opt[optionValue] === formFieldValue
                 );

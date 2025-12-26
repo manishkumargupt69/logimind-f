@@ -109,6 +109,8 @@ export class UserComponent implements OnDestroy {
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         department: { select: { nameCode: true } },
+        userVendor: { select: {vendorId: true, vendor: { select: { nameCode: true,id:true } } } },
+        userCustomer: { select: {customerId: true, customer: { select: { nameCode: true,id:true } } } },
         userCompany: {
                 select: {
                     companyId: true,
@@ -137,6 +139,7 @@ export class UserComponent implements OnDestroy {
                             role: {
                                 select: {
                                     roleName: true,
+                                    nameCode: true,
                                     roleComponent: {
                                         select: {
                                             componentId: true,
