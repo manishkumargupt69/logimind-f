@@ -127,7 +127,7 @@ export class GsrnComponent {
         branch: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         gsrnBasis: { select: { codeValue: true } },
-        po: { select: { poCode: true } },
+        po: { select: { poNumber: true } },
         itemGroup: { select: { nameCode: true } },
       },
       ...extra
