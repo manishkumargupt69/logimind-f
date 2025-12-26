@@ -213,7 +213,7 @@ export class MasterFormComponent implements OnInit {
           deliveryLocation: { select: { nameCode: true } },
           pr: {
             select: {
-              prCode: true
+              prNumber: true
             }
           },
           rfqSupplier: {
