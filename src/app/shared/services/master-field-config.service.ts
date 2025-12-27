@@ -1735,7 +1735,7 @@ export class MasterFieldConfigService {
                   sortOrder: 'asc'
                 },
                 optionLabel: 'nameCode',
-                optionValue: 'id' 
+                optionValue: 'id'
               },
               placeholder: 'Select Vendor'
             },
@@ -8145,6 +8145,29 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. user@example.com'
             },
             {
+              name: 'accountId',
+              label: 'Ledger',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a ledger'
+                }
+              },
+              placeholder: 'Select a ledger',
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: { page: 1, limit: 50, sortBy: 'accountLedgerName', sortOrder: 'asc' },
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'isErpIdCreated',
               label: 'Is ERP Id Created',
               colClass: 'col-span-6',
@@ -11637,7 +11660,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Ownership Type'
             },
-
             {
               name: 'ownerName',
               label: 'Owner Name',
@@ -11676,6 +11698,29 @@ export class MasterFieldConfigService {
                 payload: { sortBy: 'vehicleType', sortOrder: 'asc' }
               },
               placeholder: 'Select Vehicle Type'
+            },
+            {
+              name: 'baseLocationId',
+              label: 'Base Location',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a base location'
+                }
+              },
+              placeholder: 'Select a base location',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
             },
             {
               name: 'segmentId',
@@ -14425,7 +14470,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: {required: true, pattern: '^[A-Za-z0-9\\s\\-,/\.#]+$'},
+                validations: { required: true, pattern: '^[A-Za-z0-9\\s\\-,/\.#]+$' },
                 errorMessages: {
                   required: 'Vendor address is required',
                 }
