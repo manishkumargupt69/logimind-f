@@ -117,6 +117,7 @@ export class OnHandComponent implements OnDestroy {
       ...extra,
       include: {
         itemGroup: { select: { nameCode: true } },
+        store: { select: { storeName: true } },
         itemSubGroup: { select: { nameCode: true } },
         location: { select: { nameCode: true } },
         stockStatus: { select: { codeValue: true } },
