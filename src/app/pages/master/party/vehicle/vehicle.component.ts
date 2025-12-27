@@ -77,6 +77,7 @@ export class VehicleComponent {
         segment: { select: { codeValue: true } },
         fleetTraffic: { select: { fleetTrafficName: true } },
         ownershipType: { select: { codeValue: true } },
+        baseLocation: { select: { nameCode: true } },
         gpsDevices: {
           include: {
             vendor: { select: { nameCode: true } }
