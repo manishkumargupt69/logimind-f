@@ -3212,6 +3212,53 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
+  private flattenObject(obj: Record<string, any>): Record<string, any> {
+    if (!obj) return obj;
+    Object.keys(obj).forEach((key) => {
+      const value = obj[key];
+      if (
+        value !== null &&
+        typeof value === 'object' &&
+        !Array.isArray(value)
+      ) {
+        this.flattenObject(value);
+        Object.keys(value).forEach((nestedKey) => {
+          obj[nestedKey] = value[nestedKey];
+        });
+        delete obj[key];
+      }
+    });
+    return obj;
+  }
+
+
+
+  private handleTabularPrefill(array: any[],fieldName: string, fieldsConfig: any[]) {
+    if (array.length === 0 || !fieldName || fieldsConfig.length === 0) {
+      return [];
+    }else {
+      array.forEach(row => {
+      row.options = row.options || {};
+      fieldsConfig.forEach((col: any) => {
+        const optionsKey = `tabular_${fieldName}_${col.name}`;
+        const fieldValue = row[col.name];
+        const idKey = col.name || 'id';
+        const derivedBase = idKey.endsWith('Id')? idKey.replace(/Id$/, '') : idKey;
+        if(fieldValue && Array.isArray(fieldValue) && fieldValue.length > 0){
+          fieldValue.forEach((v: any) => {
+            v=this.flattenObject(v);
+          });
+          row.options[optionsKey] = structuredClone([...fieldValue]);
+          row[col.name] = structuredClone(fieldValue.map((v: any) => v.id)) || [];
+        }else{
+          row.options[optionsKey] = structuredClone([{...row[derivedBase], id: fieldValue}]);
+        }
+      });
+    });
+    return [...array];
+  }
+}
+
   // Tabular data methods
   private initializeTabularFields() {
     this.tabularFields = [];
@@ -3227,7 +3274,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Initialize data from initialValue if available
         if (this.initialValue && this.initialValue[fieldName]) {
-          this.tabularFieldData[fieldName] = [...this.initialValue[fieldName]];
+          this.tabularFieldData[fieldName] = this.handleTabularPrefill([...this.initialValue[fieldName]], fieldName, tabularField.config.tabular.columns)||[];
         } else {
           this.tabularFieldData[fieldName] = [];
         }
