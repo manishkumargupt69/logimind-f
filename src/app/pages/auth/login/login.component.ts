@@ -30,7 +30,7 @@ export class Login {
 
   initializeLoginForm() {
     this.loginForm = this.fb.group({
-      emailId: ['', [Validators.required, Validators.pattern(this.commonService?.regexForEmail)]],
+      emailId: ['', [Validators.required]],
       password: ['', Validators.required]
     });
   }

@@ -1566,14 +1566,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9 ]*$'
+                  pattern: '^[A-Za-z0-9\\s\\-]+$'
                 },
                 errorMessages: {
                   required: 'User ID is required',
-                  pattern: 'User ID can only contain letters, numbers, and spaces'
+                  pattern: 'User ID can only contain letters, numbers, spaces, and -_. characters'
                 }
               },
               transformType: 'alphanumeric',
+              specialCase: '- ',
               placeholder: 'e.g. user123',
             },
             {
@@ -10452,7 +10453,7 @@ export class MasterFieldConfigService {
                   required: 'Please select a prefix type',
                 },
               },
-              placeholder: 'Select Prefix Type',
+              placeholder: 'Select document Type',
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
