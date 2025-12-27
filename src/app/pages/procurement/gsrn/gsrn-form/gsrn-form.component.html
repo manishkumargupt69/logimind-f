@@ -161,25 +161,9 @@
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="poQuantity" class="form-label">PO Quantity</label>
-                <input id="poQuantity" type="number" pInputText formControlName="poQuantity"
-                    placeholder="Enter PO Quantity" class="w-full" />
-            </div>
-            <div class="form-field col-span-3">
-                <label for="receivedQty" class="form-label">Received Qty</label>
-                <input id="receivedQty" type="number" pInputText formControlName="receivedQty"
-                    placeholder="Enter Received Qty" class="w-full" min="1" step="1"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-            </div>
-            <div class="form-field col-span-3">
-                <label for="balanceQty" class="form-label">Balance Qty</label>
-                <input id="balanceQty" type="number" pInputText formControlName="balanceQty"
-                    placeholder="Enter Balance Qty" class="w-full" readonly />
-            </div>
-            <div class="form-field col-span-3">
                 <label for="gsrnUom" class="form-label">GSRN UOM</label>
                 <input id="gsrnUom" type="text" pInputText formControlName="gsrnUom" placeholder="Enter GSRN UOM"
-                    class="w-full" />
+                    class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
                 <label for="gsrnQty" class="form-label">GSRN Qty</label>
@@ -197,11 +181,18 @@
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="itemStatusId" class="form-label">Item Status</label>
+                <label for="itemStatusId" class="form-label">Stock Status</label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
                     [options]="itemStatusOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Item Status" class="w-full" (filter)="onItemStatusDropdownTypeahead($event)"
+                    placeholder="Select Stock Status" class="w-full" (filter)="onItemStatusDropdownTypeahead($event)"
                     [showClear]="true"></p-dropdown>
+            </div>
+            <div class="form-field col-span-3">
+                <label for="invStatusId" class="form-label">Inventory Status</label>
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
+                    [options]="inventoryOptions" optionLabel="label" optionValue="value"
+                    placeholder="Select Inventory Status" class="w-full"
+                    (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
@@ -234,14 +225,11 @@
                         <th>Item Description</th>
                         <th>Make</th>
                         <th>PO UOM</th>
-                        <th>PO Quantity</th>
-                        <th>Received Qty</th>
-                        <th>Balance Qty</th>
                         <th>GSRN Qty</th>
                         <th>GSRN UOM</th>
                         <th>GSRN Rate</th>
                         <th>Amount</th>
-                        <th>Item Status</th>
+                        <th>Stock Status</th>
                         <th>Remarks</th>
                         <th>Actions</th>
                     </tr>
@@ -256,9 +244,6 @@
                         <td>{{ detail.value.itemDescription }}</td>
                         <td>{{ detail.value.make }}</td>
                         <td>{{ detail.value.poUom }}</td>
-                        <td>{{ detail.value.poQuantity }}</td>
-                        <td>{{ detail.value.receivedQty }}</td>
-                        <td>{{ detail.value.balanceQty }}</td>
                         <td>{{ detail.value.gsrnQty }}</td>
                         <td>{{ detail.value.gsrnUom }}</td>
                         <td>{{ detail.value.gsrnRate }}</td>
@@ -294,11 +279,12 @@
                     <th>PO Quantity</th>
                     <th>Received Qty</th>
                     <th>Balance Qty</th>
-                    <th>GSRN Qty</th>
                     <th>GSRN UOM</th>
                     <th>GSRN Rate</th>
+                    <th>GSRN Qty</th>
                     <th>Amount</th>
-                    <th>Item Status</th>
+                    <th>Stock Status</th>
+                    <th>Inventory Status</th>
                     <th>Remarks</th>
                 </tr>
             </ng-template>
@@ -312,17 +298,22 @@
                     <td>{{ detail.get('make')?.value }}</td>
                     <td>{{ detail.get('poUom')?.value }}</td>
                     <td>{{ detail.get('poQuantity')?.value }}</td>
-                    <td><input formControlName="receivedQty" class="w-full" type="number" /></td>
+                    <td>{{detail.get('receivedQty')?.value }}</td>
                     <td>{{ detail.get('balanceQty')?.value }}</td>
-                    <td>{{ detail.get('gsrnQty')?.value }}</td>
                     <td>{{ detail.get('gsrnUom')?.value }}</td>
-                    <td><input type="number" formControlName="gsrnRate" class="w-full" /></td>
+                    <td><input type="number" formControlName="gsrnRate" class="tableInput" /></td>
+                    <td><input formControlName="gsrnQty" class="tableInput" type="number" /></td>
                     <td>{{ detail.get('amount')?.value }}</td>
                     <td>
                         <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body"></p-dropdown>
+                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status"></p-dropdown>
                     </td>
-                    <td><input formControlName="remarks" class="w-full" /></td>
+                    <td>
+                        <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
+                            optionValue="value" class="w-full" appendTo="body" readOnly
+                            placeholder="select Inventory"></p-dropdown>
+                    </td>
+                    <td><input formControlName="remarks" class="tableInput" /></td>
                 </tr>
             </ng-template>
         </p-table>
