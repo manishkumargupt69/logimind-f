@@ -170,11 +170,6 @@ export class PurchaserequisitionComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    // Prevent editing if already submitted
-    if (selected && selected.submit === true) {
-      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
-      return;
-    }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
