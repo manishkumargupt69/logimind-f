@@ -92,9 +92,11 @@ export class CustomerComponent implements OnDestroy {
         },
         customerAddress: {
           include: {
-            state: { select: { nameCode: true } },
-            city: { select: { name: true } },
-            postalCode: { select: { code: true } }
+            state: { select: { nameCode: true, id: true } },
+            addressType: { select: { codeValue: true, id: true} },
+            country: { select: { nameCode: true, id: true} },
+            city: { select: { name: true, id: true } },
+            postalCode: { select: { code: true, id: true } }
           }
         }
       }

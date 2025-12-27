@@ -224,7 +224,7 @@ export class InputTransformDirective implements OnInit, OnDestroy {
 
     switch (opts.type) {
       case 'uppercase':
-        value = value.toUpperCase();
+        value = value.replace(/[a-z]/g, (char: any) => char.toUpperCase());
         break;
       case 'uppercaseWithNumbers':
         value = value.toUpperCase();
