@@ -23,13 +23,6 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="itemGroupId" class="form-label">Item Group</label>
-            <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
-                [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
-                placeholder="Select Item Group" class="form-dropdown col-span-3"
-                (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-        </div>
-        <div class="form-field col-span-3">
             <label for="itemNatureId" class="form-label">Item Nature</label>
             <p-dropdown formControlName="itemNatureId" [options]="itemNatureOptions"
                 [readonly]="isReadOnly || isAutoFilled['itemNatureId']" optionLabel="label" optionValue="value"
@@ -37,6 +30,14 @@
                 (onFilter)="onItemNatureDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
         </div>
 
+        <div class="form-field col-span-3">
+            <label for="itemGroupId" class="form-label">Item Group</label>
+            <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
+                [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
+                placeholder="Select Item Group" class="form-dropdown col-span-3"
+                (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+        
         <div class="form-field col-span-3">
             <label for="branchId" class="form-label">Branch</label>
             <p-dropdown formControlName="branchId" [options]="branchOptions"
@@ -189,7 +190,7 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="invStatusId" class="form-label">Inventory Status</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
+                <p-dropdown readonly formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Inventory Status" class="w-full"
                     (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="true"></p-dropdown>

@@ -84,6 +84,15 @@ export class GsrnFormComponent implements OnInit {
         this.gsrnDetails.get('itemSubGroupId')?.setValue(null);
       }
     });
+    this.gsrnDetailsInputForm.get('itemSubGroupId')?.valueChanges.subscribe((itemSubGroupId) => {
+      if (itemSubGroupId) {
+        this.loadItemOptions(itemSubGroupId);
+        this.gsrnDetailsInputForm.get('itemId')?.setValue(null);
+      } else {
+        this.itemOptions = [];
+        this.gsrnDetailsInputForm.get('itemId')?.setValue(null);
+      }
+    });
     this.loadVendorOptions();
     this.loadItemNatureOptions();
     this.loadBanchOptions();
@@ -92,10 +101,10 @@ export class GsrnFormComponent implements OnInit {
     this.loadItemStatusOptions();
     this.loadItemGroupOptions();
     this.loadInventoryStatusOptions();
-    this.gsrnDetailsInputForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
-      this.loadItemOptions();
-      this.gsrnForm.get('itemId')?.setValue(null);
-    });
+    // this.gsrnDetailsInputForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
+    //   this.loadItemOptions();
+    //   this.gsrnForm.get('itemId')?.setValue(null);
+    // });
     this.gsrnForm.get('isPo')?.valueChanges.subscribe((isPo) => {
       if (isPo) {
         this.loadPoOptions();
@@ -148,8 +157,6 @@ export class GsrnFormComponent implements OnInit {
     this.gsrnDetailsInputForm.get('gsrnQty')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('gsrnRate')?.valueChanges.subscribe(() => this.calculateAmount());
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
-    // this.gsrnDetailsInputForm.get('receivedQty')?.valueChanges.subscribe(() => this.calcBalanceQty());
-    // this.gsrnDetailsInputForm.get('poQuantity')?.valueChanges.subscribe(() => this.calcBalanceQty());
     const navigation = (window as any).history.state;
     const info = navigation?.info;
     this.isEditMode = info?.initialValue ? true : false;
@@ -158,11 +165,6 @@ export class GsrnFormComponent implements OnInit {
     }
     if (info?.viewOnly) {
       this.isReadOnly = true;
-    }
-    // Set default invStatusId to 'Available' if option exists
-    const availableInvStatus = this.inventoryOptions.find(opt => opt.label === 'Available');
-    if (availableInvStatus) {
-      this.gsrnDetailsInputForm.get('invStatusId')?.setValue(availableInvStatus.value);
     }
   }
   private calculatePoDetailAmount(ctrl: FormGroup) {
@@ -187,7 +189,7 @@ export class GsrnFormComponent implements OnInit {
       amount: [{ value: gsrnRow.amount ?? row.totalAmount, disabled: true }],
       gsrnUom: [{ value: row.Uom, disabled: true }],
       gsrnRate: [gsrnRow.gsrnRate ?? row.unitRate, [Validators.required, Validators.min(0)]],
-      gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.orderedQuantity, disabled: false }],
+      gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
       itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
       invStatusId: [gsrnRow.invStatusId ?? null, Validators.required],
       remarks: [gsrnRow.remarks ?? '']
@@ -381,12 +383,18 @@ export class GsrnFormComponent implements OnInit {
     });
   }
 
-  loadItemOptions() {
-    this.itemService.getItem({ include: { uom: { select: { codeValue: true } }, oem: { select: { nameCode: true } } }, sortBy: 'itemId', sortOrder: 'asc' }).subscribe((res: any) => {
+  loadItemOptions(itemSubGroupId?: string) {
+    const params: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (itemSubGroupId) {
+      params.filters = { itemSubGroupId };
+    }
+    this.itemService.getItem(params).subscribe((res: any) => {
       this.itemOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
-        value: item.id,
-        fullData: item
+        value: item.id
       }));
     });
   }
@@ -428,6 +436,11 @@ export class GsrnFormComponent implements OnInit {
         label: item.codeValue,
         value: item.id
       }));
+      // Set default invStatusId to 'Available' after options are loaded
+      const availableInvStatus = this.inventoryOptions.find(opt => opt.label === 'Available');
+      if (availableInvStatus) {
+        this.gsrnDetailsInputForm.get('invStatusId')?.setValue(availableInvStatus.value);
+      }
     });
   }
 
@@ -672,7 +685,6 @@ export class GsrnFormComponent implements OnInit {
 
   // Helper to create a GSRN detail FormGroup
   private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
-    const availableInvStatus = this.inventoryOptions?.find(opt => opt.label === 'Available');
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
@@ -692,16 +704,13 @@ export class GsrnFormComponent implements OnInit {
       gsrnRate: row.gsrnRate ?? 0,
       amount: row.amount ?? 0,
       itemStatusId: row.itemStatusId ?? null,
-      invStatusId: [{ value: row.invStatusId ?? (availableInvStatus ? availableInvStatus.value : null), disabled: true }],
+      invStatusId: [{ value: row.invStatusId ?? null, disabled: true }],
       remarks: row.remarks ?? ''
     });
   }
 
   addGsrnDetail() {
     if (this.gsrnDetailsInputForm.valid) {
-      // Always set invStatusId to 'Available' when adding
-      const availableInvStatus = this.inventoryOptions?.find(opt => opt.label === 'Available');
-      this.gsrnDetailsInputForm.patchValue({ invStatusId: availableInvStatus ? availableInvStatus.value : null });
       this.gsrnDetails.push(this.createGsrnDetailFormGroup(this.gsrnDetailsInputForm.value));
       this.gsrnDetailsInputForm.reset();
       this.updateSrNoForGSRNDetails();

@@ -12772,7 +12772,7 @@ export class MasterFieldConfigService {
                       name: 'itemCode',
                       label: 'Item',
                       colClass: 'col-span-3',
-                      unique: true,
+                      // unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -13018,7 +13018,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'itemSubGroupId',
                       label: 'Item Sub Group',
-                      unique: true,
+
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -14736,7 +14736,6 @@ export class MasterFieldConfigService {
                     {
                       name: 'itemSubGroupId',
                       label: 'Item Sub Group',
-                      unique: true,
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
