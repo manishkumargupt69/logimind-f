@@ -6273,14 +6273,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z\\s.]+$'
                 },
                 errorMessages: {
                   required: 'User name is required',
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'uppercase',
               placeholder: 'Name'
             },
             {
@@ -6301,7 +6301,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'company' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'Company' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -6353,6 +6353,51 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Category',
+            },
+            {
+              name: 'panNo',
+              label: 'PAN No.',
+              colClass: 'col-span-3',
+              type: 'text',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  minlength: 10,
+                  maxlength: 10,
+                  pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                },
+                errorMessages: {
+                  required: 'Pan No. is required',
+                  pattern: 'PAN number must be in format: ABCDE1234F'
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. ABCDE1234F',
+            },
+            {
+              name: 'tanNo',
+              label: 'TAN No',
+              colClass: 'col-span-3',
+              type: 'text',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Z]{4}[0-9]{5}[A-Z]$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  minlength: 'TIN number must be exactly 11 digits',
+                  required: 'Tan No. is required',
+                  maxlength: 'TIN number must be exactly 11 digits'
+                }
+              },
+              placeholder: 'e.g. AAAA99999A',
+              transformType: 'uppercase'
             },
             {
               name: 'LOBId',
@@ -7012,51 +7057,6 @@ export class MasterFieldConfigService {
                       },
                       placeholder: 'e.g. 12 Main St, Apt 4C',
                       specialCase: "-./#&, ()'"
-                    },
-                    {
-                      name: 'panNo',
-                      label: 'PAN No.',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: {
-
-                        editable: true,
-                        validations: {
-                          required: true,
-                          minlength: 10,
-                          maxlength: 10,
-                          pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
-                        },
-                        errorMessages: {
-                          required: 'Pan No. is required',
-                          pattern: 'PAN number must be in format: ABCDE1234F'
-                        }
-                      },
-                      transformType: 'uppercaseWithNumbers',
-                      placeholder: 'e.g. ABCDE1234F',
-                    },
-                    {
-                      name: 'tanNo',
-                      label: 'TAN No',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      config: {
-
-                        editable: true,
-                        validations: {
-                          required: true,
-                          pattern: '^[A-Z]{4}[0-9]{5}[A-Z]$',
-                          minlength: 10,
-                          maxlength: 10
-                        },
-                        errorMessages: {
-                          minlength: 'TIN number must be exactly 11 digits',
-                          required: 'Tan No. is required',
-                          maxlength: 'TIN number must be exactly 11 digits'
-                        }
-                      },
-                      placeholder: 'e.g. AAAA99999A',
-                      transformType: 'uppercase'
                     },
                     {
                       name: 'stateId',
