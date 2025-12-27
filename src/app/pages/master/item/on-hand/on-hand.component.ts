@@ -116,6 +116,8 @@ export class OnHandComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
+        itemGroup: { select: { nameCode: true } },
+        itemSubGroup: { select: { nameCode: true } },
         location: { select: { nameCode: true } },
         stockStatus: { select: { codeValue: true } },
         item: { select: { nameCode: true } },
