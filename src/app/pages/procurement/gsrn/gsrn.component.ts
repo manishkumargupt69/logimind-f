@@ -113,13 +113,18 @@ export class GsrnComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
-        gsrnLot: true,
+        gsrnLot: {
+          include: {
+            item: { select: { nameCode: true } },
+          }
+        },
         status: { select: { codeValue: true } },
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
             itemStatus: { select: { codeValue: true } },
-            itemSubGroup: { select: { nameCode: true } }
+            itemSubGroup: { select: { nameCode: true } },
+            invStatus: { select: { codeValue: true } },
           }
         },
         vendor: { select: { nameCode: true } },
