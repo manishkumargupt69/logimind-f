@@ -209,10 +209,10 @@ export class StockTransferFormComponent implements OnInit {
                     reason: data.reason ?? '',
                     remarks: data.remarks ?? ''
                 });
-                // Patch lines (details) directly using createGsrnDetailFormGroup
+                // Patch lines (details) directly using createStockTransferDetailFormGroup
                 this.lines.clear();
                 (data.lines || []).forEach((row: any, idx: number) => {
-                    this.lines.push(this.createGsrnDetailFormGroup(row, idx));
+                    this.lines.push(this.createStockTransferDetailFormGroup(row, idx));
                 });
             },
             error: (err: any) => {
@@ -429,7 +429,7 @@ export class StockTransferFormComponent implements OnInit {
         this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
     }
 
-    editGsrnDetail(index: number) {
+    editStockTransferDetail(index: number) {
         const detail = this.lines.at(index).value;
         this.stockTransferDetailsForm.patchValue({
             itemSubGroupId: detail.itemSubGroupId ?? '',
@@ -440,46 +440,46 @@ export class StockTransferFormComponent implements OnInit {
             requestedQty: detail.requestedQty ?? ''
         });
         this.DetailsEditIndex = index;
-        this.updateSrNoForGSRNDetails();
+        this.updateSrNoForStockTransferDetails();
     }
 
-    private updateSrNoForGSRNDetails(): void {
-        const gsrnDetailsArray = this.lines;
-        gsrnDetailsArray.controls.forEach((control, index) => {
+    private updateSrNoForStockTransferDetails(): void {
+        const detailsArray = this.lines;
+        detailsArray.controls.forEach((control, index) => {
             control.patchValue({ srNo: index + 1 }, { emitEvent: false });
         });
     }
-    updateGsrnDetail() {
+    updateStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid && this.DetailsEditIndex !== null) {
             this.lines.at(this.DetailsEditIndex).patchValue(this.stockTransferDetailsForm.value);
             this.stockTransferDetailsForm.reset();
             this.DetailsEditIndex = null;
-            this.updateSrNoForGSRNDetails();
+            this.updateSrNoForStockTransferDetails();
         }
     }
-    cancelGsrnDetailEdit() {
+    cancelStockTransferDetailEdit() {
         this.stockTransferDetailsForm.reset();
         this.DetailsEditIndex = null;
     }
 
-    deleteGsrnDetail(index: number) {
+    deleteStockTransferDetail(index: number) {
         this.lines.removeAt(index);
         if (this.DetailsEditIndex === index) {
             this.stockTransferDetailsForm.reset();
             this.DetailsEditIndex = null;
         }
-        this.updateSrNoForGSRNDetails();
+        this.updateSrNoForStockTransferDetails();
     }
 
-    addGsrnDetail() {
+    addStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid) {
-            this.lines.push(this.createGsrnDetailFormGroup(this.stockTransferDetailsForm.value));
+            this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));
             this.stockTransferDetailsForm.reset();
-            this.updateSrNoForGSRNDetails();
+            this.updateSrNoForStockTransferDetails();
         }
     }
 
-    private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
+    private createStockTransferDetailFormGroup(row: any, idx?: number): FormGroup {
         // Always resolve itemLabel from all possible sources
         let itemLabel = '';
         if (row.itemId && this.itemOptions && this.itemOptions.length) {
@@ -599,7 +599,5 @@ export class StockTransferFormComponent implements OnInit {
             return '';
         }
     }
-
-    // ensureMapping removed as createGsrnDetailFormGroup now handles mapping
-
+    
 }

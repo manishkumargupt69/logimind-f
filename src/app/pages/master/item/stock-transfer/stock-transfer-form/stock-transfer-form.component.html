@@ -111,11 +111,11 @@
         <div class="form-actions">
           <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
             [disabled]="stockTransferDetailsForm.invalid"
-            (click)="DetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
+            (click)="DetailsEditIndex !== null ? updateStockTransferDetail() : addStockTransferDetail()">
             {{ DetailsEditIndex !== null ? 'Update' : 'Add' }}
           </button>
           <button *ngIf="!isReadOnly && DetailsEditIndex !== null" pButton type="button"
-            class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
+            class="p-button p-button-secondary ml-2" (click)="cancelStockTransferDetailEdit()">
             Cancel
           </button>
         </div>
@@ -148,9 +148,9 @@
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
             <td>
               <div *ngIf="!isReadOnly" class="action-btn-group">
-                <button pButton type="button" class="action-btn action-btn-blue" (click)="editGsrnDetail(i)"><i
+                <button pButton type="button" class="action-btn action-btn-blue" (click)="editStockTransferDetail(i)"><i
                     class="pi pi-pencil"></i></button>
-                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteGsrnDetail(i)"><i
+                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteStockTransferDetail(i)"><i
                     class="pi pi-trash"></i></button>
               </div>
             </td>
