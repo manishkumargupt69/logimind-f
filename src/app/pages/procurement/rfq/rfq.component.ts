@@ -529,8 +529,9 @@ export class RfqComponent {
         srNumber: idx + 1,
         itemId: item.itemId,
         itemCode: item.itemCode,
-        itemName: item?.itemName || '',
+        itemName: item?.item?.nameCode || '',
         hsnCode: item?.item?.hsnSacCode?.hsnSacCode || '',
+        itemSubGroupId: item?.itemSubGroupId || '',
         orderedQuantity: item.quantity,
         Uom: item.uom,
         unitRate: unitRate,
@@ -551,8 +552,7 @@ export class RfqComponent {
       vendorId: selectedSupplier.vendorId,
       vendorCode: selectedSupplier.vendorCode,
       vendoraddress: selectedSupplier.vendorAddress || selectedSupplier.vendor?.address1 || '',
-      itemGroupId: checkedItems[0]?.item?.itemGroupId || '',
-      itemSubGroupId: checkedItems[0]?.item?.itemSubGroupId || '',
+      itemGroupId: this.selectedRfq?.itemGroupId || '',
       poAmount: poAmount,
       remarks: '', // Set as needed
       PODetails

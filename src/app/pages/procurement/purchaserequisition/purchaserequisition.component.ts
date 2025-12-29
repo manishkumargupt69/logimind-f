@@ -38,7 +38,7 @@ export class PurchaserequisitionComponent {
   showDelete = false;
   showView = false;
   showAddRfq = true;
-  enableAddRfq = false;
+  enableAddRfq = true;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -215,25 +215,25 @@ export class PurchaserequisitionComponent {
     this.destroy$.complete();
   }
   onAddRfq() {
-    if (!this.selectedRows || this.selectedRows.length !== 1) {
-      this.utilityService.openSnackBar('Please select exactly one row to create RFQ.');
-      return;
-    }
-    const selected = this.selectedRows[0];
-    if (selected?.status?.codeValue === 'Approved') {
-      this.router.navigate(['/procurement/prTable'], {
+    // if (!this.selectedRows || this.selectedRows.length !== 1) {
+    //   this.utilityService.openSnackBar('Please select exactly one row to create RFQ.');
+    //   return;
+    // }
+    // const selected = this.selectedRows[0]||{};
+    // if (selected?.status?.codeValue && !(selected?.status?.codeValue === 'Approved')) {
+    //   this.utilityService.openSnackBar('Only Approved PR can be used to create RFQ.');
+    //   return;
+    // } 
+    this.router.navigate(['/procurement/prTable'], {
         state: {
-          prRow: selected,
+          prRow: {},
           returnUrl: this.router.url
         }
-      });
-    } else {
-      this.utilityService.openSnackBar('Only Approved PR can be used to create RFQ.');
-    }
+    });
   }
   onSelectionChange(selectedRow: any) {
     this.selectedRows = selectedRow ? [selectedRow] : [];
-    this.enableAddRfq = this.selectedRows.length === 1;
+    this.enableAddRfq = true || this.selectedRows.length === 1;
   }
 
 }
