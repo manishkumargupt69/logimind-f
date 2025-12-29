@@ -69,11 +69,11 @@ export const ITEM_ROUTES: Routes = [
         component: StockTransferFormComponent,
         data: { breadcrumb: 'Stock Transfer Form' }
     },
-    {
-        path: 'stock transfer/stock-transfer-dispatch',
-        component: StockTransferFormComponent,
-        data: { breadcrumb: 'Stock Transfer Form' }
-    },
+    // {
+    //     path: 'stock transfer/stock-transfer-dispatch',
+    //     component: StockTransferFormComponent,
+    //     data: { breadcrumb: 'Stock Transfer Form' }
+    // },
     {
         path: 'stock transfer/stock-transfer-receive',
         component: StockTransferFormComponent,

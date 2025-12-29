@@ -4,8 +4,8 @@
     <div class="form-field col-span-3">
       <label for="stockTransferDate" class="form-label">Stock Transfer Date</label>
       <p-datepicker id="stockTransferDate" formControlName="stockTransferDate" dateFormat="dd-M-yy"
-        placeholder="Select Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-        [readonlyInput]="isReadOnly" [style]="{
+        placeholder="Select Date" class="w-full" [disabled]="isReadOnly || isDispatch" [showOnFocus]="!isReadOnly || !isDispatch"
+        [readonlyInput]="isReadOnly || isDispatch" [style]="{
                             'minHeight': '2.5rem',
                             'maxWidth': '24.5rem',
                             'width': '100%'
@@ -16,7 +16,7 @@
     <div class="form-field col-span-3">
       <label for="fromLocationId" class="form-label">From Location</label>
       <p-dropdown formControlName="fromLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
-        placeholder="Select From Location" class="form-dropdown col-span-3" [readonly]="isReadOnly"
+        placeholder="Select From Location" class="form-dropdown col-span-3" [readonly]="isReadOnly || isDispatch || isReceive"
         (onFilter)=" onBranchDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
     </div>
 
@@ -24,28 +24,28 @@
       <label for="fromStoreId" class="form-label">From Store</label>
       <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
         placeholder="Select from store" [showClear]="true" (onFilter)="onFromStoreDropdownTypeahead($event)"
-        [readonly]="isReadOnly" class=" form-dropdown col-span-3"></p-dropdown>
+        [readonly]="isReadOnly || isDispatch || isReceive" class=" form-dropdown col-span-3"></p-dropdown>
 
     </div>
 
     <div class="form-field col-span-3">
       <label for="toLocationId" class="form-label">To Location</label>
       <p-dropdown formControlName="toLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
-        [readonly]="isReadOnly" placeholder="Select To Location" class="form-dropdown col-span-3"
-        [readonly]="isReadOnly" (onFilter)="onBranchDropdownTypeahead($event)" filter="true"
+        [readonly]="isReadOnly || isDispatch || isReceive" placeholder="Select To Location" class="form-dropdown col-span-3"
+        (onFilter)="onBranchDropdownTypeahead($event)" filter="true"
         [showClear]="true"></p-dropdown>
     </div>
 
     <div class="col-span-3 form-field">
       <label for="toStoreId" class="form-label">To Store</label>
       <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
-        placeholder="Select to store" [showClear]="true" class="form-dropdown col-span-3" [readonly]="isReadOnly"
+        placeholder="Select to store" [showClear]="true" class="form-dropdown col-span-3" [readonly]="isReadOnly || isDispatch || isReceive"
         (onFilter)="onToStoreDropdownTypeahead($event)"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
       <label for="itemGroupId" class="form-label">Item Group</label>
-      <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions" [readonly]="isReadOnly" optionLabel="label"
+      <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions" [readonly]="isReadOnly || isDispatch || isReceive" optionLabel="label"
         optionValue="value" placeholder="Select Item Group" class="form-dropdown col-span-3"
         (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
     </div>
@@ -53,13 +53,13 @@
     <div class="form-field col-span-3">
       <label for="reason" class="form-label">Reason</label>
       <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" placeholder="Enter Reason"
-        pInputText [readonly]="isReadOnly" class="w-full" />
+        pInputText [readonly]="isReadOnly || isDispatch || isReceive" class="w-full" />
     </div>
 
     <div class="form-field col-span-3">
       <label for="remarks" class="form-label">Remarks</label>
       <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" placeholder="Enter Remarks"
-        pInputText [readonly]="isReadOnly" class="w-full" />
+        pInputText [readonly]="isReadOnly || isDispatch || isReceive" class="w-full" />
     </div>
   </div>
 
@@ -73,7 +73,7 @@
         label="{{ tabularVisibility['lines'] ? 'Hide' : 'Show' }}" iconPos="left"
         (click)="toggleTabularVisibility('lines')"></button>
     </div>
-    <div *ngIf="!isReadOnly && tabularVisibility['lines']" class="tabular-input-form"
+    <div *ngIf="!isReadOnly && tabularVisibility['lines'] || !isDispatch" class="tabular-input-form"
       [formGroup]="stockTransferDetailsForm">
       <div class="form-field col-span-3">
         <label for="itemSubGroupId" class="form-label">Item Sub Group</label>
@@ -133,25 +133,26 @@
             <th>Stock Status</th>
             <th>Request Qty</th>
             <th>Available Qty</th>
+            <th *ngIf="isDispatch"> Dispatch Qty</th>
+            <th *ngIf="isReceive"> Receive Qty</th>
             <th>Actions</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-detail let-i="rowIndex">
-          <tr>
+          <tr [formGroup]="detail">
             <td>{{ detail.value.srNo }}</td>
-            <td>{{ detail?.value?.itemSubGroup?.nameCode ||
-              getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
+            <td>{{ detail?.value?.itemSubGroup?.nameCode || getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
             <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
             <td>{{ detail.value.uom }}</td>
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
             <td>{{ detail.value.requestedQty }}</td>
             <td>{{ detail.value.availableQty }}</td>
+            <td *ngIf="isDispatch"><input formControlName="dispatchQty" class="tableInput" type="number" /></td>
+            <td *ngIf="isReceive"><input formControlName="receivedQty" class="tableInput" type="number" /></td>
             <td>
               <div *ngIf="!isReadOnly" class="action-btn-group">
-                <button pButton type="button" class="action-btn action-btn-blue" (click)="editStockTransferDetail(i)"><i
-                    class="pi pi-pencil"></i></button>
-                <button pButton type="button" class="action-btn action-btn-red"
-                  (click)="deleteStockTransferDetail(i)"><i class="pi pi-trash"></i></button>
+                <button pButton type="button" class="action-btn action-btn-blue" (click)="editStockTransferDetail(i)"><i class="pi pi-pencil"></i></button>
+                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteStockTransferDetail(i)"><i class="pi pi-trash"></i></button>
               </div>
             </td>
           </tr>
@@ -182,8 +183,7 @@
 
     <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
       [style]="{width: '400px'}">
-      <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
-        created?</div>
+      <div class="pi pi-exclamation-triangle">Are you sure you want to submit this form ?</div>
       <div class="flex justify-end gap-4 mt-6">
         <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
         <button pButton type="button" label="Yes" class="p-button-primary"
