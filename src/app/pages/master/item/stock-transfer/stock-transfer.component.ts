@@ -124,6 +124,8 @@ export class StockTransferComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
+        fromStore: { select: { storeName: true } },
+        toStore: { select: { storeName: true } },
         fromLocation: { select: { branchName: true } },
         toLocation: { select: { branchName: true } },
         status: { select: { codeValue: true } },
@@ -289,16 +291,11 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    const linesWithDispatchQty = (selected.lines || []).map((line: any) => ({
-      ...line,
-      dispatchQty: null
-    }));
-    const selectedWithDispatch = { ...selected, lines: linesWithDispatchQty };
     this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
       state: {
         info: {
           master: 'stock transfer',
-          initialValue: selectedWithDispatch,
+          initialValue: selected,
           returnUrl: this.router.url,
           mode: 'dispatch'
         }
@@ -315,16 +312,11 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    const linesWithReceivedQty = (selected.lines || []).map((line: any) => ({
-      ...line,
-      receivedQty: null
-    }));
-    const selectedWithReceived = { ...selected, lines: linesWithReceivedQty };
     this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
       state: {
         info: {
           master: 'stock transfer',
-          initialValue: selectedWithReceived,
+          initialValue: selected,
           returnUrl: this.router.url,
           mode: 'receive'
         }
