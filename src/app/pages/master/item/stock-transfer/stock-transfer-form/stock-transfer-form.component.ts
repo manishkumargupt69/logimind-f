@@ -98,7 +98,7 @@ export class StockTransferFormComponent implements OnInit {
             stockStatusId: ['', Validators.required],
             availableQty: ['', Validators.required],
             requestedQty: ['', Validators.required],
-            dispatchQty: ['', Validators.required],
+            dispatchedQty: ['', Validators.required],
             receivedQty: ['', Validators.required],
         });
         this.loadBranchOptions();
@@ -162,7 +162,7 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
         this.stockTransferDetailsForm.get('requestedQty')?.valueChanges.subscribe(() => {
-            this.stockTransferDetailsForm.get('dispatchQty')?.updateValueAndValidity();
+            this.stockTransferDetailsForm.get('dispatchedQty')?.updateValueAndValidity();
             this.stockTransferDetailsForm.get('receivedQty')?.updateValueAndValidity();
         });
         // this.stockTransferDetailsForm.get('dispatchQty')?.valueChanges.subscribe((dispatchQty) => {
@@ -575,7 +575,7 @@ export class StockTransferFormComponent implements OnInit {
             stockStatusId: row.stockStatusId ?? null,
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
-            dispatchQty: row.dispatchQty ?? null,
+            dispatchedQty: row.dispatchedQty ?? null,
             receivedQty: row.receivedQty ?? null,
         });
     }
@@ -672,4 +672,57 @@ export class StockTransferFormComponent implements OnInit {
         }
     }
 
+    isDispatchSubmitDialogVisible = false;
+    isReceiveSubmitDialogVisible = false;
+    onDispatchStockTransfer(isSubmit: boolean = false) {
+        const info = (window as any).history.state?.info;
+        const originalLines = info?.initialValue?.lines || [];
+        const cleanedLines = originalLines.map((line: any) => {
+            const { item, stockStatus, ...rest } = line;
+            return rest;
+        });
+        const payload: any = {
+            lines: cleanedLines
+        };
+        const id = info?.initialValue?.id;
+        if (!id) {
+            return;
+        }
+        this.itemService.dispatchStockTransfer(id, payload).subscribe({
+            next: (res: any) => {
+                this.utilityService.openSnackBar(res?.message);
+                this.isDispatchSubmitDialogVisible = false;
+                this.router.navigate(['/master/item/stock-transfer']);
+            },
+            error: (err: any) => {
+                this.utilityService.openSnackBar(err?.message);
+            }
+        });
+    }
+
+    onReceiveStockTransfer(isSubmit: boolean = false) {
+        const info = (window as any).history.state?.info;
+        const originalLines = info?.initialValue?.lines || [];
+        const cleanedLines = originalLines.map((line: any) => {
+            const { item, stockStatus, ...rest } = line;
+            return rest;
+        });
+        const payload: any = {
+            lines: cleanedLines
+        };
+        const id = info?.initialValue?.id;
+        if (!id) {
+            return;
+        }
+        this.itemService.receiveStockTransfer(id, payload).subscribe({
+            next: (res: any) => {
+                this.utilityService.openSnackBar(res?.message);
+                this.isReceiveSubmitDialogVisible = false;
+                this.router.navigate(['/master/item/stock-transfer']);
+            },
+            error: (err: any) => {
+                this.utilityService.openSnackBar(err?.message);
+            }
+        });
+    }
 }
