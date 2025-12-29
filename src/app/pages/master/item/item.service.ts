@@ -135,6 +135,18 @@ export class ItemService {
   detailStockTransfer(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
+
+  dispatchStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DISPATCH']}/${id}`, data
+    );
+  }
+
+  receiveStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['RECEIVE']}/${id}`, data
+    );
+  }
   // istn dispatch
   getIStnDispatchList(payload: any): Observable<any> {
     return this.http.post(

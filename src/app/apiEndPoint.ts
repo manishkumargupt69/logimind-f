@@ -512,7 +512,9 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     ADD: 'internalStockTransfer/add-internalStockTransfer',
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
-    GET_DETAIL: 'internalStockTransfer/details-internalStockTransfer'
+    GET_DETAIL: 'internalStockTransfer/details-internalStockTransfer',
+    DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
+    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',
