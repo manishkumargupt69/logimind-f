@@ -1,0 +1,192 @@
+<form *ngIf="stockTransferForm" [formGroup]="stockTransferForm" class="card w-full mt-1.5 p-8">
+  <div class="grid grid-cols-12 gap-6">
+
+    <div class="form-field col-span-3">
+      <label for="stockTransferDate" class="form-label">Stock Transfer Date</label>
+      <p-datepicker id="stockTransferDate" formControlName="stockTransferDate" dateFormat="dd-M-yy"
+        placeholder="Select Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+        [readonlyInput]="isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+      </p-datepicker>
+    </div>
+
+    <div class="form-field col-span-3">
+      <label for="fromLocationId" class="form-label">From Location</label>
+      <p-dropdown formControlName="fromLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
+        placeholder="Select From Location" class="form-dropdown col-span-3" [readonly]="isReadOnly"
+        (onFilter)=" onBranchDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+    </div>
+
+    <div class="col-span-3 form-field">
+      <label for="fromStoreId" class="form-label">From Store</label>
+      <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
+        placeholder="Select from store" [showClear]="true" (onFilter)="onFromStoreDropdownTypeahead($event)"
+        [readonly]="isReadOnly" class=" form-dropdown col-span-3"></p-dropdown>
+
+    </div>
+
+    <div class="form-field col-span-3">
+      <label for="toLocationId" class="form-label">To Location</label>
+      <p-dropdown formControlName="toLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
+        [readonly]="isReadOnly" placeholder="Select To Location" class="form-dropdown col-span-3"
+        [readonly]="isReadOnly" (onFilter)="onBranchDropdownTypeahead($event)" filter="true"
+        [showClear]="true"></p-dropdown>
+    </div>
+
+    <div class="col-span-3 form-field">
+      <label for="toStoreId" class="form-label">To Store</label>
+      <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
+        placeholder="Select to store" [showClear]="true" class="form-dropdown col-span-3" [readonly]="isReadOnly"
+        (onFilter)="onToStoreDropdownTypeahead($event)"></p-dropdown>
+    </div>
+
+    <div class="form-field col-span-3">
+      <label for="itemGroupId" class="form-label">Item Group</label>
+      <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions" [readonly]="isReadOnly" optionLabel="label"
+        optionValue="value" placeholder="Select Item Group" class="form-dropdown col-span-3"
+        (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+    </div>
+
+    <div class="form-field col-span-3">
+      <label for="reason" class="form-label">Reason</label>
+      <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" placeholder="Enter Reason"
+        pInputText [readonly]="isReadOnly" class="w-full" />
+    </div>
+
+    <div class="form-field col-span-3">
+      <label for="remarks" class="form-label">Remarks</label>
+      <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" placeholder="Enter Remarks"
+        pInputText [readonly]="isReadOnly" class="w-full" />
+    </div>
+  </div>
+
+
+
+  <div class="tabular-field-container mt-8">
+    <div class="tabular-field-header mb-1 flex items-center justify-between">
+      <h3 class="font-semibold mb-2">Stock Transfer Details</h3>
+      <button type="button" pButton class="p-button p-button-primary p-button-sm"
+        icon="{{ tabularVisibility['lines'] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
+        label="{{ tabularVisibility['lines'] ? 'Hide' : 'Show' }}" iconPos="left"
+        (click)="toggleTabularVisibility('lines')"></button>
+    </div>
+    <div *ngIf="!isReadOnly && tabularVisibility['lines']" class="tabular-input-form"
+      [formGroup]="stockTransferDetailsForm">
+      <div class="form-field col-span-3">
+        <label for="itemSubGroupId" class="form-label">Item Sub Group</label>
+        <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Item Sub Group" class="form-dropdown col-span-3"
+          (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+      <div class="form-field col-span-3">
+        <label for="itemId" class="form-label">Item</label>
+        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId" [options]="itemOptions"
+          optionLabel="label" optionValue="value" placeholder="Select Item" class="w-full"
+          (filter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+      </div>
+      <div class="form-field col-span-3">
+        <label for="uom" class="form-label">UOM</label>
+        <input id="uom" type="text" pInputText formControlName="uom" placeholder="Enter UOM" class="w-full" readonly />
+      </div>
+      <div class="form-field col-span-3">
+        <label for="requestedQty" class="form-label">Request Qty</label>
+        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" placeholder="Enter Request Qty"
+          class="w-full" />
+      </div>
+      <div class="form-field col-span-3">
+        <label for="availableQty" class="form-label">Available Qty</label>
+        <input id="availableQty" type="number" pInputText formControlName="availableQty" placeholder="Enter Available Qty"
+          class="w-full" />
+      </div>
+      <div class="form-field col-span-3">
+        <label for="stockStatusId" class="form-label">Stock Status</label>
+        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="stockStatusId"
+          [options]="itemStatusOptions" optionLabel="label" optionValue="value" placeholder="Select Stock Status"
+          class="w-full" (filter)="onItemStatusDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+      </div>
+      <div class="col-span-12 flex justify-start">
+        <div class="form-actions">
+          <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+            [disabled]="stockTransferDetailsForm.invalid"
+            (click)="DetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
+            {{ DetailsEditIndex !== null ? 'Update' : 'Add' }}
+          </button>
+          <button *ngIf="!isReadOnly && DetailsEditIndex !== null" pButton type="button"
+            class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="tabularVisibility['lines']" class="tabular-table-container mt-4">
+      <p-table [value]="lines.controls">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Sr No</th>
+            <th>Item Sub Group</th>
+            <th>Item</th>
+            <th>UOM</th>
+            <th>Available Qty</th>
+            <th>Requested Qty</th>
+            <th>Stock Status</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-detail let-i="rowIndex">
+          <tr>
+            <td>{{ detail.value.srNo }}</td>
+            <td>{{ detail?.value?.itemSubGroup?.nameCode ||
+              getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
+            <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
+            <td>{{ detail.value.uom }}</td>
+            <td>{{ detail.value.availableQty }}</td>
+            <td>{{ detail.value.requestedQty }}</td>
+            <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
+            <td>
+              <div *ngIf="!isReadOnly" class="action-btn-group">
+                <button pButton type="button" class="action-btn action-btn-blue" (click)="editGsrnDetail(i)"><i
+                    class="pi pi-pencil"></i></button>
+                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteGsrnDetail(i)"><i
+                    class="pi pi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start">
+      <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+        <i class="pi pi-times mr-1"></i> Cancel
+      </button>
+      <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+        <i class="pi pi-refresh mr-1"></i> Reset
+      </button>
+    </div>
+    <div class="flex gap-2">
+        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
+          [disabled]="isSaveDisabled" (click)="onSubmitStockTransfer()">
+          <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
+          [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
+          <i class="pi pi-send mr-1"></i>Submit
+        </button>
+    </div>
+
+    <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+        [style]="{width: '400px'}">
+        <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be created?</div>
+        <div class="flex justify-end gap-4 mt-6">
+            <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+            <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
+        </div>
+    </p-dialog>
+  </div>
+</form>
