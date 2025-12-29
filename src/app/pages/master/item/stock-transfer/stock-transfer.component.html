@@ -26,14 +26,14 @@
     [showView]="showView"
     [moduleName]="moduleName"
     [componentName]="componentName"
-    (dispatch)="onDispatch()"
-    (receive)="onReceive()"
+    (dispatch)="onDispatch($event)"
+    (receive)="onReceive($event)"
     (selectionChange)="selectedRow = $event"
   ></app-master-list>
 
   <div class="form-actions" style="margin-top: 1rem; display: flex; gap: 1rem;">
-    <button type="button" class="btn btn-dispatch" [disabled]="!selectedRow" (click)="onDispatch()"></button>
-    <button type="button" class="btn btn-receive" [disabled]="!selectedRow" (click)="onReceive()"></button>
+    <button type="button" class="btn btn-dispatch" [disabled]="!selectedRow" (click)="onDispatch($event)"></button>
+    <button type="button" class="btn btn-receive" [disabled]="!selectedRow" (click)="onReceive($event)"></button>
   </div>
 </ng-container>
 

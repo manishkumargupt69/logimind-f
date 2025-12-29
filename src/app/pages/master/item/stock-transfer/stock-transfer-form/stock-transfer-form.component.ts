@@ -43,6 +43,8 @@ export class StockTransferFormComponent implements OnInit {
     fromStoreOptions: any[] = [];
     toStoreOptions: any[] = [];
     isReadOnly: boolean = false;
+    isDispatch: boolean = false;
+    isReceive: boolean = false;
     itemGroupOptions: any[] = [];
     itemSubGroupOptions: any[] = [];
     itemOptions: any[] = [];
@@ -96,6 +98,8 @@ export class StockTransferFormComponent implements OnInit {
             stockStatusId: ['', Validators.required],
             availableQty: ['', Validators.required],
             requestedQty: ['', Validators.required],
+            dispatchQty: ['', Validators.required],
+            receivedQty: ['', Validators.required],
         });
         this.loadBranchOptions();
         this.loadItemGroupOptions();
@@ -104,6 +108,8 @@ export class StockTransferFormComponent implements OnInit {
         if (info?.viewOnly) {
             this.isReadOnly = true;
         }
+        if (info?.mode === 'dispatch') { this.isDispatch = true; }
+        if (info?.mode === 'receive') { this.isReceive = true; }
         this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe((locationId) => {
             this.stockTransferForm.get('fromStoreId')?.reset('');
             if (locationId) {
@@ -155,8 +161,46 @@ export class StockTransferFormComponent implements OnInit {
                 this.stockTransferDetailsForm.get('requestedQty')?.setValue(availableQty);
             }
         });
-
+        this.stockTransferDetailsForm.get('requestedQty')?.valueChanges.subscribe(() => {
+            this.stockTransferDetailsForm.get('dispatchQty')?.updateValueAndValidity();
+            this.stockTransferDetailsForm.get('receivedQty')?.updateValueAndValidity();
+        });
+        // this.stockTransferDetailsForm.get('dispatchQty')?.valueChanges.subscribe((dispatchQty) => {
+        //     const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
+        //     if (dispatchQty != null && requestedQty != null && dispatchQty > requestedQty) {
+        //         this.utilityService.openSnackBar('Dispatch Qty cannot be greater than Requested Qty.');
+        //         this.stockTransferDetailsForm.get('dispatchQty')?.setValue(requestedQty);
+        //     }
+        // });
+        // this.stockTransferDetailsForm.get('receivedQty')?.valueChanges.subscribe((receivedQty) => {
+        //     const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
+        //     if (receivedQty != null && requestedQty != null && receivedQty > requestedQty) {
+        //         this.utilityService.openSnackBar('Received Qty cannot be greater than Requested Qty.');
+        //         this.stockTransferDetailsForm.get('receivedQty')?.setValue(requestedQty);
+        //     }
+        // });
     }
+
+    // Custom validator for dispatchQty
+    dispatchQtyValidator(control: any) {
+        if (!this.stockTransferDetailsForm) return null;
+        const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
+        if (control.value != null && requestedQty != null && control.value > requestedQty) {
+            return { dispatchQtyExceeds: true };
+        }
+        return null;
+    }
+
+    // Custom validator for receivedQty
+    receivedQtyValidator(control: any) {
+        if (!this.stockTransferDetailsForm) return null;
+        const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
+        if (control.value != null && requestedQty != null && control.value > requestedQty) {
+            return { receivedQtyExceeds: true };
+        }
+        return null;
+    }
+
 
     private validateLocations() {
         const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
@@ -174,6 +218,8 @@ export class StockTransferFormComponent implements OnInit {
             const payload: any = {
                 filters: {
                     stockStatusId: selectedStockStatusId,
+                    locationId: this.stockTransferForm.get('fromLocationId')?.value,
+                    storeId: this.stockTransferForm.get('fromStoreId')?.value,
                 }
             };
             this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
@@ -529,6 +575,8 @@ export class StockTransferFormComponent implements OnInit {
             stockStatusId: row.stockStatusId ?? null,
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
+            dispatchQty: row.dispatchQty ?? null,
+            receivedQty: row.receivedQty ?? null,
         });
     }
 
