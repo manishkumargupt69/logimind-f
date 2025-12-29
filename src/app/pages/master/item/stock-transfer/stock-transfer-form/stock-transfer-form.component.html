@@ -92,30 +92,30 @@
         <input id="uom" type="text" pInputText formControlName="uom" placeholder="Enter UOM" class="w-full" readonly />
       </div>
       <div class="form-field col-span-3">
-        <label for="requestedQty" class="form-label">Request Qty</label>
-        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" placeholder="Enter Request Qty"
-          class="w-full" />
-      </div>
-      <div class="form-field col-span-3">
-        <label for="availableQty" class="form-label">Available Qty</label>
-        <input id="availableQty" type="number" pInputText formControlName="availableQty" placeholder="Enter Available Qty"
-          class="w-full" />
-      </div>
-      <div class="form-field col-span-3">
         <label for="stockStatusId" class="form-label">Stock Status</label>
         <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="stockStatusId"
           [options]="itemStatusOptions" optionLabel="label" optionValue="value" placeholder="Select Stock Status"
           class="w-full" (filter)="onItemStatusDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
       </div>
+      <div class="form-field col-span-3">
+        <label for="availableQty" class="form-label">Available Qty</label>
+        <input id="availableQty" type="number" readonly pInputText formControlName="availableQty"
+          placeholder="Enter Available Qty" class="w-full" />
+      </div>
+      <div class="form-field col-span-3">
+        <label for="requestedQty" class="form-label">Request Qty</label>
+        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" placeholder="Enter Request Qty"
+          class="w-full" />
+      </div>
       <div class="col-span-12 flex justify-start">
         <div class="form-actions">
           <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
             [disabled]="stockTransferDetailsForm.invalid"
-            (click)="DetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
+            (click)="DetailsEditIndex !== null ? updateStockTransferDetail() : addStockTransferDetail()">
             {{ DetailsEditIndex !== null ? 'Update' : 'Add' }}
           </button>
           <button *ngIf="!isReadOnly && DetailsEditIndex !== null" pButton type="button"
-            class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
+            class="p-button p-button-secondary ml-2" (click)="cancelStockTransferDetailEdit()">
             Cancel
           </button>
         </div>
@@ -130,9 +130,9 @@
             <th>Item Sub Group</th>
             <th>Item</th>
             <th>UOM</th>
-            <th>Available Qty</th>
-            <th>Requested Qty</th>
             <th>Stock Status</th>
+            <th>Request Qty</th>
+            <th>Available Qty</th>
             <th>Actions</th>
           </tr>
         </ng-template>
@@ -143,15 +143,15 @@
               getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
             <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
             <td>{{ detail.value.uom }}</td>
-            <td>{{ detail.value.availableQty }}</td>
-            <td>{{ detail.value.requestedQty }}</td>
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
+            <td>{{ detail.value.requestedQty }}</td>
+            <td>{{ detail.value.availableQty }}</td>
             <td>
               <div *ngIf="!isReadOnly" class="action-btn-group">
-                <button pButton type="button" class="action-btn action-btn-blue" (click)="editGsrnDetail(i)"><i
+                <button pButton type="button" class="action-btn action-btn-blue" (click)="editStockTransferDetail(i)"><i
                     class="pi pi-pencil"></i></button>
-                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteGsrnDetail(i)"><i
-                    class="pi pi-trash"></i></button>
+                <button pButton type="button" class="action-btn action-btn-red"
+                  (click)="deleteStockTransferDetail(i)"><i class="pi pi-trash"></i></button>
               </div>
             </td>
           </tr>
@@ -170,23 +170,25 @@
       </button>
     </div>
     <div class="flex gap-2">
-        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
-          [disabled]="isSaveDisabled" (click)="onSubmitStockTransfer()">
-          <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
-        </button>
-        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
-          [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
-          <i class="pi pi-send mr-1"></i>Submit
-        </button>
+      <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
+        (click)="onSubmitStockTransfer()">
+        <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+      <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
+        (click)="isSubmitDialogVisible = true">
+        <i class="pi pi-send mr-1"></i>Submit
+      </button>
     </div>
 
     <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
-        [style]="{width: '400px'}">
-        <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be created?</div>
-        <div class="flex justify-end gap-4 mt-6">
-            <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-            <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
-        </div>
+      [style]="{width: '400px'}">
+      <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
+        created?</div>
+      <div class="flex justify-end gap-4 mt-6">
+        <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+        <button pButton type="button" label="Yes" class="p-button-primary"
+          (click)="onSubmitStockTransfer(true)"></button>
+      </div>
     </p-dialog>
   </div>
 </form>
