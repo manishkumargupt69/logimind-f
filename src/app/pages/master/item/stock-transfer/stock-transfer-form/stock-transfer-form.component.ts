@@ -16,7 +16,6 @@ import { OrgService } from '../../../org/org.service';
 import { ItemService } from '../../item.service';
 import { TableModule } from 'primeng/table';
 import { QuickCodeService } from '../../../quickCode/quick-code.service';
-import { I } from 'node_modules/@angular/cdk/a11y-module.d-DBHGyKoh';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
@@ -65,16 +64,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: true,
     };
     locationError: string | null = null;
-    private validateLocations() {
-        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
-        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
-        if (fromLocation && toLocation && fromLocation === toLocation) {
-            this.locationError = 'From Location and To Location cannot be the same.';
-            this.utilityService.openSnackBar(this.locationError);
-        } else {
-            this.locationError = null;
-        }
-    }
+
     constructor(
         private fb: FormBuilder,
         private networkService: NetworkService,
@@ -151,11 +141,46 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
         this.loadItemStatusOptions();
+        this.setupStockStatusQtyPatch();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
             this.fetchAndPatchStockTransfer(info.initialValue.id);
         }
+        // Add validation for requestedQty <= availableQty
+        this.stockTransferDetailsForm.get('requestedQty')?.valueChanges.subscribe((requestedQty) => {
+            const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
+            if (requestedQty != null && availableQty != null && requestedQty > availableQty) {
+                this.utilityService.openSnackBar('Requested Qty cannot be greater than Available Qty.');
+                this.stockTransferDetailsForm.get('requestedQty')?.setValue(availableQty);
+            }
+        });
+
+    }
+
+    private validateLocations() {
+        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
+        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
+        if (fromLocation && toLocation && fromLocation === toLocation) {
+            this.locationError = 'From Location and To Location cannot be the same.';
+            this.utilityService.openSnackBar(this.locationError);
+        } else {
+            this.locationError = null;
+        }
+    }
+    private setupStockStatusQtyPatch(): void {
+        this.stockTransferDetailsForm.get('stockStatusId')?.valueChanges.subscribe((selectedStockStatusId) => {
+            if (!selectedStockStatusId) return;
+            const payload: any = {
+                filters: {
+                    stockStatusId: selectedStockStatusId,
+                }
+            };
+            this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+                const qty = res?.data?.data?.[0]?.stockQty ?? 0;
+                this.stockTransferDetailsForm.patchValue({ availableQty: qty });
+            });
+        });
     }
 
     fetchAndPatchStockTransfer(id: string): void {
@@ -209,10 +234,10 @@ export class StockTransferFormComponent implements OnInit {
                     reason: data.reason ?? '',
                     remarks: data.remarks ?? ''
                 });
-                // Patch lines (details) directly using createGsrnDetailFormGroup
+                // Patch lines (details) directly using createStockTransferDetailFormGroup
                 this.lines.clear();
                 (data.lines || []).forEach((row: any, idx: number) => {
-                    this.lines.push(this.createGsrnDetailFormGroup(row, idx));
+                    this.lines.push(this.createStockTransferDetailFormGroup(row, idx));
                 });
             },
             error: (err: any) => {
@@ -429,7 +454,7 @@ export class StockTransferFormComponent implements OnInit {
         this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
     }
 
-    editGsrnDetail(index: number) {
+    editStockTransferDetail(index: number) {
         const detail = this.lines.at(index).value;
         this.stockTransferDetailsForm.patchValue({
             itemSubGroupId: detail.itemSubGroupId ?? '',
@@ -440,46 +465,46 @@ export class StockTransferFormComponent implements OnInit {
             requestedQty: detail.requestedQty ?? ''
         });
         this.DetailsEditIndex = index;
-        this.updateSrNoForGSRNDetails();
+        this.updateSrNoForStockTransferDetails();
     }
 
-    private updateSrNoForGSRNDetails(): void {
-        const gsrnDetailsArray = this.lines;
-        gsrnDetailsArray.controls.forEach((control, index) => {
+    private updateSrNoForStockTransferDetails(): void {
+        const detailsArray = this.lines;
+        detailsArray.controls.forEach((control, index) => {
             control.patchValue({ srNo: index + 1 }, { emitEvent: false });
         });
     }
-    updateGsrnDetail() {
+    updateStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid && this.DetailsEditIndex !== null) {
             this.lines.at(this.DetailsEditIndex).patchValue(this.stockTransferDetailsForm.value);
             this.stockTransferDetailsForm.reset();
             this.DetailsEditIndex = null;
-            this.updateSrNoForGSRNDetails();
+            this.updateSrNoForStockTransferDetails();
         }
     }
-    cancelGsrnDetailEdit() {
+    cancelStockTransferDetailEdit() {
         this.stockTransferDetailsForm.reset();
         this.DetailsEditIndex = null;
     }
 
-    deleteGsrnDetail(index: number) {
+    deleteStockTransferDetail(index: number) {
         this.lines.removeAt(index);
         if (this.DetailsEditIndex === index) {
             this.stockTransferDetailsForm.reset();
             this.DetailsEditIndex = null;
         }
-        this.updateSrNoForGSRNDetails();
+        this.updateSrNoForStockTransferDetails();
     }
 
-    addGsrnDetail() {
+    addStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid) {
-            this.lines.push(this.createGsrnDetailFormGroup(this.stockTransferDetailsForm.value));
+            this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));
             this.stockTransferDetailsForm.reset();
-            this.updateSrNoForGSRNDetails();
+            this.updateSrNoForStockTransferDetails();
         }
     }
 
-    private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
+    private createStockTransferDetailFormGroup(row: any, idx?: number): FormGroup {
         // Always resolve itemLabel from all possible sources
         let itemLabel = '';
         if (row.itemId && this.itemOptions && this.itemOptions.length) {
@@ -530,7 +555,6 @@ export class StockTransferFormComponent implements OnInit {
         console.log('Selected Item:', selectedItem);
         if (selectedItem && selectedItem.fullData) {
             const data = selectedItem.fullData;
-            console.log('Item Full Data:', data);
             this.stockTransferDetailsForm.patchValue({
                 uom: data.uom?.codeValue ?? '',
             });
@@ -599,7 +623,5 @@ export class StockTransferFormComponent implements OnInit {
             return '';
         }
     }
-
-    // ensureMapping removed as createGsrnDetailFormGroup now handles mapping
 
 }
