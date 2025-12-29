@@ -97,9 +97,9 @@ export class StockTransferFormComponent implements OnInit {
             uom: [''],
             stockStatusId: ['', Validators.required],
             availableQty: ['', Validators.required],
-            requestedQty: ['', Validators.required],
-            dispatchedQty: ['', Validators.required],
-            receivedQty: ['', Validators.required],
+            requestedQty: [0, Validators.required],
+            dispatchedQty: [0],
+            receivedQty: [0],
         });
         this.loadBranchOptions();
         this.loadItemGroupOptions();
@@ -220,6 +220,7 @@ export class StockTransferFormComponent implements OnInit {
                     stockStatusId: selectedStockStatusId,
                     locationId: this.stockTransferForm.get('fromLocationId')?.value,
                     storeId: this.stockTransferForm.get('fromStoreId')?.value,
+                    itemId: this.stockTransferDetailsForm.get('itemId')?.value,
                 }
             };
             this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
@@ -522,7 +523,16 @@ export class StockTransferFormComponent implements OnInit {
     }
     updateStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid && this.DetailsEditIndex !== null) {
-            this.lines.at(this.DetailsEditIndex).patchValue(this.stockTransferDetailsForm.value);
+            const formValue = { ...this.stockTransferDetailsForm.value };
+            let itemLabel = '';
+            if (formValue.itemId && this.itemOptions && this.itemOptions.length) {
+                const found = this.itemOptions.find((item: any) => item.value === formValue.itemId);
+                if (found && found.label) itemLabel = found.label;
+            }
+            if (!itemLabel && formValue.itemLabel) {
+                itemLabel = formValue.itemLabel;
+            }
+            this.lines.at(this.DetailsEditIndex).patchValue({ ...formValue, itemLabel });
             this.stockTransferDetailsForm.reset();
             this.DetailsEditIndex = null;
             this.updateSrNoForStockTransferDetails();
@@ -677,9 +687,14 @@ export class StockTransferFormComponent implements OnInit {
     onDispatchStockTransfer(isSubmit: boolean = false) {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || [];
+        // Get dispatchedQty from UI (lines FormArray)
+        const uiLines = this.lines.value;
+        // Map originalLines, but replace dispatchedQty with value from UI if itemId and stockStatusId match
         const cleanedLines = originalLines.map((line: any) => {
             const { item, stockStatus, ...rest } = line;
-            return rest;
+            // Try to find matching line from UI by itemId and stockStatusId
+            const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
+            return match ? { ...rest, dispatchedQty: match.dispatchedQty } : rest;
         });
         const payload: any = {
             lines: cleanedLines
@@ -703,9 +718,11 @@ export class StockTransferFormComponent implements OnInit {
     onReceiveStockTransfer(isSubmit: boolean = false) {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || [];
+        const uiLines = this.lines.value;
         const cleanedLines = originalLines.map((line: any) => {
             const { item, stockStatus, ...rest } = line;
-            return rest;
+            const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
+            return match ? { ...rest, receivedQty: match.receivedQty } : rest;
         });
         const payload: any = {
             lines: cleanedLines

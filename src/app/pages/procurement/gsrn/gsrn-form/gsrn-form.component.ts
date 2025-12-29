@@ -386,7 +386,11 @@ export class GsrnFormComponent implements OnInit {
   loadItemOptions(itemSubGroupId?: string) {
     const params: any = {
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      include: {
+        oem: { select: { nameCode: true } },
+        uom: { select: { codeValue: true } }
+      }
     };
     if (itemSubGroupId) {
       params.filters = { itemSubGroupId };
@@ -394,7 +398,8 @@ export class GsrnFormComponent implements OnInit {
     this.itemService.getItem(params).subscribe((res: any) => {
       this.itemOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
-        value: item.id
+        value: item.id,
+        fullData: item
       }));
     });
   }

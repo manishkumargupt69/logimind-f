@@ -11,14 +11,13 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-import { StockTransferFormComponent } from './stock-transfer-form/stock-transfer-form.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-stock-transfer',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, StockTransferFormComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
   templateUrl: './stock-transfer.component.html',
   styleUrl: './stock-transfer.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -132,73 +131,32 @@ export class StockTransferComponent implements OnDestroy {
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
-            item: { select: { itemName: true } }
+            item: { select: { itemName: true, nameCode: true } }
           }
         }
       }
     };
   }
 
-  // onDispatch() {
-  //   if (!this.selectedRow) return;
-  //   const formComponent = (window as any).stockTransferFormComponentRef;
-  //   const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-  //   const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
-  //     let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-  //     return {
-  //       ...line,
-  //       itemName: item?.id || line.itemId || '',
-  //       itemId: item?.id || line.itemId || '', // Always use UUID
-  //       itemGroupId: line.itemGroup?.id || line.itemGroupId,
-  //       itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-  //       stockStatusId: line.stockStatus?.id || line.stockStatusId,
-  //       uomId: line.uom?.id || line.uomId
-  //     };
-  //   });
-  //   this.formMode = 'dispatch';
-  //   this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
-  //   this.showStockForm = true;
-  // }
 
-  // onReceive() {
-  //   if (!this.selectedRow) return;
-  //   const formComponent = (window as any).stockTransferFormComponentRef;
-  //   const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-  //   const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
-  //     let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-  //     return {
-  //       ...line,
-  //       itemName: item?.id || line.itemId || '',
-  //       itemId: item?.id || line.itemId || '', // Always use UUID
-  //       itemGroupId: line.itemGroup?.id || line.itemGroupId,
-  //       itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-  //       stockStatusId: line.stockStatus?.id || line.stockStatusId,
-  //       uomId: line.uom?.id || line.uomId
-  //     };
-  //   });
-  //   this.formMode = 'receive';
-  //   this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
-  //   this.showStockForm = true;
+  // /**
+  //  * Converts all date string fields in the row to Date objects for PrimeNG Calendar.
+  //  * Adjust the field names as per your actual date fields.
+  //  */
+  // prepareModelWithDates(row: any): any {
+  //   if (!row) return row;
+  //   const dateFields = ['transferDate', 'dispatchDate', 'receiveDate']; // Add all date field names here
+  //   const newRow = { ...row };
+  //   for (const key of dateFields) {
+  //     if (newRow[key] && typeof newRow[key] === 'string') {
+  //       const parsed = new Date(newRow[key]);
+  //       if (!isNaN(parsed.getTime())) {
+  //         newRow[key] = parsed;
+  //       }
+  //     }
+  //   }
+  //   return newRow;
   // }
-
-  /**
-   * Converts all date string fields in the row to Date objects for PrimeNG Calendar.
-   * Adjust the field names as per your actual date fields.
-   */
-  prepareModelWithDates(row: any): any {
-    if (!row) return row;
-    const dateFields = ['transferDate', 'dispatchDate', 'receiveDate']; // Add all date field names here
-    const newRow = { ...row };
-    for (const key of dateFields) {
-      if (newRow[key] && typeof newRow[key] === 'string') {
-        const parsed = new Date(newRow[key]);
-        if (!isNaN(parsed.getTime())) {
-          newRow[key] = parsed;
-        }
-      }
-    }
-    return newRow;
-  }
 
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];
@@ -323,20 +281,20 @@ export class StockTransferComponent implements OnDestroy {
       }
     });
   }
-  closeStockForm() {
-    this.showStockForm = false;
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.getData(this.lastPayload); // <-- Add this line to reload table data!
+  // closeStockForm() {
+  //   this.showStockForm = false;
+  //   this.formMode = 'add';
+  //   this.selectedRow = null;
+  //   this.getData(this.lastPayload); // <-- Add this line to reload table data!
 
-  }
+  // }
 
-  onStockFormClose() {
-    this.showStockForm = false;
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.getData(this.lastPayload); // Reload table data after form closes
-  }
+  // onStockFormClose() {
+  //   this.showStockForm = false;
+  //   this.formMode = 'add';
+  //   this.selectedRow = null;
+  //   this.getData(this.lastPayload); // Reload table data after form closes
+  // }
 
   ngOnDestroy(): void {
     this.destroy$.next();
