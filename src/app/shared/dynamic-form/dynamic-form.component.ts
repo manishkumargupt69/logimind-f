@@ -393,14 +393,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const parentValue = this.form.get(parentFieldName)?.value;
         if (parentValue) {
           // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
+          let parentField=field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
+          if (field.name === 'moduleName') parentField=null; 
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           payload.filters[parentFilterKey] = { equals: parentValue };
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -466,24 +468,26 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           let payload: any = {};
           const dynamicEndpoints = field.options.dynamicEndpoints || {};
           const endpointConfig = dynamicEndpoints[parentValue];
+          let parentField=field.options.parentField;
           if (endpointConfig && endpointConfig.payload) {
             // For parentId: filter by componentType, value from config; search by componentName
             // For moduleName: filter by codeType, value from config; search by codeValue
-            if (field.name === 'parentId') {
-              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
-              payload.filters = {
-                componentType: { equals: configComponentType }
-              };
-              if (searchTerm && searchTerm.length > 1) {
-                payload.filters.componentName = { contains: searchTerm };
-              }
-            } else if (field.name === 'moduleName') {
+            if (field.name === 'moduleName') {
+              parentField=null; // no parentField filtering for moduleName
               const configCodeType = endpointConfig.payload.filters?.codeType?.equals;
               payload.filters = {
                 codeType: { equals: configCodeType }
               };
               if (searchTerm && searchTerm.length > 1) {
                 payload.filters.codeValue = { contains: searchTerm };
+              }
+            } else if (field.name === 'parentId') {
+              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
+              payload.filters = {
+                componentType: { equals: configComponentType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.componentName = { contains: searchTerm };
               }
             }
             // Add sortBy and sortOrder if present in endpointConfig.payload
@@ -496,7 +500,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             optionValue: endpointConfig?.optionValue || field.options.optionValue,
             payload
           };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -505,13 +509,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
+          let parentField=field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
+          if (field.name === 'moduleName') parentField=null; 
           payload.filters[parentFilterKey] = { equals: parentValue };
           payload.filters[filterKey] = { contains: searchTerm };
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
