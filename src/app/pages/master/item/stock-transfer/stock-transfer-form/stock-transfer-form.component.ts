@@ -16,7 +16,6 @@ import { OrgService } from '../../../org/org.service';
 import { ItemService } from '../../item.service';
 import { TableModule } from 'primeng/table';
 import { QuickCodeService } from '../../../quickCode/quick-code.service';
-import { I } from 'node_modules/@angular/cdk/a11y-module.d-DBHGyKoh';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
@@ -65,16 +64,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: true,
     };
     locationError: string | null = null;
-    private validateLocations() {
-        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
-        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
-        if (fromLocation && toLocation && fromLocation === toLocation) {
-            this.locationError = 'From Location and To Location cannot be the same.';
-            this.utilityService.openSnackBar(this.locationError);
-        } else {
-            this.locationError = null;
-        }
-    }
+
     constructor(
         private fb: FormBuilder,
         private networkService: NetworkService,
@@ -151,11 +141,46 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
         this.loadItemStatusOptions();
+        this.setupStockStatusQtyPatch();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
             this.fetchAndPatchStockTransfer(info.initialValue.id);
         }
+        // Add validation for requestedQty <= availableQty
+        this.stockTransferDetailsForm.get('requestedQty')?.valueChanges.subscribe((requestedQty) => {
+            const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
+            if (requestedQty != null && availableQty != null && requestedQty > availableQty) {
+                this.utilityService.openSnackBar('Requested Qty cannot be greater than Available Qty.');
+                this.stockTransferDetailsForm.get('requestedQty')?.setValue(availableQty);
+            }
+        });
+
+    }
+
+    private validateLocations() {
+        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
+        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
+        if (fromLocation && toLocation && fromLocation === toLocation) {
+            this.locationError = 'From Location and To Location cannot be the same.';
+            this.utilityService.openSnackBar(this.locationError);
+        } else {
+            this.locationError = null;
+        }
+    }
+    private setupStockStatusQtyPatch(): void {
+        this.stockTransferDetailsForm.get('stockStatusId')?.valueChanges.subscribe((selectedStockStatusId) => {
+            if (!selectedStockStatusId) return;
+            const payload: any = {
+                filters: {
+                    stockStatusId: selectedStockStatusId,
+                }
+            };
+            this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+                const qty = res?.data?.data?.[0]?.stockQty ?? 0;
+                this.stockTransferDetailsForm.patchValue({ availableQty: qty });
+            });
+        });
     }
 
     fetchAndPatchStockTransfer(id: string): void {
@@ -530,7 +555,6 @@ export class StockTransferFormComponent implements OnInit {
         console.log('Selected Item:', selectedItem);
         if (selectedItem && selectedItem.fullData) {
             const data = selectedItem.fullData;
-            console.log('Item Full Data:', data);
             this.stockTransferDetailsForm.patchValue({
                 uom: data.uom?.codeValue ?? '',
             });
@@ -599,5 +623,5 @@ export class StockTransferFormComponent implements OnInit {
             return '';
         }
     }
-    
+
 }
