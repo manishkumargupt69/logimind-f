@@ -1493,7 +1493,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         value === '' ||
         (Array.isArray(value) && value.length === 0);
 
-      if (shouldSkip) {
+      if (shouldSkip && this.isAddMode) {
         return acc; // skip this field in the final payload
       }
 
@@ -1547,7 +1547,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Process original data - handle dates and strip nested objects
     const convertedOriginalData = Object.entries(originalData).reduce((acc, [key, value]) => {
       // Skip null or undefined values
-      if (value === null || value === undefined) {
+      if (this.isAddMode && (value === null || value === undefined)) {
         return acc;
       }
 
@@ -1586,7 +1586,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Combine the data first
     let finalPayload = {
-      ...convertedOriginalData,  // Keep processed original data
+  // Keep processed original data
       ...transformedMainFormValue,  // Add form changes
     };
     // Filter: only allow fields present in form config (plus id) for all masters
@@ -1605,19 +1605,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     // Clean the payload by removing null, undefined, empty strings, and empty arrays
-    finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
-      // Skip empty values
-      if (value === null ||
-        value === undefined ||
-        value === '' ||
-        (Array.isArray(value) && value.length === 0)) {
+    if(this.isAddMode){
+      finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
+        // Skip empty values
+        if (value === null ||
+          value === undefined ||
+          value === '' ||
+          (Array.isArray(value) && value.length === 0)) {
+          return acc;
+        }
+        // Keep non-empty values
+        acc[key] = value;
         return acc;
-      }
-
-      // Keep non-empty values
-      acc[key] = value;
-      return acc;
-    }, {} as any);
+      }, {} as any);
+    }
+    
 
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {
