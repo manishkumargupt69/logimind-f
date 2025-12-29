@@ -120,6 +120,21 @@ export class ItemService {
       { body: { ids } }
     );
   }
+  updateStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addStockTransfer(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  detailStockTransfer(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
   // istn dispatch
   getIStnDispatchList(payload: any): Observable<any> {
     return this.http.post(

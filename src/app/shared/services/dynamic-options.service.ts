@@ -94,6 +94,11 @@ export class DynamicOptionsService {
     }
     if (filterValue) {
       requestPayload.filters = {
+        ...requestPayload.filters
+      };
+    }
+    if(payloadKey){
+      requestPayload.filters = {
         ...requestPayload.filters,
         [payloadKey]: { equals: filterValue }
       };
