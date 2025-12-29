@@ -393,14 +393,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const parentValue = this.form.get(parentFieldName)?.value;
         if (parentValue) {
           // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
+          let parentField=field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
+          if (field.name === 'moduleName') parentField=null; 
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           payload.filters[parentFilterKey] = { equals: parentValue };
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -466,24 +468,26 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           let payload: any = {};
           const dynamicEndpoints = field.options.dynamicEndpoints || {};
           const endpointConfig = dynamicEndpoints[parentValue];
+          let parentField=field.options.parentField;
           if (endpointConfig && endpointConfig.payload) {
             // For parentId: filter by componentType, value from config; search by componentName
             // For moduleName: filter by codeType, value from config; search by codeValue
-            if (field.name === 'parentId') {
-              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
-              payload.filters = {
-                componentType: { equals: configComponentType }
-              };
-              if (searchTerm && searchTerm.length > 1) {
-                payload.filters.componentName = { contains: searchTerm };
-              }
-            } else if (field.name === 'moduleName') {
+            if (field.name === 'moduleName') {
+              parentField=null; // no parentField filtering for moduleName
               const configCodeType = endpointConfig.payload.filters?.codeType?.equals;
               payload.filters = {
                 codeType: { equals: configCodeType }
               };
               if (searchTerm && searchTerm.length > 1) {
                 payload.filters.codeValue = { contains: searchTerm };
+              }
+            } else if (field.name === 'parentId') {
+              const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
+              payload.filters = {
+                componentType: { equals: configComponentType }
+              };
+              if (searchTerm && searchTerm.length > 1) {
+                payload.filters.componentName = { contains: searchTerm };
               }
             }
             // Add sortBy and sortOrder if present in endpointConfig.payload
@@ -496,7 +500,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             optionValue: endpointConfig?.optionValue || field.options.optionValue,
             payload
           };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -505,13 +509,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
+          let parentField=field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
+          if (field.name === 'moduleName') parentField=null; 
           payload.filters[parentFilterKey] = { equals: parentValue };
           payload.filters[filterKey] = { contains: searchTerm };
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, field.options.parentField)
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               this.fieldOptions[field.name] = options;
             });
@@ -1493,7 +1499,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         value === '' ||
         (Array.isArray(value) && value.length === 0);
 
-      if (shouldSkip) {
+      if (shouldSkip && this.isAddMode) {
         return acc; // skip this field in the final payload
       }
 
@@ -1547,7 +1553,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     // Process original data - handle dates and strip nested objects
     const convertedOriginalData = Object.entries(originalData).reduce((acc, [key, value]) => {
       // Skip null or undefined values
-      if (value === null || value === undefined) {
+      if (this.isAddMode && (value === null || value === undefined)) {
         return acc;
       }
 
@@ -1586,7 +1592,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Combine the data first
     let finalPayload = {
-      ...convertedOriginalData,  // Keep processed original data
+  // Keep processed original data
       ...transformedMainFormValue,  // Add form changes
     };
     // Filter: only allow fields present in form config (plus id) for all masters
@@ -1605,19 +1611,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     // Clean the payload by removing null, undefined, empty strings, and empty arrays
-    finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
-      // Skip empty values
-      if (value === null ||
-        value === undefined ||
-        value === '' ||
-        (Array.isArray(value) && value.length === 0)) {
+    if(this.isAddMode){
+      finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
+        // Skip empty values
+        if (value === null ||
+          value === undefined ||
+          value === '' ||
+          (Array.isArray(value) && value.length === 0)) {
+          return acc;
+        }
+        // Keep non-empty values
+        acc[key] = value;
         return acc;
-      }
-
-      // Keep non-empty values
-      acc[key] = value;
-      return acc;
-    }, {} as any);
+      }, {} as any);
+    }
+    
 
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {

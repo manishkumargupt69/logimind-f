@@ -308,7 +308,7 @@
               
               <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
                 <label for="transportServiceTypeId">
-                  Transportation Service <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
+                  Service <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
                 <p-select 
                   id="transportServiceTypeId" 
@@ -325,13 +325,13 @@
                   (onFilter)="onTransportServiceTypeTypeahead($event)"
                     ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
-                  Transportation Service is required
+                  Service is required
                 </div>
               </div>
               
               <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
                 <label for="transportSubServiceId">
-                  Transportation Sub Service <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
+                  Sub Service <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
                 </label>
                 <p-select 
                   id="transportSubServiceId" 
@@ -348,7 +348,7 @@
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"
                 ></p-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
-                  Transportation Sub Service is required
+                  Sub Service is required
                 </div>
               </div>
 
@@ -576,7 +576,7 @@
 
                 <div class="form-field" *ngIf="isFieldVisible('needPickup')">
                   <label for="needPickup">
-                    Need Pickup Request
+                    Pickup
                   </label>
                   <p-checkbox 
                     id="needPickup" 
@@ -590,7 +590,7 @@
 
                 <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
                   <label for="pickupByConsignee">
-                    Pickup By Consignee
+                    Consignee Pickup
                   </label>
                   <p-checkbox 
                     id="pickupByConsignee" 
@@ -2159,7 +2159,7 @@
           *ngIf="!isBookingSubmitted"
           type="button" 
           [disabled]="bookingForm.invalid"
-          label="Save as Draft" 
+          label="Save" 
           icon="pi pi-save" 
           class="p-button-outlined p-button-secondary"
           (click)="saveAsDraft()"
