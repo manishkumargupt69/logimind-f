@@ -137,47 +137,47 @@ export class StockTransferComponent implements OnDestroy {
     };
   }
 
-  onDispatch() {
-    if (!this.selectedRow) return;
-    const formComponent = (window as any).stockTransferFormComponentRef;
-    const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-    const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
-      let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-      return {
-        ...line,
-        itemName: item?.id || line.itemId || '',
-        itemId: item?.id || line.itemId || '', // Always use UUID
-        itemGroupId: line.itemGroup?.id || line.itemGroupId,
-        itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-        stockStatusId: line.stockStatus?.id || line.stockStatusId,
-        uomId: line.uom?.id || line.uomId
-      };
-    });
-    this.formMode = 'dispatch';
-    this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
-    this.showStockForm = true;
-  }
+  // onDispatch() {
+  //   if (!this.selectedRow) return;
+  //   const formComponent = (window as any).stockTransferFormComponentRef;
+  //   const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
+  //   const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
+  //     let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
+  //     return {
+  //       ...line,
+  //       itemName: item?.id || line.itemId || '',
+  //       itemId: item?.id || line.itemId || '', // Always use UUID
+  //       itemGroupId: line.itemGroup?.id || line.itemGroupId,
+  //       itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+  //       stockStatusId: line.stockStatus?.id || line.stockStatusId,
+  //       uomId: line.uom?.id || line.uomId
+  //     };
+  //   });
+  //   this.formMode = 'dispatch';
+  //   this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
+  //   this.showStockForm = true;
+  // }
 
-  onReceive() {
-    if (!this.selectedRow) return;
-    const formComponent = (window as any).stockTransferFormComponentRef;
-    const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-    const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
-      let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-      return {
-        ...line,
-        itemName: item?.id || line.itemId || '',
-        itemId: item?.id || line.itemId || '', // Always use UUID
-        itemGroupId: line.itemGroup?.id || line.itemGroupId,
-        itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-        stockStatusId: line.stockStatus?.id || line.stockStatusId,
-        uomId: line.uom?.id || line.uomId
-      };
-    });
-    this.formMode = 'receive';
-    this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
-    this.showStockForm = true;
-  }
+  // onReceive() {
+  //   if (!this.selectedRow) return;
+  //   const formComponent = (window as any).stockTransferFormComponentRef;
+  //   const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
+  //   const mappedLines = (this.selectedRow.lines || []).map((line: any) => {
+  //     let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
+  //     return {
+  //       ...line,
+  //       itemName: item?.id || line.itemId || '',
+  //       itemId: item?.id || line.itemId || '', // Always use UUID
+  //       itemGroupId: line.itemGroup?.id || line.itemGroupId,
+  //       itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
+  //       stockStatusId: line.stockStatus?.id || line.stockStatusId,
+  //       uomId: line.uom?.id || line.uomId
+  //     };
+  //   });
+  //   this.formMode = 'receive';
+  //   this.selectedRow = { ...this.prepareModelWithDates(this.selectedRow), id: this.selectedRow.id, lines: mappedLines };
+  //   this.showStockForm = true;
+  // }
 
   /**
    * Converts all date string fields in the row to Date objects for PrimeNG Calendar.
@@ -280,7 +280,57 @@ export class StockTransferComponent implements OnDestroy {
     });
   }
 
+  async onDispatch(row: any) {
+    let dataRow = row;
+    if (!dataRow) {
+      dataRow = this.selectedRow;
+    }
+    if (!dataRow) {
+      return;
+    }
+    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
+    const linesWithDispatchQty = (selected.lines || []).map((line: any) => ({
+      ...line,
+      dispatchQty: null
+    }));
+    const selectedWithDispatch = { ...selected, lines: linesWithDispatchQty };
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: selectedWithDispatch,
+          returnUrl: this.router.url,
+          mode: 'dispatch'
+        }
+      }
+    });
+  }
 
+  async onReceive(row: any) {
+    let dataRow = row;
+    if (!dataRow) {
+      dataRow = this.selectedRow;
+    }
+    if (!dataRow) {
+      return;
+    }
+    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
+    const linesWithReceivedQty = (selected.lines || []).map((line: any) => ({
+      ...line,
+      receivedQty: null
+    }));
+    const selectedWithReceived = { ...selected, lines: linesWithReceivedQty };
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: selectedWithReceived,
+          returnUrl: this.router.url,
+          mode: 'receive'
+        }
+      }
+    });
+  }
   closeStockForm() {
     this.showStockForm = false;
     this.formMode = 'add';
