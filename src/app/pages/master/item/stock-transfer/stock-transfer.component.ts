@@ -11,7 +11,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-import { StockTransferFormComponent } from './stock-transfer-form.component';
+import { StockTransferFormComponent } from './stock-transfer-form/stock-transfer-form.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
@@ -137,61 +137,6 @@ export class StockTransferComponent implements OnDestroy {
     };
   }
 
-  onAdd() {
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.showStockForm = true;
-  }
-
-
-  onEdit(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    // Ensure item list is loaded before showing form
-    const formComponent = (window as any).stockTransferFormComponentRef;
-
-    const ensureMapping = (row: any, itemOptions: any[]) => {
-      return (row.lines || []).map((line: any) => {
-        let item = itemOptions.find((itm: any) => itm.itemCode === line.itemCode || itm.id === line.itemId);
-        return {
-          ...line,
-          itemName: item?.id || line.itemId || '',
-          itemId: item?.id || line.itemId || '', // Always use UUID
-          itemGroupName: line.itemGroupName,
-          itemSubGroupName: line.itemSubGroupName,
-          itemGroupId: line.itemGroup?.id || line.itemGroupId,
-          itemSubGroupId: line.itemSubGroup?.id || line.itemSubGroupId,
-          stockStatusId: line.stockStatus?.id || line.stockStatusId,
-          uomId: line.uom?.id || line.uomId
-        };
-      });
-    };
-    if (formComponent && formComponent.optionsMap && (!formComponent.optionsMap['itemId'] || formComponent.optionsMap['itemId'].length === 0)) {
-      formComponent.itemService.getItem({
-        page: 1,
-        limit: 100,
-        include: {
-          itemGroup: { select: { itemGroupName: true } },
-          itemSubGroup: { select: { itemSubGroupName: true } }
-        }
-      }).subscribe((res: any) => {
-        formComponent.optionsMap['itemId'] = res?.data?.data || [];
-        const mappedLines = ensureMapping(row, formComponent.optionsMap['itemId']);
-        this.formMode = 'edit';
-        this.selectedRow = { ...row, id: row.id, lines: mappedLines };
-        this.showStockForm = true;
-      });
-    } else {
-      const itemOptions = formComponent?.optionsMap?.['itemId'] || [];
-      const mappedLines = ensureMapping(row, itemOptions);
-      this.formMode = 'edit';
-      this.selectedRow = { ...row, id: row.id, lines: mappedLines };
-      this.showStockForm = true;
-    }
-  }
-
   onDispatch() {
     if (!this.selectedRow) return;
     const formComponent = (window as any).stockTransferFormComponentRef;
@@ -253,21 +198,6 @@ export class StockTransferComponent implements OnDestroy {
     return newRow;
   }
 
-  closeStockForm() {
-    this.showStockForm = false;
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.getData(this.lastPayload); // <-- Add this line to reload table data!
-
-  }
-
-  onStockFormClose() {
-    this.showStockForm = false;
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.getData(this.lastPayload); // Reload table data after form closes
-  }
-
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
@@ -292,6 +222,74 @@ export class StockTransferComponent implements OnDestroy {
         });
       }
     });
+  }
+
+  async addData() {
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: {},
+          returnUrl: this.router.url
+        }
+      }
+    });
+  }
+  viewData(row: any) {
+    if (!row) {
+      this.itemService.getItem(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      }
+    });
+  }
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      }
+    });
+  }
+
+
+  closeStockForm() {
+    this.showStockForm = false;
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.getData(this.lastPayload); // <-- Add this line to reload table data!
+
+  }
+
+  onStockFormClose() {
+    this.showStockForm = false;
+    this.formMode = 'add';
+    this.selectedRow = null;
+    this.getData(this.lastPayload); // Reload table data after form closes
   }
 
   ngOnDestroy(): void {

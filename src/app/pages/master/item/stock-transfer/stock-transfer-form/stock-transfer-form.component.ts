@@ -1,0 +1,605 @@
+import { Component, Inject, Input, OnInit } from '@angular/core';
+import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
+import { CalendarModule } from 'primeng/calendar';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { CommonModule } from '@angular/common';
+import { TextareaModule } from 'primeng/textarea';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { NetworkService } from '../../../network/network.service';
+import { PartyService } from '../../../party/party.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { environment } from 'src/environment/environment';
+import { DatePickerModule } from 'primeng/datepicker';
+import { OrgService } from '../../../org/org.service';
+import { ItemService } from '../../item.service';
+import { TableModule } from 'primeng/table';
+import { QuickCodeService } from '../../../quickCode/quick-code.service';
+import { I } from 'node_modules/@angular/cdk/a11y-module.d-DBHGyKoh';
+import { Router } from '@angular/router';
+import { UtilityService } from '@/layout/service/utility.service';
+import { DialogModule } from 'primeng/dialog';
+
+
+@Component({
+    selector: 'app-stock-transfer-form',
+    standalone: true,
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, DatePickerModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
+    templateUrl: './stock-transfer-form.component.html',
+    styleUrls: ['./stock-transfer-form.component.scss']
+
+})
+
+export class StockTransferFormComponent implements OnInit {
+    isSubmitDialogVisible = false;
+    onSubmitDialogNo() {
+        this.isSubmitDialogVisible = false;
+    }
+    @Input() model: any;
+    @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
+    stockTransferForm!: FormGroup;
+    stockTransferDetailsForm!: FormGroup;
+    branchOptions: any[] = [];
+    fromStoreOptions: any[] = [];
+    toStoreOptions: any[] = [];
+    isReadOnly: boolean = false;
+    itemGroupOptions: any[] = [];
+    itemSubGroupOptions: any[] = [];
+    itemOptions: any[] = [];
+    itemStatusOptions: any[] = [];
+    isEditMode: boolean = false;
+    DetailsEditIndex: number | null = null;
+    get lines(): FormArray {
+        return this.stockTransferForm.get('lines') as FormArray;
+    }
+    endpoints = {
+        po: 'po/search-po',
+        vendor: 'vendor/search-vendor',
+        quickCode: 'quick/search-generalCode',
+        branch: 'location/search-location',
+        store: 'store/search-store',
+        item: 'item/search-item',
+    };
+    tabularVisibility: { [key: string]: boolean } = {
+        lines: true,
+    };
+    locationError: string | null = null;
+    private validateLocations() {
+        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
+        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
+        if (fromLocation && toLocation && fromLocation === toLocation) {
+            this.locationError = 'From Location and To Location cannot be the same.';
+            this.utilityService.openSnackBar(this.locationError);
+        } else {
+            this.locationError = null;
+        }
+    }
+    constructor(
+        private fb: FormBuilder,
+        private networkService: NetworkService,
+        private partService: PartyService,
+        private commonFunctionService: CommonFunctionService,
+        private orgService: OrgService,
+        private itemService: ItemService,
+        private quickService: QuickCodeService,
+        private router: Router,
+        private utilityService: UtilityService
+    ) { }
+
+    ngOnInit(): void {
+        this.stockTransferForm = this.fb.group({
+            stockTransferDate: ['', Validators.required],
+            fromLocationId: ['', Validators.required],
+            fromStoreId: ['', Validators.required],
+            toLocationId: ['', Validators.required],
+            toStoreId: ['', Validators.required],
+            itemGroupId: [''],
+            reason: [''],
+            remarks: [''],
+            lines: this.fb.array([]),
+        });
+        this.stockTransferDetailsForm = this.fb.group({
+            itemSubGroupId: ['', Validators.required],
+            itemId: ['', Validators.required],
+            uom: [''],
+            stockStatusId: ['', Validators.required],
+            availableQty: ['', Validators.required],
+            requestedQty: ['', Validators.required],
+        });
+        this.loadBranchOptions();
+        this.loadItemGroupOptions();
+        const navigation = (window as any).history.state;
+        const info = navigation?.info;
+        if (info?.viewOnly) {
+            this.isReadOnly = true;
+        }
+        this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe((locationId) => {
+            this.stockTransferForm.get('fromStoreId')?.reset('');
+            if (locationId) {
+                this.loadFromStoreOptions(locationId);
+            } else {
+                this.fromStoreOptions = [];
+            }
+            this.validateLocations();
+        });
+        this.stockTransferForm.get('toLocationId')?.valueChanges.subscribe((locationId) => {
+            this.stockTransferForm.get('toStoreId')?.reset('');
+            if (locationId) {
+                this.loadToStoreOptions(locationId);
+            } else {
+                this.toStoreOptions = [];
+            }
+            this.validateLocations();
+        });
+        this.stockTransferForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
+            if (itemGroupId) {
+                this.loadItemSubGroupOptions(itemGroupId);
+                this.stockTransferForm.get('itemSubGroupId')?.setValue(null);
+            } else {
+                this.itemSubGroupOptions = [];
+                this.stockTransferForm.get('itemSubGroupId')?.setValue(null);
+            }
+        });
+        this.stockTransferDetailsForm.get('itemSubGroupId')?.valueChanges.subscribe((itemSubGroupId) => {
+            if (itemSubGroupId) {
+                this.loadItemOptions(itemSubGroupId);
+                this.stockTransferForm.get('itemId')?.setValue(null);
+            } else {
+                this.itemOptions = [];
+                this.stockTransferForm.get('itemId')?.setValue(null);
+            }
+        });
+        this.loadItemStatusOptions();
+        this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
+        this.isEditMode = !!info?.initialValue?.id;
+        if (this.isEditMode) {
+            this.fetchAndPatchStockTransfer(info.initialValue.id);
+        }
+    }
+
+    fetchAndPatchStockTransfer(id: string): void {
+        this.itemService.detailStockTransfer(id, {
+            include: {
+                "fromLocation": {
+                    "select": {
+                        "branchName": true
+                    }
+                },
+                "toLocation": {
+                    "select": {
+                        "branchName": true
+                    }
+                },
+                "status": {
+                    "select": {
+                        "codeValue": true
+                    }
+                },
+                "lines": {
+                    "include": {
+                        "stockStatus": {
+                            "select": {
+                                "codeValue": true
+                            }
+                        },
+                        "item": {
+                            "select": {
+                                "itemName": true
+                            }
+                        }
+                    }
+                }
+            }
+        }).subscribe({
+            next: (res: any) => {
+                const data = res?.data?.data;
+                if (!data) return;
+                let dateValue = data.stockTransferDate ?? '';
+                if (dateValue && typeof dateValue === 'string') {
+                    dateValue = dateValue.includes('T') ? new Date(dateValue) : new Date(dateValue.replace(' ', 'T'));
+                }
+                this.stockTransferForm.patchValue({
+                    stockTransferDate: dateValue,
+                    fromLocationId: data.fromLocationId ?? '',
+                    fromStoreId: data.fromStoreId ?? '',
+                    toLocationId: data.toLocationId ?? '',
+                    toStoreId: data.toStoreId ?? '',
+                    itemGroupId: data.itemGroupId ?? '',
+                    reason: data.reason ?? '',
+                    remarks: data.remarks ?? ''
+                });
+                // Patch lines (details) directly using createGsrnDetailFormGroup
+                this.lines.clear();
+                (data.lines || []).forEach((row: any, idx: number) => {
+                    this.lines.push(this.createGsrnDetailFormGroup(row, idx));
+                });
+            },
+            error: (err: any) => {
+                this.utilityService.openSnackBar(err?.message || 'Failed to fetch details');
+            }
+        });
+    }
+    loadItemStatusOptions() {
+        this.quickService.getQuickCode({
+            filters: { codeType: 'StockStatus' },
+            sortBy: 'codeValue', orderBy: 'asc'
+        }).subscribe((res: any) => {
+            this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.codeValue,
+                value: item.id
+            }));
+        });
+    }
+
+    loadBranchOptions() {
+        this.networkService.getLocation({
+            sortBy: 'nameCode', orderBy: 'asc'
+        }).subscribe((res: any) => {
+            this.branchOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+        });
+    }
+
+    loadFromStoreOptions(locationId: string) {
+        this.partService.getStore({ filters: { locationId } }).subscribe((res: any) => {
+            this.fromStoreOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.storeName,
+                value: item.id
+            }));
+        });
+    }
+
+    loadToStoreOptions(locationId: string) {
+        this.partService.getStore({ filters: { locationId } }).subscribe((res: any) => {
+            this.toStoreOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.storeName,
+                value: item.id
+            }));
+        });
+    }
+
+    loadItemOptions(itemSubGroupId?: string) {
+        const params: any = {
+            sortBy: 'nameCode',
+            sortOrder: 'asc',
+            include: {
+                uom: { select: { codeValue: true } }
+            }
+        };
+        if (itemSubGroupId) {
+            params.filters = { itemSubGroupId };
+        }
+        this.itemService.getItem(params).subscribe((res: any) => {
+            this.itemOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id,
+                fullData: item
+            }));
+        });
+    }
+    loadItemGroupOptions() {
+        this.orgService.getItemGroup({
+            sortBy: 'nameCode',
+            sortOrder: 'asc'
+        }).subscribe((res: any) => {
+            this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+        });
+    }
+
+    loadItemSubGroupOptions(itemGroupId?: string) {
+        const params: any = {
+            sortBy: 'nameCode',
+            sortOrder: 'asc'
+        };
+        if (itemGroupId) {
+            params.filters = { itemGroupId };
+        }
+        this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+            this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+        });
+    }
+    onItemGroupDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        this.orgService.getItemGroup({
+            sortBy: 'nameCode',
+            sortOrder: 'asc',
+            filters: searchTerm ? { nameCode: { $regex: searchTerm, $options: 'i' } } : undefined
+        }).subscribe((res: any) => {
+            this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+        });
+    }
+
+    onBranchDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = `${environment.baseUrl}${this.endpoints.branch}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'nameCode',
+            { sortBy: 'nameCode', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.branchOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
+            }));
+        });
+    }
+
+    onToStoreDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = `${environment.baseUrl}${this.endpoints.store}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'nameCode',
+            { sortBy: 'nameCode', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.toStoreOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
+            }));
+        });
+    }
+    onFromStoreDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = `${environment.baseUrl}${this.endpoints.store}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'nameCode',
+            { sortBy: 'nameCode', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.fromStoreOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
+            }));
+        });
+    }
+
+    onItemSubGroupDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const itemGroupId = this.stockTransferForm.get('itemGroupId')?.value;
+        const params: any = {
+            sortBy: 'nameCode',
+            sortOrder: 'asc',
+            filters: {}
+        };
+        if (itemGroupId) {
+            params.filters.itemGroupId = itemGroupId;
+        }
+        if (searchTerm) {
+            params.filters.nameCode = { contains: searchTerm };
+        }
+        this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+            this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+        });
+    }
+    onItemStatusDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'codeValue',
+            { filters: { codeType: 'Item Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.itemStatusOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.codeValue,
+            }));
+        });
+    }
+    onItemDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const endpoint = `${environment.baseUrl}${this.endpoints.item}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'nameCode',
+            { sortBy: 'nameCode', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.itemOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
+            }));
+        });
+    }
+
+    toggleTabularVisibility(fieldName: string): void {
+        this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
+    }
+
+    editGsrnDetail(index: number) {
+        const detail = this.lines.at(index).value;
+        this.stockTransferDetailsForm.patchValue({
+            itemSubGroupId: detail.itemSubGroupId ?? '',
+            itemId: detail.itemId ?? '',
+            uom: detail.uom ?? '',
+            stockStatusId: detail.stockStatusId ?? '',
+            availableQty: detail.availableQty ?? '',
+            requestedQty: detail.requestedQty ?? ''
+        });
+        this.DetailsEditIndex = index;
+        this.updateSrNoForGSRNDetails();
+    }
+
+    private updateSrNoForGSRNDetails(): void {
+        const gsrnDetailsArray = this.lines;
+        gsrnDetailsArray.controls.forEach((control, index) => {
+            control.patchValue({ srNo: index + 1 }, { emitEvent: false });
+        });
+    }
+    updateGsrnDetail() {
+        if (this.stockTransferDetailsForm.valid && this.DetailsEditIndex !== null) {
+            this.lines.at(this.DetailsEditIndex).patchValue(this.stockTransferDetailsForm.value);
+            this.stockTransferDetailsForm.reset();
+            this.DetailsEditIndex = null;
+            this.updateSrNoForGSRNDetails();
+        }
+    }
+    cancelGsrnDetailEdit() {
+        this.stockTransferDetailsForm.reset();
+        this.DetailsEditIndex = null;
+    }
+
+    deleteGsrnDetail(index: number) {
+        this.lines.removeAt(index);
+        if (this.DetailsEditIndex === index) {
+            this.stockTransferDetailsForm.reset();
+            this.DetailsEditIndex = null;
+        }
+        this.updateSrNoForGSRNDetails();
+    }
+
+    addGsrnDetail() {
+        if (this.stockTransferDetailsForm.valid) {
+            this.lines.push(this.createGsrnDetailFormGroup(this.stockTransferDetailsForm.value));
+            this.stockTransferDetailsForm.reset();
+            this.updateSrNoForGSRNDetails();
+        }
+    }
+
+    private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
+        // Always resolve itemLabel from all possible sources
+        let itemLabel = '';
+        if (row.itemId && this.itemOptions && this.itemOptions.length) {
+            const found = this.itemOptions.find((item: any) => item.value === row.itemId);
+            if (found && found.label) itemLabel = found.label;
+        }
+        // if (!itemLabel && row.itemLabel) {
+        //     itemLabel = row.itemLabel;
+        // }
+        if (!itemLabel && row.item && (row.item.nameCode || row.item.itemName)) {
+            itemLabel = row.item.nameCode || row.item.itemName;
+        }
+        // if (!itemLabel && row.itemName) {
+        //     itemLabel = row.itemName;
+        // }
+        return this.fb.group({
+            srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
+            itemSubGroupId: row.itemSubGroupId ?? null,
+            itemId: row.itemId ?? null,
+            itemLabel: itemLabel,
+            uom: row.uom ?? '',
+            stockStatusId: row.stockStatusId ?? null,
+            availableQty: row.availableQty ?? null,
+            requestedQty: row.requestedQty ?? null,
+        });
+    }
+
+    getItemSubGroupLabel(id: number | string): string {
+        const item = this.itemSubGroupOptions.find((m: any) => m.value === id);
+        return item ? item.label : id?.toString() || '';
+    }
+
+    getItemLabel(id: number): string {
+        const item = this.itemOptions.find(m => m.value === id);
+        return item ? (item.label) : id?.toString() || '';
+    }
+
+    getItemStatusLabel(id: number | string): string {
+        const status = this.itemStatusOptions.find((m: any) => m.value === id);
+        return status ? status.label : id?.toString() || '';
+    }
+
+    patchValuefromItemSelection(itemId: any) {
+        if (!itemId) {
+            return;
+        }
+        const selectedItem = this.itemOptions.find((item: any) => item.value === itemId);
+        console.log('Selected Item:', selectedItem);
+        if (selectedItem && selectedItem.fullData) {
+            const data = selectedItem.fullData;
+            console.log('Item Full Data:', data);
+            this.stockTransferDetailsForm.patchValue({
+                uom: data.uom?.codeValue ?? '',
+            });
+        }
+    }
+
+    get isSaveDisabled(): boolean {
+        return this.stockTransferForm.invalid || this.lines.length === 0;
+    }
+
+    onCancel(): void {
+        this.router.navigate(['/master/item/stock-transfer']);
+    }
+
+    onReset(): void {
+        this.stockTransferForm.reset();
+        this.stockTransferDetailsForm.reset();
+        this.lines.clear();
+    }
+
+    onSubmitStockTransfer(isSubmit: boolean = false) {
+        if (this.stockTransferForm.invalid || this.lines.length === 0) return;
+        // Prevent submit if locations are same
+        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
+        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
+        if (fromLocation && toLocation && fromLocation === toLocation) {
+            this.utilityService.openSnackBar('From Location and To Location cannot be the same.');
+            return;
+        }
+        const formValue = { ...this.stockTransferForm.value };
+        if (formValue.stockTransferDate) {
+            formValue.stockTransferDate = this.formatDateToISO(formValue.stockTransferDate);
+        }
+        const payload: any = {
+            ...formValue,
+            lines: this.lines.value
+        };
+        if (isSubmit) {
+            payload.submit = true;
+        }
+        // If you have an id for edit mode, add it here
+        const id = (window as any).history.state?.info?.initialValue?.id;
+        const action$ = this.isEditMode && id
+            ? this.itemService.updateStockTransfer(id, payload)
+            : this.itemService.addStockTransfer(payload);
+        action$.subscribe({
+            next: (res: any) => {
+                this.utilityService.openSnackBar(res?.message);
+                this.router.navigate(['/master/item/stock-transfer']);
+            },
+            error: (err: any) => {
+                this.utilityService.openSnackBar(err?.message);
+            }
+        });
+    }
+
+    private formatDateToISO(date: any): string {
+        if (!date) return '';
+        if (typeof date === 'string' && date.includes('T')) return date; // already ISO
+        if (date instanceof Date) return date.toISOString();
+        // If using PrimeNG Calendar, date might be a Date object or string
+        try {
+            const d = new Date(date);
+            return d.toISOString();
+        } catch {
+            return '';
+        }
+    }
+
+    // ensureMapping removed as createGsrnDetailFormGroup now handles mapping
+
+}
