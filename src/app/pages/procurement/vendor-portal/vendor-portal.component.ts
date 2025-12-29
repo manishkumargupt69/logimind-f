@@ -173,7 +173,7 @@ export class VendorPortalComponent {
     const payload = {
       ...this.responseRow,
       ...formValue,
-      vendorId: this.vendorDetail?.userData?.vendorId,
+      vendorId: this.responseRow?.vendorId,
       responseParty
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({

@@ -145,7 +145,7 @@ export class MasterApiService {
       'itemSubGroup': ITEM_SUB_GROUP_ENDPOINTS,
       'department': DEPARTMENT_ENDPOINTS,
       'PR': PR_ENDPOINTS,
-      'stockTransfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS,
+      'stock transfer': INTERNAL_STOCK_TRANSFER_ENDPOINTS,
       'rfq': RFQ_ENDPOINTS,
       'account-head': ACCOUNT_HEAD_ENDPOINTS,
       'account-group': ACCOUNT_GROUP_ENDPOINTS,
