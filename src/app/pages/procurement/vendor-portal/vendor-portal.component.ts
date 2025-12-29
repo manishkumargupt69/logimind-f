@@ -197,8 +197,8 @@ export class VendorPortalComponent {
   }
   onInterestedChange(value: boolean) {
     if (value === true && this.responseRow?.rfqId) {
-      const rfqId = this.responseRow.rfqId;
-      const vendorId = this.vendorDetail?.userData?.vendorId;
+      const rfqId = this.responseRow?.rfqId;
+      const vendorId = this.responseRow?.vendorId;
       this.process_Service.getVendorPortalRfqDetails(rfqId, vendorId).subscribe({
         next: (res: any) => {
           if (res?.data?.items) {
