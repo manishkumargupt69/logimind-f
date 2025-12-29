@@ -237,7 +237,7 @@ export class StockTransferComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.itemService.getItem(this.buildPayload()).subscribe(response => {
+      this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -263,6 +263,10 @@ export class StockTransferComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
+    if (selected && selected.submit === true) {
+      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
       return;
     }
     this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
