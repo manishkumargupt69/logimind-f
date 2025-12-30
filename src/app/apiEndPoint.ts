@@ -697,3 +697,10 @@ export const TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS = {
     DELETE: 'tripAdvanceBudgetMatrix/delete-tripAdvanceBudgetMatrix',
     GET_DETAIL: 'tripAdvanceBudgetMatrix/details-tripAdvanceBudgetMatrix'
 };
+export const VEHICLE_EVENT_ENDPOINTS = {
+    ADD: `vehicleEvent/add-vehicleEvent`,
+    GET_ALL: `vehicleEvent/search-vehicleEvent`,
+    UPDATE: `vehicleEvent/update-vehicleEvent`,
+    DELETE: `vehicleEvent/delete-vehicleEvent`,
+    GET_DETAIL: `vehicleEvent/details-vehicleEvent`
+};

@@ -6571,6 +6571,26 @@ export class MasterFieldConfigService {
               transformType: 'number-with-commas'
             },
             {
+              name: 'shipPointId',
+              label: 'Ship Point',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select a ship point',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'grRequired',
               label: 'Gr Required',
               colClass: 'col-span-3',
@@ -14396,7 +14416,8 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Delivery Store',
               options: {
-                type: 'dynamic',
+                type: 'dependent',
+                parentField: { field: 'branchId', mapTo: 'locationId' },
                 endpoint: 'store/search-store',
                 optionLabel: 'storeName',
                 optionValue: 'id',
@@ -14576,16 +14597,10 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: false,
               },
-              placeholder: 'Enter PO Amount',
+              placeholder: 'Amount Will be auto-calculated',
               validations: {
-                required: true,
+                required: false,
                 pattern: '^[0-9]+(\\.[0-9]{1,2})?$',
-                min: 1
-              },
-              errorMessages: {
-                required: 'PO Amount is required',
-                min: 'PO Amount must be at least 1',
-                pattern: 'PO Amount must be a valid number with up to two decimal places'
               },
               specialCase: '.'
             },
