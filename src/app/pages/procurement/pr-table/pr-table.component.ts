@@ -137,14 +137,13 @@ export class PrTableComponent implements OnInit {
       let row = this.selectedRows[0];
       let payload: any = {
         prIds: [...new Set(this.selectedRows.flatMap(item => item.prIds))],
-        rfqDate: new Date().toISOString(),
         itemGroupId: row?.itemGroup?.id,
         departmentId: row?.departmentId,
         rfqItem: this.selectedRows.map(row => ({
             itemCode: row?.itemCode,
             itemSubGroupId: row?.itemSubGroup?.id,
             itemId: row?.item?.id,
-            description: row?.item?.description,
+            itemDescription: row?.item?.description,
             specifications: row?.specifications,
             uom: row?.uom,
             quantity: row.quantity,
