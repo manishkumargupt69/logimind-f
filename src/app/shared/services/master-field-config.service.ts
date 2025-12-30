@@ -10483,29 +10483,6 @@ export class MasterFieldConfigService {
               },
             },
             {
-              name: 'branchId',
-              label: 'Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false,
-                }
-              },
-              placeholder: 'Select a branch code',
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              },
-            },
-            {
               name: 'prefix',
               label: 'Prefix',
               colClass: 'col-span-3',
@@ -10639,7 +10616,20 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter End Number',
-            }
+            },
+            {
+              name: 'branch',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Select a branch code',
+            },
           ],
         },
       ];
