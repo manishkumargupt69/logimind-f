@@ -98,9 +98,6 @@ export class PrefixComponent implements OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       include: {
-        branch: {
-          select: { nameCode: true }
-        },
         type: {
           select: { codeValue: true }
         }

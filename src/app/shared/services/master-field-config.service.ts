@@ -6281,7 +6281,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'capitalize',
               placeholder: 'Name'
             },
             {
@@ -10483,29 +10483,6 @@ export class MasterFieldConfigService {
               },
             },
             {
-              name: 'branchId',
-              label: 'Branch',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false,
-                }
-              },
-              placeholder: 'Select a branch code',
-              options: {
-                type: 'dynamic',
-                endpoint: 'location/search-location',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              },
-            },
-            {
               name: 'prefix',
               label: 'Prefix',
               colClass: 'col-span-3',
@@ -10639,7 +10616,20 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter End Number',
-            }
+            },
+            {
+              name: 'branch',
+              label: 'Branch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Select a branch code',
+            },
           ],
         },
       ];
@@ -10835,34 +10825,6 @@ export class MasterFieldConfigService {
           group: 'License Details',
           fields: [
             {
-              name: 'licenseTypeId',
-              label: 'License Type',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: false },
-                errorMessages: { required: 'Status is required' }
-              },
-              placeholder: 'Select Status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Vehicle Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'licenseVerified',
-              label: 'License Verified',
-              colClass: 'col-span-3',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
-            {
               name: 'licenseNumber',
               label: 'License Number',
               colClass: 'col-span-3',
@@ -10879,8 +10841,36 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter License Number',
-              showWhen: { field: 'licenseVerified', value: true },
               transformType: 'uppercaseWithNumbers'
+            },
+            {
+              name: 'licenseVerified',
+              label: 'License Verified',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'licenseTypeId',
+              label: 'License Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: { required: 'Status is required' }
+              },
+              placeholder: 'Select Status',
+              showWhen: { field: 'licenseVerified', value: true },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Vehicle Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'licenseIssueDate',
