@@ -187,13 +187,19 @@ export class GsrnFormComponent implements OnInit {
     return null;
   }
 
-  // Helper to create a PO detail FormGroup
   private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
     const invStatusId = gsrnRow.invStatusId ?? availableId;
+    let itemLabel = '';
+    if (row.item && row.item.nameCode) {
+      itemLabel = row.item.nameCode;
+    } else if (row.itemName) {
+      itemLabel = row.itemName;
+    }
     return this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
+      itemLabel: [{ value: itemLabel, disabled: true }],
       item: row.item ?? gsrnRow.item ?? null,
       itemSubGroupId: [{ value: row.itemSubGroupId, disabled: true }],
       itemCode: [{ value: row.itemCode, disabled: true }],
@@ -208,7 +214,7 @@ export class GsrnFormComponent implements OnInit {
       gsrnRate: [gsrnRow.gsrnRate ?? row.unitRate, [Validators.required, Validators.min(0)]],
       gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
       itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
-      invStatusId: [invStatusId, Validators.required, { disabled: true }],
+      invStatusId: [invStatusId, Validators.required],
       remarks: [gsrnRow.remarks ?? '']
     });
   }
