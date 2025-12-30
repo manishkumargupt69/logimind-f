@@ -27,29 +27,10 @@ export class PrTableComponent implements OnInit {
   itemGroupOptions: any[] = [];
   selectedRows: any[] = [];
 
-  prRow: any = null;
-
   constructor(private router: Router, private fb: FormBuilder, private purchasingService: ProcurementService) {
     // Try to get navigation state data
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state || (window.history.state && window.history.state) || {};
-
-    if (state && state.prRow) {
-      this.prRow = state.prRow;
-
-      // Only show required fields in table, but keep all data in prRow
-      const prDetails = this.prRow.prDetails || [];
-      this.tableData = prDetails.map((item: any) => ({
-        ...item,
-        itemCode: item.itemCode || item.item?.itemCode || '',
-        itemName: item.item?.nameCode || '',
-        itemGroup: item?.itemGroup?.nameCode || '',
-        itemSubGroup: item?.itemSubGroup?.nameCode || '',
-        uom: item.uom || item?.uom?.nameCode || '',
-        prQty: item.qty || item.quantity || '',
-        specifications: item.specifications || ''
-      }));
-    }
   }
 
   ngOnInit(): void {
@@ -101,10 +82,51 @@ export class PrTableComponent implements OnInit {
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
         this.tableData = response?.data || [];
+        this.tableData.forEach(row => {
+          row.prNo = row.prNumbers?.join(', ') || '';
+        });
       }, (error: any) => {
         this.tableData = [];
       });
   }
+
+  private cleanObject(value: any): any {
+    if (Array.isArray(value)) {
+      const arr = value
+        .map(v => this.cleanObject(v))
+        .filter(v =>
+          v !== undefined &&
+          v !== null &&
+          v !== '' &&
+          !(Array.isArray(v) && v.length === 0) &&
+          !(typeof v === 'object' && Object.keys(v).length === 0)
+        );
+
+      return arr.length ? arr : undefined;
+    }
+    if (typeof value === 'object' && value !== null) {
+      const obj: any = {};
+
+      for (const key in value) {
+        const cleaned = this.cleanObject(value[key]);
+
+        if (
+          cleaned !== undefined &&
+          cleaned !== null &&
+          cleaned !== '' &&
+          !(Array.isArray(cleaned) && cleaned.length === 0) &&
+          !(typeof cleaned === 'object' && Object.keys(cleaned).length === 0)
+        ) {
+          obj[key] = cleaned;
+        }
+      }
+
+      return Object.keys(obj).length ? obj : undefined;
+    }
+    return value;
+  }
+
+
 
   onSubmit() {
   if (this.selectedRows.length === 0) {
@@ -113,27 +135,23 @@ export class PrTableComponent implements OnInit {
     } else {
      console.log(this.selectedRows);
       let row = this.selectedRows[0];
-      const payload: any = {
-        rfqNumber: '', 
-        rfqResponse: '',
-        rfqContactName: '',
-        rfqContactEmail: '',
-        rfqContactPhone: '',
-        prid: this.prRow?.id,
+      let payload: any = {
+        prIds: [...new Set(this.selectedRows.flatMap(item => item.prIds))],
         rfqDate: new Date().toISOString(),
-        itemGroupId: row?.itemGroupId,
-        departmentId: this.prRow?.departmentId,
-        deliveryLocationId: this.prRow?.requiredBranchId || '',
+        itemGroupId: row?.itemGroup?.id,
+        departmentId: row?.departmentId,
         rfqItem: this.selectedRows.map(row => ({
             itemCode: row?.itemCode,
             itemSubGroupId: row?.itemSubGroup?.id,
             itemId: row?.item?.id,
+            description: row?.item?.description,
             specifications: row?.specifications,
             uom: row?.uom,
             quantity: row.quantity,
             remarks: row?.remarks || ''
           }))
       };
+      payload=this.cleanObject(payload);
       this.purchasingService.addRfq(payload).subscribe({
         next: (res: any) => {
           this.utilityService.openSnackBar(res.message);
