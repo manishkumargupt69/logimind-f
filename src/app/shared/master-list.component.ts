@@ -373,7 +373,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   selectedRow: any = null;
 
   // Track Add RFQ button enable state
-  private _enableAddRfq = false;
+  private _enableAddRfq = true;
   @Input() showAddRfq = false;
   @Input() get enableAddRfq() {
     return this._enableAddRfq;
@@ -612,7 +612,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
-    this._enableAddRfq = !!this.selectedRow;
+    // this._enableAddRfq = !!this.selectedRow;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
   }
@@ -627,7 +627,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     } else {
       this.selectedRow = null;
     }
-    this._enableAddRfq = selectedRows && selectedRows.length > 0;
+    // this._enableAddRfq = selectedRows && selectedRows.length > 0;
     this._enableResponse = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
   }

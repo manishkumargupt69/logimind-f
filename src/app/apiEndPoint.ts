@@ -505,7 +505,10 @@ export const PR_ENDPOINTS = {
     GET_ALL: 'pr/search-pr',
     UPDATE: 'pr/update-pr',
     DELETE: 'pr/delete-pr',
-    GET_DETAIL: 'pr/details-pr'
+    GET_DETAIL: 'pr/details-pr',
+    GET_UNIQUE_ITEM_GROUP: 'pr/uniqueItemGroup',
+    GET_APPROVED_PR : 'pr/approved-pr'
+
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',
