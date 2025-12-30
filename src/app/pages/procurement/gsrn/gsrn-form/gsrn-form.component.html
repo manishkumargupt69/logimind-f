@@ -190,10 +190,10 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="invStatusId" class="form-label">Inventory Status</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
+                <p-dropdown [disabled]="true" [readonly]="true" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Stock Status" class="w-full" (filter)="onInventoryStatusDropdownTypeahead($event)"
-                    [showClear]="true"></p-dropdown>
+                    [showClear]="false"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
@@ -295,7 +295,7 @@
                 <tr [formGroup]="detail">
                     <td>{{ detail.get('srNo')?.value }}</td>
                     <td>{{ getItemSubGroupLabel(detail.get('itemSubGroupId')?.value) }}</td>
-                    <td> {{ detail.value.itemLabel || getItemLabel(detail.get('itemId')?.value) }}</td>
+                    <td>{{ detail.get('itemLabel')?.value }}</td>
                     <td>{{ detail.get('itemCode')?.value }}</td>
                     <td>{{ detail.get('itemDescription')?.value }}</td>
                     <td>{{ detail.get('make')?.value }}</td>
@@ -313,7 +313,7 @@
                     </td>
                     <td>
                         <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" readOnly
+                            optionValue="value" class="w-full" appendTo="body" [disabled]="true" [readonly]="true"
                             placeholder="select Inventory"></p-dropdown>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" /></td>
