@@ -1,6 +1,5 @@
 <p-confirmDialog></p-confirmDialog>
 
-<ng-container *ngIf="!showStockForm">
   <app-master-list
     [tableKey]="'STOCK-TRANSFER'"
     [rowData]="rowData"
@@ -30,17 +29,3 @@
     (receive)="onReceive($event)"
     (selectionChange)="selectedRow = $event"
   ></app-master-list>
-
-  <div class="form-actions" style="margin-top: 1rem; display: flex; gap: 1rem;">
-    <button type="button" class="btn btn-dispatch" [disabled]="!selectedRow" (click)="onDispatch($event)"></button>
-    <button type="button" class="btn btn-receive" [disabled]="!selectedRow" (click)="onReceive($event)"></button>
-  </div>
-</ng-container>
-
-<ng-container *ngIf="showStockForm">
-  <app-stock-transfer-form
-    [model]="formMode === 'add' ? {} : selectedRow"
-    [mode]="formMode"
-  (close)="closeStockForm()"
-  ></app-stock-transfer-form>
-</ng-container>

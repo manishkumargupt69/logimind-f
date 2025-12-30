@@ -14,3 +14,65 @@
 	color: white;
 	align-self: flex-start;
 }
+
+.navigation-footer {
+    position: sticky;     /* Footer stays visible */
+    bottom: 0;
+    background: #ffffff;
+    // border-top: 1px solid #e9ecef;
+    padding: 0.8rem 0;    /* Smaller height */
+    z-index: 999;
+    // box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+
+    .footer-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+
+      .footer-left {
+        display: flex;
+        gap: 0.5rem;
+        align-self: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .footer-center {
+        display: flex;
+        gap: 0.5rem;
+        align-self: center;
+        flex-wrap: wrap;
+      }
+
+      .footer-right {
+        display: flex;
+        gap: 0.5rem;
+        align-self: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .p-button {
+        min-width: 50px;
+        height: 30px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          transform: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
