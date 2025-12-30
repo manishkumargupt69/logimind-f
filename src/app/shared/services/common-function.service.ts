@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import CryptoJS from 'crypto-js';
 import { environment } from 'src/environment/environment';
@@ -52,6 +52,23 @@ export class CommonFunctionService {
    * @param extraPayload Any extra payload to send (optional)
    * @returns Observable<any[]>
    */
+
+
+
+  private buildQueryParams(payload: any): HttpParams {
+    let params = new HttpParams();
+    if (!payload) return params;
+    Object.keys(payload).forEach(key => {
+      const value = payload[key];
+
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, value);
+      }
+    });
+    return params;
+  }
+
+
   typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = '', extraPayload: any = {}): any {
     // Always allow API call if search is empty (to show all options)
     // Otherwise, only allow API call for 2+ characters
@@ -71,13 +88,25 @@ export class CommonFunctionService {
       return this.httpClient.post(endpoint, payload);
   }
 
+  getApi(endpoint: string, payload: any = {}): any {
+    let url = endpoint;
+    if (payload?.id) {
+      url = `${endpoint}/${payload.id}`;
+      const { id, ...rest } = payload;
+      payload = rest;
+    }
+    const params = this.buildQueryParams(payload);
+    return this.httpClient.get(url, { params });
+  }
+
+
   postApi(endpoint: string, payload: any = {}): any {
-      endpoint=endpoint+'/'+payload.id;
+      if(payload.id) endpoint=endpoint+'/'+payload.id;
       return this.httpClient.post(endpoint, payload);
   }
 
   putApi(endpoint: string, payload: any = {}): any {
-      endpoint=endpoint+'/'+payload.id;
+      if(payload.id) endpoint=endpoint+'/'+payload.id;
       return this.httpClient.put(endpoint, payload);
   }
 
