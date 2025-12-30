@@ -58,6 +58,7 @@
             <th style="background-color: #3b82f6; color: #fff;">Item Name</th>
             <th style="background-color: #3b82f6; color: #fff;">Item Group</th>
             <th style="background-color: #3b82f6; color: #fff;">Item Sub Group</th>
+            <th style="background-color: #3b82f6; color: #fff;">PR Numbers</th>
             <th style="background-color: #3b82f6; color: #fff;">UOM</th>
             <th style="background-color: #3b82f6; color: #fff;">PR Qty</th>
             <th style="background-color: #3b82f6; color: #fff;">Specifications</th>
@@ -75,6 +76,7 @@
             <td>{{ row.item?.nameCode }}</td>
             <td>{{ row.itemGroup?.nameCode }}</td>
             <td>{{ row.itemSubGroup?.nameCode }}</td>
+            <td>{{ row.prNo }}</td>
             <td>{{ row.uom }}</td>
             <td style="border:1px solid #e0e0e0; padding:4px 8px;">
               <input type="number" [(ngModel)]="row.quantity" min="0"
@@ -104,9 +106,9 @@
             pButton 
             class="p-button-primary shadow-lg"
             (click)="onSubmit()">
-            Convert to RFQ ({{ selectedRows.length }})
+            Create RFQ
         </button>
         </div>
       </div>
-</div>
+  </div>
 </div>
