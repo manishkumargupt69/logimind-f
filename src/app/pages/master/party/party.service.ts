@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -294,7 +294,7 @@ export class PartyService {
   }
 
   // trip advance budget matrix
-    getTripAdvanceBudgetMatrix(payload: any): Observable<any> {
+  getTripAdvanceBudgetMatrix(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['GET_ALL']}`, payload);
   }
 
@@ -315,6 +315,31 @@ export class PartyService {
   addTripAdvanceBudgetMatrix(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  //  vehicle Event
+  getVehicleEvent(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VEHICLE_EVENT_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteVehicleEvent(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${VEHICLE_EVENT_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateVehicleEvent(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${VEHICLE_EVENT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addVehicleEvent(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VEHICLE_EVENT_ENDPOINTS['ADD']}`, data
     );
   }
 

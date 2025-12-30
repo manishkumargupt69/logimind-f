@@ -211,9 +211,11 @@ export class MasterFormComponent implements OnInit {
           department: { select: { nameCode: true } },
           itemGroup: { select: { nameCode: true } },
           deliveryLocation: { select: { nameCode: true } },
-          pr: {
-            select: {
-              prNumber: true
+          prRfqLinks: {
+            include: {
+              pr: {
+                select: { prNumber: true }
+              }
             }
           },
           rfqSupplier: {
