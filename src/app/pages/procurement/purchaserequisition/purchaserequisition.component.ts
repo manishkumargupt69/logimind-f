@@ -103,6 +103,11 @@ export class PurchaserequisitionComponent {
             nameCode: true
           }
         },
+        prRfqLinks: {
+          include: {
+            rfq: { select: { rfqNumber: true } }
+          }
+        },
         prDetails: {
           include: {
             itemSubGroup: {select : { nameCode: true } },

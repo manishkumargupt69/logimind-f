@@ -123,6 +123,7 @@ export class StockTransferComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
+        itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },
         toStore: { select: { storeName: true } },
         fromLocation: { select: { branchName: true } },
@@ -131,7 +132,8 @@ export class StockTransferComponent implements OnDestroy {
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
-            item: { select: { itemName: true, nameCode: true } }
+            item: { select: { itemName: true, nameCode: true } },
+            itemSubGroup: { select: { nameCode: true }}
           }
         }
       }

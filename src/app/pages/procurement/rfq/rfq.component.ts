@@ -157,15 +157,15 @@ export class RfqComponent {
         department: { select: { nameCode: true } },
         itemGroup: { select: { nameCode: true } },
         deliveryLocation: { select: { nameCode: true } },
-        pr: {
-          select: {
-            prNumber: true
-          }
-        },
         rfqSupplier: {
           include: {
             rfqResponse: true,
             vendor: { select: { nameCode: true, name: true, address1: true } }
+          }
+        },
+        prRfqLinks: {
+          include: {
+            pr: { select: { prNumber: true } }
           }
         },
         rfqItem: {
