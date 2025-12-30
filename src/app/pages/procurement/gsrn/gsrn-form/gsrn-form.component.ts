@@ -441,11 +441,6 @@ export class GsrnFormComponent implements OnInit {
         label: item.codeValue,
         value: item.id
       }));
-      // Set default invStatusId to 'Available' after options are loaded
-      const availableInvStatus = this.inventoryOptions.find(opt => opt.label === 'Available');
-      if (availableInvStatus) {
-        this.gsrnDetailsInputForm.get('invStatusId')?.setValue(availableInvStatus.value);
-      }
     });
   }
 
@@ -660,15 +655,25 @@ export class GsrnFormComponent implements OnInit {
       gsrnRate: detail.gsrnRate,
       amount: detail.amount,
       itemStatusId: detail.itemStatusId,
+      invStatusId: detail.invStatusId,
       remarks: detail.remarks
     });
+    setTimeout(() => {
+      this.gsrnDetailsInputForm.get('itemId')?.setValue(detail.itemId);
+    }, 0);
     this.gsrnDetailsEditIndex = index;
     this.updateSrNoForGSRNDetails();
   }
 
   updateGsrnDetail() {
     if (this.gsrnDetailsInputForm.valid && this.gsrnDetailsEditIndex !== null) {
-      this.gsrnDetails.at(this.gsrnDetailsEditIndex).patchValue(this.gsrnDetailsInputForm.value);
+      const formValue = { ...this.gsrnDetailsInputForm.value };
+      let itemLabel = '';
+      if (this.gsrnDetailsInputForm.get('itemId')?.value && this.itemOptions && this.itemOptions.length) {
+        const found = this.itemOptions.find((item: any) => item.value === this.gsrnDetailsInputForm.get('itemId')?.value);
+        if (found && found.label) itemLabel = found.label;
+      }
+      this.gsrnDetails.at(this.gsrnDetailsEditIndex).patchValue({ ...formValue, itemLabel });
       this.gsrnDetailsInputForm.reset();
       this.gsrnDetailsEditIndex = null;
       this.updateSrNoForGSRNDetails();
@@ -693,6 +698,7 @@ export class GsrnFormComponent implements OnInit {
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
+      itemLabel: row.itemLabel ?? '',
       itemCode: row.itemCode ?? '',
       item: row.item ?? null,
       itemSubGroup: row.itemSubGroup ?? null,
@@ -709,14 +715,20 @@ export class GsrnFormComponent implements OnInit {
       gsrnRate: row.gsrnRate ?? 0,
       amount: row.amount ?? 0,
       itemStatusId: row.itemStatusId ?? null,
-      invStatusId: [{ value: row.invStatusId ?? null, disabled: true }],
+      invStatusId: row.invStatusId ?? null,
       remarks: row.remarks ?? ''
     });
   }
 
   addGsrnDetail() {
     if (this.gsrnDetailsInputForm.valid) {
-      this.gsrnDetails.push(this.createGsrnDetailFormGroup(this.gsrnDetailsInputForm.value));
+      const formValue = { ...this.gsrnDetailsInputForm.value };
+      let itemLabel = '';
+      if (formValue.itemId && this.itemOptions && this.itemOptions.length) {
+        const found = this.itemOptions.find((item: any) => item.value === formValue.itemId);
+        if (found && found.label) itemLabel = found.label;
+      }
+      this.gsrnDetails.push(this.createGsrnDetailFormGroup({ ...formValue, itemLabel }));
       this.gsrnDetailsInputForm.reset();
       this.updateSrNoForGSRNDetails();
     }
@@ -838,7 +850,13 @@ export class GsrnFormComponent implements OnInit {
       } else {
         this.gsrnDetails.clear();
         (data.gsrnDetails || []).forEach((row: any, idx: number) => {
-          this.gsrnDetails.push(this.createGsrnDetailFormGroup(row, idx));
+          let itemLabel = row.itemLabel;
+          if ((!itemLabel || itemLabel === '') && row.item && row.item.nameCode) {
+            itemLabel = row.item.nameCode;
+          } else if ((!itemLabel || itemLabel === '') && row.itemDescription) {
+            itemLabel = row.itemDescription;
+          }
+          this.gsrnDetails.push(this.createGsrnDetailFormGroup({ ...row, itemLabel }, idx));
         });
       }
     });
@@ -864,6 +882,10 @@ export class GsrnFormComponent implements OnInit {
   }
   getItemStatusLabel(id: number): string {
     const status = this.itemStatusOptions.find(m => m.value === id);
+    return status ? (status.label) : id?.toString() || '';
+  }
+  getInventoryStatusLabel(id: number): string {
+    const status = this.inventoryOptions.find(m => m.value === id);
     return status ? (status.label) : id?.toString() || '';
   }
   get isSaveDisabled(): boolean {
