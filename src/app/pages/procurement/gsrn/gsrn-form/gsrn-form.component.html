@@ -37,7 +37,7 @@
                 placeholder="Select Item Group" class="form-dropdown col-span-3"
                 (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
         </div>
-        
+
         <div class="form-field col-span-3">
             <label for="branchId" class="form-label">Branch</label>
             <p-dropdown formControlName="branchId" [options]="branchOptions"
@@ -190,10 +190,10 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="invStatusId" class="form-label">Inventory Status</label>
-                <p-dropdown readonly formControlName="invStatusId"
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Inventory Status" class="w-full"
-                    (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+                    placeholder="Select Stock Status" class="w-full" (filter)="onInventoryStatusDropdownTypeahead($event)"
+                    [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
@@ -232,6 +232,7 @@
                         <th>Amount</th>
                         <th>Stock Status</th>
                         <th>Remarks</th>
+                        <th>Inventory Status</th>
                         <th>Actions</th>
                     </tr>
                 </ng-template>
@@ -240,7 +241,7 @@
                         <td>{{ detail.value.srNo }}</td>
                         <td>{{ detail?.value?.itemSubGroup?.nameCode ||
                             getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
-                        <td>{{ getItemLabel(detail.value.itemId) }}</td>
+                        <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
                         <td>{{ detail.value.itemCode }}</td>
                         <td>{{ detail.value.itemDescription }}</td>
                         <td>{{ detail.value.make }}</td>
@@ -251,6 +252,7 @@
                         <td>{{ detail.value.amount }}</td>
                         <td>{{ getItemStatusLabel(detail.value.itemStatusId) }}</td>
                         <td>{{ detail.value.remarks }}</td>
+                        <td>{{ getInventoryStatusLabel(detail.value.invStatusId) }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">
                                 <button pButton type="button" class="action-btn action-btn-blue"
@@ -293,7 +295,7 @@
                 <tr [formGroup]="detail">
                     <td>{{ detail.get('srNo')?.value }}</td>
                     <td>{{ getItemSubGroupLabel(detail.get('itemSubGroupId')?.value) }}</td>
-                    <td> {{ detail?.value?.item?.nameCode}}</td>
+                    <td> {{ detail.value.itemLabel || getItemLabel(detail.get('itemId')?.value) }}</td>
                     <td>{{ detail.get('itemCode')?.value }}</td>
                     <td>{{ detail.get('itemDescription')?.value }}</td>
                     <td>{{ detail.get('make')?.value }}</td>

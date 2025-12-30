@@ -171,6 +171,10 @@ export class PoComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
+    if(selected.status?.codeValue === 'Fully Closed'){
+      this.utilityService.openSnackBar('Cannot edit a PO that is Fully Closed.');
+      return;
+    }
     this.router.navigate(['/procurement/po/po-form'], {
       info: {
         master: 'po',
