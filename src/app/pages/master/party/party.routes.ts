@@ -15,6 +15,7 @@ import { FleetTrafficComponent } from "./fleet-traffic/fleet-traffic.component";
 import { ContractFormComponent } from "./customer-contract/contract-form/contract-form.component";
 import { DailyFuelRateComponent } from "./daily-fuel-rate/daily-fuel-rate.component";
 import { TripAdvanceBudgetMatrixComponent } from "./trip-advance-budget-matrix/trip-advance-budget-matrix.component";
+import { VehicleEventComponent } from "./vehicle-event/vehicle-event.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -148,5 +149,16 @@ export const PARTY_ROUTES: Routes = [
         data: { breadcrumb: 'Trip Advance Budget Matrix Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    }
+    },
+    {
+        path: 'vehicle-event',
+        data: { breadcrumb: 'Vehicle Event' },
+        component: VehicleEventComponent
+    },
+    {
+        path: 'vehicle-event/vehicle-event-form',
+        data: { breadcrumb: 'Vehicle Event Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]
