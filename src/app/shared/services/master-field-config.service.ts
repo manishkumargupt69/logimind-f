@@ -8210,9 +8210,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
+                  required: true,
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
+                  required: 'Address 1 is required',
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
@@ -12780,10 +12782,9 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
-                      name: 'itemCode',
+                      name: 'itemId',
                       label: 'Item',
                       colClass: 'col-span-3',
-                      // unique: true,
                       type: 'select',
                       config: {
                         editable: true,
@@ -12807,18 +12808,18 @@ export class MasterFieldConfigService {
                           sortOrder: 'asc'
                         },
                         optionLabel: 'nameCode',
-                        optionValue: 'itemCode'
+                        optionValue: 'id'
                       },
                     },
                     {
-                      name: 'itemId',
+                      name: 'itemCode',
                       label: 'Item Code',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'id',
-                      hidden: true,
+                      linkedField: 'itemCode',
+                      hidden: false,
                       config: {
                         editable: false
                       }
@@ -12884,7 +12885,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter specification',
-                      transformType: 'capitalize'
+                      transformType: 'capitalizeWithNumbers'
                     },
                     {
                       name: 'justification',
@@ -12892,7 +12893,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter justification',
-                      transformType: 'capitalize'
+                      transformType: 'capitalizeWithNumbers'
                     },
                     {
                       name: 'remarks',
@@ -12900,7 +12901,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter remarks',
-                      transformType: 'capitalize'
+                      transformType: 'capitalizeWithNumbers'
                     }
                   ],
                   defaultData: [],
@@ -13090,7 +13091,7 @@ export class MasterFieldConfigService {
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
                       linkedField: 'itemCode',
-                      hidden: true,
+                      hidden: false,
                       config: {
                         editable: false
                       }
@@ -13149,7 +13150,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter specification',
-                      transFormType: 'capitalize'
+                      transFormType: 'capitalizeWithNumbers'
                     },
                     {
                       name: 'remarks',
@@ -13158,7 +13159,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter remarks',
-                      transFormType: 'capitalize'
+                      transFormType: 'capitalizeWithNumbers'
                     },
                   ],
                   defaultData: [],
