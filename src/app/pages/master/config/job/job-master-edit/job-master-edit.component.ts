@@ -5,7 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { FormsModule, ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
+import { FormsModule, FormBuilder, Validators, ReactiveFormsModule, FormGroup, FormArray, FormControl } from '@angular/forms';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
@@ -20,7 +20,39 @@ import { CheckboxModule } from 'primeng/checkbox';
     styleUrl: './job-master-edit.component.scss'
 })
 export class JobMasterEditComponent implements OnInit {
+    jobForm!: FormGroup;
+    constructor(
+        private fb: FormBuilder,
+    ) {
+        this.jobForm = this.fb.group({
+            service: [null, Validators.required],
+            subService: [null, Validators.required],
+            quickCodeId: [null, Validators.required],
+            jobType: [null, Validators.required],
+            descriptions: [''],
+            instructions: [''],
+            sequence: [1],
+            mandatory: [true],
+            resources: [false],
+            equipments: [false],
+            materials: [false],
+            jobEquipment: this.fb.array([]),
+            jobResources: this.fb.array([]),
+            materialIssues: this.fb.array([])
+        });
+     }
+
     viewOnly = false;
+
+    resourceTypeOptions = [
+        { label: 'BASE', value: 'BASE' },
+        { label: 'INCREMENTAL', value: 'INCREMENTAL' }
+    ];
+
+    itemConditionOptions = [
+        { label: 'NEW', value: 'NEW' },
+        { label: 'USED', value: 'USED' }
+    ];
 
     jobTypeOptions = [
         { label: 'TRANSPORT', value: 'TRANSPORT' },
@@ -33,8 +65,23 @@ export class JobMasterEditComponent implements OnInit {
         searchSubService: 'subService/search-subService',
         quickCode: 'quick/search-generalCode',
         updateJob: 'job/update-job',
-        addJob: 'job/add-job'
+        addJob: 'job/add-job',
+        getEquipment: `equipment/search-equipment`,
+        getRoles:'role/search-role',
+        getItems: 'item/search-item'
     };
+
+    get jobEquipment(): FormArray {
+        return this.jobForm.get('jobEquipment') as FormArray;
+    }
+
+    get jobResources(): FormArray {
+        return this.jobForm.get('jobResources') as FormArray;
+    }
+
+    get materialIssues(): FormArray {
+        return this.jobForm.get('materialIssues') as FormArray;
+    }
 
     private commonFunctionService = inject(CommonFunctionService);
 
@@ -45,8 +92,11 @@ export class JobMasterEditComponent implements OnInit {
     subServiceOptions: any[] = [];
     quickCodeOptions: any[] = [];
     jobId: string = '';
-    editForm!: FormGroup;
     addEditType: 'Save' | 'Update' = 'Save';
+    equipmentOptions: any[] = [];
+    uomOptions: any[] = [];
+    roleOptions: any[] = [];
+    itemOptions: any[] = [];
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
@@ -69,7 +119,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the sub-service dropdown
     onSubServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const selectedServiceId = this.editForm.get('service')?.value;
+        const selectedServiceId = this.jobForm.get('service')?.value;
         if (!selectedServiceId) return;
         const endpoint = environment.baseUrl + this.endpoints.searchSubService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId } })
@@ -91,6 +141,7 @@ export class JobMasterEditComponent implements OnInit {
                 this.quickCodeOptions = response?.data?.data || [];
             });
     }
+
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
@@ -99,18 +150,12 @@ export class JobMasterEditComponent implements OnInit {
         } else {
             this.addEditType = 'Save';
         }
-        this.editForm = new FormGroup({
-            service: new FormControl(null),
-            subService: new FormControl(null),
-            quickCodeId: new FormControl(null),
-            jobType: new FormControl(null),
-            descriptions: new FormControl(''),
-            instructions: new FormControl(''),
-            sequence: new FormControl(1),
-            mandatory: new FormControl(true)
-        });
         this.loadServiceOptions();
         this.loadQuickCodeOptions();
+        this.loadEquipmentOptions();
+        this.loadUOMOptions();
+        this.loadRoleOptions();
+        this.loadItemOptions();
         // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
         if (state && state.viewOnly) {
@@ -122,7 +167,7 @@ export class JobMasterEditComponent implements OnInit {
             this.jobId = state.row.id || '';
             // Patch values after serviceOptions are loaded
             setTimeout(() => {
-                this.editForm.patchValue({
+                this.jobForm.patchValue({
                     service: state.row.subService && state.row.subService.serviceMaster ? state.row.subService.serviceMaster.id : null,
                     subService: state.row.subService ? state.row.subService.id : null,
                     quickCodeId: state.row.jobName ? state.row.jobName.id : null,
@@ -130,11 +175,14 @@ export class JobMasterEditComponent implements OnInit {
                     instructions: state.row.instructions || '',
                     descriptions: state.row.descriptions || '',
                     sequence: state.row.sequence || 1,
-                    mandatory: state.row.mandatory || false
+                    mandatory: state.row.mandatory || false,
+                    resources: state.row.resources || false,
+                    equipments: state.row.equipments || false,
+                    materials: state.row.materials || false
                 });
                 this.onServiceChange(false);
                 if (this.viewOnly) {
-                    this.editForm.disable({ emitEvent: false });
+                    this.jobForm.disable({ emitEvent: false });
                 }
             }, 0);
         }
@@ -142,7 +190,7 @@ export class JobMasterEditComponent implements OnInit {
 
     resetForm() {
         if (this.initialState) {
-            this.editForm.patchValue({
+            this.jobForm.patchValue({
                 service: this.initialState.subService && this.initialState.subService.serviceMaster ? this.initialState.subService.serviceMaster.id : null,
                 subService: this.initialState.subService ? this.initialState.subService.id : null,
                 quickCodeId: this.initialState.jobName ? this.initialState.jobName.id : null,
@@ -150,7 +198,10 @@ export class JobMasterEditComponent implements OnInit {
                 instructions: this.initialState.instructions || '',
                 descriptions: this.initialState.descriptions || '',
                 sequence: this.initialState.sequence || 1,
-                mandatory: this.initialState.mandatory || false
+                mandatory: this.initialState.mandatory || false,
+                resources: this.initialState.resources || false,
+                equipments: this.initialState.equipments || false,
+                materials: this.initialState.materials || false
             });
             this.onServiceChange(false);
         }
@@ -173,7 +224,7 @@ export class JobMasterEditComponent implements OnInit {
             // Patch values after serviceOptions are loaded
             const state = window.history.state;
             if (state && state.row) {
-                this.editForm.patchValue({
+                this.jobForm.patchValue({
                     service: state.row.subService?.serviceMaster?.id ?? null,
                     subService: state.row.subService?.id ?? null
                 });
@@ -183,7 +234,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     onServiceChange(clearSubService = false) {
-        const selectedServiceId = this.editForm.get('service')?.value;
+        const selectedServiceId = this.jobForm.get('service')?.value;
         const selected = this.serviceOptions.find(s => s.id === selectedServiceId);
         this.subServiceOptions = selected?.SubService?.map((sub: any) => ({
             id: sub.id,
@@ -191,7 +242,7 @@ export class JobMasterEditComponent implements OnInit {
             ...sub
         })) || [];
         if (clearSubService) {
-            this.editForm.get('subService')?.setValue(null);
+            this.jobForm.get('subService')?.setValue(null);
         }
     }
 
@@ -203,17 +254,197 @@ export class JobMasterEditComponent implements OnInit {
         });
     }
 
-    // No loadJobDetails needed; data comes from navigation state
+
+    onEquipmentFilter(event: any): void {
+        this.loadEquipmentOptions(event?.filter ?? '');
+    }
+      
+    private loadEquipmentOptions(searchTerm: string = ''): void {
+        const endpoint = environment.baseUrl + this.endpoints.getEquipment;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, name : true, nameCode : true},
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { nameCode: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+        this.commonFunctionService.postApi(endpoint, payload)
+            .subscribe((response: any) => {
+                this.equipmentOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.nameCode,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.equipmentOptions = this.equipmentOptions || [];
+            });
+    }
+
+
+    onUOMTypeahead(event: any): void {
+        this.loadUOMOptions(event?.filter ?? '');
+    }
+
+    loadUOMOptions(searchTerm: string = ''): void {
+        const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+        const payload: any = {
+        sortBy: 'codeValue',
+        sortOrder: 'asc',
+        filters: { codeType: 'UOM' }
+        };
+        if (searchTerm) {
+        payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+        delete payload.filter;
+        }
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+        .subscribe((response: any) => {
+            this.uomOptions = (response?.data?.data || []).map((item: any) => ({
+            label: item.codeValue || item.name || 'Unknown',
+            value: item.id
+            }));
+        }, (error: any) => {
+            this.uomOptions = [];
+        });
+    }
+
+    onRoleTypeahead(event: any): void {
+        this.loadRoleOptions(event?.filter ?? '');
+    }
+
+    loadRoleOptions(searchTerm: string = '') {
+        const endpoint = environment.baseUrl + this.endpoints.getRoles;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, roleName : true},
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { roleName: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+        this.commonFunctionService.postApi(endpoint, payload)
+            .subscribe((response: any) => {
+                this.roleOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.roleName,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.roleOptions = this.roleOptions || [];
+            });
+    }
+
+    onItemTypeahead(event: any): void {
+        this.loadItemOptions(event?.filter ?? '');
+    }
+
+    loadItemOptions(searchTerm: string = '') {
+        const endpoint = environment.baseUrl + this.endpoints.getItems;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, itemName : true},
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { itemName: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+        this.commonFunctionService.postApi(endpoint, payload)
+            .subscribe((response: any) => {
+                this.itemOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.itemName,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.itemOptions = this.itemOptions || [];
+            });
+    }
+
+
+    addEquipmentRow() {
+        this.jobEquipment.push(
+            this.fb.group({
+                equipmentId: [null, Validators.required],
+                remark: ['']
+            })
+        );
+    }
+
+    removeEquipmentRow(index: number) {
+        this.jobEquipment.removeAt(index);
+    }
+    
+
+    addResourceRow() {
+        this.jobResources.push(
+            this.fb.group({
+                resourceType: [null, Validators.required],
+                roleId: [null, Validators.required],
+                baseUomId: [null, Validators.required],
+                baseQty: [0, [Validators.required, Validators.min(1)]],
+                qty: [0, [Validators.required, Validators.min(1)]],
+                timeDuration: [0, [Validators.required, Validators.min(1)]],
+                remark: ['']
+            })
+        );
+    }
+
+    removeResourceRow(index: number) {
+        this.jobResources.removeAt(index);
+    }
+
+    addMaterialIssueRow() {
+        this.materialIssues.push(
+            this.fb.group({
+                itemId: [null, Validators.required],
+                condition: [null, Validators.required],
+                newPercent: [null, Validators.required],
+                oldPercent: [null, Validators.required],
+                serialNumbers: [false]
+            })
+        );
+        
+    }
+
+    removeMaterialIssueRow(index: number) {
+        this.materialIssues.removeAt(index);
+    }
 
     saveJob() {
-        const service = this.editForm.get('service')?.value;
-        const subService = this.editForm.get('subService')?.value;
-        const quickCodeId = this.editForm.get('quickCodeId')?.value;
-        const instructions = this.editForm.get('instructions')?.value;
-        const descriptions = this.editForm.get('descriptions')?.value;
-        const sequence = this.editForm.get('sequence')?.value;
-        const mandatory = this.editForm.get('mandatory')?.value;
-        const jobType = this.editForm.get('jobType')?.value;
+        const service = this.jobForm.get('service')?.value;
+        const subService = this.jobForm.get('subService')?.value;
+        const quickCodeId = this.jobForm.get('quickCodeId')?.value;
+        const instructions = this.jobForm.get('instructions')?.value;
+        const descriptions = this.jobForm.get('descriptions')?.value;
+        const sequence = this.jobForm.get('sequence')?.value;
+        const mandatory = this.jobForm.get('mandatory')?.value;
+        const jobType = this.jobForm.get('jobType')?.value;
+        const resources = this.jobForm.get('resources')?.value;
+        const equipments = this.jobForm.get('equipments')?.value;
+        const materials = this.jobForm.get('materials')?.value;
+        const jobEquipment = this.jobEquipment.value;
+        const jobResources = this.jobResources.value;
+        const materialIssues = this.materialIssues.value;
 
         if (!service || !subService || !quickCodeId) {
             this.errorMessage = 'All fields are required.';
@@ -227,7 +458,13 @@ export class JobMasterEditComponent implements OnInit {
             instructions: instructions,
             descriptions: descriptions,
             sequence: sequence,
-            mandatory: mandatory
+            mandatory: mandatory,
+            resources: resources,
+            equipments: equipments,
+            materials: materials,
+            jobEquipment: jobEquipment,
+            jobResources: jobResources,
+            materialIssues: materialIssues
         };
         if (id) {
             const url = environment.baseUrl + this.endpoints.updateJob + '/' + id;
