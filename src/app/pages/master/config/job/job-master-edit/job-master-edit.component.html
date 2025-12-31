@@ -449,7 +449,7 @@
       (click)="resetForm()"></button>
   </div>
   <div>
-    <button pButton type="button" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+    <button pButton type="button" [disabled]="jobForm.invalid" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
       (click)="saveJob()"></button>
   </div>
 </div>
