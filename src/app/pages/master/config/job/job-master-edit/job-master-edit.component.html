@@ -57,6 +57,12 @@
       </div>
 
       <div class="form-field">
+        <label for="timeDuration">Time Duration (Hrs.)</label>
+        <input pInputText type="number" min="0" step="0.1" id="timeDuration" formControlName="timeDuration"
+          placeholder="Enter Time Duration" class="w-full" [readonly]="viewOnly" />
+      </div>
+
+      <div class="form-field">
         <label for="mandatory">Mandatory</label>
         <p-checkbox id="mandatory" formControlName="mandatory" binary="true"></p-checkbox>
       </div>
@@ -170,7 +176,7 @@
         <div
           class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
           <h3 class="text-lg font-semibold text-gray-800 tracking-tight">
-            Resource Details
+            Human Resource Details
           </h3>
           <button pButton type="button" label="Add Resource" icon="pi pi-plus"
             class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -203,10 +209,6 @@
                   <th
                     class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
                     Quantity
-                  </th>
-                  <th
-                    class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                    Time Duration
                   </th>
                   <th
                     class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
@@ -267,13 +269,6 @@
                     <input type="number" min="1" formControlName="qty" name="qty_{{i}}"
                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                       placeholder="Enter Resource Qty" />
-                  </td>
-
-                  <!-- Time Duration -->
-                  <td class="px-4 py-3 border-r border-gray-200">
-                    <input type="number" min="1" formControlName="timeDuration" name="timeDuration_{{i}}"
-                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                      placeholder="Enter Time Duration" />
                   </td>
 
                   <!-- Remarks -->

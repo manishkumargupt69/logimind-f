@@ -32,6 +32,7 @@ export class JobMasterEditComponent implements OnInit {
             descriptions: [''],
             instructions: [''],
             sequence: [1],
+            timeDuration: [0],
             mandatory: [true],
             resources: [false],
             equipments: [false],
@@ -171,6 +172,7 @@ export class JobMasterEditComponent implements OnInit {
                     service: state.row.subService && state.row.subService.serviceMaster ? state.row.subService.serviceMaster.id : null,
                     subService: state.row.subService ? state.row.subService.id : null,
                     quickCodeId: state.row.jobName ? state.row.jobName.id : null,
+                    timeDuration: state.row.timeDuration || 0,
                     jobType: state.row.jobType || null,
                     instructions: state.row.instructions || '',
                     descriptions: state.row.descriptions || '',
@@ -199,7 +201,6 @@ export class JobMasterEditComponent implements OnInit {
                         baseUomId: [row.baseUomId, Validators.required],
                         baseQty: [row.baseQty, [Validators.required]],
                         qty: [row.qty, [Validators.required]],
-                        timeDuration: [row.timeDuration, [Validators.required]],
                         remark: [row.remark || '']
                         }));
                     });
@@ -232,6 +233,7 @@ export class JobMasterEditComponent implements OnInit {
                 service: this.initialState.subService && this.initialState.subService.serviceMaster ? this.initialState.subService.serviceMaster.id : null,
                 subService: this.initialState.subService ? this.initialState.subService.id : null,
                 quickCodeId: this.initialState.jobName ? this.initialState.jobName.id : null,
+                timeDuration: this.initialState.timeDuration || 0,
                 jobType: this.initialState.jobType || null,
                 instructions: this.initialState.instructions || '',
                 descriptions: this.initialState.descriptions || '',
@@ -395,13 +397,13 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
-            select: {id : true, itemName : true},
+            select: {id : true, itemName : true, nameCode: true},
         };
         if(searchTerm && searchTerm?.length<2){
             return;
         }
         if (searchTerm) {
-            payload.filters = { itemName: { contains: searchTerm } };
+            payload.filters = { nameCode: { contains: searchTerm } };
         }
         if (payload.filter) {
             delete payload.filter;
@@ -409,7 +411,7 @@ export class JobMasterEditComponent implements OnInit {
         this.commonFunctionService.postApi(endpoint, payload)
             .subscribe((response: any) => {
                 this.itemOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.itemName,
+                    label: item.nameCode,
                     value: item.id,
                     data: item
                 }));
@@ -441,7 +443,6 @@ export class JobMasterEditComponent implements OnInit {
                 baseUomId: [null, Validators.required],
                 baseQty: [0, [Validators.required]],
                 qty: [0, [Validators.required]],
-                timeDuration: [0, [Validators.required]],
                 remark: ['']
             })
         );
@@ -472,6 +473,7 @@ export class JobMasterEditComponent implements OnInit {
         const service = this.jobForm.get('service')?.value;
         const subService = this.jobForm.get('subService')?.value;
         const quickCodeId = this.jobForm.get('quickCodeId')?.value;
+        const timeDuration = this.jobForm.get('timeDuration')?.value;
         const instructions = this.jobForm.get('instructions')?.value;
         const descriptions = this.jobForm.get('descriptions')?.value;
         const sequence = this.jobForm.get('sequence')?.value;
@@ -492,6 +494,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload = {
             subServiceId: subService,
             quickCodeId: quickCodeId,
+            timeDuration: timeDuration,
             jobType: jobType,
             instructions: instructions,
             descriptions: descriptions,
