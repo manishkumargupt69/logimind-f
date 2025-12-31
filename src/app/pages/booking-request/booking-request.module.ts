@@ -23,6 +23,10 @@ const routes: Routes = [
     loadComponent: () => import('./index').then(m => m.NonTransportComponent)
   },
   {
+    path: 'execution-plan/job-list',
+    loadComponent: () => import('./br-execution-plan/job-list/job-list.component').then(m => m.JobListComponent)
+  },
+  {
     path: 'create',
     data: { breadcrumb: 'Booking Request Form' },
     loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
