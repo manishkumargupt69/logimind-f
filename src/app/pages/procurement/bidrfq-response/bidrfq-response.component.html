@@ -1,0 +1,25 @@
+<p-confirmDialog></p-confirmDialog>
+
+<app-master-list
+  [tableKey]="'RESPONSE_VENDOR_PORTAL'"
+
+[rowData]="rowData"
+[columnDefs]="columnDefs"
+[defaultColDef]="defaultColDef"
+[gridOptions]="gridOptions"
+[totalItems]="totalItems"
+[page]="lastPayload.page"
+[limit]="lastPayload.limit"
+[showActionToolbar]="true"
+[exportFn]="exportFn"
+[showGlobalSearch]="true"
+[showExportButtons]="true"
+[showPagination]="true"
+(payloadChange)="onTablePayload($event)"
+[showAdd]="showAdd"
+[showEdit]="showEdit"
+[showDelete]="showDelete"
+[showView]="false"
+[moduleName]="moduleName"
+[componentName]="componentName">
+</app-master-list>
