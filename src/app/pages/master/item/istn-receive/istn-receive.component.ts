@@ -96,10 +96,14 @@ export class IstnReceiveComponent implements OnDestroy {
         fromLocation: { select: { branchName: true } },
         toLocation: { select: { branchName: true } },
         status: { select: { codeValue: true } },
+        fromStore: { select: { storeName: true } },
+        toStore: { select: { storeName: true } },
+        itemGroup: { select: { nameCode: true } },
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
-            item: { select: { itemName: true } }
+            item: { select: { itemName: true } },
+            itemSubGroup: { select: { nameCode: true } }
           }
         }
       }

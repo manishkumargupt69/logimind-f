@@ -111,7 +111,7 @@ export class DefaultComponentComponent implements OnDestroy {
       ...extra,
       include: {
         component: {
-          select: { componentName: true }
+          select: { componentName: true , componentType: true }
         }
       }
     };
