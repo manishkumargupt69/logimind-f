@@ -29,7 +29,13 @@
 						   [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
 					   ></p-dropdown>
 				   </div>
-				   <ng-container *ngIf="showItemsTable">
+
+				   <div *ngIf="detailedResponse.lastResponseDate" class="p-field" style="margin-bottom: 0;">
+					   <label [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}" for="interested">Last Response Date: {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy' }}</label>
+					   <span *ngIf="showlastResponseDateError()" style="color: red; font-size: 12px;">You cannot Response beyond last response date</span>
+				   </div>
+				   
+				   <ng-container *ngIf="false && showItemsTable">
 					 <div class="p-field" style="margin-bottom: 0;">
 					   <label for="setAllUom" style="font-weight: 500;">Set All UOM</label>
 					   <p-dropdown
@@ -60,6 +66,7 @@
 							   <th>Quantity</th>
 							<th>UOM <span style="color: red">*</span></th>
 							<th>Entered Price <span style="color: red">*</span></th>
+							<th>Score Ranking</th>
 							<th>Remarks <span style="color: red">*</span></th>
 						   </tr>
 					   </ng-template>
@@ -84,12 +91,14 @@
 							   </td>
 							   <td>
 								<input pInputText type="number" [(ngModel)]="itemsTableData[i].price" [ngModelOptions]="{standalone: true}"
+								    (ngModelChange)="getScoreRanking(itemsTableData[i])"
 									style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
 									placeholder="Enter price"
 									min="0"
 								/>
 								   <!-- <div *ngIf="row.price > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div> -->
 							   </td>
+							   <td>{{itemsTableData[i].scoreRanking}}</td>
 							   <td>
 								<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
 									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
@@ -103,7 +112,7 @@
 		   <!-- Submit button always visible, just disabled when not valid -->
 		   <div style="display: flex; justify-content: left; width: 100%; margin-top: 1.5rem;">
 			   <button pButton type="submit" label="Submit" class="p-button-sm p-button-primary"
-				   [disabled]="responseForm.get('interested')?.invalid || (responseForm.get('interested')?.value === true && !isTableValid())"
+				   [disabled]="!(responseForm.get('interested')?.value===true || responseForm.get('interested')?.value===false) || showlastResponseDateError()"
 				   style="min-width: 120px;">Submit</button>
 		   </div>
 	</form>
