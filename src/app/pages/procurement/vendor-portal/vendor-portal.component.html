@@ -66,7 +66,7 @@
 							   <th>Quantity</th>
 							<th>UOM <span style="color: red">*</span></th>
 							<th>Entered Price <span style="color: red">*</span></th>
-							<th>Score Ranking</th>
+							<th>Cost Ranking</th>
 							<th>Remarks <span style="color: red">*</span></th>
 						   </tr>
 					   </ng-template>
@@ -98,7 +98,7 @@
 								/>
 								   <!-- <div *ngIf="row.price > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div> -->
 							   </td>
-							   <td>{{itemsTableData[i].scoreRanking}}</td>
+							   <td>{{itemsTableData[i].scoreRanking || row.scoreRanking}}</td>
 							   <td>
 								<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
 									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
