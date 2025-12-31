@@ -147,8 +147,11 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
         this.loadItemStatusOptions();
-        this.setupStockStatusQtyPatch();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
+        this.stockTransferDetailsForm.get('stockStatusId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
+        this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
+        this.stockTransferForm.get('fromStoreId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
+        this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
             this.fetchAndPatchStockTransfer(info.initialValue.id);
@@ -212,23 +215,22 @@ export class StockTransferFormComponent implements OnInit {
             this.locationError = null;
         }
     }
-    private setupStockStatusQtyPatch(): void {
-        this.stockTransferDetailsForm.get('stockStatusId')?.valueChanges.subscribe((selectedStockStatusId) => {
-            if (!selectedStockStatusId) return;
-            const payload: any = {
-                filters: {
-                    stockStatusId: selectedStockStatusId,
-                    locationId: this.stockTransferForm.get('fromLocationId')?.value,
-                    storeId: this.stockTransferForm.get('fromStoreId')?.value,
-                    itemId: this.stockTransferDetailsForm.get('itemId')?.value,
-                }
-            };
-            this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
-                const qty = res?.data?.data?.[0]?.stockQty ?? 0;
-                this.stockTransferDetailsForm.patchValue({ availableQty: qty });
-            });
+    private patchAvailableQty(): void {
+        const payload: any = {
+            filters: {
+                stockStatusId: this.stockTransferDetailsForm.get('stockStatusId')?.value,
+                locationId: this.stockTransferForm.get('fromLocationId')?.value,
+                storeId: this.stockTransferForm.get('fromStoreId')?.value,
+                itemId: this.stockTransferDetailsForm.get('itemId')?.value,
+            }
+        };
+
+        this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+            const qty = res?.data?.data?.[0]?.stockQty ?? 0;
+            this.stockTransferDetailsForm.patchValue({ availableQty: qty });
         });
     }
+
 
     fetchAndPatchStockTransfer(id: string): void {
         this.itemService.detailStockTransfer(id, {
