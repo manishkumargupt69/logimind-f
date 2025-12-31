@@ -5399,50 +5399,54 @@ export class MasterFieldConfigService {
     if (master === 'defaultComponent') {
       return [
         {
-          name: 'action',
-          label: 'Action',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'action',
+              label: 'Action',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Action Type'
+                }
+              },
+              placeholder: 'Select a Action type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Permission' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
             },
-            errorMessages: {
-              required: 'Please select a Action Type'
-            }
-          },
-          placeholder: 'Select a Action type',
-          options: {
-            type: 'dynamic',
-            endpoint: 'quick/search-generalCode',
-            payload: { filters: { codeType: 'Permission' }, sortBy: 'codeValue', sortOrder: 'asc' },
-            optionLabel: 'codeValue',
-            optionValue: 'codeValue'
-          },
-        },
-        {
-          name: 'componentId',
-          label: 'Component Name',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
-            },
-            errorMessages: {
-              required: 'Please select a component'
-            }
-          },
-          placeholder: 'Select a component',
-          options: {
-            type: 'dynamic',
-            endpoint: 'component/search-component',
-            payload: { page: 1, limit: 150, sortBy: 'componentName', sortOrder: 'asc' },
-            optionLabel: 'componentName',
-            optionValue: 'id'
-          },
+            {
+              name: 'componentId',
+              label: 'Component Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a component'
+                }
+              },
+              placeholder: 'Select a component',
+              options: {
+                type: 'dynamic',
+                endpoint: 'component/search-component',
+                payload: { page: 1, limit: 150, sortBy: 'componentName', sortOrder: 'asc' },
+                optionLabel: 'componentName',
+                optionValue: 'id'
+              },
+            }]
         }
       ]
     }
@@ -10544,6 +10548,7 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
+              showWhen: { field: 'julianDate', value: false },
               placeholder: 'Select Day',
               options: [
                 { label: 'DD', value: 'DD' }
@@ -10561,6 +10566,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Month',
+              showWhen: { field: 'julianDate', value: false },
               options: [
                 { label: 'MM', value: 'MM' },
                 { label: 'MOM', value: 'MOM' }
@@ -10581,7 +10587,17 @@ export class MasterFieldConfigService {
               options: [
                 { label: 'YYYY', value: 'YYYY' },
                 { label: 'YY', value: 'YY' },
-              ]
+              ],
+              showWhen: { field: 'julianDate', value: false }
+            },
+            {
+              name: 'julianDate',
+              label: 'Julian Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+              },
             },
             {
               name: 'startNumber',
