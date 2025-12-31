@@ -98,7 +98,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
-
+import { DropdownModule } from 'primeng/dropdown';
     
 
 @NgModule({
@@ -201,6 +201,7 @@ import { KeyFilterModule } from 'primeng/keyfilter';
     InputIconModule,
     AutoFocusModule,
     OverlayBadgeModule,
+    DropdownModule
     ],
 exports: [
     TabsModule,
@@ -301,6 +302,7 @@ exports: [
     InputIconModule,
     AutoFocusModule,
     OverlayBadgeModule,
+    DropdownModule
           ],
       providers: []
     })

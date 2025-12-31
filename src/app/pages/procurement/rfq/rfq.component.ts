@@ -14,12 +14,13 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ProcurementService } from '../procurement.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { primeNgModules } from "@/importPrimeNg";
 
 @Component({
   selector: 'app-rfq',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, RadioButtonModule, TableModule, FormsModule, DialogModule, CommonModule],
+  imports: [MasterListComponent, ConfirmDialogModule, RadioButtonModule, TableModule, FormsModule, DialogModule, CommonModule, primeNgModules],
   templateUrl: './rfq.component.html',
   styleUrl: './rfq.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -58,7 +59,7 @@ export class RfqComponent {
     suppressSorting: false,
     suppressFilterSync: true
   };
-
+  rankingOptions = [];
   selectedRfq: any = null;
 
   getResponsesForItem(itemId: string) {
@@ -160,7 +161,7 @@ export class RfqComponent {
         rfqSupplier: {
           include: {
             rfqResponse: true,
-            vendor: { select: { nameCode: true, name: true, address1: true } }
+            vendor: { select: { nameCode: true, name: true, address1: true, vendorRating:{select:{codeValue:true} } }}
           }
         },
         prRfqLinks: {
@@ -513,20 +514,22 @@ export class RfqComponent {
       return;
     }
     // Lock vendor for all checked items
-    checkedItems.forEach((item: any) => {
-      this.selectedVendors[item.itemId] = selectedSupplier;
-    });
+    // checkedItems.forEach((item: any) => {
+    //   this.selectedVendors[item.itemId] = selectedSupplier;
+    // });
     // Build PODetails
     let poAmount = 0;
     const PODetails = checkedItems.map((item: any, idx: number) => {
       const supplier = this.selectedVendors[item.itemId];
       let response = supplier.rfqResponse?.find((r: any) => r.itemId === item.itemId);
-      // fallback: if no rfqResponse, use item price if available
       let unitRate = response?.price / item.quantity || 0;;
       let amountWithoutTax = response.price || 0;
       poAmount += amountWithoutTax;
       return {
         srNumber: idx + 1,
+        vendorId: supplier.vendorId,
+        vendorCode: supplier.vendorCode,
+        vendoraddress: supplier.vendorAddress || supplier.vendor?.address1 || '',
         itemId: item.itemId,
         itemCode: item.itemCode,
         itemName: item?.item?.nameCode || '',
@@ -545,13 +548,9 @@ export class RfqComponent {
 
     // Build top-level PO payload
     const payload = {
-      poNumber: '6526627',
       poDate: new Date().toISOString(),
-      // poStatusId:"",
       branchId: localStorage.getItem('selectBranchId'),
-      vendorId: selectedSupplier.vendorId,
-      vendorCode: selectedSupplier.vendorCode,
-      vendoraddress: selectedSupplier.vendorAddress || selectedSupplier.vendor?.address1 || '',
+      rfqId: selectedSupplier?.RFQId,
       itemGroupId: this.selectedRfq?.itemGroupId || '',
       poAmount: poAmount,
       remarks: '', // Set as needed
@@ -572,6 +571,15 @@ export class RfqComponent {
   getSupplierResponseForItem(supplier: any, item: any) {
     if (!supplier?.rfqResponse || !item?.itemId) return null;
     return supplier.rfqResponse.find((r: any) => r.itemId === item.itemId) || null;
+  }
+
+  getSupplierScoreRanking(supplier: any, item: any) {
+    const resp = this.getSupplierResponseForItem(supplier, item);
+    return resp && resp.scoreRanking != null ? resp.scoreRanking : '-';
+  }
+
+  getSupplierRating(supplier: any) {
+    return supplier?.vendor?.vendorRating?.codeValue || '-';
   }
 
   getSupplierPrice(supplier: any, item: any) {
