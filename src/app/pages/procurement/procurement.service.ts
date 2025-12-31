@@ -104,6 +104,10 @@ export class ProcurementService {
     return this.http.get(`${environment.baseUrl}vendorPortal/details-rfq/${rfqId}?vendorId=${vendorId}`);
   }
 
+  getScoreRanking(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_SCORED_RANKING']}`, payload);
+  }
+
   //gsrn api
   getGsrn(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${GSRN_ENDPOINTS['GET_ALL']}`, payload);
