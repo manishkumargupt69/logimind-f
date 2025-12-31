@@ -99,13 +99,18 @@
                     <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
                       ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
                     </span>
+                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
+                     Rank:{{ getSupplierScoreRanking(supplier, item) }}
+                    </span>
+                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
+                      Rating:{{ getSupplierRating(supplier) }}
+                    </span>
                     <label style="display:flex; align-items:center; cursor:pointer; gap:0.6em; background:#fff; border-radius:5px; box-shadow:0 1px 4px #b6c6e633; padding:0.13em 0.5em; border:1px solid #e3eafd; margin:0;">
                       <input type="radio"
                         name="vendorSelect{{i}}"
                         [value]="supplier"
                         [(ngModel)]="selectedVendors[item.itemId]"
-                        [disabled]="shouldDisableVendorRadio(item, supplier)"
-                        (change)="isFirstCheckedItem(item) ? onVendorSelectForFirstItem(supplier, item) : null"
+                        [disabled]="!selectedItems[item.itemId]"
                         style="width:1.7em; height:1.7em; cursor:pointer; accent-color:#1976d2; box-shadow:0 1px 4px #1976d233;"
                       />
                       <span style="font-size:1.05em; color:#1976d2; font-weight:600; user-select:none;">Select</span>
