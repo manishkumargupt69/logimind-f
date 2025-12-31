@@ -620,7 +620,8 @@ export const PO_ENDPOINTS = {
     GET_DETAIL: 'po/details-po'
 };
 export const VENDOR_PORTAL_ENDPOINTS = {
-    GET_ALL: 'vendorPortal/list-rfq'
+    GET_ALL: 'vendorPortal/list-rfq',
+    GET_SCORED_RANKING: 'vendorPortal/scoreRating'
 };
 export const GSRN_ENDPOINTS = {
     GET_ALL: 'gsrn/search-gsrn',
