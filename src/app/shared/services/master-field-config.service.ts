@@ -13013,6 +13013,23 @@ export class MasterFieldConfigService {
               },
             },
             {
+              name: 'lastResponseDate',
+              label: 'Last Response Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Last Response Date is required'
+                }
+              },
+              placeholder: 'Last Response Date'
+            },
+            {
               name: 'rfqItem',
               label: 'RFQ Items Details',
               colClass: 'col-span-12',
