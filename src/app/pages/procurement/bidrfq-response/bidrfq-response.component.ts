@@ -72,6 +72,7 @@ export class BidrfqResponseComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       vendorId: this.vendorDetail?.userData?.vendorId,
+      responded: true,
       include: {
         rfq: true
       },
