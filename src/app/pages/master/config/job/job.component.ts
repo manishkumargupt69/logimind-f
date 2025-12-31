@@ -88,6 +88,12 @@ export class JobComponent implements OnDestroy {
         updateBy: true,
         updateAt: true,
         clientId: true,
+        jobEquipment: true,
+        jobResources: true,
+        materialIssues: true,
+        resources: true,
+        equipments: true,
+        materials: true,
         jobName: {
           select: {
             id: true,
