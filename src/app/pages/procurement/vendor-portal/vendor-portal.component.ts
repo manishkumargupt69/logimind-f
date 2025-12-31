@@ -110,6 +110,7 @@ export class VendorPortalComponent {
   private cdr = inject(ChangeDetectorRef);
   responseForm!: FormGroup;
   responseRow: any = null;
+  detailedResponse: any = {};
 
   itemsTableData: any[] = [];
   showItemsTable = false;
@@ -195,16 +196,41 @@ export class VendorPortalComponent {
       this.itemsTableData.forEach(item => item.uom = uom);
     }
   }
+  showlastResponseDateError(): boolean {
+    const lastResponseDate = this.detailedResponse?.lastResponseDate;
+    if (!lastResponseDate) return false;
+    const lastDate = new Date(lastResponseDate);
+    const currentDate = new Date();
+    return currentDate > lastDate;
+  }
+
+  getScoreRanking(row: any): void {
+    const payload = {
+      rfqId: this.responseRow?.rfqId,
+      itemId: row.itemId,
+      price: row.price
+    }
+    this.process_Service.getScoreRanking(payload).subscribe({
+      next: (res: any) => {
+        row.scoreRanking = res?.data?.rank || 0;
+      },
+      error: (err: any) => {
+        this.utilityService.openSnackBar('Failed to fetch score ranking!');
+      }
+    });
+  }
+
+
   onInterestedChange(value: boolean) {
     if (value === true && this.responseRow?.rfqId) {
       const rfqId = this.responseRow?.rfqId;
       const vendorId = this.responseRow?.vendorId;
       this.process_Service.getVendorPortalRfqDetails(rfqId, vendorId).subscribe({
         next: (res: any) => {
+          this.detailedResponse = res?.data || {};
           if (res?.data?.items) {
             this.itemsTableData = res.data.items.map((item: any) => ({
               ...item,
-              uom: null // User must select UOM (codeValue), do not autofill
             }));
             this.showItemsTable = true;
           }
