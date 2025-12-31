@@ -401,9 +401,9 @@ export class JobMasterEditComponent implements OnInit {
                 resourceType: [null, Validators.required],
                 roleId: [null, Validators.required],
                 baseUomId: [null, Validators.required],
-                baseQty: [0, [Validators.required, Validators.min(1)]],
-                qty: [0, [Validators.required, Validators.min(1)]],
-                timeDuration: [0, [Validators.required, Validators.min(1)]],
+                baseQty: [0, [Validators.required]],
+                qty: [0, [Validators.required]],
+                timeDuration: [0, [Validators.required]],
                 remark: ['']
             })
         );
