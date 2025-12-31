@@ -82,10 +82,14 @@ export class IstnDispatchComponent implements OnDestroy {
         status: {
           select: { codeValue: true }
         },
+        fromStore: { select: { storeName: true } },
+        toStore: { select: { storeName: true } },
+        itemGroup: { select: { nameCode: true } },
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
-            item: { select: { nameCode: true } }
+            item: { select: { nameCode: true } },
+            itemSubGroup: { select: { nameCode: true } }
           }
         }
       }
