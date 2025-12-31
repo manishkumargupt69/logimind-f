@@ -149,9 +149,10 @@ export class VendorPortalComponent {
       rfqDate: row.rfqDate ?? '',
       rfqStatus: row.rfqStatus ?? '',
       remarks: row.remarks ?? '',
-      interested: '', // Do not autofill, user must select
+      interested: row.interested ?? '',
     });
     Object.values(this.responseForm.controls).forEach(ctrl => ctrl.updateValueAndValidity());
+    this.onInterestedChange(this.responseForm.get('interested')?.value);
     this.showResponseDialog = true;
     this.cdr.detectChanges();
   }
