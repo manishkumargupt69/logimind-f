@@ -178,8 +178,46 @@ export class JobMasterEditComponent implements OnInit {
                     mandatory: state.row.mandatory || false,
                     resources: state.row.resources || false,
                     equipments: state.row.equipments || false,
-                    materials: state.row.materials || false
+                    materials: state.row.materials || false,
                 });
+
+
+                if (this.initialState.jobEquipment && Array.isArray(this.initialState.jobEquipment)) {
+                    this.initialState.jobEquipment.forEach((row: any) => {
+                    this.jobEquipment.push(this.fb.group({
+                        equipmentId: [row.equipmentId, Validators.required],
+                        remark: [row.remark || '']
+                        }));
+                    });
+                }
+
+                if (this.initialState.jobResources && Array.isArray(this.initialState.jobResources)) {
+                    this.initialState.jobResources.forEach((row: any) => {
+                    this.jobResources.push(this.fb.group({
+                        resourceType: [row.resourceType, Validators.required],
+                        roleId: [row.roleId, Validators.required],
+                        baseUomId: [row.baseUomId, Validators.required],
+                        baseQty: [row.baseQty, [Validators.required]],
+                        qty: [row.qty, [Validators.required]],
+                        timeDuration: [row.timeDuration, [Validators.required]],
+                        remark: [row.remark || '']
+                        }));
+                    });
+                }
+
+                if (this.initialState.materialIssues && Array.isArray(this.initialState.materialIssues)) {
+                    this.initialState.materialIssues.forEach((row: any) => {
+                    this.materialIssues.push(this.fb.group({
+                        itemId: [row.itemId, Validators.required],
+                        condition: [row.condition, Validators.required],
+                        newPercent: [row.newPercent, Validators.required],
+                        oldPercent: [row.oldPercent, Validators.required],
+                        serialNumbers: [row.serialNumbers || false]
+                        }));
+                    });
+                }
+
+
                 this.onServiceChange(false);
                 if (this.viewOnly) {
                     this.jobForm.disable({ emitEvent: false });
