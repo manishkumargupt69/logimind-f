@@ -1,25 +1,96 @@
-<p-confirmDialog></p-confirmDialog>
-
-<app-master-list
-  [tableKey]="'RESPONSE_VENDOR_PORTAL'"
-
-[rowData]="rowData"
+<app-master-list [tableKey]="'RESPONSE_VENDOR_PORTAL'"
+[rowData]="rowData" 
 [columnDefs]="columnDefs"
 [defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
+[gridOptions]="gridOptions" 
+[totalItems]="totalItems" 
 [page]="lastPayload.page"
-[limit]="lastPayload.limit"
+[limit]="lastPayload.limit" 
 [showActionToolbar]="true"
 [exportFn]="exportFn"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
+[showGlobalSearch]="true" 
+[showExportButtons]="true" 
 [showPagination]="true"
-(payloadChange)="onTablePayload($event)"
-[showAdd]="showAdd"
-[showEdit]="showEdit"
-[showDelete]="showDelete"
-[showView]="false"
-[moduleName]="moduleName"
-[componentName]="componentName">
-</app-master-list>
+[exportFn]="exportFn" 
+[showResponse]="true" 
+[enableResponse]="!!selectedRows && selectedRows.length > 0"
+(response)="onResponse()" (payloadChange)="onTablePayload($event)"
+(selectionChange)="onSelectionChange($event)"></app-master-list>
+<p-confirmDialog></p-confirmDialog>
+<p-dialog header="Vendor Response" [(visible)]="showResponseDialog" [modal]="true"
+	[style]="{width: '900px', minWidth: '800px', maxWidth: '98vw', height: '500px', minHeight: '400px'}"
+	[closable]="true" (onHide)="onCloseResponseDialog()">
+	<form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
+		   <div class="form-grid">
+			   <div class="form-row" style="display: flex; align-items: flex-end; gap: 2rem;">
+				   <div class="p-field" style="margin-bottom: 0;">
+					   <label for="interested">Interested</label><br>
+					   <p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
+						   formControlName="interested" placeholder="Select interest" readonly
+						   (onChange)="onInterestedChange($event.value)"
+						   [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
+					   ></p-dropdown>
+				   </div>
+
+				   <div *ngIf="detailedResponse.lastResponseDate" class="p-field" style="margin-bottom: 0;">
+					   <label [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}" for="interested"><b>Last Response Date</b>: {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy' }}</label>
+				   </div>
+
+			   </div>
+		   </div>
+				 <div *ngIf="showItemsTable" style="margin-top: 1.5rem; overflow-x: auto;">
+					 <div style="min-width: 800px; max-height: 320px; overflow-y: auto;">
+									 <p-table [value]="itemsTableData" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+					   <ng-template pTemplate="header">
+						   <tr>
+							   <th>Item Code</th>
+							   <th>Description</th>
+							   <th>Quantity</th>
+							<th>UOM <span style="color: red">*</span></th>
+							<th>Entered Price <span style="color: red">*</span></th>
+							<th>Score Ranking</th>
+							<th>Remarks <span style="color: red">*</span></th>
+						   </tr>
+					   </ng-template>
+					   <ng-template pTemplate="body" let-row let-i="rowIndex">
+						   <tr>
+							   <td>{{row.itemCode}}</td>
+							   <td>{{row.itemDescription}}</td>
+							   <td>{{row.quantity}}</td>
+							   <td>
+								<p-dropdown
+									[options]="uomOptions"
+									[(ngModel)]="itemsTableData[i].uom"
+									[ngModelOptions]="{standalone: true}"
+									optionLabel="codeValue"
+									optionValue="codeValue"
+									placeholder="Select UOM"
+									[showClear]="true"
+									[autoDisplayFirst]="false"
+									appendTo="body"
+                  readonly
+									[ngStyle]="{width: '140px', minWidth: '120px', margin: '0 auto', verticalAlign: 'middle'}"
+								></p-dropdown>
+							   </td>
+							   <td>
+								<input pInputText type="number" [(ngModel)]="itemsTableData[i].price" [ngModelOptions]="{standalone: true}"
+								    (ngModelChange)="getScoreRanking(itemsTableData[i])" readonly
+									style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
+									placeholder="Enter price"
+									min="0"
+								/>
+								   <!-- <div *ngIf="row.price > row.maxPrice" style="color: red; font-size: 12px;">Price cannot exceed {{row.maxPrice}}</div> -->
+							   </td>
+							   <td>{{itemsTableData[i].scoreRanking || row.scoreRanking}}</td>
+							   <td>
+								<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
+									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;" readonly
+									placeholder="Enter remarks" />
+							   </td>
+						   </tr>
+					   </ng-template>
+				   </p-table>
+			   </div>
+		   </div>
+	</form>
+</p-dialog>
