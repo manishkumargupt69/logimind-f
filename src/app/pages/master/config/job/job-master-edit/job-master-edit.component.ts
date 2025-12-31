@@ -11,11 +11,12 @@ import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CheckboxModule } from 'primeng/checkbox';
+import { TabViewModule } from 'primeng/tabview';
 
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
-    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule],
+    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule, TabViewModule],
     templateUrl: './job-master-edit.component.html',
     styleUrl: './job-master-edit.component.scss'
 })
@@ -44,6 +45,7 @@ export class JobMasterEditComponent implements OnInit {
      }
 
     viewOnly = false;
+    viewMode: 'list' | 'tabs' = 'list'; // Toggle between list and tabs view
 
     resourceTypeOptions = [
         { label: 'BASE', value: 'BASE' },
@@ -102,6 +104,19 @@ export class JobMasterEditComponent implements OnInit {
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
+
+    // Toggle between list and tabs view
+    toggleViewMode() {
+        this.viewMode = this.viewMode === 'list' ? 'tabs' : 'list';
+    }
+
+    // Check if any detail section is enabled
+    get hasDetailSections(): boolean {
+        return this.jobForm.get('equipments')?.value === true || 
+               this.jobForm.get('resources')?.value === true || 
+               this.jobForm.get('materials')?.value === true;
+    }
+
     // Typeahead handler for the service dropdown
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
