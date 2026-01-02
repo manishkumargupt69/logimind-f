@@ -19,7 +19,7 @@ import { QuickCodeService } from '../../../quickCode/quick-code.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
-
+import { combineLatest } from 'rxjs';
 
 @Component({
     selector: 'app-stock-transfer-form',
@@ -132,6 +132,8 @@ export class StockTransferFormComponent implements OnInit {
             if (itemGroupId) {
                 this.loadItemSubGroupOptions(itemGroupId);
                 this.stockTransferForm.get('itemSubGroupId')?.setValue(null);
+                this.stockTransferDetailsForm.reset();
+                this.lines.clear();
             } else {
                 this.itemSubGroupOptions = [];
                 this.stockTransferForm.get('itemSubGroupId')?.setValue(null);
@@ -148,10 +150,17 @@ export class StockTransferFormComponent implements OnInit {
         });
         this.loadItemStatusOptions();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
-        this.stockTransferDetailsForm.get('stockStatusId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
-        this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
-        this.stockTransferForm.get('fromStoreId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
-        this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe(() => { this.patchAvailableQty(); });
+        combineLatest([
+            this.stockTransferDetailsForm.get('stockStatusId')!.valueChanges,
+            this.stockTransferDetailsForm.get('itemId')!.valueChanges,
+            this.stockTransferForm.get('fromLocationId')!.valueChanges,
+            this.stockTransferForm.get('fromStoreId')!.valueChanges
+        ]).subscribe(([statusId, itemId, locationId, storeId]) => {
+
+            if (!statusId || !itemId || !locationId || !storeId) return;
+
+            this.patchAvailableQty();
+        });
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
             this.fetchAndPatchStockTransfer(info.initialValue.id);
@@ -168,20 +177,31 @@ export class StockTransferFormComponent implements OnInit {
             this.stockTransferDetailsForm.get('dispatchedQty')?.updateValueAndValidity();
             this.stockTransferDetailsForm.get('receivedQty')?.updateValueAndValidity();
         });
-        // this.stockTransferDetailsForm.get('dispatchQty')?.valueChanges.subscribe((dispatchQty) => {
-        //     const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
-        //     if (dispatchQty != null && requestedQty != null && dispatchQty > requestedQty) {
-        //         this.utilityService.openSnackBar('Dispatch Qty cannot be greater than Requested Qty.');
-        //         this.stockTransferDetailsForm.get('dispatchQty')?.setValue(requestedQty);
-        //     }
-        // });
-        // this.stockTransferDetailsForm.get('receivedQty')?.valueChanges.subscribe((receivedQty) => {
-        //     const requestedQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
-        //     if (receivedQty != null && requestedQty != null && receivedQty > requestedQty) {
-        //         this.utilityService.openSnackBar('Received Qty cannot be greater than Requested Qty.');
-        //         this.stockTransferDetailsForm.get('receivedQty')?.setValue(requestedQty);
-        //     }
-        // });
+        this.stockTransferForm.get('fromStoreId')?.valueChanges.subscribe((storeId) => {
+            if (storeId !== null && storeId !== '') {
+                this.onFromStoreValueChange();
+            }
+        });
+        this.lines.valueChanges.subscribe(() => {
+            for (let i = 0; i < this.lines.length; i++) {
+                const row = this.lines.at(i);
+                const requestedQty = row.get('requestedQty')?.value;
+                const dispatchedQty = row.get('dispatchedQty')?.value;
+                const receivedQty = row.get('receivedQty')?.value;
+                // Validate dispatchedQty
+                if (dispatchedQty != null && requestedQty != null && dispatchedQty > requestedQty) {
+                    this.utilityService.openSnackBar(`Row ${i + 1}: Dispatch Qty cannot be greater than Requested Qty.`);
+                    row.get('dispatchedQty')?.setValue(requestedQty);
+                    row.get('dispatchedQty')?.updateValueAndValidity();
+                }
+                // Validate receivedQty
+                if (receivedQty != null && dispatchedQty != null && receivedQty > dispatchedQty) {
+                    this.utilityService.openSnackBar(`Row ${i + 1}: Received Qty cannot be greater than Dispatched Qty.`);
+                    row.get('receivedQty')?.setValue(dispatchedQty);
+                    row.get('receivedQty')?.updateValueAndValidity();
+                }
+            }
+        });
     }
 
     // Custom validator for dispatchQty
@@ -204,7 +224,30 @@ export class StockTransferFormComponent implements OnInit {
         return null;
     }
 
-
+    private onFromStoreValueChange() {
+        if (this.lines.length > 0) {
+            const locationId = this.stockTransferForm.get('fromLocationId')?.value;
+            for (let i = 0; i < this.lines.length; i++) {
+                const row = this.lines.at(i);
+                const itemId = row.get('itemId')?.value;
+                const stockStatusId = row.get('stockStatusId')?.value;
+                if (itemId && stockStatusId) {
+                    const payload: any = {
+                        filters: {
+                            stockStatusId: stockStatusId,
+                            locationId: locationId,
+                            storeId: this.stockTransferForm.get('fromStoreId')?.value,
+                            itemId: itemId,
+                        }
+                    };
+                    this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+                        const qty = res?.data?.data?.[0]?.stockQty ?? 0;
+                        row.patchValue({ availableQty: qty });
+                    });
+                }
+            }
+        }
+    }
     private validateLocations() {
         const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
         const toLocation = this.stockTransferForm.get('toLocationId')?.value;
@@ -630,9 +673,9 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     onReset(): void {
-        this.stockTransferForm.reset();
-        this.stockTransferDetailsForm.reset();
         this.lines.clear();
+        this.stockTransferDetailsForm.reset();
+        this.stockTransferForm.reset();
     }
 
     onSubmitStockTransfer(isSubmit: boolean = false) {
@@ -640,8 +683,14 @@ export class StockTransferFormComponent implements OnInit {
         // Prevent submit if locations are same
         const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
         const toLocation = this.stockTransferForm.get('toLocationId')?.value;
+        const requestQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
+        const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
         if (fromLocation && toLocation && fromLocation === toLocation) {
             this.utilityService.openSnackBar('From Location and To Location cannot be the same.');
+            return;
+        }
+        if (requestQty > availableQty) {
+            this.utilityService.openSnackBar('Requested Qty cannot be greater than Available Qty.');
             return;
         }
         const formValue = { ...this.stockTransferForm.value };
