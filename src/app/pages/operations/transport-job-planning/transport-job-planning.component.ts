@@ -17,6 +17,7 @@ import { HubManagementService } from '../hub-management/hub.service';
 import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { primeNgModules } from '@/importPrimeNg';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -65,7 +66,8 @@ interface bookingJob {
     CheckboxModule,
     SelectModule,
     MultiSelectModule,
-    BookingRequestCreateComponent
+    BookingRequestCreateComponent,
+    primeNgModules
   ],
   providers: [
     ConfirmationService,

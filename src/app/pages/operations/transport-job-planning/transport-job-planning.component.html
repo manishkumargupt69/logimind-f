@@ -11,240 +11,237 @@
     </div>
   </div>
   <form [formGroup]="hubLoadingForm">
-    <div class="form-grid">
-      <div class="form-field">
-        <label for="mode">Transport Mode<span class="required">*</span></label>
-        <p-select 
-          id="mode" 
-          [options]="modeOptions" 
-          formControlName="mode"
-          placeholder="Select Mode"
-          (onChange)="hubLoadingForm.get('vehicleType')?.reset()"
-          class="w-full"
-          optionLabel="label"
-          [showClear]="true"
-          optionValue="value"
-          required="true"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
-          Transport Mode is required
+    <!-- Accordion for Filters -->
+    <p-accordion class="mb-3" >
+      <p-accordionTab value="0" header="Filters">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="mode">Transport Mode<span class="required">*</span></label>
+            <p-select 
+              id="mode" 
+              [options]="modeOptions" 
+              formControlName="mode"
+              placeholder="Select Mode"
+              (onChange)="hubLoadingForm.get('vehicleType')?.reset()"
+              class="w-full"
+              optionLabel="label"
+              [showClear]="true"
+              optionValue="value"
+              required="true"
+              >
+            </p-select>
+            <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
+              Transport Mode is required
+            </div>
+          </div>
+
+          <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
+            <label for="vehicleType">Vehicle Type<span class="required">*</span></label>
+            <p-select 
+              id="vehicleType" 
+              [options]="vehicleTypeOptions" 
+              formControlName="vehicleType"
+              placeholder="Select Vehicle Type"
+              class="w-full"
+              (onChange)="onVehicleTypeChange($event)"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              [filter]="true"
+              (onFilter)="onVehicleTypeFilter($event)"
+              >
+            </p-select>
+            <div class="error-message" *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
+              Vehicle Type is required
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="from">Location<span class="required">*</span></label>
+            <p-select 
+              id="from" 
+              [options]="locationOptions" 
+              formControlName="from"
+              placeholder="Select Location"
+              class="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [required]="true"
+              readonly="true"
+              [disabled]="true"
+              >
+            </p-select>
+            <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
+              Location is required
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
+            <p-multiselect 
+              id="legBehavior" 
+              [options]="legBehaviourOptions" 
+              formControlName="legBehavior"
+              placeholder="Select Leg Behaviour"
+              class="w-full"
+              optionLabel="label"
+              [showClear]="true"
+              optionValue="label"
+              required="true"
+              >
+            </p-multiselect>
+            <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
+              Leg Behaviour is required
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="to">To Location<span class="required">*</span></label>
+            <p-multiselect 
+              id="to" 
+              [options]="toLocationOptions" 
+              formControlName="to"
+              placeholder="Select To Location(s)"
+              class="w-full"
+              [showClear]="true"
+              [filter]="true"
+              (onFilter)="onToLocationFilter($event)"
+            ></p-multiselect>
+            <div class="error-message" *ngIf="hubLoadingForm.get('to')?.invalid && hubLoadingForm.get('to')?.touched">
+              To Location is required
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="destination">Destination<span class="required">*</span></label>
+            <p-select 
+              id="destination" 
+              [options]="destinationOptions" 
+              formControlName="destination"
+              placeholder="Select Destination"
+              class="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              required="true"
+              [filter]="true"
+              (onFilter)="onDestinationFilter($event)"
+              >
+            </p-select>
+            <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
+              Destination is required
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="jobName">Job Name<span *ngIf="false" class="required">*</span></label>
+            <p-select 
+              id="jobName" 
+              [options]="jobNameOptions" 
+              formControlName="jobName"
+              placeholder="Select Job Name"
+              class="w-full"
+              optionLabel="labelGcNumber"
+              optionValue="label"
+              [showClear]="true"
+              [filter]="true"
+              (onFilter)="onJobNameFilter($event)"
+              >
+            </p-select>
+            <div class="error-message" *ngIf="hubLoadingForm.get('jobName')?.invalid && hubLoadingForm.get('jobName')?.touched">
+              Job Name is required
+            </div>
+          </div>
+
+          <div class="form-field">
+              <label for="ghu">
+                GHU Name/Code <span *ngIf="false" class="required">*</span>
+              </label>
+              <p-multiselect 
+                [options]="ghuOptions" 
+                formControlName="ghu"
+                placeholder="Select GHU"
+                [showClear]="true"
+                class="w-full"
+                optionLabel="label"
+                optionValue="value"
+                [filter] = "'true'"
+                (onFilter)="onGhuFilter($event)"
+              ></p-multiselect>
+          </div>
+
+          <div class="form-field">
+              <label for="br">
+                BR# <span *ngIf="false" class="required">*</span>
+              </label>
+              <p-multiselect 
+                [options]="brOptions" 
+                formControlName="br"
+                placeholder="Select BR"
+                [showClear]="true"
+                class="w-full"
+                optionLabel="label"
+                optionValue="value"
+                [filter] = "'true'"
+                (onFilter)="onBrFilter($event)"
+              ></p-multiselect>
+          </div>
+
+          <div class="form-field">
+              <label for="cn">
+                CN# <span *ngIf="false" class="required">*</span>
+              </label>
+              <p-multiselect 
+                [options]="cnOptions" 
+                formControlName="cn"
+                placeholder="Select CN"
+                [showClear]="true"
+                class="w-full"
+                optionLabel="label"
+                optionValue="value"
+                [filter] = "'true'"
+                (onFilter)="onCnFilter($event)"
+              ></p-multiselect>
+          </div>
+
+          <div class="form-field">
+            <label for="customer">
+              Customer Name <span class="required" *ngIf="false">*</span>
+            </label>
+            <p-select 
+              id="customer" 
+              [options]="customerOptions" 
+              formControlName="customer"
+              placeholder="Select Customer Name"
+              [showClear]="true"
+              class="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [filter]="true"
+              (onFilter)="onCustomerFilter($event)"
+            ></p-select>
+          </div>
+
+          <div class="form-field">
+            <label for="consignee">
+              Consignee Name <span *ngIf="false" class="required">*</span>
+            </label>
+            <p-select 
+              id="consignee" 
+              [options]="consigneeOptions" 
+              formControlName="consignee"
+              placeholder="Select Consignee"
+              [showClear]="true"
+              class="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [filter]="true"
+              (onFilter)="onConsigneeFilter($event)"
+            ></p-select>
+          </div>
         </div>
-      </div>
-
-      <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
-        <label for="vehicleType">Vehicle Type<span class="required">*</span></label>
-        <p-select 
-          id="vehicleType" 
-          [options]="vehicleTypeOptions" 
-          formControlName="vehicleType"
-          placeholder="Select Vehicle Type"
-          class="w-full"
-          (onChange)="onVehicleTypeChange($event)"
-          optionLabel="label"
-          optionValue="value"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onVehicleTypeFilter($event)"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
-          Vehicle Type is required
-        </div>
-      </div>
-
-      <div class="form-field">
-        <label for="from">Location<span class="required">*</span></label>
-        <p-select 
-          id="from" 
-          [options]="locationOptions" 
-          formControlName="from"
-          placeholder="Select Location"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [required]="true"
-          readonly="true"
-          [disabled]="true"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
-          Location is required
-        </div>
-      </div>
-
-
-      <div class="form-field">
-        <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
-        <p-multiselect 
-          id="legBehavior" 
-          [options]="legBehaviourOptions" 
-          formControlName="legBehavior"
-          placeholder="Select Leg Behaviour"
-          class="w-full"
-          optionLabel="label"
-          [showClear]="true"
-          optionValue="label"
-          required="true"
-          >
-        </p-multiselect>
-        <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
-          Leg Behaviour is required
-        </div>
-      </div>
-
-
-      <div class="form-field">
-        <label for="to">To Location<span class="required">*</span></label>
-        <p-multiselect 
-          id="to" 
-          [options]="toLocationOptions" 
-          formControlName="to"
-          placeholder="Select To Location(s)"
-          class="w-full"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onToLocationFilter($event)"
-        ></p-multiselect>
-        <div class="error-message" *ngIf="hubLoadingForm.get('to')?.invalid && hubLoadingForm.get('to')?.touched">
-          To Location is required
-        </div>
-      </div>
-
-
-      <div class="form-field">
-        <label for="destination">Destination<span class="required">*</span></label>
-        <p-select 
-          id="destination" 
-          [options]="destinationOptions" 
-          formControlName="destination"
-          placeholder="Select Destination"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [showClear]="true"
-          required="true"
-          [filter]="true"
-          (onFilter)="onDestinationFilter($event)"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
-          Destination is required
-        </div>
-      </div>
-
-      <div class="form-field">
-        <label for="jobName">Job Name<span *ngIf="false" class="required">*</span></label>
-        <p-select 
-          id="jobName" 
-          [options]="jobNameOptions" 
-          formControlName="jobName"
-          placeholder="Select Job Name"
-          class="w-full"
-          optionLabel="labelGcNumber"
-          optionValue="label"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onJobNameFilter($event)"
-          >
-        </p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('jobName')?.invalid && hubLoadingForm.get('jobName')?.touched">
-          Job Name is required
-        </div>
-      </div>
-
-      <div class="form-field">
-          <label for="ghu">
-            GHU Name/Code <span *ngIf="false" class="required">*</span>
-          </label>
-          <p-multiselect 
-            [options]="ghuOptions" 
-            formControlName="ghu"
-            placeholder="Select GHU"
-            [showClear]="true"
-            class="w-full"
-            optionLabel="label"
-            optionValue="value"
-            [filter] = "'true'"
-            (onFilter)="onGhuFilter($event)"
-          ></p-multiselect>
-      </div>
-
-
-      <div class="form-field">
-          <label for="br">
-            BR# <span *ngIf="false" class="required">*</span>
-          </label>
-          <p-multiselect 
-            [options]="brOptions" 
-            formControlName="br"
-            placeholder="Select BR"
-            [showClear]="true"
-            class="w-full"
-            optionLabel="label"
-            optionValue="value"
-            [filter] = "'true'"
-            (onFilter)="onBrFilter($event)"
-          ></p-multiselect>
-      </div>
-
-      <div class="form-field">
-          <label for="cn">
-            CN# <span *ngIf="false" class="required">*</span>
-          </label>
-          <p-multiselect 
-            [options]="cnOptions" 
-            formControlName="cn"
-            placeholder="Select CN"
-            [showClear]="true"
-            class="w-full"
-            optionLabel="label"
-            optionValue="value"
-            [filter] = "'true'"
-            (onFilter)="onCnFilter($event)"
-          ></p-multiselect>
-      </div>
-
-       <div class="form-field">
-        <label for="customer">
-          Customer Name <span class="required" *ngIf="false">*</span>
-        </label>
-        <p-select 
-          id="customer" 
-          [options]="customerOptions" 
-          formControlName="customer"
-          placeholder="Select Customer Name"
-          [showClear]="true"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          (onFilter)="onCustomerFilter($event)"
-        ></p-select>
-      </div>
-
-
-      <div class="form-field">
-        <label for="consignee">
-          Consignee Name <span *ngIf="false" class="required">*</span>
-        </label>
-        <p-select 
-          id="consignee" 
-          [options]="consigneeOptions" 
-          formControlName="consignee"
-          placeholder="Select Consignee"
-          [showClear]="true"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          (onFilter)="onConsigneeFilter($event)"
-        ></p-select>
-      </div>
-      
-     
-    </div>
-
+      </p-accordionTab>
+    </p-accordion>
 
     <div class="eligible-action-bar 
             w-full flex items-center justify-between gap-2 
