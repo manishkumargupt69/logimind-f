@@ -73,32 +73,30 @@ export class JobComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      select: {
-        id: true,
-        instructions: true,
-        descriptions: true,
-        TaskMaster: true,
-        createdAt: true,
-        createdBy: true,
-        createdById: true,
-        createdByRole: true,
-        mandatory: true,
-        sequence: true,
-        jobType: true,
-        updateBy: true,
-        updateAt: true,
-        clientId: true,
-        jobEquipment: true,
-        jobResources: true,
-        materialIssues: true,
-        resources: true,
-        equipments: true,
-        materials: true,
+      include:{
+        jobEquipment:{select:{id:true,equipmentId:true,remark:true}},
+        jobResources:{select:{id:true,resourceType:true,roleId:true,baseUomId:true,baseQty:true,qty:true,remark:true}},
+        materialIssues:{select:{id:true,itemId:true,articleId:true,uom:true,quantity:true,preActivity:true,duringActivity:true,postActivity:true}},
+        jobInstruction:{select:{id:true,instructionId:true,description:true}}, 
+        purpose: {
+          select: {
+            id: true,
+            codeValue: true,
+            codeType: true
+          }
+        },
         jobName: {
           select: {
             id: true,
             moduleName: true,
             codeValue: true
+          }
+        },
+        service: {
+          select: {
+            id: true,
+            serviceName: true,
+            serviceCode: true
           }
         },
         subService: {
