@@ -73,11 +73,22 @@ export class JobComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      include:{
-        jobEquipment:{select:{id:true,equipmentId:true,remark:true}},
-        jobResources:{select:{id:true,resourceType:true,roleId:true,baseUomId:true,baseQty:true,qty:true,remark:true}},
-        materialIssues:{select:{id:true,itemId:true,articleId:true,uom:true,quantity:true,preActivity:true,duringActivity:true,postActivity:true}},
-        jobInstruction:{select:{id:true,instructionId:true,description:true}}, 
+      include: {
+        TaskMaster: true,
+        jobEquipment: { select: { id: true, equipmentId: true, remark: true, equipment: { select: { nameCode: true } } } },
+        jobResources: {
+          select: {
+            id: true, resourceType: true, roleId: true, baseUomId: true, baseQty: true, qty: true, remark: true,
+            role: { select: { nameCode: true } }, baseUom: { select: { codeValue: true } }
+          }
+        },
+        materialIssues: {
+          select: {
+            id: true, itemId: true, articleId: true, uom: true, quantity: true, preActivity: true, duringActivity: true, postActivity: true,
+            article: { select: { nameCode: true } }, item: { select: { nameCode: true } }
+          }
+        },
+        jobInstruction: { select: { id: true, instructionId: true, description: true, instruction: { select: { nameCode: true } } } },
         purpose: {
           select: {
             id: true,
@@ -96,7 +107,8 @@ export class JobComponent implements OnDestroy {
           select: {
             id: true,
             serviceName: true,
-            serviceCode: true
+            serviceCode: true,
+            nameCode: true
           }
         },
         subService: {
