@@ -645,6 +645,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.isEditMode = true;
         this.bookingId = params['id'];
       }
+      if(params['step']){
+        this.currentStep = parseInt(params['step'], 10) || 1;
+      }
     });
 
     if(this.selectedData?.id){
@@ -2161,6 +2164,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   goToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
+      if(!(this.currentStep===step) && this.bookingForm.valid && !this.isBookingSubmitted && !this.isViewMode){
+        this.confirmationService.confirm({
+          message: 'Do you want to Save Changes?',
+          header: `Save ${this.fromPage}`,
+          icon: 'pi pi-exclamation-triangle',
+          accept: () => {
+            this.submitBookingRequest(true,step);
+          }
+        });
+      }
       this.currentStep = step;
       this.scrollToTop();
     }
@@ -2274,7 +2287,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     return obj;
   }
-  private submitBookingRequest(isDraft: boolean = false): void {
+  private submitBookingRequest(isDraft: boolean = false, step?: number): void {
     // const jobTablePayload = this.serviceJobsEmbeddedComponentRef.getJobTablePayload();
 
     const formValue = this.bookingForm.value;
@@ -2381,7 +2394,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     : this.bookingService.updateBooking(this.bookingId, formData);
 
       bookingObservable.subscribe({
-        next: (response) => {
+        next: (response:any) => {
           if (response) {
             this.messageService.add({
               severity: 'success',
@@ -2390,9 +2403,41 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             });
             setTimeout(() => {
               if(this.fromPage==='CN'){
-                this.router.navigate(['/operations/cn-management/list']);
+                if(step){
+                  this.router.navigate(['operations/booking-request/create'], {
+                    info: {
+                      master: 'CN',
+                      initialValue: response?.data,
+                      returnUrl: this.router.url
+                    },
+                    queryParams: { 
+                      mode: 'edit', 
+                      id: response?.data?.id,
+                      fromPage: 'CN',
+                      step: step 
+                    } 
+                  });
+                }else{
+                  this.router.navigate(['/operations/cn-management/list']);
+                } 
               }else{
-                this.router.navigate(['/operations/booking-request/list']);
+                if(step){
+                  this.router.navigate(['operations/booking-request/create'], {
+                    info: {
+                      master: 'BR',
+                      initialValue: response?.data,
+                      returnUrl: this.router.url
+                    },
+                    queryParams: { 
+                      mode: 'edit', 
+                      id: response?.data?.id,
+                      fromPage: 'BR',
+                      step: step 
+                    } 
+                  });
+                }else{
+                  this.router.navigate(['/operations/booking-request/list']);
+                } 
               }
             }, 10);
           } else {
@@ -2419,7 +2464,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     : this.bookingService.createBooking(formData);
 
       bookingObservable.subscribe({
-        next: (response) => {
+        next: (response:any) => {
           if (response) {
             this.messageService.add({
               severity: 'success',
@@ -2428,9 +2473,41 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             });
             setTimeout(() => {
               if(this.fromPage==='CN'){
-                this.router.navigate(['/operations/cn-management/list']);
+                if(step){
+                  this.router.navigate(['operations/booking-request/create'], {
+                    info: {
+                      master: 'CN',
+                      initialValue: response?.data,
+                      returnUrl: this.router.url
+                    },
+                    queryParams: { 
+                      mode: 'edit', 
+                      id: response?.data?.id,
+                      fromPage: 'CN',
+                      step: step 
+                    } 
+                  });
+                }else{
+                  this.router.navigate(['/operations/cn-management/list']);
+                } 
               }else{
-                this.router.navigate(['/operations/booking-request/list']);
+                if(step){
+                  this.router.navigate(['operations/booking-request/create'], {
+                    info: {
+                      master: 'BR',
+                      initialValue: response?.data,
+                      returnUrl: this.router.url
+                    },
+                    queryParams: { 
+                      mode: 'edit', 
+                      id: response?.data?.id,
+                      fromPage: 'BR',
+                      step: step 
+                    } 
+                  });
+                }else{
+                  this.router.navigate(['/operations/booking-request/list']);
+                } 
               }
             }, 10);
           } else {
@@ -2847,7 +2924,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             mode: job.mode || '',
             transitTime:job.transitTime || 0,
             descriptions: job.descriptions || '',
-            instructions: job.instructions || '',
             jobName: job.jobName?.codeValue || job.jobName || '',
             legBehavior: job.legBehavior || '',
             jobType: job.jobType || '',
@@ -3389,6 +3465,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobName: { select: { codeValue: true } },
                 instructions: true,
                 descriptions: true,
+                jobType: true,
                 TaskMaster: {
                   select: {
                     id: true,
