@@ -224,7 +224,7 @@
 
         <!-- P-Accordion for Input Form Section -->
         <div *ngIf="!viewOnly">
-          <p-accordion [multiple]="false" [activeIndex]="tabularVisibility[field.name] ? 0 : null">
+          <p-accordion [multiple]="false" [activeIndex]="null">
             <p-accordionTab header="{{ field?.label }}">
               <div class="tabular-input-form">
                 <form *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
