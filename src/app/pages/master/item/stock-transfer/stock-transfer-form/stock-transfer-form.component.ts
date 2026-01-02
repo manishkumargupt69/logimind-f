@@ -715,7 +715,7 @@ export class StockTransferFormComponent implements OnInit {
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {
-                this.utilityService.openSnackBar(err?.message);
+                this.utilityService.openSnackBar(err?.error?.message);
             }
         });
     }
