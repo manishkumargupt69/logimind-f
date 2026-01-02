@@ -131,8 +131,8 @@
             <th>Item</th>
             <th>UOM</th>
             <th>Stock Status</th>
-            <th>Request Qty</th>
             <th>Available Qty</th>
+            <th>Request Qty</th>
             <th *ngIf="isDispatch || isReceive"> Dispatch Qty</th>
             <th *ngIf="isReceive"> Receive Qty</th>
             <th *ngIf="!isDispatch && !isReceive">Actions</th>
@@ -145,8 +145,8 @@
             <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
             <td>{{ detail.value.uom }}</td>
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
-            <td>{{ detail.value.requestedQty }}</td>
             <td>{{ detail.value.availableQty }}</td>
+            <td>{{ detail.value.requestedQty }}</td>
             <td *ngIf="isDispatch || isReceive"><input formControlName="dispatchedQty" class="tableInput" type="number" [readonly]="isReadOnly || isReceive" /></td>
             <td *ngIf="isReceive"><input formControlName="receivedQty" class="tableInput" type="number" /></td>
             <td>
