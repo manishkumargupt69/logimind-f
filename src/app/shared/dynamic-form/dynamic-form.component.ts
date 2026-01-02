@@ -29,6 +29,7 @@ import { CommonFunctionService } from '../services/common-function.service';
 import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
+import { primeNgModules } from '@/importPrimeNg';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -116,7 +117,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent
+    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
