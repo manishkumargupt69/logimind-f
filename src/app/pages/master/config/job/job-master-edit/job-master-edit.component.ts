@@ -26,9 +26,9 @@ export class JobMasterEditComponent implements OnInit {
         private fb: FormBuilder,
     ) {
         this.jobForm = this.fb.group({
-            service: [null, Validators.required],
-            subService: [null, Validators.required],
-            quickCodeId: [null, Validators.required],
+            serviceId: [null, Validators.required],
+            subServiceId: [null, Validators.required],
+            jobNameId: [null, Validators.required],
             jobType: [null, Validators.required],
             purposeId: [null],
             descriptions: [''],
@@ -42,7 +42,7 @@ export class JobMasterEditComponent implements OnInit {
             jobEquipment: this.fb.array([]),
             jobResources: this.fb.array([]),
             materialIssues: this.fb.array([]),
-            jobInstructions: this.fb.array([])
+            jobInstruction: this.fb.array([])
         });
      }
 
@@ -74,7 +74,8 @@ export class JobMasterEditComponent implements OnInit {
         getEquipment: `equipment/search-equipment`,
         getRoles:'role/search-role',
         getItems: 'item/search-item',
-        getInstructions: 'instruction/search-instruction'
+        getInstructions: 'instruction/search-instruction',
+        getArticles: 'article/search-article'
     };
 
     get jobEquipment(): FormArray {
@@ -89,8 +90,8 @@ export class JobMasterEditComponent implements OnInit {
         return this.jobForm.get('materialIssues') as FormArray;
     }
 
-    get jobInstructions(): FormArray {
-        return this.jobForm.get('jobInstructions') as FormArray;
+    get jobInstruction(): FormArray {
+        return this.jobForm.get('jobInstruction') as FormArray;
     }
 
     private commonFunctionService = inject(CommonFunctionService);
@@ -106,6 +107,7 @@ export class JobMasterEditComponent implements OnInit {
     equipmentOptions: any[] = [];
     uomOptions: any[] = [];
     roleOptions: any[] = [];
+    articleOptions: any[] = [];
     itemOptions: any[] = [];
     purposeOptions: any[] = [];
     instructionOptions: any[] = [];
@@ -145,7 +147,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the sub-service dropdown
     onSubServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const selectedServiceId = this.jobForm.get('service')?.value;
+        const selectedServiceId = this.jobForm.get('serviceId')?.value;
         if (!selectedServiceId) return;
         const endpoint = environment.baseUrl + this.endpoints.searchSubService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId } })
@@ -181,6 +183,7 @@ export class JobMasterEditComponent implements OnInit {
         this.loadEquipmentOptions();
         this.loadUOMOptions();
         this.loadRoleOptions();
+        this.loadArticleOptions();
         this.loadItemOptions();
         this.loadPurposeOptions();
         this.loadInstructionOptions();
@@ -196,14 +199,14 @@ export class JobMasterEditComponent implements OnInit {
             // Patch values after serviceOptions are loaded
             setTimeout(() => {
                 this.jobForm.patchValue({
-                    service: state.row.subService && state.row.subService.serviceMaster ? state.row.subService.serviceMaster.id : null,
-                    subService: state.row.subService ? state.row.subService.id : null,
-                    quickCodeId: state.row.jobName ? state.row.jobName.id : null,
+                    serviceId: state.row.serviceId || null,
+                    subServiceId: state.row.subServiceId || null,
+                    jobNameId: state.row.jobNameId || null,
                     purposeId: state.row.purposeId || null,
+                    descriptions: state.row.descriptions || '',
                     timeDuration: state.row.timeDuration || 0,
                     jobType: state.row.jobType || null,
                     instructions: state.row.instructions || false,
-                    descriptions: state.row.descriptions || '',
                     sequence: state.row.sequence || 1,
                     mandatory: state.row.mandatory || false,
                     resources: state.row.resources || false,
@@ -238,17 +241,19 @@ export class JobMasterEditComponent implements OnInit {
                     this.initialState.materialIssues.forEach((row: any) => {
                     this.materialIssues.push(this.fb.group({
                         itemId: [row.itemId, Validators.required],
-                        condition: [row.condition, Validators.required],
-                        newPercent: [row.newPercent, Validators.required],
-                        oldPercent: [row.oldPercent, Validators.required],
-                        serialNumbers: [row.serialNumbers || false]
+                        articleId: [row.articleId, Validators.required],
+                        uom: [row.uom, Validators.required],
+                        quantity: [row.quantity, [Validators.required]],
+                        preActivity: [row.preActivity || false],
+                        duringActivity: [row.duringActivity || false],
+                        postActivity: [row.postActivity || false],
                         }));
                     });
                 }
 
-                if (this.initialState.jobInstructions && Array.isArray(this.initialState.jobInstructions)) {
-                    this.initialState.jobInstructions.forEach((row: any) => {
-                    this.jobInstructions.push(this.fb.group({
+                if (this.initialState.jobInstruction && Array.isArray(this.initialState.jobInstruction)) {
+                    this.initialState.jobInstruction.forEach((row: any) => {
+                    this.jobInstruction.push(this.fb.group({
                         instructionId: [row.instructionId, Validators.required],
                         description: [row.description, Validators.required]
                         }));
@@ -267,14 +272,14 @@ export class JobMasterEditComponent implements OnInit {
     resetForm() {
         if (this.initialState) {
             this.jobForm.patchValue({
-                service: this.initialState.subService && this.initialState.subService.serviceMaster ? this.initialState.subService.serviceMaster.id : null,
-                subService: this.initialState.subService ? this.initialState.subService.id : null,
-                quickCodeId: this.initialState.jobName ? this.initialState.jobName.id : null,
+                serviceId: this.initialState.serviceId || null,
+                subServiceId: this.initialState.subServiceId || null,
+                jobNameId: this.initialState.jobNameId || null,
                 purposeId: this.initialState.purposeId || null,
+                descriptions: this.initialState.descriptions || '',
                 timeDuration: this.initialState.timeDuration || 0,
                 jobType: this.initialState.jobType || null,
                 instructions: this.initialState.instructions || false,
-                descriptions: this.initialState.descriptions || '',
                 sequence: this.initialState.sequence || 1,
                 mandatory: this.initialState.mandatory || false,
                 resources: this.initialState.resources || false,
@@ -303,8 +308,8 @@ export class JobMasterEditComponent implements OnInit {
             const state = window.history.state;
             if (state && state.row) {
                 this.jobForm.patchValue({
-                    service: state.row.subService?.serviceMaster?.id ?? null,
-                    subService: state.row.subService?.id ?? null
+                    serviceId: state.row?.serviceId ?? null,
+                    subServiceId: state.row?.subServiceId ?? null
                 });
                 this.onServiceChange(false);
             }
@@ -312,7 +317,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     onServiceChange(clearSubService = false) {
-        const selectedServiceId = this.jobForm.get('service')?.value;
+        const selectedServiceId = this.jobForm.get('serviceId')?.value;
         const selected = this.serviceOptions.find(s => s.id === selectedServiceId);
         this.subServiceOptions = selected?.SubService?.map((sub: any) => ({
             id: sub.id,
@@ -320,7 +325,7 @@ export class JobMasterEditComponent implements OnInit {
             ...sub
         })) || [];
         if (clearSubService) {
-            this.jobForm.get('subService')?.setValue(null);
+            this.jobForm.get('subServiceId')?.setValue(null);
         }
     }
 
@@ -371,8 +376,17 @@ export class JobMasterEditComponent implements OnInit {
         const selectedInstructionId = event.value;
         const selectedInstruction = this.instructionOptions.find(inst => inst.value === selectedInstructionId);
         if (selectedInstruction) {
-            const descriptionControl = (this.jobInstructions.at(index) as FormGroup).get('description') as FormControl;
+            const descriptionControl = (this.jobInstruction.at(index) as FormGroup).get('description') as FormControl;
             descriptionControl.setValue(selectedInstruction.data.description || '');
+        }
+    }
+
+    onChangeItem(event: any, index: number) {
+        const selectedItemId = event.value;
+        const selectedItem = this.itemOptions.find(item => item.value === selectedItemId);
+        if (selectedItem) {
+            const uomControl = (this.materialIssues.at(index) as FormGroup).get('uom') as FormControl;
+            uomControl.setValue(selectedItem?.data?.uom?.codeValue || '');
         }
     }
 
@@ -503,6 +517,38 @@ export class JobMasterEditComponent implements OnInit {
             });
     }
 
+    onArticleTypeahead(event: any): void {
+        this.loadArticleOptions(event?.filter ?? '');
+    }
+
+    loadArticleOptions(searchTerm: string = '') {
+        const endpoint = environment.baseUrl + this.endpoints.getArticles;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, articleName : true, nameCode: true},
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { nameCode: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+        this.commonFunctionService.postApi(endpoint, payload)
+            .subscribe((response: any) => {
+                this.articleOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.nameCode,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.articleOptions = this.articleOptions || [];
+            });
+    }
+
     onItemTypeahead(event: any): void {
         this.loadItemOptions(event?.filter ?? '');
     }
@@ -512,7 +558,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
-            select: {id : true, itemName : true, nameCode: true},
+            select: {id : true, itemName : true, nameCode: true, uom:{select: {codeValue: true}}}
         };
         if(searchTerm && searchTerm?.length<2){
             return;
@@ -571,10 +617,12 @@ export class JobMasterEditComponent implements OnInit {
         this.materialIssues.push(
             this.fb.group({
                 itemId: [null, Validators.required],
-                condition: [null, Validators.required],
-                newPercent: [null, Validators.required],
-                oldPercent: [null, Validators.required],
-                serialNumbers: [false]
+                articleId: [null, Validators.required],
+                uom: [null, Validators.required],
+                quantity: [0, [Validators.required]],
+                preActivity: [false],
+                duringActivity: [false],
+                postActivity: [false]
             })
         );
         
@@ -585,7 +633,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     addInstructionRow() {
-        this.jobInstructions.push(
+        this.jobInstruction.push(
             this.fb.group({
                 instructionId: [null, Validators.required],
                 description: ['', Validators.required]
@@ -594,18 +642,18 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     removeInstructionRow(index: number) {
-        this.jobInstructions.removeAt(index);
+        this.jobInstruction.removeAt(index);
     }
 
 
     saveJob() {
-        const service = this.jobForm.get('service')?.value;
-        const subService = this.jobForm.get('subService')?.value;
-        const quickCodeId = this.jobForm.get('quickCodeId')?.value;
+        const serviceId = this.jobForm.get('serviceId')?.value;
+        const subServiceId = this.jobForm.get('subServiceId')?.value;
+        const jobNameId = this.jobForm.get('jobNameId')?.value;
         const purposeId = this.jobForm.get('purposeId')?.value;
+        const descriptions = this.jobForm.get('descriptions')?.value;
         const timeDuration = this.jobForm.get('timeDuration')?.value;
         const instructions = this.jobForm.get('instructions')?.value;
-        const descriptions = this.jobForm.get('descriptions')?.value;
         const sequence = this.jobForm.get('sequence')?.value;
         const mandatory = this.jobForm.get('mandatory')?.value;
         const jobType = this.jobForm.get('jobType')?.value;
@@ -615,21 +663,22 @@ export class JobMasterEditComponent implements OnInit {
         const jobEquipment = this.jobEquipment.value;
         const jobResources = this.jobResources.value;
         const materialIssues = this.materialIssues.value;
-        const jobInstructions = this.jobInstructions.value;
+        const jobInstruction = this.jobInstruction.value;
 
-        if (!service || !subService || !quickCodeId) {
+        if (!serviceId || !subServiceId || !jobNameId) {
             this.errorMessage = 'All fields are required.';
             return;
         }
         const id = window?.history?.state?.row?.id;
         const payload = {
-            subServiceId: subService,
-            quickCodeId: quickCodeId,
+            serviceId: serviceId,
+            subServiceId: subServiceId,
+            jobNameId: jobNameId,
             purposeId: purposeId,
+            descriptions: descriptions,
             timeDuration: timeDuration,
             jobType: jobType,
             instructions: instructions,
-            descriptions: descriptions,
             sequence: sequence,
             mandatory: mandatory,
             resources: resources,
@@ -638,7 +687,7 @@ export class JobMasterEditComponent implements OnInit {
             jobEquipment: jobEquipment,
             jobResources: jobResources,
             materialIssues: materialIssues,
-            jobInstructions: jobInstructions
+            jobInstruction: jobInstruction
         };
         if (id) {
             const url = environment.baseUrl + this.endpoints.updateJob + '/' + id;
