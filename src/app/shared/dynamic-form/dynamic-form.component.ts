@@ -124,6 +124,12 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit, OnChanges {
+  private _shipPointNameManualEditSub: any;
+
+  // --- Ship-point Name Auto-fill ---
+  private _shipPointNameAutoFillSub: any;
+  private _shipPointNameManualEdit = false;
+  private _isAutoFillingName = false;
   // Internal watcher flag for PODetails tabular auto-calc
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
@@ -394,11 +400,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         const parentValue = this.form.get(parentFieldName)?.value;
         if (parentValue) {
           // Always use 'codeType' as parent filter key for moduleName/componentName in 'component' master
-          let parentField=field.options.parentField;
+          let parentField = field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
-          if (field.name === 'moduleName') parentField=null; 
+          if (field.name === 'moduleName') parentField = null;
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           payload.filters[parentFilterKey] = { equals: parentValue };
@@ -469,12 +475,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           let payload: any = {};
           const dynamicEndpoints = field.options.dynamicEndpoints || {};
           const endpointConfig = dynamicEndpoints[parentValue];
-          let parentField=field.options.parentField;
+          let parentField = field.options.parentField;
           if (endpointConfig && endpointConfig.payload) {
             // For parentId: filter by componentType, value from config; search by componentName
             // For moduleName: filter by codeType, value from config; search by codeValue
             if (field.name === 'moduleName') {
-              parentField=null; // no parentField filtering for moduleName
+              parentField = null; // no parentField filtering for moduleName
               const configCodeType = endpointConfig.payload.filters?.codeType?.equals;
               payload.filters = {
                 codeType: { equals: configCodeType }
@@ -510,11 +516,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
-          let parentField=field.options.parentField;
+          let parentField = field.options.parentField;
           if ((field.name === 'moduleName' || field.name === 'componentName') && this.master === 'component') {
             parentFilterKey = 'codeType';
           }
-          if (field.name === 'moduleName') parentField=null; 
+          if (field.name === 'moduleName') parentField = null;
           payload.filters[parentFilterKey] = { equals: parentValue };
           payload.filters[filterKey] = { contains: searchTerm };
           const optionsConfig = { ...field.options, payload };
@@ -892,6 +898,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     //   }
     // }
     this.buildForm();
+    setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
     // Setup GST autofill for gstDetail tabular form (add/edit row form)
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
@@ -1020,12 +1027,76 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.setupDistanceTimeAutoFill();
+      // If master or fields change, re-setup ship-point name auto-fill
+      if (this.master === 'ship-point' && this.form) {
+        setTimeout(() => this.setupShipPointNameAutoFill(), 0);
+      }
     } else if (changes['master'] && this.master) {
       this.setupFieldSync();
       this.updateDynamicValidators();
     }
   }
 
+  private setupShipPointNameAutoFill() {
+    if (this.master !== 'ship-point' || !this.form) return;
+    // Unsubscribe previous if any
+    if (this._shipPointNameAutoFillSub) this._shipPointNameAutoFillSub.unsubscribe();
+
+    const dealerNameCtrl = this.form.get('dealerName');
+    const customerIdCtrl = this.form.get('customerId');
+    const stateIdCtrl = this.form.get('stateId');
+    const cityIdCtrl = this.form.get('cityId');
+    const postalCodeIdCtrl = this.form.get('postalCodeId');
+    const nameCtrl = this.form.get('name');
+    if ((!dealerNameCtrl && !customerIdCtrl) || !stateIdCtrl || !cityIdCtrl || !postalCodeIdCtrl || !nameCtrl) {
+      return;
+    }
+
+    // Prevent duplicate subscriptions
+    if (this._shipPointNameManualEditSub) this._shipPointNameManualEditSub.unsubscribe?.();
+    this._shipPointNameManualEditSub = nameCtrl.valueChanges.subscribe(val => {
+      if (val && val.length > 0 && !this._isAutoFillingName) {
+        this._shipPointNameManualEdit = true;
+      }
+    });
+
+    // Helper to get optionLabel for dropdowns robustly
+    const getOptionLabel = (fieldName: string, value: any): string => {
+      if (!value) return '';
+      const field = this.fields.find(f => f.name === fieldName);
+      const options = this.fieldOptions[fieldName] || this.getFieldOptions(fieldName) || [];
+      let optLabel = fieldName === 'postalCodeId' ? 'code' : (field?.options?.optionLabel || field?.config?.optionLabel || 'label');
+      let found = options.find((o: any) => {
+        return o.value == value || o.id == value || o[optLabel] == value;
+      });
+      if (!found && typeof value === 'string') {
+        found = options.find((o: any) => String(o.value) === value || String(o.id) === value);
+      }
+      if (!found) {
+        return value;
+      }
+      return found[optLabel] || found.label || found.name || value;
+    };
+
+    // Subscribe to changes in any of the relevant fields
+    this._shipPointNameAutoFillSub = this.form.valueChanges.subscribe(formVal => {
+      if (this._shipPointNameManualEdit) return;
+      // Prefer customerId if present, else dealerName
+      let firstLabel = '';
+      if (customerIdCtrl && customerIdCtrl.value) {
+        firstLabel = getOptionLabel('customerId', customerIdCtrl.value);
+      } else if (dealerNameCtrl && dealerNameCtrl.value) {
+        firstLabel = dealerNameCtrl.value;
+      }
+      const stateLabel = getOptionLabel('stateId', stateIdCtrl.value);
+      const cityLabel = getOptionLabel('cityId', cityIdCtrl.value);
+      const postalLabel = getOptionLabel('postalCodeId', postalCodeIdCtrl.value);
+      const joined = [firstLabel, '-', stateLabel, '-', cityLabel, '-', postalLabel].filter(Boolean).join(' ');
+      this._isAutoFillingName = true;
+      nameCtrl.setValue(joined, { emitEvent: false });
+      this._isAutoFillingName = false;
+    });
+  }
   private setupFieldSync() {
     if (!this.fields || !Array.isArray(this.fields)) return;
 
@@ -1593,7 +1664,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     // Combine the data first
     let finalPayload = {
-  // Keep processed original data
+      // Keep processed original data
       ...transformedMainFormValue,  // Add form changes
     };
     // Filter: only allow fields present in form config (plus id) for all masters
@@ -1612,7 +1683,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     // Clean the payload by removing null, undefined, empty strings, and empty arrays
-    if(this.isAddMode){
+    if (this.isAddMode) {
       finalPayload = Object.entries(finalPayload).reduce((acc, [key, value]) => {
         // Skip empty values
         if (value === null ||
@@ -1626,7 +1697,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         return acc;
       }, {} as any);
     }
-    
+
 
     // Now combine tabular data dynamically
     if (this.tabularFields?.length) {
@@ -3242,31 +3313,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
 
-  private handleTabularPrefill(array: any[],fieldName: string, fieldsConfig: any[]) {
+  private handleTabularPrefill(array: any[], fieldName: string, fieldsConfig: any[]) {
     if (array.length === 0 || !fieldName || fieldsConfig.length === 0) {
       return [];
-    }else {
+    } else {
       array.forEach(row => {
-      row.options = row.options || {};
-      fieldsConfig.forEach((col: any) => {
-        const optionsKey = `tabular_${fieldName}_${col.name}`;
-        const fieldValue = row[col.name];
-        const idKey = col.name || 'id';
-        const derivedBase = idKey.endsWith('Id')? idKey.replace(/Id$/, '') : idKey;
-        if(fieldValue && Array.isArray(fieldValue) && fieldValue.length > 0){
-          fieldValue.forEach((v: any) => {
-            v=this.flattenObject(v);
-          });
-          row.options[optionsKey] = structuredClone([...fieldValue]);
-          row[col.name] = structuredClone(fieldValue.map((v: any) => v.id)) || [];
-        }else{
-          row.options[optionsKey] = structuredClone([{...row[derivedBase], id: fieldValue}]);
-        }
+        row.options = row.options || {};
+        fieldsConfig.forEach((col: any) => {
+          const optionsKey = `tabular_${fieldName}_${col.name}`;
+          const fieldValue = row[col.name];
+          const idKey = col.name || 'id';
+          const derivedBase = idKey.endsWith('Id') ? idKey.replace(/Id$/, '') : idKey;
+          if (fieldValue && Array.isArray(fieldValue) && fieldValue.length > 0) {
+            fieldValue.forEach((v: any) => {
+              v = this.flattenObject(v);
+            });
+            row.options[optionsKey] = structuredClone([...fieldValue]);
+            row[col.name] = structuredClone(fieldValue.map((v: any) => v.id)) || [];
+          } else {
+            row.options[optionsKey] = structuredClone([{ ...row[derivedBase], id: fieldValue }]);
+          }
+        });
       });
-    });
-    return [...array];
+      return [...array];
+    }
   }
-}
 
   // Tabular data methods
   private initializeTabularFields() {
@@ -3283,7 +3354,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         // Initialize data from initialValue if available
         if (this.initialValue && this.initialValue[fieldName]) {
-          this.tabularFieldData[fieldName] = this.handleTabularPrefill([...this.initialValue[fieldName]], fieldName, tabularField.config.tabular.columns)||[];
+          this.tabularFieldData[fieldName] = this.handleTabularPrefill([...this.initialValue[fieldName]], fieldName, tabularField.config.tabular.columns) || [];
         } else {
           this.tabularFieldData[fieldName] = [];
         }
@@ -3315,8 +3386,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           // For multi-selects, patch value after options are loaded
           if (field.config?.type === 'multi-select' && this.initialValue?.[field.name]) {
             // Wait for options to be loaded (simulate async)
-            const key = field.name+'Options';
-            if(this.initialValue?.[key]?.length > 0){
+            const key = field.name + 'Options';
+            if (this.initialValue?.[key]?.length > 0) {
               this.fieldOptions[field.name] = this.initialValue?.[key] || this.fieldOptions[field.name] || [];
             }
             setTimeout(() => {
@@ -4171,7 +4242,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
-   isFormValidForSave(): boolean {
+  isFormValidForSave(): boolean {
     if (!this.form) return false;
 
     const isFormValid = this.form.valid;
@@ -4220,10 +4291,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return false; // Don't allow submission until all async validations/options are done
     }
 
-    if(this.master === 'rfq') {
-      const rfqItemslength = this.getTabularData('rfqItem')?.length||0;
-      const rfqSupplierLength = this.getTabularData('rfqSupplier')?.length||0;
-      return (rfqItemslength && rfqSupplierLength)?true:false;
+    if (this.master === 'rfq') {
+      const rfqItemslength = this.getTabularData('rfqItem')?.length || 0;
+      const rfqSupplierLength = this.getTabularData('rfqSupplier')?.length || 0;
+      return (rfqItemslength && rfqSupplierLength) ? true : false;
     }
 
     const hasOnlyTabularFields =
