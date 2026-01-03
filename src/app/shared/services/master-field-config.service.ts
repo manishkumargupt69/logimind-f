@@ -5984,7 +5984,69 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             },
-
+            {
+              name: 'consigneeType',
+              label: 'Consignee Type',
+              colClass: 'col-span-3',
+              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a consignee type'
+                }
+              },
+              placeholder: 'Select Consignee Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ConsignorType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              }
+            },
+            {
+              name: 'dealerName',
+              label: 'Dealer Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+                },
+                errorMessages: {
+                  pattern: 'Dealer Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Dealer Name',
+              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' }
+            },
+            {
+              name: 'customerId',
+              label: 'Customer Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select Customer Name',
+              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }            
+            }
           ]
         },
         {
