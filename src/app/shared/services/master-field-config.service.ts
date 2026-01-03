@@ -5948,7 +5948,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: {
                   required: true,
                   pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
@@ -5958,6 +5958,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
                 }
               },
+              readOnly: true,
               transformType: 'capitalize',
               placeholder: 'Enter Name'
             },
@@ -6024,7 +6025,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'capitalizeWithNumbers',
               placeholder: 'Enter Dealer Name',
-              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' }
+              showWhen: { field: 'consigneeType', value: 'DEALER' }
             },
             {
               name: 'customerId',
@@ -6038,7 +6039,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Customer Name',
-              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
+              showWhen: { field: 'consigneeType', value: 'OWN' },
               options: {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
