@@ -91,6 +91,7 @@
 					<th style="background-color: #3b82f6; color: #fff; width:40px;">#</th>
 					<th style="background-color: #3b82f6; color: #fff;">Name</th>
 					<th style="background-color: #3b82f6; color: #fff;">Sequence</th>
+					<th style="background-color: #3b82f6; color: #fff;">Mandatory</th>
 					<th style="background-color: #3b82f6; color: #fff;">Repeat</th>
 					<th style="background-color: #3b82f6; color: #fff;">Multi User</th>
 					<th style="width:120px; background-color: #3b82f6; color: #fff;">Actions</th>
@@ -114,6 +115,14 @@
 								placeholder="Sequence" name="seq{{i != null ? i : 0}}" />
 						</ng-container>
 						<ng-template #viewTaskSeq>{{ task?.sequence != null ? task.sequence : 'N/A' }}</ng-template>
+					</td>
+
+					<td>
+						<ng-container *ngIf="task?.editing ? true : false; else viewMandatory">
+							<p-checkbox [(ngModel)]="task.mandatory" [ngModelOptions]="{standalone: true}" 
+								[binary]="true" label="Mandatory" name="mandatory{{i != null ? i : 0}}"></p-checkbox>
+						</ng-container>
+						<ng-template #viewMandatory>{{ task?.mandatory ? 'Yes' : 'No' }}</ng-template>
 					</td>
 
 					<td>
