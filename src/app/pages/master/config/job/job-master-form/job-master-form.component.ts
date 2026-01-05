@@ -245,6 +245,7 @@ export class JobMasterFormComponent implements OnInit {
       name: '',
       repeat: false,
       multiUser: false,
+      mandatory: false,
       sequence: this.model.taskMaster.length + 1,
       editing: true
     });
@@ -271,6 +272,7 @@ export class JobMasterFormComponent implements OnInit {
       name: task.name,
       repeat: !!task.repeat,
       multiUser: !!task.multiUser,
+      mandatory: !!task.mandatory,
       sequence: task.sequence,
       jobMasterId: this.model.jobId,
       taskActions: task.taskActions || [],
@@ -398,6 +400,7 @@ export class JobMasterFormComponent implements OnInit {
                     name: task.name || '',
                     repeat: !!task.repeat,
                     multiUser: !!task.multiUser,
+                    mandatory: !!task.mandatory,
                     sequence: task.sequence != null ? task.sequence : idx + 1,
                     editing: false
                   });
@@ -526,6 +529,7 @@ export class JobMasterFormComponent implements OnInit {
           name: task.name || '',
           repeat: !!task.repeat,
           multiUser: !!task.multiUser,
+          mandatory: !!task.mandatory,
           sequence: task.sequence != null ? task.sequence : idx + 1,
           editing: false
         });
@@ -612,6 +616,7 @@ export class JobMasterFormComponent implements OnInit {
             name: formData.name,
             repeat: formData.repeat,
             multiUser: formData.multiUser,
+            mandatory: formData.mandatory,
             sequence: formData.sequence,
             jobMasterId: formData.jobMasterId,
             isActive: formData.isActive,
@@ -638,6 +643,7 @@ export class JobMasterFormComponent implements OnInit {
                   name: formData?.name,
                   repeat: formData?.repeat,
                   multiUser: formData?.multiUser,
+                  mandatory: formData?.mandatory,
                   sequence: formData?.sequence,
                   jobMasterId: formData?.jobMasterId,
                   isActive: formData?.isActive,
