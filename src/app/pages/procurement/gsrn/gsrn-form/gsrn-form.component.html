@@ -192,8 +192,8 @@
                 <label for="invStatusId" class="form-label">Inventory Status</label>
                 <p-dropdown [disabled]="true" [readonly]="true" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Stock Status" class="w-full" (filter)="onInventoryStatusDropdownTypeahead($event)"
-                    [showClear]="false"></p-dropdown>
+                    placeholder="Select Stock Status" class="w-full"
+                    (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="false"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
@@ -233,11 +233,12 @@
                         <th>Stock Status</th>
                         <th>Remarks</th>
                         <th>Inventory Status</th>
+                        <th>Serial No</th>
                         <th>Actions</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-detail let-i="rowIndex">
-                    <tr>
+                    <tr [formGroup]="detail">
                         <td>{{ detail.value.srNo }}</td>
                         <td>{{ detail?.value?.itemSubGroup?.nameCode ||
                             getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
@@ -253,6 +254,22 @@
                         <td>{{ getItemStatusLabel(detail.value.itemStatusId) }}</td>
                         <td>{{ detail.value.remarks }}</td>
                         <td>{{ getInventoryStatusLabel(detail.value.invStatusId) }}</td>
+                        <td>
+                            <ng-container *ngIf="isSerialRequired(detail)">
+                                <button pButton type="button" class="p-button p-button-sm p-button-info"
+                                    (click)="openSerialDialog(i)" [disabled]="!detail.get('gsrnQty')?.value">
+                                    Add Serial Numbers
+                                </button>
+                                <div *ngIf="detail.value.serialNo">
+                                    <span
+                                        [ngClass]="{'text-red-500 font-bold': detail.value.serialNo.length !== detail.value.gsrnQty}">
+                                        {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
+                                    </span>
+                                    <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
+                                        class="text-red-500 ml-1">Count mismatch</span>
+                                </div>
+                            </ng-container>
+                        </td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">
                                 <button pButton type="button" class="action-btn action-btn-blue"
@@ -289,6 +306,7 @@
                     <th>Stock Status</th>
                     <th>Inventory Status</th>
                     <th>Remarks</th>
+                    <th>Serial No</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -317,9 +335,31 @@
                             placeholder="select Inventory"></p-dropdown>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" /></td>
+                    <td>
+                        <ng-container *ngIf="isSerialRequired(detail)">
+                            <button pButton type="button" class="p-button p-button-sm p-button-info"
+                                (click)="openSerialDialog(i, true)" [disabled]="!detail.get('gsrnQty')?.value">
+                                Add Serial Numbers
+                            </button>
+                            <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
+                                <span
+                                    [ngClass]="{'text-red-500 font-bold': detail.value.serialNo.length !== detail.value.gsrnQty}">
+                                    {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
+                                </span>
+                                <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
+                                    class="text-red-500 ml-1">Count mismatch</span>
+                            </div>
+                        </ng-container>
+                    </td>
                 </tr>
             </ng-template>
         </p-table>
+    </div>
+    <!-- Serial Number Dialog -->
+    <div *ngIf="serialDialogVisible" class="modal-backdrop">
+        <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'Add Serial Numbers'" [serialQty]="serialQty"
+            [initialSerials]="initialSerials" (onClose)="closeSerialDialog()" (onSave)="saveSerials($event)">
+        </app-serial-no-dialog>
     </div>
 
     <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">

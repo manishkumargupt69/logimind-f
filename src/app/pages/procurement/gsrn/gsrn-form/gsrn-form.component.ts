@@ -28,6 +28,7 @@ import { ItemService } from '@/pages/master/item/item.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
+import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -51,11 +52,18 @@ import { OrgService } from '@/pages/master/org/org.service';
     ProgressBarModule,
     TableModule,
     DialogModule,
+    SerialNoDialogComponent
   ],
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'
 })
 export class GsrnFormComponent implements OnInit {
+
+  serialQty: number = 0;
+  serialRowIndex: number | null = null;
+  serialDialogVisible: boolean = false;
+  initialSerials: string[] = [];
+
   // Available inventory status ID
   private availableInventoryStatusId: number | null = null;
 
@@ -166,78 +174,6 @@ export class GsrnFormComponent implements OnInit {
       this.isReadOnly = true;
     }
   }
-  private calculatePoDetailAmount(ctrl: FormGroup) {
-    const gsrnQty = ctrl.get('gsrnQty')?.value || 0;
-    const gsrnRate = ctrl.get('gsrnRate')?.value || 0;
-    ctrl.get('amount')?.setValue(gsrnQty * gsrnRate, { emitEvent: false });
-  }
-
-  // Helper method to get Available inventory status ID
-  private getAvailableInventoryStatusId(): number | null {
-    if (this.availableInventoryStatusId !== null) {
-      return this.availableInventoryStatusId;
-    }
-    const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
-    );
-    if (availableOption) {
-      this.availableInventoryStatusId = availableOption.value;
-      return availableOption.value;
-    }
-    return null;
-  }
-
-  private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
-    const availableId = this.getAvailableInventoryStatusId();
-    const invStatusId = gsrnRow.invStatusId ?? availableId;
-    let itemLabel = '';
-    if (row.item && row.item.nameCode) {
-      itemLabel = row.item.nameCode;
-    } else if (row.itemName) {
-      itemLabel = row.itemName;
-    }
-    return this.fb.group({
-      srNo: [{ value: row.srNumber, disabled: true }],
-      itemId: [{ value: row.itemId, disabled: true }],
-      itemLabel: [{ value: itemLabel, disabled: true }],
-      item: row.item ?? gsrnRow.item ?? null,
-      itemSubGroupId: [{ value: row.itemSubGroupId, disabled: true }],
-      itemCode: [{ value: row.itemCode, disabled: true }],
-      itemDescription: [{ value: row.itemName, disabled: true }],
-      make: [{ value: row.make, disabled: true }],
-      poUom: [{ value: row.Uom, disabled: true }],
-      poQuantity: [{ value: row.orderedQuantity, disabled: true }],
-      receivedQty: [{ value: row.receivedQuantity, disabled: true }],
-      balanceQty: [{ value: row.balanceQuantity, disabled: true }],
-      amount: [{ value: gsrnRow.amount ?? row.totalAmount, disabled: true }],
-      gsrnUom: [{ value: row.Uom, disabled: true }],
-      gsrnRate: [gsrnRow.gsrnRate ?? row.unitRate, [Validators.required, Validators.min(0)]],
-      gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
-      itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
-      invStatusId: [invStatusId, Validators.required],
-      remarks: [gsrnRow.remarks ?? '']
-    });
-  }
-
-  // Helper to patch PO details table (add rows and set up calculations)
-  private patchPoDetailsTable(details: any[], gsrnDetailsMap: any = {}) {
-    this.poDetailsTable.clear();
-    details.forEach((row: any) => {
-      const gsrnRow = gsrnDetailsMap[row.itemId] || {};
-      const ctrl = this.createPoDetailFormGroup(row, gsrnRow);
-      this.poDetailsTable.push(ctrl);
-    });
-    setTimeout(() => {
-      this.poDetailsTable.controls.forEach((ctrl: any) => {
-        ctrl.get('gsrnQty')?.valueChanges.subscribe(() => this.calculatePoDetailAmount(ctrl));
-        ctrl.get('gsrnRate')?.valueChanges.subscribe(() => this.calculatePoDetailAmount(ctrl));
-      });
-    }, 0);
-  }
-
-  populatePoDetailsTable(details: any[]) {
-    this.patchPoDetailsTable(details);
-  }
   private fb = inject(FormBuilder);
   private route = inject(Router)
   private commonFunctionService = inject(CommonFunctionService);
@@ -265,6 +201,7 @@ export class GsrnFormComponent implements OnInit {
   gsrnDetailsEditIndex: number | null = null;
   tabularFieldData: { [key: string]: any[] } = {};
   isEditMode: boolean = false;
+  isPoTableSerial: boolean = false;
   tabularVisibility: { [key: string]: boolean } = {
     gsrnDetails: true,
   };
@@ -304,11 +241,12 @@ export class GsrnFormComponent implements OnInit {
       balanceQty: [0],
       gsrnQty: [0, [Validators.required, Validators.min(0)]],
       gsrnUom: [''],
-      gsrnRate: [null, [Validators.required, Validators.min(0)]],
-      amount: [null, [Validators.required, Validators.min(0)]],
+      gsrnRate: [0, [Validators.required, Validators.min(0)]],
+      amount: [0, [Validators.required, Validators.min(0)]],
       itemStatusId: [null, Validators.required],
       invStatusId: [null, Validators.required],
-      remarks: ['']
+      remarks: [''],
+      serialNo: []
     });
   }
 
@@ -322,7 +260,7 @@ export class GsrnFormComponent implements OnInit {
         PODetails: {
           include: {
             lineStatus: { select: { codeValue: true } },
-            item: { select: { nameCode: true } },
+            item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
           }
         },
@@ -426,6 +364,7 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
+  
   loadItemGroupOptions() {
     this.orgService.getItemGroup({
       sortBy: 'nameCode',
@@ -478,16 +417,6 @@ export class GsrnFormComponent implements OnInit {
     });
   }
 
-  // Helper method to cache the Available inventory status ID
-  private setAvailableInventoryStatusId() {
-    const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
-    );
-    if (availableOption) {
-      this.availableInventoryStatusId = availableOption.value;
-    }
-  }
-
   onInventoryStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -517,7 +446,6 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
-
   onItemSubGroupDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const itemGroupId = this.gsrnForm.get('itemGroupId')?.value;
@@ -619,7 +547,6 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
-
   onItemNatureDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -652,7 +579,6 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
-
   onPODropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.po}`;
@@ -681,6 +607,88 @@ export class GsrnFormComponent implements OnInit {
     });
   }
 
+  private calculatePoDetailAmount(ctrl: FormGroup) {
+    const gsrnQty = ctrl.get('gsrnQty')?.value || 0;
+    const gsrnRate = ctrl.get('gsrnRate')?.value || 0;
+    ctrl.get('amount')?.setValue(gsrnQty * gsrnRate, { emitEvent: false });
+  }
+
+  // Helper method to cache the Available inventory status ID
+  private setAvailableInventoryStatusId() {
+    const availableOption = this.inventoryOptions.find(
+      opt => opt.label?.toLowerCase() === 'available'
+    );
+    if (availableOption) {
+      this.availableInventoryStatusId = availableOption.value;
+    }
+  }
+  // Helper method to get Available inventory status ID
+  private getAvailableInventoryStatusId(): number | null {
+    if (this.availableInventoryStatusId !== null) {
+      return this.availableInventoryStatusId;
+    }
+    const availableOption = this.inventoryOptions.find(
+      opt => opt.label?.toLowerCase() === 'available'
+    );
+    if (availableOption) {
+      this.availableInventoryStatusId = availableOption.value;
+      return availableOption.value;
+    }
+    return null;
+  }
+
+  private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
+    const availableId = this.getAvailableInventoryStatusId();
+    const invStatusId = gsrnRow.invStatusId ?? availableId;
+    let itemLabel = '';
+    if (row.item && row.item.nameCode) {
+      itemLabel = row.item.nameCode;
+    } else if (row.itemName) {
+      itemLabel = row.itemName;
+    }
+    return this.fb.group({
+      srNo: [{ value: row.srNumber, disabled: true }],
+      itemId: [{ value: row.itemId, disabled: true }],
+      itemLabel: [{ value: itemLabel, disabled: true }],
+      item: row.item ?? gsrnRow.item ?? null,
+      itemSubGroupId: [{ value: row.itemSubGroupId, disabled: true }],
+      itemCode: [{ value: row.itemCode, disabled: true }],
+      itemDescription: [{ value: row.itemName, disabled: true }],
+      make: [{ value: row.make, disabled: true }],
+      poUom: [{ value: row.Uom, disabled: true }],
+      poQuantity: [{ value: row.orderedQuantity, disabled: true }],
+      receivedQty: [{ value: row.receivedQuantity, disabled: true }],
+      balanceQty: [{ value: row.balanceQuantity, disabled: true }],
+      amount: [{ value: gsrnRow.amount ?? row.totalAmount, disabled: true }],
+      gsrnUom: [{ value: row.Uom, disabled: true }],
+      gsrnRate: [gsrnRow.gsrnRate ?? row.unitRate, [Validators.required, Validators.min(0)]],
+      gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
+      itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
+      invStatusId: [invStatusId, Validators.required],
+      remarks: [gsrnRow.remarks ?? ''],
+      serialNo: []
+    });
+  }
+
+  // Helper to patch PO details table (add rows and set up calculations)
+  private patchPoDetailsTable(details: any[], gsrnDetailsMap: any = {}) {
+    this.poDetailsTable.clear();
+    details.forEach((row: any) => {
+      const gsrnRow = gsrnDetailsMap[row.itemId] || {};
+      const ctrl = this.createPoDetailFormGroup(row, gsrnRow);
+      this.poDetailsTable.push(ctrl);
+    });
+    setTimeout(() => {
+      this.poDetailsTable.controls.forEach((ctrl: any) => {
+        ctrl.get('gsrnQty')?.valueChanges.subscribe(() => this.calculatePoDetailAmount(ctrl));
+        ctrl.get('gsrnRate')?.valueChanges.subscribe(() => this.calculatePoDetailAmount(ctrl));
+      });
+    }, 0);
+  }
+
+  populatePoDetailsTable(details: any[]) {
+    this.patchPoDetailsTable(details);
+  }
   editGsrnDetail(index: number) {
     const detail = this.gsrnDetails.at(index).value;
     this.gsrnDetailsInputForm.patchValue({
@@ -761,12 +769,21 @@ export class GsrnFormComponent implements OnInit {
     const availableId = this.getAvailableInventoryStatusId();
     const invStatusId = row.invStatusId ?? availableId;
 
+    // Always set the full item object from itemOptions if possible
+    let itemObj = row.item;
+    if (!itemObj && row.itemId) {
+      const found = this.itemOptions.find((opt: any) => opt.value === row.itemId);
+      console.log('Finding item for GSRN detail creation:', found);
+      if (found && found.fullData) {
+        itemObj = found.fullData;
+      }
+    }
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
       itemLabel: row.itemLabel ?? '',
       itemCode: row.itemCode ?? '',
-      item: row.item ?? null,
+      item: itemObj ?? null,
       itemSubGroup: row.itemSubGroup ?? null,
       itemStatus: row.itemStatus ?? null,
       itemSubGroupId: row.itemSubGroupId ?? null,
@@ -782,7 +799,8 @@ export class GsrnFormComponent implements OnInit {
       amount: row.amount ?? 0,
       itemStatusId: row.itemStatusId ?? null,
       invStatusId: invStatusId,
-      remarks: row.remarks ?? ''
+      remarks: row.remarks ?? '',
+      serialNo: Array.isArray(row.serialNo) ? row.serialNo.map((s: any) => String(s)) : []
     });
   }
 
@@ -829,13 +847,66 @@ export class GsrnFormComponent implements OnInit {
     }
   }
 
+  isSerialRequired(row: any): boolean {
+    let itemObj: any = null;
+    if (row.value.item && typeof row.value.item === 'object') {
+      itemObj = row.value.item;
+    } else if (row.value.itemId) {
+      const found = this.itemOptions.find(opt => opt.value === row.value.itemId);
+      if (found && found.fullData) itemObj = found.fullData;
+    }
+    if (!itemObj || typeof itemObj.serialNumber === 'undefined') {
+      const found = this.itemOptions.find(opt => opt.value === row.value.itemId);
+      if (found && found.fullData && found.fullData.serialNumber === true) {
+        return true;
+      }
+    }
+    return !!(itemObj && itemObj.serialNumber === true);
+  }
+
+  openSerialDialog(rowIndex: number, isPoTable: boolean = false) {
+    const row = isPoTable ? this.poDetailsTable.at(rowIndex) : this.gsrnDetails.at(rowIndex);
+    this.serialQty = row.get('gsrnQty')?.value || 0;
+    if (!this.serialQty || this.serialQty < 1) {
+      this.utilityService.openSnackBar('Enter a valid Qty first.');
+      return;
+    }
+    this.serialRowIndex = rowIndex;
+    this.isPoTableSerial = isPoTable;
+    const serials = row.get('serialNo')?.value || [];
+    this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
+    this.serialDialogVisible = true;
+  }
+
+
+  saveSerials(serials: string[]) {
+    if (this.serialRowIndex !== null) {
+      if (this.isPoTableSerial) {
+        this.poDetailsTable.at(this.serialRowIndex).patchValue({ serialNo: serials });
+      } else {
+        this.gsrnDetails.at(this.serialRowIndex).patchValue({ serialNo: serials });
+      }
+    }
+    this.closeSerialDialog();
+  }
+
+  // Close dialog - reset state
+  closeSerialDialog() {
+    this.serialDialogVisible = false;
+    this.serialRowIndex = null;
+    this.serialQty = 0;
+    this.initialSerials = [];
+    this.isPoTableSerial = false;
+  }
+
   onSubmitGsrn(isSubmit: boolean = false) {
     if (!this.gsrnForm.valid) return;
     let gsrnDetails: any[] = [];
     if (this.gsrnForm.get('isPo')?.value) {
-      // For PO mode, collect from poDetailsTable
-      gsrnDetails = this.poDetailsTable.getRawValue();
-      if (!gsrnDetails.length || !this.poDetailsTable.controls.every(ctrl => ctrl.valid)) return;
+      gsrnDetails = this.poDetailsTable.controls.map(ctrl => {
+        const { item, itemLabel, ...rest } = ctrl.getRawValue();
+        return rest;
+      });
     } else {
       gsrnDetails = this.gsrnDetails.getRawValue();
       if (!gsrnDetails.length) return;
