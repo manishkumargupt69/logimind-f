@@ -5944,8 +5944,8 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
+              label: 'Ship Point Name',
+              colClass: 'sm',
               config: {
                 type: 'text',
                 editable: false,
@@ -5984,6 +5984,27 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
+            },
+            {
+              name: 'additionalName',
+              label: 'Name',
+              colClass: 'col-span-3',
+              showWhen: { noneOf: [{field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37'},{field: 'typeId', value: ''}] },
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
+                },
+                errorMessages: {
+                  required: 'Name is required',
+                  pattern: 'Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                }
+              },
+              readOnly: false,
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Name'
             },
             {
               name: 'consigneeType',
