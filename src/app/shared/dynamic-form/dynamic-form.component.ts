@@ -1043,12 +1043,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this._shipPointNameAutoFillSub) this._shipPointNameAutoFillSub.unsubscribe();
 
     const dealerNameCtrl = this.form.get('dealerName');
+    const additionalNameCtrl = this.form.get('additionalName');
     const customerIdCtrl = this.form.get('customerId');
     const stateIdCtrl = this.form.get('stateId');
     const cityIdCtrl = this.form.get('cityId');
     const postalCodeIdCtrl = this.form.get('postalCodeId');
     const nameCtrl = this.form.get('name');
-    if ((!dealerNameCtrl && !customerIdCtrl) || !stateIdCtrl || !cityIdCtrl || !postalCodeIdCtrl || !nameCtrl) {
+    if ((!dealerNameCtrl && !customerIdCtrl && !additionalNameCtrl) || !stateIdCtrl || !cityIdCtrl || !postalCodeIdCtrl || !nameCtrl) {
       return;
     }
 
@@ -1087,6 +1088,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         firstLabel = getOptionLabel('customerId', customerIdCtrl.value);
       } else if (dealerNameCtrl && dealerNameCtrl.value) {
         firstLabel = dealerNameCtrl.value;
+      } else if (additionalNameCtrl && additionalNameCtrl.value) {
+        firstLabel = additionalNameCtrl.value;
       }
       const stateLabel = getOptionLabel('stateId', stateIdCtrl.value);
       const cityLabel = getOptionLabel('cityId', cityIdCtrl.value);
