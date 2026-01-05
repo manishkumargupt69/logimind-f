@@ -111,6 +111,7 @@ export class JobMasterEditComponent implements OnInit {
     itemOptions: any[] = [];
     purposeOptions: any[] = [];
     instructionOptions: any[] = [];
+    locationOptions: any[] = [];
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
@@ -170,6 +171,13 @@ export class JobMasterEditComponent implements OnInit {
             });
     }
 
+    toggleCheckbox(controlName: string): void {
+        const control = this.jobForm.get(controlName);
+        if (control) {
+            control.setValue(!control.value);
+        }
+    }
+
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
@@ -187,6 +195,7 @@ export class JobMasterEditComponent implements OnInit {
         this.loadItemOptions();
         this.loadPurposeOptions();
         this.loadInstructionOptions();
+        this.loadLocationOptions();
         // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
         if (state && state.viewOnly) {
@@ -219,6 +228,8 @@ export class JobMasterEditComponent implements OnInit {
                     this.initialState.jobEquipment.forEach((row: any) => {
                     this.jobEquipment.push(this.fb.group({
                         equipmentId: [row.equipmentId, Validators.required],
+                        locationId: [row.locationId || null, Validators.required],
+                        quantity: [row.quantity || 0, [Validators.required]],
                         remark: [row.remark || '']
                         }));
                     });
@@ -244,9 +255,6 @@ export class JobMasterEditComponent implements OnInit {
                         articleId: [row.articleId, Validators.required],
                         uom: [row.uom, Validators.required],
                         quantity: [row.quantity, [Validators.required]],
-                        preActivity: [row.preActivity || false],
-                        duringActivity: [row.duringActivity || false],
-                        postActivity: [row.postActivity || false],
                         }));
                     });
                 }
@@ -369,6 +377,41 @@ export class JobMasterEditComponent implements OnInit {
                 }));
             }, (error: any) => {
                 this.purposeOptions = this.purposeOptions || [];
+            });
+    }
+
+    onLocationDropdownTypeahead(event: any) {
+        this.loadLocationOptions(event?.filter ?? '');
+    }
+
+    loadLocationOptions(searchTerm: string = '') {
+        const url = environment.baseUrl + this.endpoints.quickCode;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, codeType : true, codeValue : true},
+            filters: { codeType: 'EquipmentUseLocation' }
+
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+
+        this.commonFunctionService.postApi(url, payload)
+            .subscribe((response: any) => {
+                this.locationOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.codeValue,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.locationOptions = this.locationOptions || [];
             });
     }
 
@@ -586,6 +629,8 @@ export class JobMasterEditComponent implements OnInit {
         this.jobEquipment.push(
             this.fb.group({
                 equipmentId: [null, Validators.required],
+                locationId: [null,Validators.required],
+                quantity: [0, [Validators.required]],
                 remark: ['']
             })
         );
@@ -620,9 +665,6 @@ export class JobMasterEditComponent implements OnInit {
                 articleId: [null, Validators.required],
                 uom: [null, Validators.required],
                 quantity: [0, [Validators.required]],
-                preActivity: [false],
-                duringActivity: [false],
-                postActivity: [false]
             })
         );
         
