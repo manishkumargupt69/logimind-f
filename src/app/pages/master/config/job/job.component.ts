@@ -75,7 +75,7 @@ export class JobComponent implements OnDestroy {
       ...extra,
       include: {
         TaskMaster: true,
-        jobEquipment: { select: { id: true, equipmentId: true, remark: true, equipment: { select: { nameCode: true } } } },
+        jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true,locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
         jobResources: {
           select: {
             id: true, resourceType: true, roleId: true, baseUomId: true, baseQty: true, qty: true, remark: true,
@@ -84,7 +84,7 @@ export class JobComponent implements OnDestroy {
         },
         materialIssues: {
           select: {
-            id: true, itemId: true, articleId: true, uom: true, quantity: true, preActivity: true, duringActivity: true, postActivity: true,
+            id: true, itemId: true, articleId: true, uom: true, quantity: true,
             article: { select: { nameCode: true } }, item: { select: { nameCode: true } }
           }
         },

@@ -15,18 +15,6 @@
 
 <form [formGroup]="mainForm || null" class="job-master-form">
 	<div class="job-master-card">
-		<div class="flex items-center gap-4 mb-6">
-			<button type="button" (click)="goBack()"
-				class="p-button p-button-outlined p-button-rounded p-button-primary flex items-center justify-center"
-				style="width:40px; height:40px; min-width:40px; min-height:40px; border-radius:50%; margin-right:0;">
-				<i class="pi pi-arrow-left text-xl text-blue-700"></i>
-			</button>
-			<div class="px-6 py-3 rounded-md border-l-4 flex items-center bg-blue-50 border-blue-400 text-blue-700">
-				<span class="text-base font-semibold tracking-wide">
-					Upsert Task Master
-				</span>
-			</div>
-		</div>
 		
 		<!-- Desktop layout -->
 		<div *ngIf="!isMobile ? true : false" class="form-group row"
@@ -102,9 +90,9 @@
 				<tr>
 					<th style="background-color: #3b82f6; color: #fff; width:40px;">#</th>
 					<th style="background-color: #3b82f6; color: #fff;">Name</th>
-					<th style="background-color: #3b82f6; color: #fff;">Title</th>
-					<th style="background-color: #3b82f6; color: #fff;">Description</th>
 					<th style="background-color: #3b82f6; color: #fff;">Sequence</th>
+					<th style="background-color: #3b82f6; color: #fff;">Repeat</th>
+					<th style="background-color: #3b82f6; color: #fff;">Multi User</th>
 					<th style="width:120px; background-color: #3b82f6; color: #fff;">Actions</th>
 				</tr>
 			</ng-template>
@@ -121,26 +109,28 @@
 						<ng-template #viewTaskName>{{ task?.name ? task.name : 'N/A' }}</ng-template>
 					</td>
 					<td>
-						<ng-container *ngIf="task?.editing ? true : false; else viewTaskTitle">
-							<input pInputText [(ngModel)]="task.title" [ngModelOptions]="{standalone: true}"
-								placeholder="Title" name="title{{i != null ? i : 0}}" />
-						</ng-container>
-						<ng-template #viewTaskTitle>{{ task?.title ? task.title : 'N/A' }}</ng-template>
-					</td>
-					<td>
-						<ng-container *ngIf="task?.editing ? true : false; else viewTaskDesc">
-							<input pInputText [(ngModel)]="task.descriptions" [ngModelOptions]="{standalone: true}"
-								placeholder="Description" name="desc{{i != null ? i : 0}}" />
-						</ng-container>
-						<ng-template #viewTaskDesc>{{ task?.descriptions ? task.descriptions : 'N/A' }}</ng-template>
-					</td>
-					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewTaskSeq">
 							<input pInputText [(ngModel)]="task.sequence" [ngModelOptions]="{standalone: true}"
 								placeholder="Sequence" name="seq{{i != null ? i : 0}}" />
 						</ng-container>
 						<ng-template #viewTaskSeq>{{ task?.sequence != null ? task.sequence : 'N/A' }}</ng-template>
 					</td>
+
+					<td>
+						<ng-container *ngIf="task?.editing ? true : false; else viewTaskRepeat">
+							<p-checkbox [(ngModel)]="task.repeat" [ngModelOptions]="{standalone: true}" 
+								[binary]="true" label="Repeat" name="repeat{{i != null ? i : 0}}"></p-checkbox>
+						</ng-container>
+						<ng-template #viewTaskRepeat>{{ task?.repeat ? 'Yes' : 'No' }}</ng-template>
+					</td>
+					<td>
+						<ng-container *ngIf="task?.editing ? true : false; else viewTaskMultiUser">
+							<p-checkbox [(ngModel)]="task.multiUser" [ngModelOptions]="{standalone: true}" 
+								[binary]="true" label="Multi User" name="multiUser{{i != null ? i : 0}}"></p-checkbox>
+						</ng-container>
+						<ng-template #viewTaskMultiUser>{{ task?.multiUser ? 'Yes' : 'No' }}</ng-template>
+					</td>
+					
 					<td>
 						<div class="flex gap-2">
 							<ng-container *ngIf="task?.editing ? true : false; else taskActionBtns">
