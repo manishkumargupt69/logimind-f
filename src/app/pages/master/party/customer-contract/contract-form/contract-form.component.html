@@ -8,11 +8,25 @@
                 formControlName="standardContract" binary="true"></p-checkbox>
         </div>
 
-        <div *ngIf="!contractForm.get('standardContract')?.value"  class="col-span-3 form-field">
+        <div *ngIf="true"  class="col-span-3 form-field">
+            <label for="type" class="form-label">Type <span class="required-mark">*</span></label>
+            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="type"
+                [options]="contractTypeOptions" optionLabel="label" optionValue="value"
+                placeholder="Select Vendor"></p-dropdown>
+        </div>
+
+        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'SELL'"  class="col-span-3 form-field">
             <label for="customerId" class="form-label">Customer</label>
             <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="customerId"
-                [options]="customers" optionLabel="label" optionValue="value"
+                [options]="customers" optionLabel="label" optionValue="value" [filter]="true"
                 placeholder="Select Customer"></p-dropdown>
+        </div>
+
+        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'BUY'"  class="col-span-3 form-field">
+            <label for="vendorId" class="form-label">Vendor</label>
+            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vendorId"
+                [options]="vendors" optionLabel="label" optionValue="value" [filter]="true"
+                placeholder="Select Vendor"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">

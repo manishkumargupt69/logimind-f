@@ -72,7 +72,8 @@ export class CustomerContractComponent implements OnDestroy {
       ...extra,
       include: {
         attachments: true,
-        customer: { select: { nameCode: true } },
+        customer: { select: {id: true, nameCode: true } },
+        vendor: { select: { id: true, nameCode: true } },
         liabilities: {
           include: {
             mainClauseCode: { select: { codeValue: true } },
