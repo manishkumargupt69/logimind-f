@@ -302,7 +302,8 @@ export class StockTransferFormComponent implements OnInit {
                         },
                         "item": {
                             "select": {
-                                "itemName": true
+                                "itemName": true,
+                                "serialNumber": true
                             }
                         }
                     }

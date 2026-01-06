@@ -119,13 +119,17 @@ export class GsrnComponent {
           }
         },
         status: { select: { codeValue: true } },
+        gsrnSerial: {
+          include:{
+            item: { select: { nameCode: true } }
+          }
+        },
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
             itemStatus: { select: { codeValue: true } },
             itemSubGroup: { select: { nameCode: true } },
             invStatus: { select: { codeValue: true } },
-            gsrnSerial: true
           }
         },
         vendor: { select: { nameCode: true } },

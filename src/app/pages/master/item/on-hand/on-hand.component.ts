@@ -123,6 +123,15 @@ export class OnHandComponent implements OnDestroy {
         stockStatus: { select: { codeValue: true } },
         item: { select: { nameCode: true } },
         inventoryStatus: { select: { codeValue: true } },
+        onHandInventorySerial: {
+          include: {
+            item: { select: { nameCode: true } },
+            location: { select: { nameCode: true } },
+            inventoryStatus: { select: { codeValue: true } },
+            stockStatus: { select: { codeValue: true } },
+            store: { select: { storeName: true } }
+          }
+        },
         onHandInventoryLot: {
           include: {
             location: { select: { nameCode: true } },
