@@ -74,7 +74,7 @@ export class JobComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        TaskMaster: true,
+        TaskMaster: {include:{ taskActions: true, taskInstructions: true } },
         jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true,locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
         jobResources: {
           select: {

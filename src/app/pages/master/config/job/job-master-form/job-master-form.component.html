@@ -91,8 +91,11 @@
 					<th style="background-color: #3b82f6; color: #fff; width:40px;">#</th>
 					<th style="background-color: #3b82f6; color: #fff;">Name</th>
 					<th style="background-color: #3b82f6; color: #fff;">Sequence</th>
+					<th style="background-color: #3b82f6; color: #fff;">Mandatory</th>
 					<th style="background-color: #3b82f6; color: #fff;">Repeat</th>
 					<th style="background-color: #3b82f6; color: #fff;">Multi User</th>
+					<th style="width:120px; background-color: #3b82f6; color: #fff;">Task Actions</th>
+					<th style="width:120px; background-color: #3b82f6; color: #fff;">Task Instructions</th>
 					<th style="width:120px; background-color: #3b82f6; color: #fff;">Actions</th>
 				</tr>
 			</ng-template>
@@ -117,6 +120,14 @@
 					</td>
 
 					<td>
+						<ng-container *ngIf="task?.editing ? true : false; else viewMandatory">
+							<p-checkbox [(ngModel)]="task.mandatory" [ngModelOptions]="{standalone: true}" 
+								[binary]="true" label="Mandatory" name="mandatory{{i != null ? i : 0}}"></p-checkbox>
+						</ng-container>
+						<ng-template #viewMandatory>{{ task?.mandatory ? 'Yes' : 'No' }}</ng-template>
+					</td>
+
+					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewTaskRepeat">
 							<p-checkbox [(ngModel)]="task.repeat" [ngModelOptions]="{standalone: true}" 
 								[binary]="true" label="Repeat" name="repeat{{i != null ? i : 0}}"></p-checkbox>
@@ -129,6 +140,26 @@
 								[binary]="true" label="Multi User" name="multiUser{{i != null ? i : 0}}"></p-checkbox>
 						</ng-container>
 						<ng-template #viewTaskMultiUser>{{ task?.multiUser ? 'Yes' : 'No' }}</ng-template>
+					</td>
+
+					<td>
+						<div class="flex gap-2">
+							<button pButton type="button" icon="pi pi-play"
+							class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
+							(click)="openTaskActionsDialog(task.taskActions, task)"
+							style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+							</button>
+						</div>
+					</td>
+
+					<td>
+						<div class="flex gap-2">
+							<button pButton type="button" icon="pi pi-list"
+							class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
+							(click)="openTaskInstructionsDialog(task.taskInstructions, task)"
+							style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+							</button>
+						</div>
 					</td>
 					
 					<td>
@@ -161,3 +192,238 @@
 		</p-table>
 	</div>
 </form>
+
+<!-- Task Actions Dialog -->
+<p-dialog header="Task Actions" [(visible)]="showTaskActionsDialog" [modal]="true" [closable]="true"
+	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskActionsDialog()">
+	
+	<div class="bg-white rounded-lg overflow-hidden">
+		<!-- Header with Add Button -->
+		<div class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200 mb-4">
+			<h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+				<i class="pi pi-play"></i>
+				Actions List
+			</h3>
+			<button pButton type="button" label="Add Action" icon="pi pi-plus"
+				class="p-button-primary p-button-sm"
+				(click)="addTaskAction()">
+			</button>
+		</div>
+
+		<!-- Table Container -->
+		<div class="overflow-auto max-h-[400px]">
+			<form [formGroup]="taskActionsForm">
+				<table class="w-full min-w-full divide-y divide-gray-200" *ngIf="taskActionsArray.length > 0; else noTaskActions">
+					<thead class="bg-blue-600 sticky top-0 z-10">
+						<tr>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 60px;">
+								#
+							</th>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 150px;">
+								Action Type
+							</th>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+								Action Text
+							</th>
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 120px;">
+								Mandatory
+							</th>
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider" style="width: 100px;">
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody formArrayName="taskActions" class="bg-white divide-y divide-gray-200">
+						<tr *ngFor="let actionForm of taskActionsArray.controls; let idx = index" [formGroupName]="idx"
+							class="hover:bg-gray-50 transition-colors duration-150">
+							
+							<!-- Serial Number -->
+							<td class="px-4 py-3 border-r border-gray-200 text-center">
+								{{ idx + 1 }}
+							</td>
+
+							<!-- Action Type Dropdown -->
+							<td class="px-4 py-3 border-r border-gray-200">
+								<p-dropdown 
+									[options]="actionTypeOptions" 
+									formControlName="actionType"
+									optionLabel="label" 
+									optionValue="value"
+									placeholder="Select Type"
+									[appendTo]="'body'"
+									[style]="{ width: '100%' }"
+									class="w-full">
+								</p-dropdown>
+							</td>
+
+							<!-- Action Text Input -->
+							<td class="px-4 py-3 border-r border-gray-200">
+								<input type="text" 
+									pInputText
+									formControlName="actionText"
+									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+									placeholder="Enter action text" />
+							</td>
+
+							<!-- Mandatory Checkbox -->
+							<td class="px-4 py-3 border-r border-gray-200 text-center">
+								<p-checkbox 
+									formControlName="mandatory" 
+									[binary]="true"
+									inputId="actionMandatory{{idx}}">
+								</p-checkbox>
+							</td>
+
+							<!-- Delete Button -->
+							<td class="px-4 py-3 text-center">
+								<button pButton type="button" icon="pi pi-trash"
+									class="p-button-danger p-button-sm hover:scale-96 active:scale-95 transition-transform duration-200"
+									style="background-color: #ef4444; border-color: #ef4444;"
+									(click)="removeTaskAction(idx)">
+								</button>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</form>
+
+			<!-- Empty State -->
+			<ng-template #noTaskActions>
+				<div class="flex flex-col items-center justify-center text-gray-500 py-8">
+					<svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+							d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+						</path>
+					</svg>
+					<p class="text-sm font-medium">No task actions added yet</p>
+					<p class="text-xs mt-1">Click "Add Action" to get started</p>
+				</div>
+			</ng-template>
+		</div>
+
+		<!-- Footer Buttons -->
+		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
+			<button pButton type="button" label="Save" icon="pi pi-check"
+				class="p-button-success p-button-sm"
+				(click)="saveTaskActions()">
+			</button>
+			<button pButton type="button" label="Close" icon="pi pi-times"
+				class="p-button-secondary p-button-sm"
+				(click)="closeTaskActionsDialog()">
+			</button>
+		</div>
+	</div>
+</p-dialog>
+
+<!-- Task Instructions Dialog -->
+<p-dialog header="Task Instructions" [(visible)]="showTaskInstructionsDialog" [modal]="true" [closable]="true"
+	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskInstructionsDialog()">
+	
+	<div class="bg-white rounded-lg overflow-hidden">
+		<!-- Header with Add Button -->
+		<div class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-green-50 to-teal-50 border-b border-gray-200 mb-4">
+			<h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+				<i class="pi pi-list"></i>
+				Instructions List
+			</h3>
+			<button pButton type="button" label="Add Instruction" icon="pi pi-plus"
+				class="p-button-success p-button-sm"
+				(click)="addTaskInstruction()">
+			</button>
+		</div>
+
+		<!-- Table Container -->
+		<div class="overflow-auto max-h-[400px]">
+			<form [formGroup]="taskInstructionsForm">
+				<table class="w-full min-w-full divide-y divide-gray-200" *ngIf="taskInstructionsArray.length > 0; else noTaskInstructions">
+					<thead class="bg-green-600 sticky top-0 z-10">
+						<tr>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500" style="width: 60px;">
+								#
+							</th>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500" style="width: 200px;">
+								Instruction
+							</th>
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500">
+								Remarks
+							</th>
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider" style="width: 100px;">
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody formArrayName="taskInstructions" class="bg-white divide-y divide-gray-200">
+						<tr *ngFor="let instructionForm of taskInstructionsArray.controls; let idx = index" [formGroupName]="idx"
+							class="hover:bg-gray-50 transition-colors duration-150">
+							
+							<!-- Serial Number -->
+							<td class="px-4 py-3 border-r border-gray-200 text-center">
+								{{ idx + 1 }}
+							</td>
+
+							<!-- Instruction Dropdown -->
+							<td class="px-4 py-3 border-r border-gray-200">
+								<p-dropdown 
+									[options]="instructionOptions" 
+									formControlName="instructionId"
+									optionLabel="label" 
+									optionValue="value"
+									placeholder="Select Instruction"
+									[appendTo]="'body'"
+									[filter]="true"
+									[style]="{ width: '100%' }"
+									class="w-full">
+								</p-dropdown>
+							</td>
+
+							<!-- Remarks Textarea -->
+							<td class="px-4 py-3 border-r border-gray-200">
+								<textarea 
+									pInputTextarea
+									formControlName="remarks"
+									rows="2"
+									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+									placeholder="Enter remarks">
+								</textarea>
+							</td>
+
+							<!-- Delete Button -->
+							<td class="px-3 py-2 text-center">
+								<button pButton type="button" icon="pi pi-trash"
+									class="p-button-danger p-button-sm hover:scale-96 active:scale-95 transition-transform duration-200"
+									style="background-color: #ef4444; border-color: #ef4444;"
+									(click)="removeTaskInstruction(idx)">
+								</button>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</form>
+
+			<!-- Empty State -->
+			<ng-template #noTaskInstructions>
+				<div class="flex flex-col items-center justify-center text-gray-500 py-8">
+					<svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+							d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+						</path>
+					</svg>
+					<p class="text-sm font-medium">No task instructions added yet</p>
+					<p class="text-xs mt-1">Click "Add Instruction" to get started</p>
+				</div>
+			</ng-template>
+		</div>
+
+		<!-- Footer Buttons -->
+		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
+			<button pButton type="button" label="Save" icon="pi pi-check"
+				class="p-button-success p-button-sm"
+				(click)="saveTaskInstructions()">
+			</button>
+			<button pButton type="button" label="Close" icon="pi pi-times"
+				class="p-button-secondary p-button-sm"
+				(click)="closeTaskInstructionsDialog()">
+			</button>
+		</div>
+	</div>
+</p-dialog>
