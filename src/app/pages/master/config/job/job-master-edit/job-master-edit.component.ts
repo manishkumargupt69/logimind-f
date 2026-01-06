@@ -75,7 +75,8 @@ export class JobMasterEditComponent implements OnInit {
         getRoles:'role/search-role',
         getItems: 'item/search-item',
         getInstructions: 'instruction/search-instruction',
-        getArticles: 'article/search-article'
+        getArticles: 'article/search-article',
+        getProcessesLevel: 'processLevel/search-processLevel'
     };
 
     get jobEquipment(): FormArray {
@@ -112,6 +113,9 @@ export class JobMasterEditComponent implements OnInit {
     purposeOptions: any[] = [];
     instructionOptions: any[] = [];
     locationOptions: any[] = [];
+    buildingConfigurationOptions: any[] = [];
+    processLevelOptions: any[] = [];
+    materialField: {label: string, type: string, key:string} = {label: '', type: '', key: ''};
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
@@ -194,8 +198,10 @@ export class JobMasterEditComponent implements OnInit {
         this.loadArticleOptions();
         this.loadItemOptions();
         this.loadPurposeOptions();
+        this.loadBuildingConfigurationOptions();
         this.loadInstructionOptions();
         this.loadLocationOptions();
+        this.loadProcessLevelOptions();
         // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
         if (state && state.viewOnly) {
@@ -252,7 +258,8 @@ export class JobMasterEditComponent implements OnInit {
                     this.initialState.materialIssues.forEach((row: any) => {
                     this.materialIssues.push(this.fb.group({
                         itemId: [row.itemId, Validators.required],
-                        articleId: [row.articleId, Validators.required],
+                        articleId: [row.articleId],
+                        buildingConfigurationId: [row.buildingConfigurationId],
                         uom: [row.uom, Validators.required],
                         quantity: [row.quantity, [Validators.required]],
                         }));
@@ -345,6 +352,90 @@ export class JobMasterEditComponent implements OnInit {
         });
     }
 
+    onBuildingConfigurationDropdownTypeahead(event: any) {
+        this.loadBuildingConfigurationOptions(event?.filter ?? '');
+    }
+
+    loadBuildingConfigurationOptions(searchTerm: string = '') {
+        const url = environment.baseUrl + this.endpoints.quickCode;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, codeType : true, codeValue : true},
+            filters: { codeType: 'Building Configuration' }
+
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+
+        this.commonFunctionService.postApi(url, payload)
+            .subscribe((response: any) => {
+                this.buildingConfigurationOptions = (response?.data?.data || []).map((item: any) => ({
+                    label: item.codeValue,
+                    value: item.id,
+                    data: item
+                }));
+            }, (error: any) => {
+                this.buildingConfigurationOptions = this.buildingConfigurationOptions || [];
+            });
+    }
+
+    parameterKeyMap: any = {
+        'Cleaning': 'buildingConfigurationId',
+        'Packing': 'articleId'
+    };
+
+    parameterKeys: any = ['buildingConfigurationId', 'articleId'];
+
+    onPurposeChange(value?: any) {
+        this.materialField= {label: '', type: '', key: ''};
+        const selectedPurposeId = value;
+        const selectedPurpose = this.purposeOptions.find(purpose => purpose.value === selectedPurposeId);
+        const selectedPurposeLevel = this.processLevelOptions.find((purpose:any) => purpose.parameterName === selectedPurpose.label);
+        if (selectedPurposeLevel) {
+           this.materialField= {label: selectedPurposeLevel.parameterValue, type: selectedPurposeLevel.parameterName, key: this.parameterKeyMap[selectedPurposeLevel.parameterName]};
+        }
+    }
+
+
+    onProcessLevelDropdownTypeahead(event: any) {
+        this.loadProcessLevelOptions(event?.filter ?? '');
+    }
+
+    loadProcessLevelOptions(searchTerm: string = '') {
+        const url = environment.baseUrl + this.endpoints.getProcessesLevel;
+        const payload: any = {
+            limit: 15,
+            page: 1,
+            select: {id : true, parameterName : true, parameterValue : true, processName : true, subProcess : true},
+            filters: { processName: 'Job Master', subProcess : 'Create JobMaster'}
+        };
+        if(searchTerm && searchTerm?.length<2){
+            return;
+        }
+        if (searchTerm) {
+            payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+        }
+        if (payload.filter) {
+            delete payload.filter;
+        }
+
+        this.commonFunctionService.postApi(url, payload)
+            .subscribe((response: any) => {
+                this.processLevelOptions = response?.data?.data || [];
+                this.onPurposeChange(this.jobForm.get('purposeId')?.value);
+            }, (error: any) => {
+                this.processLevelOptions = this.processLevelOptions || [];
+            });
+    }
+
     onPurposeDropdownTypeahead(event: any) {
         this.loadPurposeOptions(event?.filter ?? '');
     }
@@ -375,6 +466,7 @@ export class JobMasterEditComponent implements OnInit {
                     value: item.id,
                     data: item
                 }));
+                this.onPurposeChange(this.jobForm.get('purposeId')?.value);
             }, (error: any) => {
                 this.purposeOptions = this.purposeOptions || [];
             });
@@ -658,11 +750,16 @@ export class JobMasterEditComponent implements OnInit {
         this.jobResources.removeAt(index);
     }
 
+    isSubmitDisabled(): boolean {
+        return this.jobForm.invalid;
+    }
+
     addMaterialIssueRow() {
         this.materialIssues.push(
             this.fb.group({
                 itemId: [null, Validators.required],
-                articleId: [null, Validators.required],
+                articleId: [null],
+                buildingConfigurationId: [null],
                 uom: [null, Validators.required],
                 quantity: [0, [Validators.required]],
             })
@@ -711,6 +808,13 @@ export class JobMasterEditComponent implements OnInit {
             this.errorMessage = 'All fields are required.';
             return;
         }
+        materialIssues.forEach((material: any) => {
+            Object.keys(material).forEach((key) => {
+                if (this.parameterKeys.includes(key) && key !== this.materialField.key ) {
+                    delete material[key];
+                }
+            });
+        });
         const id = window?.history?.state?.row?.id;
         const payload = {
             serviceId: serviceId,
