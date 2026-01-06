@@ -410,7 +410,7 @@
               class="hover:bg-gray-50 transition-colors duration-150">
               <td *ngIf="materialField.type === 'Cleaning'" class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="buildingConfigurationOptions" formControlName="buildingConfigurationId"
-                  [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select Building Configuration'"
+                  [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select ' + materialField.label"
                   [showClear]="!viewOnly" [filter]="true" name="buildingConfigurationId_{{i}}" [appendTo]="'body'"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
@@ -418,7 +418,7 @@
               </td>
               <td *ngIf="materialField.type === 'Packing'" class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="articleOptions" formControlName="articleId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Article'" [showClear]="!viewOnly" [filter]="true"
+                  [optionValue]="'value'" [placeholder]="'Select ' + materialField.label" [showClear]="!viewOnly" [filter]="true"
                   name="articleId_{{i}}" [appendTo]="'body'"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
