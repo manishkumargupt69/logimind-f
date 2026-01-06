@@ -621,7 +621,15 @@ export class ContractFormComponent implements OnInit {
 
 
   isFormValid(): boolean {
-    return this.contractForm.valid;
+    if(!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)){
+      return false;
+    }else{
+      return true;
+    }
+  }
+
+  onChangeType() {
+    this.contractForm.patchValue({ customerId: null, vendorId: null });
   }
 
   formatDisplayDate(dateStr: string): string {
