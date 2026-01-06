@@ -78,7 +78,7 @@ export class JobMasterFormComponent implements OnInit {
     if (tasks.some((t: any) => t.editing)) return true;
     // If last row is empty (name, title, or description is empty)
     const last = tasks[tasks.length - 1];
-    if (!last.name || !last.title || !last.descriptions) return true;
+    if (!last.name || !last.sequence) return true;
     return false;
   }
   private commonFunctionService = inject(CommonFunctionService);
@@ -228,7 +228,7 @@ export class JobMasterFormComponent implements OnInit {
     const tasks = this.model?.taskMaster || [];
     if (Array.isArray(tasks) && tasks.length > 0) {
       const last = tasks[tasks.length - 1];
-      if (last.editing || !last.name || !last.title || !last.descriptions) {
+      if (last.editing || !last.name || !last.sequence) {
         this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
         return;
       }
@@ -243,10 +243,10 @@ export class JobMasterFormComponent implements OnInit {
     this.model.taskMaster.push({
       id: null,
       name: '',
-      title: '',
-      descriptions: '',
-      sequence: this.model.taskMaster.length + 1,
+      repeat: false,
+      multiUser: false,
       mandatory: false,
+      sequence: this.model.taskMaster.length + 1,
       editing: true
     });
   }
@@ -257,7 +257,7 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   saveJobRoleEdit(task: any) {
-    if (!task.name || !task.title || !task.descriptions) {
+    if (!task.name || !task.sequence) {
       this.utilityService.openSnackBar('Please fill all fields before saving.');
       return;
     }
@@ -270,11 +270,13 @@ export class JobMasterFormComponent implements OnInit {
     }
     const payload = {
       name: task.name,
-      title: task.title,
-      descriptions: task.descriptions,
-      sequence: task.sequence,
+      repeat: !!task.repeat,
+      multiUser: !!task.multiUser,
       mandatory: !!task.mandatory,
-      jobMasterId: this.model.jobId
+      sequence: task.sequence,
+      jobMasterId: this.model.jobId,
+      taskActions: task.taskActions || [],
+      taskInstructions: task.taskInstructions || []
     };
     if (!task.id) {
       // New row, call add-task
@@ -396,10 +398,10 @@ export class JobMasterFormComponent implements OnInit {
                   this.model.taskMaster.push({
                     id: task.id || null,
                     name: task.name || '',
-                    title: task.title || '',
-                    descriptions: task.descriptions || '',
-                    sequence: task.sequence != null ? task.sequence : idx + 1,
+                    repeat: !!task.repeat,
+                    multiUser: !!task.multiUser,
                     mandatory: !!task.mandatory,
+                    sequence: task.sequence != null ? task.sequence : idx + 1,
                     editing: false
                   });
                 });
@@ -497,7 +499,6 @@ export class JobMasterFormComponent implements OnInit {
       descriptions: this.popupForm.get('popupNewJobDescription')?.value,
       jobType: this.popupForm.get('popupJobType')?.value,
       sequence: this.popupForm.get('popupSequence')?.value,
-      mandatory: this.popupForm.get('popupMandatory')?.value
     };
     this.http.post(url, payload).subscribe({
       next: () => {
@@ -526,10 +527,10 @@ export class JobMasterFormComponent implements OnInit {
         this.model.taskMaster.push({
           id: task.id || null,
           name: task.name || '',
-          title: task.title || '',
-          descriptions: task.descriptions || '',
-          sequence: task.sequence != null ? task.sequence : idx + 1,
+          repeat: !!task.repeat,
+          multiUser: !!task.multiUser,
           mandatory: !!task.mandatory,
+          sequence: task.sequence != null ? task.sequence : idx + 1,
           editing: false
         });
       });
@@ -605,7 +606,7 @@ export class JobMasterFormComponent implements OnInit {
         this.prefillData = formData;
         // Dropdowns and table will be prefilled after service options load
       } else if (
-        formData.name && formData.title && formData.descriptions && formData.sequence &&
+        formData.name &&  formData.sequence &&
         !formData.jobName && !formData.subService
       ) {
         // Treat as single task prefill (edit from task row)
@@ -613,10 +614,10 @@ export class JobMasterFormComponent implements OnInit {
           {
             id: formData.id,
             name: formData.name,
-            title: formData.title,
-            descriptions: formData.descriptions,
-            sequence: formData.sequence,
+            repeat: formData.repeat,
+            multiUser: formData.multiUser,
             mandatory: formData.mandatory,
+            sequence: formData.sequence,
             jobMasterId: formData.jobMasterId,
             isActive: formData.isActive,
             clientId: formData.clientId,
@@ -640,10 +641,10 @@ export class JobMasterFormComponent implements OnInit {
                 {
                   id: formData?.id,
                   name: formData?.name,
-                  title: formData?.title,
-                  descriptions: formData?.descriptions,
-                  sequence: formData?.sequence,
+                  repeat: formData?.repeat,
+                  multiUser: formData?.multiUser,
                   mandatory: formData?.mandatory,
+                  sequence: formData?.sequence,
                   jobMasterId: formData?.jobMasterId,
                   isActive: formData?.isActive,
                   clientId: formData?.clientId,

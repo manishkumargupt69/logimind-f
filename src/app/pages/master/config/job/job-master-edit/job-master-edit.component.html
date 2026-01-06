@@ -8,7 +8,8 @@
           placeholder="Select Service" inputId="serviceId" [appendTo]="'body'" [filter]="true"
           (onChange)="onServiceChange(true)" (onFilter)="onServiceDropdownTypeahead($event)"
           [disabled]="viewOnly"></p-dropdown>
-        <div *ngIf="jobForm.get('serviceId')?.invalid && jobForm.get('serviceId')?.touched" class="error-text">Service is
+        <div *ngIf="jobForm.get('serviceId')?.invalid && jobForm.get('serviceId')?.touched" class="error-text">Service
+          is
           required</div>
       </div>
 
@@ -62,139 +63,64 @@
         <input pInputText type="number" min="0" step="0.1" id="timeDuration" formControlName="timeDuration"
           placeholder="Enter Time Duration" class="w-full" [readonly]="viewOnly" />
       </div>
-
-      <div class="form-field">
-        <label for="mandatory">Mandatory</label>
-        <p-checkbox id="mandatory" formControlName="mandatory" binary="true"></p-checkbox>
-      </div>
-
-      <div class="form-field">
-        <label for="equipments">Equipments</label>
-        <p-checkbox id="equipments" formControlName="equipments" binary="true"></p-checkbox>
-      </div>
-
-      <div class="form-field">
-        <label for="resources">Resources</label>
-        <p-checkbox id="resources" formControlName="resources" binary="true"></p-checkbox>
-      </div>
-
-      <div class="form-field">
-        <label for="materials">Materials</label>
-        <p-checkbox id="materials" formControlName="materials" binary="true"></p-checkbox>
-      </div>
-
-      <div class="form-field">
-        <label for="instructions">Instructions</label>
-        <p-checkbox id="instructions" formControlName="instructions" binary="true"></p-checkbox>
-      </div>
-
     </div>
+    
+    <div class="flex justify-between items-center mb-6 gap-4">
+      <!-- Checkboxes Group -->
+      <div class="flex gap-12 flex-wrap items-center">
 
-    <!-- View Toggle Button - Only show if any detail section is enabled -->
-    <div *ngIf="hasDetailSections" class="flex justify-end mb-4 mt-6">
-      <button pButton type="button" 
-              [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
-              [label]="viewMode === 'list' ? 'Tab' : 'List'"
-              class="p-button-outlined p-button-secondary"
-              (click)="toggleViewMode()">
-      </button>
-    </div>
-
-    <!-- LIST VIEW - Original layout -->
-    <ng-container *ngIf="viewMode === 'list'">
-      <!-- Equipment Details Section -->
-      <div *ngIf="jobForm.get('equipments')?.value === true" class="equipment-details-section">
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <!-- Header with Add Button -->
-          <div
-            class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-800 tracking-tight">
-              Equipment Details
-            </h3>
-            <button pButton type="button" label="Add Equipment" icon="pi pi-plus"
-              class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
-              (click)="addEquipmentRow()" [disabled]="false && viewOnly">
-            </button>
-          </div>
-
-          <!-- Table Container with Scrolling -->
-          <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Equipment
-                    </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Remarks
-                    </th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody formArrayName="jobEquipment" class="bg-white divide-y divide-gray-200">
-                  <tr *ngFor="let row of jobEquipment.controls; let i = index" [formGroupName]="i"
-                    class="hover:bg-gray-50 transition-colors duration-150">
-
-                    <!-- Equipment Dropdown -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly" [filter]="true"
-                        name="equipmentId_{{i}}" [appendTo]="'body'"
-                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
-                      </p-dropdown>
-                    </td>
-
-                    <!-- Remarks -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <input type="text" formControlName="remark" name="remark_{{i}}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                        placeholder="Enter Remarks" />
-                    </td>
-
-                    <!-- Action Buttons -->
-                    <td class="px-4 py-3 text-center">
-                      <button pButton type="button" icon="pi pi-trash"
-                        class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
-                        (click)="removeEquipmentRow(i)" [disabled]="viewOnly">
-                      </button>
-                    </td>
-                  </tr>
-
-                  <!-- Empty State -->
-                  <tr *ngIf="jobEquipment.controls.length === 0">
-                    <td colspan="3" class="px-4 py-8 text-center">
-                      <div class="flex flex-col items-center justify-center text-gray-500">
-                        <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                          </path>
-                        </svg>
-                        <p class="text-sm font-medium">No equipment added yet</p>
-                        <p class="text-xs mt-1">Click "Add Equipment" to get started</p>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('mandatory')">
+          <p-checkbox id="mandatory" formControlName="mandatory" binary="true" (click)="$event.stopPropagation()"></p-checkbox>
+          <span class="text-sm font-medium whitespace-nowrap">Mandatory</span>
         </div>
+
+        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('resources')">
+          <p-checkbox id="resources" formControlName="resources" binary="true" (click)="$event.stopPropagation()"></p-checkbox>
+          <i class="pi pi-users"></i>
+          <span class="text-sm font-medium whitespace-nowrap">Resources</span>
+        </div>
+
+        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('materials')">
+          <p-checkbox id="materials" formControlName="materials" binary="true" (click)="$event.stopPropagation()"></p-checkbox>
+          <i class="pi pi-box"></i>
+          <span class="text-sm font-medium whitespace-nowrap">Materials</span>
+        </div>
+
+        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('equipments')">
+          <p-checkbox id="equipments" formControlName="equipments" binary="true" (click)="$event.stopPropagation()"></p-checkbox>
+          <i class="pi pi-cog"></i>
+          <span class="text-sm font-medium whitespace-nowrap">Equipments</span>
+        </div>
+
+        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('instructions')">
+          <p-checkbox id="instructions" formControlName="instructions" binary="true" (click)="$event.stopPropagation()"></p-checkbox>
+          <i class="pi pi-list"></i>
+          <span class="text-sm font-medium whitespace-nowrap">Instructions</span>
+        </div>
+
       </div>
 
-      <!-- Resource section -->
+      <!-- View Toggle Button - Only show if any detail section is enabled -->
+      <div *ngIf="hasDetailSections" class="flex-shrink-0">
+        <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
+          [label]="viewMode === 'list' ? 'Tab' : 'List'" class="p-button-outlined p-button-secondary"
+          (click)="toggleViewMode()">
+        </button>
+      </div>
+
+    </div>
+
+   <!-- LIST VIEW - Original layout -->
+    <ng-container *ngIf="viewMode === 'list'">
+
+       <!-- Resource section -->
       <div *ngIf="jobForm.get('resources')?.value === true" class="equipment-details-section">
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <!-- Header with Add Button -->
           <div
             class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-800 tracking-tight">
+            <h3 class="text-lg font-semibold text-gray-800 tracking-tight flex items-center gap-2">
+              <i class="pi pi-users"></i>
               Human Resource Details
             </h3>
             <button pButton type="button" label="Add Resource" icon="pi pi-plus"
@@ -245,22 +171,20 @@
                     <!-- Resource Type Dropdown -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <p-dropdown [options]="resourceTypeOptions" formControlName="resourceType" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Resource'" [showClear]="!viewOnly" [filter]="true"
-                        name="resourceType_{{i}}" [appendTo]="'body'"
+                        [optionValue]="'value'" [placeholder]="'Select Resource'" [showClear]="!viewOnly"
+                        [filter]="true" name="resourceType_{{i}}" [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
                     <!-- UOM Dropdown -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <p-dropdown [options]="uomOptions" formControlName="baseUomId" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true"
-                        name="uom_{{i}}" [appendTo]="'body'"
+                        [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly"
+                        [filter]="true" name="uom_{{i}}" [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
@@ -271,14 +195,13 @@
                         placeholder="Enter Base Qty" />
                     </td>
 
-                     <!-- Role Dropdown -->
+                    <!-- Role Dropdown -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
                         [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
                         name="role_{{i}}" [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
@@ -333,7 +256,8 @@
           <!-- Header with Add Button -->
           <div
             class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-800 tracking-tight">
+            <h3 class="text-lg font-semibold text-gray-800 tracking-tight flex items-center gap-2">
+              <i class="pi pi-box"></i>
               Material Details
             </h3>
             <button pButton type="button" label="Add Material" icon="pi pi-plus"
@@ -364,18 +288,6 @@
                       class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
                       Quantity
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Pre Activity
-                    </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      During Activity
-                    </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Post Activity
-                    </th>
                     <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
                       Action
                     </th>
@@ -385,14 +297,13 @@
                   <tr *ngFor="let row of materialIssues.controls; let i = index" [formGroupName]="i"
                     class="hover:bg-gray-50 transition-colors duration-150">
 
-                     <!-- Article Dropdown -->
+                    <!-- Article Dropdown -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <p-dropdown [options]="articleOptions" formControlName="articleId" [optionLabel]="'label'"
                         [optionValue]="'value'" [placeholder]="'Select Article'" [showClear]="!viewOnly" [filter]="true"
                         name="articleId_{{i}}" [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
@@ -402,8 +313,7 @@
                         [optionValue]="'value'" [placeholder]="'Select Item'" [showClear]="!viewOnly" [filter]="true"
                         name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
@@ -414,27 +324,11 @@
                         placeholder="Enter UOM" />
                     </td>
 
-
-                     <!-- Quantity -->
+                    <!-- Quantity -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <input type="number" formControlName="quantity" name="quantity_{{i}}"
                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                         placeholder="Enter Quantity" />
-                    </td>
-
-                    <!-- Pre Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="preActivity" name="preActivity_{{i}}" formControlName="preActivity" binary="true"></p-checkbox>
-                    </td>
-
-                    <!-- During Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="duringActivity" name="duringActivity_{{i}}" formControlName="duringActivity" binary="true"></p-checkbox>
-                    </td>
-
-                     <!-- Post Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="postActivity" name="postActivity_{{i}}" formControlName="postActivity" binary="true"></p-checkbox>
                     </td>
 
                     <!-- Action Buttons -->
@@ -466,6 +360,117 @@
           </div>
         </div>
       </div>
+      
+      <!-- Equipment Details Section -->
+      <div *ngIf="jobForm.get('equipments')?.value === true" class="equipment-details-section">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          <!-- Header with Add Button -->
+          <div
+            class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800 tracking-tight flex items-center gap-2">
+              <i class="pi pi-cog"></i>
+              Equipment Details
+            </h3>
+            <button pButton type="button" label="Add Equipment" icon="pi pi-plus"
+              class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
+              (click)="addEquipmentRow()" [disabled]="false && viewOnly">
+            </button>
+          </div>
+
+          <!-- Table Container with Scrolling -->
+          <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-full divide-y divide-gray-200">
+                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
+                  <tr>
+                    <th
+                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                      Equipment
+                    </th>
+                    <th
+                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                      Location
+                    </th>
+                    <th
+                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                      Quantity
+                    </th>
+                    <th
+                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                      Remarks
+                    </th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="jobEquipment" class="bg-white divide-y divide-gray-200">
+                  <tr *ngFor="let row of jobEquipment.controls; let i = index" [formGroupName]="i"
+                    class="hover:bg-gray-50 transition-colors duration-150">
+
+                    <!-- Equipment Dropdown -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly"
+                        [filter]="true" name="equipmentId_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
+                      </p-dropdown>
+                    </td>
+
+                    <!-- Location Dropdown -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <p-dropdown [options]="locationOptions" formControlName="locationId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Location'" [showClear]="!viewOnly"
+                        [filter]="true" name="locationId_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
+                      </p-dropdown>
+                    </td>
+
+                    <!-- Quantity -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <input type="number" min="1" formControlName="quantity" name="quantity_{{i}}"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Quantity" />
+                    </td>
+
+                    <!-- Remarks -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <input type="text" formControlName="remark" name="remark_{{i}}"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Remarks" />
+                    </td>
+
+                    <!-- Action Buttons -->
+                    <td class="px-4 py-3 text-center">
+                      <button pButton type="button" icon="pi pi-trash"
+                        class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
+                        (click)="removeEquipmentRow(i)" [disabled]="viewOnly">
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Empty State -->
+                  <tr *ngIf="jobEquipment.controls.length === 0">
+                    <td colspan="3" class="px-4 py-8 text-center">
+                      <div class="flex flex-col items-center justify-center text-gray-500">
+                        <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                          </path>
+                        </svg>
+                        <p class="text-sm font-medium">No equipment added yet</p>
+                        <p class="text-xs mt-1">Click "Add Equipment" to get started</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Instruction Section -->
       <div *ngIf="jobForm.get('instructions')?.value === true" class="equipment-details-section">
@@ -473,7 +478,8 @@
           <!-- Header with Add Button -->
           <div
             class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-800 tracking-tight">
+            <h3 class="text-lg font-semibold text-gray-800 tracking-tight flex items-center gap-2">
+              <i class="pi pi-list"></i>
               Instructions Details
             </h3>
             <button pButton type="button" label="Add Instruction" icon="pi pi-plus"
@@ -508,11 +514,11 @@
                     <!-- Instructions Dropdown -->
                     <td class="px-4 py-3 border-r border-gray-200">
                       <p-dropdown [options]="instructionOptions" formControlName="instructionId" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true"
-                        name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)"
+                        [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly"
+                        [filter]="true" name="instructionId_{{i}}" [appendTo]="'body'"
+                        (onChange)="onInstructionChange($event, i)"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
                       </p-dropdown>
                     </td>
 
@@ -555,79 +561,16 @@
 
     </ng-container>
 
-    <!-- TAB VIEW - New tabbed layout -->
+    <!-- TAB VIEW - Dynamic horizontal and vertical scrolling -->
     <ng-container *ngIf="viewMode === 'tabs' && hasDetailSections">
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
         <p-tabView>
-          <!-- Equipment Tab -->
-          <p-tabPanel *ngIf="jobForm.get('equipments')?.value === true" header="Equipment Details">
-            <div class="flex justify-end mb-4">
-              <button pButton type="button" label="Add Equipment" icon="pi pi-plus"
-                class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
-                (click)="addEquipmentRow()" [disabled]="false && viewOnly">
-              </button>
-            </div>
-
-            <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-full divide-y divide-gray-200">
-                  <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
-                    <tr>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Equipment
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Remarks
-                      </th>
-                      <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody formArrayName="jobEquipment" class="bg-white divide-y divide-gray-200">
-                    <tr *ngFor="let row of jobEquipment.controls; let i = index" [formGroupName]="i"
-                      class="hover:bg-gray-50 transition-colors duration-150">
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
-                          [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly" [filter]="true"
-                          name="equipmentId_{{i}}" [appendTo]="'body'"
-                          [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                          [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
-                        </p-dropdown>
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <input type="text" formControlName="remark" name="remark_{{i}}"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                          placeholder="Enter Remarks" />
-                      </td>
-                      <td class="px-4 py-3 text-center">
-                        <button pButton type="button" icon="pi pi-trash"
-                          class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
-                          (click)="removeEquipmentRow(i)" [disabled]="viewOnly">
-                        </button>
-                      </td>
-                    </tr>
-                    <tr *ngIf="jobEquipment.controls.length === 0">
-                      <td colspan="3" class="px-4 py-8 text-center">
-                        <div class="flex flex-col items-center justify-center text-gray-500">
-                          <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                          </svg>
-                          <p class="text-sm font-medium">No equipment added yet</p>
-                          <p class="text-xs mt-1">Click "Add Equipment" to get started</p>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </p-tabPanel>
-
           <!-- Human Resources Tab -->
-          <p-tabPanel *ngIf="jobForm.get('resources')?.value === true" header="Human Resource Details">
+          <p-tabPanel *ngIf="jobForm.get('resources')?.value === true">
+            <ng-template pTemplate="header">
+              <i class="pi pi-users mr-2"></i>
+              <span>Human Resource Details</span>
+            </ng-template>
             <div class="flex justify-end mb-4">
               <button pButton type="button" label="Add Resource" icon="pi pi-plus"
                 class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -635,104 +578,108 @@
               </button>
             </div>
 
-            <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-full divide-y divide-gray-200">
-                  <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
-                    <tr>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Resource Type
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Base Uom
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Base Quantity
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Role
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Quantity
-                      </th>
-                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        Remarks
-                      </th>
-                      <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody formArrayName="jobResources" class="bg-white divide-y divide-gray-200">
-                    <tr *ngFor="let row of jobResources.controls; let i = index" [formGroupName]="i"
-                      class="hover:bg-gray-50 transition-colors duration-150">
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <p-dropdown [options]="resourceTypeOptions" formControlName="resourceType" [optionLabel]="'label'"
-                          [optionValue]="'value'" [placeholder]="'Select Resource'" [showClear]="!viewOnly" [filter]="true"
-                          name="resourceType_{{i}}" [appendTo]="'body'"
-                          [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                          [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
-                        </p-dropdown>
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <p-dropdown [options]="uomOptions" formControlName="baseUomId" [optionLabel]="'label'"
-                          [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true"
-                          name="uom_{{i}}" [appendTo]="'body'"
-                          [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                          [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
-                        </p-dropdown>
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <input type="number" min="1" formControlName="baseQty" name="baseQty_{{i}}"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                          placeholder="Enter Base Qty" />
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
-                          [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
-                          name="role_{{i}}" [appendTo]="'body'"
-                          [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                          [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
-                        </p-dropdown>
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <input type="number" min="1" formControlName="qty" name="qty_{{i}}"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                          placeholder="Enter Resource Qty" />
-                      </td>
-                      <td class="px-4 py-3 border-r border-gray-200">
-                        <input type="text" formControlName="remark" name="remark_{{i}}"
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                          placeholder="Enter Remarks" />
-                      </td>
-                      <td class="px-4 py-3 text-center">
-                        <button pButton type="button" icon="pi pi-trash"
-                          class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
-                          (click)="removeResourceRow(i)" [disabled]="viewOnly">
-                        </button>
-                      </td>
-                    </tr>
-                    <tr *ngIf="jobResources.controls.length === 0">
-                      <td colspan="7" class="px-4 py-8 text-center">
-                        <div class="flex flex-col items-center justify-center text-gray-500">
-                          <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                          </svg>
-                          <p class="text-sm font-medium">No resources added yet</p>
-                          <p class="text-xs mt-1">Click "Add Resource" to get started</p>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <!-- FIXED: Dynamic vertical scroll, auto horizontal scroll -->
+            <div [ngClass]="jobResources.controls.length > 0 ? 'overflow-auto max-h-[400px]' : ''"
+                class="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <table class="min-w-full divide-y divide-gray-200 w-max">
+                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm" *ngIf="jobResources.controls.length > 0">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[200px]">
+                      Resource Type
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[150px]">
+                      Base Uom
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[150px]">
+                      Base Quantity
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[200px]">
+                      Role
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[120px]">
+                      Quantity
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[150px]">
+                      Remarks
+                    </th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider whitespace-nowrap min-w-[100px]">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="jobResources" class="bg-white divide-y divide-gray-200">
+                  <tr *ngFor="let row of jobResources.controls; let i = index" [formGroupName]="i"
+                    class="hover:bg-gray-50 transition-colors duration-150">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
+                      <p-dropdown [options]="resourceTypeOptions" formControlName="resourceType"
+                        [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select Resource'"
+                        [showClear]="!viewOnly" [filter]="true" name="resourceType_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" styleClass="w-full min-w-[180px]">
+                      </p-dropdown>
+                    </td>
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
+                      <p-dropdown [options]="uomOptions" formControlName="baseUomId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly"
+                        [filter]="true" name="uom_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" styleClass="w-full min-w-[130px]">
+                      </p-dropdown>
+                    </td>
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
+                      <input type="number" min="1" formControlName="baseQty" name="baseQty_{{i}}"
+                        class="w-full min-w-[130px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Base Qty" />
+                    </td>
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
+                      <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
+                        name="role_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" styleClass="w-full min-w-[180px]">
+                      </p-dropdown>
+                    </td>
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
+                      <input type="number" min="1" formControlName="qty" name="qty_{{i}}"
+                        class="w-full min-w-[100px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Resource Qty" />
+                    </td>
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
+                      <input type="text" formControlName="remark" name="remark_{{i}}"
+                        class="w-full min-w-[130px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Remarks" />
+                    </td>
+                    <td class="px-4 py-3 text-center min-w-[100px]">
+                      <button pButton type="button" icon="pi pi-trash"
+                        class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
+                        (click)="removeResourceRow(i)" [disabled]="viewOnly">
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="jobResources.controls.length === 0">
+                    <td colspan="7" class="px-4 py-8 text-center">
+                      <div class="flex flex-col items-center justify-center text-gray-500">
+                        <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                          </path>
+                        </svg>
+                        <p class="text-sm font-medium">No resources added yet</p>
+                        <p class="text-xs mt-1">Click "Add Resource" to get started</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </p-tabPanel>
 
           <!-- Materials Tab -->
-          <p-tabPanel *ngIf="jobForm.get('materials')?.value === true" header="Material Details">
+          <p-tabPanel *ngIf="jobForm.get('materials')?.value === true">
+            <ng-template pTemplate="header">
+              <i class="pi pi-box mr-2"></i>
+              <span>Material Details</span>
+            </ng-template>
             <div class="flex justify-end mb-4">
               <button pButton type="button" label="Add Material" icon="pi pi-plus"
                 class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -740,40 +687,25 @@
               </button>
             </div>
 
-            <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
+            <!-- FIXED: Dynamic vertical scroll, auto horizontal scroll -->
+            <div [ngClass]="materialIssues.controls.length > 0 ? 'overflow-auto max-h-[400px]' : ''"
+                class="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <table class="min-w-full divide-y divide-gray-200 w-max">
+                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm" *ngIf="materialIssues.controls.length > 0">
                   <tr>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[200px]">
                       Article
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[200px]">
                       Item
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[120px]">
                       UOM
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[120px]">
                       Quantity
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Pre Activity
-                    </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      During Activity
-                    </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                      Post Activity
-                    </th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider whitespace-nowrap min-w-[100px]">
                       Action
                     </th>
                   </tr>
@@ -781,71 +713,41 @@
                 <tbody formArrayName="materialIssues" class="bg-white divide-y divide-gray-200">
                   <tr *ngFor="let row of materialIssues.controls; let i = index" [formGroupName]="i"
                     class="hover:bg-gray-50 transition-colors duration-150">
-
-                     <!-- Article Dropdown -->
-                    <td class="px-4 py-3 border-r border-gray-200">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                       <p-dropdown [options]="articleOptions" formControlName="articleId" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Article'" [showClear]="!viewOnly" [filter]="true"
-                        name="articleId_{{i}}" [appendTo]="'body'"
+                        [optionValue]="'value'" [placeholder]="'Select Article'" [showClear]="!viewOnly"
+                        [filter]="true" name="articleId_{{i}}" [appendTo]="'body'"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" styleClass="w-full min-w-[180px]">
                       </p-dropdown>
                     </td>
-
-                    <!-- Item Dropdown -->
-                    <td class="px-4 py-3 border-r border-gray-200">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                       <p-dropdown [options]="itemOptions" formControlName="itemId" [optionLabel]="'label'"
                         [optionValue]="'value'" [placeholder]="'Select Item'" [showClear]="!viewOnly" [filter]="true"
                         name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" styleClass="w-full min-w-[180px]">
                       </p-dropdown>
                     </td>
-
-                    <!-- UOM -->
-                    <td class="px-4 py-3 border-r border-gray-200">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
                       <input type="text" readonly formControlName="uom" name="uom_{{i}}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        class="w-full min-w-[100px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                         placeholder="Enter UOM" />
                     </td>
-
-
-                     <!-- Quantity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
                       <input type="number" formControlName="quantity" name="quantity_{{i}}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        class="w-full min-w-[100px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                         placeholder="Enter Quantity" />
                     </td>
-
-                    <!-- Pre Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="preActivity" name="preActivity_{{i}}" formControlName="preActivity" binary="true"></p-checkbox>
-                    </td>
-
-                    <!-- During Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="duringActivity" name="duringActivity_{{i}}" formControlName="duringActivity" binary="true"></p-checkbox>
-                    </td>
-
-                     <!-- Post Activity -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-checkbox id="postActivity" name="postActivity_{{i}}" formControlName="postActivity" binary="true"></p-checkbox>
-                    </td>
-
-                    <!-- Action Buttons -->
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-4 py-3 text-center min-w-[100px]">
                       <button pButton type="button" icon="pi pi-trash"
                         class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
                         (click)="removeMaterialIssueRow(i)" [disabled]="viewOnly">
                       </button>
                     </td>
                   </tr>
-
-                  <!-- Empty State -->
                   <tr *ngIf="materialIssues.controls.length === 0">
-                    <td colspan="6" class="px-4 py-8 text-center">
+                    <td colspan="5" class="px-4 py-8 text-center">
                       <div class="flex flex-col items-center justify-center text-gray-500">
                         <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -860,11 +762,109 @@
                 </tbody>
               </table>
             </div>
+          </p-tabPanel>
+
+          <!-- Equipment Tab -->
+          <p-tabPanel *ngIf="jobForm.get('equipments')?.value === true">
+            <ng-template pTemplate="header">
+              <i class="pi pi-cog mr-2"></i>
+              <span>Equipment Details</span>
+            </ng-template>
+            <div class="flex justify-end mb-4">
+              <button pButton type="button" label="Add Equipment" icon="pi pi-plus"
+                class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
+                (click)="addEquipmentRow()" [disabled]="false && viewOnly">
+              </button>
+            </div>
+
+            <!-- FIXED: Dynamic vertical scroll, auto horizontal scroll -->
+            <div [ngClass]="jobEquipment.controls.length > 0 ? 'overflow-auto max-h-[400px]' : ''"
+                class="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <table class="min-w-full divide-y divide-gray-200 w-max">
+                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm" *ngIf="jobEquipment.controls.length > 0">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[250px]">
+                      Equipment
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[250px]">
+                      Location
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                      Quantity
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[300px]">
+                      Remarks
+                    </th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider whitespace-nowrap min-w-[100px]">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="jobEquipment" class="bg-white divide-y divide-gray-200">
+                  <tr *ngFor="let row of jobEquipment.controls; let i = index" [formGroupName]="i"
+                    class="hover:bg-gray-50 transition-colors duration-150">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
+                      <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly"
+                        [filter]="true" name="equipmentId_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" styleClass="w-full min-w-[230px]">
+                      </p-dropdown>
+                    </td>
+
+                    <!-- Location Dropdown -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <p-dropdown [options]="locationOptions" formControlName="locationId" [optionLabel]="'label'"
+                        [optionValue]="'value'" [placeholder]="'Select Location'" [showClear]="!viewOnly"
+                        [filter]="true" name="locationId_{{i}}" [appendTo]="'body'"
+                        [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
+                        [disabled]="viewOnly" [style]="{ width: '100%' }" class="w-full">
+                      </p-dropdown>
+                    </td>
+
+                    <!-- Quantity -->
+                    <td class="px-4 py-3 border-r border-gray-200">
+                      <input type="number" min="1" formControlName="quantity" name="quantity_{{i}}"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Quantity" />
+                    </td>
+
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[300px]">
+                      <input type="text" formControlName="remark" name="remark_{{i}}"
+                        class="w-full min-w-[280px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        placeholder="Enter Remarks" />
+                    </td>
+                    <td class="px-4 py-3 text-center min-w-[100px]">
+                      <button pButton type="button" icon="pi pi-trash"
+                        class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
+                        (click)="removeEquipmentRow(i)" [disabled]="viewOnly">
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="jobEquipment.controls.length === 0">
+                    <td colspan="3" class="px-4 py-8 text-center">
+                      <div class="flex flex-col items-center justify-center text-gray-500">
+                        <svg class="w-12 h-12 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                          </path>
+                        </svg>
+                        <p class="text-sm font-medium">No equipment added yet</p>
+                        <p class="text-xs mt-1">Click "Add Equipment" to get started</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </p-tabPanel>
 
           <!-- Instructions Tab -->
-          <p-tabPanel *ngIf="jobForm.get('instructions')?.value === true" header="Instructions Details">
+          <p-tabPanel *ngIf="jobForm.get('instructions')?.value === true">
+            <ng-template pTemplate="header">
+              <i class="pi pi-list mr-2"></i>
+              <span>Instructions Details</span>
+            </ng-template>
             <div class="flex justify-end mb-4">
               <button pButton type="button" label="Add Instruction" icon="pi pi-plus"
                 class="p-button-primary p-button-sm shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -872,20 +872,19 @@
               </button>
             </div>
 
-            <div class="overflow-auto max-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm">
+            <!-- FIXED: Dynamic vertical scroll, auto horizontal scroll -->
+            <div [ngClass]="jobInstruction.controls.length > 0 ? 'overflow-auto max-h-[400px]' : ''"
+                class="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <table class="min-w-full divide-y divide-gray-200 w-max">
+                <thead class="bg-blue-600 sticky top-0 z-10 shadow-sm" *ngIf="jobInstruction.controls.length > 0">
                   <tr>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[250px]">
                       Instructions
                     </th>
-                    <th
-                      class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500 whitespace-nowrap min-w-[350px]">
                       Descriptions
                     </th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider whitespace-nowrap min-w-[100px]">
                       Action
                     </th>
                   </tr>
@@ -893,35 +892,27 @@
                 <tbody formArrayName="jobInstruction" class="bg-white divide-y divide-gray-200">
                   <tr *ngFor="let row of jobInstruction.controls; let i = index" [formGroupName]="i"
                     class="hover:bg-gray-50 transition-colors duration-150">
-
-                    <!-- Instructions Dropdown -->
-                    <td class="px-4 py-3 border-r border-gray-200">
-                      <p-dropdown [options]="instructionOptions" formControlName="instructionId" [optionLabel]="'label'"
-                        [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true"
-                        name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)"
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
+                      <p-dropdown [options]="instructionOptions" formControlName="instructionId"
+                        [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select Instruction'"
+                        [showClear]="!viewOnly" [filter]="true" name="instructionId_{{i}}" [appendTo]="'body'"
+                        (onChange)="onInstructionChange($event, i)"
                         [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                        [disabled]="viewOnly" [style]="{ width: '100%' }"
-                        class="w-full">
+                        [disabled]="viewOnly" styleClass="w-full min-w-[230px]">
                       </p-dropdown>
                     </td>
-
-                    <!-- Descriptions -->
-                    <td class="px-4 py-3 border-r border-gray-200">
+                    <td class="px-4 py-3 border-r border-gray-200 min-w-[350px]">
                       <input type="text" formControlName="description" name="description_{{i}}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        class="w-full min-w-[330px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                         placeholder="Enter Descriptions" />
                     </td>
-
-                    <!-- Action Buttons -->
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-4 py-3 text-center min-w-[100px]">
                       <button pButton type="button" icon="pi pi-trash"
                         class="p-button-danger p-button-outlined hover:scale-105 transition-transform duration-200"
                         (click)="removeInstructionRow(i)" [disabled]="viewOnly">
                       </button>
                     </td>
                   </tr>
-
-                  <!-- Empty State -->
                   <tr *ngIf="jobInstruction.controls.length === 0">
                     <td colspan="3" class="px-4 py-8 text-center">
                       <div class="flex flex-col items-center justify-center text-gray-500">
@@ -938,8 +929,8 @@
                 </tbody>
               </table>
             </div>
-          </div>
           </p-tabPanel>
+
         </p-tabView>
       </div>
     </ng-container>
@@ -956,7 +947,7 @@
       (click)="resetForm()"></button>
   </div>
   <div>
-    <button pButton type="button" [disabled]="jobForm.invalid" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
-      (click)="saveJob()"></button>
+    <button pButton type="button" [disabled]="jobForm.invalid" [label]="addEditType" icon="pi pi-save"
+      class="p-button-primary" (click)="saveJob()"></button>
   </div>
 </div>
