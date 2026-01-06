@@ -362,6 +362,7 @@
             [title]="'Add Serial Numbers'"
             [serialQty]="serialQty"
             [initialSerials]="initialSerials"
+            [readonly]="isReadOnly"
             (onClose)="closeSerialDialog()"
             (onSave)="saveSerials($event)">
         </app-serial-no-dialog>

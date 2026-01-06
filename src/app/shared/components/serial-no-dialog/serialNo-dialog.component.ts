@@ -7,57 +7,57 @@ import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule],
     template: `
-		<div *ngIf="visible" class="modal-backdrop">
-			<div class="serial-popup">
-				<div class="serial-popup-header">
-					<span>{{ title }}</span>
-					<span class="close-btn" (click)="close()">&times;</span>
-				</div>
-				<form [formGroup]="serialForm" class="serial-popup-body">
-					<div class="serial-info">
-						Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
-					</div>
-					<div class="serial-actions">
-						<button type="button" (click)="addSingleEntry()">+ Single</button>
-						<button type="button" (click)="addRangeEntry()">+ Range</button>
-						<button type="button" (click)="activateRandomMode()">+ Random</button>
-					</div>
-					<div formArrayName="entries">
-						<div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
-							[ngClass]="{'serial-row': true, 'single': entry.value.type === 'SINGLE'}">
-							<ng-container *ngIf="randomMode">
-								<input class="serial-input serial-input-random" formControlName="value" placeholder="Serial No"
-									[attr.tabindex]="idx+1"
-									(keydown.enter)="focusNextRandom(idx)" />
-							</ng-container>
-							<ng-container *ngIf="!randomMode">
-								<ng-container *ngIf="entry.value.type === 'SINGLE'">
+        <div *ngIf="visible" class="modal-backdrop">
+            <div class="serial-popup">
+                <div class="serial-popup-header">
+                    <span>{{ title }}</span>
+                    <span class="close-btn" (click)="close()">&times;</span>
+                </div>
+                <form [formGroup]="serialForm" class="serial-popup-body">
+                    <div class="serial-info">
+                        Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
+                    </div>
+                    <div class="serial-actions" *ngIf="!readonly">
+                        <button type="button" (click)="addSingleEntry()">+ Single</button>
+                        <button type="button" (click)="addRangeEntry()">+ Range</button>
+                        <button type="button" (click)="activateRandomMode()">+ Random</button>
+                    </div>
+                    <div formArrayName="entries">
+                        <div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
+                            [ngClass]="{'serial-row': true, 'single': entry.value.type === 'SINGLE'}">
+                            <ng-container *ngIf="randomMode">
+                                <input class="serial-input serial-input-random" formControlName="value" placeholder="Serial No"
+                                    [attr.tabindex]="idx+1"
+                                    (keydown.enter)="focusNextRandom(idx)" [readonly]="readonly" />
+                            </ng-container>
+                            <ng-container *ngIf="!randomMode">
+                                <ng-container *ngIf="entry.value.type === 'SINGLE'">
                                     <span class="serial-label">Single<span *ngIf="entry.value.value && entry.value.value !== ''" class="range-count"> (1)</span></span>
-                                    <input class="serial-input" formControlName="value" placeholder="Serial No" />
-                                    <button type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
-								</ng-container>
-								<ng-container *ngIf="entry.value.type === 'RANGE'">
-									<span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ entry.value.to - entry.value.from + 1 }})</span></span>
-									<input class="serial-input" formControlName="from" placeholder="From" />
-									<input class="serial-input" formControlName="to" placeholder="To" />
-									<button type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
-								</ng-container>
-							</ng-container>
-						</div>
-					</div>
-					<div class="serial-total"
-						[ngClass]="{valid: getSerialCount() === serialQty, invalid: getSerialCount() !== serialQty}">
-						Count: {{ getSerialCount() }} / {{ serialQty }}
-						<span *ngIf="serialError" class="ml-2">{{ serialError }}</span>
-					</div>
-				</form>
-				<div class="serial-popup-footer">
-					<button type="button" class="btn-cancel" (click)="close()">Cancel</button>
-					<button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">Save</button>
-				</div>
-			</div>
-		</div>
-	`,
+                                    <input class="serial-input" formControlName="value" placeholder="Serial No" [readonly]="readonly" />
+                                    <button *ngIf="!readonly" type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
+                            </ng-container>
+                                <ng-container *ngIf="entry.value.type === 'RANGE'">
+                                    <span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ entry.value.to - entry.value.from + 1 }})</span></span>
+                                    <input class="serial-input" formControlName="from" placeholder="From" [readonly]="readonly" />
+                                    <input class="serial-input" formControlName="to" placeholder="To" [readonly]="readonly" />
+                                    <button *ngIf="!readonly" type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
+                                </ng-container>
+                            </ng-container>
+                        </div>
+                    </div>
+                    <div class="serial-total"
+                        [ngClass]="{valid: getSerialCount() === serialQty, invalid: getSerialCount() !== serialQty}">
+                        Count: {{ getSerialCount() }} / {{ serialQty }}
+                        <span *ngIf="serialError" class="ml-2">{{ serialError }}</span>
+                    </div>
+                </form>
+                <div class="serial-popup-footer" *ngIf="!readonly">
+                    <button type="button" class="btn-cancel" (click)="close()">Cancel</button>
+                    <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">Save</button>
+                </div>
+            </div>
+        </div>
+`,
     styleUrls: ['./serialNo-dialog.component.scss']
 })
 export class SerialNoDialogComponent implements OnInit, OnChanges {
@@ -65,6 +65,7 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
     @Input() title: string = 'Serial Number Entry';
     @Input() serialQty: number = 0;
     @Input() initialSerials: string[] = [];
+    @Input() readonly: boolean = false;
     @Output() onClose = new EventEmitter<void>();
     @Output() onSave = new EventEmitter<string[]>();
 
