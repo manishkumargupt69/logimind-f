@@ -357,8 +357,13 @@
     </div>
     <!-- Serial Number Dialog -->
     <div *ngIf="serialDialogVisible" class="modal-backdrop">
-        <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'Add Serial Numbers'" [serialQty]="serialQty"
-            [initialSerials]="initialSerials" (onClose)="closeSerialDialog()" (onSave)="saveSerials($event)">
+        <app-serial-no-dialog 
+            [visible]="serialDialogVisible"
+            [title]="'Add Serial Numbers'"
+            [serialQty]="serialQty"
+            [initialSerials]="initialSerials"
+            (onClose)="closeSerialDialog()"
+            (onSave)="saveSerials($event)">
         </app-serial-no-dialog>
     </div>
 

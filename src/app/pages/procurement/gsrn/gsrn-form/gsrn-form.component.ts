@@ -364,7 +364,7 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
-  
+
   loadItemGroupOptions() {
     this.orgService.getItemGroup({
       sortBy: 'nameCode',
@@ -646,6 +646,7 @@ export class GsrnFormComponent implements OnInit {
     } else if (row.itemName) {
       itemLabel = row.itemName;
     }
+    const serialArray: string[] = Array.isArray(gsrnRow.gsrnSerial) ? gsrnRow.gsrnSerial.map((s: any) => s.serialNo) : [];
     return this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
@@ -666,7 +667,7 @@ export class GsrnFormComponent implements OnInit {
       itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
       invStatusId: [invStatusId, Validators.required],
       remarks: [gsrnRow.remarks ?? ''],
-      serialNo: []
+      serialNo: [serialArray]
     });
   }
 
@@ -768,16 +769,15 @@ export class GsrnFormComponent implements OnInit {
   private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
     const invStatusId = row.invStatusId ?? availableId;
-
     // Always set the full item object from itemOptions if possible
     let itemObj = row.item;
     if (!itemObj && row.itemId) {
       const found = this.itemOptions.find((opt: any) => opt.value === row.itemId);
-      console.log('Finding item for GSRN detail creation:', found);
       if (found && found.fullData) {
         itemObj = found.fullData;
       }
     }
+    const serialArray: string[] = Array.isArray(row.gsrnSerial) ? row.gsrnSerial.map((s: any) => s.serialNo) : [];
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
@@ -800,7 +800,7 @@ export class GsrnFormComponent implements OnInit {
       itemStatusId: row.itemStatusId ?? null,
       invStatusId: invStatusId,
       remarks: row.remarks ?? '',
-      serialNo: Array.isArray(row.serialNo) ? row.serialNo.map((s: any) => String(s)) : []
+      serialNo: [serialArray]
     });
   }
 
@@ -940,9 +940,10 @@ export class GsrnFormComponent implements OnInit {
       include: {
         gsrnDetails: {
           include: {
-            item: { select: { nameCode: true } },
+            item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } }
+            itemStatus: { select: { codeValue: true } },
+            gsrnSerial: true
           }
         },
         vendor: { select: { nameCode: true } },
