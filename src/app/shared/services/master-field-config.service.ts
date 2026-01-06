@@ -2528,6 +2528,29 @@ export class MasterFieldConfigService {
           group: 'Process Information',
           fields: [
             {
+              name: 'processScope',
+              label: 'Process Scope',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Process Scope'
+                }
+              },
+              placeholder: 'Select a Process Scope',
+              options: {
+                type: 'static',
+                data:[{ label: 'ENTITY_LEVEL', value: 'ENTITY_LEVEL' },
+                      { label: 'PROCESS_LEVEL', value: 'PROCESS_LEVEL' }],
+                optionLabel: 'label',
+                optionValue: 'value'
+              }
+            },
+            {
               name: 'processName',
               label: 'Process Name',
               colClass: 'col-span-3',
