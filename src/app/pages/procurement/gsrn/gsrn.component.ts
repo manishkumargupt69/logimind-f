@@ -125,6 +125,7 @@ export class GsrnComponent {
             itemStatus: { select: { codeValue: true } },
             itemSubGroup: { select: { nameCode: true } },
             invStatus: { select: { codeValue: true } },
+            gsrnSerial: true
           }
         },
         vendor: { select: { nameCode: true } },
