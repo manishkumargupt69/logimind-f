@@ -204,7 +204,7 @@
 				<i class="pi pi-play"></i>
 				Actions List
 			</h3>
-			<button pButton type="button" label="Add Action" icon="pi pi-plus"
+			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Add Action" icon="pi pi-plus"
 				class="p-button-primary p-button-sm"
 				(click)="addTaskAction()">
 			</button>
@@ -249,6 +249,8 @@
 									formControlName="actionType"
 									optionLabel="label" 
 									optionValue="value"
+									[readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing"
 									placeholder="Select Type"
 									[appendTo]="'body'"
 									[style]="{ width: '100%' }"
@@ -260,6 +262,8 @@
 							<td class="px-4 py-3 border-r border-gray-200">
 								<input type="text" 
 									pInputText
+									[readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing"
 									formControlName="actionText"
 									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 									placeholder="Enter action text" />
@@ -270,13 +274,15 @@
 								<p-checkbox 
 									formControlName="mandatory" 
 									[binary]="true"
+									[readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing"
 									inputId="actionMandatory{{idx}}">
 								</p-checkbox>
 							</td>
 
 							<!-- Delete Button -->
 							<td class="px-4 py-3 text-center">
-								<button pButton type="button" icon="pi pi-trash"
+								<button *ngIf="currentEditingTask?.editing" pButton type="button" icon="pi pi-trash"
 									class="p-button-danger p-button-sm hover:scale-96 active:scale-95 transition-transform duration-200"
 									style="background-color: #ef4444; border-color: #ef4444;"
 									(click)="removeTaskAction(idx)">
@@ -303,7 +309,7 @@
 
 		<!-- Footer Buttons -->
 		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
-			<button pButton type="button" label="Save" icon="pi pi-check"
+			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Save" icon="pi pi-check"
 				class="p-button-success p-button-sm"
 				(click)="saveTaskActions()">
 			</button>
@@ -326,7 +332,7 @@
 				<i class="pi pi-list"></i>
 				Instructions List
 			</h3>
-			<button pButton type="button" label="Add Instruction" icon="pi pi-plus"
+			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Add Instruction" icon="pi pi-plus"
 				class="p-button-success p-button-sm"
 				(click)="addTaskInstruction()">
 			</button>
@@ -368,6 +374,8 @@
 									formControlName="instructionId"
 									optionLabel="label" 
 									optionValue="value"
+									[readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing"
 									placeholder="Select Instruction"
 									[appendTo]="'body'"
 									[filter]="true"
@@ -382,6 +390,8 @@
 									pInputTextarea
 									formControlName="remarks"
 									rows="2"
+									[readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing"
 									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
 									placeholder="Enter remarks">
 								</textarea>
@@ -389,7 +399,7 @@
 
 							<!-- Delete Button -->
 							<td class="px-3 py-2 text-center">
-								<button pButton type="button" icon="pi pi-trash"
+								<button *ngIf="currentEditingTask?.editing" pButton type="button" icon="pi pi-trash"
 									class="p-button-danger p-button-sm hover:scale-96 active:scale-95 transition-transform duration-200"
 									style="background-color: #ef4444; border-color: #ef4444;"
 									(click)="removeTaskInstruction(idx)">
@@ -416,7 +426,7 @@
 
 		<!-- Footer Buttons -->
 		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
-			<button pButton type="button" label="Save" icon="pi pi-check"
+			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Save" icon="pi pi-check"
 				class="p-button-success p-button-sm"
 				(click)="saveTaskInstructions()">
 			</button>
