@@ -2589,20 +2589,20 @@ export class MasterFieldConfigService {
               label: 'Parameter Value',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d+(\\.\\d{1,2})?$',
-                  min: 1
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$',
                 },
                 errorMessages: {
-                  required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number',
-                  min: 'Parameter value must be at least 1'
+                  required: 'Parameter is required',
+                  pattern: 'Parameter can contain letters, numbers, spaces, hyphens, underscores, dots, and slashes only',
                 }
               },
-              placeholder: 'Enter Parameter Value'
+              specialCase: '-_./',
+              placeholder: 'Enter Parameter Value',
+              transformType: 'capitalizeWithNumbers'
             },
             {
               name: 'impact',
@@ -2633,7 +2633,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[A-Za-z0-9\\s.,\'-]*$'
                 },
                 errorMessages: {

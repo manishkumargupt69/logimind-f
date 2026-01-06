@@ -75,24 +75,33 @@ export class InventoryTransactionComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        store: {select : { storeName: true }},
-        itemGroup: {select: { nameCode: true}},
+        store: { select: { storeName: true } },
+        itemGroup: { select: { nameCode: true } },
         location: {
           select: { branchName: true }
         },
-        // inventoryTransactionLot: true,
+        inventoryTransactionLot: {
+          include: {
+            item: { select: { nameCode: true } }
+          }
+        },
         TransactionDetail: {
           include: {
             stockStatus: {
               select: { codeValue: true }
             },
-            itemSubGroup: {select: { nameCode: true }},
+            itemSubGroup: { select: { nameCode: true } },
             item: {
               select: { nameCode: true }
             },
             inventoryStatus: {
               select: { codeValue: true }
             }
+          }
+        },
+        inventoryTransactionSerial: {
+          include: {
+            item: { select: { nameCode: true } }
           }
         }
       }
