@@ -119,6 +119,11 @@ export class GsrnComponent {
           }
         },
         status: { select: { codeValue: true } },
+        gsrnSerial: {
+          include:{
+            item: { select: { nameCode: true } }
+          }
+        },
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
