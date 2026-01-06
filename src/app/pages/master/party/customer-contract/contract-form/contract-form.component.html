@@ -11,7 +11,7 @@
         <div *ngIf="true"  class="col-span-3 form-field">
             <label for="type" class="form-label">Type <span class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="type"
-                [options]="contractTypeOptions" optionLabel="label" optionValue="value"
+                [options]="contractTypeOptions" optionLabel="label" (onChange)="onChangeType()" optionValue="value"
                 placeholder="Select Vendor"></p-dropdown>
         </div>
 
