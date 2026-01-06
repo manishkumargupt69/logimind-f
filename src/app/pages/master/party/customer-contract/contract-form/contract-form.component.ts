@@ -88,6 +88,11 @@ export class ContractFormComponent implements OnInit {
   liabilityEditIndex: number | null = null;
   isReadOnly: boolean = false;
   contractVersions: any[] = [];
+  vendors: any[] = []; // Vendor options for dropdown
+  contractTypeOptions: { label: string; value: string }[] = [
+    { label: 'BUY', value: 'BUY' },
+    { label: 'SELL', value: 'SELL' }
+  ];
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: true,
     liabilities: true
@@ -216,6 +221,7 @@ export class ContractFormComponent implements OnInit {
     this.initContractForm();
     this.loadCategories();
     this.loadCustomers();
+    this.loadVendors();
     this.loadMaterialType();
     this.loadVehicleType();
     this.geoTypeChangeListener();
@@ -304,7 +310,9 @@ export class ContractFormComponent implements OnInit {
       contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
       contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
       standardContract: initialValue.standardContract || false,
-      customerId: initialValue.customerId || null
+      customerId: initialValue.customerId || null,
+      vendorId: initialValue.vendorId || null,
+      type: initialValue.type || null
     });
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
@@ -420,6 +428,8 @@ export class ContractFormComponent implements OnInit {
       contractEndDate: ['', Validators.required],
       standardContract: [false],
       customerId: [null],
+      vendorId: [null],
+      type: [null,Validators.required],
       rateCharts: this.fb.array([]),
       liabilities: this.fb.array([]),
       documents: this.fb.array([]),
@@ -578,6 +588,12 @@ export class ContractFormComponent implements OnInit {
       payload = { ...payload, submit: true };
     }
 
+    if(payload.type === 'BUY'){
+      payload.customerId = null;
+    }else if(payload.type === 'SELL'){
+      payload.vendorId = null;
+    }
+
     // Prepare FormData
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
@@ -628,6 +644,13 @@ export class ContractFormComponent implements OnInit {
     this.partyService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => {
         this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
+      });
+  }
+
+  loadVendors() {
+    this.partyService.getVendor({ sortBy: 'nameCode', sortOrder: 'asc' })
+      .subscribe((res: any) => {
+        this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
       });
   }
 
