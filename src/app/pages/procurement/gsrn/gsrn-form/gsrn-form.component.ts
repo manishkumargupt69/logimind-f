@@ -107,8 +107,15 @@ export class GsrnFormComponent implements OnInit {
     this.loadVendorOptions();
     this.loadItemNatureOptions();
     this.loadBanchOptions();
-    this.loadStoreOptions();
-    this.loadGsrnBasisOptions();
+    this.gsrnForm.get('branchId')?.valueChanges.subscribe((branchId) => {
+      if (branchId) {
+        this.loadStoreOptions(branchId);
+        this.gsrnDetails.get('branchId')?.setValue(null);
+      } else {
+        this.itemSubGroupOptions = [];
+        this.gsrnDetails.get('branchId')?.setValue(null);
+      }
+    }); this.loadGsrnBasisOptions();
     this.loadItemStatusOptions();
     this.loadItemGroupOptions();
     this.loadInventoryStatusOptions();
@@ -210,6 +217,7 @@ export class GsrnFormComponent implements OnInit {
     po: 'po/search-po',
     vendor: 'vendor/search-vendor',
     quickCode: 'quick/search-generalCode',
+    itemGroup: 'itemGroup/search-itemGroup',
     branch: 'location/search-location',
     store: 'store/search-store',
     item: 'item/search-item',
@@ -323,8 +331,15 @@ export class GsrnFormComponent implements OnInit {
     });
   }
 
-  loadStoreOptions() {
-    this.partyService.getStore({ sortBy: 'storeName', sortOrder: 'asc' }).subscribe((res: any) => {
+  loadStoreOptions(branchId?: string) {
+    const params: any = {
+      sortBy: 'storeName',
+      sortOrder: 'asc'
+    };
+    if (branchId) {
+      params.filters = { locationId: branchId };
+    }
+    this.partyService.getStore(params).subscribe((res: any) => {
       this.storeOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.storeName,
         value: item.id
@@ -435,14 +450,17 @@ export class GsrnFormComponent implements OnInit {
   }
   onItemGroupDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    this.orgService.getItemGroup({
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      filters: searchTerm ? { nameCode: { $regex: searchTerm, $options: 'i' } } : undefined
-    }).subscribe((res: any) => {
-      this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
-        value: item.id
+    const endpoint = `${environment.baseUrl}${this.endpoints.itemGroup}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.itemGroupOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
       }));
     });
   }
@@ -474,7 +492,7 @@ export class GsrnFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'Item Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'StockStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemStatusOptions = arr.map((s: any) => ({
@@ -490,7 +508,7 @@ export class GsrnFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      { sortBy: 'nameCode', sortOrder: 'asc', filters: { itemSubGroupId: this.gsrnDetailsInputForm.get('itemSubGroupId')?.value } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemOptions = arr.map((s: any) => ({
@@ -522,7 +540,7 @@ export class GsrnFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'storeName',
-      { sortBy: 'storeName', sortOrder: 'asc' }
+      { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: this.gsrnForm.get('branchId')?.value } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.storeOptions = arr.map((s: any) => ({
