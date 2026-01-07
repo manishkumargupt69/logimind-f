@@ -64,6 +64,7 @@ export class StockTransferFormComponent implements OnInit {
         vendor: 'vendor/search-vendor',
         quickCode: 'quick/search-generalCode',
         branch: 'location/search-location',
+        itemGroup: 'itemGroup/search-itemGroup',
         store: 'store/search-store',
         item: 'item/search-item',
     };
@@ -416,14 +417,17 @@ export class StockTransferFormComponent implements OnInit {
     }
     onItemGroupDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        this.orgService.getItemGroup({
-            sortBy: 'nameCode',
-            sortOrder: 'asc',
-            filters: searchTerm ? { nameCode: { $regex: searchTerm, $options: 'i' } } : undefined
-        }).subscribe((res: any) => {
-            this.itemGroupOptions = (res?.data?.data || []).map((item: any) => ({
-                label: item.nameCode,
-                value: item.id
+        const endpoint = `${environment.baseUrl}${this.endpoints.itemGroup}`;
+        this.commonFunctionService.typeaheadDropdown(
+            endpoint,
+            searchTerm,
+            'nameCode',
+            { sortBy: 'nameCode', sortOrder: 'asc' }
+        ).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.itemGroupOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
             }));
         });
     }
@@ -515,7 +519,7 @@ export class StockTransferFormComponent implements OnInit {
             }));
         });
     }
-   
+
     onItemDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrl}${this.endpoints.item}`;
@@ -687,6 +691,14 @@ export class StockTransferFormComponent implements OnInit {
         if (requestQty > availableQty) {
             this.utilityService.openSnackBar('Requested Qty cannot be greater than Available Qty.');
             return;
+        }
+        // Check for serial requirement and empty serialNo
+        for (let i = 0; i < this.lines.length; i++) {
+            const row = this.lines.at(i).value;
+            if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
+                this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+                return;
+            }
         }
         const formValue = { ...this.stockTransferForm.value };
         if (formValue.stockTransferDate) {
