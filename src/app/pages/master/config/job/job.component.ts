@@ -74,7 +74,7 @@ export class JobComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        TaskMaster: true,
+        TaskMaster: {include:{ taskActions: true, taskInstructions: true } },
         jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true,locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
         jobResources: {
           select: {
@@ -84,8 +84,8 @@ export class JobComponent implements OnDestroy {
         },
         materialIssues: {
           select: {
-            id: true, itemId: true, articleId: true, uom: true, quantity: true,
-            article: { select: { nameCode: true } }, item: { select: { nameCode: true } }
+            id: true, itemId: true, articleId: true, buildingConfigurationId:true,  uom: true, quantity: true,
+            article: { select: { nameCode: true } }, item: { select: { nameCode: true } }, buildingConfiguration: { select: { codeValue: true } }
           }
         },
         jobInstruction: { select: { id: true, instructionId: true, description: true, instruction: { select: { nameCode: true } } } },
