@@ -3888,8 +3888,34 @@ export class MasterFieldConfigService {
                   pattern: 'Item name can only contain letters, numbers, spaces, hyphens, and parentheses'
                 }
               },
-              transformType: 'capitalize'
-
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '-() '
+            },
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select Uom',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'UOM' },
+                  sortBy: 'codeValue',
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'description',
@@ -3900,14 +3926,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z\\s]+$'
+                  pattern: '^[A-Za-z0-9\\s]+$'
                 },
                 errorMessages: {
                   required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
+                  pattern: 'Description can only contain letters, numbers, and spaces'
                 }
               },
               placeholder: 'Enter Description',
+              transformType: 'capitalizeWithNumbers',
             },
             {
               name: 'itemTypeId',
@@ -4009,7 +4036,6 @@ export class MasterFieldConfigService {
               name: 'weightuomId',
               label: 'Weight UOM',
               colClass: 'col-span-3',
-              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,
@@ -4058,7 +4084,6 @@ export class MasterFieldConfigService {
               name: 'volumeUomId',
               label: 'Volume UOM',
               colClass: 'col-span-3',
-              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,

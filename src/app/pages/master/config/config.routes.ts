@@ -60,23 +60,23 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'process-level',
-        data: { breadcrumb: 'Process-Level' },
+        data: { breadcrumb: 'Process Parameters' },
         component: ProcessLevelComponent
     },
     {
         path: 'process-level/process-level-form',
-        data: { breadcrumb: 'Process-Level Form' },
+        data: { breadcrumb: 'Process Parameters Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
     {
         path: 'system-level',
-        data: { breadcrumb: 'System-Level' },
+        data: { breadcrumb: 'System Parameters' },
         component: SystemLevelComponent
     },
     {
         path: 'system-level/system-level-form',
-        data: { breadcrumb: 'System-Level Form' },
+        data: { breadcrumb: 'System Parameters Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
