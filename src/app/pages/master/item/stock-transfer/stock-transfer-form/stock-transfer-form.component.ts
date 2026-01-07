@@ -19,12 +19,13 @@ import { QuickCodeService } from '../../../quickCode/quick-code.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
-import { combineLatest } from 'rxjs';
+import { combineLatest, filter } from 'rxjs';
+import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormsModule, DatePickerModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
+    imports: [CommonModule, ReactiveFormsModule, SerialNoDialogComponent, FormsModule, DatePickerModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
     templateUrl: './stock-transfer-form.component.html',
     styleUrls: ['./stock-transfer-form.component.scss']
 
@@ -51,6 +52,10 @@ export class StockTransferFormComponent implements OnInit {
     itemStatusOptions: any[] = [];
     isEditMode: boolean = false;
     DetailsEditIndex: number | null = null;
+    serialQty: number = 0;
+    serialRowIndex: number | null = null;
+    serialDialogVisible: boolean = false;
+    initialSerials: string[] = [];
     get lines(): FormArray {
         return this.stockTransferForm.get('lines') as FormArray;
     }
@@ -100,6 +105,7 @@ export class StockTransferFormComponent implements OnInit {
             requestedQty: [0, Validators.required],
             dispatchedQty: [0],
             receivedQty: [0],
+            serialNo: [[]],
         });
         this.loadBranchOptions();
         this.loadItemGroupOptions();
@@ -265,6 +271,7 @@ export class StockTransferFormComponent implements OnInit {
                 locationId: this.stockTransferForm.get('fromLocationId')?.value,
                 storeId: this.stockTransferForm.get('fromStoreId')?.value,
                 itemId: this.stockTransferDetailsForm.get('itemId')?.value,
+                inventoryStatusId: '9f7a589f-0b81-4e69-b29e-5310c730d3d8'
             }
         };
 
@@ -276,37 +283,19 @@ export class StockTransferFormComponent implements OnInit {
 
 
     fetchAndPatchStockTransfer(id: string): void {
+        // Set internalStockSerial to false if isDispatch or isReceive is true
+        const linesInclude: any = {
+            "stockStatus": { "select": { "codeValue": true } },
+            "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
+            internalStockSerial: !(this.isDispatch || this.isReceive)
+        };
         this.itemService.detailStockTransfer(id, {
             include: {
-                "fromLocation": {
-                    "select": {
-                        "branchName": true
-                    }
-                },
-                "toLocation": {
-                    "select": {
-                        "branchName": true
-                    }
-                },
-                "status": {
-                    "select": {
-                        "codeValue": true
-                    }
-                },
+                "fromLocation": { "select": { "branchName": true } },
+                "toLocation": { "select": { "branchName": true } },
+                "status": { "select": { "codeValue": true } },
                 "lines": {
-                    "include": {
-                        "stockStatus": {
-                            "select": {
-                                "codeValue": true
-                            }
-                        },
-                        "item": {
-                            "select": {
-                                "itemName": true,
-                                "serialNumber": true
-                            }
-                        }
-                    }
+                    "include": linesInclude
                 }
             }
         }).subscribe({
@@ -462,13 +451,13 @@ export class StockTransferFormComponent implements OnInit {
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
-            'nameCode',
-            { sortBy: 'nameCode', sortOrder: 'asc' }
+            'storeName',
+            { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: this.stockTransferForm.get('toLocationId')?.value } },
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.toStoreOptions = arr.map((s: any) => ({
                 value: s.id,
-                label: s.nameCode,
+                label: s.storeName,
             }));
         });
     }
@@ -478,13 +467,13 @@ export class StockTransferFormComponent implements OnInit {
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
-            'nameCode',
-            { sortBy: 'nameCode', sortOrder: 'asc' }
+            'storeName',
+            { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: this.stockTransferForm.get('fromLocationId')?.value } },
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.fromStoreOptions = arr.map((s: any) => ({
                 value: s.id,
-                label: s.nameCode,
+                label: s.storeName,
             }));
         });
     }
@@ -517,7 +506,7 @@ export class StockTransferFormComponent implements OnInit {
             endpoint,
             searchTerm,
             'codeValue',
-            { filters: { codeType: 'Item Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+            { filters: { codeType: 'StockStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.itemStatusOptions = arr.map((s: any) => ({
@@ -526,6 +515,7 @@ export class StockTransferFormComponent implements OnInit {
             }));
         });
     }
+   
     onItemDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrl}${this.endpoints.item}`;
@@ -533,7 +523,7 @@ export class StockTransferFormComponent implements OnInit {
             endpoint,
             searchTerm,
             'nameCode',
-            { sortBy: 'nameCode', sortOrder: 'asc' }
+            { sortBy: 'nameCode', sortOrder: 'asc', filters: { itemSubGroupId: this.stockTransferDetailsForm.get('itemSubGroupId')?.value } },
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.itemOptions = arr.map((s: any) => ({
@@ -549,13 +539,15 @@ export class StockTransferFormComponent implements OnInit {
 
     editStockTransferDetail(index: number) {
         const detail = this.lines.at(index).value;
+        const serialArray = Array.isArray(detail.internalStockSerial) ? detail.internalStockSerial.map((s: any) => s.serialNo) : [];
         this.stockTransferDetailsForm.patchValue({
             itemSubGroupId: detail.itemSubGroupId ?? '',
             itemId: detail.itemId ?? '',
             uom: detail.uom ?? '',
             stockStatusId: detail.stockStatusId ?? '',
             availableQty: detail.availableQty ?? '',
-            requestedQty: detail.requestedQty ?? ''
+            requestedQty: detail.requestedQty ?? '',
+            serialNo: [serialArray]
         });
         this.DetailsEditIndex = index;
         this.updateSrNoForStockTransferDetails();
@@ -609,30 +601,32 @@ export class StockTransferFormComponent implements OnInit {
     private createStockTransferDetailFormGroup(row: any, idx?: number): FormGroup {
         // Always resolve itemLabel from all possible sources
         let itemLabel = '';
+        let serialNumber = false;
         if (row.itemId && this.itemOptions && this.itemOptions.length) {
             const found = this.itemOptions.find((item: any) => item.value === row.itemId);
+            console.log('Found item for itemId', row.itemId, found);
             if (found && found.label) itemLabel = found.label;
+            if (found && found.fullData) serialNumber = found.fullData.serialNumber || false; // Add this
         }
-        // if (!itemLabel && row.itemLabel) {
-        //     itemLabel = row.itemLabel;
-        // }
+
         if (!itemLabel && row.item && (row.item.nameCode || row.item.itemName)) {
             itemLabel = row.item.nameCode || row.item.itemName;
+            serialNumber = row.item.serialNumber || false; // Add this from edit mode
         }
-        // if (!itemLabel && row.itemName) {
-        //     itemLabel = row.itemName;
-        // }
+        const serialArray = Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => s.serialNo) : [];
         return this.fb.group({
             srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
             itemSubGroupId: row.itemSubGroupId ?? null,
             itemId: row.itemId ?? null,
             itemLabel: itemLabel,
+            serialNumber: serialNumber,
             uom: row.uom ?? '',
             stockStatusId: row.stockStatusId ?? null,
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
             dispatchedQty: row.dispatchedQty ?? null,
             receivedQty: row.receivedQty ?? null,
+            serialNo: [serialArray]
         });
     }
 
@@ -698,9 +692,13 @@ export class StockTransferFormComponent implements OnInit {
         if (formValue.stockTransferDate) {
             formValue.stockTransferDate = this.formatDateToISO(formValue.stockTransferDate);
         }
+        const cleanedLines = this.lines.value.map((line: any) => {
+            const { serialNumber, itemLabel, ...rest } = line;
+            return rest;
+        });
         const payload: any = {
             ...formValue,
-            lines: this.lines.value
+            lines: cleanedLines
         };
         if (isSubmit) {
             payload.submit = true;
@@ -738,15 +736,19 @@ export class StockTransferFormComponent implements OnInit {
     isReceiveSubmitDialogVisible = false;
     onDispatchStockTransfer(isSubmit: boolean = false) {
         const info = (window as any).history.state?.info;
-        const originalLines = info?.initialValue?.lines || [];
-        // Get dispatchedQty from UI (lines FormArray)
+        const originalLines = info?.initialValue?.lines || []; // it contains the data from the selectedRow in stock transfer list
         const uiLines = this.lines.value;
-        // Map originalLines, but replace dispatchedQty with value from UI if itemId and stockStatusId match
         const cleanedLines = originalLines.map((line: any) => {
-            const { item, stockStatus, ...rest } = line;
-            // Try to find matching line from UI by itemId and stockStatusId
+            const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
             const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
-            return match ? { ...rest, dispatchedQty: match.dispatchedQty } : rest;
+            if (match) {
+                return {
+                    ...rest,
+                    dispatchedQty: match.dispatchedQty,
+                    serialNo: Array.isArray(match.serialNo) ? match.serialNo : []
+                };
+            }
+            return rest;
         });
         const payload: any = {
             lines: cleanedLines
@@ -762,7 +764,7 @@ export class StockTransferFormComponent implements OnInit {
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {
-                this.utilityService.openSnackBar(err?.message);
+                this.utilityService.openSnackBar(err?.error?.message);
             }
         });
     }
@@ -772,9 +774,9 @@ export class StockTransferFormComponent implements OnInit {
         const originalLines = info?.initialValue?.lines || [];
         const uiLines = this.lines.value;
         const cleanedLines = originalLines.map((line: any) => {
-            const { item, stockStatus, ...rest } = line;
+            const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
             const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
-            return match ? { ...rest, receivedQty: match.receivedQty } : rest;
+            return match ? { ...rest, receivedQty: match.receivedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] } : rest;
         });
         const payload: any = {
             lines: cleanedLines
@@ -790,8 +792,58 @@ export class StockTransferFormComponent implements OnInit {
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {
-                this.utilityService.openSnackBar(err?.message);
+                this.utilityService.openSnackBar(err?.error?.message);
             }
         });
+    }
+
+    isSerialRequired(row: any): boolean {
+        // Prefer row serialNumber if present
+        if (row.value && typeof row.value.serialNumber !== 'undefined') {
+            return row.value.serialNumber === true;
+        }
+        // Fallback to itemOptions lookup
+        const itemId = row.value?.itemId;
+        if (itemId) {
+            const found = this.itemOptions.find(opt => opt.value === itemId);
+            if (found && found.fullData && found.fullData.serialNumber === true) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    openSerialDialog(rowIndex: number) {
+        const row = this.lines.at(rowIndex);
+        if (this.isDispatch) {
+            this.serialQty = row.get('dispatchedQty')?.value || 0;
+        } else if (this.isReceive) {
+            this.serialQty = row.get('receivedQty')?.value || 0;
+        } else {
+            this.serialQty = row.get('requestedQty')?.value || 0;
+        }
+        if (!this.serialQty || this.serialQty < 1) {
+            this.utilityService.openSnackBar('Enter a valid Qty first.');
+            return;
+        }
+        this.serialRowIndex = rowIndex;
+        const serials = row.get('serialNo')?.value || [];
+        this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
+        this.serialDialogVisible = true;
+    }
+
+    saveSerials(serials: string[]) {
+        if (this.serialRowIndex !== null) {
+            this.lines.at(this.serialRowIndex).patchValue({ serialNo: serials });
+        }
+        this.closeSerialDialog();
+    }
+
+    // Close dialog - reset state
+    closeSerialDialog() {
+        this.serialDialogVisible = false;
+        this.serialRowIndex = null;
+        this.serialQty = 0;
+        this.initialSerials = [];
     }
 }
