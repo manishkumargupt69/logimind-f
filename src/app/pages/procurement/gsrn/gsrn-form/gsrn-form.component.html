@@ -2,20 +2,20 @@
     <div class="grid grid-cols-12 gap-6">
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
-            <label for="isPo" class="form-label">PO</label>
+            <label for="isPo" class="form-label">PO <span style="color: black">*</span></label>
             <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">
-            <label for="poId" class="form-label">PO</label>
+            <label for="poId" class="form-label">PO <span style="color: black">*</span></label>
             <p-dropdown formControlName="poId" [options]="poOptions" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select PO" class="form-dropdown col-span-3"
                 (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3">
-            <label for="vendorId" class="form-label">Vendor</label>
+            <label for="vendorId" class="form-label">Vendor <span style="color: black">*</span></label>
             <p-dropdown formControlName="vendorId" [options]="vendorOptions"
                 [readonly]="isReadOnly || isAutoFilled['vendorId']" optionLabel="label" optionValue="value"
                 placeholder="Select Vendor" class="form-dropdown col-span-3"
@@ -23,7 +23,7 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="itemNatureId" class="form-label">Item Nature</label>
+            <label for="itemNatureId" class="form-label">Item Nature <span style="color: black">*</span></label>
             <p-dropdown formControlName="itemNatureId" [options]="itemNatureOptions"
                 [readonly]="isReadOnly || isAutoFilled['itemNatureId']" optionLabel="label" optionValue="value"
                 placeholder="Select Item Nature" class="form-dropdown col-span-3"
@@ -39,7 +39,7 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="branchId" class="form-label">Branch</label>
+            <label for="branchId" class="form-label">Branch <span style="color: black">*</span></label>
             <p-dropdown formControlName="branchId" [options]="branchOptions"
                 [readonly]="isReadOnly || isAutoFilled['branchId']" optionLabel="label" optionValue="value"
                 placeholder="Select Branch" class="form-dropdown col-span-3"
@@ -47,7 +47,7 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="storeId" class="form-label">Store</label>
+            <label for="storeId" class="form-label">Store <span style="color: black">*</span></label>
             <p-dropdown formControlName="storeId" [options]="storeOptions"
                 [readonly]="isReadOnly || isAutoFilled['storeId']" optionLabel="label" optionValue="value"
                 placeholder="Select Store" class="form-dropdown col-span-3"
@@ -55,7 +55,7 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="gsrnDate" class="form-label">GSRN Date</label>
+            <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
             <p-datepicker id="gsrnDate" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
                 class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                             'minHeight': '2.5rem',
@@ -66,7 +66,7 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="gsrnBasisId" class="form-label">GSRN Basis</label>
+            <label for="gsrnBasisId" class="form-label">GSRN Basis <span style="color: black">*</span></label>
             <p-dropdown formControlName="gsrnBasisId" [options]="gsrnBasisOptions" [readonly]="isReadOnly"
                 optionLabel="label" optionValue="value" placeholder="Select GSRN Basis" class="form-dropdown col-span-3"
                 (onFilter)="onGSRNDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
@@ -129,17 +129,17 @@
         <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
             [formGroup]="gsrnDetailsInputForm">
             <div class="form-field col-span-3">
-                <label for="itemSubGroupId" class="form-label">Item Sub Group</label>
+                <label for="itemSubGroupId" class="form-label">Item Sub Group <span style="color: black">*</span></label>
                 <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
                     optionLabel="label" optionValue="value" placeholder="Select Item Sub Group"
                     class="form-dropdown col-span-3" (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true"
                     [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="itemId" class="form-label">Item</label>
+                <label for="itemId" class="form-label">Item <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId"
-                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
-                    class="w-full" (filter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item" filter="true"
+                    class="w-full" (onFilter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="itemCode" class="form-label">Item Code</label>
@@ -167,29 +167,29 @@
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="gsrnQty" class="form-label">GSRN Qty</label>
+                <label for="gsrnQty" class="form-label">GSRN Qty <span style="color: black">*</span></label>
                 <input id="gsrnQty" type="number" pInputText formControlName="gsrnQty" placeholder="Enter GSRN Qty"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="gsrnRate" class="form-label">GSRN Rate</label>
+                <label for="gsrnRate" class="form-label">GSRN Rate <span style="color: black">*</span></label>
                 <input id="gsrnRate" type="number" pInputText formControlName="gsrnRate" placeholder="Enter GSRN Rate"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="amount" class="form-label">Amount</label>
+                <label for="amount" class="form-label">Amount <span style="color: black">*</span></label>
                 <input id="amount" type="number" pInputText formControlName="amount" placeholder="Enter Amount"
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="itemStatusId" class="form-label">Stock Status</label>
+                <label for="itemStatusId" class="form-label">Stock Status <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
-                    [options]="itemStatusOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Stock Status" class="w-full" (filter)="onItemStatusDropdownTypeahead($event)"
+                    [options]="itemStatusOptions" optionLabel="label" optionValue="value" filter="true"
+                    placeholder="Select Stock Status" class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)"
                     [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="invStatusId" class="form-label">Inventory Status</label>
+                <label for="invStatusId" class="form-label">Inventory Status <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="true" [readonly]="true" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Stock Status" class="w-full"
