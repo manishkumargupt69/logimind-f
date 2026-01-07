@@ -3869,6 +3869,32 @@ export class MasterFieldConfigService {
               specialCase: '-() '
             },
             {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select Uom',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'UOM' },
+                  sortBy: 'codeValue',
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'description',
               label: 'Description',
               colClass: 'col-span-3',
@@ -3987,7 +4013,6 @@ export class MasterFieldConfigService {
               name: 'weightuomId',
               label: 'Weight UOM',
               colClass: 'col-span-3',
-              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,
@@ -4036,7 +4061,6 @@ export class MasterFieldConfigService {
               name: 'volumeUomId',
               label: 'Volume UOM',
               colClass: 'col-span-3',
-              syncKey: 'uom',
               config: {
                 type: 'select',
                 editable: true,
