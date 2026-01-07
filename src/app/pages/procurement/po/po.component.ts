@@ -118,7 +118,7 @@ export class PoComponent {
         vendor: { select: { nameCode: true } },
         itemNature: { select: { codeValue: true } },
         itemGroup: { select: { nameCode: true } },
-        
+        rfq: { select: { rfqNumber: true } },
         paymentTerm: { select: { name: true } },
         paymentMode: { select: { codeValue: true } },
         deliveryMode: { select: { codeValue: true } },
