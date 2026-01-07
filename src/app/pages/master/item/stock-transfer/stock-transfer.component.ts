@@ -133,7 +133,8 @@ export class StockTransferComponent implements OnDestroy {
           include: {
             stockStatus: { select: { codeValue: true } },
             item: { select: { itemName: true, nameCode: true, serialNumber: true } },
-            itemSubGroup: { select: { nameCode: true }}
+            itemSubGroup: { select: { nameCode: true }},
+            internalStockSerial: true
           }
         }
       }

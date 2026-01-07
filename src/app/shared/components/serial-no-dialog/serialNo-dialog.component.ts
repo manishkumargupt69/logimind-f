@@ -52,8 +52,11 @@ import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular
                     </div>
                 </form>
                 <div class="serial-popup-footer" *ngIf="!readonly">
-                    <button type="button" class="btn-cancel" (click)="close()">Cancel</button>
-                    <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">Save</button>
+                    <button type="button" class="btn-delete" (click)="onDeleteAll()">Delete</button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-cancel" (click)="close()">Cancel</button>
+                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">Save</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -87,6 +90,13 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
 
     ngOnChanges() {
         this.resetForm();
+    }
+
+    onDeleteAll() {
+        const arr = this.serialForm.get('entries') as FormArray;
+        arr.clear();
+        arr.push(this.createSerialEntry('RANGE'));
+        this.serialError = '';
     }
 
     resetForm() {
