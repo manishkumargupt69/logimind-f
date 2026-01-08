@@ -15,12 +15,13 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
 import {ContractFormComponent} from '../../master/party/customer-contract/contract-form/contract-form.component';
 import {MasterFormComponent} from '@/shared/master-form.component';
+import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 
 @Component({
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -82,6 +83,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       }else if(this.fromPage==='VENDOR'){
         this.selectedRow = {...this.selectedRow, id: this.selectedRow.vendorId};
         this.masterType='vendor';
+      }else if(this.fromPage==='GSRN'){
+        this.masterType='GSRN';
       }
     }
 
