@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -63,7 +63,7 @@ export class GsrnFormComponent implements OnInit {
   serialRowIndex: number | null = null;
   serialDialogVisible: boolean = false;
   initialSerials: string[] = [];
-
+  @Input() selectedData: any = null;
   // Available inventory status ID
   private availableInventoryStatusId: number | null = null;
 
@@ -179,6 +179,14 @@ export class GsrnFormComponent implements OnInit {
     }
     if (info?.viewOnly) {
       this.isReadOnly = true;
+    }
+    let initialValue: any = null;
+    if (this.isEditMode && initialValue?.id) {
+      this.fetchAndPatchGsrn(initialValue.id);
+    }
+    if (this.selectedData.id) {
+      this.isReadOnly = true;
+      this.fetchAndPatchGsrn(this.selectedData.gsrnId);
     }
   }
   private fb = inject(FormBuilder);
