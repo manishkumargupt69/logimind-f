@@ -6017,7 +6017,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
                 },
                 errorMessages: {
@@ -6680,26 +6680,6 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'number-with-commas'
-            },
-            {
-              name: 'shipPointId',
-              label: 'Ship Point',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false
-                }
-              },
-              placeholder: 'Select a ship point',
-              options: {
-                type: 'dynamic',
-                endpoint: 'shipPoint/search-shipPoint',
-                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
             },
             {
               name: 'grRequired',
