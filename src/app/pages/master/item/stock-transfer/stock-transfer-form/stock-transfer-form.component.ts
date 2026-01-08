@@ -750,6 +750,14 @@ export class StockTransferFormComponent implements OnInit {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || []; // it contains the data from the selectedRow in stock transfer list
         const uiLines = this.lines.value;
+        // Serial number required validation for dispatch
+        for (let i = 0; i < this.lines.length; i++) {
+            const row = this.lines.at(i).value;
+            if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
+                this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+                return;
+            }
+        }
         const cleanedLines = originalLines.map((line: any) => {
             const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
             const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
@@ -785,6 +793,14 @@ export class StockTransferFormComponent implements OnInit {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || [];
         const uiLines = this.lines.value;
+        // Serial number required validation for receive
+        for (let i = 0; i < this.lines.length; i++) {
+            const row = this.lines.at(i).value;
+            if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
+                this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+                return;
+            }
+        }
         const cleanedLines = originalLines.map((line: any) => {
             const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
             const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);

@@ -107,8 +107,9 @@
         <p-dropdown [id]="field?.name" [formControlName]="field?.name" [options]="getFieldOptions(field?.name)"
           [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
           [placeholder]="field?.placeholder" [filter]="field?.filter ?? true"
-          (onFilter)="onDropdownTypeahead($event, field)" [appendTo]="'body'" [showClear]="true"
-          [disabled]="field.config?.editable === false"
+          (onFilter)="onDropdownTypeahead($event, field)" [appendTo]="'body'" [showClear]="field.config?.editable === true"
+          [disabled]="viewOnly || field.config?.editable === false"
+          [readonly]="viewOnly || field.config?.editable === false"
           [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
           [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
           [style]="{ minHeight: '2.5rem', height: '3.1rem' }">
@@ -129,7 +130,8 @@
           [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
           [placeholder]="field?.placeholder" [display]="'chip'" [filter]="true"
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
-          [disabled]="field.config?.editable === false"
+          [disabled]="viewOnly || field.config?.editable === false"
+          [readonly]="viewOnly || field.config?.editable === false"
           [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
           [style]="{ minHeight: '3.2rem', height: '3.2rem' }" />
       </ng-container>
@@ -265,7 +267,9 @@
                               [optionLabel]="column.options?.optionLabel" [optionValue]="column.options?.optionValue"
                               [placeholder]="column.placeholder" [filter]="true"
                               (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
-                              [appendTo]="'body'" [disabled]="column.config?.editable === false"
+                              [appendTo]="'body'" 
+                              [disabled]="viewOnly || column.config?.editable === false"
+                              [readonly]="viewOnly || column.config?.editable === false"
                               [ngClass]="getResponsiveColClass(column) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
                               [style]="{ minHeight: '2.5rem', height: '2.5rem' }"></p-dropdown>
                           </ng-container>
