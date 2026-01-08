@@ -63,18 +63,18 @@ export class MasterFormComponent implements OnInit {
       this.fields = this.configService.getFields(this.master) || [];
       this.initialValue = nav.extras.info['initialValue'] || this.selectedData || {};
       (this.fields as any[]).forEach((group: any) => {
-          (group.fields as any[]).forEach((field: any) => {
-            const idKey = field.config?.mappingIdKey || 'id';
-            const labelKey = field.options?.optionLabel || 'nameCode';
-            if (field.config?.type === 'multi-select') {
-              this.initialValue = this.handleMultiSelect(
-                this.initialValue,
-                field.name,
-                idKey,
-                labelKey
-              );
-            }
-          });
+        (group.fields as any[]).forEach((field: any) => {
+          const idKey = field.config?.mappingIdKey || 'id';
+          const labelKey = field.options?.optionLabel || 'nameCode';
+          if (field.config?.type === 'multi-select') {
+            this.initialValue = this.handleMultiSelect(
+              this.initialValue,
+              field.name,
+              idKey,
+              labelKey
+            );
+          }
+        });
       });
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
@@ -95,7 +95,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq','stock transfer',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
       );
 
@@ -144,13 +144,13 @@ export class MasterFormComponent implements OnInit {
         .filter(id => id !== undefined && id !== null)
         .map(String);
       if (labelKey) {
-        const derivedBase = idKey.endsWith('Id')? idKey.replace(/Id$/, '') : idKey;
+        const derivedBase = idKey.endsWith('Id') ? idKey.replace(/Id$/, '') : idKey;
         obj[`${arrayKey}Options`] = value.map(item => ({
           value: item?.[idKey],
           label: item?.[derivedBase]?.[labelKey],
           id: item?.[idKey],
           [labelKey]: item?.[derivedBase]?.[labelKey],
-          data: {...item?.[derivedBase], id: item?.[idKey], [labelKey]: item?.[derivedBase]?.[labelKey]}
+          data: { ...item?.[derivedBase], id: item?.[idKey], [labelKey]: item?.[derivedBase]?.[labelKey] }
         }));
       }
     }
@@ -195,8 +195,8 @@ export class MasterFormComponent implements OnInit {
           },
           prDetails: {
             include: {
-              itemSubGroup: {select : { nameCode: true } },
-              item: {select : { nameCode: true } },
+              itemSubGroup: { select: { nameCode: true } },
+              item: { select: { nameCode: true } },
               preferredVendor: { select: { nameCode: true } }
             }
           }
@@ -224,17 +224,17 @@ export class MasterFormComponent implements OnInit {
               vendor: { select: { nameCode: true, name: true, address1: true } }
             }
           },
-           rfqItem: {
+          rfqItem: {
             include: {
-                itemSubGroup: {select:{nameCode: true}},
-                item: {
-                    select: {
-                        nameCode: true,
-                        hsnSacCode: true,
-                    }
+              itemSubGroup: { select: { nameCode: true } },
+              item: {
+                select: {
+                  nameCode: true,
+                  hsnSacCode: true,
                 }
+              }
             }
-        }
+          }
         },
       }
     },
@@ -257,11 +257,11 @@ export class MasterFormComponent implements OnInit {
               lineStatus: { select: { codeValue: true } },
               itemSubGroup: { select: { nameCode: true } },
               item: {
-                    select: {
-                        nameCode: true,
-                        hsnSacCode: true,
-                    }
+                select: {
+                  nameCode: true,
+                  hsnSacCode: true,
                 }
+              }
             }
           }
         }
@@ -294,6 +294,39 @@ export class MasterFormComponent implements OnInit {
             }
           }
         }
+      }
+    },
+    'gsrn': {
+      endpoint: 'gsrn/details-gsrn',
+      payload: {
+        include: {
+          gsrnLot: {
+            include: {
+              item: { select: { nameCode: true } },
+            }
+          },
+          status: { select: { codeValue: true } },
+          gsrnSerial: {
+            include: {
+              item: { select: { nameCode: true } }
+            }
+          },
+          gsrnDetails: {
+            include: {
+              item: { select: { nameCode: true } },
+              itemStatus: { select: { codeValue: true } },
+              itemSubGroup: { select: { nameCode: true } },
+              invStatus: { select: { codeValue: true } },
+            }
+          },
+          vendor: { select: { nameCode: true } },
+          itemNature: { select: { codeValue: true } },
+          branch: { select: { nameCode: true } },
+          store: { select: { storeName: true } },
+          gsrnBasis: { select: { codeValue: true } },
+          po: { select: { poNumber: true } },
+          itemGroup: { select: { nameCode: true } },
+        },
       }
     }
   };

@@ -929,6 +929,13 @@ export class GsrnFormComponent implements OnInit {
       gsrnDetails = this.gsrnDetails.getRawValue();
       if (!gsrnDetails.length) return;
     }
+    for (let i = 0; i < this.gsrnDetails.length; i++) {
+      const row = this.gsrnDetails.at(i).value;
+      if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
+        this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+        return;
+      }
+    }
     const formValue = this.gsrnForm.getRawValue();
     const payload: any = {
       ...formValue,
