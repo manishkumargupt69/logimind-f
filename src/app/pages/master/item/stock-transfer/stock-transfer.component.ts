@@ -252,6 +252,10 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
+    if (selected?.status?.codeValue !== 'Submitted') {
+      this.utilityService.openSnackBar('Dispatch is allowed for Submitted status.');
+      return;
+    }
     this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
       state: {
         info: {
