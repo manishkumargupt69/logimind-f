@@ -295,39 +295,6 @@ export class MasterFormComponent implements OnInit {
           }
         }
       }
-    },
-    'gsrn': {
-      endpoint: 'gsrn/details-gsrn',
-      payload: {
-        include: {
-          gsrnLot: {
-            include: {
-              item: { select: { nameCode: true } },
-            }
-          },
-          status: { select: { codeValue: true } },
-          gsrnSerial: {
-            include: {
-              item: { select: { nameCode: true } }
-            }
-          },
-          gsrnDetails: {
-            include: {
-              item: { select: { nameCode: true } },
-              itemStatus: { select: { codeValue: true } },
-              itemSubGroup: { select: { nameCode: true } },
-              invStatus: { select: { codeValue: true } },
-            }
-          },
-          vendor: { select: { nameCode: true } },
-          itemNature: { select: { codeValue: true } },
-          branch: { select: { nameCode: true } },
-          store: { select: { storeName: true } },
-          gsrnBasis: { select: { codeValue: true } },
-          po: { select: { poNumber: true } },
-          itemGroup: { select: { nameCode: true } },
-        },
-      }
     }
   };
 

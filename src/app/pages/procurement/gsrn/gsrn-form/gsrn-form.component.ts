@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -63,7 +63,7 @@ export class GsrnFormComponent implements OnInit {
   serialRowIndex: number | null = null;
   serialDialogVisible: boolean = false;
   initialSerials: string[] = [];
-
+  @Input() selectedData: any = null;
   // Available inventory status ID
   private availableInventoryStatusId: number | null = null;
 
@@ -179,6 +179,14 @@ export class GsrnFormComponent implements OnInit {
     }
     if (info?.viewOnly) {
       this.isReadOnly = true;
+    }
+    let initialValue: any = null;
+    if (this.isEditMode && initialValue?.id) {
+      this.fetchAndPatchGsrn(initialValue.id);
+    }
+    if (this.selectedData.id) {
+      this.isReadOnly = true;
+      this.fetchAndPatchGsrn(this.selectedData.gsrnId);
     }
   }
   private fb = inject(FormBuilder);
@@ -928,13 +936,6 @@ export class GsrnFormComponent implements OnInit {
     } else {
       gsrnDetails = this.gsrnDetails.getRawValue();
       if (!gsrnDetails.length) return;
-    }
-    for (let i = 0; i < this.gsrnDetails.length; i++) {
-      const row = this.gsrnDetails.at(i).value;
-      if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
-        this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
-        return;
-      }
     }
     const formValue = this.gsrnForm.getRawValue();
     const payload: any = {
