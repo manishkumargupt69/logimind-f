@@ -94,7 +94,7 @@
       </app-contract-form>
     </div>
 
-     <div class="dialog-body" *ngIf="fromPage!='CONTRACT'">
+     <div class="dialog-body" *ngIf="fromPage!='CONTRACT' && fromPage!='GSRN'">
       <app-master-form
         [selectedData]="selectedRow"
         [masterType]="masterType"
@@ -103,7 +103,13 @@
         >
       </app-master-form>
     </div>
-    
+
+    <div class="dialog-body" *ngIf="fromPage==='GSRN'">
+      <app-gsrn-form
+        [selectedData]="selectedRow"
+      ></app-gsrn-form>
+    </div>
+
     <ng-template pTemplate="footer">
       <p-button 
         label="Close" 
