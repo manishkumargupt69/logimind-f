@@ -23,6 +23,8 @@ import { ServiceEditComponent } from './service-master/service-edit.component';
 import { JobMasterEditComponent } from './job/job-master-edit/job-master-edit.component';
 import { EmployeeComponent } from "./employee/employee.component";
 import { ChangeLogConfigurationComponent } from "./change-log-configuration/change-log-configuration.component";
+import { CarrierComponent } from "./carrier/carrier.component";
+import { ScheduleComponent } from "./schedule/schedule.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -213,5 +215,27 @@ export const CONFIG_ROUTES: Routes = [
         path: 'change-log-configuration',
         data: { breadcrumb: 'Change Log Configuration' },
         component: ChangeLogConfigurationComponent
-    }
+    },
+    {
+        path: 'carrier',
+        data: { breadcrumb: 'Carrier Master' },
+        component: CarrierComponent
+    },
+    {
+        path: 'carrier/carrier-form',
+        data: { breadcrumb: 'Carrier Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+        {
+        path: 'schedule',
+        data: { breadcrumb: 'Schedule Master' },
+        component: ScheduleComponent
+    },
+    {
+        path: 'schedule/schedule-form',
+        data: { breadcrumb: 'Schedule Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
 ]

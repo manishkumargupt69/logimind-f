@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
+import { group } from '@angular/animations';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -5520,6 +5521,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Branch Name',
+              transformType: 'capitalizeWithNumbers',
               specialCase: './-_'
             },
             {
@@ -16152,7 +16154,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: false,
+                editable: true,
                 validations: {
                   required: true
                 },
@@ -16345,11 +16347,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   min: 0,
-                  pattern: '^\\d*(\\.\\d+)?$'
+                  pattern: '^\\d*(\\.\\d+)?$',
+                  required: true
                 },
                 errorMessages: {
                   min: 'Fuel Average Km Per Litre must be at least 0',
-                  pattern: 'Fuel Average Km Per Litre must be a valid number'
+                  pattern: 'Fuel Average Km Per Litre must be a valid number',
+                  required: 'Fuel Average Km Per Litre is required'
                 }
               },
               placeholder: 'e.g. 12.5',
@@ -16364,10 +16368,12 @@ export class MasterFieldConfigService {
                 step: 'any',
                 editable: true,
                 validations: {
+                  required: true,
                   min: 0,
                   pattern: '^\\d*(\\.\\d+)?$'
                 },
                 errorMessages: {
+                  required: 'Cash Per Km is required',
                   min: 'Cash Per Km must be at least 0',
                   pattern: 'Cash Per Km must be a valid number'
                 }
@@ -16413,6 +16419,575 @@ export class MasterFieldConfigService {
               specialCase: ".,-",
               transformType: 'capitalize'
             },
+          ]
+        }
+      ]
+    }
+    if (master === 'carrier') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Carrier Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Carrier name is required',
+                }
+              },
+              transformType: 'capitalizeWithNumber',
+              placeholder: 'Enter Carrier Name'
+            },
+            {
+              name: 'carrierTypeId',
+              label: 'Carrier Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a carrier type'
+                }
+              },
+              placeholder: 'Select a carrier type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                params: {},
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc',
+                  filters: { codeType: 'Carrier Type' }
+                }
+              }
+            }
+          ]
+        },
+        {
+          group: 'Contact Information',
+          fields: [
+            {
+              name: 'contactPerson',
+              label: 'Contact Person Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                },
+                errorMessages: {
+                  required: 'Contact person name is required',
+                  pattern: 'Contact person name can only contain letters, spaces, hyphens, underscores, and dots'
+                }
+              },
+              placeholder: 'Enter Contact Person Name',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: './-_'
+            },
+            {
+              name: 'phone',
+              label: 'Phone',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  required: 'Phone number is required',
+                  pattern: 'Phone number must start with 6, 7, 8, or 9',
+                  minlength: 'Phone number must be exactly 10 digits',
+                  maxlength: 'Phone number must be exactly 10 digits'
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 9876543210',
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                  pattern: 'Please enter a valid email address format'
+                }
+              },
+              placeholder: 'e.g. example@email.com',
+            },
+            {
+              name: 'address',
+              label: 'Address',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                },
+                errorMessages: {
+                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              placeholder: "e.g. 123 Main St, Apt 4B",
+              specialCase: "-./#&, ()'"
+            }
+          ]
+        }
+      ]
+    }
+
+    if (master === 'schedule') {
+      return [
+        {
+          group: 'Transport Details',
+          fields: [
+            {
+              name: 'transportModeId',
+              label: 'Transport Mode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a transport mode'
+                }
+              },
+              placeholder: 'Select a transport mode',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                params: {},
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc',
+                  filters: { codeType: 'TransportModeId' }
+                }
+              }
+            },
+            {
+              name: 'carrierId',
+              label: 'Carrier',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a carrier'
+                }
+              },
+              placeholder: 'Select a carrier',
+              options: {
+                type: 'dynamic',
+                endpoint: 'carrier/search-carrier',
+                params: {},
+                optionLabel: 'name',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc',
+                }
+              }
+            },
+            {
+              name: 'scheduleTypeId',
+              label: 'Schedule Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a schedule type'
+                }
+              },
+              placeholder: 'Select a schedule type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                params: {},
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc',
+                  filters: { codeType: 'Schedule Type' }
+                }
+              }
+            },
+            {
+              name: 'vehicleTypeId',
+              label: 'Vehicle Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a vehicle type'
+                }
+              },
+              placeholder: 'Select a vehicle type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicleType/search-vehicleType',
+                params: {},
+                optionLabel: 'vehicleType',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'vehicleType',
+                  sortOrder: 'asc',
+                }
+              }
+            },
+            {
+              name: 'vendorId',
+              label: 'Vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a vendor'
+                }
+              },
+              placeholder: 'Select a Vendor',
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'preferred',
+              label: 'Preferred',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Enter Remarks',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: ".,-'/()&"
+            }
+          ]
+        },
+        {
+          group: 'Capacity Information',
+          fields: [
+            {
+              name: 'capacity',
+              label: 'Capacity',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Capacity must be at least 0',
+                  required: 'Capacity is required',
+                  pattern: 'Capacity must be a valid number'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'capacityAvailable',
+              label: 'Capacity Available',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Capacity Available must be at least 0',
+                  pattern: 'Capacity Available must be a valid number',
+                  required: 'Capacity Available is required'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'bookedCapacity',
+              label: 'Booked Capacity',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Booked Capacity must be at least 0',
+                  pattern: 'Booked Capacity must be a valid number',
+                  required: 'Booked Capacity is required'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            },
+            {
+              name: 'bookedRate',
+              label: 'Booked Rate',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  min: 'Booked Rate must be at least 0',
+                  pattern: 'Booked Rate must be a valid number',
+                  required: 'Booked Rate is required'
+                }
+              },
+              placeholder: 'e.g. 12.5',
+              specialCase: '.'
+            }
+          ]
+        },
+        {
+          group: 'Schedule Days',
+          fields: [
+            {
+              name: 'monday',
+              label: 'Monday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'tuesday',
+              label: 'Tuesday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'wednesday',
+              label: 'Wednesday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'thursday',
+              label: 'Thursday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'friday',
+              label: 'Friday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'saturday',
+              label: 'Saturday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'sunday',
+              label: 'Sunday',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            }
+          ]
+        },
+        {
+          group: 'Route & Timing',
+          fields: [
+            {
+              name: 'fromShipPointId',
+              label: 'From ShipPoint',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a from ship point'
+                }
+              },
+              placeholder: 'Select a from ship point',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'departureTime',
+              label: 'Departure Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Departure Date is required'
+                }
+              },
+              placeholder: 'Departure Date'
+            },
+            {
+              name: 'toShipPointId',
+              label: 'To ShipPoint',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a to ship point'
+                }
+              },
+              placeholder: 'Select a to ship point',
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'arrivalTime',
+              label: 'Arrival Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                minDate: new Date(),
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Arrival Date is required'
+                }
+              },
+              placeholder: 'Arrival Date'
+            },
+            {
+              name: 'transitTimeHours',
+              label: 'Transit Time (Hours)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Transit Time is required'
+                },
+              },
+              placeholder: 'Enter Transit Time in Hours'
+            }
           ]
         }
       ]
