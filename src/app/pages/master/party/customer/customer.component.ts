@@ -76,7 +76,6 @@ export class CustomerComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        shipPoint: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
