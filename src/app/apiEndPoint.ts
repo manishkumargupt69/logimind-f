@@ -507,7 +507,7 @@ export const PR_ENDPOINTS = {
     DELETE: 'pr/delete-pr',
     GET_DETAIL: 'pr/details-pr',
     GET_UNIQUE_ITEM_GROUP: 'pr/uniqueItemGroup',
-    GET_APPROVED_PR : 'pr/approved-pr'
+    GET_APPROVED_PR: 'pr/approved-pr'
 
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
@@ -682,7 +682,7 @@ export const CHANGE_LOG_CONFIG_ENDPOINTS = {
 };
 export const GET_TABLE_SETTINGS = {
     GET_ALL: `tableSetting/search-tableSetting`,
-    GET_DETAIL : `tableSetting/get-effective-setting`
+    GET_DETAIL: `tableSetting/get-effective-setting`
 }
 export const DAILY_FUEL_RATE_ENDPOINTS = {
     GET_ALL: 'dailyFuelRate/search-dailyFuelRate',
@@ -705,3 +705,17 @@ export const VEHICLE_EVENT_ENDPOINTS = {
     DELETE: `vehicleEvent/delete-vehicleEvent`,
     GET_DETAIL: `vehicleEvent/details-vehicleEvent`
 };
+export const CARRIER_ENDPOINTS = {
+    ADD: `carrier/add-carrier`,
+    GET_ALL: `carrier/search-carrier`,
+    UPDATE: `carrier/update-carrier`,
+    DELETE: `carrier/delete-carrier`,
+    GET_DETAIL: `carrier/details-carrier`
+}
+export const SCHEDULE_ENDPOINTS = {
+    ADD: `schedule/add-schedule`,
+    GET_ALL: `schedule/search-schedule`,
+    UPDATE: `schedule/update-schedule`,
+    DELETE: `schedule/delete-schedule`,
+    GET_DETAIL: `schedule/details-schedule`
+}

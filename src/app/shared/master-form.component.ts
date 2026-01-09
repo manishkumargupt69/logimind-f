@@ -93,7 +93,7 @@ export class MasterFormComponent implements OnInit {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component',
           'language', 'financialYear', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
@@ -478,7 +478,9 @@ export class MasterFormComponent implements OnInit {
       'gsrn': '/procurement/gsrn',
       'dailyFuelRate': '/master/party/daily-fuel-rate',
       'tripAdvanceBudgetMatrix': '/master/party/trip-advance-budget-matrix',
-      'stock transfer': '/master/item/stock-transfer'
+      'stock transfer': '/master/item/stock-transfer',
+      'carrier': '/master/config/carrier',
+      'schedule': '/master/config/schedule',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
