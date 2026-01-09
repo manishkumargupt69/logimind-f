@@ -603,7 +603,7 @@
                 </div>
 
 
-              <div class="form-field full-width" *ngIf="isFieldVisible('BookingService')">
+              <div class="form-field full-width" *ngIf="false && isFieldVisible('BookingService')">
                 <label for="BookingService">
                   Additional Services <span class="required" *ngIf="isFieldRequired('BookingService')">*</span>
                 </label>
@@ -612,7 +612,7 @@
                   [options]="BookingServiceOptions" 
                   formControlName="BookingService"
                   placeholder="Select Additional Services"
-                    class="w-full"
+                  class="w-full"
                   [showClear]="!isReadOnly"
                   [disabled]="isReadOnly"
                   [readonly]="isReadOnly"
@@ -653,9 +653,174 @@
                   </div>
                 </div>
               </div>
-
-             
             </div>
+
+            <!-- Additional Services Table Container -->
+            <div *ngIf="isFieldVisible('BookingService')" class="bg-white rounded-lg overflow-hidden border border-gray-200 mt-2">
+              <div class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+                <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+                  <i class="pi pi-briefcase"></i>
+                  Additional Services
+                </h3>
+                <button 
+                  *ngIf="!isReadOnly" 
+                  pButton 
+                  type="button"
+                  [disabled]="!bookingForm.get('transportSubServiceId')?.value"
+                  label="Add Additional Service" 
+                  icon="pi pi-plus"
+                  class="p-button-primary p-button-sm"
+                  (click)="addBookingService({})">
+                </button>
+              </div>
+
+              <!-- Table Container -->
+              <div class="overflow-auto max-h-[500px]">
+                <table class="w-full min-w-full divide-y divide-gray-200" *ngIf="bookingServiceArray.length > 0; else noServices">
+                  <thead class="bg-blue-600 sticky top-0 z-10">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 60px;">
+                        #
+                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 250px;">
+                        Service
+                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 250px;">
+                        Sub Service
+                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+                        Jobs
+                      </th>
+                      <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider" style="width: 100px;">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="BookingService" class="bg-white divide-y divide-gray-200">
+                    <tr *ngFor="let serviceForm of bookingServiceArray.controls; let idx = index" 
+                        [formGroupName]="idx"
+                        class="table-service-row hover:bg-gray-50 transition-colors duration-150"
+                        [attr.draggable]="!isReadOnly"
+                        (dragstart)="onTableRowDragStart($event, idx)"
+                        (dragover)="onTableRowDragOver($event)"
+                        (drop)="onTableRowDrop($event, idx)"
+                        (dragenter)="onTableRowDragEnter($event)"
+                        (dragleave)="onTableRowDragLeave($event)"
+                        (dragend)="onTableRowDragEnd($event)">
+
+                      <!-- Serial Number with Drag Handle -->
+                      <td class="px-4 py-3 border-r border-gray-200 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                          <i *ngIf="!isReadOnly" class="pi pi-bars table-drag-handle text-gray-400"></i>
+                          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold">
+                            {{ idx + 1 }}
+                          </span>
+                        </div>
+                      </td>
+
+                      <!-- Service Dropdown -->
+                      <td class="px-4 py-3 border-r border-gray-200">
+                        <p-select 
+                          [options]="BookingServiceOptions" 
+                          formControlName="serviceId"
+                          optionLabel="label" 
+                          optionValue="value"
+                          [readonly]="isReadOnly || disableServiceRow(idx)"
+                          [disabled]="isReadOnly || disableServiceRow(idx)"
+                          placeholder="Select Service"
+                          [appendTo]="'body'"
+                          [style]="{ width: '100%' }"
+                          [filter]="true"
+                          [showClear]="!isReadOnly && !disableServiceRow(idx)"
+                          (onChange)="onAdditionalServiceChange(idx)"
+                          class="w-full">
+                        </p-select>
+                        <div class="text-xs text-red-500 mt-1" 
+                            *ngIf="serviceForm.get('service')?.invalid && serviceForm.get('service')?.touched">
+                          Service is required
+                        </div>
+                      </td>
+
+                      <!-- Sub Service Dropdown -->
+                      <td class="px-4 py-3 border-r border-gray-200">
+                        <p-select 
+                          [options]="getSubServiceOptions(idx)" 
+                          formControlName="subServiceId"
+                          optionLabel="label" 
+                          optionValue="value"
+                          [readonly]="isReadOnly || disableServiceRow(idx)"
+                          [disabled]="isReadOnly || !serviceForm.get('serviceId')?.value || disableServiceRow(idx)"
+                          placeholder="Select Sub Service"
+                          [appendTo]="'body'"
+                          [style]="{ width: '100%' }"
+                          [filter]="true"
+                          [showClear]="!isReadOnly && !disableServiceRow(idx)"
+                          (onChange)="onAdditionalSubServiceChange(idx)"
+                          class="w-full">
+                        </p-select>
+                        <div class="text-xs text-red-500 mt-1" 
+                            *ngIf="serviceForm.get('subServiceId')?.invalid && serviceForm.get('subServiceId')?.touched">
+                          Sub Service is required
+                        </div>
+                      </td>
+
+                      <!-- Jobs Multi-Select -->
+                      <td class="px-4 py-3 border-r border-gray-200">
+                        <p-multiSelect 
+                          [options]="getJobOptions(idx)" 
+                          formControlName="bookingServiceJob"
+                          optionLabel="label" 
+                          optionValue="value"
+                          [readonly]="isReadOnly||disableServiceRow(idx)"
+                          (onChange)="onAdditionalJobsChange()"
+                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value || disableServiceRow(idx)"
+                          placeholder="Select Jobs"
+                          [appendTo]="'body'"
+                          [style]="{ width: '100%' }"
+                          [filter]="true"
+                          [showClear]="!isReadOnly && !disableServiceRow(idx)"
+                          display="chip"
+                          class="w-full">
+                        </p-multiSelect>
+                        <div class="text-xs text-red-500 mt-1" 
+                            *ngIf="serviceForm.get('bookingServiceJob')?.invalid && serviceForm.get('bookingServiceJob')?.touched">
+                          At least one job is required
+                        </div>
+                      </td>
+
+                      <!-- Delete Button -->
+                      <td class="px-4 py-3 text-center">
+                        <button 
+                          *ngIf="!isReadOnly" 
+                          pButton 
+                          type="button" 
+                          [disabled]="disableServiceRow(idx)"
+                          icon="pi pi-trash"
+                          class="p-button-danger p-button-sm hover:scale-96 active:scale-95 transition-transform duration-200"
+                          pTooltip="Remove Service"
+                          tooltipPosition="left"
+                          (click)="removeBookingService(idx)">
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Empty State -->
+                <ng-template #noServices>
+                  <div class="flex flex-col items-center justify-center text-gray-500 py-12">
+                    <svg class="w-16 h-16 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                      </path>
+                    </svg>
+                    <p class="text-sm font-medium">No services added yet</p>
+                    <p class="text-xs mt-1">Click "Add Service" to get started</p>
+                  </div>
+                </ng-template>
+              </div>
+            </div>
+
           </div>
 
           <!-- Step 2: Goods Information -->
@@ -2214,7 +2379,8 @@
   ></p-confirmDialog>
 
   <p-dialog
-      header="Add Consignor/Consignee"
+      header="Add Form"
+      *ngIf="showAddConsignorConsigneeDialog"
       [(visible)]="showAddConsignorConsigneeDialog"
       [modal]="true"
       [closable]="true"

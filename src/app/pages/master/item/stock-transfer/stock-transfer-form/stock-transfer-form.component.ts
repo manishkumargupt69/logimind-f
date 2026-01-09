@@ -608,7 +608,6 @@ export class StockTransferFormComponent implements OnInit {
         let serialNumber = false;
         if (row.itemId && this.itemOptions && this.itemOptions.length) {
             const found = this.itemOptions.find((item: any) => item.value === row.itemId);
-            console.log('Found item for itemId', row.itemId, found);
             if (found && found.label) itemLabel = found.label;
             if (found && found.fullData) serialNumber = found.fullData.serialNumber || false; // Add this
         }
@@ -654,7 +653,6 @@ export class StockTransferFormComponent implements OnInit {
             return;
         }
         const selectedItem = this.itemOptions.find((item: any) => item.value === itemId);
-        console.log('Selected Item:', selectedItem);
         if (selectedItem && selectedItem.fullData) {
             const data = selectedItem.fullData;
             this.stockTransferDetailsForm.patchValue({

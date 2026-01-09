@@ -2544,8 +2544,8 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Process Scope',
               options: {
                 type: 'static',
-                data:[{ label: 'ENTITY_LEVEL', value: 'ENTITY_LEVEL' },
-                      { label: 'PROCESS_LEVEL', value: 'PROCESS_LEVEL' }],
+                data: [{ label: 'ENTITY_LEVEL', value: 'ENTITY_LEVEL' },
+                { label: 'PROCESS_LEVEL', value: 'PROCESS_LEVEL' }],
                 optionLabel: 'label',
                 optionValue: 'value'
               }
@@ -6037,7 +6037,7 @@ export class MasterFieldConfigService {
               name: 'additionalName',
               label: 'Name',
               colClass: 'col-span-3',
-              showWhen: { noneOf: [{field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37'},{field: 'typeId', value: ''}] },
+              showWhen: { noneOf: [{ field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' }, { field: 'typeId', value: '' }] },
               config: {
                 type: 'text',
                 editable: true,
@@ -6115,7 +6115,7 @@ export class MasterFieldConfigService {
                 payload: { sortBy: 'nameCode', sortOrder: 'asc' },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
-              }            
+              }
             }
           ]
         },
@@ -8301,6 +8301,31 @@ export class MasterFieldConfigService {
                 endpoint: 'accountMaster/search-account-master',
                 payload: { page: 1, limit: 50, sortBy: 'accountLedgerName', sortOrder: 'asc' },
                 optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'paymentTermId',
+              label: 'Payment Term',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Payment term is required'
+              },
+              placeholder: 'Select Payment Term',
+              options: {
+                payload: {
+                  sortBy: 'name', sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'paymentTerm/search-paymentTerm',
+                optionLabel: 'name',
                 optionValue: 'id'
               }
             },
@@ -14659,7 +14684,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Item Nature',
               options: {
                 payload: {
-                  filters: { codeType: 'ItemNature' },
+                  filters: { codeType: 'GoodsService' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },

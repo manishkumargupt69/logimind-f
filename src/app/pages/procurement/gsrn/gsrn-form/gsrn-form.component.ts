@@ -929,11 +929,27 @@ export class GsrnFormComponent implements OnInit {
     if (!this.gsrnForm.valid) return;
     let gsrnDetails: any[] = [];
     if (this.gsrnForm.get('isPo')?.value) {
+      // Serial number required validation for PO mode
+      for (let i = 0; i < this.poDetailsTable.length; i++) {
+        const ctrl = this.poDetailsTable.at(i);
+        if (this.isSerialRequired(ctrl) && (!ctrl.get('serialNo')?.value || !Array.isArray(ctrl.get('serialNo')?.value) || ctrl.get('serialNo')?.value.length === 0)) {
+          this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+          return;
+        }
+      }
       gsrnDetails = this.poDetailsTable.controls.map(ctrl => {
         const { item, itemLabel, ...rest } = ctrl.getRawValue();
         return rest;
       });
     } else {
+      // Serial number required validation for non-PO mode
+      for (let i = 0; i < this.gsrnDetails.length; i++) {
+        const ctrl = this.gsrnDetails.at(i);
+        if (this.isSerialRequired(ctrl) && (!ctrl.get('serialNo')?.value || !Array.isArray(ctrl.get('serialNo')?.value) || ctrl.get('serialNo')?.value.length === 0)) {
+          this.utilityService.openSnackBar('Please add serial numbers for all required items before submitting.');
+          return;
+        }
+      }
       gsrnDetails = this.gsrnDetails.getRawValue();
       if (!gsrnDetails.length) return;
     }
