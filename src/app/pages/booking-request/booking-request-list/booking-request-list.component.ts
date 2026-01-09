@@ -51,6 +51,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showConfirmBr = true;
+  enableConfirmBr =  false;
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
@@ -105,6 +106,14 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.loadBookingStatus()
     this.setToolbarPermissions();
 
+  }
+
+  onSelectionChange(selected: any) {
+    this.selectedRow = selected;
+    if(Array.isArray(selected) && selected.length > 1){
+      return this.utilityService.openSnackBar('Please Select Single record only.');
+    }
+    this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
   }
 
   buildPayload(extra = {}) {
