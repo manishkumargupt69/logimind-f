@@ -161,7 +161,7 @@ export class RfqComponent {
         rfqSupplier: {
           include: {
             rfqResponse: true,
-            vendor: { select: { nameCode: true, name: true, address1: true, vendorRating:{select:{codeValue:true} } }}
+            vendor: { select: { paymentTermId: true, nameCode: true, name: true, address1: true, vendorRating: { select: { codeValue: true } } } }
           }
         },
         prRfqLinks: {
@@ -170,15 +170,15 @@ export class RfqComponent {
           }
         },
         rfqItem: {
-            include: {
-                itemSubGroup: {select:{nameCode: true}},
-                item: {
-                    select: {
-                        nameCode: true,
-                        hsnSacCode: true,
-                    }
-                }
+          include: {
+            itemSubGroup: { select: { nameCode: true } },
+            item: {
+              include: {
+                hsnSacCode: { select: { hsnSacCode: true, gstRate: true } },
+                goodsService: { select: { codeValue: true } }
+              }
             }
+          }
         }
       },
       ...extra
@@ -379,7 +379,7 @@ export class RfqComponent {
     const PODetails = checkedItems.map((item: any, idx: number) => {
       const supplier = this.selectedVendors[item.itemId];
       let response = supplier.rfqResponse?.find((r: any) => r.itemId === item.itemId);
-      let unitRate = response?.price / item.quantity || 0;
+      let unitRate = response?.price && item.quantity ? Number((response.price / item.quantity).toFixed(2)) : 0;
       let amountWithoutTax = response?.price || 0;
       let taxRate = item?.item?.hsnSacCode?.gstRate || 0;
       let igst = 0, cgst = 0, sgst = 0;
@@ -394,8 +394,8 @@ export class RfqComponent {
       return {
         srNumber: idx + 1,
         vendorId: supplier.vendorId,
-        vendorCode: supplier.vendorCode,
-        vendoraddress: supplier.vendorAddress || supplier.vendor?.address1 || '',
+        vendorCode: supplier.vendor?.name || '',
+        vendoraddress: supplier.vendor?.address1 || '',
         itemId: item.itemId,
         itemCode: item.itemCode,
         itemName: item?.item?.nameCode || '',
@@ -413,6 +413,14 @@ export class RfqComponent {
       };
     });
 
+    // Get itemNatureId from the first checked item's goodsServiceId
+    let itemNatureId = '';
+    if (checkedItems.length > 0 && checkedItems[0]?.item?.goodsServiceId) {
+      itemNatureId = checkedItems[0].item.goodsServiceId;
+    } else if (this.selectedRfq?.goodsServiceId) {
+      itemNatureId = this.selectedRfq.goodsServiceId;
+    }
+
     // Build top-level PO payload
     const payload = {
       poDate: new Date().toISOString(),
@@ -420,6 +428,8 @@ export class RfqComponent {
       rfqId: selectedSupplier?.RFQId,
       itemGroupId: this.selectedRfq?.itemGroupId || '',
       poAmount: poAmount,
+      itemNatureId: itemNatureId,
+      paymentTermId: selectedSupplier?.vendor?.paymentTermId || '',
       remarks: '',
       PODetails
     };

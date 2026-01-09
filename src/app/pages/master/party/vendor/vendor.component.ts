@@ -75,6 +75,7 @@ export class VendorComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
+        paymentTerm: { select: { name: true } },
         account: { select: { accountLedgerName: true } },
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
