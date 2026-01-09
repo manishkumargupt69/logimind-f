@@ -1908,3 +1908,42 @@
     font-size: 0.75rem;
   }
 }
+
+/* Table Row Drag and Drop Styles */
+.table-service-row[draggable="true"] {
+  cursor: move;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.table-service-row.table-row-drag-over {
+  background-color: #e0f2fe !important;
+  border-top: 2px solid #3b82f6;
+  border-bottom: 2px solid #3b82f6;
+}
+
+.table-service-row[draggable="false"] {
+  cursor: not-allowed;
+}
+
+.table-drag-handle {
+  cursor: grab;
+  transition: color 0.2s ease;
+}
+
+.table-drag-handle:hover {
+  color: #3b82f6;
+}
+
+.table-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Smooth transition for row reordering */
+.table-service-row {
+  transition: all 0.3s ease;
+}
+
+/* Optional: Add a visual indicator when dragging */
+.table-service-row[draggable="true"]:active {
+  cursor: grabbing;
+}

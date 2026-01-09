@@ -346,6 +346,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() moduleName!: string;
   @Input() componentName!: string;
   @Input() showConfirmBr = false;
+  @Input() enableConfirmBr = false;
   @Input() showConfirmCn = false;
   @Input() showAddApproval = false;
   @Input() enableAddApproval = false;
@@ -1098,12 +1099,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   get enableView() {
-    if (Array.isArray(this.selectedRow)) {
-      return this.selectedRow.length === 1;
-    }
-    return !!this.selectedRow;
-  }
-  get enableConfirmBr() {
     if (Array.isArray(this.selectedRow)) {
       return this.selectedRow.length === 1;
     }
