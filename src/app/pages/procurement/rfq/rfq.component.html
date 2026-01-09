@@ -1,119 +1,118 @@
 <app-master-list
   [tableKey]="'RFQ'"
-
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-(view)="viewData($event)"
-[showActionToolbar]="true"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[showPagination]="true"
-[exportFn]="exportFn"
-(payloadChange)="onTablePayload($event)"
-[showAdd]="showAdd"
-[showEdit]="showEdit"
-[showDelete]="showDelete"
-[showView]="showView"
-[showAddPo]="showAddPo"
-[enableAddPo]="enableAddPo"
-(addPo)="onAddPo()"
-[moduleName]="moduleName"
-[componentName]="componentName"
-(selectionChange)="onSelectionChange($event)">
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [showAddPo]="showAddPo"
+  [enableAddPo]="enableAddPo"
+  (addPo)="onAddPo()"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  (selectionChange)="onSelectionChange($event)">
 </app-master-list>
+
 <p-confirmDialog></p-confirmDialog>
-<p-dialog  [(visible)]="showPoDialog" [modal]="true" [style]="{width: '1200px', minWidth: '800px', maxWidth: '98vw'}" [maximizable]="true">
-  <div class="po-dialog-content" style="padding-top:0.5rem;">
-  <div class="po-header-bar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px 10px 0 0; padding: 0.4rem 1.5rem 0.4rem 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem;">
-      <i class="pi pi-shopping-cart" style="font-size:1.5rem; color:#ffd700;"></i>
-      <span style="font-size:1.25rem; font-weight:700; letter-spacing:0.5px;">Create Purchase Order</span>
+
+<p-dialog [(visible)]="showPoDialog" [modal]="true" [styleClass]="'po-dialog'" [maximizable]="true">
+  <div class="po-dialog-content">
+    <div class="po-header-bar">
+      <i class="pi pi-shopping-cart po-header-icon"></i>
+      <span class="po-header-title">Create Purchase Order</span>
     </div>
-    <div class="po-rfq-info" style="margin-bottom: 1.1rem; background: #f4f7fa; border: 1px solid #e0e6ed; border-radius: 0 0 10px 10px; padding: 1.1rem 2rem 1rem 2rem; display: flex; flex-wrap: wrap; gap: 2.2rem; align-items: flex-start; box-shadow: 0 2px 8px #0001;">
-      <div style="min-width:180px; margin-bottom:0.5rem;">
-        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">RFQ No:</span>
-        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.rfqNumber}}</span>
+
+    <div class="po-rfq-info">
+      <div class="po-rfq-info-item">
+        <span class="po-rfq-label">RFQ No:</span>
+        <span class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span>
       </div>
-      <div style="min-width:180px; margin-bottom:0.5rem;">
-        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">RFQ Code:</span>
-        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.rfqCode}}</span>
+      <div class="po-rfq-info-item">
+        <span class="po-rfq-label">Department:</span>
+        <span class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span>
       </div>
-      <div style="min-width:180px; margin-bottom:0.5rem;">
-        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Department:</span>
-        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.department?.nameCode}}</span>
+      <div class="po-rfq-info-item">
+        <span class="po-rfq-label">Item Group:</span>
+        <span class="po-rfq-value">{{selectedRfq?.itemGroup?.nameCode}}</span>
       </div>
-      <div style="min-width:180px; margin-bottom:0.5rem;">
-        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Item Group:</span>
-        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.itemGroup?.nameCode}}</span>
+      <div class="po-rfq-info-item">
+        <span class="po-rfq-label">Delivery Location:</span>
+        <span class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span>
       </div>
-      <div style="min-width:200px; margin-bottom:0.5rem;">
-        <span style="color:#1976d2; font-weight:600; letter-spacing:0.5px;">Delivery Location:</span>
-        <span style="font-size:1.08em; font-weight:500; margin-left:0.5em;">{{selectedRfq?.deliveryLocation?.nameCode}}</span>
-      </div>
-    
     </div>
+
     <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.rfqSupplier?.length; else noData">
-      <div style="margin-bottom: 0.5rem; color: #d32f2f; font-size: 0.98em; font-weight: 500;">
+      <div class="po-instruction-text">
         * Please select item(s) first, then select vendor. Vendor selection will be applied to all selected items.
       </div>
-  <div style="overflow-x:auto; max-width:100vw; max-height:70vh; overflow-y:auto;">
-  <table class="po-vendor-table" style="min-width:1115px; width:auto; table-layout:auto;">
+
+      <div class="po-table-wrapper">
+        <table class="po-vendor-table">
           <thead>
             <tr>
-              <th></th>
-              <th>Item Code</th>
-              <th>Description</th>
-              <th>Qty</th>
-              <th>UOM</th>
+              <th class="po-th-checkbox"></th>
+              <th class="po-th-item-code">Item Code</th>
+              <th class="po-th-description">Description</th>
+              <th class="po-th-qty">Qty</th>
+              <th class="po-th-uom">UOM</th>
               <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
-                <th style="min-width:180px; text-align:center;">
-                  {{supplier.vendorName || supplier.vendor?.name || '-'}}<br>
-                  <span style="font-size:12px; color:#888;">{{supplier.vendorCode || supplier.vendor?.code}}</span>
+                <th class="po-th-vendor">
+                  <div class="po-vendor-name">{{supplier.vendorName || supplier.vendor?.name || '-'}}</div>
+                  <div class="po-vendor-code">{{supplier.vendorCode || supplier.vendor?.code}}</div>
                 </th>
               </ng-container>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let item of selectedRfq.rfqItem; let i = index">
-              <td>
+              <td class="po-td-checkbox">
                 <input type="checkbox"
+                  class="po-item-checkbox"
                   [(ngModel)]="selectedItems[item.itemId]"
                   (change)="onItemCheckboxChange(item)"
-                  style="width:1.3em; height:1.3em; accent-color:#1976d2; margin-right:0.2em;"
                 />
               </td>
-              <td>{{item.itemCode}}</td>
-              <td>{{item.itemDescription}}</td>
-              <td>{{item.quantity}}</td>
-              <td>{{item.uom}}</td>
+              <td class="po-td-item-code">{{item.itemCode}}</td>
+              <td class="po-td-description">{{item.itemDescription}}</td>
+              <td class="po-td-qty">{{item.quantity}}</td>
+              <td class="po-td-uom">{{item.uom}}</td>
               <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
-                <td style="text-align:center; min-width:180px; padding:0.5rem;">
-                  <div style="background:#f8f9fa; border-radius:10px; box-shadow:0 1px 4px #0001; padding:0.7rem 0.7rem; margin-bottom:0.1rem; display:flex; flex-direction:row; align-items:center; min-height:70px; justify-content:center; gap:1.1em;">
-                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
+                <td class="po-td-vendor">
+                  <div class="po-vendor-info-card">
+                    <span class="po-price-badge">
                       ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
                     </span>
-                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
-                     Rank:{{ getSupplierScoreRanking(supplier, item) }}
+                    <span class="po-rank-badge">
+                      Rank:{{ getSupplierScoreRanking(supplier, item) }}
                     </span>
-                    <span style="color:#174ea6; background:#e3eafd; font-size:1.13em; font-weight:800; border-radius:6px; padding:0.18em 1em; box-shadow:0 1px 2px #174ea622; letter-spacing:0.3px; display:inline-flex; align-items:center; white-space:nowrap;">
+                    <span class="po-rating-badge">
                       Rating:{{ getSupplierRating(supplier) }}
                     </span>
-                    <label style="display:flex; align-items:center; cursor:pointer; gap:0.6em; background:#fff; border-radius:5px; box-shadow:0 1px 4px #b6c6e633; padding:0.13em 0.5em; border:1px solid #e3eafd; margin:0;">
+                    <label class="po-vendor-select-label">
                       <input type="radio"
+                        class="po-vendor-radio"
                         name="vendorSelect{{i}}"
                         [value]="supplier"
                         [(ngModel)]="selectedVendors[item.itemId]"
                         [disabled]="!selectedItems[item.itemId]"
-                        style="width:1.7em; height:1.7em; cursor:pointer; accent-color:#1976d2; box-shadow:0 1px 4px #1976d233;"
                       />
-                      <span style="font-size:1.05em; color:#1976d2; font-weight:600; user-select:none;">Select</span>
+                      <span class="po-select-text">Select</span>
                     </label>
                   </div>
                 </td>
@@ -123,10 +122,12 @@
         </table>
       </div>
     </div>
+
     <ng-template #noData>
       <div class="po-no-vendors">No items or suppliers found for this RFQ.</div>
     </ng-template>
-    <div class="po-dialog-actions" style="margin-top:2rem;">
+
+    <div class="po-dialog-actions">
       <button class="po-btn po-btn-cancel" (click)="showPoDialog=false">Cancel</button>
       <button class="po-btn po-btn-save" [disabled]="!isSelectionValid()" (click)="savePoSelection()">Save</button>
     </div>

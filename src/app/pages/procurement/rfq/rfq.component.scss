@@ -1,77 +1,506 @@
+// Dialog Configuration
+::ng-deep .po-dialog {
+  width: 1200px;
+  min-width: 800px;
+  max-width: 98vw;
+
+  @media (max-width: 1024px) {
+    width: 95vw;
+    min-width: 300px;
+  }
+}
+
+// Dialog Content
 .po-dialog-content {
-	padding: 1.5rem;
-	background: #fff;
-	border-radius: 8px;
+  padding: 0.5rem 1.5rem 1.5rem;
+  background: #fff;
+  border-radius: 8px;
+
+  @media (max-width: 768px) {
+    padding: 0.5rem 1rem 1rem;
+  }
 }
-.po-title {
-	margin-bottom: 1.5rem;
-	font-size: 1.3rem;
-	font-weight: 600;
-	color: #2c3e50;
+
+// Header Bar
+.po-header-bar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 10px 10px 0 0;
+  padding: 0.4rem 1.5rem 0.4rem 1rem;
+  margin-bottom: 0rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    padding: 0.6rem 1rem;
+    gap: 0.7rem;
+  }
 }
-.po-item-block {
-	margin-bottom: 2rem;
-	border-bottom: 1px solid #eee;
-	padding-bottom: 1rem;
+
+.po-header-icon {
+  font-size: 1.5rem;
+  color: #ffd700;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+  }
 }
-.po-item-header {
-	display: flex;
-	gap: 1.5rem;
-	font-size: 1rem;
-	margin-bottom: 0.7rem;
-	color: #34495e;
+
+.po-header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  @media (max-width: 768px) {
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 1rem;
+  }
 }
-.po-item-code {
-	font-weight: 600;
+
+// RFQ Info Section
+.po-rfq-info {
+  margin-bottom: 1.1rem;
+  background: #f4f7fa;
+  border: 1px solid #e0e6ed;
+  border-radius: 0 0 10px 10px;
+  padding: 1.1rem 2rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.2rem;
+  align-items: flex-start;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  @media (max-width: 1024px) {
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
 }
-.po-item-desc {
-	color: #888;
+
+.po-rfq-info-item {
+  min-width: 180px;
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 768px) {
+    min-width: 150px;
+  }
+
+  @media (max-width: 480px) {
+    min-width: 100%;
+    margin-bottom: 0.3rem;
+  }
 }
-.po-item-qty {
-	margin-left: auto;
-	color: #888;
+
+.po-rfq-label {
+  color: #1976d2;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  display: inline-block;
 }
+
+.po-rfq-value {
+  font-size: 1.08em;
+  font-weight: 500;
+  margin-left: 0.5em;
+  word-break: break-word;
+
+  @media (max-width: 480px) {
+    display: block;
+    margin-left: 0;
+    margin-top: 0.2rem;
+  }
+}
+
+// Instruction Text
+.po-instruction-text {
+  margin-bottom: 0.5rem;
+  color: #d32f2f;
+  font-size: 0.98em;
+  font-weight: 500;
+
+  @media (max-width: 768px) {
+    font-size: 0.9em;
+  }
+}
+
+// Table Wrapper
+.po-table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 50vh;
+  border: 1px solid #e1e1e1;
+  border-radius: 6px;
+
+  @media (max-width: 768px) {
+    max-height: 45vh;
+  }
+
+  @media (max-width: 480px) {
+    max-height: 40vh;
+  }
+}
+
+// Vendor Table
 .po-vendor-table {
-	width: 100%;
-	border-collapse: collapse;
-	margin-bottom: 0.5rem;
+  min-width: 1115px;
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+
+  @media (max-width: 1024px) {
+    min-width: 900px;
+  }
+
+  @media (max-width: 768px) {
+    min-width: 750px;
+    font-size: 0.9rem;
+  }
 }
-.po-vendor-table th, .po-vendor-table td {
-	border: 1px solid #e1e1e1;
-	padding: 0.5rem 0.7rem;
-	text-align: left;
-	font-size: 0.95rem;
+
+.po-vendor-table th,
+.po-vendor-table td {
+  border: 1px solid #e1e1e1;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.95rem;
+  vertical-align: middle;
+
+  @media (max-width: 768px) {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
 }
+
 .po-vendor-table th {
-	background: #f7f7f7;
-	font-weight: 500;
+  background: #f7f7f7;
+  font-weight: 500;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
+
+.po-vendor-table tbody tr {
+  height: 65px;
+
+  @media (max-width: 768px) {
+    height: auto;
+  }
+}
+
+// Table Headers
+.po-th-checkbox {
+  width: 40px;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    width: 35px;
+  }
+}
+
+.po-th-item-code {
+  min-width: 100px;
+}
+
+.po-th-description {
+  min-width: 150px;
+}
+
+.po-th-qty {
+  min-width: 60px;
+  text-align: center;
+}
+
+.po-th-uom {
+  min-width: 60px;
+}
+
+.po-th-vendor {
+  min-width: 180px;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    min-width: 160px;
+  }
+}
+
+.po-vendor-name {
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.po-vendor-code {
+  font-size: 12px;
+  color: #888;
+
+  @media (max-width: 768px) {
+    font-size: 11px;
+  }
+}
+
+// Table Data Cells
+.po-td-checkbox {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.po-item-checkbox {
+  width: 1.3em;
+  height: 1.3em;
+  accent-color: #1976d2;
+  margin-right: 0.2em;
+  cursor: pointer;
+
+  @media (max-width: 768px) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
+.po-td-item-code {
+  font-weight: 500;
+}
+
+.po-td-description {
+  max-width: 250px;
+  word-wrap: break-word;
+}
+
+.po-td-qty {
+  text-align: center;
+  font-weight: 500;
+}
+
+.po-td-vendor {
+  text-align: center;
+  min-width: 180px;
+  padding: 0.35rem;
+
+  @media (max-width: 768px) {
+    min-width: 160px;
+    padding: 0.25rem;
+  }
+}
+
+// Vendor Info Card
+.po-vendor-info-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  flex-wrap: wrap;
+
+  @media (max-width: 1024px) {
+    gap: 0.6em;
+    padding: 0.4rem;
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 0.4em;
+  }
+}
+
+// Badge Styles
+.po-price-badge,
+.po-rank-badge,
+.po-rating-badge {
+  color: #174ea6;
+  background: #e3eafd;
+  font-size: 0.95em;
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 0.25em 0.8em;
+  box-shadow: 0 1px 2px rgba(23, 78, 166, 0.13);
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+
+  @media (max-width: 1024px) {
+    font-size: 0.9em;
+    padding: 0.25em 0.7em;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 0.85em;
+    padding: 0.3em 0.6em;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+// Vendor Select Label
+.po-vendor-select-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 0.5em;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(182, 198, 230, 0.2);
+  padding: 0.2em 0.5em;
+  border: 1px solid #e3eafd;
+  margin: 0;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+    padding: 0.3em 0.5em;
+  }
+
+  &:has(input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.po-vendor-radio {
+  width: 1.4em;
+  height: 1.4em;
+  cursor: pointer;
+  accent-color: #1976d2;
+  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.2);
+
+  @media (max-width: 768px) {
+    width: 1.3em;
+    height: 1.3em;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.po-select-text {
+  font-size: 0.95em;
+  color: #1976d2;
+  font-weight: 600;
+  user-select: none;
+
+  @media (max-width: 768px) {
+    font-size: 0.9em;
+  }
+}
+
+// No Data State
 .po-no-vendors {
-	color: #888;
-	margin: 0.7rem 0;
+  color: #888;
+  margin: 0.7rem 0;
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.1rem;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+    padding: 1.5rem;
+  }
 }
+
+// Dialog Actions
 .po-dialog-actions {
-	text-align: right;
-	margin-top: 2rem;
+  text-align: right;
+  margin-top: 2rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
 }
+
+// Buttons
 .po-btn {
-	padding: 0.5rem 1.2rem;
-	border: none;
-	border-radius: 4px;
-	font-size: 1rem;
-	cursor: pointer;
-	margin-left: 0.7rem;
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+
+  @media (max-width: 480px) {
+    width: 100%;
+    padding: 0.7rem 1.2rem;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
 }
+
 .po-btn-cancel {
-	background: #e1e1e1;
-	color: #333;
+  background: #e1e1e1;
+  color: #333;
+
+  &:hover {
+    background: #d0d0d0;
+  }
 }
+
 .po-btn-save {
-	background: #007ad9;
-	color: #fff;
+  background: #007ad9;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #0066b8;
+  }
+
+  &:disabled {
+    background: #b3d3f7;
+    color: #fff;
+    cursor: not-allowed;
+    transform: none;
+  }
 }
-.po-btn-save:disabled {
-	background: #b3d3f7;
-	color: #fff;
-	cursor: not-allowed;
+
+// Scrollbar Styling
+.po-table-wrapper {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+
+    &:hover {
+      background: #555;
+    }
+  }
 }
