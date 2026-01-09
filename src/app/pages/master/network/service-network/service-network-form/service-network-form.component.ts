@@ -130,7 +130,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       serviceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
       subServiceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
       network: this.fb.array([])
-    }, { validators: [this.geoNamesNotSameValidator(), networkLastToMatchesToGeoNameValidator] });
+    }, { validators: [this.geoNamesNotSameValidator()]});
 
     // If editing, patch form and network legs
     if (this.initialValue) {
@@ -182,7 +182,7 @@ export class ServiceNetworkFormComponent implements OnInit {
             from: [leg.from, Validators.required],
             to: [leg.to, Validators.required],
             mode: [leg.mode, Validators.required],
-            transitTime: [leg.transitTime, [Validators.required, Validators.min(0)]]
+            transitTime: [leg.transitTime||0, [Validators.required, Validators.min(0)]]
           }));
         });
       }
@@ -423,7 +423,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       from: this.newLegForm.get('from')?.value,
       to: this.newLegForm.get('to')?.value,
       mode: this.newLegForm.get('mode')?.value || '', // Store id in FormArray
-      transitTime: this.newLegForm.get('transitTime')?.value
+      transitTime: this.newLegForm.get('transitTime')?.value||0
     };
     // If table is empty, check from location matches main form
     if (this.networkArray.length === 0) {
@@ -447,7 +447,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       from: [newLeg.from, Validators.required],
       to: [newLeg.to, Validators.required],
       mode: [newLeg.mode, Validators.required],
-      transitTime: [newLeg.transitTime, [Validators.required, Validators.min(0)]]
+      transitTime: [newLeg.transitTime||0, [Validators.required, Validators.min(0)]]
     }));
     this.networkArray.markAsTouched();
     this.form.updateValueAndValidity();
@@ -595,16 +595,37 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.cdr.markForCheck();
     });
   }
-}
-export const networkLastToMatchesToGeoNameValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const toGeoName = (group.get('toGeoName')?.value || '').toString().trim();
-  const network = group.get('network') as FormArray;
-  if (network && network.length > 0) {
-    const lastLeg = network.at(network.length - 1);
-    const lastTo = (lastLeg.get('to')?.value || '').toString().trim();
-    if (lastTo !== toGeoName) {
-      return { networkLastToMismatch: true };
+
+  isRouteNetworkValid(form: FormGroup): boolean {
+    const network = form.get('network')?.value;
+    const fromGeoName = form.get('fromGeoName')?.value;
+    const toGeoName = form.get('toGeoName')?.value;
+    // Check if network exists and has items
+    if(this.form.invalid){
+      return false;
     }
+    if (!network || network.length === 0) {
+      return true;
+    }
+    // Check if fromGeoName matches first network item's 'from'
+    if (fromGeoName !== network[0].from) {
+      return false;
+    }
+    // Check if toGeoName matches last network item's 'to'
+    const lastIndex = network.length - 1;
+    if (toGeoName !== network[lastIndex].to) {
+      return false;
+    }
+    // Check if network items are in order (each item's 'to' should match next item's 'from')
+    for (let i = 0; i < network.length - 1; i++) {
+      if (network[i].to !== network[i + 1].from) {
+        return false;
+      }
+    }
+    return true;
   }
-  return null;
-};
+
+  isFormInvalid(): boolean {
+    return !this.isRouteNetworkValid(this.form);
+  }
+}
