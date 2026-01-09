@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { CARRIER_ENDPOINTS, CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -362,5 +362,49 @@ export class ConfigService {
     );
   }
 
+//  Carrier API
+  getCarrier(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CARRIER_ENDPOINTS['GET_ALL']}`, payload);
+  }
 
+  deleteCarrier(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${CARRIER_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
+  updateCarrier(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${CARRIER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addCarrier(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${CARRIER_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // Schedule API
+    getSchedule(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${SCHEDULE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteSchedule(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${SCHEDULE_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
+  updateSchedule(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${SCHEDULE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addSchedule(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${SCHEDULE_ENDPOINTS['ADD']}`, data
+    );
+  }
 }
