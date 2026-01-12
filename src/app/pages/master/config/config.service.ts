@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { CARRIER_ENDPOINTS, CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, CARRIER_ENDPOINTS, CHANGE_AUDIT_LOG, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -111,6 +111,33 @@ export class ConfigService {
   addProcessLevel(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${PROCESS_LEVEL_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // Activity api
+  getActivity(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ACTIVITY_MASTER_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteActivity(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${ACTIVITY_MASTER_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  updateActivity(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${ACTIVITY_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addActivity(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${ACTIVITY_MASTER_ENDPOINTS['ADD']}`, data
     );
   }
 
