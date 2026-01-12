@@ -2,9 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, 
-DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS, 
-CHANGE_LOG_CONFIG_ENDPOINTS} from '@/apiEndPoint';
+import {
+  COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS,
+  DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS,
+  CHANGE_LOG_CONFIG_ENDPOINTS,
+  TRIPSHEET_ENDPOINTS
+} from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -313,7 +316,34 @@ export class OrgService {
     );
   }
 
+  // Trip sheet api
+  getTripsheet(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS.GET_ALL}`, payload);
+  }
 
+  deleteTripsheet(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.DELETE}`,
+      { body: { ids } }
+    );
+  }
+
+  updateTripsheet(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addTripsheet(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  detailTripsheet(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
 
 }
 

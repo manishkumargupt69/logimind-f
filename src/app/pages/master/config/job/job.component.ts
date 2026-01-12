@@ -40,7 +40,7 @@ export class JobComponent implements OnDestroy {
   moduleName = '';
   componentName = '';
   showUpsert = false;
-  buttonLabel = 'Upsert Tasks';
+  buttonLabel = 'Upsert Activities';
   columnDefs = []
   defaultColDef = {
     resizable: true,
