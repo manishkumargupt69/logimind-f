@@ -115,6 +115,7 @@ export class JobMasterEditComponent implements OnInit {
     locationOptions: any[] = [];
     buildingConfigurationOptions: any[] = [];
     processLevelOptions: any[] = [];
+    selectedPurpose: any = null;
     materialField: {label: string, type: string, key:string} = {label: '', type: '', key: ''};
     private http = inject(HttpClient);
     private utilityService = inject(UtilityService);
@@ -196,7 +197,7 @@ export class JobMasterEditComponent implements OnInit {
         this.loadUOMOptions();
         this.loadRoleOptions();
         this.loadArticleOptions();
-        this.loadItemOptions();
+        // this.loadItemOptions();
         this.loadPurposeOptions();
         this.loadBuildingConfigurationOptions();
         this.loadInstructionOptions();
@@ -397,10 +398,13 @@ export class JobMasterEditComponent implements OnInit {
     onPurposeChange(value?: any) {
         this.materialField= {label: '', type: '', key: ''};
         const selectedPurposeId = value;
-        const selectedPurpose = this.purposeOptions.find(purpose => purpose.value === selectedPurposeId);
-        const selectedPurposeLevel = this.processLevelOptions.find((purpose:any) => purpose.parameterName === selectedPurpose.label);
+        this.selectedPurpose = this.purposeOptions.find(purpose => purpose.value === selectedPurposeId);
+        const selectedPurposeLevel = this.processLevelOptions.find((purpose:any) => purpose.parameterName === this.selectedPurpose.label);
         if (selectedPurposeLevel) {
            this.materialField= {label: selectedPurposeLevel.parameterValue, type: selectedPurposeLevel.parameterName, key: this.parameterKeyMap[selectedPurposeLevel.parameterName]};
+        }
+        if(value){
+         this.loadItemOptions();
         }
     }
 
@@ -466,7 +470,7 @@ export class JobMasterEditComponent implements OnInit {
                     value: item.id,
                     data: item
                 }));
-                this.onPurposeChange(this.jobForm.get('purposeId')?.value);
+                // this.onPurposeChange(this.jobForm.get('purposeId')?.value);
             }, (error: any) => {
                 this.purposeOptions = this.purposeOptions || [];
             });
@@ -698,8 +702,11 @@ export class JobMasterEditComponent implements OnInit {
         if(searchTerm && searchTerm?.length<2){
             return;
         }
+        if(this.selectedPurpose?.label){
+            payload.filters = { purpose: { codeValue : this.selectedPurpose.label }};
+        }
         if (searchTerm) {
-            payload.filters = { nameCode: { contains: searchTerm } };
+            payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
         }
         if (payload.filter) {
             delete payload.filter;
