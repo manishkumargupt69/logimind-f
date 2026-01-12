@@ -45,3 +45,46 @@
 .max-w-8xl {
     max-width: 92rem;
 }
+
+/* Default → ellipsis */
+.ag-cell .ag-cell-value {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Hover → horizontal scroll */
+.ag-cell:hover .ag-cell-value {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  text-overflow: unset !important;
+}
+
+/* Scrollbar hidden by default */
+.ag-cell::-webkit-scrollbar {
+  height: 0 !important;
+}
+
+/* Thin scrollbar on hover */
+.ag-cell:hover::-webkit-scrollbar {
+  height: 3px !important;
+}
+
+.ag-cell::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.ag-cell::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.25) !important;
+  border-radius: 8px !important;
+}
+
+.p-dropdown-panel {
+	z-index: 9999 !important;
+}
+
+// Ensure paginator dropdown items are visible and scrollable
+.p-paginator .p-dropdown .p-dropdown-panel {
+	max-height: 200px !important;
+}
+
