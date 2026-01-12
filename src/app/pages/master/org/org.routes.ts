@@ -21,6 +21,8 @@ import { BayTransferListComponent } from "@/pages/operations/hub-management/bayt
 import { BayTransferFormComponent } from "@/pages/operations/hub-management/baytransfer/bay-transfer-form.component";
 import { TripComponent } from "./trip/trip.component";
 import { WorkEngineLogComponent } from "./work-engine-log/work-engine-log.component";
+import { TripsheetComponent } from "./tripsheet/tripsheet.component";
+import { TripsheetFormComponent } from "./tripsheet/tripsheet-form/tripsheet-form.component";
 
 export const ORG_ROUTES: Routes = [
     {
@@ -193,5 +195,15 @@ export const ORG_ROUTES: Routes = [
         path: 'work-engine-log',
         data: { breadcrumb: 'WorkFlow Log' },
         component: WorkEngineLogComponent
+    },
+    {
+        path: 'tripsheet',
+        data: { breadcrumb: 'TripSheet' },
+        component: TripsheetComponent
+    },
+    {
+        path: 'tripsheet/tripsheet-form',
+        data: { breadcrumb: 'TripSheet Form' },
+        component: TripsheetFormComponent
     }
 ]

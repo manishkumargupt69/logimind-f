@@ -105,6 +105,13 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
+
+      [showSubEvent]="tableKey === 'VEHICLE_EVENT'"
+      [enableSubEvent]="!!selectedRow"
+      [subEventButtonLabel]="'Sub-Event'"
+      [subEventButtonIcon]="'pi pi-plus'"
+      (subEvent)="subEvent.emit(selectedRow)"
+
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey === 'TRIP')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -277,6 +284,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   @Output() addCodeType = new EventEmitter<void>();
   @Output() rejectApproval = new EventEmitter<void>();
+  @Output() subEvent = new EventEmitter<any>();
 
   // addCodeType() {
   //   this.addCodeType.emit();
