@@ -1,5 +1,3 @@
-
-
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
@@ -236,6 +234,42 @@ ModuleRegistry.registerModules([]);
     min-height: 24px !important;
     height: 24px !important;
   }
+
+  /* ✅ Custom tooltip styling */
+  ::ng-deep .ag-tooltip {
+    max-width: 500px;
+    white-space: normal;
+    word-wrap: break-word;
+    background-color: #333;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+  }
+
+  /* ✅ Ensure cells handle overflow with ellipsis */
+  ::ng-deep .ag-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ✅ Add cursor help indicator for truncated text */
+  ::ng-deep .ag-cell:not(.ag-cell-inline-editing) {
+    cursor: default;
+  }
+
+  ::ng-deep .ag-cell:hover {
+    cursor: help;
+  }
+
+  /* ✅ Ensure nested dialog tooltips work too */
+  ::ng-deep .p-dialog .ag-tooltip {
+    max-width: 400px;
+  }
   `]
 
 })
@@ -409,6 +443,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   nestedRowData: any[] = [];
   nestedColumnDefs: ColDef[] = [];
 
+  // ✅ Tooltip configuration
+  tooltipShowDelay = 500;
+
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
@@ -441,11 +478,23 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   private finishInit() {
-    // ✅ Apply readonly-safe defaultColDef
+    // ✅ Apply readonly-safe defaultColDef with tooltip and ellipsis support
     this.defaultColDef = {
       ...this.defaultColDef,
       resizable: !this.isReadOnlySettings,
-      sortable: true
+      sortable: true,
+      // ✅ Add tooltip configuration to default column definition
+      tooltipValueGetter: (params) => {
+        // Show full value in tooltip if content is truncated
+        return params.value != null ? String(params.value) : '';
+      },
+      // ✅ Add ellipsis styling
+      cellStyle: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        display: 'block'
+      }
       // filter: true removed to allow custom filterFramework to show
     };
 
@@ -495,6 +544,10 @@ export class MasterListComponent implements OnInit, OnChanges {
       ...this.gridOptions,
       rowHeight: 30,
       headerHeight: 30,  // Force compact row height
+      // ✅ Add tooltip configuration
+      tooltipShowDelay: this.tooltipShowDelay,
+      tooltipHideDelay: 10000, // Hide after 10 seconds
+      enableBrowserTooltips: false, // Use AG Grid's custom tooltips
       components: {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
@@ -898,7 +951,6 @@ export class MasterListComponent implements OnInit, OnChanges {
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
-            // Log the setting before filter assignment
             const isFirstColumn = index === 0;
             const headerTextLength = (setting.headerName || setting.field || '').length;
             const approxCharWidth = 8;
@@ -952,7 +1004,7 @@ export class MasterListComponent implements OnInit, OnChanges {
               console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
             }
 
-            const colDef = {
+            const colDef: ColDef = {
               field: setting.field,
               headerName: setting.headerName,
               hide: !setting.visible,
@@ -963,21 +1015,59 @@ export class MasterListComponent implements OnInit, OnChanges {
               editable: false,
               width: setting.width ?? undefined,
               minWidth,
-
               headerComponent: 'sortAlwaysHeader',
+
+              // ✅ Add tooltip for all columns
+              tooltipField: setting.field, // Simple tooltip showing field value
+              tooltipValueGetter: (params) => {
+                // Custom tooltip logic for special fields
+                if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
+                  const loc = params.value;
+                  return loc && loc.latitude && loc.longitude
+                    ? `Location: ${loc.latitude}, ${loc.longitude}`
+                    : '';
+                }
+                // For date fields, show formatted date in tooltip
+                if (setting.isDate && params.value) {
+                  const date = new Date(params.value);
+                  if (!isNaN(date.getTime())) {
+                    return date.toLocaleString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    });
+                  }
+                }
+                // Default: show full value
+                return params.value != null ? String(params.value) : '';
+              },
+
+              // ✅ Add ellipsis cell style (unless it's a nested or hyperlink column)
+              ...(!setting.isNested && !setting.isHyperLink && {
+                cellStyle: {
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  display: 'block'
+                }
+              }),
+
               ...(showCheckboxes && {
                 checkboxSelection: true,
                 headerCheckboxSelection: true,
               }),
+
               ...(setting.isNested && {
                 cellRenderer: () => {
-                  return `<button style=\"padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc;\
-                            border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;\"> View </button>`;
+                  return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
                 }
               }),
+
               ...(setting.isHyperLink && {
                 cellRenderer: (params: any) => {
                   return `<a 
@@ -991,8 +1081,10 @@ export class MasterListComponent implements OnInit, OnChanges {
                   this.hyperLinkClicked.emit(params.data);
                 }
               }),
+
               ...(valueFormatter && { valueFormatter }),
             };
+
             return colDef;
           });
           this.finishInit();
@@ -1028,7 +1120,7 @@ export class MasterListComponent implements OnInit, OnChanges {
             headerName: nh.headerName || nh.field,
             width: 150,
             cellRenderer: (params: any) => {
-              return `<button style=\"padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;\">${nh.buttonLabel || 'Add'}</button>`;
+              return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;">${nh.buttonLabel || 'Add'}</button>`;
             },
             onCellClicked: (params: any) => {
               if (!router) {
@@ -1110,7 +1202,4 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
     return !!this.selectedRow;
   }
-
-
-
 }
