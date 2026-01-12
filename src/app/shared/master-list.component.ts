@@ -490,10 +490,10 @@ export class MasterListComponent implements OnInit, OnChanges {
       },
       // ✅ Add ellipsis styling
       cellStyle: {
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
-        display: 'block'
+        overflowX: 'auto',
+        overflowY: 'hidden',
+        textOverflow: 'unset' 
       }
       // filter: true removed to allow custom filterFramework to show
     };
@@ -1013,8 +1013,9 @@ export class MasterListComponent implements OnInit, OnChanges {
               ...(filterComponent ? { filter: filterComponent } : {}),
               ...(filterParams ? { filterParams } : {}),
               editable: false,
-              width: setting.width ?? undefined,
+              width: setting.width ?? 250,
               minWidth,
+              resizable: true,
               headerComponent: 'sortAlwaysHeader',
 
               // ✅ Add tooltip for all columns
@@ -1047,10 +1048,10 @@ export class MasterListComponent implements OnInit, OnChanges {
               // ✅ Add ellipsis cell style (unless it's a nested or hyperlink column)
               ...(!setting.isNested && !setting.isHyperLink && {
                 cellStyle: {
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  display: 'block'
+                  whiteSpace: 'nowrap', 
+                  overflowX: 'auto',
+                  overflowY: 'hidden',
+                  textOverflow: 'unset' 
                 }
               }),
 
