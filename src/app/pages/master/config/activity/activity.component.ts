@@ -70,6 +70,7 @@ export class ActivityComponent implements OnDestroy{
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include:{ taskActions: true, taskInstructions: {include: {instruction: true} } },
+      filters:{jobMasterId:null}
     };
   }
   constructor(private route: ActivatedRoute) { }
