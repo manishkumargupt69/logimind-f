@@ -41,6 +41,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   showAddApproval = true;
   showRejectApproval = true;
   selectedRow: any = null;
+  selectedHyperlinkRow: any = null;
   openHyperlinkDialog = false;
   fromPage = '';
   masterType='';
@@ -65,26 +66,35 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   }
 
   onHyperLinkClicked(row: any) {
-    this.selectedRow = row;
-    this.openHyperlinkDialog = true;
-    if(row.id) {
+    this.selectedHyperlinkRow = structuredClone(row);
+    if(this.selectedHyperlinkRow.id) {
       this.fromPage=row.documentType?.codeValue || '';
-      if(this.fromPage==='CONTRACT'){
+      if(this.fromPage==='CONTRACT' && this.selectedHyperlinkRow.contractId){
         this.masterType='CONTRACT';
-      }else if(this.fromPage==='PO'){
-        this.selectedRow = {...this.selectedRow, id: this.selectedRow.poId};
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId};
+      }else if(this.fromPage==='PO' && this.selectedHyperlinkRow.poId){
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId};
         this.masterType='po';
-      }else if(this.fromPage==='PR'){
-        this.selectedRow = {...this.selectedRow, id: this.selectedRow.prId};
+      }else if(this.fromPage==='PR' && this.selectedHyperlinkRow.prId){
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId};
         this.masterType='PR';
-      }else if(this.fromPage==='RFQ'){
-        this.selectedRow = {...this.selectedRow, id: this.selectedRow.rfqId};
+      }else if(this.fromPage==='RFQ' && this.selectedHyperlinkRow.rfqId){
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId};
         this.masterType='rfq';
-      }else if(this.fromPage==='VENDOR'){
-        this.selectedRow = {...this.selectedRow, id: this.selectedRow.vendorId};
+      }else if(this.fromPage==='VENDOR' && this.selectedHyperlinkRow.vendorId){
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId};
         this.masterType='vendor';
-      }else if(this.fromPage==='GSRN'){
+      }else if(this.fromPage==='GSRN' && this.selectedHyperlinkRow.gsrnId){
         this.masterType='GSRN';
+        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId};
+      }else{
+        this.masterType='';
+        this.selectedHyperlinkRow.id = '';
+      }
+      if(!this.selectedHyperlinkRow.id){
+        return this.utilityService.openSnackBar(`No valid Document Id found for ${this.fromPage}.`);
+      }else{
+        this.openHyperlinkDialog = true;
       }
     }
 
@@ -92,7 +102,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   closeDialog(): void {
     this.openHyperlinkDialog = false;
-    this.selectedRow = null;
+    this.masterType='';
+    this.selectedHyperlinkRow = null;
   }
   
 onAddApproval() {
