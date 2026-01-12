@@ -623,6 +623,12 @@ export const VENDOR_PORTAL_ENDPOINTS = {
     GET_ALL: 'vendorPortal/list-rfq',
     GET_SCORED_RANKING: 'vendorPortal/scoreRating'
 };
+export const ACTIVITY_MASTER_ENDPOINTS = {
+    GET_ALL: 'task/search-task',
+    ADD: 'task/add-task',
+    UPDATE: 'task/update-task',
+    DELETE: 'task/delete-task'
+};
 export const GSRN_ENDPOINTS = {
     GET_ALL: 'gsrn/search-gsrn',
     ADD: 'gsrn/add-gsrn',
@@ -718,4 +724,18 @@ export const SCHEDULE_ENDPOINTS = {
     UPDATE: `schedule/update-schedule`,
     DELETE: `schedule/delete-schedule`,
     GET_DETAIL: `schedule/details-schedule`
+}
+export const TRIPSHEET_ENDPOINTS = {
+    ADD: `tripSheet/add-tripSheet`,
+    GET_ALL: `tripSheet/search-tripSheet`,
+    UPDATE: `tripSheet/update-tripSheet`,
+    DELETE: `tripSheet/delete-tripSheet`,
+    GET_DETAIL: `tripSheet/details-tripSheet`
+}
+export const VEHICLE_SUB_EVENT_ENDPOINTS = {
+    ADD: `vehicleSubEvent/add-vehicleSubEvent`,
+    GET_ALL: `vehicleSubEvent/search-vehicleSubEvent`,
+    UPDATE: `vehicleSubEvent/update-vehicleSubEvent`,
+    DELETE: `vehicleSubEvent/delete-vehicleSubEvent`,
+    GET_DETAIL: `vehicleSubEvent/details-vehicleSubEvent`
 }

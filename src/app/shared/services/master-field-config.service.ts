@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { group } from '@angular/animations';
+import { filter } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -217,6 +218,214 @@ export class MasterFieldConfigService {
           ]
         }
       ];
+    }
+    if (master === 'activityMaster') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Name is required',
+                  pattern: 'Name cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Name'
+            },
+            {
+              name: 'sequence',
+              label: 'Sequence',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  pattern: '^[0-9]+$',
+                  min: 0,
+                  max: 10000
+                },
+                errorMessages: {
+                  pattern: 'Secquence must be a positive number',
+                  min: 'Sequence must be at least 0',
+                  max: 'Sequence cannot exceed 10,000'
+                }
+              },
+              placeholder: 'e.g. 4'
+            },
+            {
+              name: 'mandatory',
+              label: 'Mandatory',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
+              name: 'repeat',
+              label: 'Repeat',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
+              name: 'multiUser',
+              label: 'Multi User',
+              colClass: 'col-span-3',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
+              name: 'taskActions',
+              label: 'Actions',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one action detail is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'actionType',
+                      label: 'Action Type',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Select action type',
+                      options: {
+                        type: 'static',
+                        data: [{ label: 'PRE', value: 'PRE' },
+                        { label: 'DURING', value: 'DURING' },
+                        { label: 'POST', value: 'POST' }],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      }
+                    },
+                    {
+                      name: 'actionText',
+                      label: 'Action Text',
+                      colClass: 'col-span-3',
+                      unique: false,
+                      type: 'text',
+                      validations: { required: true, pattern: '^[A-Za-z\\s]+$' },
+                      errorMessages: { required: 'Action text is required', pattern: 'Action text can only contain letters and spaces' },
+                      placeholder: 'Enter action text',
+                    },
+                    {
+                      name: 'mandatory',
+                      label: 'Mandatory',
+                      colClass: 'col-span-3',
+                      type: 'checkbox',
+                      config: {
+                        type: 'checkbox',
+                        editable: true,
+                        defaultValue: false
+                      }
+                  },
+
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
+              }
+            },
+            {
+              name: 'taskInstructions',
+              label: 'Instructions',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one Instructions detail is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'instructionId',
+                      label: 'Instruction',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Select instruction',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'instruction/search-instruction',
+                        optionLabel: 'nameCode',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc',
+                          filters:{ instructionType:{ codeValue: 'Delivery' } },
+                          select: { id: true, nameCode: true, description: true,name: true }
+                        },
+                        optionValue: 'id'
+                      }
+                    },
+                    {
+                      name: 'remarks',
+                      label: 'Remarks',
+                      colClass: 'col-span-3',
+                      unique: false,
+                      type: 'text',
+                      validations: { required: true},
+                      errorMessages: { required: 'Remarks are required' },
+                      placeholder: 'Enter remarks',
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
+              }
+            },
+          ]
+        }
+      ]
     }
     if (master === 'city') {
       return [

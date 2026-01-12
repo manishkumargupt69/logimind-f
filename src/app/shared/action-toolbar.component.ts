@@ -47,6 +47,10 @@ import { TooltipModule } from 'primeng/tooltip';
           <i [class]="upsertButtonIcon" style="margin-right: 8px;"></i> {{upsertButtonLabel || ''}}
         </button>
 
+        <button *ngIf="showSubEvent" pButton class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="subEventButtonLabel" tooltipPosition="top" [disabled]="!enableSubEvent" (click)="subEvent.emit()">
+          <i [class]="subEventButtonIcon" style="margin-right: 8px;"></i> {{subEventButtonLabel || ''}}
+        </button>
+        
         <button *ngIf="button1Show" [label]="button1Label" [icon]="button1Icon" pButton class="icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
         </button>
 
@@ -161,6 +165,11 @@ export class ActionToolbarComponent {
 
   @Input() showAddApproval = false;
   @Input() enableAddApproval = false;
+  @Input() showSubEvent = false;
+  @Input() subEventButtonLabel: string = 'Sub-Event';
+  @Input() subEventButtonIcon: string = 'pi pi-plus';
+  @Input() enableSubEvent = true;
+  @Output() subEvent = new EventEmitter<void>();
   @Output() addApproval = new EventEmitter<void>();
   @Input() showRejectApproval = false;
   @Input() enableRejectApproval = false;

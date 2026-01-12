@@ -1,11 +1,11 @@
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, FormBuilder, ReactiveFormsModule, FormArray, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +29,7 @@ export class JobMasterFormComponent implements OnInit {
     { label: 'TRANSPORT', value: 'TRANSPORT' },
     { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
   ];
+  @ViewChild('dataTable') dataTable!: Table;
   // Centralized API endpoints as a class property
   endpoints = {
     searchService: 'service/search-service',
@@ -266,34 +267,54 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   addNewJobRoleRow() {
-    // Validation: Only add new row if previous row is filled and not editing
-    const tasks = this.model?.taskMaster || [];
-    if (Array.isArray(tasks) && tasks.length > 0) {
-      const last = tasks[tasks.length - 1];
-      if (last.editing || !last.name || !last.sequence) {
-        this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
-        return;
-      }
-      // Check for duplicate name (case-insensitive, trimmed)
-      const nameToCheck = last.name?.trim().toLowerCase();
-      if (nameToCheck && tasks.slice(0, -1).some((t: any) => (t.name?.trim().toLowerCase() === nameToCheck))) {
-        this.utilityService.openSnackBar('Duplicate task name is not allowed.');
-        return;
-      }
-    }
-    if (!Array.isArray(this.model.taskMaster)) this.model.taskMaster = [];
-    this.model.taskMaster.push({
-      id: null,
-      name: '',
-      repeat: false,
-      multiUser: false,
-      mandatory: false,
-      taskActions: [],
-      taskInstructions: [],
-      sequence: this.model.taskMaster.length + 1,
-      editing: true
-    });
-  }
+	// Validation: Only add new row if previous row is filled and not editing
+	const tasks = this.model?.taskMaster || [];
+	if (Array.isArray(tasks) && tasks.length > 0) {
+		const last = tasks[tasks.length - 1];
+		if (last.editing || !last.name || !last.sequence) {
+			this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
+			return;
+		}
+		// Check for duplicate name (case-insensitive, trimmed)
+		const nameToCheck = last.name?.trim().toLowerCase();
+		if (nameToCheck && tasks.slice(0, -1).some((t: any) => (t.name?.trim().toLowerCase() === nameToCheck))) {
+			this.utilityService.openSnackBar('Duplicate task name is not allowed.');
+			return;
+		}
+	}
+	if (!Array.isArray(this.model.taskMaster)) this.model.taskMaster = [];
+	
+	// Add new row
+	this.model.taskMaster.push({
+		id: null,
+		name: '',
+		repeat: false,
+		multiUser: false,
+		mandatory: false,
+		taskActions: [],
+		taskInstructions: [],
+		sequence: this.model.taskMaster.length + 1,
+		editing: true
+	});
+	
+	// Navigate to last page with proper rendering
+	if (this.dataTable && this.model?.taskMaster) {
+		// Use setTimeout with longer delay to ensure DOM update
+		setTimeout(() => {
+			const totalRecords = this.model.taskMaster.length;
+			const rows = this.dataTable.rows || 10;
+			const lastPage = Math.ceil(totalRecords / rows) - 1;
+			
+			// Reset table to trigger re-render
+			this.dataTable.reset();
+			
+			// Then navigate to last page
+			setTimeout(() => {
+				this.dataTable.first = lastPage * rows;
+			}, 50);
+		}, 100);
+	}
+}
 
   editJobRoleRow(task: any) {
     this.model.taskMaster.forEach((t: any) => t.editing = false);
