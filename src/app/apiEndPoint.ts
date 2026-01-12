@@ -719,3 +719,10 @@ export const SCHEDULE_ENDPOINTS = {
     DELETE: `schedule/delete-schedule`,
     GET_DETAIL: `schedule/details-schedule`
 }
+export const TRIPSHEET_ENDPOINTS = {
+    ADD: `tripSheet/add-tripSheet`,
+    GET_ALL: `tripSheet/search-tripSheet`,
+    UPDATE: `tripSheet/update-tripSheet`,
+    DELETE: `tripSheet/delete-tripSheet`,
+    GET_DETAIL: `tripSheet/details-tripSheet`
+}
