@@ -623,6 +623,12 @@ export const VENDOR_PORTAL_ENDPOINTS = {
     GET_ALL: 'vendorPortal/list-rfq',
     GET_SCORED_RANKING: 'vendorPortal/scoreRating'
 };
+export const ACTIVITY_MASTER_ENDPOINTS = {
+    GET_ALL: 'task/search-task',
+    ADD: 'task/add-task',
+    UPDATE: 'task/update-task',
+    DELETE: 'task/delete-task'
+};
 export const GSRN_ENDPOINTS = {
     GET_ALL: 'gsrn/search-gsrn',
     ADD: 'gsrn/add-gsrn',

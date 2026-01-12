@@ -2238,6 +2238,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                   this.fieldOptions[fieldName] = options;
                 });
               }
+            }else if (column.options.type === 'static') {
+              const fieldName = `tabular_${tabularField.name}_${column.name}`;
+              this.fieldOptions[fieldName] = column.options.data || [];
             }
           }
         });

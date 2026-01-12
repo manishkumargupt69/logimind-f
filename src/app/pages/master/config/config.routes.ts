@@ -25,6 +25,7 @@ import { EmployeeComponent } from "./employee/employee.component";
 import { ChangeLogConfigurationComponent } from "./change-log-configuration/change-log-configuration.component";
 import { CarrierComponent } from "./carrier/carrier.component";
 import { ScheduleComponent } from "./schedule/schedule.component";
+import { ActivityComponent } from "./activity/activity.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -68,6 +69,17 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'process-level/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'activity',
+        data: { breadcrumb: 'Activity Master' },
+        component: ActivityComponent
+    },
+    {
+        path: 'activity/activity-form',
+        data: { breadcrumb: 'Activity Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
