@@ -78,7 +78,7 @@
 <!-- PrimeNG Dialog -->
   <p-dialog 
    *ngIf="openHyperlinkDialog"
-    header="{{fromPage}} Details - {{selectedRow.documentName}}" 
+    header="{{fromPage}} Details - {{selectedHyperlinkRow.documentName}}" 
     [(visible)]="openHyperlinkDialog" 
     [modal]="true"
     [style]="{width: '100vw', height: '100vh'}"
@@ -89,14 +89,14 @@
     
     <div class="dialog-body" *ngIf="fromPage==='CONTRACT'">
       <app-contract-form
-        [selectedData]="selectedRow"
+        [selectedData]="selectedHyperlinkRow"
         >
       </app-contract-form>
     </div>
 
      <div class="dialog-body" *ngIf="fromPage!='CONTRACT' && fromPage!='GSRN'">
       <app-master-form
-        [selectedData]="selectedRow"
+        [selectedData]="selectedHyperlinkRow"
         [masterType]="masterType"
         [isReadOnly]="true"
         [fromUrl]="returnUrl"
@@ -106,7 +106,7 @@
 
     <div class="dialog-body" *ngIf="fromPage==='GSRN'">
       <app-gsrn-form
-        [selectedData]="selectedRow"
+        [selectedData]="selectedHyperlinkRow"
       ></app-gsrn-form>
     </div>
 

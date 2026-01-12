@@ -15,31 +15,32 @@
 
 <form [formGroup]="mainForm || null" class="job-master-form">
 	<div class="job-master-card">
-		
+
 		<!-- Desktop layout -->
 		<div *ngIf="!isMobile ? true : false" class="form-group row"
-			style="display: flex; gap: 1.5rem; width: 100%; margin: 0;">
+			style="display: flex; gap: 0.2rem; width: 100%; margin: 0; padding: 0;">
 			<div style="flex: 1; min-width: 200px;">
-				<label for="mainService">Service1</label>
+				<label for="mainService">Service</label>
 				<p-dropdown [options]="serviceOptions" formControlName="mainSelectedService" optionLabel="codeValue"
 					optionValue="id" placeholder="Select Service" inputId="mainService" [appendTo]="'body'"
-					[filter]="true" (onChange)="onMainServiceChange()"
-					[editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainServiceDropdownTypeahead($event)">
+					[filter]="true" (onChange)="onMainServiceChange()" [editable]="false" [readonly]="true"
+					[disabled]="true" (onFilter)="onMainServiceDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 			<div style="flex: 1; min-width: 200px;">
 				<label for="mainSubService">Sub Service</label>
 				<p-dropdown [options]="mainSubServiceOptions" formControlName="mainSelectedSubService"
 					optionLabel="name" optionValue="id" placeholder="Select Sub Service" inputId="mainSubService"
-					[appendTo]="'body'" [filter]="true" (onChange)="onMainSubServiceChange()"
-					[editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainSubServiceDropdownTypeahead($event)" >
+					[appendTo]="'body'" [filter]="true" (onChange)="onMainSubServiceChange()" [editable]="false"
+					[readonly]="true" [disabled]="true" (onFilter)="onMainSubServiceDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 			<div style="flex: 1; min-width: 200px;">
 				<label for="job">Job</label>
 				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName.codeValue"
 					optionValue="id" placeholder="Select a job" inputId="job" [appendTo]="'body'" [filter]="true"
-					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainJobDropdownTypeahead($event)">
+					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true"
+					(onFilter)="onMainJobDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 		</div>
@@ -50,39 +51,40 @@
 				<label for="mainService">Service</label>
 				<p-dropdown [options]="serviceOptions" formControlName="mainSelectedService" optionLabel="codeValue"
 					optionValue="id" placeholder="Select Service" inputId="mainService" [appendTo]="'body'"
-					[filter]="true" (onChange)="onMainServiceChange()"
-					[editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainServiceDropdownTypeahead($event)">
+					[filter]="true" (onChange)="onMainServiceChange()" [editable]="false" [readonly]="true"
+					[disabled]="true" (onFilter)="onMainServiceDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 			<div>
 				<label for="mainSubService">Sub Service</label>
 				<p-dropdown [options]="mainSubServiceOptions" formControlName="mainSelectedSubService"
 					optionLabel="name" optionValue="id" placeholder="Select Sub Service" inputId="mainSubService"
-					[appendTo]="'body'" [filter]="true" (onChange)="onMainSubServiceChange()"
-					[editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainSubServiceDropdownTypeahead($event)">
+					[appendTo]="'body'" [filter]="true" (onChange)="onMainSubServiceChange()" [editable]="false"
+					[readonly]="true" [disabled]="true" (onFilter)="onMainSubServiceDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 			<div>
 				<label for="job">Job</label>
 				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName.codeValue"
 					optionValue="id" placeholder="Select a job" inputId="job" [appendTo]="'body'" [filter]="true"
-					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true" (onFilter) ="onMainJobDropdownTypeahead($event)">
+					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true"
+					(onFilter)="onMainJobDropdownTypeahead($event)">
 				</p-dropdown>
 			</div>
 		</div>
 	</div>
 
-	<div class="ali flex justify-end mb-4">
-			<button pButton type="button" label="Add Task" icon="pi pi-plus" class="p-button-sm"
-				style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
+	<div class="ali flex justify-end mb-0.5">
+		<button pButton type="button" label="Add Activity" icon="pi pi-plus" class="p-button-sm"
+			style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
 	</div>
 
 	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->
 	<div *ngIf="model?.jobId ? true : false" class="subservice-card"
-		style=" box-shadow:0 2px 8px #eee; border-radius:8px; padding:1.5rem; background:#fff; overflow:visible;">		
+		style=" box-shadow:0 2px 8px #eee; margin-bottom: 2rem; border-radius:8px; padding:0; background:#fff; overflow:visible;">
 
-		<p-table [value]="model?.taskMaster || []" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-			paginatorPosition="bottom" responsiveLayout="scroll"
+		<p-table #dataTable [value]="model?.taskMaster || []" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+			paginatorPosition="bottom" responsiveLayout="scroll" [scrollable]="true"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
 			[rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm"
 			[style]="{'borderRadius':'8px','overflow':'visible','border':'1px solid #e5e7eb'}">
@@ -121,7 +123,7 @@
 
 					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewMandatory">
-							<p-checkbox [(ngModel)]="task.mandatory" [ngModelOptions]="{standalone: true}" 
+							<p-checkbox [(ngModel)]="task.mandatory" [ngModelOptions]="{standalone: true}"
 								[binary]="true" label="Mandatory" name="mandatory{{i != null ? i : 0}}"></p-checkbox>
 						</ng-container>
 						<ng-template #viewMandatory>{{ task?.mandatory ? 'Yes' : 'No' }}</ng-template>
@@ -129,14 +131,14 @@
 
 					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewTaskRepeat">
-							<p-checkbox [(ngModel)]="task.repeat" [ngModelOptions]="{standalone: true}" 
-								[binary]="true" label="Repeat" name="repeat{{i != null ? i : 0}}"></p-checkbox>
+							<p-checkbox [(ngModel)]="task.repeat" [ngModelOptions]="{standalone: true}" [binary]="true"
+								label="Repeat" name="repeat{{i != null ? i : 0}}"></p-checkbox>
 						</ng-container>
 						<ng-template #viewTaskRepeat>{{ task?.repeat ? 'Yes' : 'No' }}</ng-template>
 					</td>
 					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewTaskMultiUser">
-							<p-checkbox [(ngModel)]="task.multiUser" [ngModelOptions]="{standalone: true}" 
+							<p-checkbox [(ngModel)]="task.multiUser" [ngModelOptions]="{standalone: true}"
 								[binary]="true" label="Multi User" name="multiUser{{i != null ? i : 0}}"></p-checkbox>
 						</ng-container>
 						<ng-template #viewTaskMultiUser>{{ task?.multiUser ? 'Yes' : 'No' }}</ng-template>
@@ -145,9 +147,9 @@
 					<td>
 						<div class="flex gap-2">
 							<button pButton type="button" icon="pi pi-play"
-							class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-							(click)="openTaskActionsDialog(task.taskActions, task)"
-							style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+								class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
+								(click)="openTaskActionsDialog(task.taskActions, task)"
+								style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
 							</button>
 						</div>
 					</td>
@@ -155,13 +157,13 @@
 					<td>
 						<div class="flex gap-2">
 							<button pButton type="button" icon="pi pi-list"
-							class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-							(click)="openTaskInstructionsDialog(task.taskInstructions, task)"
-							style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+								class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
+								(click)="openTaskInstructionsDialog(task.taskInstructions, task)"
+								style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
 							</button>
 						</div>
 					</td>
-					
+
 					<td>
 						<div class="flex gap-2">
 							<ng-container *ngIf="task?.editing ? true : false; else taskActionBtns">
@@ -196,39 +198,45 @@
 <!-- Task Actions Dialog -->
 <p-dialog header="Task Actions" [(visible)]="showTaskActionsDialog" [modal]="true" [closable]="true"
 	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskActionsDialog()">
-	
+
 	<div class="bg-white rounded-lg overflow-hidden">
 		<!-- Header with Add Button -->
-		<div class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200 mb-4">
+		<div
+			class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200 mb-4">
 			<h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
 				<i class="pi pi-play"></i>
 				Actions List
 			</h3>
 			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Add Action" icon="pi pi-plus"
-				class="p-button-primary p-button-sm"
-				(click)="addTaskAction()">
+				class="p-button-primary p-button-sm" (click)="addTaskAction()">
 			</button>
 		</div>
 
 		<!-- Table Container -->
 		<div class="overflow-auto max-h-[400px]">
 			<form [formGroup]="taskActionsForm">
-				<table class="w-full min-w-full divide-y divide-gray-200" *ngIf="taskActionsArray.length > 0; else noTaskActions">
+				<table class="w-full min-w-full divide-y divide-gray-200"
+					*ngIf="taskActionsArray.length > 0; else noTaskActions">
 					<thead class="bg-blue-600 sticky top-0 z-10">
 						<tr>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 60px;">
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
+								style="width: 60px;">
 								#
 							</th>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 150px;">
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
+								style="width: 150px;">
 								Action Type
 							</th>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
+							<th
+								class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
 								Action Text
 							</th>
-							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500" style="width: 120px;">
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
+								style="width: 120px;">
 								Mandatory
 							</th>
-							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider" style="width: 100px;">
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider"
+								style="width: 100px;">
 								Actions
 							</th>
 						</tr>
@@ -236,7 +244,7 @@
 					<tbody formArrayName="taskActions" class="bg-white divide-y divide-gray-200">
 						<tr *ngFor="let actionForm of taskActionsArray.controls; let idx = index" [formGroupName]="idx"
 							class="hover:bg-gray-50 transition-colors duration-150">
-							
+
 							<!-- Serial Number -->
 							<td class="px-4 py-3 border-r border-gray-200 text-center">
 								{{ idx + 1 }}
@@ -244,38 +252,25 @@
 
 							<!-- Action Type Dropdown -->
 							<td class="px-4 py-3 border-r border-gray-200">
-								<p-dropdown 
-									[options]="actionTypeOptions" 
-									formControlName="actionType"
-									optionLabel="label" 
-									optionValue="value"
-									[readonly]="!currentEditingTask?.editing"
-									[disabled]="!currentEditingTask?.editing"
-									placeholder="Select Type"
-									[appendTo]="'body'"
-									[style]="{ width: '100%' }"
-									class="w-full">
+								<p-dropdown [options]="actionTypeOptions" formControlName="actionType"
+									optionLabel="label" optionValue="value" [readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing" placeholder="Select Type"
+									[appendTo]="'body'" [style]="{ width: '100%' }" class="w-full">
 								</p-dropdown>
 							</td>
 
 							<!-- Action Text Input -->
 							<td class="px-4 py-3 border-r border-gray-200">
-								<input type="text" 
-									pInputText
-									[readonly]="!currentEditingTask?.editing"
-									[disabled]="!currentEditingTask?.editing"
-									formControlName="actionText"
+								<input type="text" pInputText [readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing" formControlName="actionText"
 									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 									placeholder="Enter action text" />
 							</td>
 
 							<!-- Mandatory Checkbox -->
 							<td class="px-4 py-3 border-r border-gray-200 text-center">
-								<p-checkbox 
-									formControlName="mandatory" 
-									[binary]="true"
-									[readonly]="!currentEditingTask?.editing"
-									[disabled]="!currentEditingTask?.editing"
+								<p-checkbox formControlName="mandatory" [binary]="true"
+									[readonly]="!currentEditingTask?.editing" [disabled]="!currentEditingTask?.editing"
 									inputId="actionMandatory{{idx}}">
 								</p-checkbox>
 							</td>
@@ -310,11 +305,9 @@
 		<!-- Footer Buttons -->
 		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
 			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Save" icon="pi pi-check"
-				class="p-button-success p-button-sm"
-				(click)="saveTaskActions()">
+				class="p-button-success p-button-sm" (click)="saveTaskActions()">
 			</button>
-			<button pButton type="button" label="Close" icon="pi pi-times"
-				class="p-button-secondary p-button-sm"
+			<button pButton type="button" label="Close" icon="pi pi-times" class="p-button-secondary p-button-sm"
 				(click)="closeTaskActionsDialog()">
 			</button>
 		</div>
@@ -324,44 +317,49 @@
 <!-- Task Instructions Dialog -->
 <p-dialog header="Task Instructions" [(visible)]="showTaskInstructionsDialog" [modal]="true" [closable]="true"
 	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskInstructionsDialog()">
-	
+
 	<div class="bg-white rounded-lg overflow-hidden">
 		<!-- Header with Add Button -->
-		<div class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-green-50 to-teal-50 border-b border-gray-200 mb-4">
+		<div
+			class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-green-50 to-teal-50 border-b border-gray-200 mb-4">
 			<h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
 				<i class="pi pi-list"></i>
 				Instructions List
 			</h3>
 			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Add Instruction" icon="pi pi-plus"
-				class="p-button-success p-button-sm"
-				(click)="addTaskInstruction()">
+				class="p-button-success p-button-sm" (click)="addTaskInstruction()">
 			</button>
 		</div>
 
 		<!-- Table Container -->
 		<div class="overflow-auto max-h-[400px]">
 			<form [formGroup]="taskInstructionsForm">
-				<table class="w-full min-w-full divide-y divide-gray-200" *ngIf="taskInstructionsArray.length > 0; else noTaskInstructions">
+				<table class="w-full min-w-full divide-y divide-gray-200"
+					*ngIf="taskInstructionsArray.length > 0; else noTaskInstructions">
 					<thead class="bg-green-600 sticky top-0 z-10">
 						<tr>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500" style="width: 60px;">
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500"
+								style="width: 60px;">
 								#
 							</th>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500" style="width: 200px;">
+							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500"
+								style="width: 200px;">
 								Instruction
 							</th>
-							<th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500">
+							<th
+								class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-green-500">
 								Remarks
 							</th>
-							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider" style="width: 100px;">
+							<th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider"
+								style="width: 100px;">
 								Actions
 							</th>
 						</tr>
 					</thead>
 					<tbody formArrayName="taskInstructions" class="bg-white divide-y divide-gray-200">
-						<tr *ngFor="let instructionForm of taskInstructionsArray.controls; let idx = index" [formGroupName]="idx"
-							class="hover:bg-gray-50 transition-colors duration-150">
-							
+						<tr *ngFor="let instructionForm of taskInstructionsArray.controls; let idx = index"
+							[formGroupName]="idx" class="hover:bg-gray-50 transition-colors duration-150">
+
 							<!-- Serial Number -->
 							<td class="px-4 py-3 border-r border-gray-200 text-center">
 								{{ idx + 1 }}
@@ -369,29 +367,17 @@
 
 							<!-- Instruction Dropdown -->
 							<td class="px-4 py-3 border-r border-gray-200">
-								<p-dropdown 
-									[options]="instructionOptions" 
-									formControlName="instructionId"
-									optionLabel="label" 
-									optionValue="value"
-									[readonly]="!currentEditingTask?.editing"
-									[disabled]="!currentEditingTask?.editing"
-									placeholder="Select Instruction"
-									[appendTo]="'body'"
-									[filter]="true"
-									[style]="{ width: '100%' }"
-									class="w-full">
+								<p-dropdown [options]="instructionOptions" formControlName="instructionId"
+									optionLabel="label" optionValue="value" [readonly]="!currentEditingTask?.editing"
+									[disabled]="!currentEditingTask?.editing" placeholder="Select Instruction"
+									[appendTo]="'body'" [filter]="true" [style]="{ width: '100%' }" class="w-full">
 								</p-dropdown>
 							</td>
 
 							<!-- Remarks Textarea -->
 							<td class="px-4 py-3 border-r border-gray-200">
-								<textarea 
-									pInputTextarea
-									formControlName="remarks"
-									rows="2"
-									[readonly]="!currentEditingTask?.editing"
-									[disabled]="!currentEditingTask?.editing"
+								<textarea pInputTextarea formControlName="remarks" rows="2"
+									[readonly]="!currentEditingTask?.editing" [disabled]="!currentEditingTask?.editing"
 									class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
 									placeholder="Enter remarks">
 								</textarea>
@@ -427,11 +413,9 @@
 		<!-- Footer Buttons -->
 		<div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
 			<button *ngIf="currentEditingTask?.editing" pButton type="button" label="Save" icon="pi pi-check"
-				class="p-button-success p-button-sm"
-				(click)="saveTaskInstructions()">
+				class="p-button-success p-button-sm" (click)="saveTaskInstructions()">
 			</button>
-			<button pButton type="button" label="Close" icon="pi pi-times"
-				class="p-button-secondary p-button-sm"
+			<button pButton type="button" label="Close" icon="pi pi-times" class="p-button-secondary p-button-sm"
 				(click)="closeTaskInstructionsDialog()">
 			</button>
 		</div>
