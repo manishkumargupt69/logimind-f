@@ -343,4 +343,8 @@ export class PartyService {
     );
   }
 
+  detailVehicleEvent(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VEHICLE_EVENT_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
 }

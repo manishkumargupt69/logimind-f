@@ -175,16 +175,16 @@ button[disabled],
   }
 }
 
-// .dynamic-form-sticky-actions {
-//   position: sticky;
-//   bottom: 0;
-//   z-index: 100;
-// //   background: #ffffff;
-//   padding: 1rem 1.5rem 0.5rem 1.5rem;
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+//   background: #ffffff;
+  padding: 1rem 1.5rem 0.5rem 1.5rem;
 
-//   button,
-//   p-button {
-//     margin-left: 0.25rem;
-//     margin-right: 0.25rem;
-//   }
-// }
+  button,
+  p-button {
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+  }
+}
