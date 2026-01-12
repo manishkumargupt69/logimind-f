@@ -17,6 +17,7 @@ import { DailyFuelRateComponent } from "./daily-fuel-rate/daily-fuel-rate.compon
 import { TripAdvanceBudgetMatrixComponent } from "./trip-advance-budget-matrix/trip-advance-budget-matrix.component";
 import { VehicleEventComponent } from "./vehicle-event/vehicle-event.component";
 import { VehicleEventFormComponent } from "./vehicle-event/vehicle-event-form/vehicle-event-form.component";
+import { VehicleSubEventFormComponent } from "./vehicle-event/vehicle-sub-event-form/vehicle-sub-event-form.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -161,4 +162,9 @@ export const PARTY_ROUTES: Routes = [
         data: { breadcrumb: 'Vehicle Event Form' },
         component: VehicleEventFormComponent
     },
+    {
+        path: 'vehicle-event/vehicle-sub-event-form',
+        data: { breadcrumb: 'Vehicle Sub-Event Form' },
+        component: VehicleSubEventFormComponent
+    }
 ]

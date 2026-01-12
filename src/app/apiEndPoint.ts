@@ -726,3 +726,10 @@ export const TRIPSHEET_ENDPOINTS = {
     DELETE: `tripSheet/delete-tripSheet`,
     GET_DETAIL: `tripSheet/details-tripSheet`
 }
+export const VEHICLE_SUB_EVENT_ENDPOINTS = {
+    ADD: `vehicleSubEvent/add-vehicleSubEvent`,
+    GET_ALL: `vehicleSubEvent/search-vehicleSubEvent`,
+    UPDATE: `vehicleSubEvent/update-vehicleSubEvent`,
+    DELETE: `vehicleSubEvent/delete-vehicleSubEvent`,
+    GET_DETAIL: `vehicleSubEvent/details-vehicleSubEvent`
+}
