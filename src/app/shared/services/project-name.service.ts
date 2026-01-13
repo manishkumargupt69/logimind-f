@@ -1,33 +1,100 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal, Signal } from '@angular/core';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectNameService {
   private masterDataService = inject(MasterDataService);
-  private _projectName = 'LOGIMIND';
-  private _loaded = false;
+  private readonly STORAGE_KEY = 'projectName';
+  private readonly DEFAULT_PROJECT_NAME = 'LOGIMIND';
 
-  get projectName() {
-    return this._projectName;
+  // Signal for reactive project name
+  private projectNameSignal = signal<string>(this.getFromStorage());
+  public projectName: Signal<string> = this.projectNameSignal.asReadonly();
+
+  // Loading state signal (optional, for UI feedback)
+  private loadingSignal = signal<boolean>(false);
+  public isLoading: Signal<boolean> = this.loadingSignal.asReadonly();
+
+  constructor() {
+    const storedName = this.getFromStorage();
+    if (storedName) {
+      this.projectNameSignal.set(storedName);
+    }
   }
 
-  loadProjectName(): Promise<string> {
-    if (this._loaded) return Promise.resolve(this._projectName);
-   const payload = { filters: { codeType: 'WebsiteName' } };
-    return new Promise((resolve) => {
-      this.masterDataService.getQuickCode(payload).subscribe({
-        next: (res) => {
-          const name = res?.data?.data[0]?.codeValue;
-          this._projectName = name && name.trim() ? name : 'LOGIMIND';
-          this._loaded = true;
-          resolve(this._projectName);
-        },
-        error: () => {
-          this._projectName = 'LOGIMIND';
-          this._loaded = true;
-          resolve(this._projectName);
-        }
-      });
-    });
+  
+  private getFromStorage(): string {
+    try {
+      return localStorage.getItem(this.STORAGE_KEY) || '';
+    } catch (error) {
+      console.error('Error reading from localStorage:', error);
+      return '';
+    }
+  }
+
+  
+  setProjectName(name: string): void {
+    try {
+      const projectName = name && name.trim() ? name : this.DEFAULT_PROJECT_NAME;
+      localStorage.setItem(this.STORAGE_KEY, projectName);
+      this.projectNameSignal.set(projectName);
+    } catch (error) {
+      console.error('Error saving to localStorage:', error);
+    }
+  }
+
+  
+  getCurrentProjectName(): string {
+    return this.projectNameSignal();
+  }
+
+  
+  clearProjectName(): void {
+    try {
+      localStorage.removeItem(this.STORAGE_KEY);
+      this.projectNameSignal.set('');
+    } catch (error) {
+      console.error('Error clearing localStorage:', error);
+    }
+  }
+
+  async loadProjectName(): Promise<string> {
+    this.loadingSignal.set(true);
+    
+    const payload = { 
+      filters: { codeType: 'WebsiteName' }, 
+      sortBy: "createdAt", 
+      sortOrder: "desc" 
+    };
+
+    try {
+      // Convert Observable to Promise
+      const response = await firstValueFrom(
+        this.masterDataService.getQuickCode(payload)
+      );
+
+      const name = response?.data?.data?.[0]?.codeValue;
+      const projectName = name && name.trim() ? name : this.DEFAULT_PROJECT_NAME;
+      
+      // Save to localStorage and update signal
+      this.setProjectName(projectName);
+      
+      this.loadingSignal.set(false);
+      return projectName;
+      
+    } catch (error) {
+      console.error('Error loading project name:', error);
+      
+      // Fallback to default
+      this.setProjectName(this.DEFAULT_PROJECT_NAME);
+      
+      this.loadingSignal.set(false);
+      return this.DEFAULT_PROJECT_NAME;
+    }
+  }
+
+  hasProjectName(): boolean {
+    return !!this.getFromStorage();
   }
 }
