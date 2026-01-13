@@ -41,6 +41,7 @@ export class JobMasterFormComponent implements OnInit {
     updateTask: 'task/update-task',
     deleteTask: 'task/delete-task',
     getInstructions: 'instruction/search-instruction',
+    getActivity: 'task/search-task'
   };
 
   showTaskActionsDialog: boolean = false;
@@ -102,6 +103,8 @@ export class JobMasterFormComponent implements OnInit {
   // Main form-specific fields (now in mainForm)
   mainSubServiceOptions: any[] = [];
   mainJobOptions: any[] = [];
+  activitySelected: any = null;
+  activityOptions: any[] = [];
 
 
   // Disable Add Job Role if any row is editing or last row is empty
@@ -116,6 +119,42 @@ export class JobMasterFormComponent implements OnInit {
     return false;
   }
   private commonFunctionService = inject(CommonFunctionService);
+
+  onActivityChange(selected: any) {
+    this.activitySelected = selected;
+  }
+
+  onActivityDropdownTypeahead(event: any) {
+        this.loadActivityOptions(event?.filter ?? '');
+  }
+
+  loadActivityOptions(searchTerm: string = '') {
+      const url = environment.baseUrl + this.endpoints.getActivity;
+      const payload: any = {
+          limit: 15,
+          page: 1,
+          sortBy: 'name',
+          sortOrder: 'asc',
+          include:{taskActions: true, taskInstructions: {include: { instruction: true }}},
+          filters: {jobMasterId: null}
+      };
+      if(searchTerm && searchTerm?.length<2){
+          return;
+      }
+      if (searchTerm) {
+          payload.filters = { ...payload.filters, name: { contains: searchTerm } };
+      }
+      if (payload.filter) {
+          delete payload.filter;
+      }
+
+      this.commonFunctionService.postApi(url, payload)
+          .subscribe((response: any) => {
+              this.activityOptions = response?.data?.data || [];
+          }, (error: any) => {
+              this.activityOptions = this.activityOptions || [];
+          });
+  }
 
   // Typeahead handler for the service dropdown
   onMainServiceDropdownTypeahead(event: any) {
@@ -287,16 +326,16 @@ export class JobMasterFormComponent implements OnInit {
 	// Add new row
 	this.model.taskMaster.push({
 		id: null,
-		name: '',
-		repeat: false,
-		multiUser: false,
-		mandatory: false,
-		taskActions: [],
-		taskInstructions: [],
+		name: this.activitySelected?.name || '',
+		repeat: this.activitySelected?.repeat || false,
+		multiUser: this.activitySelected?.multiUser || false,
+		mandatory: this.activitySelected?.mandatory || false,
+		taskActions: this.activitySelected?.taskActions || [],
+		taskInstructions: this.activitySelected?.taskInstructions || [],
 		sequence: this.model.taskMaster.length + 1,
 		editing: true
 	});
-	
+	this.activitySelected = null;
 	// Navigate to last page with proper rendering
 	if (this.dataTable && this.model?.taskMaster) {
 		// Use setTimeout with longer delay to ensure DOM update
@@ -625,6 +664,7 @@ export class JobMasterFormComponent implements OnInit {
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
     this.loadInstructionOptions();
+    this.loadActivityOptions();
     // --- Reactive Forms Setup ---
     this.popupForm = new FormGroup({
       popupSelectedService: new FormControl(null),
