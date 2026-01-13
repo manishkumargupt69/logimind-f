@@ -15,6 +15,7 @@ import { StockTransferFormComponent } from "./stock-transfer/stock-transfer-form
 import { HSNCodeComponent } from "./hsncode/hsncode.component";
 import { PendingDispatchComponent } from "./pending-dispatch/pending-dispatch.component";
 import { AlreadyReceivedComponent } from "./already-received/already-received.component";
+import { OnHandInventoryDayWiseComponent } from "./on-hand-inventory-day-wise/on-hand-inventory-day-wise.component";
 
 export const ITEM_ROUTES: Routes = [
     {
@@ -110,7 +111,7 @@ export const ITEM_ROUTES: Routes = [
     },
     {
         path: 'onhand-inventory',
-        data: { breadcrumb: ' OnHand Inventory' },
+        data: { breadcrumb: ' On Hand Inventory Details' },
         component: OnHandComponent
     },
     {
@@ -139,5 +140,10 @@ export const ITEM_ROUTES: Routes = [
         path: 'already-received',
         data: { breadcrumb: 'Already Received' },
         component: AlreadyReceivedComponent
+    },
+    {
+        path: 'onHandInventoryDayWise',
+        data: { breadcrumb: 'OnHand Inventory Day Wise' },
+        component: OnHandInventoryDayWiseComponent
     }
 ]

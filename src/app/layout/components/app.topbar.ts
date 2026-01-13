@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -29,7 +29,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                 <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
                     <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
                 </span>
-                <p style="display:inline; vertical-align:middle;">{{ projectName }}</p>
+                <p style="display:inline; vertical-align:middle;">{{ projectName() }}</p>
                 <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
             </a>
             <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
@@ -393,10 +393,10 @@ export class AppTopbar {
     isRoleSwitching: boolean = false; // Add loading state for role switching
     isDefaultRoleUpdating: boolean = false;
     defaultRoleName: string = '';
-    projectName: string = 'LOGIMIND';
     model: MegaMenuItem[] = [];
     profileImageUrl: string = '/images/default-image.png';
     private projectNameService = inject(ProjectNameService);
+    projectName: Signal<string> = this.projectNameService.projectName;
     currentTime: string = '';
      private timerId!: number;
 
@@ -414,9 +414,6 @@ export class AppTopbar {
         this.timerId = window.setInterval(() => {
         this.updateTime();
         }, 1000);
-        this.projectNameService.loadProjectName().then((name) => {
-            this.projectName = name && name.trim() ? name : 'LOGIMIND';
-        });
         this.fetchLanguage();
         this.financialYear();
         this.FetchCompany();
