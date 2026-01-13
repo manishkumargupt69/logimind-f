@@ -785,7 +785,7 @@ export class StockTransferFormComponent implements OnInit {
             next: (res: any) => {
                 this.utilityService.openSnackBar(res?.message);
                 this.isDispatchSubmitDialogVisible = false;
-                this.router.navigate(['/master/item/istn-receive']);
+                this.router.navigate(['/master/item/pending-dispatch']);
             },
             error: (err: any) => {
                 this.utilityService.openSnackBar(err?.error?.message);
