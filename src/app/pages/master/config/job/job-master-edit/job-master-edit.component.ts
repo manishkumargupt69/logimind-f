@@ -139,7 +139,7 @@ export class JobMasterEditComponent implements OnInit {
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = environment.baseUrl + this.endpoints.searchService;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true } })
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true }, sortBy: "nameCode", sortOrder: "asc"})
             .subscribe((response: any) => {
                 this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
                     id: item.id,
@@ -156,7 +156,7 @@ export class JobMasterEditComponent implements OnInit {
         const selectedServiceId = this.jobForm.get('serviceId')?.value;
         if (!selectedServiceId) return;
         const endpoint = environment.baseUrl + this.endpoints.searchSubService;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId } })
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId }, sortBy: "name", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.subServiceOptions = (response?.data?.data || []).map((item: any) => ({
                     id: item.id,
@@ -170,7 +170,7 @@ export class JobMasterEditComponent implements OnInit {
     onQuickCodeDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = environment.baseUrl + this.endpoints.quickCode;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' } })
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.quickCodeOptions = response?.data?.data || [];
             });
@@ -312,7 +312,7 @@ export class JobMasterEditComponent implements OnInit {
 
     loadServiceOptions() {
         const url = environment.baseUrl + this.endpoints.searchService;
-        const payload = { include: { serviceName: true, SubService: true } };
+        const payload = { include: { serviceName: true, SubService: { orderBy:{name:'asc'} } }, sortBy: "nameCode", sortOrder: "asc" };
         this.http.post(url, payload).subscribe((response: any) => {
             this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
                 id: item.id,
@@ -347,7 +347,7 @@ export class JobMasterEditComponent implements OnInit {
 
     loadQuickCodeOptions() {
         const url = environment.baseUrl + this.endpoints.quickCode;
-        const payload = { filters: { codeType: 'JobMaster' } };
+        const payload = { filters: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" };
         this.http.post(url, payload).subscribe((response: any) => {
             this.quickCodeOptions = response?.data?.data || [];
         });
@@ -362,6 +362,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
             filters: { codeType: 'Building Configuration' }
 
@@ -418,6 +419,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "processName", sortOrder: "asc",
             select: {id : true, parameterName : true, parameterValue : true, processName : true, subProcess : true},
             filters: { processName: 'Job Master', subProcess : 'Create JobMaster'}
         };
@@ -449,6 +451,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
             filters: { codeType: 'Purpose' }
 
@@ -485,6 +488,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
             filters: { codeType: 'EquipmentUseLocation' }
 
@@ -538,6 +542,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true, description: true},
             filters: {instructionType:{codeValue:'Delivery'}}
         };
@@ -572,6 +577,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true},
         };
         if(searchTerm && searchTerm?.length<2){
@@ -633,6 +639,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "roleName", sortOrder: "asc",
             select: {id : true, roleName : true},
         };
         if(searchTerm && searchTerm?.length<2){
@@ -665,6 +672,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, articleName : true, nameCode: true},
         };
         if(searchTerm && searchTerm?.length<2){
@@ -697,6 +705,7 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, itemName : true, nameCode: true, uom:{select: {codeValue: true}}}
         };
         if(searchTerm && searchTerm?.length<2){
