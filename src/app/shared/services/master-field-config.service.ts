@@ -349,7 +349,7 @@ export class MasterFieldConfigService {
                         editable: true,
                         defaultValue: false
                       }
-                  },
+                    },
 
                   ],
                   defaultData: [],
@@ -396,8 +396,8 @@ export class MasterFieldConfigService {
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc',
-                          filters:{ instructionType:{ codeValue: 'Delivery' } },
-                          select: { id: true, nameCode: true, description: true,name: true }
+                          filters: { instructionType: { codeValue: 'Delivery' } },
+                          select: { id: true, nameCode: true, description: true, name: true }
                         },
                         optionValue: 'id'
                       }
@@ -408,7 +408,7 @@ export class MasterFieldConfigService {
                       colClass: 'col-span-3',
                       unique: false,
                       type: 'text',
-                      validations: { required: true},
+                      validations: { required: true },
                       errorMessages: { required: 'Remarks are required' },
                       placeholder: 'Enter remarks',
                     }
@@ -17196,6 +17196,363 @@ export class MasterFieldConfigService {
                 },
               },
               placeholder: 'Enter Transit Time in Hours'
+            }
+          ]
+        }
+      ]
+    }
+    if (master === 'application') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'applicationName',
+              label: 'Application Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Application name is required'
+                }
+              },
+              specialCase: '.,;-_/:"()',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Application Name'
+            },
+            {
+              name: 'applicationDevURL',
+              label: 'Development URL',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Development URL is required',
+                }
+              },
+              transformType: 'lowercase',
+              placeholder: 'e.g. https://dev.tms.com',
+              specialCase: ':/.-'
+            },
+            {
+              name: 'applicationStagingURL',
+              label: 'Staging URL',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Staging URL is required',
+                }
+              },
+              transformType: 'lowercase',
+              placeholder: 'e.g. https://staging.tms.com',
+              specialCase: ':/.-'
+            },
+            {
+              name: 'applicationProdURL',
+              label: 'Production URL',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Production URL is required',
+                }
+              },
+              transformType: 'lowercase',
+              placeholder: 'e.g. https://tms.com',
+              specialCase: ':/.-'
+            },
+            {
+              name: 'technologyFrontEnd',
+              label: 'Frontend Technology',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Frontend technology is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. React',
+              specialCase: '-._:"'
+            },
+            {
+              name: 'technologyBackEnd',
+              label: 'Backend Technology',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Backend technology is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Node.js',
+              specialCase: '-/_:".'
+            },
+            {
+              name: 'technologyDatabase',
+              label: 'Database Technology',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Database technology is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. PostgreSQL',
+              specialCase: '-.'
+            },
+            {
+              name: 'contactPerson',
+              label: 'Contact Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Contact person is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '-_/ .',
+              placeholder: 'e.g. Ashish Kumar'
+            }
+          ]
+        }
+      ]
+    }
+    if (master === 'sub-process') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'applicationId',
+              label: 'Application',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select an application'
+                }
+              },
+              placeholder: 'Select an application',
+              options: {
+                type: 'dynamic',
+                endpoint: 'applicationMaster/search-applicationMaster',
+                optionLabel: 'applicationName',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'applicationName', 
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'process',
+              label: 'Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Process is required',
+                }
+              },
+              specialCase: '-_/ .',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Onboarding'
+            },
+            {
+              name: 'subProcess',
+              label: 'Sub Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Sub process is required',
+                }
+              },
+              specialCase: '-_/ .',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. User Creation'
+            },
+            {
+              name: 'L1SupportPerson',
+              label: 'L1 Support Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'L1 support person is required',
+                }
+              },
+              specialCase: '-_/ .',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Support1'
+            },
+            {
+              name: 'L2SupportPerson',
+              label: 'L2 Support Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'L2 support person is required',
+                }
+              },
+              specialCase: '-_/ .',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Support2'
+            },
+            {
+              name: 'L3SupportPerson',
+              label: 'L3 Support Person',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'L3 support person is required',
+                }
+              },
+              specialCase: '-_/ .',
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Support3'
+            },
+            {
+              name: 'L1ResolutionTime',
+              label: 'L1 Resolution Time (Hours)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                },
+                errorMessages: {
+                  required: 'L1 resolution time is required',
+                  min: 'L1 resolution time must be at least 0',
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 2'
+            },
+            {
+              name: 'L2ResolutionTime',
+              label: 'L2 Resolution Time (Hours)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d+$'
+                },
+                errorMessages: {
+                  required: 'L2 resolution time is required',
+                  min: 'L2 resolution time must be at least 0',
+                  pattern: 'L2 resolution time must be a valid number'
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 4'
+            },
+            {
+              name: 'L3ResolutionTime',
+              label: 'L3 Resolution Time (Hours)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 0,
+                  pattern: '^\\d+$'
+                },
+                errorMessages: {
+                  required: 'L3 resolution time is required',
+                  min: 'L3 resolution time must be at least 0',
+                  pattern: 'L3 resolution time must be a valid number'
+                }
+              },
+              transformType: 'numbers-only',
+              placeholder: 'e.g. 8'
+            },
+            {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                },
+                errorMessages: {
+                  pattern: 'Remarks can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. Urgent tickets only',
+              specialCase: "-.,'/()"
             }
           ]
         }

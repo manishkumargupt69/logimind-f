@@ -81,7 +81,9 @@ import {
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   CARRIER_ENDPOINTS,
   SCHEDULE_ENDPOINTS,
-  ACTIVITY_MASTER_ENDPOINTS
+  ACTIVITY_MASTER_ENDPOINTS,
+  APPLICATION_ENDPOINTS,
+  SUB_PROCESS_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -171,7 +173,9 @@ export class MasterApiService {
       'dailyFuelRate': DAILY_FUEL_RATE_ENDPOINTS,
       'tripAdvanceBudgetMatrix': TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
       'carrier': CARRIER_ENDPOINTS,
-      'schedule': SCHEDULE_ENDPOINTS
+      'schedule': SCHEDULE_ENDPOINTS,
+      'application': APPLICATION_ENDPOINTS,
+      'sub-process': SUB_PROCESS_ENDPOINTS
     };
 
     return endpointMap[master] || null;
