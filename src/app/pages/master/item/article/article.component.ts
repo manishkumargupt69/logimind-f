@@ -35,7 +35,7 @@ export class ArticleComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', orderBy: '' };
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;

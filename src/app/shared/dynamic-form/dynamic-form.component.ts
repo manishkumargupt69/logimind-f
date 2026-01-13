@@ -916,10 +916,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
-    this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
-      this.cityOptions = res;
-      this.setupCityAutoFill();
-    });
+    // this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
+    //   this.cityOptions = res;
+    //   this.setupCityAutoFill();
+    // });
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
