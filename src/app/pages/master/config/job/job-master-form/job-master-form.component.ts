@@ -896,6 +896,7 @@ export class JobMasterFormComponent implements OnInit {
         const payload: any = {
             limit: 15,
             page: 1,
+            sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true, description: true},
             filters: {instructionType:{codeValue:'Delivery'}}
         };
