@@ -13,6 +13,8 @@ import { InventoryTransactionComponent } from "./inventory-transaction/inventory
 import { OnHandComponent } from "./on-hand/on-hand.component";
 import { StockTransferFormComponent } from "./stock-transfer/stock-transfer-form/stock-transfer-form.component";
 import { HSNCodeComponent } from "./hsncode/hsncode.component";
+import { PendingDispatchComponent } from "./pending-dispatch/pending-dispatch.component";
+import { AlreadyReceivedComponent } from "./already-received/already-received.component";
 
 export const ITEM_ROUTES: Routes = [
     {
@@ -65,7 +67,7 @@ export const ITEM_ROUTES: Routes = [
         component: StockTransferComponent
     },
     {
-        path: 'stock transfer/stock-transfer-form',
+        path: 'stock-transfer/stock-transfer-form',
         component: StockTransferFormComponent,
         data: { breadcrumb: 'Stock Transfer Form' }
     },
@@ -75,15 +77,9 @@ export const ITEM_ROUTES: Routes = [
     //     data: { breadcrumb: 'Stock Transfer Form' }
     // },
     {
-        path: 'stock transfer/stock-transfer-receive',
+        path: 'stock-transfer/stock-transfer-receive',
         component: StockTransferFormComponent,
         data: { breadcrumb: 'Stock Transfer Form' }
-    },
-    {
-        path: 'stock transfer/stock-transfer-form',
-        component: StockTransferFormComponent,
-        data: { breadcrumb: 'Stock Transfer Form' }
-        // canActivate: [FormAccessGuard] // Add if needed
     },
     {
         path: 'istn-dispatch',
@@ -133,5 +129,15 @@ export const ITEM_ROUTES: Routes = [
         data: { breadcrumb: 'HSN Code Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'pending-dispatch',
+        data: { breadcrumb: 'Pending Dispatch' },
+        component: PendingDispatchComponent
+    },
+    {
+        path: 'already-received',
+        data: { breadcrumb: 'Already Received' },
+        component: AlreadyReceivedComponent
     }
 ]
