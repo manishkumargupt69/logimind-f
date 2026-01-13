@@ -1921,9 +1921,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id',
                 responseTransform: (response: any) => {
                   const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                  return areas.sort((a: { code: string }, b: { code: string }) =>
-                    a.code.localeCompare(b.code)
-                  );
+                  return areas
                 }
               }
             },

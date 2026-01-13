@@ -331,7 +331,7 @@ export class StockTransferFormComponent implements OnInit {
     loadItemStatusOptions() {
         this.quickService.getQuickCode({
             filters: { codeType: 'StockStatus' },
-            sortBy: 'codeValue', orderBy: 'asc'
+            sortBy: 'codeValue', sortOrder: 'asc'
         }).subscribe((res: any) => {
             this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.codeValue,
@@ -342,7 +342,7 @@ export class StockTransferFormComponent implements OnInit {
 
     loadBranchOptions() {
         this.networkService.getLocation({
-            sortBy: 'nameCode', orderBy: 'asc'
+            sortBy: 'nameCode', sortOrder: 'asc'
         }).subscribe((res: any) => {
             this.branchOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,

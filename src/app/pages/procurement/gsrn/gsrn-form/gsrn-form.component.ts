@@ -318,7 +318,7 @@ export class GsrnFormComponent implements OnInit {
   loadItemNatureOptions() {
     this.quickService.getQuickCode({
       filters: { codeType: 'ItemNature' },
-      sortBy: 'codeValue', orderBy: 'asc'
+      sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.itemNatureOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
@@ -330,7 +330,7 @@ export class GsrnFormComponent implements OnInit {
   loadItemStatusOptions() {
     this.quickService.getQuickCode({
       filters: { codeType: 'StockStatus' },
-      sortBy: 'codeValue', orderBy: 'asc'
+      sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
@@ -358,7 +358,7 @@ export class GsrnFormComponent implements OnInit {
   loadGsrnBasisOptions() {
     this.quickService.getQuickCode({
       filters: { codeType: 'Gsrn Basis' },
-      sortBy: 'codeValue', orderBy: 'asc'
+      sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.gsrnBasisOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,

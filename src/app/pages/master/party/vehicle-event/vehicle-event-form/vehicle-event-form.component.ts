@@ -129,7 +129,7 @@ export class VehicleEventFormComponent {
   loadEventNameOptions() {
     this.quickService.getQuickCode({
       filters: { codeType: 'EventName' },
-      sortBy: 'codeValue', orderBy: 'asc'
+      sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.eventsOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
