@@ -3638,6 +3638,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
     const payload: any = {
       search: { name: searchTerm || '' },
+      sortBy: "articleName", sortOrder: "asc"
     };
     if (this.selectedCategoryId) {
       payload.filters = { articleCategoryId: this.selectedCategoryId };
@@ -3779,11 +3780,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     multiUser: true,
                     taskActions: true,
                     taskInstructions: true
-                  }
+                  },
+                  orderBy:{name:'asc'}
                 }
-              }
+              },
+              orderBy:{jobName:{codeValue:'asc'}}
             }
-          }
+          },
+          orderBy:{name:'asc'}
         }
       }
     };
@@ -3917,11 +3921,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     multiUser: true,
                     taskActions: true,
                     taskInstructions: true
-                  }
+                  },
+                  orderBy:{name:'asc'}
                 }
-              }
+              },
+              orderBy:{jobName:{codeValue:'asc'}}
             }
-          }
+          },
+          orderBy:{name:'asc'}
         }
       }
     }
