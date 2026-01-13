@@ -189,7 +189,7 @@ export class TripsheetFormComponent {
   loadStatusOptions() {
     this.quickService.getQuickCode({
       filters: { codeType: 'Status' },
-      sortBy: 'codeValue', orderBy: 'asc'
+      sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.statusOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,

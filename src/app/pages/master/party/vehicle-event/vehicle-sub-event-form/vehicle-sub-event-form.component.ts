@@ -106,7 +106,7 @@ export class VehicleSubEventFormComponent {
       const payload = {
         filters: { codeType: 'SubEventName', codeValue: searchTerm },
         sortBy: 'codeValue',
-        orderBy: 'asc'
+        sortOrder: 'asc'
       };
       this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
         this.subEventOptions = response?.data?.data || [];
@@ -186,7 +186,7 @@ export class VehicleSubEventFormComponent {
     const quickCodePayload = {
       filters: { codeType: 'SubEventName' },
       sortBy: 'codeValue',
-      orderBy: 'asc'
+      sortOrder: 'asc'
     };
     this.http.post(environment.baseUrl + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
       this.subEventOptions = quickCodeRes?.data?.data || [];
@@ -325,7 +325,7 @@ export class VehicleSubEventFormComponent {
     const payload = {
       filters: { codeType: 'SubEventName' },
       sortBy: 'codeValue',
-      orderBy: 'asc'
+      sortOrder: 'asc'
     };
     this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
       this.subEventOptions = response?.data?.data || [];
