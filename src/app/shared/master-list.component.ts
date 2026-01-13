@@ -90,10 +90,10 @@ ModuleRegistry.registerModules([]);
   (addApproval)="addApproval.emit()"
   [showAddCodeType]="showAddCodeType"
   [enableAddCodeType]="showAddCodeType"
-      [showDispatch]="tableKey === 'STOCK-TRANSFER'"
-      [showReceive]="tableKey === 'STOCK-TRANSFER' "
-      [enableDispatch]="tableKey === 'STOCK-TRANSFER' ? enableDispatch : !!selectedRow"
-      [enableReceive]="tableKey === 'STOCK-TRANSFER' ? enableReceive : !!selectedRow"
+      [showDispatch]="tableKey === 'PENDING-DISPATCH'"
+      [showReceive]="tableKey === 'ISTN-RECEIVE' "
+      [enableDispatch]="tableKey === 'PENDING-DISPATCH' ? enableDispatch : !!selectedRow"
+      [enableReceive]="tableKey === 'ISTN-RECEIVE' ? enableReceive : !!selectedRow"
       [showRetry]="tableKey === 'NOTIFICATION'"
       [enableRetry]="enableRetry"
       (retry)="onRetryClicked()"
@@ -131,8 +131,8 @@ ModuleRegistry.registerModules([]);
       (customize)="openColumnSettings()"
       (delete)="emitSelectedIdsForDelete()"
       (clearFilters)="onClearFilters()"
-      (dispatch)="dispatch.emit()"
-      (receive)="receive.emit()"
+      (dispatch)="dispatch.emit(selectedRow)"
+      (receive)="receive.emit(selectedRow)"
       [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
       [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
       (rejectApproval)="rejectApproval.emit()"
@@ -403,8 +403,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() delete = new EventEmitter<any>();
   @Output() add = new EventEmitter<void>();
   @Output() upsert = new EventEmitter<void>();
-  @Output() dispatch = new EventEmitter<void>();
-  @Output() receive = new EventEmitter<void>();
+  @Output() dispatch = new EventEmitter<any>();
+  @Output() receive = new EventEmitter<any>();
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
   @Output() hyperLinkClicked = new EventEmitter<void>();
