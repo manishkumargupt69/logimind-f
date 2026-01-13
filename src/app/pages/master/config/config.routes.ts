@@ -25,6 +25,7 @@ import { EmployeeComponent } from "./employee/employee.component";
 import { ChangeLogConfigurationComponent } from "./change-log-configuration/change-log-configuration.component";
 import { CarrierComponent } from "./carrier/carrier.component";
 import { ScheduleComponent } from "./schedule/schedule.component";
+import { ActivityComponent } from "./activity/activity.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -72,6 +73,17 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
+        path: 'activity',
+        data: { breadcrumb: 'Activity Master' },
+        component: ActivityComponent
+    },
+    {
+        path: 'activity/activity-form',
+        data: { breadcrumb: 'Activity Master Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
         path: 'system-level',
         data: { breadcrumb: 'System Parameters' },
         component: SystemLevelComponent
@@ -95,7 +107,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'job/job-master-edit',
-        data: { breadcrumb: 'Job/Task Master Form' },
+        data: { breadcrumb: 'Job/Activity Master Form' },
         component: JobMasterEditComponent
     },
     {
@@ -192,7 +204,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'job/job-master-form',
-        data: { breadcrumb: 'Job/Task  Master Form' },
+        data: { breadcrumb: 'Job/Activity Master Form' },
         component: JobMasterFormComponent
     },
     {

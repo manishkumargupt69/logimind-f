@@ -74,9 +74,18 @@
 		</div>
 	</div>
 
-	<div class="ali flex justify-end mb-0.5">
-		<button pButton type="button" label="Add Activity" icon="pi pi-plus" class="p-button-sm"
-			style="margin-top:1rem;" (click)="addNewJobRoleRow()"></button>
+	<div class="ali flex justify-end items-end mb-0.5 mt-5" style="gap: 1rem;">
+		<div>
+			<p-select [options]="activityOptions" [(ngModel)]="activitySelected" [ngModelOptions]="{standalone: true}"
+				optionLabel="name" placeholder="Select Activity" inputId="mainActivity" 
+				[appendTo]="'body'" [filter]="true" class="w-full" [showClear]="true" (onChange)="onActivityChange($event.value)" [editable]="false"
+				[readonly]="false" [disabled]="false" (onFilter)="onActivityDropdownTypeahead($event)">
+			</p-select>
+		</div>
+
+		<button pButton type="button" icon="pi pi-list-check" class="p-button-sm p-button-primary" 
+			pTooltip="Add Activity" tooltipPosition="top" style="min-height:3rem; min-width: 2rem; border-radius:3px;"
+			(click)="addNewJobRoleRow()">Add Activity</button>
 	</div>
 
 	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->

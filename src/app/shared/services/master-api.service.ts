@@ -80,7 +80,8 @@ import {
   DAILY_FUEL_RATE_ENDPOINTS,
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   CARRIER_ENDPOINTS,
-  SCHEDULE_ENDPOINTS
+  SCHEDULE_ENDPOINTS,
+  ACTIVITY_MASTER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -111,6 +112,7 @@ export class MasterApiService {
       'processLevel': PROCESS_LEVEL_ENDPOINTS,
       'language': LANGUAGE_ENDPOINTS,
       'financialYear': FINANCIAL_YEAR,
+      'activityMaster': ACTIVITY_MASTER_ENDPOINTS,
       'job': JOB_ENDPOINTS,
       'access-management': ACCESS_MANAGEMENT_ENDPOINTS,
       'accessManagement': ACCESS_MANAGEMENT_TABLE_ENDPOINTS,

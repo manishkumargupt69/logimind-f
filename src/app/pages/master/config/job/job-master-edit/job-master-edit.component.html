@@ -63,18 +63,16 @@
         <input pInputText type="number" min="0" step="0.1" id="timeDuration" formControlName="timeDuration"
           placeholder="Enter Time Duration" class="w-full" [readonly]="viewOnly" />
       </div>
+      <div class="form-field" (click)="toggleCheckbox('mandatory')">
+        <label for="mandatory">Mandatory</label>
+        <p-checkbox id="mandatory" formControlName="mandatory" binary="true"
+        (click)="$event.stopPropagation()"></p-checkbox>
+      </div>
     </div>
 
     <div class="flex justify-between items-center mb-6 gap-4">
       <!-- Checkboxes Group -->
       <div class="flex gap-12 flex-wrap items-center">
-
-        <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('mandatory')">
-          <p-checkbox id="mandatory" formControlName="mandatory" binary="true"
-            (click)="$event.stopPropagation()"></p-checkbox>
-          <span class="text-sm font-medium whitespace-nowrap">Mandatory</span>
-        </div>
-
         <div class="flex items-center gap-2 cursor-pointer" (click)="toggleCheckbox('resources')">
           <p-checkbox id="resources" formControlName="resources" binary="true"
             (click)="$event.stopPropagation()"></p-checkbox>
@@ -623,6 +621,8 @@
   </div>
   <div>
     <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType" icon="pi pi-save"
-      class="p-button-primary" (click)="saveJob()"></button>
+      class="p-button-primary" (click)="saveJob(false)"></button>
+    <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType+' & Exit'" icon="pi pi-save"
+      class="p-button-primary" (click)="saveJob(true)"></button>
   </div>
 </div>
