@@ -2515,7 +2515,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\-\\s]+$'
+                  pattern: '^[A-Za-z0-9\-\\&\\s]+$'
                 },
                 errorMessages: {
                   required: 'Code value is required',
@@ -2523,7 +2523,7 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalizeWithNumbers',
-              specialCase: '- ',
+              specialCase: '- &',
               placeholder: 'Enter Code Value'
             },
             {

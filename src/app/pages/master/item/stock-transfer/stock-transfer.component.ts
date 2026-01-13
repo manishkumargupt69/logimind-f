@@ -141,26 +141,6 @@ export class StockTransferComponent implements OnDestroy {
     };
   }
 
-
-  // /**
-  //  * Converts all date string fields in the row to Date objects for PrimeNG Calendar.
-  //  * Adjust the field names as per your actual date fields.
-  //  */
-  // prepareModelWithDates(row: any): any {
-  //   if (!row) return row;
-  //   const dateFields = ['transferDate', 'dispatchDate', 'receiveDate']; // Add all date field names here
-  //   const newRow = { ...row };
-  //   for (const key of dateFields) {
-  //     if (newRow[key] && typeof newRow[key] === 'string') {
-  //       const parsed = new Date(newRow[key]);
-  //       if (!isNaN(parsed.getTime())) {
-  //         newRow[key] = parsed;
-  //       }
-  //     }
-  //   }
-  //   return newRow;
-  // }
-
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
@@ -188,7 +168,7 @@ export class StockTransferComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
       state: {
         info: {
           master: 'stock transfer',
@@ -207,7 +187,7 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
       state: {
         info: {
           master: 'stock transfer',
@@ -232,7 +212,7 @@ export class StockTransferComponent implements OnDestroy {
       this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
       return;
     }
-    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
+    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
       state: {
         info: {
           master: 'stock transfer',
@@ -242,66 +222,6 @@ export class StockTransferComponent implements OnDestroy {
       }
     });
   }
-
-  async onDispatch(row: any) {
-    let dataRow = row;
-    if (!dataRow) {
-      dataRow = this.selectedRow;
-    }
-    if (!dataRow) {
-      return;
-    }
-    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    if (selected?.status?.codeValue !== 'Submitted') {
-      this.utilityService.openSnackBar('Dispatch is allowed for Submitted status.');
-      return;
-    }
-    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
-      state: {
-        info: {
-          master: 'stock transfer',
-          initialValue: selected,
-          returnUrl: this.router.url,
-          mode: 'dispatch'
-        }
-      }
-    });
-  }
-
-  async onReceive(row: any) {
-    let dataRow = row;
-    if (!dataRow) {
-      dataRow = this.selectedRow;
-    }
-    if (!dataRow) {
-      return;
-    }
-    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    this.router.navigate(['/master/item/stock transfer/stock-transfer-form'], {
-      state: {
-        info: {
-          master: 'stock transfer',
-          initialValue: selected,
-          returnUrl: this.router.url,
-          mode: 'receive'
-        }
-      }
-    });
-  }
-  // closeStockForm() {
-  //   this.showStockForm = false;
-  //   this.formMode = 'add';
-  //   this.selectedRow = null;
-  //   this.getData(this.lastPayload); // <-- Add this line to reload table data!
-
-  // }
-
-  // onStockFormClose() {
-  //   this.showStockForm = false;
-  //   this.formMode = 'add';
-  //   this.selectedRow = null;
-  //   this.getData(this.lastPayload); // Reload table data after form closes
-  // }
 
   ngOnDestroy(): void {
     this.destroy$.next();

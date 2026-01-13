@@ -20,14 +20,8 @@ import { Subject, takeUntil } from 'rxjs';
   styleUrl: './istn-dispatch.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class IstnDispatchComponent implements OnDestroy {
-  private router = inject(Router);
-  private confirmationService = inject(ConfirmationService);
-  private utilityService = inject(UtilityService);
+export class IstnDispatchComponent {
   private itemService = inject(ItemService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -72,6 +66,9 @@ export class IstnDispatchComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
+      filters: {
+        dispatchDate: { not: null },
+      },
       include: {
         fromLocation: {
           select: { nameCode: true }
@@ -132,32 +129,6 @@ export class IstnDispatchComponent implements OnDestroy {
     this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
-
-  confirmDelete(ids: string[] | string) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} dispatch record(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.itemService.deleteIStnDispatch(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Dispatch record(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
-          }
-        });
-      }
     });
   }
 
