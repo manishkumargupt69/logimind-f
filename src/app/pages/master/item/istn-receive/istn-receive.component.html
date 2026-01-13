@@ -10,7 +10,6 @@
 [totalItems]="totalItems"
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
-(delete)="confirmDelete($event)"
 [showActionToolbar]="true"
 [showGlobalSearch]="true"
 [showExportButtons]="true"
@@ -22,5 +21,6 @@
 [showDelete]="false"
 [showView]="false"
 [moduleName]="moduleName"
-[componentName]="componentName">
+[componentName]="componentName"
+(receive)="onReceive($event)">
 </app-master-list>

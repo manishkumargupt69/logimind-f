@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-istn-receive',
@@ -22,7 +23,6 @@ import { Subject } from 'rxjs';
 })
 export class IstnReceiveComponent implements OnDestroy {
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private itemService = inject(ItemService);
@@ -31,20 +31,21 @@ export class IstnReceiveComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
-  totalItems = 0;
+  totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
-
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
-
   moduleName = '';
   componentName = '';
   columnDefs = [];
-
+  showStockForm = false;
+  selectedRow: any = null;
+  formMode: 'receive' = 'receive';
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -67,6 +68,8 @@ export class IstnReceiveComponent implements OnDestroy {
     return this.itemService.getStockTransfers(finalPayload);
   };
 
+  constructor(private route: ActivatedRoute) { }
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -84,35 +87,14 @@ export class IstnReceiveComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
-      include: {
-        fromLocation: { select: { branchName: true } },
-        toLocation: { select: { branchName: true } },
-        status: { select: { codeValue: true } },
-        fromStore: { select: { storeName: true } },
-        toStore: { select: { storeName: true } },
-        itemGroup: { select: { nameCode: true } },
-        lines: {
-          include: {
-            stockStatus: { select: { codeValue: true } },
-            item: { select: { itemName: true } },
-            itemSubGroup: { select: { nameCode: true } }
-          }
-        }
-      }
-    };
-  }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+    // If selection is part of payload, update selectedRow
+    if (payload.selectedRow) {
+      this.selectedRow = payload.selectedRow;
+    }
   }
 
   setToolbarPermissions() {
@@ -124,63 +106,61 @@ export class IstnReceiveComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
+    const apiPayload = this.buildPayload();
+    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-  async addData() {
-    this.router.navigate(['/master/item/istn-receive/istn-receive-form'], {
-      info: {
-        master: 'istnReceive',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/istn-receive/istn-receive-form'], {
-      info: {
-        master: 'istnReceive',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-  confirmDelete(ids: string[] | string) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} ISTN receive record(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.itemService.deleteIStnReceive(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('ISTN receive record(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      filters: { receiveDate: null, dispatchDate: { not: null } },
+      include: {
+        itemGroup: { select: { nameCode: true } },
+        fromStore: { select: { storeName: true } },
+        toStore: { select: { storeName: true } },
+        fromLocation: { select: { nameCode: true } },
+        toLocation: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        lines: {
+          include: {
+            stockStatus: { select: { codeValue: true } },
+            item: { select: { itemName: true, nameCode: true, serialNumber: true } },
+            itemSubGroup: { select: { nameCode: true } },
+            internalStockSerial: true
           }
-        });
+        }
+      }
+    };
+  }
+
+  async onReceive(row: any) {
+    let dataRow = row;
+    if (!dataRow) {
+      dataRow = this.selectedRow;
+    }
+    if (!dataRow) {
+      return;
+    }
+    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
+    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
+      state: {
+        info: {
+          master: 'stock transfer',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          mode: 'receive'
+        }
       }
     });
   }
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

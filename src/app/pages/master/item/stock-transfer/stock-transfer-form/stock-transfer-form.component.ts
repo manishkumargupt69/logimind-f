@@ -666,7 +666,13 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     onCancel(): void {
-        this.router.navigate(['/master/item/stock-transfer']);
+        if (this.isReceive) {
+            this.router.navigate(['/master/item/istn-receive']);
+        } else if (this.isDispatch) {
+            this.router.navigate(['/master/item/pending-dispatch']);
+        } else {
+            this.router.navigate(['/master/item/stock-transfer']);
+        }
     }
 
     onReset(): void {
@@ -779,7 +785,7 @@ export class StockTransferFormComponent implements OnInit {
             next: (res: any) => {
                 this.utilityService.openSnackBar(res?.message);
                 this.isDispatchSubmitDialogVisible = false;
-                this.router.navigate(['/master/item/stock-transfer']);
+                this.router.navigate(['/master/item/istn-receive']);
             },
             error: (err: any) => {
                 this.utilityService.openSnackBar(err?.error?.message);
@@ -815,7 +821,7 @@ export class StockTransferFormComponent implements OnInit {
             next: (res: any) => {
                 this.utilityService.openSnackBar(res?.message);
                 this.isReceiveSubmitDialogVisible = false;
-                this.router.navigate(['/master/item/stock-transfer']);
+                this.router.navigate(['/master/item/istn-receive']);
             },
             error: (err: any) => {
                 this.utilityService.openSnackBar(err?.error?.message);
