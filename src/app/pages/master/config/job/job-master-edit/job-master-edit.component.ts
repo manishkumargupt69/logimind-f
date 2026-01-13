@@ -792,7 +792,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
 
-    saveJob() {
+    saveJob(reload: boolean = false) {
         const serviceId = this.jobForm.get('serviceId')?.value;
         const subServiceId = this.jobForm.get('subServiceId')?.value;
         const jobNameId = this.jobForm.get('jobNameId')?.value;
@@ -847,7 +847,7 @@ export class JobMasterEditComponent implements OnInit {
             this.http.put(url, payload).subscribe({
                 next: () => {
                     this.utilityService.openSnackBar('Job updated successfully.');
-                    this.router.navigate(['/master/config/job']);
+                    reload && this.router.navigate(['/master/config/job']);
                 },
                 error: (err) => {
                     this.errorMessage = err?.error?.message || 'Failed to update job.';
@@ -858,7 +858,7 @@ export class JobMasterEditComponent implements OnInit {
             this.http.post(url, payload).subscribe({
                 next: () => {
                     this.utilityService.openSnackBar('Job added successfully.');
-                    this.router.navigate(['/master/config/job']);
+                    reload && this.router.navigate(['/master/config/job']);
                 },
                 error: (err) => {
                     this.errorMessage = err?.error?.message || 'Failed to add job.';

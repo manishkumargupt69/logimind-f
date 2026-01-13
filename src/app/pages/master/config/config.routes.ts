@@ -107,7 +107,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'job/job-master-edit',
-        data: { breadcrumb: 'Job/Task Master Form' },
+        data: { breadcrumb: 'Job/Activity Master Form' },
         component: JobMasterEditComponent
     },
     {
@@ -204,7 +204,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'job/job-master-form',
-        data: { breadcrumb: 'Job/Task  Master Form' },
+        data: { breadcrumb: 'Job/Activity Master Form' },
         component: JobMasterFormComponent
     },
     {
