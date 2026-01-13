@@ -83,8 +83,9 @@
 			</p-select>
 		</div>
 
-		<button pButton type="button" label="Add Activity" icon="pi pi-plus" class="p-button-sm"
-			(click)="addNewJobRoleRow()"></button>
+		<button pButton type="button" icon="pi pi-list-check" class="p-button-sm p-button-primary" 
+			pTooltip="Add Activity" tooltipPosition="top" style="min-height:3rem; min-width: 2rem; border-radius:3px;"
+			(click)="addNewJobRoleRow()">Add Activity</button>
 	</div>
 
 	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->
