@@ -621,6 +621,8 @@
   </div>
   <div>
     <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType" icon="pi pi-save"
-      class="p-button-primary" (click)="saveJob()"></button>
+      class="p-button-primary" (click)="saveJob(false)"></button>
+    <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType+' & Exit'" icon="pi pi-save"
+      class="p-button-primary" (click)="saveJob(true)"></button>
   </div>
 </div>
