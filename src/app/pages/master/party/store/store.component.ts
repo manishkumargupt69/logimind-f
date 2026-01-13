@@ -68,7 +68,6 @@ export class StoreComponent {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        status: { select: { codeValue: true } },
         contactPerson: { select: { nameCode: true } },
         location: { select: { nameCode: true } }
       }

@@ -1,10 +1,11 @@
 import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable , inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
 import { BehaviorSubject } from 'rxjs';
+import { ProjectNameService } from '@/shared/services/project-name.service';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,8 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private roleManagementService: RoleManagementService
+    private roleManagementService: RoleManagementService,
+    private projectNameService: ProjectNameService
   ) {}
 
   setMobileNumber(mobile: string) {
@@ -43,13 +45,13 @@ export class AuthService {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, data);
   }
 
-  saveLoginInfo(loginInfo: any) {
+  async saveLoginInfo(loginInfo: any) {
     if (!loginInfo?.token) {
       console.error('Attempted to save an empty token');
       return;
     }
     localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
-    
+    await this.projectNameService.loadProjectName();
     // Set user roles for access control with new format
     if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
       this.roleManagementService.setUserRoles(
@@ -58,7 +60,6 @@ export class AuthService {
         loginInfo.userData.defaultRole // object with roleId, roleComponent
       );
     }
-    
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
       next: (res: any) => {
         localStorage.setItem('ProfileImage', res?.signedUrl);

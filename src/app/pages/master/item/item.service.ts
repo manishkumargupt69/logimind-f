@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, HSN_CODE_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, INVENTORY_TRANSACTION_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { ARTICLE_ENDPOINTS, EQUIPMENT_ENDPOINTS, HSN_CODE_ENDPOINTS, INTERNAL_STOCK_TRANSFER_ENDPOINTS, INVENTORY_TRANSACTION_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS, ITEM_ENDPOINTS, OEM_ENDPOINTS, ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -238,6 +238,10 @@ export class ItemService {
   }
 
 
+  //  onHandInventoryDayWise api 
+  getInventoryDayWise(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS['GET_ALL']}`, payload);
+  }
 }
 
 

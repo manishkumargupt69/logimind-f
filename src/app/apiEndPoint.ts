@@ -739,3 +739,20 @@ export const VEHICLE_SUB_EVENT_ENDPOINTS = {
     DELETE: `vehicleSubEvent/delete-vehicleSubEvent`,
     GET_DETAIL: `vehicleSubEvent/details-vehicleSubEvent`
 }
+export const APPLICATION_ENDPOINTS = {
+    ADD: `applicationMaster/add-applicationMaster`,
+    GET_ALL: `applicationMaster/search-applicationMaster`,
+    UPDATE: `applicationMaster/update-applicationMaster`,
+    DELETE: `applicationMaster/delete-applicationMaster`,
+    GET_DETAIL: `applicationMaster/details-applicationMaster`
+}
+export const SUB_PROCESS_ENDPOINTS = {
+    ADD: `subProcess/add-subProcess`,
+    GET_ALL: `subProcess/search-subProcess`,
+    UPDATE: `subProcess/update-subProcess`,
+    DELETE: `subProcess/delete-subProcess`,
+    GET_DETAIL: `subProcess/details-subProcess`
+}
+export const ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS = {
+    GET_ALL: 'onHandInventoryDayWise/search-onHandInventoryDayWise'
+}
