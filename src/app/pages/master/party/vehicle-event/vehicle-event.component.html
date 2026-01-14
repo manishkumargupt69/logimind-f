@@ -23,6 +23,11 @@
   [showView]="showView"
   [moduleName]="moduleName"
   [componentName]="componentName"
-  (subEvent)="onSubEvent($event)"
+
+  [button1Show]="showSubEventForm"
+  [button1Label]="'Sub Event'"
+  [button1Icon]="'pi pi-calendar-times'"
+  [button1Tooltip]="'Sub Event Form'"
+  (button1Function)="onSubEvent($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>

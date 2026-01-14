@@ -5,6 +5,7 @@ import { TableModule } from 'primeng/table';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { primeNgModules } from '@/importPrimeNg';
 
 interface SummaryItem {
   consignmentNumber: string;
@@ -21,7 +22,8 @@ interface SummaryItem {
     TableModule,
     CalendarModule,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    primeNgModules
   ],
   templateUrl: './collection-summary.component.html',
   styleUrls: ['./collection-summary.component.scss']

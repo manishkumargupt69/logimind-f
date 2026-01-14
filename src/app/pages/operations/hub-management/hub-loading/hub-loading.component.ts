@@ -12,6 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { HubManagementService } from '../hub.service';
+import {primeNgModules} from '@/importPrimeNg';
 
 interface Consignment {
   packageType: string;
@@ -45,7 +46,8 @@ interface Consignment {
     CalendarModule,
     ButtonModule,
     InputTextModule,
-    CheckboxModule
+    CheckboxModule,
+    primeNgModules
   ],
   templateUrl: './hub-loading.component.html',
   styleUrls: ['./hub-loading.component.scss']

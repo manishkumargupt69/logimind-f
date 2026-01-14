@@ -85,12 +85,11 @@
                 <label for="gcDate">
                   CN Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" formControlName="gcDate" required dateFormat="dd-M-yy" placeholder="System Date"
-                  class="w-full" [style]="{
-                    'minHeight': '2.5rem',
-                    'maxWidth': '24.5rem',
-                    'width': '100%'
-                  }"></p-datepicker>
+                <p-datepicker id="gcDate" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                  [disabled]="isReadOnly"
+                  [readonlyInput]="isReadOnly"
+                  formControlName="gcDate" required dateFormat="dd-M-yy" placeholder="System Date"
+                  class="w-full" [style]="{'width':'100%'}" ></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('gcDate')?.invalid && bookingForm.get('gcDate')?.touched">
                   CN Date is required
                 </div>
@@ -126,15 +125,12 @@
                   [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly"
                   [readonlyInput]="isReadOnly"
+                  [showIcon]="!isReadOnly"
                   required
                   dateFormat="dd-M-yy"
                   placeholder="System Date"
                   class="w-full"
-                  [style]="{
-                    'minHeight': '2.5rem',
-                    'maxWidth': '24.5rem',
-                    'width': '100%'
-                  }"
+                  [style]="{'width':'100%'}"
                 ></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('brDateTime')?.invalid && bookingForm.get('brDateTime')?.touched">
                   BR Date is required
@@ -408,13 +404,10 @@
                     [disabled]="isReadOnly"
                     [showOnFocus]="!isReadOnly"
                     [readonlyInput]="isReadOnly"
+                    [showIcon]="!isReadOnly"
                     class="w-full"
                     [minDate]="isEditMode ? null : today"
-                    [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
-                      'width': '100%'
-                    }"
+                    [style]="{'width':'100%'}"
                   ></p-datepicker>
                   <div class="error-message" *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
                     pickUp Date is required
@@ -432,14 +425,11 @@
                     [disabled]="isReadOnly"
                     [showOnFocus]="!isReadOnly"
                     [readonlyInput]="isReadOnly"
+                    [showIcon]="!isReadOnly"
                     [minDate]="isEditMode ? null : today"
                     placeholder="System Calculated"
                     class="w-full"
-                    [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
-                      'width': '100%'
-                    }"
+                    [style]="{'width':'100%'}"
                   ></p-datepicker>
                 </div>
                 
@@ -456,12 +446,9 @@
                     [disabled]="isReadOnly"
                     [showOnFocus]="!isReadOnly"
                     [readonlyInput]="isReadOnly"
+                    [showIcon]="!isReadOnly"
                     [minDate]="isEditMode ? null : minRdd"
-                    [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
-                      'width': '100%'
-                    }"
+                    [style]="{'width':'100%'}"
                   ></p-datepicker>
                   <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                     RDD is required and cannot be earlier than EDD
@@ -1847,11 +1834,9 @@
                         placeholder="Select Invoice Date"
                         class="w-full"
                         [minDate]="isEditMode ? null : today"
-                        [style]="{
-                          'minHeight': '2.5rem',
-                          'maxWidth': '24.5rem',
-                          'width': '100%'
-                        }"
+                        [showIcon]="!isReadOnly"
+                        [readonlyInput]="isReadOnly"
+                        [style]="{'width':'100%'}"
                       ></p-datepicker>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('invoiceDate')?.invalid && tempInvoiceForm.get('invoiceDate')?.touched">
                         Invoice Date is required
@@ -1900,11 +1885,8 @@
                         placeholder="Select Expiry Date"
                         class="w-full"
                         [minDate]="isEditMode ? null : today"
-                        [style]="{
-                          'minHeight': '2.5rem',
-                          'maxWidth': '24.5rem',
-                          'width': '100%'
-                        }"
+                        [showIcon]="!isReadOnly"
+                        [style]="{'width':'100%'}"
                       ></p-datepicker>
                       <div class="error-message" *ngIf="tempInvoiceForm.get('expiryDate')?.invalid && tempInvoiceForm.get('expiryDate')?.touched">
                         Expiry Date is required

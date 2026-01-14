@@ -92,14 +92,14 @@
         [maxlength]="field.config?.validations?.maxlength" [disabled]="viewOnly ||field.config?.editable === false"
         [readonly]="viewOnly ||field.config?.editable === false" appInputTransform [transformType]="field.transformType"
         [specialCase]="field.specialCase"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'" />
+        [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #textareaField let-field>
       <textarea pInputTextarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"></textarea>
+        [ngClass]="getResponsiveColClass(field) + ' w-full '"></textarea>
     </ng-template>
 
     <ng-template #selectField let-field>
@@ -111,13 +111,13 @@
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
           [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
-          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-          [style]="{ minHeight: '2.5rem', height: '3.1rem' }">
+          [ngClass]="getResponsiveColClass(field) + ' w-full'"
+         >
         </p-dropdown>
       </ng-container>
       <ng-template #selectViewOnly>
         <div
-          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] flex items-center p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          class="p-inputtext p-component w-full  min-h-[2.5rem] flex items-center p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
           [ngClass]="getResponsiveColClass(field)">
           {{ getDropdownDisplayValue(field) }}
         </div>
@@ -132,12 +132,11 @@
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
-          [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-          [style]="{ minHeight: '3.2rem', height: '3.2rem' }" />
+          [ngClass]="getResponsiveColClass(field) + ' w-full '"/>
       </ng-container>
       <ng-template #multiSelectViewOnly>
         <div
-          class="p-inputtext p-component w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none min-h-[3.2rem] flex items-center flex-wrap gap-1 p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
+          class="p-inputtext p-component w-full  min-h-[3.2rem] flex items-center flex-wrap gap-1 p-filled p-variant-filled ng-star-inserted ng-pristine ng-valid ng-touched"
           [ngClass]="getResponsiveColClass(field)">
           <ng-container *ngIf="getMultiSelectDisplayValue(field).length; else noValue">
             <span *ngFor="let val of getMultiSelectDisplayValue(field)"
@@ -166,7 +165,7 @@
     </ng-template>
 
     <ng-template #dateField let-field>
-      <p-calendar [id]="field?.name" [formControlName]="field?.name" [placeholder]="field?.placeholder"
+      <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="field?.placeholder"
         [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" [dateFormat]="'dd-M-yy'"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!viewOnly" [showOnFocus]="!viewOnly"
@@ -185,27 +184,27 @@
         [step]="field.config?.step || 'any'" [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false" (keydown)="onNumberKeydown($event, field)"
         (input)="onNumberInput($event, field)"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'" />
+        [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #emailField let-field>
       <input pInputText type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'" />
+        [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #passwordField let-field>
       <input pPassword [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'" />
+        [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #fileField let-field>
       <input type="file" [id]="field.name" [formControlName]="field.name" [multiple]="field.multiple"
         [disabled]="viewOnly || field.config?.editable === false"
-        [ngClass]="getResponsiveColClass(field) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'" />
+        [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #defaultField let-field>
@@ -270,8 +269,8 @@
                               [appendTo]="'body'" 
                               [disabled]="viewOnly || column.config?.editable === false"
                               [readonly]="viewOnly || column.config?.editable === false"
-                              [ngClass]="getResponsiveColClass(column) + ' w-full border rounded-md px-3 py-2 focus:ring-1 focus:ring-blue-500 outline-none'"
-                              [style]="{ minHeight: '2.5rem', height: '2.5rem' }"></p-dropdown>
+                              [ngClass]="getResponsiveColClass(column)"
+                              ></p-dropdown>
                           </ng-container>
 
                           <!-- Multi-select input -->
@@ -307,12 +306,12 @@
 
                           <!-- Date input -->
                           <ng-container *ngSwitchCase="'date'">
-                            <p-calendar [id]="column.name" [formControlName]="column.name"
+                            <p-datepicker [id]="column.name" [formControlName]="column.name"
                               [placeholder]="column.placeholder || column.label" [minDate]="column.config?.minDate"
                               [dateFormat]="'dd-M-yy'" [maxDate]="column.config?.maxDate"
                               [disabled]="viewOnly || column.config?.editable === false"
                               [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="!viewOnly"
-                              [showOnFocus]="!viewOnly" [ngClass]="getResponsiveColClass(column)"></p-calendar>
+                              [showOnFocus]="!viewOnly" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
                           </ng-container>
 
                           <!-- Number input -->

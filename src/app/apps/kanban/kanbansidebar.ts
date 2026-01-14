@@ -22,6 +22,7 @@ import {MemberService} from '@/pages/service/member.service';
 import {KanbanService} from '@/apps/kanban/service/kanban.service';
 import {OverlayPanelModule} from 'primeng/overlaypanel';
 import {StyleClassModule} from 'primeng/styleclass';
+import {primeNgModules} from '@/importPrimeNg';
 
 @Component({
     selector: 'kanban-sidebar',
@@ -43,7 +44,8 @@ import {StyleClassModule} from 'primeng/styleclass';
         RippleModule,
         DatePickerModule,
         OverlayPanelModule,
-        StyleClassModule
+        StyleClassModule,
+        primeNgModules
     ],
     template: `<p-drawer *ngIf="formValue" #sidebar [(visible)]="parent.sidebarVisible" position="right" [baseZIndex]="10000" styleClass="!w-full lg:!w-[50rem] overflow-auto" [showCloseIcon]="false">
         <ng-template #headless>
@@ -153,8 +155,8 @@ import {StyleClassModule} from 'primeng/styleclass';
                         </div>
                         <textarea type="text" pTextarea name="taskContent" [(ngModel)]="taskContent" style="resize: none" class="w-full mt-6 mb-6" placeholder="Add a task" (keydown.enter)="addTask($event)"></textarea>
 
-                        <ul *ngIf="formValue.taskList?.tasks?.length !== 0" class="list-none p-6 flex flex-col gap-4 bg-surface-50 dark:bg-surface-950 border-surface border rounded-border">
-                            <li class="flex items-center gap-4" *ngFor="let task of formValue.taskList?.tasks; let i = index">
+                        <ul *ngIf="formValue.taskList.tasks.length !== 0" class="list-none p-6 flex flex-col gap-4 bg-surface-50 dark:bg-surface-950 border-surface border rounded-border">
+                            <li class="flex items-center gap-4" *ngFor="let task of formValue.taskList.tasks; let i = index">
                                 <p-checkbox [name]="task.text + i" [(ngModel)]="task.completed" [binary]="true" [inputId]="task.text" (onChange)="calculateProgress()"></p-checkbox>
                                 <span style="word-break: break-all;" [ngClass]="{ 'text-600 line-through': task.completed, 'text-900': !task.completed }">
                                     {{ task.text }}
