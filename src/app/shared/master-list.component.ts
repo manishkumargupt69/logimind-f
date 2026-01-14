@@ -105,14 +105,7 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-
-      [showSubEvent]="tableKey === 'VEHICLE_EVENT'"
-      [enableSubEvent]="!!selectedRow"
-      [subEventButtonLabel]="'Sub-Event'"
-      [subEventButtonIcon]="'pi pi-plus'"
-      (subEvent)="subEvent.emit(selectedRow)"
-
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey === 'TRIP')  && button1Show"
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
