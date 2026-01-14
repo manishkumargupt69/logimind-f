@@ -854,9 +854,14 @@ export class JobMasterEditComponent implements OnInit {
         if (id) {
             const url = environment.baseUrl + this.endpoints.updateJob + '/' + id;
             this.http.put(url, payload).subscribe({
-                next: () => {
+                next: (response: any) => {
                     this.utilityService.openSnackBar('Job updated successfully.');
-                    reload && this.router.navigate(['/master/config/job']);
+                    if(!reload && response?.data?.id){
+                        window.history.state.row=response?.data;
+                        this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
+                    }else{
+                        this.router.navigate(['/master/config/job']); 
+                    }
                 },
                 error: (err) => {
                     this.errorMessage = err?.error?.message || 'Failed to update job.';
@@ -865,9 +870,14 @@ export class JobMasterEditComponent implements OnInit {
         }else{
             const url = environment.baseUrl + this.endpoints.addJob;
             this.http.post(url, payload).subscribe({
-                next: () => {
+                next: (response: any) => {
                     this.utilityService.openSnackBar('Job added successfully.');
-                    reload && this.router.navigate(['/master/config/job']);
+                    if(!reload && response?.data?.id){
+                        window.history.state.row=response?.data;
+                        this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
+                    }else{
+                        this.router.navigate(['/master/config/job']); 
+                    }
                 },
                 error: (err) => {
                     this.errorMessage = err?.error?.message || 'Failed to add job.';
