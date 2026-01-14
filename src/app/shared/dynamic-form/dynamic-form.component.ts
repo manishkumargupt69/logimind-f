@@ -2016,20 +2016,34 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    * @param fieldName - The name of the current field
    * @param cantSameField - The name of the field to compare against
    */
-  cantSameValidator(fieldName: string, cantSameField: string) {
+  cantSameValidator(fieldName: string, cantSameField: string | string[]) {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!this.form) {
         return null;
       }
-      const compareControl = this.form.get(cantSameField);
-      if (!compareControl) {
+
+      const currentValue = control.value;
+      if (!currentValue) {
         return null;
       }
-      const currentValue = control.value;
-      const compareValue = compareControl.value;
-      const isSame = currentValue && compareValue && currentValue === compareValue;
-      if (isSame) {
-        return { cantSame: true };
+
+      // Convert to array for unified processing
+      const fieldsToCompare = Array.isArray(cantSameField) ? cantSameField : [cantSameField];
+
+      // Check if current value matches any of the comparison fields
+      for (const field of fieldsToCompare) {
+        const compareControl = this.form.get(field);
+        if (!compareControl) {
+          continue;
+        }
+
+        const compareValue = compareControl.value;
+        if (compareValue && currentValue === compareValue) {
+          return { 
+            cantSame: true,
+            matchedField: field // Optional: identifies which field matched
+          };
+        }
       }
       return null;
     };
