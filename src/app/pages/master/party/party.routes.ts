@@ -154,17 +154,17 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'vehicle-event',
-        data: { breadcrumb: 'Vehicle Event' },
+        data: { breadcrumb: 'Vehicle Event/Sub Event' },
         component: VehicleEventComponent
     },
     {
         path: 'vehicle-event/vehicle-event-form',
-        data: { breadcrumb: 'Vehicle Event Form' },
+        data: { breadcrumb: 'Vehicle Event/Sub Event Form' },
         component: VehicleEventFormComponent
     },
     {
         path: 'vehicle-event/vehicle-sub-event-form',
-        data: { breadcrumb: 'Vehicle Sub-Event Form' },
+        data: { breadcrumb: 'Vehicle Event/Sub Event Form' },
         component: VehicleSubEventFormComponent
     }
 ]

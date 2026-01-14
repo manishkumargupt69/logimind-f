@@ -1,0 +1,183 @@
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  <div class="card w-full mt-1.5 p-8">
+    <div class="grid grid-cols-12 gap-6">
+      
+      <!-- Support Type -->
+      <div class="form-field col-span-3">
+        <label for="supportType" class="form-label">Support Type <span
+            class="text-black-500">*</span></label>
+        <input pInputText id="supportType" type="text" formControlName="supportType" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter support type" />
+      </div>
+
+      <!-- App Environment -->
+      <div class="form-field col-span-3">
+        <label for="appEnvironment" class="form-label">App Environment <span
+            class="text-black-500">*</span></label>
+        <input pInputText id="appEnvironment" type="text" formControlName="appEnvironment"
+          class="w-full border rounded-md" [readonly]="isReadOnly" placeholder="Enter app environment" />
+      </div>
+
+      <!-- App URL -->
+      <div class="form-field col-span-3">
+        <label for="appUrl" class="form-label">App URL</label>
+        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter app URL" />
+      </div>
+
+      <!-- Application ID -->
+        <div class="form-field col-span-3">
+            <label for="applicationId" class="form-label">Application</label>
+            <p-dropdown formControlName="applicationId" [options]="applicationOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Application" class="form-dropdown col-span-3"
+                (onFilter)="onApplicationDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Type Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="type" class="form-label">Type<span style="color: black">*</span></label>
+            <p-dropdown formControlName="type" [options]="typeOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select type" class="form-dropdown col-span-3" 
+                filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Type Summary -->
+      <div class="form-field col-span-3">
+        <label for="typeSummary" class="form-label">Type Summary <span
+            class="text-black-500">*</span></label>
+        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type summary" />
+      </div>
+
+      <!-- Type Details -->
+      <div class="form-field col-span-3">
+        <label for="typeDetails" class="form-label">Type Details <span
+            class="text-black-500">*</span></label>
+        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type details" />
+      </div>
+
+      <!-- Sub Process -->
+        <div class="form-field col-span-3">
+            <label for="subProcessId" class="form-label">Sub Process</label>
+            <p-dropdown formControlName="subProcessId" [options]="subProcessOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Sub Process" class="form-dropdown col-span-3"
+                (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Priority Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="priorityId" class="form-label">Priority <span style="color: black">*</span></label>
+            <p-dropdown formControlName="priorityId" [options]="priorityOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Priority" class="form-dropdown col-span-3"
+                (onFilter)="onPriorityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Severity Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="severityId" class="form-label">Severity <span style="color: black">*</span></label>
+            <p-dropdown formControlName="severityId" [options]="severityOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Severity" class="form-dropdown col-span-3"
+                (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Status Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="statusId" class="form-label">Status <span style="color: black">*</span></label>
+            <p-dropdown formControlName="statusId" [options]="statusOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Status" class="form-dropdown col-span-3"
+                (onFilter)="onStatusDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Assigned To Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="assignedToId" class="form-label">Assigned To</label>
+            <p-dropdown formControlName="assignedToId" [options]="userOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Assigned To" class="form-dropdown col-span-3"
+                (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Reported By Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="reportedById" class="form-label">Reported By</label>
+            <p-dropdown formControlName="reportedById" [options]="userOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Reported By" class="form-dropdown col-span-3"
+                (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Resolved By Dropdown -->
+        <div class="form-field col-span-3">
+            <label for="resolvedById" class="form-label">Resolved By</label>
+            <p-dropdown formControlName="resolvedById" [options]="userOptions"
+                [readonly]="isReadOnly" optionLabel="label" optionValue="value"
+                placeholder="Select Resolved By" class="form-dropdown col-span-3"
+                (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        </div>
+
+      <!-- Resolved At -->
+      <div class="form-field col-span-3">
+        <label for="resolvedAt" class="form-label">Resolved At</label>
+        <p-datepicker id="resolvedAt" formControlName="resolvedAt" dateFormat="dd-M-yy" placeholder="Select resolved at"
+          class="form-datepicker col-span-3" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+        </p-datepicker>
+      </div>
+
+      <!-- Due Date -->
+      <div class="form-field col-span-3">
+        <label for="dueDate" class="form-label">Due Date <span style="color: black">*</span></label>
+        <p-datepicker id="dueDate" formControlName="dueDate" dateFormat="dd-M-yy" placeholder="Select due date"
+          class="form-datepicker col-span-3" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" [style]="{
+                            'minHeight': '2.5rem',
+                            'maxWidth': '24.5rem',
+                            'width': '100%'
+                            }">
+        </p-datepicker>
+      </div>
+
+      <!-- Remarks -->
+      <div class="form-field col-span-3">
+        <label for="remarks" class="form-label">Remarks</label>
+        <input pInputText id="remarks" type="text" formControlName="remarks" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter remarks" />
+      </div>
+    </div>
+  </div>
+    <!-- File Upload Section -->
+  <div *ngIf="true" class="mt-8">
+    <app-file-upload 
+      [config]="fileUploadConfig" 
+      [isReadOnly]="isReadOnly"
+      [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+      [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" 
+      (filesChange)="onFilesChange($event)"
+      (filePreview)="onFilePreview($event)" 
+      (fileDownload)="onFileDownload($event)"
+      (fileDelete)="onFileDelete($event)">
+    </app-file-upload>
+  </div>
+
+  <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+    <div class="flex gap-2">
+      <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+        class="p-button-primary"></button>
+      <button pButton type="reset" (click)="editForm.reset()" label="Reset" icon="pi pi-refresh"
+        class="p-button-primary"></button>
+    </div>
+    <div class="flex gap-2">
+      <button pButton type="submit" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+        [disabled]="!editForm.valid"></button>
+    </div>
+  </div>
+</form>

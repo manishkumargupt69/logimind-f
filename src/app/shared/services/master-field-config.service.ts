@@ -2513,7 +2513,6 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\-\\&\\s]+$'
                 },
                 errorMessages: {
                   required: 'Code value is required',
@@ -2521,7 +2520,7 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalizeWithNumbers',
-              specialCase: '- &',
+              specialCase: '- /.:\|#$%"&',
               placeholder: 'Enter Code Value'
             },
             {
@@ -2533,15 +2532,15 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Module name is required',
                   pattern: 'Module name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Module Name'
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Module Name',
+              specialCase: '- /.:\|#$%"&'
             },
             {
               name: 'description',
@@ -2558,8 +2557,9 @@ export class MasterFieldConfigService {
                   pattern: 'Description cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Enter Description'
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Description',
+              specialCase: '- /.:\|#$%"&'
             }
           ]
         },

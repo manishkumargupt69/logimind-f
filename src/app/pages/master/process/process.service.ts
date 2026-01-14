@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { APPLICATION_ENDPOINTS, SUB_PROCESS_ENDPOINTS } from '@/apiEndPoint';
+import { APPLICATION_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -62,5 +62,92 @@ export class ProcessService {
         );
     }
 
+    // support ticket api
 
+    getSupportTicket(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUPPORT_TICKET_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteSupportTicket(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${SUPPORT_TICKET_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateSupportTicket(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUPPORT_TICKET_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addSupportTicket(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUPPORT_TICKET_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailSupportTicket(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUPPORT_TICKET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
+    // Process form api 
+    getProcess(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${PROCESS_MASTER_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteProcess(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${PROCESS_MASTER_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateProcess(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${PROCESS_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addProcess(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${PROCESS_MASTER_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailProcess(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${PROCESS_MASTER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
+    //  sub process form api
+
+    getSubProcessForm(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUB_PROCESS_FORM_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteSubProcessForm(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${SUB_PROCESS_FORM_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateSubProcessForm(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUB_PROCESS_FORM_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addSubProcessForm(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUB_PROCESS_FORM_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailSubProcessForm(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUB_PROCESS_FORM_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
 }

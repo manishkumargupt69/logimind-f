@@ -756,3 +756,24 @@ export const SUB_PROCESS_ENDPOINTS = {
 export const ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS = {
     GET_ALL: 'onHandInventoryDayWise/search-onHandInventoryDayWise'
 }
+export const SUPPORT_TICKET_ENDPOINTS = {
+    ADD: `ticket/add-ticket`,
+    GET_ALL: `ticket/search-ticket`,
+    UPDATE: `ticket/update-ticket`,
+    DELETE: `ticket/delete-ticket`,
+    GET_DETAIL: `ticket/details-ticket`
+}
+export const PROCESS_MASTER_ENDPOINTS = {
+    ADD: `process/add-process`,
+    GET_ALL: `process/search-process`,
+    UPDATE: `process/update-process`,
+    DELETE: `process/delete-process`,
+    GET_DETAIL: `process/details-process`
+}
+export const SUB_PROCESS_FORM_ENDPOINTS = {
+    ADD: `sub-Process/add-sub-Process`,
+    GET_ALL: `sub-Process/search-sub-Process`,
+    UPDATE: `sub-Process/update-sub-Process`,
+    DELETE: `sub-Process/delete-sub-Process`,
+    GET_DETAIL: `sub-Process/details-sub-Process`
+}
