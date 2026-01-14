@@ -84,7 +84,7 @@
 		</div>
 
 		<button pButton type="button" icon="pi pi-list-check" class="p-button-sm p-button-primary" 
-			pTooltip="Add Activity" tooltipPosition="top" style="min-height:3rem; width: 5rem; border-radius:3px;"
+			pTooltip="Add Activity" tooltipPosition="top" style="height:2.3rem; width: 5rem; border-radius:6px;"
 			(click)="addNewJobRoleRow()">Add</button>
 	</div>
 
@@ -124,7 +124,7 @@
 					</td>
 					<td>
 						<ng-container *ngIf="task?.editing ? true : false; else viewTaskSeq">
-							<input pInputText [(ngModel)]="task.sequence" [ngModelOptions]="{standalone: true}"
+							<input pInputText type="number" [(ngModel)]="task.sequence" [ngModelOptions]="{standalone: true}"
 								placeholder="Sequence" name="seq{{i != null ? i : 0}}" />
 						</ng-container>
 						<ng-template #viewTaskSeq>{{ task?.sequence != null ? task.sequence : 'N/A' }}</ng-template>
