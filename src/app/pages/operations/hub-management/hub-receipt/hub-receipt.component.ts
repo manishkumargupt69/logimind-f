@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import {primeNgModules} from '@/importPrimeNg';
 
 interface Consignment {
   packageType: string;
@@ -33,7 +34,8 @@ import { InputTextModule } from 'primeng/inputtext';
     DropdownModule,
     CalendarModule,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    primeNgModules
   ],
   templateUrl: './hub-receipt.component.html',
   styleUrls: ['./hub-receipt.component.scss']

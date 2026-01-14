@@ -99,6 +99,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
+import {CalendarModule } from 'primeng/calendar';
     
 
 @NgModule({
@@ -117,6 +118,7 @@ import { DropdownModule } from 'primeng/dropdown';
     BlockUIModule,
     ButtonModule,
     DatePickerModule,
+    CalendarModule,
     CarouselModule,
     CascadeSelectModule,
     ChartModule,
@@ -217,6 +219,7 @@ exports: [
     BlockUIModule,
     ButtonModule,
     DatePickerModule,
+    CalendarModule,
     CarouselModule,
     KeyFilterModule,
     CascadeSelectModule,

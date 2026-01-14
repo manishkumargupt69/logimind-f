@@ -57,9 +57,7 @@
         <div class="form-field col-span-3">
             <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
             <p-datepicker id="gsrnDate" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
-                class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
+                class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -84,9 +82,7 @@
             <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
             <p-datepicker id="deliveryChallanDate" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
                 placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
-                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
+                [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -102,10 +98,8 @@
             *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" formControlName="invoiceDate" dateFormat="dd-M-yy"
-                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
                 [readonlyInput]="isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
                             'width': '100%'
                             }">
             </p-datepicker>

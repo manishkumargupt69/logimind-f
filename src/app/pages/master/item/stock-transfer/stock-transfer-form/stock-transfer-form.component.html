@@ -4,10 +4,8 @@
     <div class="form-field col-span-3">
       <label for="stockTransferDate" class="form-label">Stock Transfer Date <span style="color: black">*</span></label>
       <p-datepicker id="stockTransferDate" formControlName="stockTransferDate" dateFormat="dd-M-yy"
-        placeholder="Select Date" class="w-full" [disabled]="isReadOnly || isDispatch"
+        placeholder="Select Date" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly || isDispatch"
         [showOnFocus]="!isReadOnly || !isDispatch" [readonlyInput]="isReadOnly || isDispatch" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
                             'width': '100%'
                             }">
       </p-datepicker>

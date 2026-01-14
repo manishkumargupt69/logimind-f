@@ -8,8 +8,9 @@ import Material from '@primeng/themes/material';
 import { definePreset } from '@primeng/themes';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './auth-interceptor.ts';
+import Aura from '@primeng/themes/aura';
 
-const MyPreset = definePreset(Material, {
+const MyPreset = definePreset(Aura, {
     semantic: {
         primary: {
             50: '{indigo.50}',
@@ -23,6 +24,205 @@ const MyPreset = definePreset(Material, {
             800: '{indigo.800}',
             900: '{indigo.900}',
             950: '{indigo.950}'
+        },
+        formField: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            sm: {
+                fontSize: '0.875rem',
+                paddingX: '0.375rem',
+                paddingY: '0.25rem'
+            },
+            lg: {
+                fontSize: '1.125rem',
+                paddingX: '0.625rem',
+                paddingY: '0.5rem'
+            }
+        }
+    },
+    components: {
+        // Text-based inputs
+        inputtext: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        textarea: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        inputnumber: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        password: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        inputmask: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        inputotp: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Dropdown/Select inputs
+        select: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        dropdown: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        multiselect: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        autocomplete: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        cascadeselect: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        treeselect: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        listbox: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Date/Time inputs
+        calendar: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem',
+            zIndex: 10000,
+        },
+        datepicker: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Boolean/Toggle inputs
+        checkbox: {
+            width: '1rem',
+            height: '1rem',
+            borderRadius: '0.25rem'
+        },
+        radiobutton: {
+            width: '1rem',
+            height: '1rem'
+        },
+        togglebutton: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        toggleswitch: {
+            width: '2rem',
+            height: '1rem',
+            borderRadius: '1rem'
+        },
+        inputswitch: {
+            width: '2rem',
+            height: '1rem',
+            borderRadius: '1rem'
+        },
+        tristatecheckbox: {
+            width: '1rem',
+            height: '1rem',
+            borderRadius: '0.25rem'
+        },
+        
+        // Selection inputs
+        selectbutton: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        chips: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Range/Slider inputs
+        slider: {
+            trackHeight: '0.375rem',
+            handleWidth: '1rem',
+            handleHeight: '1rem',
+            borderRadius: '0.375rem'
+        },
+        knob: {
+            size: '6rem',
+            fontSize: '0.875rem'
+        },
+        
+        // Rating input
+        rating: {
+            iconSize: '1rem',
+            gap: '0.25rem'
+        },
+        
+        // File input
+        fileupload: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Color input
+        colorpicker: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
+        },
+        
+        // Editor
+        editor: {
+            toolbarPadding: '0.5rem',
+            fontSize: '0.875rem',
+            borderRadius: '0.375rem'
         }
     }
 });
