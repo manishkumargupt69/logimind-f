@@ -29,6 +29,7 @@ import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import {primeNgModules} from '@/importPrimeNg';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -52,7 +53,8 @@ import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/se
     ProgressBarModule,
     TableModule,
     DialogModule,
-    SerialNoDialogComponent
+    SerialNoDialogComponent,
+    primeNgModules
   ],
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'

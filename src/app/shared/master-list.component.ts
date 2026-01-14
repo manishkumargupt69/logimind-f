@@ -1081,9 +1081,9 @@ export class MasterListComponent implements OnInit, OnChanges {
                 cellRenderer: (params: any) => {
                   return `<a 
                     href="javascript:void(0)" 
-                    style="color: #1976d2; text-decoration: underline; cursor: pointer; transition: color 0.2s ease;"
-                    onmouseover="this.style.color='#1976d2'"
-                    onmouseout="this.style.color='#071cfa'"
+                    style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important"; transition: color 0.2s ease !important;"
+                    onmouseover="this.style.color='#1976d2 !important'"
+                    onmouseout="this.style.color='#071cfa !important'"
                   >${params.value || 'View'}</a>`;
                 },
                 onCellClicked: (params: any) => {

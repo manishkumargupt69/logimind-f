@@ -16,12 +16,12 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
-import { DatePicker } from 'primeng/datepicker';
+import {primeNgModules} from '@/importPrimeNg';
 
 @Component({
   selector: 'app-tripsheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, DatePicker, ButtonModule, DropdownModule, CheckboxModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules],
   templateUrl: './tripsheet-form.component.html',
   styleUrl: './tripsheet-form.component.scss'
 })

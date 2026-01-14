@@ -57,10 +57,8 @@
 
         <div class="col-span-3 form-field">
             <label for="rfpDate" class="form-label">RFP Date <span class="required-mark">*</span></label>
-            <p-datepicker id="rfpDate" formControlName="rfpDate" dateFormat="dd-M-yy" placeholder="Select RFP Date"
+            <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy" placeholder="Select RFP Date"
                 class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                'minHeight': '2.5rem',
-                'maxWidth': '24.5rem',
                 'width': '100%'
                 }">
             </p-datepicker>
@@ -77,10 +75,8 @@
             <label for="contractStartDate" class="form-label">Contract Start Date <span
                     class="required-mark">*</span></label>
             <p-datepicker id="contractStartDate" formControlName="contractStartDate" dateFormat="dd-M-yy"
-                placeholder="Select Contract Start Date" class="w-full" [disabled]="isReadOnly"
+                placeholder="Select Contract Start Date" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
                 [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
                       'width': '100%'
                     }">
             </p-datepicker>
@@ -91,9 +87,7 @@
                     class="required-mark">*</span></label>
             <p-datepicker id="contractEndDate" formControlName="contractEndDate" dateFormat="dd-M-yy"
                 placeholder="Select Contract End Date" class="w-full" [disabled]="isReadOnly"
-                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
+                [showOnFocus]="!isReadOnly" [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                       'width': '100%'
                     }">
             </p-datepicker>
@@ -169,10 +163,8 @@
             <div class="form-field col-span-3">
                 <label for="startDate" class="form-label">Start Date</label>
                 <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
-                    placeholder="Select Start Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                     [readonlyInput]="isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
                             'width': '100%'
                             }">
                 </p-datepicker>
@@ -180,10 +172,8 @@
             <div class="form-field col-span-3">
                 <label for="endDate" class="form-label">End Date</label>
                 <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy" placeholder="Select End Date"
-                    class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                     [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
                             'width': '100%'
                             }">
                 </p-datepicker>
