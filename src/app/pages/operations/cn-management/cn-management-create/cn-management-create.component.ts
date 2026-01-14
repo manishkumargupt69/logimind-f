@@ -32,6 +32,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
+import {primeNgModules} from '@/importPrimeNg';
 
 // Services
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -72,7 +73,8 @@ interface StepItem {
     DynamicFormComponent,
     ProgressBarModule,
     TableModule,
-    DialogModule
+    DialogModule,
+    primeNgModules
   ],
   providers: [
     ConfirmationService,

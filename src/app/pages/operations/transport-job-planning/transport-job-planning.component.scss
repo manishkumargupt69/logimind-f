@@ -453,12 +453,15 @@
 	overflow-x: auto;
 }
 
+
 .consignment-list h3 {
 	margin-top: 0;
-	margin-bottom: 1rem;
+	margin-bottom: 0rem;
+	padding: 0;
+	background-color: #d7dbdf;
 	font-size: 1.15rem;
 	font-weight: 600;
-	color: #2c3e50;
+	color: #3f00ff;
 }
 
 @media (max-width: 900px) {
@@ -472,16 +475,17 @@
 }
 
 .p-card {
-	margin: 2rem auto;
-	max-width: 1340px;
+	margin: 0.3rem;
 	border-radius: 16px;
 	box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-	padding: 2rem 1rem;
+	padding: 0.1rem;
 	background: #fff;
 }
 
 form {
 	width: 100%;
+	margin: 0;
+	padding: 0;
 }
 
 .form-grid {
@@ -669,4 +673,90 @@ form {
 .selected-row td {
     background: #ffe082 !important;
     transition: background 0.2s;
+}
+
+.filter-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 15px;
+    background-color: #ffffff;
+    margin-bottom: 0.2rem;
+    overflow: visible !important;
+
+    .filter-header {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        padding-left: 0.5rem;
+        background-color: #ffffff; /* Very light grey background for header */
+        cursor: pointer;
+        transition: background-color 0.2s;
+		/* rounded corners for header */
+		border-radius: 12px 12px 0 0;
+
+        &:hover {
+            background-color: #ffffff; /* Slightly darker on hover */
+        }
+
+        .filter-title {
+            font-weight: 600;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        i {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+    }
+
+    /* Add a bottom border to header only if content is visible */
+    &:has(.filter-content) .filter-header {
+        border-bottom-color: #ffffff;
+    }
+
+    .filter-content {
+        padding: 0.1rem;
+        animation: fadeSlideDown 0.3s ease-out;
+    }
+}
+
+/* Simple animation for smoother opening */
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ensure the header background overrides PrimeNG theme defaults */
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+    background-color: #1d4ed8 !important; /* Tailwind blue-700 */
+    color: white !important;
+    border-color: #1e40af; /* slightly darker border */
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+}
+
+/* Custom scrollbar for better aesthetics */
+.overflow-x-auto::-webkit-scrollbar {
+    height: 8px;
+}
+.overflow-x-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
 }

@@ -84,8 +84,8 @@
 		</div>
 
 		<button pButton type="button" icon="pi pi-list-check" class="p-button-sm p-button-primary" 
-			pTooltip="Add Activity" tooltipPosition="top" style="min-height:3rem; min-width: 2rem; border-radius:3px;"
-			(click)="addNewJobRoleRow()">Add Activity</button>
+			pTooltip="Add Activity" tooltipPosition="top" style="min-height:3rem; width: 5rem; border-radius:3px;"
+			(click)="addNewJobRoleRow()">Add</button>
 	</div>
 
 	<!-- Card for Job Roles Table (refactored to match Service Master UI) -->
@@ -101,12 +101,12 @@
 				<tr>
 					<th style="background-color: #3b82f6; color: #fff; width:40px;">#</th>
 					<th style="background-color: #3b82f6; color: #fff;">Name</th>
-					<th style="background-color: #3b82f6; color: #fff;">Sequence</th>
+					<th style="width:120px; background-color: #3b82f6; color: #fff;">Sequence</th>
 					<th style="background-color: #3b82f6; color: #fff;">Mandatory</th>
 					<th style="background-color: #3b82f6; color: #fff;">Repeat</th>
 					<th style="background-color: #3b82f6; color: #fff;">Multi User</th>
-					<th style="width:120px; background-color: #3b82f6; color: #fff;">Task Actions</th>
-					<th style="width:120px; background-color: #3b82f6; color: #fff;">Task Instructions</th>
+					<th style="width:100px; background-color: #3b82f6; color: #fff;">Actions</th>
+					<th style="width:100px; background-color: #3b82f6; color: #fff;">Instructions</th>
 					<th style="width:120px; background-color: #3b82f6; color: #fff;">Actions</th>
 				</tr>
 			</ng-template>
@@ -205,7 +205,7 @@
 </form>
 
 <!-- Task Actions Dialog -->
-<p-dialog header="Task Actions" [(visible)]="showTaskActionsDialog" [modal]="true" [closable]="true"
+<p-dialog header="Actions" [(visible)]="showTaskActionsDialog" [modal]="true" [closable]="true"
 	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskActionsDialog()">
 
 	<div class="bg-white rounded-lg overflow-hidden">
@@ -305,7 +305,7 @@
 							d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
 						</path>
 					</svg>
-					<p class="text-sm font-medium">No task actions added yet</p>
+					<p class="text-sm font-medium">No actions added yet</p>
 					<p class="text-xs mt-1">Click "Add Action" to get started</p>
 				</div>
 			</ng-template>
@@ -324,7 +324,7 @@
 </p-dialog>
 
 <!-- Task Instructions Dialog -->
-<p-dialog header="Task Instructions" [(visible)]="showTaskInstructionsDialog" [modal]="true" [closable]="true"
+<p-dialog header="Instructions" [(visible)]="showTaskInstructionsDialog" [modal]="true" [closable]="true"
 	[style]="{width: '900px', maxHeight: '80vh'}" (onHide)="closeTaskInstructionsDialog()">
 
 	<div class="bg-white rounded-lg overflow-hidden">
@@ -413,7 +413,7 @@
 							d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
 						</path>
 					</svg>
-					<p class="text-sm font-medium">No task instructions added yet</p>
+					<p class="text-sm font-medium">No instructions added yet</p>
 					<p class="text-xs mt-1">Click "Add Instruction" to get started</p>
 				</div>
 			</ng-template>

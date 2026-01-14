@@ -32,6 +32,7 @@ import { TreeNode } from 'primeng/api';
 import { Country } from '@/pages/service/customer.service';
 import { IftaLabelModule } from 'primeng/iftalabel';
 import { InputOtpModule } from 'primeng/inputotp';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
     selector: 'app-input-demo',
@@ -65,7 +66,8 @@ import { InputOtpModule } from 'primeng/inputotp';
         InputGroupAddonModule,
         TextareaModule,
         IftaLabelModule,
-        InputOtpModule
+        InputOtpModule,
+        primeNgModules
     ],
     template: ` <p-fluid class="flex flex-col md:flex-row gap-8">
             <div class="md:w-1/2">
@@ -106,7 +108,7 @@ import { InputOtpModule } from 'primeng/inputotp';
                     <p-autocomplete [(ngModel)]="selectedAutoValue" [suggestions]="autoFilteredValue" optionLabel="name" placeholder="Search" (completeMethod)="filterCountry($event)" />
 
                     <div class="font-semibold text-xl">DatePicker</div>
-                    <p-datepicker [showButtonBar]="true" [(ngModel)]="calendarValue"></p-datepicker>
+                    <p-datepicker [showButtonBar]="true" [showIcon]="true" [(ngModel)]="calendarValue"></p-datepicker>
 
                     <div class="font-semibold text-xl">InputNumber</div>
                     <p-inputnumber [(ngModel)]="inputNumberValue" showButtons mode="decimal"></p-inputnumber>

@@ -352,7 +352,7 @@
               }
             }
             
-            input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+            input, .p-dropdown, .p-datepicker, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
               width: 100% !important;
             }
             
@@ -379,7 +379,7 @@
             
             // Invalid field styling
             &.ng-invalid.ng-touched {
-              input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+              input, .p-dropdown, .p-datepicker, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
                 border-color: #e74c3c !important;
                 box-shadow: 0 0 0 1px #e74c3c !important;
               }
@@ -387,7 +387,7 @@
             
             // Valid field styling
             &.ng-valid.ng-touched {
-              input, .p-dropdown, .p-calendar, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
+              input, .p-dropdown, .p-datepicker, .p-multiselect, .p-inputtextarea, .p-inputnumber, .p-datepicker {
                 border-color: #10b981 !important;
                 box-shadow: 0 0 0 1px #10b981 !important;
               }

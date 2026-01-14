@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, Signal} from '@angular/core';
 import { ProjectNameService } from '@/shared/services/project-name.service';
 import {ButtonModule} from 'primeng/button';
 import {LayoutService} from "@/layout/service/layout.service";
@@ -8,7 +8,7 @@ import {LayoutService} from "@/layout/service/layout.service";
     selector: '[app-footer]',
     imports: [ButtonModule],
   template: ` <span class="font-md text-md text-secondary-color">
-    © {{ currentYear }} {{ projectName }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact: Mr. Manish Gupta&nbsp;
+    © {{ currentYear }} {{ projectName() }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact: Mr. Manish Gupta&nbsp;
       <a href="mailto:manish.gupta@agarwalpackers.com">
         &nbsp;✉️ manish.gupta&#64;agarwalpackers.com
       </a>
@@ -37,11 +37,10 @@ import {LayoutService} from "@/layout/service/layout.service";
 export class AppFooter implements OnInit {
   layoutService = inject(LayoutService);
   projectNameService = inject(ProjectNameService);
-  projectName: string = 'LOGIMIND';
   currentYear: number = new Date().getFullYear();
+  projectName: Signal<string> = this.projectNameService.projectName;
 
   ngOnInit() {
-    this.projectNameService.loadProjectName().then(name => this.projectName = name);
     this.currentYear = new Date().getFullYear();
   }
 }

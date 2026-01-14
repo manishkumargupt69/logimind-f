@@ -14,11 +14,12 @@ import {InputTextModule} from 'primeng/inputtext';
 import {MemberService} from '@/pages/service/member.service';
 import {DialogConfig, Member, Task} from '@/types/task';
 import {Ripple} from 'primeng/ripple';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
     selector: 'app-create-task',
     standalone: true,
-    imports: [ToastModule, DialogModule, FormsModule, EditorModule, DatePickerModule, ButtonModule, AutoCompleteModule, FluidModule, InputTextModule, Ripple],
+    imports: [ToastModule, DialogModule, FormsModule, EditorModule, primeNgModules, ButtonModule, AutoCompleteModule, FluidModule, InputTextModule, Ripple],
     template: `<p-toast></p-toast>
         <p-dialog
             [header]="dialogConfig.header || ''"
@@ -40,11 +41,11 @@ import {Ripple} from 'primeng/ripple';
                     </div>
                     <div class="col-span-6">
                         <label for="start" class="text-surface-900 dark:text-surface-0 font-semibold block mb-2">Start Date</label>
-                        <p-datepicker appendTo="body" dateFormat="yy-mm-dd" [showTime]="false" inputId="start" placeholder="Start Date" [(ngModel)]="task.startDate"></p-datepicker>
+                        <p-datepicker appendTo="body" [showIcon]="true" dateFormat="yy-mm-dd" [showTime]="false" inputId="start" placeholder="Start Date" [(ngModel)]="task.startDate"></p-datepicker>
                     </div>
                     <div class="col-span-6">
                         <label for="end" class="text-surface-900 dark:text-surface-0 font-semibold block mb-2">Due Date</label>
-                        <p-datepicker appendTo="body" dateFormat="yy-mm-dd" [showTime]="false" inputId="end" placeholder="Due Date" [(ngModel)]="task.endDate"></p-datepicker>
+                        <p-datepicker appendTo="body" [showIcon]="true" dateFormat="yy-mm-dd" [showTime]="false" inputId="end" placeholder="Due Date" [(ngModel)]="task.endDate"></p-datepicker>
                     </div>
                     <div class="col-span-12">
                         <label for="members" class="text-surface-900 dark:text-surface-0 font-semibold block mb-2">Add Team Member</label>

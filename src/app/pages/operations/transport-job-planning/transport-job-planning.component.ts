@@ -3,7 +3,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import {BookingRequestCreateComponent} from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -81,6 +81,11 @@ export class TransportJobPlanningComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   fromPage: string = '';
+  isFilterVisible = signal(true);
+
+  toggleFilter() {
+    this.isFilterVisible.update(value => !value);
+  }
 
   modeOptions = [
     { label: 'Air', value: 'Air' },

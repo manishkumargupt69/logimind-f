@@ -14472,6 +14472,108 @@ export class MasterFieldConfigService {
 
             },
             {
+              name: 'accountLedgerGroup1Id',
+              label: 'Account Group 1',
+              colClass: 'col-span-3',
+              cantSame: ['accountGroupId', 'accountLedgerGroup2Id', 'accountLedgerGroup3Id', 'accountLedgerGroup4Id'],
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select an account group 1',
+                  cantSame: 'This group has already been selected Please select a different group'
+                }
+              },
+              placeholder: 'Select an Account Group 1',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                payload: { sortBy: 'groupName', sortOrder: 'asc' },
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
+            },
+            {
+              name: 'accountLedgerGroup2Id',
+              label: 'Account Group 2',
+              colClass: 'col-span-3',
+              cantSame: ['accountGroupId', 'accountLedgerGroup1Id', 'accountLedgerGroup3Id', 'accountLedgerGroup4Id'],
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  
+                },
+                errorMessages: {
+                  required: 'Please select an account group 2',
+                  cantSame: 'This group has already been selected Please select a different group'
+                }
+              },
+              placeholder: 'Select an Account Group 2',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                payload: { sortBy: 'groupName', sortOrder: 'asc' },
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
+            },
+            {
+              name: 'accountLedgerGroup3Id',
+              label: 'Account Group 3',
+              colClass: 'col-span-3',
+              cantSame: ['accountGroupId', 'accountLedgerGroup1Id', 'accountLedgerGroup2Id', 'accountLedgerGroup4Id'],
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Please select an account group 3',
+                  cantSame: 'This group has already been selected Please select a different group'
+                }
+              },
+              placeholder: 'Select an Account Group 3',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                payload: { sortBy: 'groupName', sortOrder: 'asc' },
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
+            },
+            {
+              name: 'accountLedgerGroup4Id',
+              label: 'Account Group 4',
+              colClass: 'col-span-3',
+              cantSame: ['accountGroupId', 'accountLedgerGroup1Id', 'accountLedgerGroup2Id', 'accountLedgerGroup3Id'],
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  
+                },
+                errorMessages: {
+                  required: 'Please select an account group 4',
+                  cantSame: 'This group has already been selected Please select a different group'
+                }
+              },
+              placeholder: 'Select an Account Group 4',
+              options: {
+                type: 'dependent',
+                endpoint: 'accountGroup/search-account-group',
+                payload: { sortBy: 'groupName', sortOrder: 'asc' },
+                optionLabel: 'groupName',
+                optionValue: 'id',
+                parentField: 'accountHeadId',
+              }
+            },
+            {
               name: 'accountLedger',
               label: 'Account Ledger',
               colClass: 'col-span-3',
