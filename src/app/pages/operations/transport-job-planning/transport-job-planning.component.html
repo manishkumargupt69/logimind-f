@@ -15,12 +15,15 @@
 
     <!-- Custom Collapsible Panel -->
     <div class="filter-card">
-        <div class="filter-header" (click)="toggleFilter()">
-            <i class="pi filter-title" 
-              [class.pi-chevron-down]="!isFilterVisible()" 
-              [class.pi-chevron-up]="isFilterVisible()">
-            </i>
-            <span class="filter-title">&nbsp; Filter</span>
+        <!-- Filter Section -->
+      <div class="border-b border-gray-100">
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer hover:bg-gray-50 transition-colors" 
+             (click)="toggleFilter()">
+          <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <i class="pi" [ngClass]="isFilterVisible() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+            <i *ngIf="false" class="pi" [ngClass]="isFilterVisible() ? 'pi-filter-slash' : 'pi-filter'"></i>
+            <span>Filters</span>
+          </div>
         </div>
         <div *ngIf="isFilterVisible()" class="filter-content">
             <div class="filter-content">
@@ -266,6 +269,7 @@
                 </div>
             </div>
         </div>
+      </div>
     </div>
 
     <!-- Action Bar & Stats -->
