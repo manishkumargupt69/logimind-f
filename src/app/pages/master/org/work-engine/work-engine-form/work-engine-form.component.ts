@@ -11,11 +11,12 @@ import { ButtonModule } from 'primeng/button';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import {primeNgModules} from '@/importPrimeNg';
 
 @Component({
   selector: 'app-work-engine-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DropdownModule, CalendarModule, MultiSelectModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, DropdownModule, CalendarModule, MultiSelectModule, ButtonModule, primeNgModules],
   templateUrl: './work-engine-form.component.html',
   styleUrl: './work-engine-form.component.scss'
 })

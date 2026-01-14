@@ -4,9 +4,7 @@
   bottom: 0;
   z-index: 100;
   background: #F1F5F9;
-  /* Light background for contrast */
   padding: 1rem 1.5rem 0.5rem 1.5rem;
-  /* Add left and right padding */
 
   button,
   p-button {
@@ -16,8 +14,7 @@
 }
 
 :host ::ng-deep .tabular-field-container .p-dropdown .p-select-label {
-  max-width: 180px !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
   display: block !important;
@@ -85,37 +82,7 @@
         }
       }
 
-      input,
-      p-dropdown {
-        width: 100%;
-        border: 1px solid #d1d5db;
-        border-radius: 0.375rem;
-        padding: 0.5rem 0.75rem;
-        font-size: 0.875rem;
-        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-
-        &:focus {
-          outline: none;
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-      }
-
-      p-multiselect {
-        width: 100%;
-        border: 1px solid #d1d5db;
-        border-radius: 0.375rem;
-        padding: 0.05rem 0.75rem;
-        font-size: 0.875rem;
-        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-
-        &:focus {
-          outline: none;
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-      }
-
+      // Focus states will be handled by PrimeNG theme
       .error-message {
         color: #dc2626;
         font-size: 0.75rem;
@@ -231,10 +198,20 @@
 
   // Ensure dropdown container has proper width and positioning
   .p-dropdown {
-    min-width: 150px !important;
+    width: auto !important;
     position: relative !important;
     display: flex !important;
     align-items: center !important;
+  }
+
+  .p-inputtext{
+    width: 100%!important;
+  }
+
+  p-multiSelect {
+    width: 100%!important;
+    overflow: visible !important;
+    text-overflow: unset !important
   }
 
   // Fix for the dropdown trigger button
@@ -260,7 +237,6 @@
       line-height: normal !important;
     }
 
-    // Ensure the dropdown container has proper layout
     .p-dropdown-panel {
       position: absolute !important;
       z-index: 1000 !important;
@@ -284,9 +260,10 @@
       align-items: center !important;
     }
   }
-}
 
-:host ::ng-deep .p-textarea {
-  height: 3.2rem !important;
-  overflow: auto !important;
+  // Textarea height override (keeping compact)
+  .p-textarea {
+    min-height: 3.2rem !important;
+    overflow: auto !important;
+  }
 }

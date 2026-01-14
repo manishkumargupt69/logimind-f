@@ -5,6 +5,7 @@ import { TableModule } from 'primeng/table';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { primeNgModules } from '@/importPrimeNg';
 
 interface ConversionItem {
   cnNumber: string;
@@ -22,7 +23,8 @@ interface ConversionItem {
     TableModule,
     CalendarModule,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    primeNgModules
   ],
   templateUrl: './freight-conversion.component.html',
   styleUrls: ['./freight-conversion.component.scss']

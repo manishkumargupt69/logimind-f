@@ -77,10 +77,8 @@
                 <label for="gcDate">
                   CN management Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
+                <p-datepicker id="gcDate" [showIcon]="true" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
                   class="w-full" [style]="{
-                    'minHeight': '2.5rem',
-                    'maxWidth': '24.5rem',
                     'width': '100%'
                   }"></p-datepicker>
                 <div class="error-message" *ngIf="cnForm.get('gcDate')?.invalid && cnForm.get('gcDate')?.touched">
@@ -257,9 +255,7 @@
                   PickUp Date <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
-                  placeholder="PickUp Date" class="w-full" [minDate]="isEditMode ? null : today" [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
+                  placeholder="PickUp Date" [showIcon]="true" class="w-full" [minDate]="isEditMode ? null : today" [style]="{
                       'width': '100%'
                     }"></p-datepicker>
                 <div class="error-message"
@@ -271,10 +267,8 @@
                 <label for="edd">
                   EDD (Expected Delivery Date)<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
-                <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
+                <p-datepicker id="edd" formControlName="edd" [showIcon]="true" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
                   [minDate]="isEditMode ? null : today" placeholder="System Calculated" class="w-full" [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
                       'width': '100%'
                     }" readonly></p-datepicker>
               </div>
@@ -283,11 +277,9 @@
                 <label for="rdd">
                   RDD (Requested Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
-                <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
+                <p-datepicker id="rdd" formControlName="rdd" [showIcon]="true" dateFormat="dd-M-yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)" class="w-full"
                   [minDate]="isEditMode ? null : minRdd" [style]="{
-                      'minHeight': '2.5rem',
-                      'maxWidth': '24.5rem',
                       'width': '100%'
                     }"></p-datepicker>
                 <div class="error-message" *ngIf="cnForm.get('rdd')?.invalid && cnForm.get('rdd')?.touched">
@@ -1143,10 +1135,8 @@
                         Invoice Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="invoiceDate" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
+                      <p-datepicker formControlName="invoiceDate" [showIcon]="true" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
                         class="w-full" [minDate]="isEditMode ? null : today" [style]="{
-                          'minHeight': '2.5rem',
-                          'maxWidth': '24.5rem',
                           'width': '100%'
                         }"></p-datepicker>
                       <div class="error-message"
@@ -1185,10 +1175,8 @@
                         Expiry Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
+                      <p-datepicker formControlName="expiryDate" [showIcon]="true" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
                         class="w-full" [minDate]="isEditMode ? null : today" [style]="{
-                          'minHeight': '2.5rem',
-                          'maxWidth': '24.5rem',
                           'width': '100%'
                         }"></p-datepicker>
                       <div class="error-message"

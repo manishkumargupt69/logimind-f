@@ -39,8 +39,7 @@ export class VehicleEventComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showUpsert = false;
-  buttonLabel = 'Upsert Sub-Service';
+  showSubEventForm = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -115,7 +114,7 @@ export class VehicleEventComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
-    this.showUpsert = permissions.includes('write');
+    this.showSubEventForm = permissions.includes('write');
   }
 
   getData(payload: any) {
