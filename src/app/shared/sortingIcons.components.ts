@@ -55,7 +55,7 @@ import { CommonModule } from '@angular/common';
     .sort-icon {
       margin-left: 6px !important;
       font-size: 0.8em !important;
-      color: #666 !important;
+      color: white !important;
       pointer-events: none !important;
       flex-shrink: 0 !important;
     }
@@ -74,7 +74,7 @@ import { CommonModule } from '@angular/common';
 
     .filter-icon {
       font-size: 0.8em !important;
-      color: #666 !important;
+      color: white !important;
     }
   `]
 })
