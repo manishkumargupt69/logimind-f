@@ -83,3 +83,45 @@
 	max-height: 200px !important;
 }
 
+.ag-header{
+  background-color: #546e7a !important;
+  color: #ffffff!important;
+}
+
+.ag-header-cell-resize {
+  background-color: #eeff00 !important;
+  width: 0.2rem !important;
+  height: 5rem !important;
+  margin: 0.1rem !important;
+}
+
+.tabular-table-container {
+    overflow-x: auto;
+    width: 100%;
+    display: block;
+}
+
+.tabular-table-container .p-datatable-table {
+    min-width: max-content;
+}
+
+.tabular-table-container .p-datatable-thead > tr > th {
+    white-space: nowrap;
+}
+
+.tabular-table-container .p-datatable-tbody > tr > td {
+    white-space: normal;
+    word-break: break-word;
+    max-width: 250px; 
+}
+
+body .p-button {
+    height: 2rem;
+    border-radius: 6px;
+    font-size: 14px;     
+}
+
+body .p-button.p-button-icon-only {
+    width: 35px;
+}
+
