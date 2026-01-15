@@ -80,19 +80,19 @@ import { TooltipModule } from 'primeng/tooltip';
     :host ::ng-deep .action-toolbar button,
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {
-      padding: 2px 8px !important;
+      padding: 1px 7px !important;
       font-size: 13px !important;
-      min-width: 60px !important;
-      height: 32px !important;
+      min-width: 54px !important;
+      height: 26px !important;
       border-radius: 6px !important;
     }
     :host ::ng-deep .action-toolbar .icon-only-button {
-      padding: 2px 6px !important;
-      min-width: 28px !important;
-      height: 32px !important;
+      padding: 1px 5px !important;
+      min-width: 22px !important;
+      height: 26px !important;
     }
     :host ::ng-deep .action-toolbar i.pi {
-      font-size: 14px !important;
+      font-size: 13px !important;
       margin-right: 4px !important;
     }
     :host ::ng-deep .action-toolbar .font-bold {
