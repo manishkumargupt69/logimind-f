@@ -81,7 +81,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   fromPage: string = '';
-  isFilterVisible = signal(true);
+  isFilterVisible = signal(false);
 
   toggleFilter() {
     this.isFilterVisible.update(value => !value);
@@ -575,6 +575,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
+    this.isFilterVisible.update(value => value=false);
     const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
