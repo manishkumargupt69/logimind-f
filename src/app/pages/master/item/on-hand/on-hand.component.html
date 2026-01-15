@@ -25,5 +25,11 @@
 [showDelete]="showDelete"
 [showView]="showView"
 [moduleName]="moduleName"
-[componentName]="componentName">
+[componentName]="componentName"
+
+[button1Show]="showItemCoInventory"
+[button1Label]="'Co. Inventory'"
+[button1Icon]="'pi pi-calendar-times'"
+[button1Tooltip]="'Item Company Inventory'"
+(button1Function)="onShowItemCoInventory($event)">
 </app-master-list>
