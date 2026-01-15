@@ -54,6 +54,7 @@
   }
 
   .tabular-input-form {
+    animation: fadeSlideDown 0.3s ease-out;
     background-color: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 0.5rem;
@@ -158,6 +159,7 @@
 @media (max-width: 768px) {
   .tabular-field-container {
     .tabular-input-form {
+      animation: fadeSlideDown 0.3s ease-out;
       .form-row {
         grid-template-columns: 1fr;
         gap: 0.75rem;
@@ -170,6 +172,18 @@
       }
     }
   }
+}
+
+/* Simple animation for smoother opening */
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 // Fix for PrimeNG dropdown width issue in tabular forms
