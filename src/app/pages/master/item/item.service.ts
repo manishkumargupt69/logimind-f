@@ -189,10 +189,10 @@ export class ItemService {
     );
   }
 
-  getInventoryItemByCompany(): Observable<any> {
+  getInventoryItemByCompany(payload: any): Observable<any> {
     return this.http.post(
       `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['GET_CO_ITEM']}`,
-      {}
+      payload
     );
   }
 

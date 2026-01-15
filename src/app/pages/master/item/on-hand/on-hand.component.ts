@@ -3,8 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
+import { TabViewModule } from 'primeng/tabview';
+import { TableModule } from 'primeng/table';
+import { CardModule } from 'primeng/card';
+import { CommonModule } from '@angular/common';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';  // service stays the same
+import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
@@ -12,19 +17,27 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'app-on-hand',  // changed selector
+  selector: 'app-on-hand',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './on-hand.component.html',  // changed template path
-  styleUrls: ['./on-hand.component.scss'],  // changed style path
+  imports: [
+    MasterListComponent, 
+    ConfirmDialogModule, 
+    DialogModule, 
+    TabViewModule, 
+    TableModule, 
+    CardModule,
+    CommonModule
+  ],
+  templateUrl: './on-hand.component.html',
+  styleUrls: ['./on-hand.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
 export class OnHandComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);  // service stays same
+  private itemService = inject(ItemService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
@@ -60,6 +73,10 @@ export class OnHandComponent implements OnDestroy {
     }
   };
 
+  // Popup dialog properties
+  showInventoryDialog = false;
+  inventoryDialogData: any = null;
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.itemService.getOnHandInventoryList(finalPayload);
@@ -68,16 +85,13 @@ export class OnHandComponent implements OnDestroy {
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
@@ -154,6 +168,7 @@ export class OnHandComponent implements OnDestroy {
       }
     });
   }
+
   viewData(row: any) {
     if (!row) {
       this.itemService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
@@ -172,6 +187,7 @@ export class OnHandComponent implements OnDestroy {
       }
     });
   }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
@@ -196,14 +212,14 @@ export class OnHandComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} inventory record(s)?`,  // updated message
+      message: `Are you sure you want to delete ${idArray.length} inventory record(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.itemService.deleteOnHandInventory(idArray).subscribe({  // changed service method
+        this.itemService.deleteOnHandInventory(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Inventory record(s) deleted successfully.');  // updated message
+            this.utilityService.openSnackBar('Inventory record(s) deleted successfully.');
           },
           error: (err) => {
             this.utilityService.openSnackBar(err.error.message);
@@ -214,27 +230,54 @@ export class OnHandComponent implements OnDestroy {
   }
 
   onShowItemCoInventory(event: any) {
-    // Get selected row from event
-    // const selectedRow = event && event.data ? event.data : event;
-    // if (!selectedRow || !selectedRow.companyId || !selectedRow.itemId) {
-    //   this.utilityService.openSnackBar('Please select a row with companyId and itemId.');
-    //   return;
-    // }
-    // const payload = {
-    //   companyId: selectedRow.companyId,
-    //   itemId: selectedRow.itemId
-    // };
-    // this.itemService.getInventoryItemByCompany(payload.companyId).subscribe({
-    //   next: (response) => {
-    //     const count = response?.data?.length || 0;
-    //     this.utilityService.openSnackBar(`Found ${count} inventory item(s) for company and item.`);
-    //     // Optionally, handle response data here
-    //   },
-    //   error: (err) => {
-    //     this.utilityService.openSnackBar(err?.error?.message || 'Failed to fetch inventory items.');
-    //   }
-    // });
+    const selectedRow = event && event.data ? event.data : event;
+    if (!selectedRow || !selectedRow.companyId || !selectedRow.itemId) {
+      this.utilityService.openSnackBar('Please select a row with companyId and itemId.');
+      return;
+    }
+    const payload: {} = {
+      itemId: selectedRow.itemId,
+      companyId: selectedRow.companyId
+    };
+    
+    this.itemService.getInventoryItemByCompany(payload).subscribe({
+      next: (response) => {
+        if (response?.status === 'success' && response?.data) {
+          this.inventoryDialogData = response.data;
+          this.showInventoryDialog = true;
+        } else {
+          this.utilityService.openSnackBar('No inventory data found.');
+        }
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err?.error?.message || 'Error fetching inventory data.');
+      }
+    });
   }
+
+  closeInventoryDialog() {
+    this.showInventoryDialog = false;
+    this.inventoryDialogData = null;
+  }
+
+  getStatusClass(status: any): string {
+    const statusStr = String(status);
+    const statusMap: any = {
+      'Available': 'status-available',
+      'Allocated': 'status-allocated',
+      'In-Transit': 'status-in-transit'
+    };
+    return statusMap[statusStr] || 'status-default';
+  }
+
+  getStatusKey(key: any): string {
+    return String(key);
+  }
+
+  getStatusValue(value: any): any {
+    return value as { qty: number; value: number; count: number };
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
