@@ -16,7 +16,7 @@ import { environment } from 'src/environment/environment';
   imports: [CommonModule],
   template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
-      <button class="dropdown-toggle" (click)="toggleLimitDropdown()" #toggleBtn>
+      <button pButton type="button" class="dropdown-toggle p-button-sm" (click)="toggleLimitDropdown()" #toggleBtn>
         Export Limit: {{ selectedLabel }}
       </button>
 
@@ -33,7 +33,7 @@ import { environment } from 'src/environment/environment';
 
       <!-- Download Dropdown Button with Icon -->
       <div class="download-dropdown" #downloadBtnWrapper>
-     <button class="export-btn" (click)="toggleDownloadDropdown()">
+     <button pButton type="button" class="export-btn p-button-sm" (click)="toggleDownloadDropdown()">
   Download
   <svg
     class="icon"
