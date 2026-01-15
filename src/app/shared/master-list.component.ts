@@ -333,7 +333,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     return isPending;
   }
-  theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
+  theme = themeQuartz.withParams({ accentColor: 'blue', headerBackgroundColor: '#f4f4f4', headerTextColor: '#000000', spacing: 12}) as unknown as {
     className: string;
     style: { [key: string]: string };
   };

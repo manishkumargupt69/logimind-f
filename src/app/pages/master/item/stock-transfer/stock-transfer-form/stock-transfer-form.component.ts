@@ -69,7 +69,7 @@ export class StockTransferFormComponent implements OnInit {
         item: 'item/search-item',
     };
     tabularVisibility: { [key: string]: boolean } = {
-        lines: true,
+        lines: false,
     };
     locationError: string | null = null;
 
@@ -542,6 +542,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     editStockTransferDetail(index: number) {
+        this.tabularVisibility['lines']= true;
         const detail = this.lines.at(index).value;
         const serialArray = Array.isArray(detail.internalStockSerial) ? detail.internalStockSerial.map((s: any) => s.serialNo) : [];
         this.stockTransferDetailsForm.patchValue({

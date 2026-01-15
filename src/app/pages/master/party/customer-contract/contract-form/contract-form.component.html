@@ -96,13 +96,15 @@
 
     <!-- Rate Charts Section -->
     <div class="tabular-field-container mt-2">
-        <div class="tabular-field-header mb-1 flex items-center justify-between">
-            <h3 class="font-semibold mb-2">Rate Charts</h3>
-            <button type="button" pButton class="p-button p-button-primary p-button-sm"
-                icon="{{ tabularVisibility['rateCharts'] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
-                label="{{ tabularVisibility['rateCharts'] ? 'Hide' : 'Show' }}" iconPos="left"
-                (click)="toggleTabularVisibility('rateCharts')"></button>
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
+             (click)="toggleTabularVisibility('rateCharts')">
+          <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+            <span>Rate Charts</span>
+            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+          </div>
         </div>
+
         <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
             [formGroup]="rateChartInputForm">
             <!-- Rate Chart Inputs -->           
@@ -264,13 +266,15 @@
 
     <!-- Liabilities Section -->
     <div class="tabular-field-container mt-8">
-        <div class="tabular-field-header mb-1 flex items-center justify-between">
-            <h3 class="font-semibold mb-2">Liabilities</h3>
-            <button type="button" pButton class="p-button p-button-primary p-button-sm"
-                icon="{{ tabularVisibility['liabilities'] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
-                label="{{ tabularVisibility['liabilities'] ? 'Hide' : 'Show' }}" iconPos="left"
-                (click)="toggleTabularVisibility('liabilities')"></button>
+         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
+             (click)="toggleTabularVisibility('liabilities')">
+          <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+            <span>Liabilities</span>
+            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+          </div>
         </div>
+
         <div *ngIf="!isReadOnly && tabularVisibility['liabilities']" class="tabular-input-form"
             [formGroup]="liabilitiesInputForm">
             <div class="form-field col-span-3">
