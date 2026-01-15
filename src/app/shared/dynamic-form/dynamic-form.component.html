@@ -213,7 +213,6 @@
 
     <!-- Debug Section -->
 
-
     <!-- Tabular Fields Section -->
     <div *ngFor="let field of flattenedFields">
       <!-- Check if this field is a tabular field -->
@@ -356,22 +355,21 @@
                     </ng-container>
 
                     <div *ngIf="
-                  tabularForms[field.name].get(column.name)?.invalid &&
-                  tabularForms[field.name].get(column.name)?.touched
-                " class="error-message">
-                      {{ getFieldErrorMessage(column, field.name) }}
+                      tabularForms[field.name].get(column.name)?.invalid &&
+                      tabularForms[field.name].get(column.name)?.touched
+                    " class="error-message">
+                          {{ getFieldErrorMessage(column, field.name) }}
                     </div>
                   </div>
                 </ng-container>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" pButton [label]="editingIndexMap[field.name] >= 0 ? 'Update' : 'ADD'"
-                  class="p-button-success" [disabled]="tabularForms[field.name].invalid"></button>
-
-                <button *ngIf="editingIndexMap[field.name] >= 0" type="button" pButton label="X"
-                  class="p-button-secondary" (click)="onTabularCancel(field.name)"></button>
-
+                
+                <!-- Form Actions - Now inside the grid -->
+                <div class="form-actions col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">
+                  <button type="submit" pButton [label]="editingIndexMap[field.name] >= 0 ? 'Update' : 'ADD'"
+                    class="p-button-success" [disabled]="tabularForms[field.name].invalid"></button>
+                  <button *ngIf="editingIndexMap[field.name] >= 0" type="button" pButton label="X"
+                    class="p-button-warning p-button-outlined" (click)="onTabularCancel(field.name)"></button>
+                </div>
               </div>
             </form>
           </div>
