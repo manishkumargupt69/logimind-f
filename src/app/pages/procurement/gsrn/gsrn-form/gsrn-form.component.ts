@@ -220,7 +220,7 @@ export class GsrnFormComponent implements OnInit {
   isEditMode: boolean = false;
   isPoTableSerial: boolean = false;
   tabularVisibility: { [key: string]: boolean } = {
-    gsrnDetails: true,
+    gsrnDetails: false,
   };
   isReadOnly: boolean = false;
   endpoints = {
@@ -719,6 +719,7 @@ export class GsrnFormComponent implements OnInit {
     this.patchPoDetailsTable(details);
   }
   editGsrnDetail(index: number) {
+    this.tabularVisibility['gsrnDetails']= true;
     const detail = this.gsrnDetails.at(index).value;
     this.gsrnDetailsInputForm.patchValue({
       srNo: detail.srNo,

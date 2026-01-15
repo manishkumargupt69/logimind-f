@@ -96,8 +96,8 @@ export class ContractFormComponent implements OnInit {
     { label: 'SELL', value: 'SELL' }
   ];
   tabularVisibility: { [key: string]: boolean } = {
-    rateCharts: true,
-    liabilities: true
+    rateCharts: false,
+    liabilities: false
   };
   @Input() selectedData: any = null;
  private commonFunctionService = inject(CommonFunctionService);
@@ -804,6 +804,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   editRateChart(index: number) {
+    this.tabularVisibility['rateCharts']= true;
     const rc = this.rateCharts.at(index).value;
     this.rateChartInputForm.patchValue({
       materialTypeId: rc.materialTypeId,
@@ -860,6 +861,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   editLiability(index: number) {
+    this.tabularVisibility['liabilities']= true;
     const liab = this.liabilities.at(index).value;
     this.liabilitiesInputForm.patchValue({
       mainClauseCodeId: liab.mainClauseCodeId,
