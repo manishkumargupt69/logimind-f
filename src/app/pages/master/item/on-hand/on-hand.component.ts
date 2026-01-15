@@ -39,7 +39,7 @@ export class OnHandComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-
+  showItemCoInventory = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -98,6 +98,7 @@ export class OnHandComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showItemCoInventory = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -212,6 +213,28 @@ export class OnHandComponent implements OnDestroy {
     });
   }
 
+  onShowItemCoInventory(event: any) {
+    // Get selected row from event
+    // const selectedRow = event && event.data ? event.data : event;
+    // if (!selectedRow || !selectedRow.companyId || !selectedRow.itemId) {
+    //   this.utilityService.openSnackBar('Please select a row with companyId and itemId.');
+    //   return;
+    // }
+    // const payload = {
+    //   companyId: selectedRow.companyId,
+    //   itemId: selectedRow.itemId
+    // };
+    // this.itemService.getInventoryItemByCompany(payload.companyId).subscribe({
+    //   next: (response) => {
+    //     const count = response?.data?.length || 0;
+    //     this.utilityService.openSnackBar(`Found ${count} inventory item(s) for company and item.`);
+    //     // Optionally, handle response data here
+    //   },
+    //   error: (err) => {
+    //     this.utilityService.openSnackBar(err?.error?.message || 'Failed to fetch inventory items.');
+    //   }
+    // });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
