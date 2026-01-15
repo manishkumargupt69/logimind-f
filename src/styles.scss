@@ -115,13 +115,22 @@
     max-width: 250px; 
 }
 
+.p-button {
+    height: 2rem;
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 0.3rem!important;    
+}
+
 body .p-button {
     height: 2rem;
     border-radius: 6px;
-    font-size: 14px;     
+    font-size: 14px;
+    padding: 0.3rem!important;
 }
 
 body .p-button.p-button-icon-only {
     width: 35px;
+    padding: 0.3rem!important;
 }
 
