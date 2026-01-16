@@ -194,29 +194,21 @@
     }
   }
   
-  .progress-section {
-    // Removed fixed width constraint to make it truly responsive
-    // max-width: 1200px;
-    align-items: center;  /* Centers horizontally */
-    justify-content: center;
-    margin: 0 0 1rem 0;
-    padding: 0;
-    // padding: 1rem;
-    // Removed position: fixed to let it flow naturally
-    
-    :host ::ng-deep .custom-progress-bar {
-      .p-progressbar {
-        height: 12px;
-        border-radius: 6px;
-        background: #e9ecef;
-        
-        .p-progressbar-value {
-          background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  p-progressBar {
+      position: relative;
+      overflow: hidden;
+      height: 0.5rem;
+      .p-progressBar-value {
+          background: linear-gradient(90deg, #b3c1ff 0%, #a953ff 100%);
           border-radius: 6px;
           transition: width 0.5s ease;
         }
-      }
-    }
+  }
+  .progress-section {
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 1rem 0;
+    padding: 0;
   }
   
   .form-container {
