@@ -89,9 +89,10 @@
 }
 
 .ag-header-cell-resize {
-  background-color: #eeff00 !important;
-  width: 0.2rem !important;
-  height: 5rem !important;
+  background-color: var(--topbar-menu-button-text-color) !important;
+  color: var(--topbar-item-text-color) !important;
+  width: 0.21rem !important;
+  height: 2rem !important;
   margin: 0.1rem !important;
 }
 
