@@ -846,6 +846,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       next: (res: any) => {
         if (res?.data?.id) {
           this.settingId = res.data.id;
+          localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
         }
       },
       error: (err: any) => {
@@ -916,15 +917,29 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   loadTableSettings() {
     if (!this.tableKey) return;
-
     this.settingId = null;
     this.hasAppliedSavedSettings = false;
     this.isSettingsLoaded = false;
+    const tableSetting = localStorage.getItem(`tableSetting_${this.tableKey}`);
+    if(tableSetting){
+      this.applyTableSettings(JSON.parse(tableSetting));
+    }else{
+      this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+            next: (res) => {
+              this.applyTableSettings(res?.data || null);
+              localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
+              this.finishInit();
+            },
+            error: (err) => {
+              this.isReadOnlySettings = false;
+              this.isOwner = true;
+              this.finishInit();
+            }
+          });
+    }
+  }
 
-    this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-      next: (res) => {
-        const settingForCurrentTable = res?.data || null;
-
+  applyTableSettings(settingForCurrentTable: any) {
         if (settingForCurrentTable) {
           this.settingId = settingForCurrentTable.id;
 
@@ -1095,13 +1110,6 @@ export class MasterListComponent implements OnInit, OnChanges {
           this.isOwner = true;
           this.finishInit();
         }
-      },
-      error: (err) => {
-        this.isReadOnlySettings = false;
-        this.isOwner = true;
-        this.finishInit();
-      }
-    });
   }
 
   openNestedDialog(nestedData: any[], parentColDef?: any) {

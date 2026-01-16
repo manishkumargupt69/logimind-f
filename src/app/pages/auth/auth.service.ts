@@ -6,6 +6,7 @@ import { environment } from 'src/environment/environment';
 import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectNameService } from '@/shared/services/project-name.service';
+import { LayoutService } from '@/layout/service/layout.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class AuthService {
   private selectedRole = 'selectedRole';
   private mobileNumber: string | null = null;
   private otpExpiry: number | null = null;
+  private layoutService = inject(LayoutService);
 
   constructor(
     private http: HttpClient,
@@ -45,13 +47,35 @@ export class AuthService {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, data);
   }
 
+  private getUpdatedThemeConfig(config: any, user: any) {
+        return {
+            ...config,
+            primary: user?.primary || config.primary,
+            surface: user?.surface || config.surface,
+            menuTheme: user?.menuTheme || config.menuTheme,
+            topbarTheme: user?.topbarTheme || config.topbarTheme,
+            darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
+            menuMode: user?.menuMode || config.menuMode,
+            menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
+        };
+    }
+
   async saveLoginInfo(loginInfo: any) {
     if (!loginInfo?.token) {
       console.error('Attempted to save an empty token');
       return;
     }
     localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
+    sessionStorage.setItem('userData', JSON.stringify(loginInfo.userData));
+    localStorage.setItem('userData', JSON.stringify(loginInfo.userData));
     await this.projectNameService.loadProjectName();
+    const userData = loginInfo?.userData;
+    console.log('userData:', userData);
+    setTimeout(() => {
+            this.layoutService.layoutConfig.update((config) =>
+            this.getUpdatedThemeConfig(config, userData)
+        );
+    }, 1);
     // Set user roles for access control with new format
     if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
       this.roleManagementService.setUserRoles(
