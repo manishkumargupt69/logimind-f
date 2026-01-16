@@ -37,6 +37,7 @@ const routes: Routes = [
   },
   {
   path: 'config-form',
+  data: {breadcrumb: 'Form Configuration Form'},  
   loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
   },
   {

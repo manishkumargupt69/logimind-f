@@ -3130,24 +3130,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-            },
-            {
 
               name: 'orderNo',
               label: 'Order Number',
@@ -3269,7 +3251,25 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Icon Class',
               specialCase: '-'
-            }
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+            },
           ]
         },
 
@@ -3377,7 +3377,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'articleCategoryId',
-              label: 'Article Category',
+              label: 'Category',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3386,7 +3386,7 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Article category is required'
+                  required: 'Category is required'
                 }
               },
               placeholder: 'e.g. APPL',
@@ -3400,7 +3400,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'articleName',
-              label: 'Article Name',
+              label: 'Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3411,7 +3411,7 @@ export class MasterFieldConfigService {
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
-                  required: 'Article name is required'
+                  required: 'Name is required'
                 }
               },
               placeholder: 'e.g. Microwave Oven',
@@ -3419,29 +3419,8 @@ export class MasterFieldConfigService {
               transformType: 'capitalWithNumber'
             },
             {
-              name: 'articleDescription',
-              label: 'Article Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-              transformType: 'capitalWithNumber',
-              specialCase: "-./#&, ()'"
-
-            },
-            {
               name: 'articleLocationId',
-              label: 'Article Location',
+              label: 'Location',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3450,7 +3429,7 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Article location is required'
+                  required: 'Location is required'
                 }
               },
               placeholder: 'Select location',
@@ -3500,6 +3479,59 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 1'
+            },
+            {
+              name: 'skills',
+              label: 'Skills',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'skillId',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Skill is required'
+                }
+              },
+              placeholder: 'Select skill',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'remarks',
+              label: 'Remark',
+              placeholder: 'Enter Remark',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+                },
+                errorMessages: {
+                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                }
+              },
+              specialCase: ".,-",
+              transformType: 'capitalizeWithNumbers'
+            },
+            {
+              name: 'articleDescription',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter Description',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: "-./#&, ()'"
             },
           ]
         },
@@ -3702,48 +3734,6 @@ export class MasterFieldConfigService {
                 defaultValue: false  // Default to not required
               }
             },
-            {
-              name: 'remarks',
-              label: 'Remark',
-              placeholder: 'Enter Remark',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
-                },
-                errorMessages: {
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
-                }
-              },
-              specialCase: ".,-",
-              transformType: 'capitalize'
-            },
-            {
-              name: 'skills',
-              label: 'Skills Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                mappingIdKey: 'skillId',
-                editable: true,
-                validations: {
-                },
-                errorMessages: {
-                  required: 'Skill is required'
-                }
-              },
-              placeholder: 'Select skill',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-
             {
               name: 'isActive',
               label: 'Is Active',
@@ -4126,25 +4116,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Za-z0-9\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters, numbers, and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-              transformType: 'capitalizeWithNumbers',
-            },
-            {
               name: 'itemTypeId',
               label: 'Item Type',
               colClass: 'col-span-3',
@@ -4212,7 +4183,6 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercaseWithNumbers',
               specialCase: '- '
-
             },
             {
               name: 'oemid',
@@ -4334,6 +4304,25 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 12.5',
               specialCase: '.'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters, numbers, and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+              transformType: 'capitalizeWithNumbers',
             },
             {
               name: 'ghu',
@@ -4947,25 +4936,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              placeholder: "e.g., Plastic Container - Large",
-              colClass: 'col-span-3',
-              transformType: 'capitalize',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description must be and contain valid characters only'
-                },
-              }
-            },
-            {
               name: 'sizeId',
               label: 'Size',
               colClass: 'col-span-3',
@@ -5018,6 +4988,25 @@ export class MasterFieldConfigService {
                 payload: { filters: { codeType: 'Material Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
+              }
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              placeholder: "e.g., Plastic Container - Large",
+              colClass: 'col-span-3',
+              transformType: 'capitalize',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description must be and contain valid characters only'
+                },
               }
             },
             {
@@ -11024,24 +11013,6 @@ export class MasterFieldConfigService {
               specialCase: '- ._/'
             },
             {
-              name: 'vehicleTypeDesc',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  pattern: 'Description cannot contain numbers or special characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter Description'
-            },
-            {
               name: 'capacity',
               label: 'Capacity (Ton)',
               colClass: 'col-span-3',
@@ -11083,7 +11054,25 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
-            }
+            },
+            {
+              name: 'vehicleTypeDesc',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'Description cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Description'
+            },
           ]
         }
       ]
@@ -14505,7 +14494,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  
+
                 },
                 errorMessages: {
                   required: 'Please select an account group 2',
@@ -14556,7 +14545,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  
+
                 },
                 errorMessages: {
                   required: 'Please select an account group 4',
@@ -16006,6 +15995,18 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'gstRate',
+              label: 'GST Rate (%)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { min: 0, required: true },
+                errorMessages: { min: 'GST rate must be positive', required: 'GST rate is required' }
+              },
+              placeholder: 'e.g. 18',
+            },
+            {
               name: 'description',
               label: 'Description',
               colClass: 'col-span-3',
@@ -16022,19 +16023,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
               specialCase: './-_'
-            },
-            {
-              name: 'gstRate',
-              label: 'GST Rate (%)',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: { min: 0, required: true },
-                errorMessages: { min: 'GST rate must be positive', required: 'GST rate is required' }
-              },
-              placeholder: 'e.g. 18',
-            },
+            }
           ]
         }
       ]
@@ -17480,7 +17469,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'applicationName',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'applicationName', 
+                  sortBy: 'applicationName',
                   sortOrder: 'asc'
                 }
               }
