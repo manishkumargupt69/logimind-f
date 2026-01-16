@@ -200,7 +200,7 @@
                     placeholder="Select Rate Basis" class="form-dropdown col-span-3"></p-dropdown>
             </div>
 
-            <div class="form-actions">
+            <div class="form-actions col-span-3">
                 <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                     [disabled]="rateChartInputForm.invalid"
                     (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
@@ -310,7 +310,7 @@
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="clauseDetails"
                     type="text" class="w-full" placeholder="Clause Details" />
             </div>
-            <div class="col-span-12 flex justify-start">
+            <div class="col-span-3 justify-start">
                 <div class="form-actions">
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="liabilitiesInputForm.invalid"

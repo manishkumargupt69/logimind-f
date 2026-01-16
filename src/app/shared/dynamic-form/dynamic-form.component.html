@@ -6,7 +6,7 @@
           <div class="flex items-center mb-0.5">
             <h3 class="text-lg font-semibold text-gray-800">{{ group?.group }}</h3>
           </div>
-          <div class="grid grid-cols-12 gap-5">
+          <div class="grid grid-cols-12 gap-2 mb-0 pb-0">
             <ng-container *ngFor="let field of getVisibleFields(group?.fields)">
               <ng-container *ngIf="!(!isAddMode && field.config?.type === 'password' && field.config?.hideInEditMode)">
                 <ng-container *ngTemplateOutlet="fieldTemplate; context: { $implicit: field }"></ng-container>
@@ -14,12 +14,12 @@
             </ng-container>
           </div>
         </div>
-        <div *ngIf="!last" class="my-5 border-gray-300"></div>
+        <div *ngIf="!last" class="my-4 border-gray-300"></div>
       </ng-container>
     </ng-container>
 
     <ng-template #flatFields>
-      <div class="grid grid-cols-12 gap-6">
+      <div class="grid grid-cols-12 gap-2">
         <ng-container *ngFor="let field of getVisibleFields(fields)">
           <ng-container *ngTemplateOutlet="fieldTemplate; context: { $implicit: field }"></ng-container>
         </ng-container>
@@ -87,6 +87,7 @@
         [disabled]="viewOnly || field.config?.editable === false" (filesChange)="onFilesChange(field.name, $event)">
       </app-file-upload>
     </ng-template>
+
     <ng-template #textField let-field>
       <input pInputText [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
         [maxlength]="field.config?.validations?.maxlength" [disabled]="viewOnly ||field.config?.editable === false"
@@ -210,9 +211,6 @@
     <ng-template #defaultField let-field>
       <div class="text-gray-500 italic">Field type '{{ field.config?.type }}' not supported</div>
     </ng-template>
-
-    <!-- Debug Section -->
-
 
     <!-- Tabular Fields Section -->
     <div *ngFor="let field of flattenedFields">
@@ -356,22 +354,21 @@
                     </ng-container>
 
                     <div *ngIf="
-                  tabularForms[field.name].get(column.name)?.invalid &&
-                  tabularForms[field.name].get(column.name)?.touched
-                " class="error-message">
-                      {{ getFieldErrorMessage(column, field.name) }}
+                      tabularForms[field.name].get(column.name)?.invalid &&
+                      tabularForms[field.name].get(column.name)?.touched
+                    " class="error-message">
+                          {{ getFieldErrorMessage(column, field.name) }}
                     </div>
                   </div>
                 </ng-container>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" pButton [label]="editingIndexMap[field.name] >= 0 ? 'Update' : 'ADD'"
-                  class="p-button-success" [disabled]="tabularForms[field.name].invalid"></button>
-
-                <button *ngIf="editingIndexMap[field.name] >= 0" type="button" pButton label="X"
-                  class="p-button-secondary" (click)="onTabularCancel(field.name)"></button>
-
+                
+                <!-- Form Actions - Now inside the grid -->
+                <div class="form-actions col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">
+                  <button type="submit" pButton [label]="editingIndexMap[field.name] >= 0 ? 'Update' : 'ADD'"
+                    class="p-button-success" [disabled]="tabularForms[field.name].invalid"></button>
+                  <button *ngIf="editingIndexMap[field.name] >= 0" type="button" pButton label="X"
+                    class="p-button-warning p-button-outlined" (click)="onTabularCancel(field.name)"></button>
+                </div>
               </div>
             </form>
           </div>
@@ -492,4 +489,5 @@
       <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
     </div>
   </p-dialog>
+
 </form>
