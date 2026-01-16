@@ -105,7 +105,7 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT')  && button1Show"
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -333,7 +333,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     return isPending;
   }
-  theme = themeQuartz.withParams({ accentColor: 'blue' }) as unknown as {
+  theme = themeQuartz.withParams({ accentColor: 'blue', headerBackgroundColor: '#f4f4f4', headerTextColor: '#000000', spacing: 12}) as unknown as {
     className: string;
     style: { [key: string]: string };
   };

@@ -83,6 +83,17 @@ button[disabled],
   margin-top: 0.5rem;
 }
 
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* ---------- Tabular Form Section ---------- */
 .tabular-field-container {
   .tabular-field-header {
@@ -93,6 +104,7 @@ button[disabled],
   }
 
   .tabular-input-form {
+    animation: fadeSlideDown 0.3s ease-out;
     background-color: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 0.5rem;
@@ -113,8 +125,7 @@ button[disabled],
 
   .form-actions {
     display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    margin-top: 2rem;
   }
 
   .tabular-table-container {

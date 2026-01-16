@@ -81,7 +81,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   fromPage: string = '';
-  isFilterVisible = signal(true);
+  isFilterVisible = signal(false);
 
   toggleFilter() {
     this.isFilterVisible.update(value => !value);
@@ -231,9 +231,13 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedBranchId = localStorage['selectBranchId'] || '';
     this.userCompany= JSON.parse(localStorage['loginInfo']||'[]')?.userData?.userCompany||[];
     this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
-    this.locationOptions = [
-      { label: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '', value: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch ||''},
-    ];
+    const label=this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '';
+    
+    if(label){
+      this.locationOptions = [
+        { label: label, value: label},
+      ];
+    }    
 
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
@@ -575,6 +579,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
+    this.isFilterVisible.update(value => value=false);
     const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,

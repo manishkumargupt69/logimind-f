@@ -49,23 +49,17 @@
     h3 {
       color: #374151;
       font-weight: 600;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.3rem;
     }
   }
 
   .tabular-input-form {
+    animation: fadeSlideDown 0.3s ease-out;
     background-color: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 0.5rem;
     padding: 1.5rem;
     margin-bottom: 1rem;
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 1rem;
-      align-items: end;
-    }
 
     .form-field {
       .form-label {
@@ -94,11 +88,11 @@
     .form-actions {
       display: flex;
       gap: 0.5rem;
-      margin-top: 1rem;
+      align-items: flex-end;
       justify-content: flex-start;
-
+      padding-top: 1.5rem;
       button {
-        min-width: 80px;
+        white-space: nowrap;
       }
     }
   }
@@ -121,12 +115,12 @@
           color: white;
           font-weight: 600;
           border: none;
-          padding: 0.75rem;
+          padding: 0.3rem;
           text-align: left;
         }
 
         .p-datatable-tbody>tr>td {
-          padding: 0.75rem;
+          padding: 0.3rem;
           border-bottom: 1px solid #f3f4f6;
           vertical-align: middle;
         }
@@ -145,11 +139,6 @@
       display: flex;
       gap: 0.25rem;
       justify-content: center;
-
-      button {
-        min-width: 32px;
-        height: 32px;
-      }
     }
   }
 }
@@ -158,18 +147,26 @@
 @media (max-width: 768px) {
   .tabular-field-container {
     .tabular-input-form {
-      .form-row {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-
-      .form-field {
-        .col-span-3 {
-          grid-column: span 12;
-        }
+      animation: fadeSlideDown 0.3s ease-out;
+      
+      .form-actions {
+        padding-top: 1rem;
+        justify-content: flex-start;
       }
     }
   }
+}
+
+/* Simple animation for smoother opening */
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 // Fix for PrimeNG dropdown width issue in tabular forms
@@ -199,6 +196,7 @@
   // Ensure dropdown container has proper width and positioning
   .p-dropdown {
     width: auto !important;
+    overflow: hidden !important;
     position: relative !important;
     display: flex !important;
     align-items: center !important;
@@ -210,7 +208,7 @@
 
   p-multiSelect {
     width: 100%!important;
-    overflow: visible !important;
+    overflow: hidden !important;
     text-overflow: unset !important
   }
 
