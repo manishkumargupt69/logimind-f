@@ -33,6 +33,8 @@
 
 .form-name-dropdown {
   width: 100%;
+  min-width: 200px;
+  max-width: 350px;
 }
 
 .add-field-action {
@@ -61,6 +63,14 @@
   gap: 1rem;
   align-items: end;
   margin-bottom: 1rem;
+
+  .p-dropdown,
+  input[pInputText],
+  .form-name-dropdown {
+    min-width: 200px;
+    max-width: 350px;
+    width: 100%;
+  }
 }
 
 .p-field label {
@@ -120,6 +130,13 @@
   grid-template-columns: 2fr 2fr 2fr 2fr auto;
   gap: 1rem;
   align-items: end;
+
+  .p-dropdown,
+  input[pInputText] {
+    min-width: 200px;
+    max-width: 350px;
+    width: 100%;
+  }
 }
 
 /* Add Condition Button */
