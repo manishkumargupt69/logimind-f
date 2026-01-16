@@ -231,9 +231,13 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedBranchId = localStorage['selectBranchId'] || '';
     this.userCompany= JSON.parse(localStorage['loginInfo']||'[]')?.userData?.userCompany||[];
     this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
-    this.locationOptions = [
-      { label: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '', value: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch ||''},
-    ];
+    const label=this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '';
+    
+    if(label){
+      this.locationOptions = [
+        { label: label, value: label},
+      ];
+    }    
 
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
