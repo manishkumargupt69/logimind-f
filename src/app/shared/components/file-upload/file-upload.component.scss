@@ -1,7 +1,7 @@
 /* Document Form Section */
 .document-form-section {
   background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #ffffff;
   border-radius: 8px;
   padding: 1rem;
 }
@@ -112,7 +112,7 @@
 /* Save Actions Section */
 .save-actions-section {
   background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #ffffff;
   border-radius: 8px;
   padding: 1rem;
 }
@@ -277,7 +277,7 @@
 .file-preview-card {
   flex: 0 0 180px; // Fixed width for carousel
   position: relative;
-  border: 2px solid #e5e7eb;
+  border: 2px solid #ffffff;
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
@@ -477,7 +477,7 @@
   padding: 0.75rem;
   background: #f8fafc;
   border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #ffffff;
 }
 
 .document-type-info {
@@ -499,7 +499,7 @@
 .file-count {
   font-size: 0.875rem;
   color: #6b7280;
-  background: #e5e7eb;
+  background: #ffffff;
   padding: 0.25rem 0.5rem;
   border-radius: 12px;
 }
@@ -598,7 +598,7 @@
   align-items: center;
   justify-content: center;
   background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #ffffff;
   transition: all 0.2s ease;
 }
 
@@ -632,7 +632,7 @@
   .p-datatable {
     .p-datatable-thead > tr > th {
       background: #f8fafc;
-      border-color: #e5e7eb;
+      border-color: #ffffff;
       font-weight: 600;
       color: #374151;
       padding: 0.75rem;
@@ -641,7 +641,7 @@
     
     .p-datatable-tbody > tr > td {
       padding: 0.75rem;
-      border-color: #e5e7eb;
+      border-color: #ffffff;
       vertical-align: middle;
     }
     
@@ -672,7 +672,7 @@
   justify-content: center;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #ffffff;
 }
 
 .files-actions button {

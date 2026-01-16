@@ -1,5 +1,5 @@
 <form *ngIf="stockTransferForm" [formGroup]="stockTransferForm" class="card w-full mt-1.5 p-8">
-  <div class="grid grid-cols-12 gap-6">
+  <div class="grid grid-cols-12 gap-4">
 
     <div class="form-field col-span-3">
       <label for="stockTransferDate" class="form-label">Stock Transfer Date <span style="color: black">*</span></label>
@@ -68,7 +68,7 @@
   <div class="tabular-field-container mt-8">
     <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
              (click)="toggleTabularVisibility('lines')">
-        <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+        <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
           <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
           <span>Stock Transfer Details</span>
           <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>

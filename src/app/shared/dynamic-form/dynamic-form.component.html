@@ -226,7 +226,7 @@
 
           <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
              (click)="toggleFilter(field.name)">
-            <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
               <i class="pi" [ngClass]="isFilterVisible(field.name) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
               <span>{{ field?.label }}</span>
               <i *ngIf="true" class="pi" [ngClass]="isFilterVisible(field.name) ? 'pi-eye-slash' : 'pi-eye'"></i>
@@ -238,7 +238,7 @@
               [formGroup]="tabularForms[field.name]" (ngSubmit)="onTabularSave(field.name)" class="tabular-form">
               <ng-container *ngIf="ensureTabularFormReady(field.name)"></ng-container>
 
-              <div class="grid grid-cols-12 gap-6">
+              <div class="grid grid-cols-12 gap-4">
                 <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
                   <div *ngIf="isTabularColumnVisible(column)" class="form-field"
                     [ngClass]="getResponsiveColClass(column)">

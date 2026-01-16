@@ -1,5 +1,5 @@
 <form *ngIf="gsrnForm" [formGroup]="gsrnForm" class="card w-full mt-1.5 p-8">
-    <div class="grid grid-cols-12 gap-6">
+    <div class="grid grid-cols-12 gap-4">
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
             <label for="isPo" class="form-label">PO <span style="color: black">*</span></label>
@@ -115,7 +115,7 @@
     <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
              (click)="toggleTabularVisibility('gsrnDetails')">
-            <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
             <i class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
             <span>GSRN Details</span>
             <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>

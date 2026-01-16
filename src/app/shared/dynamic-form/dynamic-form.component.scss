@@ -55,10 +55,10 @@
 
   .tabular-input-form {
     animation: fadeSlideDown 0.3s ease-out;
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
     border-radius: 0.5rem;
-    padding: 1.5rem;
+    padding: 0.3rem;
     margin-bottom: 1rem;
 
     .form-field {
@@ -99,7 +99,7 @@
 
   .tabular-table-container {
     background: white;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #ffffff;
     border-radius: 0.5rem;
     overflow: hidden;
 
@@ -107,7 +107,7 @@
       .p-datatable {
         .p-datatable-header {
           background-color: #f3f4f6;
-          border-bottom: 1px solid #e5e7eb;
+          border-bottom: 1px solid #ffffff;
         }
 
         .p-datatable-thead>tr>th {
