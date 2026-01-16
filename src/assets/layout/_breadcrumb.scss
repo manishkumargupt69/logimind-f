@@ -16,8 +16,7 @@
             list-style: none;
             gap: 0.5rem;
             flex-wrap: wrap;
-            color: white!important;
-
+            color: var(--topbar-item-text-color);
             li {
                 display: flex;
                 align-items: center;
