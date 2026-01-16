@@ -61,11 +61,11 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li ngi>
-                        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-                            <i class="pi pi-building" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ clientName }}
+                        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
+                            <i class="pi pi-building" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ clientName }}
                         </span>
-                        <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="color: #fff;font-size: 0.8rem">
-                            <i class="pi pi-building-columns" style="font-size: 0.7rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ selectedBranch ? selectedCompany + ' - ' + selectedBranch : selectedCompany }}
+                        <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="font-size: 0.8rem">
+                            <i class="pi pi-building-columns" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ selectedBranch ? selectedCompany + ' - ' + selectedBranch : selectedCompany }}
                         </span>
                     </li>
                     <li>
@@ -283,11 +283,11 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                         </div>
                     </li>
                     <li>
-                        <span class="selected-company" pTooltip="User Name" style="font-weight: 500; color: #fff; display: flex; align-items: center; font-size: 1rem">
-                            <i class="pi pi-users" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ userName }}
+                        <span class="selected-company" pTooltip="User Name" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
+                            <i class="pi pi-users" style="font-size: 0.8rem;">&nbsp;&nbsp;</i>{{ userName }}
                         </span>
-                        <span class="selected-company" pTooltip="Role" style="color: #fff;font-size: 0.8rem">
-                            <i class="pi pi-lock" style="font-size: 0.8rem; color: #4dff00ff ">&nbsp;&nbsp;</i>{{ currentRole }}
+                        <span class="selected-company" pTooltip="Role" style="font-size: 0.8rem">
+                            <i class="pi pi-lock" style="font-size: 0.8rem;">&nbsp;&nbsp;</i>{{ currentRole }}
                         </span>
                     </li>
                 </ul>

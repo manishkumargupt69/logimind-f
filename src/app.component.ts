@@ -17,38 +17,13 @@ export class AppComponent implements OnInit {
     private orgService = inject(OrgService);
 
     ngOnInit() {
-        const loginInfo = this.authService.getLoginInfo();
-        const userData = loginInfo?.userData;
-        const userId = userData?.id;
-        if (userId) {
-            this.orgService.getUser({ page: 1, limit: 1, filters: { id: userId } }).subscribe({
-                next: (res) => {
-                    const user = res?.data?.data?.[0];
-                    if (user) {
-                        this.layoutService.layoutConfig.update((config) =>
-                            this.getUpdatedThemeConfig(config, user)
-                        );
-                        localStorage.setItem('userData', JSON.stringify({ ...userData, ...user }));
-                    } else {
-                        this.applyThemeFromLocal(userData);
-                    }
-                },
-                error: () => {
-                    this.applyThemeFromLocal(userData);
-                }
-            });
-        } else {
-            // Fallback to localStorage if no userId
-            this.applyThemeFromLocal(userData);
-        }
-    }
-
-    private applyThemeFromLocal(userData: any) {
-        if (userData) {
-            this.layoutService.layoutConfig.update((config) =>
-                this.getUpdatedThemeConfig(config, userData)
+        const userDataLocal = JSON.parse(localStorage.getItem('userData') || '{}');
+        console.log('userDataLocal:', userDataLocal);
+        setTimeout(() => {
+                this.layoutService.layoutConfig.update((config) =>
+                this.getUpdatedThemeConfig(config, userDataLocal)
             );
-        }
+        }, 100);
     }
 
     private getUpdatedThemeConfig(config: any, user: any) {
