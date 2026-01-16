@@ -21,8 +21,8 @@
              (click)="toggleFilter()">
           <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
             <i class="pi" [ngClass]="isFilterVisible() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-            <i *ngIf="false" class="pi" [ngClass]="isFilterVisible() ? 'pi-filter-slash' : 'pi-filter'"></i>
             <span>Filters</span>
+            <i *ngIf="true" class="pi" [ngClass]="isFilterVisible() ? 'pi-filter-slash' : 'pi-filter'"></i>
           </div>
         </div>
         <div *ngIf="isFilterVisible()" class="filter-content">

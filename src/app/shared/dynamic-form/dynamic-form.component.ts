@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -133,6 +133,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // Internal watcher flag for PODetails tabular auto-calc
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
+  filterStates: Record<string, WritableSignal<boolean>> = {};
+  
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
     if (this.master !== 'employee' || !this.form) return;
@@ -3741,6 +3743,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
+    this.setFilter(fieldName,true);
     this.editingIndexMap[fieldName] = index;
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
     const columns = tabularField?.config?.tabular?.columns || [];
@@ -4345,10 +4348,29 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const isTabular = field.config.type === 'tabular';
 
     if (isTabular) {
-
+      this.addFilter(field.name);
     }
 
     return isTabular;
+  }
+  addFilter(key: string) {
+    if (!this.filterStates[key]) {
+      this.filterStates[key] = signal(false);
+    }
+  }
+  toggleFilter(key: string) {
+    if (this.filterStates[key]) {
+      this.filterStates[key].update(value => !value);
+    }
+  }
+  isFilterVisible(key: string): boolean {
+    return this.filterStates[key]?.() ?? false;
+  }
+
+  setFilter(key: string, value: boolean) {
+    if (this.filterStates[key]) {
+      this.filterStates[key].set(value);
+    }
   }
 
   // Get tabular columns for a specific field
