@@ -266,7 +266,7 @@ export class MasterFieldConfigService {
             {
               name: 'mandatory',
               label: 'Mandatory',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -276,7 +276,7 @@ export class MasterFieldConfigService {
             {
               name: 'repeat',
               label: 'Repeat',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -286,7 +286,7 @@ export class MasterFieldConfigService {
             {
               name: 'multiUser',
               label: 'Multi User',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -342,7 +342,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'mandatory',
                       label: 'Mandatory',
-                      colClass: 'col-span-3',
+                      colClass: 'col-span-1',
                       type: 'checkbox',
                       config: {
                         type: 'checkbox',
@@ -3130,24 +3130,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-            },
-            {
 
               name: 'orderNo',
               label: 'Order Number',
@@ -3269,7 +3251,25 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Icon Class',
               specialCase: '-'
-            }
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+            },
           ]
         },
 
@@ -3377,7 +3377,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'articleCategoryId',
-              label: 'Article Category',
+              label: 'Category',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3386,7 +3386,7 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Article category is required'
+                  required: 'Category is required'
                 }
               },
               placeholder: 'e.g. APPL',
@@ -3400,7 +3400,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'articleName',
-              label: 'Article Name',
+              label: 'Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3411,7 +3411,7 @@ export class MasterFieldConfigService {
                   pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
-                  required: 'Article name is required'
+                  required: 'Name is required'
                 }
               },
               placeholder: 'e.g. Microwave Oven',
@@ -3419,29 +3419,8 @@ export class MasterFieldConfigService {
               transformType: 'capitalWithNumber'
             },
             {
-              name: 'articleDescription',
-              label: 'Article Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-              transformType: 'capitalWithNumber',
-              specialCase: "-./#&, ()'"
-
-            },
-            {
               name: 'articleLocationId',
-              label: 'Article Location',
+              label: 'Location',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3450,7 +3429,7 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Article location is required'
+                  required: 'Location is required'
                 }
               },
               placeholder: 'Select location',
@@ -3500,6 +3479,59 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 1'
+            },
+            {
+              name: 'skills',
+              label: 'Skills',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'skillId',
+                editable: true,
+                validations: {
+                },
+                errorMessages: {
+                  required: 'Skill is required'
+                }
+              },
+              placeholder: 'Select skill',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'remarks',
+              label: 'Remark',
+              placeholder: 'Enter Remark',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
+                },
+                errorMessages: {
+                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                }
+              },
+              specialCase: ".,-",
+              transformType: 'capitalizeWithNumbers'
+            },
+            {
+              name: 'articleDescription',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Enter Description',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: "-./#&, ()'"
             },
           ]
         },
@@ -3685,7 +3717,7 @@ export class MasterFieldConfigService {
             {
               name: 'deinstallationRequired',
               label: 'Deinstallation Required',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -3695,7 +3727,7 @@ export class MasterFieldConfigService {
             {
               name: 'installationRequired',
               label: 'Installation Required',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -3703,51 +3735,9 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'remarks',
-              label: 'Remark',
-              placeholder: 'Enter Remark',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
-                },
-                errorMessages: {
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
-                }
-              },
-              specialCase: ".,-",
-              transformType: 'capitalize'
-            },
-            {
-              name: 'skills',
-              label: 'Skills Required',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                mappingIdKey: 'skillId',
-                editable: true,
-                validations: {
-                },
-                errorMessages: {
-                  required: 'Skill is required'
-                }
-              },
-              placeholder: 'Select skill',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-
-            {
               name: 'isActive',
               label: 'Is Active',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -3757,7 +3747,7 @@ export class MasterFieldConfigService {
             {
               name: 'fragile',
               label: 'Fragile',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -3767,7 +3757,7 @@ export class MasterFieldConfigService {
             {
               name: 'cratingRequired',
               label: 'Crating Required',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -4126,25 +4116,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Za-z0-9\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description can only contain letters, numbers, and spaces'
-                }
-              },
-              placeholder: 'Enter Description',
-              transformType: 'capitalizeWithNumbers',
-            },
-            {
               name: 'itemTypeId',
               label: 'Item Type',
               colClass: 'col-span-3',
@@ -4212,7 +4183,6 @@ export class MasterFieldConfigService {
               },
               transformType: 'uppercaseWithNumbers',
               specialCase: '- '
-
             },
             {
               name: 'oemid',
@@ -4336,9 +4306,28 @@ export class MasterFieldConfigService {
               specialCase: '.'
             },
             {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z0-9\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description can only contain letters, numbers, and spaces'
+                }
+              },
+              placeholder: 'Enter Description',
+              transformType: 'capitalizeWithNumbers',
+            },
+            {
               name: 'ghu',
               label: 'GHU',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -4350,7 +4339,7 @@ export class MasterFieldConfigService {
             {
               name: 'serialNumber',
               label: 'Serial Number',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -4524,7 +4513,7 @@ export class MasterFieldConfigService {
             {
               name: 'invTracking',
               label: 'Inv Tracking',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -4947,25 +4936,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'description',
-              label: 'Description',
-              placeholder: "e.g., Plastic Container - Large",
-              colClass: 'col-span-3',
-              transformType: 'capitalize',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description must be and contain valid characters only'
-                },
-              }
-            },
-            {
               name: 'sizeId',
               label: 'Size',
               colClass: 'col-span-3',
@@ -4991,7 +4961,7 @@ export class MasterFieldConfigService {
             {
               name: 'reUsable',
               label: 'Reusable',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -5021,9 +4991,28 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'description',
+              label: 'Description',
+              placeholder: "e.g., Plastic Container - Large",
+              colClass: 'col-span-3',
+              transformType: 'capitalize',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description must be and contain valid characters only'
+                },
+              }
+            },
+            {
               name: 'checkWeightConstraints',
               label: 'Check Weight Constraints',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -5033,7 +5022,7 @@ export class MasterFieldConfigService {
             {
               name: 'checkVolumeConstraints',
               label: 'Check Volume Constraints',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -6918,7 +6907,7 @@ export class MasterFieldConfigService {
             {
               name: 'grRequired',
               label: 'Gr Required',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6931,7 +6920,7 @@ export class MasterFieldConfigService {
             {
               name: 'rateOnFirstGr',
               label: 'Rate On First Gr',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6944,7 +6933,7 @@ export class MasterFieldConfigService {
             {
               name: 'billingDateManual',
               label: 'Billing Date Manual',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6957,7 +6946,7 @@ export class MasterFieldConfigService {
             {
               name: 'blacklisted',
               label: 'Blacklisted',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6971,7 +6960,7 @@ export class MasterFieldConfigService {
             {
               name: 'supplementaryBillWithoutMainBill',
               label: 'Supplementary Bill Without Main Bill',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6984,7 +6973,7 @@ export class MasterFieldConfigService {
             {
               name: 'isRateChartLocked',
               label: 'Is Rate Chart Locked',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -6997,7 +6986,7 @@ export class MasterFieldConfigService {
             {
               name: 'isCNSAddAllowed',
               label: 'Show Consignor-Consignee Add in BR',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -7830,7 +7819,7 @@ export class MasterFieldConfigService {
             {
               name: 'standardContract',
               label: 'Standard Contract',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -8284,7 +8273,7 @@ export class MasterFieldConfigService {
                     {
                       name: 'applicable',
                       label: 'Applicable',
-                      colClass: 'col-span-3',
+                      colClass: 'col-span-1',
                       type: 'checkbox',
                       config: {
                         editable: true,
@@ -8541,7 +8530,7 @@ export class MasterFieldConfigService {
             {
               name: 'isErpIdCreated',
               label: 'Is ERP Id Created',
-              colClass: 'col-span-6',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -8709,7 +8698,7 @@ export class MasterFieldConfigService {
             {
               name: 'panVerified',
               label: 'PAN Verified',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -8767,7 +8756,7 @@ export class MasterFieldConfigService {
             {
               name: 'aadharPanLinked',
               label: 'Aadhar-PAN Linked',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -8811,7 +8800,7 @@ export class MasterFieldConfigService {
             {
               name: 'tdsApplicable',
               label: 'TDS Applicable',
-              colClass: 'col-span-6',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -8985,15 +8974,6 @@ export class MasterFieldConfigService {
                       }
                     },
                     {
-                      name: 'gstVerified',
-                      label: 'GST Verified',
-                      colClass: 'col-span-6',
-                      type: 'checkbox',
-                      config: {
-                        editable: true
-                      }
-                    },
-                    {
                       name: 'gstNo',
                       label: 'GST No.',
                       colClass: 'col-span-3',
@@ -9013,7 +8993,16 @@ export class MasterFieldConfigService {
                         sourceFields: ['stateId', 'panNo'],
                         prefixBuilder: 'gstPrefix'
                       },
-                    }
+                    },
+                    {
+                      name: 'gstVerified',
+                      label: 'GST Verified',
+                      colClass: 'col-span-1',
+                      type: 'checkbox',
+                      config: {
+                        editable: true
+                      }
+                    },
                   ],
                   allowAdd: true,
                   allowEdit: true,
@@ -10388,7 +10377,7 @@ export class MasterFieldConfigService {
             {
               name: 'billingPartyWithhold',
               label: 'Billing Party Withhold',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -10607,7 +10596,7 @@ export class MasterFieldConfigService {
             {
               name: 'gstRegistered',
               label: 'GST Registered',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -10939,7 +10928,7 @@ export class MasterFieldConfigService {
             {
               name: 'julianDate',
               label: 'Julian Date',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -10984,7 +10973,7 @@ export class MasterFieldConfigService {
             {
               name: 'branch',
               label: 'Branch',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -11022,24 +11011,6 @@ export class MasterFieldConfigService {
               transformType: 'capitalWithNumbers',
               placeholder: 'Enter Vehicle Type',
               specialCase: '- ._/'
-            },
-            {
-              name: 'vehicleTypeDesc',
-              label: 'Description',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: false,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  pattern: 'Description cannot contain numbers or special characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Enter Description'
             },
             {
               name: 'capacity',
@@ -11083,7 +11054,25 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
-            }
+            },
+            {
+              name: 'vehicleTypeDesc',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  pattern: 'Description cannot contain numbers or special characters'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Enter Description'
+            },
           ]
         }
       ]
@@ -11210,7 +11199,7 @@ export class MasterFieldConfigService {
             {
               name: 'licenseVerified',
               label: 'License Verified',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -12372,7 +12361,7 @@ export class MasterFieldConfigService {
             {
               name: 'hypothecated',
               label: 'Hypothecated',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -12382,7 +12371,7 @@ export class MasterFieldConfigService {
             {
               name: 'isAC',
               label: 'AC Available',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: { type: 'checkbox', editable: true }
             },
             {
@@ -14505,7 +14494,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  
+
                 },
                 errorMessages: {
                   required: 'Please select an account group 2',
@@ -14556,7 +14545,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  
+
                 },
                 errorMessages: {
                   required: 'Please select an account group 4',
@@ -16006,6 +15995,18 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'gstRate',
+              label: 'GST Rate (%)',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { min: 0, required: true },
+                errorMessages: { min: 'GST rate must be positive', required: 'GST rate is required' }
+              },
+              placeholder: 'e.g. 18',
+            },
+            {
               name: 'description',
               label: 'Description',
               colClass: 'col-span-3',
@@ -16022,19 +16023,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
               specialCase: './-_'
-            },
-            {
-              name: 'gstRate',
-              label: 'GST Rate (%)',
-              colClass: 'col-span-3',
-              config: {
-                type: 'number',
-                editable: true,
-                validations: { min: 0, required: true },
-                errorMessages: { min: 'GST rate must be positive', required: 'GST rate is required' }
-              },
-              placeholder: 'e.g. 18',
-            },
+            }
           ]
         }
       ]
@@ -17014,7 +17003,7 @@ export class MasterFieldConfigService {
             {
               name: 'preferred',
               label: 'Preferred',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17136,7 +17125,7 @@ export class MasterFieldConfigService {
             {
               name: 'monday',
               label: 'Monday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17145,7 +17134,7 @@ export class MasterFieldConfigService {
             {
               name: 'tuesday',
               label: 'Tuesday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17154,7 +17143,7 @@ export class MasterFieldConfigService {
             {
               name: 'wednesday',
               label: 'Wednesday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17163,7 +17152,7 @@ export class MasterFieldConfigService {
             {
               name: 'thursday',
               label: 'Thursday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17172,7 +17161,7 @@ export class MasterFieldConfigService {
             {
               name: 'friday',
               label: 'Friday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17181,7 +17170,7 @@ export class MasterFieldConfigService {
             {
               name: 'saturday',
               label: 'Saturday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17190,7 +17179,7 @@ export class MasterFieldConfigService {
             {
               name: 'sunday',
               label: 'Sunday',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true
@@ -17480,7 +17469,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'applicationName',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'applicationName', 
+                  sortBy: 'applicationName',
                   sortOrder: 'asc'
                 }
               }

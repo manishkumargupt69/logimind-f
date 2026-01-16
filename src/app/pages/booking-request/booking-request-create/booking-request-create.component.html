@@ -53,11 +53,10 @@
          <!-- Progress Bar -->
           <div class="progress-section">
             <p-progressBar 
-              [value]="(currentStep - 1) / (totalSteps - 1) * 100"
-              [showValue]="false"
-              styleClass="custom-progress-bar"
+              [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')"
+              [showValue]="true"
+              [style]="{ height: '1rem' }"
             ></p-progressBar>
-          <span class="percent-bar">  Step {{ currentStep }} of {{ totalSteps }} &nbsp;&nbsp; {{ ((currentStep - 1) / (totalSteps - 1) * 100) | number:'1.0-0' }}% Complete</span>
           </div>
 
         <form *ngIf="bookingForm" [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
