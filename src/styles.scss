@@ -84,7 +84,7 @@
 }
 
 .ag-header{
-  background-color: #546e7a !important;
+  background-color: var(--topbar-bg);
   color: #ffffff!important;
 }
 
@@ -135,5 +135,185 @@ body .p-button.p-button-icon-only {
     width: 35px;
     min-width: 1rem;
     padding: 0.3rem 0.5rem 0.3rem 0.5rem!important;
+}
+
+
+// ============================================
+// Global Table Header (TH) Background Color
+// ============================================
+
+// PrimeNG Table Headers
+::ng-deep {
+  
+  // p-table / p-datatable
+  .p-datatable {
+    .p-datatable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+    }
+    
+    // Frozen columns header
+    .p-datatable-thead > tr > th.p-frozen-column {
+      background-color: var(--topbar-bg) !important;
+    }
+    
+    // Sortable header
+    .p-datatable-thead > tr > th.p-sortable-column {
+      background-color: var(--topbar-bg) !important;
+      
+      &:hover {
+        background-color: var(--topbar-bg) !important;
+      }
+    }
+    
+    // Filter row header
+    .p-datatable-thead > tr > th .p-column-filter {
+      background-color: transparent !important;
+    }
+  }
+  
+  // p-treetable
+  .p-treetable {
+    .p-treetable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+    }
+    
+    .p-treetable-thead > tr > th.p-sortable-column {
+      background-color: var(--topbar-bg) !important;
+      
+      &:hover {
+        background-color: var(--topbar-bg) !important;
+      }
+    }
+  }
+  
+  // p-table (legacy)
+  .p-table {
+    thead tr th {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  // p-orderlist
+  .p-orderlist {
+    .p-orderlist-header {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  // p-picklist
+  .p-picklist {
+    .p-picklist-header {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  // p-organizationchart
+  .p-organizationchart {
+    .p-organizationchart-node-content {
+      thead tr th {
+        background-color: var(--topbar-bg) !important;
+      }
+    }
+  }
+}
+
+// ============================================
+// Normal HTML Tables
+// ============================================
+
+// All table headers globally
+table {
+  thead {
+    tr {
+      th {
+        background-color: var(--topbar-bg) !important;
+      }
+    }
+  }
+  
+  // Table header (th) in any row
+  th {
+    background-color: var(--topbar-bg) !important;
+  }
+}
+
+// Bootstrap tables (if using)
+.table {
+  thead {
+    th {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  th {
+    background-color: var(--topbar-bg) !important;
+  }
+}
+
+// Material tables (if using)
+.mat-table {
+  .mat-header-cell {
+    background-color: var(--topbar-bg) !important;
+  }
+}
+
+// ============================================
+// Sticky/Fixed Headers
+// ============================================
+
+::ng-deep {
+  // PrimeNG sticky header
+  .p-datatable-scrollable .p-datatable-thead {
+    tr > th {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  .p-datatable .p-datatable-thead > tr > th.p-sticky-column {
+    background-color: var(--topbar-bg) !important;
+  }
+}
+
+// Normal sticky headers
+table {
+  thead.sticky th,
+  th.sticky {
+    background-color: var(--topbar-bg) !important;
+  }
+}
+
+// ============================================
+// Responsive Tables
+// ============================================
+
+@media (max-width: 768px) {
+  ::ng-deep {
+    .p-datatable-responsive .p-datatable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+  
+  table.table-responsive {
+    thead th {
+      background-color: var(--topbar-bg) !important;
+    }
+  }
+}
+
+// ============================================
+// All possible TH variations
+// ============================================
+
+// Catch-all for any table header
+th,
+.th,
+[role="columnheader"] {
+  background-color: var(--topbar-bg) !important;
+}
+
+// Grid headers (if using CSS Grid for tables)
+.grid-header,
+.table-header-cell {
+  background-color: var(--topbar-bg) !important;
 }
 
