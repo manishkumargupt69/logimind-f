@@ -85,7 +85,7 @@
 
 .ag-header{
   background-color: var(--topbar-bg);
-  color: #ffffff!important;
+  color: var(--topbar-item-text-color)!important;
 }
 
 .ag-header-cell-resize {
@@ -149,19 +149,23 @@ body .p-button.p-button-icon-only {
   .p-datatable {
     .p-datatable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
     
     // Frozen columns header
     .p-datatable-thead > tr > th.p-frozen-column {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
     
     // Sortable header
     .p-datatable-thead > tr > th.p-sortable-column {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
       
       &:hover {
         background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
       }
     }
     
@@ -175,13 +179,16 @@ body .p-button.p-button-icon-only {
   .p-treetable {
     .p-treetable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
     
     .p-treetable-thead > tr > th.p-sortable-column {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
       
       &:hover {
         background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
       }
     }
   }
@@ -190,6 +197,7 @@ body .p-button.p-button-icon-only {
   .p-table {
     thead tr th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
@@ -197,6 +205,7 @@ body .p-button.p-button-icon-only {
   .p-orderlist {
     .p-orderlist-header {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
@@ -204,6 +213,7 @@ body .p-button.p-button-icon-only {
   .p-picklist {
     .p-picklist-header {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
@@ -212,6 +222,7 @@ body .p-button.p-button-icon-only {
     .p-organizationchart-node-content {
       thead tr th {
         background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
       }
     }
   }
@@ -227,6 +238,7 @@ table {
     tr {
       th {
         background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
       }
     }
   }
@@ -234,6 +246,7 @@ table {
   // Table header (th) in any row
   th {
     background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
   }
 }
 
@@ -242,11 +255,13 @@ table {
   thead {
     th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
   th {
     background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
   }
 }
 
@@ -254,6 +269,7 @@ table {
 .mat-table {
   .mat-header-cell {
     background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
   }
 }
 
@@ -266,11 +282,13 @@ table {
   .p-datatable-scrollable .p-datatable-thead {
     tr > th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
   .p-datatable .p-datatable-thead > tr > th.p-sticky-column {
     background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
   }
 }
 
@@ -279,6 +297,7 @@ table {
   thead.sticky th,
   th.sticky {
     background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
   }
 }
 
@@ -290,12 +309,14 @@ table {
   ::ng-deep {
     .p-datatable-responsive .p-datatable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
   
   table.table-responsive {
     thead th {
       background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
     }
   }
 }
@@ -309,11 +330,13 @@ th,
 .th,
 [role="columnheader"] {
   background-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color)!important;
 }
 
 // Grid headers (if using CSS Grid for tables)
 .grid-header,
 .table-header-cell {
   background-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color)!important;
 }
 
