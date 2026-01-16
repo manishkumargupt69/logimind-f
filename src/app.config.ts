@@ -140,6 +140,8 @@ const MyPreset = definePreset(Aura, {
         
         // Boolean/Toggle inputs
         checkbox: {
+            paddingX: '0.5rem',
+            paddingY: '0.375rem',
             width: '1.5rem',
             height: '1.5rem',
             borderRadius: '0.25rem'

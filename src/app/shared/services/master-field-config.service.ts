@@ -266,7 +266,7 @@ export class MasterFieldConfigService {
             {
               name: 'mandatory',
               label: 'Mandatory',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -276,7 +276,7 @@ export class MasterFieldConfigService {
             {
               name: 'repeat',
               label: 'Repeat',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
@@ -286,7 +286,7 @@ export class MasterFieldConfigService {
             {
               name: 'multiUser',
               label: 'Multi User',
-              colClass: 'col-span-3',
+              colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
                 editable: true,
