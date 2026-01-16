@@ -1,6 +1,6 @@
 <form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
 
-    <div class="grid grid-cols-12 gap-6">
+    <div class="grid grid-cols-12 gap-4">
         <!-- Contract fields -->
          <div class="col-span-3 form-field checkbox-field">
             <label for="standardContract" class="form-label">Standard Contract</label>
@@ -98,7 +98,7 @@
     <div class="tabular-field-container mt-2">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
              (click)="toggleTabularVisibility('rateCharts')">
-          <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+          <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
             <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
             <span>Rate Charts</span>
             <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
@@ -268,7 +268,7 @@
     <div class="tabular-field-container mt-8">
          <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
              (click)="toggleTabularVisibility('liabilities')">
-          <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+          <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
             <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
             <span>Liabilities</span>
             <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
