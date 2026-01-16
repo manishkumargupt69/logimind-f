@@ -79,10 +79,18 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   endpoints = {
     DELETE_IMAGE: `document/delete`
   }
+
+  tabularVisibility: { [key: string]: boolean } = {
+    documentDetails: false
+  };
   
   // Cache for safe URLs to prevent re-sanitization and blinking
   private safeUrlCache = new Map<string, SafeResourceUrl>();
   
+  toggleTabularVisibility(fieldName: string): void {
+    this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       // Map backend files (edit mode) to UploadedFile shape if needed
