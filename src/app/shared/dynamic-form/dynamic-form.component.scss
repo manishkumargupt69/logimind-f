@@ -111,7 +111,7 @@
         }
 
         .p-datatable-thead>tr>th {
-          background-color: #3b82f6;
+          background-color: var(--topbar-bg) !important;
           color: white;
           font-weight: 600;
           border: none;

@@ -20,7 +20,7 @@ export class AppComponent implements OnInit {
         const loginInfo = this.authService.getLoginInfo();
         const userData = loginInfo?.userData;
         const userId = userData?.id;
-        if (userId) {
+        if (userId && false) {
             this.orgService.getUser({ page: 1, limit: 1, filters: { id: userId } }).subscribe({
                 next: (res) => {
                     const user = res?.data?.data?.[0];
