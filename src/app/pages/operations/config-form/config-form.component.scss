@@ -103,7 +103,8 @@
     font-size: 0.875rem;
   }
 
-  p-checkbox, .p-checkbox {
+  p-checkbox,
+  .p-checkbox {
     align-self: flex-start;
     margin-top: 0;
     margin-bottom: 1rem;
@@ -147,24 +148,30 @@
 /* Form Actions */
 .form-actions {
   display: flex;
-  justify-content: flex-end;
   gap: 0.5rem;
-  padding-top: 1rem;}
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding-top: 1.5rem;
+
+  button {
+    white-space: nowrap;
+  }
+}
 
 /* Responsive Design */
 @media (max-width: 768px) {
   .form-header-section {
     grid-template-columns: 1fr;
   }
-  
+
   .field-config-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .condition-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .p-text-right {
     text-align: left;
   }
@@ -174,7 +181,7 @@
   .card {
     padding: 1rem;
   }
-  
+
   .field-block {
     padding: 1rem;
   }

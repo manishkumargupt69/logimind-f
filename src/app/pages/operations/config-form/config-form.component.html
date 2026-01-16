@@ -1,126 +1,83 @@
 <div class="card">
   <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
-    
+
     <!-- Form Header: Form Name + Add Field Button -->
     <div class="form-header-section">
       <div class="form-name-field">
         <label for="formName">Form Name <span>*</span></label>
-        <p-dropdown 
-          id="formName" 
-          formControlName="formName" 
-          [options]="formNameOptions" 
-          optionLabel="label" 
-          optionValue="value" 
-          placeholder="Select Form" 
-          class="form-name-dropdown">
+        <p-dropdown id="formName" formControlName="formName" [options]="formNameOptions" optionLabel="label"
+          optionValue="value" placeholder="Select Form" class="form-name-dropdown">
         </p-dropdown>
       </div>
-      
+
       <div class="add-field-action">
-        <button 
-          pButton 
-          type="button" 
-          icon="pi pi-plus" 
-          label="Add Field" 
-          class="p-button-sm p-button-success" 
+        <button pButton type="button" icon="pi pi-plus" label="Add Field" class="p-button-sm p-button-success"
           (click)="addField()">
         </button>
       </div>
     </div>
 
     <!-- Field Visibility Rules Section -->
-    <div class="field-visibility-section">      
+    <div class="field-visibility-section">
       <ng-container formArrayName="fields">
         <div *ngFor="let field of fields.controls; let i = index" [formGroupName]="i" class="field-block">
-          
+
           <!-- Field Configuration Grid -->
           <div class="field-config-grid">
             <div class="p-field">
               <label>Field <span>*</span></label>
-              <p-dropdown 
-                formControlName="key" 
-                [options]="fieldDropdownOptions" 
-                optionLabel="label" 
-                optionValue="value" 
+              <p-dropdown formControlName="key" [options]="fieldDropdownOptions" optionLabel="label" optionValue="value"
                 placeholder="Select Field">
               </p-dropdown>
             </div>
-            
+
             <div class="p-field">
               <label>Operator</label>
-              <p-dropdown 
-                formControlName="operator" 
-                [options]="operatorOptions" 
-                optionLabel="label" 
-                optionValue="value" 
+              <p-dropdown formControlName="operator" [options]="operatorOptions" optionLabel="label" optionValue="value"
                 placeholder="Select Operator">
               </p-dropdown>
             </div>
 
             <div class="p-field checkbox-field">
               <label>Visible</label>
-              <p-checkbox 
-                formControlName="visible" 
-                binary="true">
+              <p-checkbox formControlName="visible" binary="true">
               </p-checkbox>
             </div>
-            
+
             <div class="p-field p-text-right">
-              <button 
-                pButton 
-                type="button" 
-                icon="pi pi-trash" 
-                class="p-button-danger p-button-sm" 
-                (click)="removeField(i)" 
-                pTooltip="Remove Field">
+              <button pButton type="button" icon="pi pi-trash" class="p-button-danger p-button-sm"
+                (click)="removeField(i)" pTooltip="Remove Field">
               </button>
             </div>
           </div>
 
           <!-- Conditions Section -->
-          <div formArrayName="conditions" class="conditions-section">            
-            <div *ngFor="let cond of getConditions(field).controls; let j = index" [formGroupName]="j" class="condition-row">
+          <div formArrayName="conditions" class="conditions-section">
+            <div *ngFor="let cond of getConditions(field).controls; let j = index" [formGroupName]="j"
+              class="condition-row">
               <div class="condition-grid">
                 <div class="p-field">
                   <label>Depends On <span class="required-mark">*</span></label>
-                  <p-dropdown 
-                    formControlName="field" 
-                    [options]="fieldDropdownOptions" 
-                    optionLabel="label" 
-                    optionValue="value" 
-                    placeholder="Select Field">
+                  <p-dropdown formControlName="field" [options]="fieldDropdownOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select Field">
                   </p-dropdown>
                 </div>
-                
+
                 <div class="p-field">
                   <label>Operator <span class="required-mark">*</span></label>
-                  <p-dropdown 
-                    formControlName="operator" 
-                    [options]="conditionOperatorOptions" 
-                    optionLabel="label" 
-                    optionValue="value" 
-                    placeholder="Select Operator">
+                  <p-dropdown formControlName="operator" [options]="conditionOperatorOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select Operator">
                   </p-dropdown>
                 </div>
-                
+
                 <div class="p-field">
                   <label>Value <span class="required-mark">*</span></label>
-                  <input 
-                    pInputText 
-                    [id]="'value' + j" 
-                    formControlName="value"
-                    placeholder="Enter Value"
-                  /> 
+                  <input pInputText [id]="'value' + j" formControlName="value" placeholder="Enter Value" />
                 </div>
-                
+
                 <div class="p-field p-text-right">
-                  <button 
-                    pButton 
-                    type="button" 
-                    icon="pi pi-trash" 
-                    class="p-button-danger p-button-sm" 
-                    (click)="removeCondition(i, j)" 
-                    pTooltip="Remove Condition">
+                  <button pButton type="button" icon="pi pi-trash" class="p-button-danger p-button-sm"
+                    (click)="removeCondition(i, j)" pTooltip="Remove Condition">
                   </button>
                 </div>
               </div>
@@ -128,12 +85,7 @@
 
             <!-- Add Condition Button -->
             <div class="add-condition-action">
-              <button 
-                pButton 
-                type="button" 
-                icon="pi pi-plus" 
-                label="Add Condition" 
-                class="p-button-sm p-button-success" 
+              <button pButton type="button" icon="pi pi-plus" label="Add Condition" class="p-button-sm p-button-success"
                 (click)="addCondition(i)">
               </button>
             </div>
@@ -142,15 +94,15 @@
       </ng-container>
     </div>
 
-    <!-- Form Actions: Save Button -->
-    <div class="form-actions">
-      <button 
-        pButton 
-        type="submit" 
-        icon="pi pi-save" 
-        label="Save" 
-        class="p-button-sm">
-      </button>
+    <!-- Form Actions: Save, Cancel, Reset Buttons -->
+    <div class="form-actions col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">
+      <div class="flex gap-2">
+        <button pButton type="button" icon="pi pi-times" label="Cancel" (click)="onCancel()"></button>
+        <button pButton type="button" icon="pi pi-refresh" label="Reset" (click)="onReset()"></button>
+      </div>
+      <div class="flex gap-2 ml-auto">
+        <button pButton type="submit" icon="pi pi-save" label="Save"></button>
+      </div>
     </div>
   </form>
 </div>

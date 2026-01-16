@@ -251,4 +251,14 @@ returnUrl: string = '/operations/config-list';
       });
     }
   }
+
+  onCancel() {
+    this.router.navigate([this.returnUrl]);
+  }
+
+  onReset() {
+    this.configForm.reset();
+    this.fields.clear();
+    this.addField();
+  }
 }
