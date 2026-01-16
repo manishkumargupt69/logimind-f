@@ -189,6 +189,13 @@ export class ItemService {
     );
   }
 
+  getInventoryItemByCompany(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['GET_CO_ITEM']}`,
+      payload
+    );
+  }
+
   deleteInventoryTransaction(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',

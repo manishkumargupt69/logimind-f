@@ -9,16 +9,16 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   standalone: true,
   imports: [FormsModule, InputTextModule],
   template: `
-    <div style="position: relative; width: 250px;">
+    <div style="position: relative; width: 200px;">
       <input
         pInputText
         type="text"
         [placeholder]="placeholder || 'Search...'"
         [(ngModel)]="searchString"
         (ngModelChange)="onInputChange($event)"
-        style="width: 100%;"
+        style="width: 100%; height: 26px; font-size: 13px; border-radius: 6px; padding-right: 28px;"
       />
-      <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
+      <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px;"></i>
     </div>
   `
 })

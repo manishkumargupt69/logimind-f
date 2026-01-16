@@ -113,12 +113,13 @@
     </div>
 
     <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false">
-        <div class="tabular-field-header mb-1 flex items-center justify-between">
-            <h3 class="font-semibold mb-2">GSRN Details</h3>
-            <button type="button" pButton class="p-button p-button-primary p-button-sm"
-                icon="{{ tabularVisibility['gsrnDetails'] ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
-                label="{{ tabularVisibility['gsrnDetails'] ? 'Hide' : 'Show' }}" iconPos="left"
-                (click)="toggleTabularVisibility('gsrnDetails')"></button>
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
+             (click)="toggleTabularVisibility('gsrnDetails')">
+            <div class="flex items-center m-0 p-0 gap-1 text-blue-800 font-semibold">
+            <i class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+            <span>GSRN Details</span>
+            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+            </div>
         </div>
         <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
             [formGroup]="gsrnDetailsInputForm">
@@ -194,7 +195,7 @@
                 <input id="remarks" type="text" pInputText formControlName="remarks" placeholder="Enter Remarks"
                     class="w-full" />
             </div>
-            <div class="col-span-12 flex justify-start">
+            <div class="col-span-3">
                 <div class="form-actions">
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="gsrnDetailsInputForm.invalid"

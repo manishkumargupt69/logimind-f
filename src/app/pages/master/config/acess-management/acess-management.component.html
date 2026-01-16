@@ -1,1 +1,109 @@
-<p>acess-management works!</p>
+
+
+  <form (ngSubmit)="onSave()" #accessForm="ngForm" novalidate>
+    <div class="access-management-container">
+    <div class="mandatory-note">
+      All three fields are mandatory to fill.
+    </div>
+
+
+    <!-- Responsive Row for all fields -->
+    <div class="access-row-responsive">
+      <!-- User Dropdown -->
+      <div class="form-field access-inline-field">
+        <label class="form-label">{{ userRoleDisplay }}</label>
+        <p-dropdown
+          [options]="userList"
+          [(ngModel)]="selectedUser"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select a user"
+          [filter]="true"
+          filterPlaceholder="Search users..."
+          [disabled]="loadingUsers"
+          name="userSelect"
+          class="field-dropdown"
+          (onChange)="onUserOrTableChanged()"
+          (onBlur)="userFilterTouched = true"
+          [appendTo]="'body'"
+        />
+        <div class="error-message" *ngIf="!selectedUser && userFilterTouched">
+          User selection is required.
+        </div>
+        <div *ngIf="loadingUsers" class="loading-indicator">
+          Loading users...
+        </div>
+      </div>
+
+      <!-- Table Dropdown -->
+      <div class="form-field access-inline-field">
+        <label class="form-label">Tables</label>
+        <p-dropdown
+          [options]="tableDropdownOptions"
+          [(ngModel)]="selectedTable"
+          name="tableSelect"
+          placeholder="Select a table"
+          [filter]="true"
+          filterPlaceholder="Search tables..."
+          [disabled]="loadingTables"
+          class="field-dropdown"
+          (onChange)="onUserOrTableChanged()"
+          (onBlur)="tableFilterTouched = true"
+          [appendTo]="'body'"
+        />
+        <div class="error-message" *ngIf="!selectedTable && tableFilterTouched">
+          Table selection is required.
+        </div>
+        <div *ngIf="loadingTables" class="loading-indicator">
+          Loading tables...
+        </div>
+      </div>
+
+      <!-- Columns Checkboxes -->
+      <div class="form-field access-inline-field columns-field">
+        <label class="form-label">Columns</label>
+        <div *ngIf="loadingColumns" class="loading-indicator">
+          Loading columns...
+        </div>
+        <div *ngIf="!loadingColumns && columns.length === 0 && selectedTable" class="info-message">
+          No columns found for this table.
+        </div>
+        <div *ngIf="columns.length > 0" class="select-all-container">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              [checked]="areAllColumnsSelected()"
+              (change)="toggleSelectAllColumns($event)"
+            />
+            Select All
+          </label>
+        </div>
+        <div class="columns-list" *ngIf="columns.length > 0">
+          <label *ngFor="let col of columns" class="checkbox-label">
+            <input
+              type="checkbox"
+              [(ngModel)]="col.selected"
+              name="column_{{ col.field }}"
+              (change)="validateColumns()"
+            />
+            {{ col.headerName }}
+          </label>
+        </div>
+        <div class="error-message" *ngIf="columnsError">
+          Please select at least one column.
+        </div>
+      </div>
+    </div>
+</div>
+    <!-- Save Button -->
+    <div class="dynamic-form-sticky-actions">
+      <button
+        type="submit"
+        [disabled]="!selectedTable || !selectedUser || !hasSelectedColumns() || loadingSave"
+        class="btn-save"
+      >
+        <i class="pi pi-save" style="margin-right: 0.5rem;"></i>
+        {{ loadingSave ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </form>

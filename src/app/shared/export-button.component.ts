@@ -16,7 +16,7 @@ import { environment } from 'src/environment/environment';
   imports: [CommonModule],
   template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
-      <button class="dropdown-toggle" (click)="toggleLimitDropdown()" #toggleBtn>
+      <button pButton type="button" class="dropdown-toggle p-button-sm" (click)="toggleLimitDropdown()" #toggleBtn>
         Export Limit: {{ selectedLabel }}
       </button>
 
@@ -33,7 +33,7 @@ import { environment } from 'src/environment/environment';
 
       <!-- Download Dropdown Button with Icon -->
       <div class="download-dropdown" #downloadBtnWrapper>
-     <button class="export-btn" (click)="toggleDownloadDropdown()">
+     <button pButton type="button" class="export-btn p-button-sm" (click)="toggleDownloadDropdown()">
   Download
   <svg
     class="icon"
@@ -68,16 +68,17 @@ import { environment } from 'src/environment/environment';
     .export-wrapper {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       position: relative;
       font-family: Arial, sans-serif;
     }
 
     /* Export Limit Button */
     .dropdown-toggle {
-      padding: 6px 12px;
+      font-weight: 500;
+      padding: 3px 6px;
       font-size: 14px;
-      border-radius: 4px;
+      border-radius: 8px;
       border: 1px solid #ccc;
       background: white;
       cursor: pointer;
@@ -87,16 +88,17 @@ import { environment } from 'src/environment/environment';
 
     /* Download Button with Icon */
     .export-btn {
-      padding: 6px 14px;
+      font-weight: 500;
+      padding: 3px 7px;
       font-size: 14px;
       cursor: pointer;
       background-color: #007bff;
       border: none;
-      border-radius: 4px;
+      border-radius: 8px;
       color: white;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
       user-select: none;
     }
 
@@ -124,9 +126,9 @@ import { environment } from 'src/environment/environment';
       border-radius: 6px;
       padding: 0;
       margin: 0;
-      width: 160px;
+      width: 120px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      font-size: 14px;
+      font-size: 12px;
       color: #333;
       user-select: none;
     }
@@ -138,7 +140,7 @@ import { environment } from 'src/environment/environment';
     }
 
     .dropdown-menu li {
-      padding: 10px 14px;
+      padding: 6px 12px;
       cursor: pointer;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
