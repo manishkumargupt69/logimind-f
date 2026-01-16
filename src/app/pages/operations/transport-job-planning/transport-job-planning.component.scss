@@ -729,11 +729,13 @@ form {
     }
 }
 
-/* Ensure the header background overrides PrimeNG theme defaults */
+:host ::ng-deep .p-datatable .p-datatable-thead > tr{
+ border-radius: 6px;
+}
+
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
-    background-color: #1d4ed8 !important; /* Tailwind blue-700 */
+    background-color: #3B82F6 !important;
     color: white !important;
-    border-color: #1e40af; /* slightly darker border */
     padding: 0.75rem 1rem;
     white-space: nowrap;
 }
