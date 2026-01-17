@@ -25,10 +25,10 @@ import {LayoutService} from "@/layout/service/layout.service";
       align-items: center;
       justify-content: space-between;
       padding: 0rem 1rem;
-      color: white;
+      color: var(--topbar-item-text-color);
       font-size: 0.875rem;
       height: 1.5rem;
-      background-color: #84a8b9;
+      background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
     }
   `],
 

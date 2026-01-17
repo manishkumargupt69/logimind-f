@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.25rem 1rem;
-    background-color: #84A8B9;
+    background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
     box-shadow: 0px 3px 5px rgb(0 0 0 / 2%), 0px 0px 2px rgb(0 0 0 / 5%), 0px 1px 4px rgb(0 0 0 / 8%);
 
     .layout-breadcrumb {
@@ -16,8 +16,7 @@
             list-style: none;
             gap: 0.5rem;
             flex-wrap: wrap;
-            color: white!important;
-
+            color: var(--topbar-item-text-color);
             li {
                 display: flex;
                 align-items: center;

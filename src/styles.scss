@@ -84,14 +84,15 @@
 }
 
 .ag-header{
-  background-color: #546e7a !important;
-  color: #ffffff!important;
+  background-color: var(--topbar-bg);
+  color: var(--topbar-item-text-color)!important;
 }
 
 .ag-header-cell-resize {
-  background-color: #eeff00 !important;
-  width: 0.2rem !important;
-  height: 5rem !important;
+  background-color: var(--topbar-menu-button-text-color) !important;
+  color: var(--topbar-item-text-color) !important;
+  width: 0.21rem !important;
+  height: 2rem !important;
   margin: 0.1rem !important;
 }
 
@@ -135,5 +136,208 @@ body .p-button.p-button-icon-only {
     width: 35px;
     min-width: 1rem;
     padding: 0.3rem 0.5rem 0.3rem 0.5rem!important;
+}
+
+
+// ============================================
+// Global Table Header (TH) Background Color
+// ============================================
+
+// PrimeNG Table Headers
+::ng-deep {
+  
+  // p-table / p-datatable
+  .p-datatable {
+    .p-datatable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+    
+    // Frozen columns header
+    .p-datatable-thead > tr > th.p-frozen-column {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+    
+    // Sortable header
+    .p-datatable-thead > tr > th.p-sortable-column {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+      
+      &:hover {
+        background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
+      }
+    }
+    
+    // Filter row header
+    .p-datatable-thead > tr > th .p-column-filter {
+      background-color: transparent !important;
+    }
+  }
+  
+  // p-treetable
+  .p-treetable {
+    .p-treetable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+    
+    .p-treetable-thead > tr > th.p-sortable-column {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+      
+      &:hover {
+        background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
+      }
+    }
+  }
+  
+  // p-table (legacy)
+  .p-table {
+    thead tr th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  // p-orderlist
+  .p-orderlist {
+    .p-orderlist-header {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  // p-picklist
+  .p-picklist {
+    .p-picklist-header {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  // p-organizationchart
+  .p-organizationchart {
+    .p-organizationchart-node-content {
+      thead tr th {
+        background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
+      }
+    }
+  }
+}
+
+// ============================================
+// Normal HTML Tables
+// ============================================
+
+// All table headers globally
+table {
+  thead {
+    tr {
+      th {
+        background-color: var(--topbar-bg) !important;
+        color: var(--topbar-item-text-color)!important;
+      }
+    }
+  }
+  
+  // Table header (th) in any row
+  th {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
+  }
+}
+
+// Bootstrap tables (if using)
+.table {
+  thead {
+    th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  th {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
+  }
+}
+
+// Material tables (if using)
+.mat-table {
+  .mat-header-cell {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
+  }
+}
+
+// ============================================
+// Sticky/Fixed Headers
+// ============================================
+
+::ng-deep {
+  // PrimeNG sticky header
+  .p-datatable-scrollable .p-datatable-thead {
+    tr > th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  .p-datatable .p-datatable-thead > tr > th.p-sticky-column {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
+  }
+}
+
+// Normal sticky headers
+table {
+  thead.sticky th,
+  th.sticky {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
+  }
+}
+
+// ============================================
+// Responsive Tables
+// ============================================
+
+@media (max-width: 768px) {
+  ::ng-deep {
+    .p-datatable-responsive .p-datatable-thead > tr > th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+  
+  table.table-responsive {
+    thead th {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color)!important;
+    }
+  }
+}
+
+// ============================================
+// All possible TH variations
+// ============================================
+
+// Catch-all for any table header
+th,
+.th,
+[role="columnheader"] {
+  background-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color)!important;
+}
+
+// Grid headers (if using CSS Grid for tables)
+.grid-header,
+.table-header-cell {
+  background-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color)!important;
 }
 

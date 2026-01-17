@@ -501,8 +501,12 @@ export class AppConfigurator {
             menuProfilePosition: this.layoutService.layoutConfig().menuProfilePosition
         };
         this.orgService.updateUser(this.userId, themeData).subscribe({
-            next: (response) => {
-                console.log('User theme updated:', response);
+            next: (res) => {
+                console.log('User theme updated:', res);
+                const loginInfo = this.authService.getLoginInfo();
+                const userData = loginInfo?.userData;
+                localStorage.setItem('userData', JSON.stringify({...userData, ...themeData }));
+                sessionStorage.setItem('userData', JSON.stringify({...userData, ...themeData }));
             },
             error: (err) => {
                 console.error('Update user theme error:', err);
