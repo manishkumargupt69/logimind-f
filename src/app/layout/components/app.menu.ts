@@ -22,6 +22,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
                appendTo="body"
                (input)="onSearchChange()"
                class="search-input" />
+               <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px;"></i>
 
         <ul *ngIf="searchResults && searchResults.length"
             class="search-results">
