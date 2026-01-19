@@ -17,14 +17,6 @@ import { Router } from '@angular/router';
     standalone: true,
     imports: [MonthlyComparisonWidget, MegaMenuModule, InsightsWidget, StatsWidget, StoresWidget, TopSearchesWidget, AnalyticsTableWidget, ExpensesWidget, RatingsWidget],
     template: `
-        <div style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 14px;">
-            <button (click)="goToDashboard('sales')" title="Go to Sales Dashboard" style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.10); min-width: 160px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #2196f3; color: #2196f3; font-weight: 500; font-size: 16px; cursor: pointer;">
-                Sales Dashboard
-            </button>
-            <button (click)="goToDashboard('saas')" title="Go to Saas Dashboard" style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.10); min-width: 160px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #4caf50; color: #4caf50; font-weight: 500; font-size: 16px; cursor: pointer;">
-                Saas Dashboard
-            </button>
-        </div>
         <div class="grid grid-cols-12 gap-8">
         
         <div class="col-span-12 md:col-span-8">
