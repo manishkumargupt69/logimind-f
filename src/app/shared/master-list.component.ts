@@ -51,7 +51,7 @@ ModuleRegistry.registerModules([]);
   <!-- Toolbar -->
   <div
     style="
-      height: 37px;
+      height: 2rem;
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;
@@ -182,6 +182,7 @@ ModuleRegistry.registerModules([]);
     <ag-grid-angular
     style="width: 100%; height: 400px;"
     [rowData]="nestedRowData"
+    [gridOptions]="gridOptions"
     [columnDefs]="nestedColumnDefs"
     [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
     class="ag-theme-quartz"
@@ -231,8 +232,8 @@ ModuleRegistry.registerModules([]);
 
   /* Reduce ag-Grid row height only */
   ::ng-deep .ag-theme-quartz .ag-row {
-    min-height: 24px !important;
-    height: 24px !important;
+    min-height: 1rem !important;
+    height: 1rem !important;
   }
 
   /* ✅ Custom tooltip styling */
@@ -260,10 +261,6 @@ ModuleRegistry.registerModules([]);
   /* ✅ Add cursor help indicator for truncated text */
   ::ng-deep .ag-cell:not(.ag-cell-inline-editing) {
     cursor: default;
-  }
-
-  ::ng-deep .ag-cell:hover {
-    cursor: help;
   }
 
   /* ✅ Ensure nested dialog tooltips work too */
@@ -543,8 +540,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     this.gridOptions = {
       ...this.gridOptions,
-      rowHeight: 30,
-      headerHeight: 30,  // Force compact row height
+      rowHeight: 20,
+      headerHeight: 20,  // Force compact row height
       // ✅ Add tooltip configuration
       tooltipShowDelay: this.tooltipShowDelay,
       tooltipHideDelay: 10000, // Hide after 10 seconds
@@ -1078,7 +1075,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
               ...(setting.isNested && {
                 cellRenderer: () => {
-                  return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"> View </button>`;
+                  return `<button style="background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
