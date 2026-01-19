@@ -360,6 +360,12 @@ i {
   margin: 0.1rem !important;
 }
 
+.p-button-secondary {
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color) !important;
+    border: none !important;
+}
+
 .tabular-table-container {
     overflow-x: auto;
     width: 100%;

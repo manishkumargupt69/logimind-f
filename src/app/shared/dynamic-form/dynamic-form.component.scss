@@ -3,8 +3,8 @@
   position: sticky;
   bottom: 0;
   z-index: 100;
-  background: #F1F5F9;
-  padding: 0rem 0.7rem;
+  background: var(--topbar-bg);
+  padding: 0.3rem 0.7rem;
 
   button,
   p-button {
