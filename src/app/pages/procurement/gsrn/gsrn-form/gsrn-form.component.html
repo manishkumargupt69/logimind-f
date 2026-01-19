@@ -57,7 +57,8 @@
         <div class="form-field col-span-3">
             <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
             <p-datepicker id="gsrnDate" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
-                class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -98,8 +99,8 @@
             *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" formControlName="invoiceDate" dateFormat="dd-M-yy"
-                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
-                [readonlyInput]="isReadOnly" [style]="{
+                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
+                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -113,18 +114,19 @@
     </div>
 
     <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false">
-        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
-             (click)="toggleTabularVisibility('gsrnDetails')">
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+            (click)="toggleTabularVisibility('gsrnDetails')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
-            <i class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-            <span>GSRN Details</span>
-            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+                <i class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span>GSRN Details</span>
+                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
         <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
             [formGroup]="gsrnDetailsInputForm">
             <div class="form-field col-span-3">
-                <label for="itemSubGroupId" class="form-label">Item Sub Group <span style="color: black">*</span></label>
+                <label for="itemSubGroupId" class="form-label">Item Sub Group <span
+                        style="color: black">*</span></label>
                 <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
                     optionLabel="label" optionValue="value" placeholder="Select Item Sub Group"
                     class="form-dropdown col-span-3" (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true"
@@ -133,8 +135,9 @@
             <div class="form-field col-span-3">
                 <label for="itemId" class="form-label">Item <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId"
-                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item" filter="true"
-                    class="w-full" (onFilter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
+                    filter="true" class="w-full" (onFilter)="onItemDropdownTypeahead($event)"
+                    [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="itemCode" class="form-label">Item Code</label>
@@ -352,36 +355,10 @@
     </div>
     <!-- Serial Number Dialog -->
     <div *ngIf="serialDialogVisible" class="modal-backdrop">
-        <app-serial-no-dialog 
-            [visible]="serialDialogVisible"
-            [title]="'Add Serial Numbers'"
-            [serialQty]="serialQty"
-            [initialSerials]="initialSerials"
-            [readonly]="isReadOnly"
-            (onClose)="closeSerialDialog()"
+        <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'Add Serial Numbers'" [serialQty]="serialQty"
+            [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
             (onSave)="saveSerials($event)">
         </app-serial-no-dialog>
-    </div>
-
-    <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-        <div class="flex gap-2 flex-grow justify-start">
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-                <i class="pi pi-times mr-1"></i> Cancel
-            </button>
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-                <i class="pi pi-refresh mr-1"></i> Reset
-            </button>
-        </div>
-        <div class="flex gap-2">
-            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
-                [disabled]="isSaveDisabled" (click)="onSubmitGsrn()">
-                <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
-            </button>
-            <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly"
-                [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
-                <i class="pi pi-send mr-1"></i>Submit
-            </button>
-        </div>
     </div>
 
     <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
@@ -394,3 +371,23 @@
         </div>
     </p-dialog>
 </form>
+<div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start">
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+            <i class="pi pi-times mr-1"></i> Cancel
+        </button>
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+            <i class="pi pi-refresh mr-1"></i> Reset
+        </button>
+    </div>
+    <div class="flex gap-2">
+        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
+            (click)="onSubmitGsrn()">
+            <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+        <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
+            (click)="isSubmitDialogVisible = true">
+            <i class="pi pi-send mr-1"></i>Submit
+        </button>
+    </div>
+</div>
