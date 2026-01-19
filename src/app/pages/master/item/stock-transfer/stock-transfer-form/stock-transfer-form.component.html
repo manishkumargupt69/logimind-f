@@ -22,8 +22,8 @@
     <div class="col-span-3 form-field">
       <label for="fromStoreId" class="form-label">From Store <span style="color: black">*</span></label>
       <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
-        placeholder="Select from store" [showClear]="true" (onFilter)="onFromStoreDropdownTypeahead($event)" filter="true"
-        [readonly]="isReadOnly || isDispatch || isReceive" class=" form-dropdown col-span-3"></p-dropdown>
+        placeholder="Select from store" [showClear]="true" (onFilter)="onFromStoreDropdownTypeahead($event)"
+        filter="true" [readonly]="isReadOnly || isDispatch || isReceive" class=" form-dropdown col-span-3"></p-dropdown>
 
     </div>
 
@@ -39,7 +39,8 @@
       <label for="toStoreId" class="form-label">To Store <span style="color: black">*</span></label>
       <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
         placeholder="Select to store" [showClear]="true" class="form-dropdown col-span-3"
-        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)="onToStoreDropdownTypeahead($event)" filter="true"></p-dropdown>
+        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)="onToStoreDropdownTypeahead($event)"
+        filter="true"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
@@ -66,13 +67,13 @@
 
 
   <div class="tabular-field-container mt-8">
-    <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
-             (click)="toggleTabularVisibility('lines')">
-        <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
-          <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-          <span>Stock Transfer Details</span>
-          <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>
-        </div>
+    <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+      (click)="toggleTabularVisibility('lines')">
+      <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+        <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        <span>Stock Transfer Details</span>
+        <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+      </div>
     </div>
     <div *ngIf="!isReadOnly && tabularVisibility['lines'] && !isDispatch && !isReceive" class="tabular-input-form"
       [formGroup]="stockTransferDetailsForm">
@@ -96,7 +97,8 @@
         <label for="stockStatusId" class="form-label">Stock Status <span style="color: black">*</span></label>
         <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="stockStatusId"
           [options]="itemStatusOptions" optionLabel="label" optionValue="value" placeholder="Select Stock Status"
-          class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+          class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)" filter="true"
+          [showClear]="true"></p-dropdown>
       </div>
       <div class="form-field col-span-3">
         <label for="availableQty" class="form-label">Available Qty <span style="color: black">*</span></label>
@@ -159,9 +161,11 @@
                   <span
                     [ngClass]="{'text-red-500 font-bold': detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))}">
                     {{ detail.value.serialNo.length || 0 }} /
-                    {{ isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty) }}
+                    {{ isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty :
+                    detail.value.requestedQty) }}
                   </span>
-                  <span *ngIf="detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))"
+                  <span
+                    *ngIf="detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))"
                     class="text-red-500 ml-1">Count mismatch</span>
                 </div>
               </ng-container>
@@ -188,46 +192,45 @@
       (onSave)="saveSerials($event)">
     </app-serial-no-dialog>
   </div>
-  <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-    <div class="flex gap-2 flex-grow justify-start">
-      <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-        <i class="pi pi-times mr-1"></i> Cancel
-      </button>
-      <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-        <i class="pi pi-refresh mr-1"></i> Reset
-      </button>
-    </div>
-
-    <div class="flex gap-2">
-      <!-- Save/Update/Submit for normal mode -->
-      <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
-        [disabled]="isSaveDisabled || isDispatch || isReceive" (click)="onSubmitStockTransfer()">
-        <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
-      </button>
-      <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
-        [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
-        <i class="pi pi-send mr-1"></i>Submit
-      </button>
-      <!-- Dispatch buttons -->
-      <button pButton type="button" class="p-button p-button-primary" *ngIf="isDispatch && !isReadOnly"
-        [disabled]="lines.length === 0" (click)="onDispatchStockTransfer()">
-        <i class="pi pi-send mr-1"></i>Dispatch
-      </button>
-      <button pButton type="button" class="p-button p-button-primary" *ngIf="isReceive && !isReadOnly"
-        [disabled]="lines.length === 0" (click)="onReceiveStockTransfer()">
-        <i class="pi pi-save mr-1"></i>Receive
-      </button>
-    </div>
-
-    <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
-      [style]="{width: '400px'}">
-      <div class="pi pi-exclamation-triangle">Are you sure you want to submit this form ?</div>
-      <div class="flex justify-end gap-4 mt-6">
-        <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-        <button pButton type="button" label="Yes" class="p-button-primary"
-          (click)="onSubmitStockTransfer(true)"></button>
-      </div>
-    </p-dialog>
-
-  </div>
 </form>
+<div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+  <div class="flex gap-2 flex-grow justify-start">
+    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+      <i class="pi pi-times mr-1"></i> Cancel
+    </button>
+    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+      <i class="pi pi-refresh mr-1"></i> Reset
+    </button>
+  </div>
+
+  <div class="flex gap-2">
+    <!-- Save/Update/Submit for normal mode -->
+    <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
+      [disabled]="isSaveDisabled || isDispatch || isReceive" (click)="onSubmitStockTransfer()">
+      <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+    </button>
+    <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
+      [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
+      <i class="pi pi-send mr-1"></i>Submit
+    </button>
+    <!-- Dispatch buttons -->
+    <button pButton type="button" class="p-button p-button-primary" *ngIf="isDispatch && !isReadOnly"
+      [disabled]="lines.length === 0" (click)="onDispatchStockTransfer()">
+      <i class="pi pi-send mr-1"></i>Dispatch
+    </button>
+    <button pButton type="button" class="p-button p-button-primary" *ngIf="isReceive && !isReadOnly"
+      [disabled]="lines.length === 0" (click)="onReceiveStockTransfer()">
+      <i class="pi pi-save mr-1"></i>Receive
+    </button>
+  </div>
+
+  <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+    [style]="{width: '400px'}">
+    <div class="pi pi-exclamation-triangle">Are you sure you want to submit this form ?</div>
+    <div class="flex justify-end gap-4 mt-6">
+      <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+      <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
+    </div>
+  </p-dialog>
+
+</div>
