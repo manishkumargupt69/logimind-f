@@ -118,7 +118,6 @@
 	width: 100%;
 	border-radius: 10px;
 	overflow: hidden;
-	font-family: 'Segoe UI', Arial, sans-serif;
 	background: #f8fafc;
 }
 .prev-damage-table.modern-table th {
@@ -410,7 +409,6 @@
 	border-radius: 12px;
 	box-shadow: 0 2px 12px rgba(102,126,234,0.10);
 	overflow: hidden;
-	font-family: 'Segoe UI', Arial, sans-serif;
 }
 .modern-table th {
 	background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
@@ -734,9 +732,7 @@ form {
 }
 
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
-    background-color: #3B82F6 !important;
-    color: white !important;
-    padding: 0.75rem 1rem;
+    padding: 0 0.5rem;
     white-space: nowrap;
 }
 

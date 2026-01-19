@@ -5,10 +5,10 @@
 
 /* Layout and Theme */
 @use './assets/layout/layout.scss';
-@use './assets/demo/demo.scss';
 
 /* PrimeIcons */
 @use 'primeicons/primeicons.css';
+
 .error-text {
     color: #F25C05;
     font-size: 0.8em;
@@ -17,14 +17,274 @@
   .d-none{
     display: none !important;
   }
-// /* AG Grid CSS (use @import for plain CSS files) */
-// @import 'ag-grid-community/styles/ag-grid.css';
-// @import 'ag-grid-community/styles/ag-theme-alpine.css';
 
-// /* Optional: Debug grid visibility */
-// .ag-theme-alpine {
-//   min-height: 400px !important;
-// }
+
+/* ============================================ */
+/* GOOGLE FONTS - TOP 100+ POPULAR FONTS */
+/* ============================================ */
+
+/* GOOGLE BRAND FONTS */
+/* Google Sans - Google's brand font (not officially public) */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
+
+/* SANS-SERIF FONTS (1-50) */
+/* Roboto - Most popular, Material Design standard */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap');
+/* Open Sans - Friendly, highly readable */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap');
+/* Lato - Elegant, warm sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&display=swap');
+/* Montserrat - Bold, geometric, professional */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Roboto Condensed - Narrow version of Roboto */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&display=swap');
+/* Source Sans Pro - Clean, professional */
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@200;300;400;600;700;900&display=swap');
+/* Oswald - Condensed, strong display font */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;400;500;600;700&display=swap');
+/* Raleway - Elegant, thin and stylish */
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Poppins - Geometric, friendly, modern */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* PT Sans - Humanist sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap');
+/* Noto Sans - Universal, supports many languages */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Ubuntu - Warm, modern, friendly */
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap');
+/* Nunito - Rounded, soft, approachable */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;500;600;700;800;900&display=swap');
+/* Mukta - Clean, modern Indian font */
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@200;300;400;500;600;700;800&display=swap');
+/* Work Sans - Clean, professional for interfaces */
+@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Nunito Sans - Sans-serif version of Nunito */
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@200;300;400;600;700;800;900&display=swap');
+/* Inter - Modern, clean, designed for UI */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Quicksand - Rounded, friendly display */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap');
+/* Rubik - Rounded, geometric sans */
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap');
+/* Barlow - Slightly rounded, modern */
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Karla - Grotesque sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Karla:wght@200;300;400;500;600;700;800&display=swap');
+/* Oxygen - Clean, readable */
+@import url('https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap');
+/* Titillium Web - Modern, technical */
+@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@200;300;400;600;700;900&display=swap');
+/* Fira Sans - Humanist sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Dosis - Rounded, soft geometric */
+@import url('https://fonts.googleapis.com/css2?family=Dosis:wght@200;300;400;500;600;700;800&display=swap');
+/* Heebo - Hebrew-inspired, modern */
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Josefin Sans - Vintage geometric */
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@100;200;300;400;500;600;700&display=swap');
+/* Anton - Heavy, bold display font */
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+/* Libre Franklin - Neo-grotesque */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Hind - Clean Indian sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Hind:wght@300;400;500;600;700&display=swap');
+/* Cabin - Humanist sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap');
+/* Arimo - Metrically compatible with Arial */
+@import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap');
+/* Bebas Neue - Bold, condensed display */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+/* Exo 2 - Geometric, futuristic */
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* IBM Plex Sans - Corporate, professional */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;200;300;400;500;600;700&display=swap');
+/* Manrope - Contemporary, clean */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
+/* DM Sans - Minimal, modern */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
+/* Fjalla One - Bold, condensed display */
+@import url('https://fonts.googleapis.com/css2?family=Fjalla+One&display=swap');
+/* Assistant - Hebrew-inspired, clean */
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;500;600;700;800&display=swap');
+/* Abel - Condensed, modern */
+@import url('https://fonts.googleapis.com/css2?family=Abel&display=swap');
+/* Yanone Kaffeesatz - Narrow, elegant */
+@import url('https://fonts.googleapis.com/css2?family=Yanone+Kaffeesatz:wght@200;300;400;500;600;700&display=swap');
+/* Archivo - Grotesque sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Comfortaa - Rounded, playful */
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap');
+/* Maven Pro - Clean, web-optimized */
+@import url('https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700;800;900&display=swap');
+/* Asap - Contemporary sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Asap:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Plus Jakarta Sans - Modern, rounded */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap');
+/* Space Grotesk - Geometric, technical */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+/* Sora - Clean, minimal */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&display=swap');
+/* Outfit - Geometric sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Red Hat Display - Friendly, modern */
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&display=swap');
+
+/* SERIF FONTS (51-70) */
+/* Playfair Display - Elegant, high-contrast serif */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap');
+/* Roboto Slab - Slab serif version of Roboto */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Merriweather - Readable, traditional */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&display=swap');
+/* PT Serif - Traditional text serif */
+@import url('https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap');
+/* Lora - Calligraphic, modern serif */
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap');
+/* Crimson Text - Classic book font */
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&display=swap');
+/* Source Serif Pro - Professional serif */
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+Pro:wght@200;300;400;600;700;900&display=swap');
+/* Libre Baskerville - Sharp, elegant */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap');
+/* Arvo - Geometric slab serif */
+@import url('https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap');
+/* Noto Serif - Universal serif */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap');
+/* Cormorant - Display serif */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500;600;700&display=swap');
+/* Vollkorn - Traditional book font */
+@import url('https://fonts.googleapis.com/css2?family=Vollkorn:wght@400;500;600;700;800;900&display=swap');
+/* EB Garamond - Classic Garamond revival */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700;800&display=swap');
+/* Cardo - Elegant, old-style serif */
+@import url('https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&display=swap');
+/* Spectral - Modern serif for screens */
+@import url('https://fonts.googleapis.com/css2?family=Spectral:wght@200;300;400;500;600;700;800&display=swap');
+/* Alegreya - Dynamic serif */
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;600;700;800;900&display=swap');
+/* Neuton - Serif with Art Deco feel */
+@import url('https://fonts.googleapis.com/css2?family=Neuton:wght@200;300;400;700;800&display=swap');
+/* Old Standard TT - Classic, elegant */
+@import url('https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&display=swap');
+/* Gelasio - Contemporary serif */
+@import url('https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500;600;700&display=swap');
+/* Cinzel - Ancient Roman inspired */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap');
+/* Bitter - Contemporary slab serif */
+@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Marcellus - Classic Roman capitals */
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
+/* Italiana - Display serif */
+@import url('https://fonts.googleapis.com/css2?family=Italiana&display=swap');
+/* Abril Fatface - Bold display serif */
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap');
+
+/* MONOSPACE FONTS (71-80) */
+/* Roboto Mono - Monospace version of Roboto */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100;200;300;400;500;600;700&display=swap');
+/* Source Code Pro - Clean, readable code font */
+@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@200;300;400;500;600;700;800;900&display=swap');
+/* Fira Code - With programming ligatures */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
+/* JetBrains Mono - Designed for developers */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap');
+/* IBM Plex Mono - Corporate monospace */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap');
+/* Inconsolata - Humanist monospace */
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@200;300;400;500;600;700;800;900&display=swap');
+/* Space Mono - Geometric monospace */
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+/* Courier Prime - Modern Courier alternative */
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+/* Anonymous Pro - Fixed-width for coding */
+@import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap');
+/* Overpass Mono - Technical monospace */
+@import url('https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@300;400;500;600;700&display=swap');
+/* PT Mono - Simple monospace */
+@import url('https://fonts.googleapis.com/css2?family=PT+Mono&display=swap');
+/* Ubuntu Mono - Monospace version of Ubuntu */
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&display=swap');
+
+/* DISPLAY/DECORATIVE FONTS (81-90) */
+/* Pacifico - Casual script/brush */
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+/* Righteous - Bold, curved display */
+@import url('https://fonts.googleapis.com/css2?family=Righteous&display=swap');
+/* Lobster - Bold script display */
+@import url('https://fonts.googleapis.com/css2?family=Lobster&display=swap');
+/* Permanent Marker - Hand-drawn marker */
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+/* Alfa Slab One - Ultra bold slab */
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap');
+/* Fredoka One - Rounded, bold display */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+/* Audiowide - Futuristic, wide display */
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
+/* Press Start 2P - Retro 8-bit gaming */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* Bangers - Comic book style */
+@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+
+/* SCRIPT/HANDWRITING FONTS (91-100) */
+/* Dancing Script - Elegant script */
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap');
+/* Great Vibes - Flowing calligraphy */
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+/* Satisfy - Casual handwriting */
+@import url('https://fonts.googleapis.com/css2?family=Satisfy&display=swap');
+/* Caveat - Handwritten marker */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap');
+/* Indie Flower - Casual handwriting */
+@import url('https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap');
+/* Shadows Into Light - Casual marker */
+@import url('https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap');
+/* Sacramento - Elegant script */
+@import url('https://fonts.googleapis.com/css2?family=Sacramento&display=swap');
+/* Allura - Formal calligraphy */
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+/* Cookie - Fun, decorative script */
+@import url('https://fonts.googleapis.com/css2?family=Cookie&display=swap');
+/* Courgette - Casual script */
+@import url('https://fonts.googleapis.com/css2?family=Courgette&display=swap');
+
+:root {
+  --primary-font: 'Roboto', sans-serif;
+}
+
+/* Apply to body */
+body {
+  font-family: var(--primary-font);
+}
+
+/* Apply to common text elements */
+p, span, div, a, button, 
+input, textarea, select,
+h1, h2, h3, h4, h5, h6,
+label, td, th, li {
+  font-family: var(--primary-font);
+}
+
+/* NEVER apply to icons */
+i {
+  font-family: inherit !important;
+}
+
+/* Specific icon font preservation */
+.pi { font-family: 'primeicons' !important; }
+.material-icons { font-family: 'Material Icons' !important; }
+.fa, .fas, .far, .fab { font-family: 'Font Awesome 5 Free' !important; }
+
+/* Third-party components */
+.p-button-label,
+.p-inputtext,
+.p-dropdown-label {
+  font-family: var(--primary-font);
+}
+
+.ag-cell,
+.ag-header-cell-text {
+  font-family: var(--primary-font);
+}
 
 .snackbar-light {
   background: #fff !important;
@@ -58,6 +318,11 @@
   overflow-x: auto !important;
   overflow-y: hidden !important;
   text-overflow: unset !important;
+  margin-right: 0rem !important;
+}
+
+.ag-cell-wrapper{
+  align-items: unset !important;
 }
 
 /* Scrollbar hidden by default */
@@ -92,7 +357,6 @@
   background-color: var(--topbar-menu-button-text-color) !important;
   color: var(--topbar-item-text-color) !important;
   width: 0.21rem !important;
-  height: 2rem !important;
   margin: 0.1rem !important;
 }
 

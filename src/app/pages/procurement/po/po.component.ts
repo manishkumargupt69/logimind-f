@@ -29,7 +29,7 @@ export class PoComponent {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   selectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
