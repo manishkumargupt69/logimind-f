@@ -45,7 +45,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
 
   showAdd = false;
   showEdit = false;
@@ -272,7 +272,7 @@ export class TripComponent implements OnInit, OnDestroy {
       const endpoint = environment.baseUrl + VEHICLE_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'vehicleNumber',
         sortOrder: 'asc',
         filters: {
@@ -309,7 +309,7 @@ export class TripComponent implements OnInit, OnDestroy {
       const endpoint = environment.baseUrl + DRIVER_MASTER_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'nameCode',
         sortOrder: 'asc',
       };
@@ -341,7 +341,7 @@ export class TripComponent implements OnInit, OnDestroy {
       const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'codeValue',
         sortOrder: 'asc',
         filters:{codeType:"OwnershipType"}

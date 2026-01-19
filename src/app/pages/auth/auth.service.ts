@@ -54,6 +54,7 @@ export class AuthService {
             surface: user?.surface || config.surface,
             menuTheme: user?.menuTheme || config.menuTheme,
             topbarTheme: user?.topbarTheme || config.topbarTheme,
+            fontFamily: user?.fontFamily || config.fontFamily,
             darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
             menuMode: user?.menuMode || config.menuMode,
             menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
@@ -75,6 +76,9 @@ export class AuthService {
             this.layoutService.layoutConfig.update((config) =>
             this.getUpdatedThemeConfig(config, userData)
         );
+        if (userData?.fontFamily) {
+                this.applyFontFamily(userData.fontFamily);
+            }
     }, 1);
     // Set user roles for access control with new format
     if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
@@ -93,6 +97,10 @@ export class AuthService {
       }
     });
   }
+
+   private applyFontFamily(fontFamily: string) {
+        document.documentElement.style.setProperty('--primary-font', fontFamily);
+    }
   
   setProfilePic(picPath: string) {
     return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);

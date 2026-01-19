@@ -206,7 +206,7 @@ getDialogHeader(): string {
   // Table & Data Properties
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
 
   // Permission & UI Controls
   showView = false;

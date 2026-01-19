@@ -176,7 +176,7 @@ export class NonTransportJobPlanningComponent {
         const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL;
         const payload: any = {
           page: 1,
-          limit: 15,
+          limit: 25,
           sortBy: 'bookingNo',
           sortOrder: 'asc',
         };
@@ -242,7 +242,7 @@ export class NonTransportJobPlanningComponent {
         const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
         const payload: any = {
           page: 1,
-          limit: 15,
+          limit: 25,
           sortBy: 'jobName',
           sortOrder: 'asc',
         };

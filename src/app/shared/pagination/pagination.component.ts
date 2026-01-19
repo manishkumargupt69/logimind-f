@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
     label="Prev"
     (click)="changePage(currentPage - 1)"
     [disabled]="currentPage === 1"
-    class="p-button-sm"
+    class="p-button-sm pagination-nav-btn"
   ></button>
 
   <ng-container *ngFor="let p of pages">
@@ -47,7 +47,7 @@ import { CommonModule } from '@angular/common';
     label="Next"
     (click)="changePage(currentPage + 1)"
     [disabled]="currentPage === totalPages"
-    class="p-button-sm"
+    class="p-button-sm pagination-nav-btn"
   ></button>
 </div>
 
@@ -59,24 +59,29 @@ import { CommonModule } from '@angular/common';
       align-items: center;
       // gap: 4px;
       // margin-top: 12px;
-
-
     padding: 5px 12px;
     font-size: 14px;
     cursor: pointer;
     border: none;
     border-radius: 4px;
-    color: white;
     display: flex;
     align-items: center;
     gap: 6px;
 
-      button.p-button-text[disabled] {
+  button.p-button-text[disabled] {
   opacity: 0.7;
   cursor: default;
   pointer-events: none;
+    color: var(--topbar-menu-button-text-color);
+    background: var(--topbar-menu-button-bg);
+    border: 1px solid var(--topbar-menu-button-bg);
 }
 
+    }
+    .pagination-nav-btn {
+      color: var(--topbar-menu-button-text-color);
+      background: var(--topbar-menu-button-bg);
+      border: 1px solid var(--topbar-menu-button-bg);
     }
   `]
 })

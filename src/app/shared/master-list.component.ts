@@ -193,7 +193,6 @@ ModuleRegistry.registerModules([]);
   <!-- Footer -->
   <div
     style="
-      height: 48px;
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;

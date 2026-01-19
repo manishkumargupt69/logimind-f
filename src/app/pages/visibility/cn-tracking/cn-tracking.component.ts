@@ -60,7 +60,7 @@ export class CnTrackingComponent {
           ? statusRes.data.data.sort((a: any, b: any) => Number(a.moduleName) - Number(b.moduleName))
           : [];
         const gcPayload = {
-          page: 1, limit: 15, filters: { cnNumber: this.gcNumber }, include: {
+          page: 1, limit: 25, filters: { cnNumber: this.gcNumber }, include: {
             fromBranch: true, toLocation: true, gc: {
               include: {
                 bookingBranch: true, servingBranch: true

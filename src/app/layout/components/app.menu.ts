@@ -19,6 +19,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
         <input type="text"
                placeholder="Search menu..."
                [(ngModel)]="searchTerm"
+               appendTo="body"
                (input)="onSearchChange()"
                class="search-input" />
 
@@ -58,7 +59,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
         /* INPUT FIELD */
         .search-input {
             width: 100%;
-            padding: 0.25rem 0.25rem;
+            padding: 0;
             font-size: 14px;
             border: 1px solid #ccc;
             border-radius: 4px;
