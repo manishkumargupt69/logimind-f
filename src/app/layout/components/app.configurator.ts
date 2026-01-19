@@ -252,8 +252,9 @@ export class AppConfigurator {
     // Comprehensive font families matching your Google Fonts imports
     fontFamilies: FontOption[] = [
         // System/Default
-        { label: 'Roboto', value: '"Roboto", sans-serif', category: 'System' },
+        { label: 'Sans Serif', value: '"sans-serif", sans-serif', category: 'Sans-Serif' },
         // Popular Sans-Serif Fonts
+        { label: 'Roboto', value: '"Roboto", sans-serif', category: 'Sans-Serif' },
         { label: 'Open Sans', value: '"Open Sans", sans-serif', category: 'Sans-Serif' },
         { label: 'Lato', value: '"Lato", sans-serif', category: 'Sans-Serif' },
         { label: 'Montserrat', value: '"Montserrat", sans-serif', category: 'Sans-Serif' },
