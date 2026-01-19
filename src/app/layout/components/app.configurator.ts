@@ -413,7 +413,9 @@ export class AppConfigurator {
         { name: 'purple', color: '#8D5F8C'},
         { name: 'sage', color: '#A1BC98'},
         { name: 'pink', color: '#E82561'},
-        { name: 'darkbrown', color: '#452829'}
+        { name: 'darkbrown', color: '#452829'},
+        { name: 'skyblue', color: '#9EC6F3'},
+        { name: 'white', color: '#ffffff'}
     ];
 
     surfaces: SurfacesType[] = [
