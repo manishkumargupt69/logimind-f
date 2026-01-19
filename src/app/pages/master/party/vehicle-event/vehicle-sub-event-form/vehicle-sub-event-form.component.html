@@ -40,7 +40,7 @@
 					style="margin-top:1rem;" (click)="addNewSubServiceRow()"></button>
 		</div>
 		<p-table [value]="selectedServiceSubServices" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-			paginatorPosition="bottom" responsiveLayout="scroll"
+			paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
 			[rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm"
 			[style]="{'borderRadius':'8px','overflow':'visible','border':'1px solid #ffffff'}">

@@ -1,6 +1,5 @@
 import { NgIf, NgClass, NgStyle } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { I } from 'node_modules/@angular/cdk/a11y-module.d-DBHGyKoh';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -11,11 +10,11 @@ import { TooltipModule } from 'primeng/tooltip';
   template: `
   <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '.5rem'} : {gap: '0.5rem'}">
       <div class="flex gap-2">
-        <button *ngIf="showAdd" pButton class="p-button-sm icon-only-button bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-plus" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
-        <button *ngIf="showView" pButton class="p-button-sm icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" icon="pi pi-eye" [pTooltip]="showViewLabel" tooltipPosition="top" (click)="view.emit()"></button>
-        <button *ngIf="showEdit" pButton class="p-button-sm icon-only-button bg-yellow-400 hover:bg-yellow-500 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-pencil" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
-        <button *ngIf="showDelete" pButton class="p-button-sm icon-only-button bg-gray-500 hover:bg-gray-600 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-trash" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
-        <button *ngIf="showCustomize" pButton class="p-button-sm icon-only-button bg-indigo-400 hover:bg-indigo-500 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-table" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
+        <button *ngIf="showAdd" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-plus" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
+        <button *ngIf="showView" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-eye" [pTooltip]="showViewLabel" tooltipPosition="top" (click)="view.emit()"></button>
+        <button *ngIf="showEdit" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-pencil" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
+        <button *ngIf="showDelete" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-trash" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
+        <button *ngIf="showCustomize" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-table" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
         <button *ngIf="showClearFilters"
           pButton
           class="p-button-sm icon-only-button bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg px-5 py-2 transition-all"
@@ -77,7 +76,13 @@ import { TooltipModule } from 'primeng/tooltip';
     </div>
   `,
   styles: [`
-    :host ::ng-deep .action-toolbar button,
+    :host ::ng-deep .action-toolbar button{
+    color: var(--p-button-primary-color);
+    background: var(--p-button-primary-background);
+    border: 1px solid var(--p-button-primary-border-color);
+    padding-block: var(--p-button-padding-y);
+    padding-inline: var(--p-button-padding-x);
+    }
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {
       font-size: 13px !important;
