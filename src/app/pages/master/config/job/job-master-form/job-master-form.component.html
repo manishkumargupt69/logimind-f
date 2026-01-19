@@ -93,7 +93,7 @@
 		style=" box-shadow:0 2px 8px #eee; margin-bottom: 2rem; border-radius:8px; padding:0; background:#fff; overflow:visible;">
 
 		<p-table #dataTable [value]="model?.taskMaster || []" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-			paginatorPosition="bottom" responsiveLayout="scroll" [scrollable]="true"
+			paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll" [scrollable]="true"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
 			[rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm"
 			[style]="{'borderRadius':'8px','overflow':'visible','border':'1px solid #ffffff'}">
