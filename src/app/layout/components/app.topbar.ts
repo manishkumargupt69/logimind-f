@@ -47,7 +47,8 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 
         <div class="layout-topbar-center" style="display: flex; flex-direction: column; align-items: center;">
             <div app-breadcrumb></div>
-            <span class="p-input-icon-left w-full" style="max-width:100px; text-align: left; margin-left:2rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentTime }}</span>
+            <span class="p-input-icon-left w-full" style="max-width:150px; text-align: left; margin-left:2.5rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentDate }}</span>
+            <span class="p-input-icon-left w-full" style="max-width:150px; text-align: left; margin-left:2.5rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentTime }}</span>
         </div>
 
         <div class="layout-topbar-end">
@@ -398,7 +399,8 @@ export class AppTopbar {
     private projectNameService = inject(ProjectNameService);
     projectName: Signal<string> = this.projectNameService.projectName;
     currentTime: string = '';
-     private timerId!: number;
+    currentDate: string = '';
+    private timerId!: number;
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -426,16 +428,6 @@ export class AppTopbar {
         clearInterval(this.timerId);
     }
 
-    private updateTime1(): void {
-        const now = new Date();
-        this.currentTime = now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-        });
-    }
-
     private updateTime(): void {
     const now = new Date();
 
@@ -455,7 +447,8 @@ export class AppTopbar {
         hour12: true
     });
 
-    this.currentTime = `${formattedDate} ${formattedTime}`;
+    this.currentTime = formattedTime;
+    this.currentDate = formattedDate;
     }
 
 
