@@ -30,7 +30,7 @@ export class FleetTrafficComponent {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;

@@ -10,61 +10,61 @@ import { TooltipModule } from 'primeng/tooltip';
   template: `
   <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '.5rem'} : {gap: '0.5rem'}">
       <div class="flex gap-2">
-        <button *ngIf="showAdd" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-plus" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
+        <button *ngIf="showAdd" pButton class="icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-plus" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
         <button *ngIf="showView" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-eye" [pTooltip]="showViewLabel" tooltipPosition="top" (click)="view.emit()"></button>
         <button *ngIf="showEdit" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-pencil" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
         <button *ngIf="showDelete" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-trash" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
         <button *ngIf="showCustomize" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-table" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
         <button *ngIf="showClearFilters"
           pButton
-          class="p-button-sm icon-only-button bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg px-5 py-2 transition-all"
+          class="p-button-sm icon-only-button bg-gray-300 rounded-lg px-5 py-2 transition-all"
           icon="pi pi-filter-slash"
           pTooltip="Clear Filters"
           tooltipPosition="top"
           [disabled]="!enableClearFilters"
           (click)="clearFilters.emit()">
         </button>
-        <button *ngIf="showRetry" pButton class="p-button-sm icon-only-button bg-red-500 hover:bg-red-600 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-refresh" pTooltip="Retry" tooltipPosition="top" [disabled]="!enableRetry" (click)="retry.emit()"></button>
+        <button *ngIf="showRetry" pButton class="p-button-sm icon-only-button bg-red-500 rounded-lg px-5 py-2 transition-all" icon="pi pi-refresh" pTooltip="Retry" tooltipPosition="top" [disabled]="!enableRetry" (click)="retry.emit()"></button>
         <!-- Add RFQ, Add PO, Response buttons styled and positioned like Confirm BR, no icon -->
-        <button *ngIf="showAddRfq" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" (click)="addRfq.emit()">
+        <button *ngIf="showAddRfq" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add RFQ" tooltipPosition="top" [disabled]="!enableAddRfq" (click)="addRfq.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add RFQ
         </button>
-        <button *ngIf="showAddPo" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="RFQ Response" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
+        <button *ngIf="showAddPo" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="RFQ Response" tooltipPosition="top" [disabled]="!enableAddPo" (click)="addPo.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> RFQ Response
         </button>
-        <button *ngIf="showAddApproval" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Approval" tooltipPosition="top" [disabled]="!enableAddApproval" (click)="addApproval.emit()">
+        <button *ngIf="showAddApproval" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Approval" tooltipPosition="top" [disabled]="!enableAddApproval" (click)="addApproval.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Approve
         </button>
-        <button *ngIf="showRejectApproval" pButton class="p-button-sm bg-red-600 hover:bg-red-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
+        <button *ngIf="showRejectApproval" pButton class="p-button-sm bg-red-600 rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
           <i class="pi pi-times" style="margin-right: 8px;"></i> Reject
         </button>
-        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
+        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
           <i class="pi pi-plus" style="margin-right: 8px;"></i> Add CodeType
         </button>
 
-        <button *ngIf="showUpsert" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
+        <button *ngIf="showUpsert" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
           <i [class]="upsertButtonIcon" style="margin-right: 8px;"></i> {{upsertButtonLabel || ''}}
         </button>
         
-        <button *ngIf="button1Show" [label]="button1Label" [icon]="button1Icon" pButton class="p-button-sm icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
+        <button *ngIf="button1Show" [label]="button1Label" [icon]="button1Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button1Tooltip" tooltipPosition="top" [disabled]="!button1Enable" (click)="button1Function.emit()">
         </button>
 
-        <button *ngIf="button2Show" [label]="button2Label" [icon]="button2Icon" pButton class="p-button-sm icon-only-button bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
+        <button *ngIf="button2Show" [label]="button2Label" [icon]="button2Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
         </button>
 
-        <button *ngIf="showResponse" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
+        <button *ngIf="showResponse" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
         </button>
-        <button *ngIf="showConfirmBr" pButton class="p-button-sm icon-only-button bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-check-circle" label="Confirm BR" [pTooltip]="'Confirm selected booking request'" tooltipPosition="top" [disabled]="!enableConfirmBr" (click)="confirmBr.emit()"></button>
-        <button *ngIf="showConfirmCn" pButton class="p-button-sm icon-only-button bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 transition-all" icon="pi pi-check-circle" label="Confirm CN" [pTooltip]="'Confirm selected CN request'" tooltipPosition="top" [disabled]="!enableConfirmCn" (click)="confirmCn.emit()"></button>
+        <button *ngIf="showConfirmBr" pButton class="p-button-sm icon-only-button bg-primary rounded-lg px-5 py-2 transition-all" icon="pi pi-check-circle" label="Confirm BR" [pTooltip]="'Confirm selected booking request'" tooltipPosition="top" [disabled]="!enableConfirmBr" (click)="confirmBr.emit()"></button>
+        <button *ngIf="showConfirmCn" pButton class="p-button-sm icon-only-button bg-primary rounded-lg px-5 py-2 transition-all" icon="pi pi-check-circle" label="Confirm CN" [pTooltip]="'Confirm selected CN request'" tooltipPosition="top" [disabled]="!enableConfirmCn" (click)="confirmCn.emit()"></button>
       </div>
 
   <div class="flex" [ngClass]="{'gap-2': !isMobile}" [ngStyle]="isMobile ? {'gap': '0.5rem'} : {}">
         <ng-container *ngIf="!isMobile; else mobileBtns">
-          <button *ngIf="showDispatch" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">
+          <button *ngIf="showDispatch" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">
             <i class="pi pi-send" style="margin-right: 8px;"></i> Dispatch
           </button>
-          <button *ngIf="showReceive" pButton class="p-button-sm bg-primary hover:bg-blue-700 text-white rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()">
+          <button *ngIf="showReceive" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Receive" tooltipPosition="top" [disabled]="!enableReceive" (click)="receive.emit()">
             <i class="pi pi-inbox" style="margin-right: 8px;"></i> Receive
           </button>
         </ng-container>
@@ -77,11 +77,11 @@ import { TooltipModule } from 'primeng/tooltip';
   `,
   styles: [`
     :host ::ng-deep .action-toolbar button{
-    color: var(--p-button-primary-color);
-    background: var(--p-button-primary-background);
-    border: 1px solid var(--p-button-primary-border-color);
-    padding-block: var(--p-button-padding-y);
-    padding-inline: var(--p-button-padding-x);
+    text: var(--topbar-menu-button-text-color);
+    hover: var(--topbar-menu-button-hover-bg);
+    background: var(--topbar-menu-button-bg);
+    border: var(--topbar-menu-button-bg);
+    color: var(--topbar-menu-button-text-color)
     }
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {

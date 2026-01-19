@@ -8354,7 +8354,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 multipleFiles: true,
                 fetchEndpoint: 'contract/details-contract', // Only the path!
-                fetchPayload: { include: { attachments: true }, page: 1, limit: 10 },
+                fetchPayload: { include: { attachments: true }, page: 1, limit: 25 },
                 allowedFileTypes: ['.pdf', '.jpg', '.png'],
                 groupByDocumentType: true,
                 showDownload: true,

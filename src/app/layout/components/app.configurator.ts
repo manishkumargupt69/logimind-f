@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { DrawerModule } from 'primeng/drawer';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { SelectModule } from 'primeng/select';
 import { OrgService } from '@/pages/master/org/org.service';
 import { AuthService } from '@/pages/auth/auth.service';
 
@@ -37,10 +38,16 @@ declare type SurfacesType = {
     };
 };
 
+interface FontOption {
+    label: string;
+    value: string;
+    category?: string;
+}
+
 @Component({
     selector: 'app-configurator',
     standalone: true,
-    imports: [CommonModule, FormsModule, SelectButtonModule, DrawerModule, ToggleSwitchModule, RadioButtonModule],
+    imports: [CommonModule, FormsModule, SelectButtonModule, DrawerModule, ToggleSwitchModule, RadioButtonModule, SelectModule],
     template: `
         <button *ngIf="simple" class="layout-config-button config-link" type="button" (click)="toggleConfigSidebar()">
             <i class="pi pi-cog"></i>
@@ -86,6 +93,35 @@ declare type SurfacesType = {
                             ></button>
                         }
                     </div>
+                </div>
+
+                <!-- Font Family Section -->
+                <div class="flex flex-col gap-2">
+                    <span class="text-lg font-semibold">Font Family</span>
+                    <p-select 
+                        [(ngModel)]="fontFamily" 
+                        [options]="fontFamilies" 
+                        optionLabel="label" 
+                        optionValue="value"
+                        [appendTo]="'body'"
+                        placeholder="Select a font"
+                        styleClass="w-full"
+                        [filter]="true"
+                        filterPlaceholder="Search fonts..."
+                    >
+                        <ng-template pTemplate="selectedItem" let-option>
+                            <div class="flex items-center gap-2">
+                                <span [style.font-family]="option?.value">{{ option?.label }}</span>
+                                <span *ngIf="false" class="text-xs opacity-60">({{ option?.category }})</span>
+                            </div>
+                        </ng-template>
+                        <ng-template pTemplate="item" let-option>
+                            <div class="flex items-center gap-2 py-1">
+                                <span [style.font-family]="option.value" class="flex-1">{{ option.label }}</span>
+                                <span *ngIf="false" class="text-xs opacity-60">{{ option.category }}</span>
+                            </div>
+                        </ng-template>
+                    </p-select>
                 </div>
 
                 <!-- 'Color Scheme' Section -->
@@ -213,6 +249,127 @@ export class AppConfigurator {
         return this.authService.getLoginInfo()?.userData?.id || '';
     }
 
+    // Comprehensive font families matching your Google Fonts imports
+    fontFamilies: FontOption[] = [
+        // System/Default
+        { label: 'Roboto', value: '"Roboto", sans-serif', category: 'System' },
+        // Popular Sans-Serif Fonts
+        { label: 'Open Sans', value: '"Open Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Lato', value: '"Lato", sans-serif', category: 'Sans-Serif' },
+        { label: 'Montserrat', value: '"Montserrat", sans-serif', category: 'Sans-Serif' },
+        { label: 'Roboto Condensed', value: '"Roboto Condensed", sans-serif', category: 'Sans-Serif' },
+        { label: 'Source Sans Pro', value: '"Source Sans Pro", sans-serif', category: 'Sans-Serif' },
+        { label: 'Oswald', value: '"Oswald", sans-serif', category: 'Sans-Serif' },
+        { label: 'Raleway', value: '"Raleway", sans-serif', category: 'Sans-Serif' },
+        { label: 'Poppins', value: '"Poppins", sans-serif', category: 'Sans-Serif' },
+        { label: 'PT Sans', value: '"PT Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Noto Sans', value: '"Noto Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Ubuntu', value: '"Ubuntu", sans-serif', category: 'Sans-Serif' },
+        { label: 'Nunito', value: '"Nunito", sans-serif', category: 'Sans-Serif' },
+        { label: 'Mukta', value: '"Mukta", sans-serif', category: 'Sans-Serif' },
+        { label: 'Work Sans', value: '"Work Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Nunito Sans', value: '"Nunito Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Inter', value: '"Inter", sans-serif', category: 'Sans-Serif' },
+        { label: 'Quicksand', value: '"Quicksand", sans-serif', category: 'Sans-Serif' },
+        { label: 'Rubik', value: '"Rubik", sans-serif', category: 'Sans-Serif' },
+        { label: 'Barlow', value: '"Barlow", sans-serif', category: 'Sans-Serif' },
+        { label: 'Karla', value: '"Karla", sans-serif', category: 'Sans-Serif' },
+        { label: 'Oxygen', value: '"Oxygen", sans-serif', category: 'Sans-Serif' },
+        { label: 'Titillium Web', value: '"Titillium Web", sans-serif', category: 'Sans-Serif' },
+        { label: 'Fira Sans', value: '"Fira Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Dosis', value: '"Dosis", sans-serif', category: 'Sans-Serif' },
+        { label: 'Heebo', value: '"Heebo", sans-serif', category: 'Sans-Serif' },
+        { label: 'Josefin Sans', value: '"Josefin Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Anton', value: '"Anton", sans-serif', category: 'Sans-Serif' },
+        { label: 'Libre Franklin', value: '"Libre Franklin", sans-serif', category: 'Sans-Serif' },
+        { label: 'Hind', value: '"Hind", sans-serif', category: 'Sans-Serif' },
+        { label: 'Cabin', value: '"Cabin", sans-serif', category: 'Sans-Serif' },
+        { label: 'Arimo', value: '"Arimo", sans-serif', category: 'Sans-Serif' },
+        { label: 'Bebas Neue', value: '"Bebas Neue", sans-serif', category: 'Sans-Serif' },
+        { label: 'Exo 2', value: '"Exo 2", sans-serif', category: 'Sans-Serif' },
+        { label: 'IBM Plex Sans', value: '"IBM Plex Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Manrope', value: '"Manrope", sans-serif', category: 'Sans-Serif' },
+        { label: 'DM Sans', value: '"DM Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Fjalla One', value: '"Fjalla One", sans-serif', category: 'Sans-Serif' },
+        { label: 'Assistant', value: '"Assistant", sans-serif', category: 'Sans-Serif' },
+        { label: 'Abel', value: '"Abel", sans-serif', category: 'Sans-Serif' },
+        { label: 'Yanone Kaffeesatz', value: '"Yanone Kaffeesatz", sans-serif', category: 'Sans-Serif' },
+        { label: 'Archivo', value: '"Archivo", sans-serif', category: 'Sans-Serif' },
+        { label: 'Comfortaa', value: '"Comfortaa", sans-serif', category: 'Sans-Serif' },
+        { label: 'Maven Pro', value: '"Maven Pro", sans-serif', category: 'Sans-Serif' },
+        { label: 'Asap', value: '"Asap", sans-serif', category: 'Sans-Serif' },
+        { label: 'Plus Jakarta Sans', value: '"Plus Jakarta Sans", sans-serif', category: 'Sans-Serif' },
+        { label: 'Space Grotesk', value: '"Space Grotesk", sans-serif', category: 'Sans-Serif' },
+        { label: 'Sora', value: '"Sora", sans-serif', category: 'Sans-Serif' },
+        { label: 'Outfit', value: '"Outfit", sans-serif', category: 'Sans-Serif' },
+        { label: 'Red Hat Display', value: '"Red Hat Display", sans-serif', category: 'Sans-Serif' },
+        
+        // Serif Fonts
+        { label: 'Playfair Display', value: '"Playfair Display", serif', category: 'Serif' },
+        { label: 'Roboto Slab', value: '"Roboto Slab", serif', category: 'Serif' },
+        { label: 'Merriweather', value: '"Merriweather", serif', category: 'Serif' },
+        { label: 'PT Serif', value: '"PT Serif", serif', category: 'Serif' },
+        { label: 'Lora', value: '"Lora", serif', category: 'Serif' },
+        { label: 'Crimson Text', value: '"Crimson Text", serif', category: 'Serif' },
+        { label: 'Source Serif Pro', value: '"Source Serif Pro", serif', category: 'Serif' },
+        { label: 'Libre Baskerville', value: '"Libre Baskerville", serif', category: 'Serif' },
+        { label: 'Arvo', value: '"Arvo", serif', category: 'Serif' },
+        { label: 'Noto Serif', value: '"Noto Serif", serif', category: 'Serif' },
+        { label: 'Cormorant', value: '"Cormorant", serif', category: 'Serif' },
+        { label: 'Vollkorn', value: '"Vollkorn", serif', category: 'Serif' },
+        { label: 'EB Garamond', value: '"EB Garamond", serif', category: 'Serif' },
+        { label: 'Cardo', value: '"Cardo", serif', category: 'Serif' },
+        { label: 'Spectral', value: '"Spectral", serif', category: 'Serif' },
+        { label: 'Alegreya', value: '"Alegreya", serif', category: 'Serif' },
+        { label: 'Neuton', value: '"Neuton", serif', category: 'Serif' },
+        { label: 'Old Standard TT', value: '"Old Standard TT", serif', category: 'Serif' },
+        { label: 'Gelasio', value: '"Gelasio", serif', category: 'Serif' },
+        { label: 'Cinzel', value: '"Cinzel", serif', category: 'Serif' },
+        { label: 'Bitter', value: '"Bitter", serif', category: 'Serif' },
+        { label: 'Marcellus', value: '"Marcellus", serif', category: 'Serif' },
+        { label: 'Italiana', value: '"Italiana", serif', category: 'Serif' },
+        { label: 'Abril Fatface', value: '"Abril Fatface", serif', category: 'Serif' },
+        { label: 'Georgia', value: 'Georgia, serif', category: 'Serif' },
+        
+        // Monospace Fonts
+        { label: 'Roboto Mono', value: '"Roboto Mono", monospace', category: 'Monospace' },
+        { label: 'Source Code Pro', value: '"Source Code Pro", monospace', category: 'Monospace' },
+        { label: 'Fira Code', value: '"Fira Code", monospace', category: 'Monospace' },
+        { label: 'JetBrains Mono', value: '"JetBrains Mono", monospace', category: 'Monospace' },
+        { label: 'IBM Plex Mono', value: '"IBM Plex Mono", monospace', category: 'Monospace' },
+        { label: 'Inconsolata', value: '"Inconsolata", monospace', category: 'Monospace' },
+        { label: 'Space Mono', value: '"Space Mono", monospace', category: 'Monospace' },
+        { label: 'Courier Prime', value: '"Courier Prime", monospace', category: 'Monospace' },
+        { label: 'Anonymous Pro', value: '"Anonymous Pro", monospace', category: 'Monospace' },
+        { label: 'Overpass Mono', value: '"Overpass Mono", monospace', category: 'Monospace' },
+        { label: 'PT Mono', value: '"PT Mono", monospace', category: 'Monospace' },
+        { label: 'Ubuntu Mono', value: '"Ubuntu Mono", monospace', category: 'Monospace' },
+        { label: 'Courier New', value: '"Courier New", monospace', category: 'Monospace' },
+        
+        // Display/Decorative Fonts
+        { label: 'Pacifico', value: '"Pacifico", cursive', category: 'Display' },
+        { label: 'Righteous', value: '"Righteous", cursive', category: 'Display' },
+        { label: 'Lobster', value: '"Lobster", cursive', category: 'Display' },
+        { label: 'Permanent Marker', value: '"Permanent Marker", cursive', category: 'Display' },
+        { label: 'Alfa Slab One', value: '"Alfa Slab One", cursive', category: 'Display' },
+        { label: 'Fredoka One', value: '"Fredoka One", cursive', category: 'Display' },
+        { label: 'Audiowide', value: '"Audiowide", cursive', category: 'Display' },
+        { label: 'Press Start 2P', value: '"Press Start 2P", cursive', category: 'Display' },
+        { label: 'Bangers', value: '"Bangers", cursive', category: 'Display' },
+        
+        // Script/Handwriting Fonts
+        { label: 'Dancing Script', value: '"Dancing Script", cursive', category: 'Script' },
+        { label: 'Great Vibes', value: '"Great Vibes", cursive', category: 'Script' },
+        { label: 'Satisfy', value: '"Satisfy", cursive', category: 'Script' },
+        { label: 'Caveat', value: '"Caveat", cursive', category: 'Script' },
+        { label: 'Indie Flower', value: '"Indie Flower", cursive', category: 'Script' },
+        { label: 'Shadows Into Light', value: '"Shadows Into Light", cursive', category: 'Script' },
+        { label: 'Sacramento', value: '"Sacramento", cursive', category: 'Script' },
+        { label: 'Allura', value: '"Allura", cursive', category: 'Script' },
+        { label: 'Cookie', value: '"Cookie", cursive', category: 'Script' },
+        { label: 'Courgette', value: '"Courgette", cursive', category: 'Script' },
+    ];
+
     themeOptions = [
         { name: 'Light', value: false },
         { name: 'Dark', value: true }
@@ -256,7 +413,9 @@ export class AppConfigurator {
         { name: 'purple', color: '#8D5F8C'},
         { name: 'sage', color: '#A1BC98'},
         { name: 'pink', color: '#E82561'},
-        { name: 'darkbrown', color: '#452829'}
+        { name: 'darkbrown', color: '#452829'},
+        { name: 'skyblue', color: '#9EC6F3'},
+        { name: 'white', color: '#ffffff'}
     ];
 
     surfaces: SurfacesType[] = [
@@ -463,6 +622,19 @@ export class AppConfigurator {
         this.updateUserThemeSettings();
     }
 
+    get fontFamily(): string {
+        return this.layoutService.layoutConfig().fontFamily || '"Marcellus", "Google Sans", "Manrope", sans-serif';
+    }
+
+    set fontFamily(val: string) {
+        this.layoutService.layoutConfig.update((config) => ({
+            ...config,
+            fontFamily: val
+        }));
+        this.applyFontFamily(val);
+        this.updateUserThemeSettings();
+    }
+
     get visible() {
         return this.layoutService.layoutState().configSidebarVisible;
     }
@@ -493,6 +665,10 @@ export class AppConfigurator {
         return palettes;
     });
 
+    applyFontFamily(fontFamily: string) {
+        document.documentElement.style.setProperty('--primary-font', fontFamily);
+    }
+
     updateUserThemeSettings() {
         const themeData = {
             primary: this.layoutService.layoutConfig().primary,
@@ -501,7 +677,8 @@ export class AppConfigurator {
             topbarTheme: this.layoutService.layoutConfig().topbarTheme,
             darkTheme: this.layoutService.layoutConfig().darkTheme,
             menuMode: this.layoutService.layoutConfig().menuMode,
-            menuProfilePosition: this.layoutService.layoutConfig().menuProfilePosition
+            menuProfilePosition: this.layoutService.layoutConfig().menuProfilePosition,
+            fontFamily: this.layoutService.layoutConfig().fontFamily
         };
         this.orgService.updateUser(this.userId, themeData).subscribe({
             next: (res) => {
