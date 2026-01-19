@@ -222,7 +222,7 @@
           </div>
         <!-- Table to show added entries -->
         <div class="mt-6">
-          <p-table [value]="cardTableData" [paginator]="false" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
+          <p-table [value]="cardTableData" [paginator]="false" [rows]="5" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll" styleClass="p-datatable-sm">
             <ng-template pTemplate="header">
               <tr>
                 <th>From</th>
