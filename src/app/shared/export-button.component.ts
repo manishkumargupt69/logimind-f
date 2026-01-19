@@ -70,7 +70,6 @@ import { environment } from 'src/environment/environment';
       align-items: center;
       gap: 8px;
       position: relative;
-      font-family: Arial, sans-serif;
     }
 
     /* Export Limit Button */
@@ -88,11 +87,9 @@ import { environment } from 'src/environment/environment';
 
     /* Download Button with Icon */
     .export-btn {
-      color: var(--p-button-primary-color);
-      background: var(--p-button-primary-background);
-      border: 1px solid var(--p-button-primary-border-color);
-      padding-block: var(--p-button-padding-y);
-      padding-inline: var(--p-button-padding-x);
+      color: var(--topbar-menu-button-text-color);
+      background: var(--topbar-menu-button-bg);
+      border: 1px solid var(--topbar-menu-button-bg);
       font-weight: 500;
       padding: 3px 7px;
       font-size: 14px;
@@ -105,11 +102,11 @@ import { environment } from 'src/environment/environment';
     }
 
     .export-btn:hover {
-      background: var(--p-button-primary-background);
+      background: var(--topbar-menu-button-bg);
     }
 
     .icon {
-      stroke: white;
+      stroke: var(--topbar-menu-button-text-color);
       transition: transform 0.3s ease;
     }
 

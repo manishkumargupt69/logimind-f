@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 export type MenuMode = 'static' | 'overlay' | 'slim-plus' | 'slim' | 'horizontal' | 'reveal' | 'drawer';
 
 export interface layoutConfig {
+    fontFamily: any;
     primary: string;
     surface: string | undefined | null;
     darkTheme: boolean;
@@ -44,6 +45,7 @@ export interface TabCloseEvent {
 })
 export class LayoutService {
     _config: layoutConfig = {
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         primary: 'cyan',
         surface: null,
         darkTheme: false,

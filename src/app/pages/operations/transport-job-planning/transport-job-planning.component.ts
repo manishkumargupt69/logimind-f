@@ -291,7 +291,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrl + GN.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'gcNumber',
         sortOrder: 'asc',
       };
@@ -324,7 +324,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'bookingNo',
         sortOrder: 'asc',
       };
@@ -462,7 +462,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrl + SHIP_POINT_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'nameCode',
         sortOrder: 'asc',
       };
@@ -511,7 +511,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'jobName',
         sortOrder: 'asc',
       };
@@ -546,7 +546,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrl + VEHICLE_TYPE_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
-        limit: 15,
+        limit: 25,
         sortBy: 'vehicleType',
         sortOrder: 'asc',
       };

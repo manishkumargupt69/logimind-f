@@ -131,7 +131,7 @@ export class JobMasterFormComponent implements OnInit {
   loadActivityOptions(searchTerm: string = '') {
       const url = environment.baseUrl + this.endpoints.getActivity;
       const payload: any = {
-          limit: 15,
+          limit: 25,
           page: 1,
           sortBy: 'name',
           sortOrder: 'asc',
@@ -894,7 +894,7 @@ export class JobMasterFormComponent implements OnInit {
     loadInstructionOptions(searchTerm: string = ''): void {
         const url = environment.baseUrl + this.endpoints.getInstructions;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true, description: true},
