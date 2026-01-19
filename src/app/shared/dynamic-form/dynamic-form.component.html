@@ -460,7 +460,20 @@
 
   <!-- Confirmation Dialog for Delete -->
   <p-confirmDialog></p-confirmDialog>
-  <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+
+  <!-- Dynamic Submit Confirmation Dialog -->
+  <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+    [style]="{width: '400px'}">
+    <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
+      created?</div>
+    <div class="flex justify-end gap-4 mt-6">
+      <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+      <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
+    </div>
+  </p-dialog>
+
+</form>
+<div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
       <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" [label]="cancelLabel" icon="pi pi-times"
         class="p-button"></button>
@@ -478,16 +491,3 @@
         (click)="isSubmitDialogVisible = true" [disabled]="!isFormValidForSubmission()"></button>
     </div>
   </div>
-
-  <!-- Dynamic Submit Confirmation Dialog -->
-  <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
-    [style]="{width: '400px'}">
-    <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
-      created?</div>
-    <div class="flex justify-end gap-4 mt-6">
-      <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-      <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
-    </div>
-  </p-dialog>
-
-</form>

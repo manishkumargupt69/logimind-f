@@ -2,31 +2,33 @@
 
     <div class="grid grid-cols-12 gap-4">
         <!-- Contract fields -->
-         <div class="col-span-3 form-field checkbox-field">
+        <div class="col-span-3 form-field checkbox-field">
             <label for="standardContract" class="form-label">Standard Contract</label>
-            <p-checkbox id="standardContract" [disabled]="isReadOnly" (onChange)="contractForm.get('customerId')?.setValue('')" [readonly]="isReadOnly"
+            <p-checkbox id="standardContract" [disabled]="isReadOnly"
+                (onChange)="contractForm.get('customerId')?.setValue('')" [readonly]="isReadOnly"
                 formControlName="standardContract" binary="true"></p-checkbox>
         </div>
 
-        <div *ngIf="true"  class="col-span-3 form-field">
+        <div *ngIf="true" class="col-span-3 form-field">
             <label for="type" class="form-label">Type <span class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="type"
                 [options]="contractTypeOptions" optionLabel="label" (onChange)="onChangeType()" optionValue="value"
                 placeholder="Select Vendor"></p-dropdown>
         </div>
 
-        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'SELL'"  class="col-span-3 form-field">
+        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'SELL'"
+            class="col-span-3 form-field">
             <label for="customerId" class="form-label">Customer</label>
             <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="customerId"
                 [options]="customers" optionLabel="label" optionValue="value" [filter]="true"
                 placeholder="Select Customer"></p-dropdown>
         </div>
 
-        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'BUY'"  class="col-span-3 form-field">
+        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'BUY'"
+            class="col-span-3 form-field">
             <label for="vendorId" class="form-label">Vendor</label>
-            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vendorId"
-                [options]="vendors" optionLabel="label" optionValue="value" [filter]="true"
-                placeholder="Select Vendor"></p-dropdown>
+            <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vendorId" [options]="vendors"
+                optionLabel="label" optionValue="value" [filter]="true" placeholder="Select Vendor"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
@@ -57,8 +59,9 @@
 
         <div class="col-span-3 form-field">
             <label for="rfpDate" class="form-label">RFP Date <span class="required-mark">*</span></label>
-            <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy" placeholder="Select RFP Date"
-                class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+            <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy"
+                placeholder="Select RFP Date" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                [readonlyInput]="isReadOnly" [style]="{
                 'width': '100%'
                 }">
             </p-datepicker>
@@ -96,18 +99,18 @@
 
     <!-- Rate Charts Section -->
     <div class="tabular-field-container mt-2">
-        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
-             (click)="toggleTabularVisibility('rateCharts')">
-          <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
-            <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-            <span>Rate Charts</span>
-            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
-          </div>
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+            (click)="toggleTabularVisibility('rateCharts')">
+            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span>Rate Charts</span>
+                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+            </div>
         </div>
 
         <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
             [formGroup]="rateChartInputForm">
-            <!-- Rate Chart Inputs -->           
+            <!-- Rate Chart Inputs -->
             <div class="form-field col-span-3">
                 <label for="serviceId" class="form-label">Service</label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="serviceId"
@@ -122,9 +125,9 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="materialTypeId" class="form-label">Material Type</label>
-                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly" formControlName="materialTypeId"
-                    [options]="materialTypes" optionLabel="label" optionValue="value" placeholder="Select Material Type"
-                    class="form-dropdown"></p-dropdown>
+                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly"
+                    formControlName="materialTypeId" [options]="materialTypes" optionLabel="label" optionValue="value"
+                    placeholder="Select Material Type" class="form-dropdown"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="vehicleTypeId" class="form-label">Vehicle Type</label>
@@ -154,8 +157,8 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="km" class="form-label">KMs</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km"
-                    type="number" step="0.01" min="0" class="form-input" placeholder="KMs" />
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km" type="number"
+                    step="0.01" min="0" class="form-input" placeholder="KMs" />
             </div>
             <div class="form-field col-span-3">
                 <label for="transitTime" class="form-label">Transit Time(hrs.)</label>
@@ -165,8 +168,8 @@
             <div class="form-field col-span-3">
                 <label for="startDate" class="form-label">Start Date</label>
                 <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
-                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                    [readonlyInput]="isReadOnly" [style]="{
+                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly"
+                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
                 </p-datepicker>
@@ -174,13 +177,13 @@
             <div class="form-field col-span-3">
                 <label for="endDate" class="form-label">End Date</label>
                 <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy" placeholder="Select End Date"
-                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                    [style]="{
+                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                    [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
                 </p-datepicker>
             </div>
-             <div class="form-field col-span-3">
+            <div class="form-field col-span-3">
                 <label for="chargeTypeId" class="form-label">Charge Type</label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeTypeId"
                     [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
@@ -213,7 +216,7 @@
             </div>
         </div>
 
-        <div  class="tabular-table-container mt-4">
+        <div class="tabular-table-container mt-4">
             <p-table [value]="rateCharts.controls">
                 <ng-template pTemplate="header">
                     <tr>
@@ -266,13 +269,13 @@
 
     <!-- Liabilities Section -->
     <div class="tabular-field-container mt-8">
-         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" 
-             (click)="toggleTabularVisibility('liabilities')">
-          <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
-            <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-            <span>Liabilities</span>
-            <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
-          </div>
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+            (click)="toggleTabularVisibility('liabilities')">
+            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span>Liabilities</span>
+                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+            </div>
         </div>
 
         <div *ngIf="!isReadOnly && tabularVisibility['liabilities']" class="tabular-input-form"
@@ -362,7 +365,8 @@
 
     <!-- File Upload -->
     <div *ngIf="true" class="mt-8">
-        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
+            [documentTypeOptionsConfig]="documentTypeOptionsConfig"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
             (fileDelete)="onFileDelete($event)">
@@ -394,30 +398,29 @@
             </p-table>
         </div>
     </div>
-
-    <!-- Fixed Bottom Submit -->
-    <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-        <div class="flex gap-2 flex-grow justify-start">
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-                <i class="pi pi-times mr-1"></i> Cancel
-            </button>
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-                <i class="pi pi-refresh mr-1"></i> Reset
-            </button>
-        </div>
-        <div class="flex gap-2">
-            <button *ngIf="isEditMode && !isReadOnly" pButton type="submit" class="p-button p-button-primary"
-                [disabled]="!isFormValid() || (isEditMode && isSubmitted)">
-                <i class="pi pi-save mr-1"></i> Update
-            </button>
-            <button *ngIf="!isReadOnly && !isEditMode" pButton type="submit" class="p-button p-button-primary"
-                [disabled]="!isFormValid()">
-                <i class="pi pi-save mr-1"></i> Save
-            </button>
-            <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary"
-                [disabled]="!isFormValid() ||(isEditMode && isSubmitted)" (click)="onSubmit(true)">
-                <i class="pi pi-send mr-1"></i>Submit
-            </button>
-        </div>
-    </div>
 </form>
+<!-- Fixed Bottom Submit -->
+<div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start">
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+            <i class="pi pi-times mr-1"></i> Cancel
+        </button>
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
+            <i class="pi pi-refresh mr-1"></i> Reset
+        </button>
+    </div>
+    <div class="flex gap-2">
+        <button *ngIf="isEditMode && !isReadOnly" pButton type="submit" class="p-button p-button-primary"
+            [disabled]="!isFormValid() || (isEditMode && isSubmitted)">
+            <i class="pi pi-save mr-1"></i> Update
+        </button>
+        <button *ngIf="!isReadOnly && !isEditMode" pButton type="submit" class="p-button p-button-primary"
+            [disabled]="!isFormValid()">
+            <i class="pi pi-save mr-1"></i> Save
+        </button>
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary"
+            [disabled]="!isFormValid() ||(isEditMode && isSubmitted)" (click)="onSubmit(true)">
+            <i class="pi pi-send mr-1"></i>Submit
+        </button>
+    </div>
+</div>
