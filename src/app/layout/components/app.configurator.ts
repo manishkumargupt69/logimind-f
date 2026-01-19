@@ -234,26 +234,26 @@ export class AppConfigurator {
     ];
 
     topbarThemes = [
-        { name: 'lightblue', color: '#2E88FF' },
-        { name: 'dark', color: '#363636' },
-        { name: 'white', color: '#FDFEFF' },
-        { name: 'blue', color: '#1565C0' },
-        { name: 'deeppurple', color: '#4527A0' },
-        { name: 'purple', color: '#6A1B9A' },
-        { name: 'pink', color: '#AD1457' },
-        { name: 'cyan', color: '#0097A7' },
-        { name: 'teal', color: '#00796B' },
+        { name: 'deeppurple', color: '#5D2971' },
+        { name: 'darkcyanblue', color: '#27586B' },
+        { name: 'olivegreen', color: '#707C15' },
+        { name: 'mediumorange', color: '#FFA158' },
+        { name: 'teal', color: '#89A8B2' },
         { name: 'green', color: '#43A047' },
         { name: 'lightgreen', color: '#689F38' },
         { name: 'lime', color: '#AFB42B' },
         { name: 'yellow', color: '#FBC02D' },
-        { name: 'amber', color: '#FFA000' },
+        { name: 'red', color: '#AF3E3E' },
         { name: 'orange', color: '#FB8C00' },
-        { name: 'deeporange', color: '#D84315' },
+        { name: 'peach', color: '#ffafaf' },
         { name: 'brown', color: '#5D4037' },
-        { name: 'grey', color: '#616161' },
+        { name: 'grey', color: '#C5C7BC' },
         { name: 'bluegrey', color: '#546E7A' },
-        { name: 'indigo', color: '#3F51B5' }
+        { name: 'indigo', color: '#3F51B5' },
+        {name: 'maroon', color: '#8A2D3B'},
+        {name: 'mutedpink', color: '#E3B7A0'},
+        {name: 'lightpurple', color: '#CDC1FF'},
+        {name: 'purple', color: '#8D5F8C'}
     ];
 
     surfaces: SurfacesType[] = [
