@@ -78,10 +78,12 @@ import { TooltipModule } from 'primeng/tooltip';
   styles: [`
     :host ::ng-deep .action-toolbar button{
     text: var(--topbar-menu-button-text-color);
-    hover: var(--topbar-menu-button-hover-bg);
     background: var(--topbar-menu-button-bg);
     border: var(--topbar-menu-button-bg);
-    color: var(--topbar-menu-button-text-color)
+    color: var(--topbar-menu-button-text-color);
+    &:hover {
+    background: var(--topbar-menu-button-hover-bg);
+    }
     }
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {
