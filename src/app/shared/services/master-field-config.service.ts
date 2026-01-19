@@ -12923,9 +12923,9 @@ export class MasterFieldConfigService {
             {
               name: 'description',
               label: 'Description',
-              colClass: 'col-span-6',
+              colClass: 'col-span-3',
               config: {
-                type: 'textarea',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: false,

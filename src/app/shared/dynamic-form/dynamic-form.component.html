@@ -378,7 +378,7 @@
         <!-- Tabular Data Table (Always Visible) -->
         <div class="tabular-table-container mt-3">
           <p-table [value]="getTabularData(field.name)" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-            responsiveLayout="scroll" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            responsiveLayout="scroll" [paginatorDropdownAppendTo]="'body'" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
             [rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm">
             <!-- Header Template -->
             <ng-template pTemplate="header">
