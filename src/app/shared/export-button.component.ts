@@ -70,7 +70,6 @@ import { environment } from 'src/environment/environment';
       align-items: center;
       gap: 8px;
       position: relative;
-      font-family: Arial, sans-serif;
     }
 
     /* Export Limit Button */

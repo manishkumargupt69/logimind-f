@@ -165,7 +165,8 @@ export class AppLayout implements OnDestroy {
             'layout-sidebar-anchored': layoutState.anchored,
             [`layout-topbar-${layoutConfig.topbarTheme}`]: true,
             [`layout-menu-${layoutConfig.menuTheme}`]: true,
-            [`layout-menu-profile-${layoutConfig.menuProfilePosition}`]: true
+            [`layout-menu-profile-${layoutConfig.menuProfilePosition}`]: true,
+            [`layout-font-family-${layoutConfig.fontFamily}`]: true
         };
     });
 
