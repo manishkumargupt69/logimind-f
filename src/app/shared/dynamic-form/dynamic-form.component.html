@@ -475,19 +475,19 @@
 </form>
 <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
-      <p-button *ngIf="showCancel" type="button" (click)="onCancel()" [label]="cancelLabel" icon="pi pi-times"
-        class="p-button-secondary"></p-button>
+      <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" [label]="cancelLabel" icon="pi pi-times"
+        class="p-button"></button>
 
-      <p-button *ngIf="showReset" type="button" (click)="onReset()" [label]="resetLabel" icon="pi pi-refresh"
-        class="p-button-secondary"></p-button>
+      <button pButton *ngIf="showReset" type="button" (click)="onReset()" [label]="resetLabel" icon="pi pi-refresh"
+        class="p-button"></button>
     </div>
 
     <div class="flex gap-2">
-      <p-button *ngIf="!hideUpdateRfqButton" type="submit" [label]="submitLabel" [disabled]="!isFormValidForSave()"
-        icon="pi pi-save" class="p-button-primary"></p-button>
+      <button pButton *ngIf="!hideUpdateRfqButton" type="submit" [label]="submitLabel" [disabled]="!isFormValidForSave()"
+        icon="pi pi-save" class="p-button"></button>
 
       <!-- Dynamic Submit Button -->
-      <p-button *ngIf="showSubmitButton" type="button" label="Submit" icon="pi pi-send" class="p-button-warning"
-        (click)="isSubmitDialogVisible = true" [disabled]="!isFormValidForSubmission()"></p-button>
+      <button pButton *ngIf="showSubmitButton" type="button" label="Submit" icon="pi pi-send" class="p-button-warning"
+        (click)="isSubmitDialogVisible = true" [disabled]="!isFormValidForSubmission()"></button>
     </div>
   </div>
