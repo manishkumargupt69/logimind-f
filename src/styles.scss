@@ -26,6 +26,49 @@
 //   min-height: 400px !important;
 // }
 
+/* src/styles.scss */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary-font: 'Inter', sans-serif;
+}
+
+/* Apply to body */
+body {
+  font-family: var(--primary-font);
+}
+
+/* Apply to common text elements */
+p, span, div, a, button, 
+input, textarea, select,
+h1, h2, h3, h4, h5, h6,
+label, td, th, li {
+  font-family: var(--primary-font);
+}
+
+/* NEVER apply to icons */
+i {
+  font-family: inherit !important;
+}
+
+/* Specific icon font preservation */
+.pi { font-family: 'primeicons' !important; }
+.material-icons { font-family: 'Material Icons' !important; }
+.fa, .fas, .far, .fab { font-family: 'Font Awesome 5 Free' !important; }
+
+/* Third-party components */
+.p-button-label,
+.p-inputtext,
+.p-dropdown-label {
+  font-family: var(--primary-font);
+}
+
+.ag-cell,
+.ag-header-cell-text {
+  font-family: var(--primary-font);
+}
+
 .snackbar-light {
   background: #fff !important;
   color: #222 !important;
@@ -58,6 +101,11 @@
   overflow-x: auto !important;
   overflow-y: hidden !important;
   text-overflow: unset !important;
+  margin-right: 3rem !important;
+}
+
+.ag-cell-wrapper{
+  align-items: unset !important;
 }
 
 /* Scrollbar hidden by default */
@@ -92,7 +140,6 @@
   background-color: var(--topbar-menu-button-text-color) !important;
   color: var(--topbar-item-text-color) !important;
   width: 0.21rem !important;
-  height: 2rem !important;
   margin: 0.1rem !important;
 }
 
