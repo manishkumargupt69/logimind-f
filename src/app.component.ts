@@ -20,9 +20,12 @@ export class AppComponent implements OnInit {
         const userDataLocal = JSON.parse(localStorage.getItem('userData') || '{}');
         console.log('userDataLocal:', userDataLocal);
         setTimeout(() => {
-                this.layoutService.layoutConfig.update((config) =>
+            this.layoutService.layoutConfig.update((config) =>
                 this.getUpdatedThemeConfig(config, userDataLocal)
             );
+            if (userDataLocal?.fontFamily) {
+                this.applyFontFamily(userDataLocal.fontFamily);
+            }
         }, 100);
     }
 
@@ -31,11 +34,16 @@ export class AppComponent implements OnInit {
             ...config,
             primary: user?.primary || config.primary,
             surface: user?.surface || config.surface,
+            fontFamily: user?.fontFamily || config.fontFamily,
             menuTheme: user?.menuTheme || config.menuTheme,
             topbarTheme: user?.topbarTheme || config.topbarTheme,
             darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
             menuMode: user?.menuMode || config.menuMode,
             menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
         };
+    }
+
+    private applyFontFamily(fontFamily: string) {
+        document.documentElement.style.setProperty('--primary-font', fontFamily);
     }
 }
