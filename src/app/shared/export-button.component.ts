@@ -90,6 +90,9 @@ import { environment } from 'src/environment/environment';
       color: var(--topbar-menu-button-text-color);
       background: var(--topbar-menu-button-bg);
       border: 1px solid var(--topbar-menu-button-bg);
+      &:hover {
+      background: var(--topbar-menu-button-hover-bg);
+      }
       font-weight: 500;
       padding: 3px 7px;
       font-size: 14px;
@@ -99,10 +102,6 @@ import { environment } from 'src/environment/environment';
       align-items: center;
       gap: 2px;
       user-select: none;
-    }
-
-    .export-btn:hover {
-      background: var(--topbar-menu-button-bg);
     }
 
     .icon {
