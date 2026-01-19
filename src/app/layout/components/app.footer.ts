@@ -26,6 +26,7 @@ import {LayoutService} from "@/layout/service/layout.service";
       justify-content: space-between;
       padding: 0rem 1rem;
       color: var(--topbar-item-text-color);
+      border: 1px solid #2563eb22;
       font-size: 0.875rem;
       height: 1.5rem;
       background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
