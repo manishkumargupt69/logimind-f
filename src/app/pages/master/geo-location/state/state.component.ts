@@ -33,7 +33,7 @@ export class StateListComponent implements OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
-  lastPayload: any = { page: 1, limit: 15, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;

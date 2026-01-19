@@ -360,7 +360,7 @@ export class JobMasterEditComponent implements OnInit {
     loadBuildingConfigurationOptions(searchTerm: string = '') {
         const url = environment.baseUrl + this.endpoints.quickCode;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
@@ -417,7 +417,7 @@ export class JobMasterEditComponent implements OnInit {
     loadProcessLevelOptions(searchTerm: string = '') {
         const url = environment.baseUrl + this.endpoints.getProcessesLevel;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "processName", sortOrder: "asc",
             select: {id : true, parameterName : true, parameterValue : true, processName : true, subProcess : true},
@@ -449,7 +449,7 @@ export class JobMasterEditComponent implements OnInit {
     loadPurposeOptions(searchTerm: string = '') {
         const url = environment.baseUrl + this.endpoints.quickCode;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
@@ -486,7 +486,7 @@ export class JobMasterEditComponent implements OnInit {
     loadLocationOptions(searchTerm: string = '') {
         const url = environment.baseUrl + this.endpoints.quickCode;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "codeValue", sortOrder: "asc",
             select: {id : true, codeType : true, codeValue : true},
@@ -540,7 +540,7 @@ export class JobMasterEditComponent implements OnInit {
     loadInstructionOptions(searchTerm: string = ''): void {
         const url = environment.baseUrl + this.endpoints.getInstructions;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true, description: true},
@@ -575,7 +575,7 @@ export class JobMasterEditComponent implements OnInit {
     private loadEquipmentOptions(searchTerm: string = ''): void {
         const endpoint = environment.baseUrl + this.endpoints.getEquipment;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true},
@@ -637,7 +637,7 @@ export class JobMasterEditComponent implements OnInit {
     loadRoleOptions(searchTerm: string = '') {
         const endpoint = environment.baseUrl + this.endpoints.getRoles;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "roleName", sortOrder: "asc",
             select: {id : true, roleName : true},
@@ -670,7 +670,7 @@ export class JobMasterEditComponent implements OnInit {
     loadArticleOptions(searchTerm: string = '') {
         const endpoint = environment.baseUrl + this.endpoints.getArticles;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, articleName : true, nameCode: true},
@@ -703,7 +703,7 @@ export class JobMasterEditComponent implements OnInit {
     loadItemOptions(searchTerm: string = '') {
         const endpoint = environment.baseUrl + this.endpoints.getItems;
         const payload: any = {
-            limit: 15,
+            limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, itemName : true, nameCode: true, uom:{select: {codeValue: true}}}
