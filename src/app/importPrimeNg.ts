@@ -100,6 +100,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
 import {CalendarModule } from 'primeng/calendar';
+import { TabViewModule } from 'primeng/tabview';
     
 
 @NgModule({
@@ -109,6 +110,15 @@ import {CalendarModule } from 'primeng/calendar';
     AvatarGroupModule,
     AnimateOnScrollModule,
     TabsModule,
+    TabViewModule,
+    CalendarModule,
+    CarouselModule,
+    CascadeSelectModule,
+    ChartModule,
+    CheckboxModule,
+    ChipModule,
+    ColorPickerModule,
+    ConfirmDialogModule,
     FormsModule,
     ReactiveFormsModule,
     AccordionModule,
@@ -207,6 +217,10 @@ import {CalendarModule } from 'primeng/calendar';
     ],
 exports: [
     TabsModule,
+    TabViewModule,
+    CalendarModule,
+    CarouselModule,
+    CascadeSelectModule,
     AvatarModule,
     AvatarGroupModule,
     AnimateOnScrollModule,
