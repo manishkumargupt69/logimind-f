@@ -1770,6 +1770,7 @@
   align-items: center;
   gap: 0.36rem;
   padding: 0rem 0.25rem 0rem 0rem;
+  background-color: #f2f2f2;
   border-radius: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1785,7 +1786,7 @@
 }
 
 .stepper__step--active {
-  background: #fff;
+  background: #f2f2f2;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
