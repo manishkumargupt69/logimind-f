@@ -240,8 +240,8 @@ ModuleRegistry.registerModules([]);
     max-width: 500px;
     white-space: normal;
     word-wrap: break-word;
-    background-color: #333;
-    color: #fff;
+    background-color: var(--topbar-bg) !important;
+    color: var(--topbar-item-text-color)!important;
     padding: 8px 12px;
     border-radius: 4px;
     font-size: 13px;
@@ -539,7 +539,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     this.gridOptions = {
       ...this.gridOptions,
-      rowHeight: 20,
+      rowHeight: 30,
       headerHeight: 20,  // Force compact row height
       // ✅ Add tooltip configuration
       tooltipShowDelay: this.tooltipShowDelay,

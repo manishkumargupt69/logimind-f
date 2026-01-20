@@ -134,7 +134,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   filterStates: Record<string, WritableSignal<boolean>> = {};
-  
+
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
     if (this.master !== 'employee' || !this.form) return;
@@ -918,10 +918,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.setupDistanceTimeAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
-    // this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
-    //   this.cityOptions = res;
-    //   this.setupCityAutoFill();
-    // });
+    if (this.master === 'branch') {
+      this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
+        this.cityOptions = res;
+        this.setupCityAutoFill();
+      });
+    }
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -2041,7 +2043,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
         const compareValue = compareControl.value;
         if (compareValue && currentValue === compareValue) {
-          return { 
+          return {
             cantSame: true,
             matchedField: field // Optional: identifies which field matched
           };
@@ -2254,7 +2256,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
                   this.fieldOptions[fieldName] = options;
                 });
               }
-            }else if (column.options.type === 'static') {
+            } else if (column.options.type === 'static') {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               this.fieldOptions[fieldName] = column.options.data || [];
             }
@@ -2680,7 +2682,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     return 'span 3';
   }
 
-  
+
   /**
  * Advanced responsive column class generator
  * Supports custom overrides per field and intelligent defaults
@@ -2693,73 +2695,73 @@ export class DynamicFormComponent implements OnInit, OnChanges {
  *   xl: 2
  * }
  */
-getResponsiveColClass(field: any): string {
-  const base = field?.colClass || 'col-span-12';
-  
-  // If field already has custom responsive classes, return as-is
-  if (/sm:|md:|lg:|xl:/.test(base)) {
-    return base;
+  getResponsiveColClass(field: any): string {
+    const base = field?.colClass || 'col-span-12';
+
+    // If field already has custom responsive classes, return as-is
+    if (/sm:|md:|lg:|xl:/.test(base)) {
+      return base;
+    }
+
+    // Check for custom responsive configuration on field
+    if (field?.responsiveConfig) {
+      const config = field.responsiveConfig;
+      const classes = ['col-span-12']; // Default mobile to full width
+
+      if (config.sm) classes.push(`sm:col-span-${config.sm}`);
+      if (config.md) classes.push(`md:col-span-${config.md}`);
+      if (config.lg) classes.push(`lg:col-span-${config.lg}`);
+      if (config.xl) classes.push(`xl:col-span-${config.xl}`);
+
+      return classes.join(' ');
+    }
+
+    // Extract base column number
+    const colMatch = base.match(/col-span-(\d+)/);
+    if (!colMatch) {
+      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
+    }
+
+    const colNum = parseInt(colMatch[1], 10);
+
+    // Define responsive breakpoints based on column count
+    const getResponsiveBreakpoints = (cols: number): string => {
+      // Full width (12)
+      if (cols === 12) {
+        return 'col-span-12';
+      }
+
+      // Very large fields (9-11)
+      if (cols >= 9) {
+        return `col-span-12 sm:col-span-12 md:col-span-${cols} lg:col-span-${cols} xl:col-span-${cols}`;
+      }
+
+      // Large fields (7-8)
+      if (cols >= 7) {
+        return 'col-span-12 sm:col-span-12 md:col-span-8 lg:col-span-8 xl:col-span-8';
+      }
+
+      // Half width (6)
+      if (cols === 6) {
+        return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6 xl:col-span-6';
+      }
+
+      // Medium fields (5)
+      if (cols === 5) {
+        return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4 xl:col-span-4';
+      }
+
+      // Standard fields (3-4)
+      if (cols >= 3) {
+        return `col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-${cols} xl:col-span-${Math.min(cols, 3)}`;
+      }
+
+      // Small fields (1-2)
+      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2';
+    };
+
+    return getResponsiveBreakpoints(colNum);
   }
-  
-  // Check for custom responsive configuration on field
-  if (field?.responsiveConfig) {
-    const config = field.responsiveConfig;
-    const classes = ['col-span-12']; // Default mobile to full width
-    
-    if (config.sm) classes.push(`sm:col-span-${config.sm}`);
-    if (config.md) classes.push(`md:col-span-${config.md}`);
-    if (config.lg) classes.push(`lg:col-span-${config.lg}`);
-    if (config.xl) classes.push(`xl:col-span-${config.xl}`);
-    
-    return classes.join(' ');
-  }
-  
-  // Extract base column number
-  const colMatch = base.match(/col-span-(\d+)/);
-  if (!colMatch) {
-    return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
-  }
-  
-  const colNum = parseInt(colMatch[1], 10);
-  
-  // Define responsive breakpoints based on column count
-  const getResponsiveBreakpoints = (cols: number): string => {
-    // Full width (12)
-    if (cols === 12) {
-      return 'col-span-12';
-    }
-    
-    // Very large fields (9-11)
-    if (cols >= 9) {
-      return `col-span-12 sm:col-span-12 md:col-span-${cols} lg:col-span-${cols} xl:col-span-${cols}`;
-    }
-    
-    // Large fields (7-8)
-    if (cols >= 7) {
-      return 'col-span-12 sm:col-span-12 md:col-span-8 lg:col-span-8 xl:col-span-8';
-    }
-    
-    // Half width (6)
-    if (cols === 6) {
-      return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6 xl:col-span-6';
-    }
-    
-    // Medium fields (5)
-    if (cols === 5) {
-      return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4 xl:col-span-4';
-    }
-    
-    // Standard fields (3-4)
-    if (cols >= 3) {
-      return `col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-${cols} xl:col-span-${Math.min(cols, 3)}`;
-    }
-    
-    // Small fields (1-2)
-    return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2';
-  };
-  
-  return getResponsiveBreakpoints(colNum);
-}
 
 
 
@@ -3807,7 +3809,7 @@ getResponsiveColClass(field: any): string {
   }
 
   onTabularEdit(item: any, index: number, fieldName: string): void {
-    this.setFilter(fieldName,true);
+    this.setFilter(fieldName, true);
     this.editingIndexMap[fieldName] = index;
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
     const columns = tabularField?.config?.tabular?.columns || [];
