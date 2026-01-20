@@ -42,7 +42,7 @@
             icon="pi pi-refresh" class="p-button-primary"></button>
     </div>
     <div class="flex gap-2">
-        <button pButton type="submit" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+        <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
             [disabled]="!editForm.valid"></button>
     </div>
 </div>

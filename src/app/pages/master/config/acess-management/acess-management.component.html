@@ -68,7 +68,7 @@
 </form>
 <!-- Save Button -->
 <div class="dynamic-form-sticky-actions">
-  <button pButton type="submit" [disabled]="!selectedTable || !selectedUser || !hasSelectedColumns() || loadingSave"
+  <button pButton type="button" (click)="onSave()" [disabled]="!selectedTable || !selectedUser || !hasSelectedColumns() || loadingSave"
     class="btn-save">
     <i class="pi pi-save" style="margin-right: 0.5rem;"></i>
     {{ loadingSave ? 'Saving...' : 'Save' }}
