@@ -6356,6 +6356,25 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 12 Main St, Apt 4C',
               specialCase: "-./#&, ()'"
             },
+                        {
+              name: 'locationName',
+              label: 'Location Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Location name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'capitalize',
+              placeholder: 'Name'
+            },
             {
               name: 'stateId',
               label: 'State Name',
@@ -6442,6 +6461,27 @@ export class MasterFieldConfigService {
                 }
               }
             },
+            {
+              name: 'Geofencing',
+              label: 'Geofencing Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'Please select a bill format'
+                }
+              },
+              placeholder: 'Select Bill Format',
+              options: [
+                { label: 'YES', value: 'YES' },
+                { label: 'NO', value: 'NO' },
+                { label: 'NOT_REQUIRED', value: 'NOT_REQUIRED' }
+              ],
+            }
           ]
         },
         {
@@ -6453,19 +6493,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: -90,
-                  max: 90
-                },
-                errorMessages: {
-                  required: 'Latitude is required',
-                  min: 'Latitude must be between -90 and 90',
-                  max: 'Latitude must be between -90 and 90'
-                }
+                editable: false
               },
-              placeholder: 'Enter Latitude'
+              placeholder: 'Enter Latitude',
+              specialCase: '.'
             },
             {
               name: 'longitude',
@@ -6473,19 +6504,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: true,
-                validations: {
-                  required: true,
-                  min: -180,
-                  max: 180
-                },
-                errorMessages: {
-                  required: 'Longitude is required',
-                  min: 'Longitude must be between -180 and 180',
-                  max: 'Longitude must be between -180 and 180'
-                }
+                editable: false
               },
-              placeholder: 'Enter Longitude'
+              placeholder: 'Longitude',
+              specialCase: '.'
             },
             {
               name: 'googleLocation',
@@ -6493,7 +6515,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
               },
               placeholder: 'Google Maps URL',
               readOnly: true,
@@ -6566,29 +6588,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Contact Email'
-            },
-            {
-              name: 'geofencingStatus',
-              label: 'Geofencing Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'Please select a bill format'
-                }
-              },
-              placeholder: 'Select Bill Format',
-              options: [
-                { label: 'YES', value: 'YES' },
-                { label: 'NO', value: 'NO' },
-                { label: 'NOT_REQUIRED', value: 'NOT_REQUIRED' }
-              ],
-            },
-
+            }
           ]
         },
 
