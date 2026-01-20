@@ -49,15 +49,6 @@
         </div>
       </div>
 
-       <!-- Progress Bar -->
-      <div class="progress-section">
-        <p-progressBar 
-          [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')"
-          [showValue]="true"
-          [style]="{ height: '1rem' }"
-        ></p-progressBar>
-      </div>
-
       <div class="stepper-container">
         <div class="stepper">
           <button 
@@ -81,6 +72,15 @@
             <span class="stepper__label">{{ step.label }}</span>
             </button>
           </div>
+      </div>
+
+       <!-- Progress Bar -->
+      <div class="progress-section">
+        <p-progressBar 
+          [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')"
+          [showValue]="true"
+          [style]="{ height: '1rem' }"
+        ></p-progressBar>
       </div>
 
       <div class="step-content">

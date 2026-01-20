@@ -1735,7 +1735,6 @@
   overflow-y: hidden;
   margin: -4px;
   padding: 4px;
-  /* Hide scrollbar for Chrome, Safari and Opera */
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
@@ -1759,10 +1758,9 @@
 
 .stepper {
   display: inline-flex;
-  gap: 0;
-  background: #f8f9fa;
+  gap: 0; 
   border-radius: 8px;
-  padding: 4px;
+  padding: 0px;
   min-width: 100%;
   width: fit-content;
 }
@@ -1770,11 +1768,9 @@
 .stepper__step {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border: none;
-  background: transparent;
-  border-radius: 6px;
+  gap: 0.36rem;
+  padding: 0rem 0.25rem 0rem 0rem;
+  border-radius: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -1784,12 +1780,18 @@
 }
 
 .stepper__step:hover {
-  background: rgba(0, 0, 0, 0.04);
+  color: var(--topbar-menu-button-text-color);
+  background-color: var(--topbar-menu-button-bg);
 }
 
 .stepper__step--active {
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.stepper__step--completed {
+  background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
+  color: var(--topbar-item-text-color);
 }
 
 .stepper__step--completed .stepper__number {
@@ -1829,7 +1831,7 @@
 }
 
 .stepper__step--completed .stepper__label {
-  color: #374151;
+  color: var(--topbar-item-text-color);
 }
 
 /* Optional: Add fade effect on scroll edges */
