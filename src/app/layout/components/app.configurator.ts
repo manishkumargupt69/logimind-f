@@ -345,30 +345,7 @@ export class AppConfigurator {
         { label: 'Overpass Mono', value: '"Overpass Mono", monospace', category: 'Monospace' },
         { label: 'PT Mono', value: '"PT Mono", monospace', category: 'Monospace' },
         { label: 'Ubuntu Mono', value: '"Ubuntu Mono", monospace', category: 'Monospace' },
-        { label: 'Courier New', value: '"Courier New", monospace', category: 'Monospace' },
-        
-        // Display/Decorative Fonts
-        { label: 'Pacifico', value: '"Pacifico", cursive', category: 'Display' },
-        { label: 'Righteous', value: '"Righteous", cursive', category: 'Display' },
-        { label: 'Lobster', value: '"Lobster", cursive', category: 'Display' },
-        { label: 'Permanent Marker', value: '"Permanent Marker", cursive', category: 'Display' },
-        { label: 'Alfa Slab One', value: '"Alfa Slab One", cursive', category: 'Display' },
-        { label: 'Fredoka One', value: '"Fredoka One", cursive', category: 'Display' },
-        { label: 'Audiowide', value: '"Audiowide", cursive', category: 'Display' },
-        { label: 'Press Start 2P', value: '"Press Start 2P", cursive', category: 'Display' },
-        { label: 'Bangers', value: '"Bangers", cursive', category: 'Display' },
-        
-        // Script/Handwriting Fonts
-        { label: 'Dancing Script', value: '"Dancing Script", cursive', category: 'Script' },
-        { label: 'Great Vibes', value: '"Great Vibes", cursive', category: 'Script' },
-        { label: 'Satisfy', value: '"Satisfy", cursive', category: 'Script' },
-        { label: 'Caveat', value: '"Caveat", cursive', category: 'Script' },
-        { label: 'Indie Flower', value: '"Indie Flower", cursive', category: 'Script' },
-        { label: 'Shadows Into Light', value: '"Shadows Into Light", cursive', category: 'Script' },
-        { label: 'Sacramento', value: '"Sacramento", cursive', category: 'Script' },
-        { label: 'Allura', value: '"Allura", cursive', category: 'Script' },
-        { label: 'Cookie', value: '"Cookie", cursive', category: 'Script' },
-        { label: 'Courgette', value: '"Courgette", cursive', category: 'Script' },
+        { label: 'Courier New', value: '"Courier New", monospace', category: 'Monospace' }
     ];
 
     themeOptions = [
