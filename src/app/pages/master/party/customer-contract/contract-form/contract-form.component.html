@@ -410,11 +410,11 @@
         </button>
     </div>
     <div class="flex gap-2">
-        <button *ngIf="isEditMode && !isReadOnly" pButton type="submit" class="p-button p-button-primary"
+        <button *ngIf="isEditMode && !isReadOnly" pButton type="button" (click)="onSubmit()" class="p-button p-button-primary"
             [disabled]="!isFormValid() || (isEditMode && isSubmitted)">
             <i class="pi pi-save mr-1"></i> Update
         </button>
-        <button *ngIf="!isReadOnly && !isEditMode" pButton type="submit" class="p-button p-button-primary"
+        <button *ngIf="!isReadOnly && !isEditMode" pButton type="button" (click)="onSubmit()" class="p-button p-button-primary"
             [disabled]="!isFormValid()">
             <i class="pi pi-save mr-1"></i> Save
         </button>
