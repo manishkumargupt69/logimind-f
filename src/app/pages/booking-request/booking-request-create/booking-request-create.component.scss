@@ -1730,6 +1730,134 @@
   }
 }
 
+.stepper-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: -4px;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.stepper-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.stepper-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.stepper-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.stepper-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.stepper {
+  display: inline-flex;
+  gap: 0; 
+  border-radius: 8px;
+  padding: 0px;
+  min-width: 100%;
+  width: fit-content;
+}
+
+.stepper__step {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0rem 0.25rem 0rem 0rem;
+  background-color: #f2f2f2;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stepper__step:hover {
+  color: var(--topbar-menu-button-text-color);
+  background-color: var(--topbar-menu-button-bg);
+}
+
+.stepper__step--active {
+  background: #f2f2f2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.stepper__step--completed {
+  background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
+  color: var(--topbar-item-text-color);
+}
+
+.stepper__step--completed .stepper__number {
+  background: #10b981;
+  color: #fff;
+}
+
+.stepper__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.stepper__step--active .stepper__number {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.stepper__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.stepper__step--active .stepper__label {
+  color: #111827;
+  font-weight: 600;
+}
+
+.stepper__step--completed .stepper__label {
+  color: var(--topbar-item-text-color);
+}
+
+/* Optional: Add fade effect on scroll edges */
+.stepper-container::before,
+.stepper-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  width: 20px;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.3s;
+}
+
+.stepper-container::before {
+  left: 0;
+  background: linear-gradient(to right, white, transparent);
+}
+
+.stepper-container::after {
+  right: 0;
+  background: linear-gradient(to left, white, transparent);
+}
+
 // Document preview styles
 .document-preview-container {
   display: flex;
