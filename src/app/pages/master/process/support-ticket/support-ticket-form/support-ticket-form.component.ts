@@ -23,13 +23,13 @@ import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-
   selector: 'app-support-ticket-form',
   standalone: true,
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    DatePicker, 
-    FileUploadComponent, 
-    InputTextModule, 
-    ButtonModule, 
-    DropdownModule, 
+    CommonModule,
+    ReactiveFormsModule,
+    DatePicker,
+    FileUploadComponent,
+    InputTextModule,
+    ButtonModule,
+    DropdownModule,
     CheckboxModule
   ],
   templateUrl: './support-ticket-form.component.html',
@@ -42,12 +42,13 @@ export class SupportTicketFormComponent implements OnInit {
   priorityOptions: any[] = [];
   severityOptions: any[] = [];
   statusOptions: any[] = [];
+  envOptions: any[] = [];
   userOptions: any[] = [];
   applicationOptions: any[] = [];
   subProcessOptions: any[] = [];
   typeOptions: any[] = [
-    { label: 'Issue', value: 'ISSUE' },
-    { label: 'Problem', value: 'PROBLEM' }
+    { label: 'Bug', value: 'BUG' },
+    { label: 'Enhancement', value: 'ENHANCEMENT' }
   ];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
@@ -56,12 +57,12 @@ export class SupportTicketFormComponent implements OnInit {
   ticketId: string | null = null;
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
-  
+
   endpoints = {
     quickCode: 'quick/search-generalCode',
     user: 'user/search-user',
     application: 'applicationMaster/search-applicationMaster',
-    subProcess: 'process/subProcess/search-subProcess'
+    subProcess: 'sub-process/search-subProcess'
   };
 
   fileUploadConfig: FileUploadConfig = {
@@ -77,10 +78,10 @@ export class SupportTicketFormComponent implements OnInit {
 
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrl + 'quick/search-generalCode',
-    payload: { 
-      filters: { codeType: 'ContractDocument' }, 
-      sortBy: 'codeValue', 
-      sortOrder: 'asc' 
+    payload: {
+      filters: { codeType: 'ContractDocument' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
     },
     labelField: 'codeValue',
     valueField: 'id'
@@ -104,6 +105,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.loadPriorityOptions();
     this.loadSeverityOptions();
     this.loadStatusOptions();
+    this.loadEnvOptions();
     this.loadUserOptions();
     this.loadApplicationOptions();
     this.loadSubProcessOptions();
@@ -125,8 +127,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      supportType: ['', Validators.required],
-      appEnvironment: ['', Validators.required],
+      appEnvironmentId: ['', Validators.required],
       appUrl: [''],
       applicationId: ['', Validators.required],
       type: ['', Validators.required],
@@ -137,9 +138,6 @@ export class SupportTicketFormComponent implements OnInit {
       severityId: ['', Validators.required],
       statusId: ['', Validators.required],
       assignedToId: [''],
-      reportedById: [''],
-      resolvedById: [''],
-      resolvedAt: [''],
       dueDate: ['', Validators.required],
       remarks: ['']
     });
@@ -156,9 +154,7 @@ export class SupportTicketFormComponent implements OnInit {
         priority: { select: { codeValue: true } },
         severity: { select: { codeValue: true } },
         statusQuick: { select: { codeValue: true } },
-        assignedTo: { select: { nameCode: true } },
-        reportedBy: { select: { nameCode: true } },
-        resolvedBy: { select: { nameCode: true } }
+        assignedTo: { select: { nameCode: true } }
       }
     };
 
@@ -173,8 +169,7 @@ export class SupportTicketFormComponent implements OnInit {
     if (!initialValue) return;
 
     this.editForm.patchValue({
-      supportType: initialValue.supportType || '',
-      appEnvironment: initialValue.appEnvironment || '',
+      appEnvironmentId: initialValue.appEnvironmentId || '',
       appUrl: initialValue.appUrl || '',
       applicationId: initialValue.applicationId || '',
       type: initialValue.type || '',
@@ -185,9 +180,6 @@ export class SupportTicketFormComponent implements OnInit {
       severityId: initialValue.severityId || null,
       statusId: initialValue.statusId || null,
       assignedToId: initialValue.assignedToId || null,
-      reportedById: initialValue.reportedById || null,
-      resolvedById: initialValue.resolvedById || null,
-      resolvedAt: initialValue.resolvedAt ? this.convertToDate(initialValue.resolvedAt) : '',
       dueDate: initialValue.dueDate ? this.convertToDate(initialValue.dueDate) : '',
       remarks: initialValue.remarks || ''
     });
@@ -230,7 +222,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   cleanPayload(payload: any): any {
     return Object.fromEntries(
-      Object.entries(payload).filter(([key, value]) => 
+      Object.entries(payload).filter(([key, value]) =>
         value !== null && value !== '' && value !== undefined
       )
     );
@@ -240,7 +232,7 @@ export class SupportTicketFormComponent implements OnInit {
     if (obj instanceof File || obj instanceof Blob) return obj;
     if (obj && typeof obj === 'object' && obj.fileUpload) return obj;
     if (Array.isArray(obj)) return obj.map(item => this.convertDates(item));
-    
+
     if (obj && typeof obj === 'object') {
       return Object.fromEntries(
         Object.entries(obj).map(([key, val]) => {
@@ -287,7 +279,7 @@ export class SupportTicketFormComponent implements OnInit {
         this.router.navigate(['/master/process/support-ticket']);
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message || 
+        const errorMessage = err?.error?.message ||
           `Failed to ${this.isEditMode ? 'update' : 'add'} support ticket.`;
         this.utilityService.openSnackBar(errorMessage);
       }
@@ -307,7 +299,7 @@ export class SupportTicketFormComponent implements OnInit {
   loadPriorityOptions(): void {
     this.quickService.getQuickCode({
       filters: { codeType: 'SupportTicketPriority' },
-      sortBy: 'codeValue', 
+      sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.priorityOptions = (res?.data?.data || []).map((item: any) => ({
@@ -320,7 +312,7 @@ export class SupportTicketFormComponent implements OnInit {
   loadSeverityOptions(): void {
     this.quickService.getQuickCode({
       filters: { codeType: 'SupportTicketSeverity' },
-      sortBy: 'codeValue', 
+      sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.severityOptions = (res?.data?.data || []).map((item: any) => ({
@@ -332,11 +324,24 @@ export class SupportTicketFormComponent implements OnInit {
 
   loadStatusOptions(): void {
     this.quickService.getQuickCode({
-      filters: { codeType: 'Status' },
-      sortBy: 'codeValue', 
+      filters: { codeType: 'SupportTicketStatus' },
+      sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.statusOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadEnvOptions(): void {
+    this.quickService.getQuickCode({
+      filters: { codeType: 'SupportTicketStatus' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.envOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
         value: item.id
       }));
@@ -368,7 +373,7 @@ export class SupportTicketFormComponent implements OnInit {
         value: subProcess.id
       }));
     });
-  }  
+  }
   onPriorityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -410,10 +415,27 @@ export class SupportTicketFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'SupportTicketStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.statusOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.codeValue,
+      }));
+    });
+  }
+
+  onEnvDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'SupportTicketStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.envOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
       }));

@@ -2,25 +2,12 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
-      <!-- Support Type -->
+      <!-- Type Dropdown -->
       <div class="form-field col-span-3">
-        <label for="supportType" class="form-label">Support Type <span class="text-black-500">*</span></label>
-        <input pInputText id="supportType" type="text" formControlName="supportType" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter support type" />
-      </div>
-
-      <!-- App Environment -->
-      <div class="form-field col-span-3">
-        <label for="appEnvironment" class="form-label">App Environment <span class="text-black-500">*</span></label>
-        <input pInputText id="appEnvironment" type="text" formControlName="appEnvironment"
-          class="w-full border rounded-md" [readonly]="isReadOnly" placeholder="Enter app environment" />
-      </div>
-
-      <!-- App URL -->
-      <div class="form-field col-span-3">
-        <label for="appUrl" class="form-label">App URL</label>
-        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter app URL" />
+        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
+        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
+          [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Application ID -->
@@ -31,26 +18,19 @@
           (onFilter)="onApplicationDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Type Dropdown -->
+      <!-- App Environment -->
       <div class="form-field col-span-3">
-        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
-        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
-          [showClear]="true"></p-dropdown>
+        <label for="appEnvironmentId" class="form-label">App Environment <span style="color: black">*</span></label>
+        <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
+          (onFilter)="onEnvDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Type Summary -->
+      <!-- App URL -->
       <div class="form-field col-span-3">
-        <label for="typeSummary" class="form-label">Type Summary <span class="text-black-500">*</span></label>
-        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type summary" />
-      </div>
-
-      <!-- Type Details -->
-      <div class="form-field col-span-3">
-        <label for="typeDetails" class="form-label">Type Details <span class="text-black-500">*</span></label>
-        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type details" />
+        <label for="appUrl" class="form-label">App URL</label>
+        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter app URL" />
       </div>
 
       <!-- Sub Process -->
@@ -59,6 +39,20 @@
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>      
+
+      <!-- Type Details -->
+      <div class="form-field col-span-3">
+        <label for="typeDetails" class="form-label">Type Details <span class="text-black-500">*</span></label>
+        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type details" />
+      </div>
+
+      <!-- Type Summary -->
+      <div class="form-field col-span-3">
+        <label for="typeSummary" class="form-label">Type Summary <span class="text-black-500">*</span></label>
+        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type summary" />
       </div>
 
       <!-- Priority Dropdown -->
@@ -77,14 +71,6 @@
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Status Dropdown -->
-      <div class="form-field col-span-3">
-        <label for="statusId" class="form-label">Status <span style="color: black">*</span></label>
-        <p-dropdown formControlName="statusId" [options]="statusOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Status" class="form-dropdown col-span-3"
-          (onFilter)="onStatusDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
       <!-- Assigned To Dropdown -->
       <div class="form-field col-span-3">
         <label for="assignedToId" class="form-label">Assigned To</label>
@@ -92,34 +78,13 @@
           optionValue="value" placeholder="Select Assigned To" class="form-dropdown col-span-3"
           (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
-
-      <!-- Reported By Dropdown -->
+            
+      <!-- Status Dropdown -->
       <div class="form-field col-span-3">
-        <label for="reportedById" class="form-label">Reported By</label>
-        <p-dropdown formControlName="reportedById" [options]="userOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Reported By" class="form-dropdown col-span-3"
-          (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Resolved By Dropdown -->
-      <div class="form-field col-span-3">
-        <label for="resolvedById" class="form-label">Resolved By</label>
-        <p-dropdown formControlName="resolvedById" [options]="userOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Resolved By" class="form-dropdown col-span-3"
-          (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Resolved At -->
-      <div class="form-field col-span-3">
-        <label for="resolvedAt" class="form-label">Resolved At</label>
-        <p-datepicker id="resolvedAt" formControlName="resolvedAt" dateFormat="dd-M-yy" placeholder="Select resolved at"
-          class="form-datepicker col-span-3" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-          [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
-                            'width': '100%'
-                            }">
-        </p-datepicker>
+        <label for="statusId" class="form-label">Status <span style="color: black">*</span></label>
+        <p-dropdown formControlName="statusId" [options]="statusOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select Status" class="form-dropdown col-span-3"
+          (onFilter)="onStatusDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Due Date -->
