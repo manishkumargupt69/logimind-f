@@ -52,6 +52,7 @@
 					<th style="width:140px; background-color: #3b82f6; color: #fff;">Actions</th>
 				</tr>
 			</ng-template>
+			
 			<ng-template pTemplate="body" let-sub let-i="rowIndex">
 				<tr style="background-color: #f8fafc; transition: background 0.2s;"
 					onmouseover="this.style.backgroundColor='#e0e7ef'"
@@ -59,13 +60,25 @@
 					<td>{{ i + 1 }}</td>
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubName">
-							<input pInputText [(ngModel)]="sub.name" placeholder="Name" />
+							<!-- <input pInputText [(ngModel)]="sub.name" placeholder="Name" /> -->
+							<p-select 
+								id="subServiceNameId" 
+								[options]="subServiceNameOptions" 
+								[(ngModel)]="sub.subServiceNameId"
+								class="w-full"
+								appendTo="body"
+								(onChange)="onSubServiceNameChange(sub)"
+								placeholder="Select Sub Service"
+								optionLabel="codeValue"
+								optionValue="id"
+								[showClear]="true"
+							></p-select>
 						</ng-container>
 						<ng-template #viewSubName>{{ sub.name }}</ng-template>
 					</td>
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubDesc">
-							<input pInputText [(ngModel)]="sub.description" placeholder="Description" />
+							<input pInputText [(ngModel)]="sub.description" readonly="true" placeholder="Description" />
 						</ng-container>
 						<ng-template #viewSubDesc>{{ sub.description }}</ng-template>
 					</td>

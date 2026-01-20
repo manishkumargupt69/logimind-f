@@ -28,7 +28,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
-import {primeNgModules} from '@/importPrimeNg';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
   selector: 'app-contract-form',
@@ -69,9 +69,12 @@ export class ContractFormComponent implements OnInit {
   chargeTypeOptions: any[] = [];
   serviceIdOptions: any[] = [];
   subServiceIdOptions: any[] = [];
+  ntSubServiceIdOptions: any[] = [];
   allSubServices: any[] = []; // Master list for all subservices
   contractForm: FormGroup;
   rateChartInputForm: FormGroup;
+  ntRateChartInputForm: FormGroup;
+  ntRateCharts!: FormArray;
   rateCharts!: FormArray;
   liabilities!: FormArray;
   documents!: FormArray;
@@ -82,11 +85,13 @@ export class ContractFormComponent implements OnInit {
   geoTypeOptions: { label: string; value: string }[] = [];
   fromGeoNameOptions: { label: string; value: string }[] = [];
   toGeoNameOptions: { label: string; value: string }[] = [];
+  geoNameOptions: { label: string; value: string }[] = [];
   categories: any[] = [];
   customers: any[] = [];
   materialTypes: any[] = [];
   vehicleTypes: any[] = [];
   rateChartEditIndex: number | null = null;
+  ntRateChartEditIndex: number | null = null;
   liabilityEditIndex: number | null = null;
   isReadOnly: boolean = false;
   contractVersions: any[] = [];
@@ -97,6 +102,7 @@ export class ContractFormComponent implements OnInit {
   ];
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
+    ntRateCharts: false,
     liabilities: false
   };
   @Input() selectedData: any = null;
@@ -200,7 +206,25 @@ export class ContractFormComponent implements OnInit {
       rateBasisCodeId: [null, Validators.required],
       chargeTypeId: [null, Validators.required],
       serviceId: [null, Validators.required],
-      subServiceId: [null, Validators.required]
+      subServiceId: [null, Validators.required],
+      incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUomId: [null, Validators.required],
+      includingChargeType: [[], Validators.required],
+    });
+    this.ntRateChartInputForm = this.fb.group({
+      materialTypeId: [null,],
+      geoType: [null, Validators.required],
+      GeoName: [null, Validators.required],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+      freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCodeId: [null, Validators.required],
+      chargeTypeId: [null, Validators.required],
+      serviceId: [null, Validators.required],
+      subServiceId: [null, Validators.required],
+      incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUomId: [null, Validators.required],
+      includingChargeType: [[], Validators.required],
     });
     this.liabilitiesInputForm = this.fb.group({
       mainClauseCodeId: [null, Validators.required],
@@ -227,6 +251,9 @@ export class ContractFormComponent implements OnInit {
     this.loadMaterialType();
     this.loadVehicleType();
     this.geoTypeChangeListener();
+    this.ntGeoTypeChangeListener();
+    this.ntServiceChangeListener();
+
 
     // Fetch geoType options
     this.http.post<any>(
@@ -284,7 +311,17 @@ export class ContractFormComponent implements OnInit {
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
-            vehicleType: { select: { vehicleType: true } }
+            vehicleType: { select: { vehicleType: true } },
+            includingChargeType: {select: {chargeType:{ select: {id: true, codeValue: true }}}}
+          }
+        },
+        ntRateCharts: {
+          include: {
+            rateBasisCode: { select: { codeValue: true } },
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            includingChargeType: {select: {chargeType:{ select: {id: true, codeValue: true }}}}
           }
         },
         status: { select: { codeValue: true } }
@@ -319,24 +356,55 @@ export class ContractFormComponent implements OnInit {
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       initialValue.rateCharts.forEach((rc: any) => {
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType) 
+          ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean)
+          : [];
         this.rateCharts.push(this.fb.group({
-          materialTypeId: rc.materialTypeId || null,
-          vehicleTypeId: rc.vehicleTypeId || null,
-          geoType: rc.geoType || null,
-          fromGeoName: rc.fromGeoName || null,
-          toGeoName: rc.toGeoName || null,
-          transitTime: rc.transitTime || 0,
-          km: rc.km || 0,
-          startDate: rc.startDate ? this.convertToDate(rc.startDate) : '',
-          endDate: rc.endDate ? this.convertToDate(rc.endDate) : '',
-          freightRate: rc.freightRate || 0,
-          rateBasisCodeId: rc.rateBasisCodeId || null,
-          chargeTypeId: rc.chargeTypeId || null,
-          serviceId: rc.serviceId || null,
-          subServiceId: rc.subServiceId || null
+          materialTypeId: [rc.materialTypeId || null],
+          vehicleTypeId: [rc.vehicleTypeId || null],
+          geoType: [rc.geoType || null],
+          fromGeoName: [rc.fromGeoName || null],
+          toGeoName: [rc.toGeoName || null],
+          transitTime: [rc.transitTime || 0],
+          km: [rc.km || 0],
+          startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
+          endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
+          freightRate: [rc.freightRate || 0],
+          rateBasisCodeId: [rc.rateBasisCodeId || null],
+          chargeTypeId: [rc.chargeTypeId || null],
+          serviceId: [rc.serviceId || null],
+          subServiceId: [rc.subServiceId || null],
+          incrementRate: [rc.incrementRate || 0],
+          baseUomId: [rc.baseUomId || null],
+          includingChargeType: [includingChargeTypeIds],
         }));
       });
     }
+
+    if (Array.isArray(initialValue.ntRateCharts)) {
+      this.ntRateCharts.clear();
+      initialValue.ntRateCharts.forEach((rc: any) => {
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType) 
+          ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean)
+          : [];
+        this.ntRateCharts.push(this.fb.group({
+          materialTypeId: [rc.materialTypeId || null],
+          geoType: [rc.geoType || null],
+          GeoName: [rc.GeoName || null],
+          startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
+          endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
+          freightRate: [rc.freightRate || 0],
+          rateBasisCodeId: [rc.rateBasisCodeId || null],
+          chargeTypeId: [rc.chargeTypeId || null],
+          serviceId: [rc.serviceId || null],
+          subServiceId: [rc.subServiceId || null],
+          incrementRate: [rc.incrementRate || 0],
+          baseUomId: [rc.baseUomId || null],
+          includingChargeType: [includingChargeTypeIds],
+        }));
+      });
+    }
+
     if (Array.isArray(initialValue.liabilities)) {
       this.liabilities.clear();
       initialValue.liabilities.forEach((liab: any) => {
@@ -415,9 +483,34 @@ export class ContractFormComponent implements OnInit {
         this.toGeoNameOptions = [];
       }
 
-      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
+      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null});
     });
   }
+
+  ntGeoTypeChangeListener() {
+    this.ntRateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
+      const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
+
+      if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
+        const config = this.geoTypeEndpoints[selectedGeoType];
+        this.http.post<any>(environment.baseUrl + config.endpoint, {
+          ...config.payload,
+          sortBy: config.optionValue,
+          sortOrder: 'asc'
+        }).subscribe((res: any) => {
+          this.geoNameOptions = res.data?.data?.map((item: any) => ({
+            label: config.optionLabel(item),
+            value: item[config.optionValue]
+          })) || [];
+        });
+      } else {
+        this.geoNameOptions = [];
+      }
+
+      this.ntRateChartInputForm.patchValue({GeoName: null});
+    });
+  }
+
   initContractForm() {
     this.contractForm = this.fb.group({
       customerProjectName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
@@ -433,13 +526,34 @@ export class ContractFormComponent implements OnInit {
       vendorId: [null],
       type: [null,Validators.required],
       rateCharts: this.fb.array([]),
+      ntRateCharts: this.fb.array([]),
       liabilities: this.fb.array([]),
       documents: this.fb.array([]),
     });
 
     this.rateCharts = this.contractForm.get('rateCharts') as FormArray;
+    this.ntRateCharts = this.contractForm.get('ntRateCharts') as FormArray;
     this.liabilities = this.contractForm.get('liabilities') as FormArray;
     this.documents = this.contractForm.get('documents') as FormArray;
+  }
+
+  onGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoType = this.rateChartInputForm.get('geoType')?.value;
+    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
+    const config = this.geoTypeEndpoints[geoType];
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrl + config.endpoint,
+      event.filter,
+      config.optionValue,
+      config.payload
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.geoNameOptions = arr.map((item: any) => ({
+        label: config.optionLabel(item),
+        value: item[config.optionValue]
+      }));
+      this.cdr.markForCheck();
+    });
   }
 
   onFromGeoNameDropdownTypeahead(event: { filter: string }) {
@@ -480,33 +594,23 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  addRateChart() {
-    if (this.rateChartInputForm.valid) {
-      this.rateCharts.push(this.fb.group({
-        materialTypeId: this.rateChartInputForm.value.materialTypeId,
-        vehicleTypeId: this.rateChartInputForm.value.vehicleTypeId,
-        geoType: this.rateChartInputForm.value.geoType,
-        fromGeoName: this.rateChartInputForm.value.fromGeoName,
-        toGeoName: this.rateChartInputForm.value.toGeoName,
-        km: this.rateChartInputForm.value.km,
-        transitTime: this.rateChartInputForm.value.transitTime,
-        startDate: this.rateChartInputForm.value.startDate,
-        endDate: this.rateChartInputForm.value.endDate,
-        freightRate: this.rateChartInputForm.value.freightRate,
-        rateBasisCodeId: this.rateChartInputForm.value.rateBasisCodeId,
-        chargeTypeId: this.rateChartInputForm.value.chargeTypeId,
-        serviceId: this.rateChartInputForm.value.serviceId,
-        subServiceId: this.rateChartInputForm.value.subServiceId
-      }));
-      this.rateChartInputForm.reset();
-      this.fromGeoNameOptions = [];
-      this.toGeoNameOptions = [];
-      this.subServiceIdOptions = [];
-    }
-  }
-
   // Generic label lookup utility
   private getLabel(options: any[], id: any, fallback: string = ''): string {
+    // Handle array of IDs
+    if (Array.isArray(id)) {
+      if (id.length === 0) return fallback;
+      
+      const labels = id
+        .map(singleId => {
+          const item = options.find(opt => opt.value === singleId);
+          return item ? (item.label || item.name) : singleId?.toString();
+        })
+        .filter(label => label); // Remove any null/undefined values
+      
+      return labels.length > 0 ? labels.join(', ') : fallback;
+    }
+    
+    // Handle single ID
     const item = options.find(opt => opt.value === id);
     return item ? (item.label || item.name) : (id?.toString() || fallback);
   }
@@ -780,6 +884,30 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
+  ntLoadSubServiceIdOptions(serviceId: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!serviceId) {
+        this.ntSubServiceIdOptions = [];
+        this.ntRateChartInputForm.patchValue({ subServiceId: null });
+        resolve();
+        return;
+      }
+      const payload = {
+        sortBy: 'name',
+        sortOrder: 'asc',
+        filters: { serviceMasterId: { equals: serviceId } }
+      };
+      this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+        .subscribe((res: any) => {
+          this.ntSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({
+            label: item.name,
+            value: item.id
+          }));
+          resolve();
+        });
+    });
+  }
+
   serviceChangeListener() {
     this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
       this.loadSubServiceIdOptions(serviceId).then(() => {
@@ -787,6 +915,15 @@ export class ContractFormComponent implements OnInit {
       });
     });
   }
+
+  ntServiceChangeListener() {
+    this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
+      this.loadSubServiceIdOptions(serviceId).then(() => {
+        this.ntRateChartInputForm.patchValue({ subServiceId: null });
+      });
+    });
+  }
+  
 
   loadAllSubServices() {
     const payload = {
@@ -801,6 +938,37 @@ export class ContractFormComponent implements OnInit {
           value: item.id
         }));
       });
+  }
+
+  // Rate Chart Methods
+
+  addRateChart() {
+    if (this.rateChartInputForm.valid) {
+      const formValue = this.rateChartInputForm.value;
+      this.rateCharts.push(this.fb.group({
+        materialTypeId: [formValue.materialTypeId],
+        vehicleTypeId: [formValue.vehicleTypeId],
+        geoType: [formValue.geoType],
+        fromGeoName: [formValue.fromGeoName],
+        toGeoName: [formValue.toGeoName],
+        km: [formValue.km],
+        transitTime: [formValue.transitTime],
+        startDate: [formValue.startDate],
+        endDate: [formValue.endDate],
+        freightRate: [formValue.freightRate],
+        rateBasisCodeId: [formValue.rateBasisCodeId],
+        chargeTypeId: [formValue.chargeTypeId],
+        serviceId: [formValue.serviceId],
+        subServiceId: [formValue.subServiceId],
+        incrementRate: [formValue.incrementRate],
+        baseUomId: [formValue.baseUomId],
+        includingChargeType: [formValue.includingChargeType || []], // Ensure array
+      }));
+      this.rateChartInputForm.reset();
+      this.fromGeoNameOptions = [];
+      this.toGeoNameOptions = [];
+      this.subServiceIdOptions = [];
+    }
   }
 
   editRateChart(index: number) {
@@ -820,7 +988,10 @@ export class ContractFormComponent implements OnInit {
       rateBasisCodeId: rc.rateBasisCodeId,
       chargeTypeId: rc.chargeTypeId,
       serviceId: rc.serviceId,
-      subServiceId: null
+      subServiceId: null,
+      incrementRate: rc.incrementRate,
+      baseUomId: rc.baseUomId,
+      includingChargeType: rc.includingChargeType,
     });
     this.rateChartEditIndex = index;
     if (rc.serviceId) {
@@ -859,6 +1030,86 @@ export class ContractFormComponent implements OnInit {
     this.subServiceIdOptions = [];
     this.rateChartEditIndex = null;
   }
+
+  //ntratechart methods
+  addNtRateChart() {
+    if (this.ntRateChartInputForm.valid) {
+      const formValue = this.ntRateChartInputForm.value;
+      this.ntRateCharts.push(this.fb.group({
+        materialTypeId: [formValue.materialTypeId],
+        geoType: [formValue.geoType],
+        GeoName: [formValue.GeoName],
+        startDate: [formValue.startDate],
+        endDate: [formValue.endDate],
+        freightRate: [formValue.freightRate],
+        rateBasisCodeId: [formValue.rateBasisCodeId],
+        chargeTypeId: [formValue.chargeTypeId],
+        serviceId: [formValue.serviceId],
+        subServiceId: [formValue.subServiceId],
+        incrementRate: [formValue.incrementRate],
+        baseUomId: [formValue.baseUomId],
+        includingChargeType: [formValue.includingChargeType || []], // Ensure array
+      }));
+      this.ntRateChartInputForm.reset();
+      this.geoNameOptions = [];
+      this.ntSubServiceIdOptions = [];
+    }
+  }
+
+  editNtRateChart(index: number) {
+    this.tabularVisibility['ntRateCharts']= true;
+    const rc = this.ntRateCharts.at(index).value;
+    this.ntRateChartInputForm.patchValue({
+      materialTypeId: rc.materialTypeId,
+      geoType: rc.geoType,
+      GeoName: rc.GeoName,
+      startDate: rc.startDate,
+      endDate: rc.endDate,
+      freightRate: rc.freightRate,
+      rateBasisCodeId: rc.rateBasisCodeId,
+      chargeTypeId: rc.chargeTypeId,
+      serviceId: rc.serviceId,
+      subServiceId: null,
+      incrementRate: rc.incrementRate,
+      baseUomId: rc.baseUomId,
+      includingChargeType: rc.includingChargeType,
+    });
+    this.ntRateChartEditIndex = index;
+    if (rc.serviceId) {
+      this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
+        this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId });
+      });
+    }
+  }
+
+  updateNtRateChart() {
+    if (this.ntRateChartInputForm.valid && this.ntRateChartEditIndex !== null) {
+      this.ntRateCharts.at(this.ntRateChartEditIndex).patchValue(this.ntRateChartInputForm.value);
+      this.ntRateChartInputForm.reset();
+      this.geoNameOptions = [];
+      this.ntSubServiceIdOptions = [];
+      this.ntRateChartEditIndex = null;
+    }
+  }
+
+  deleteNtRateChart(index: number) {
+    this.ntRateCharts.removeAt(index);
+    if (this.ntRateChartEditIndex === index) {
+      this.ntRateChartInputForm.reset();
+      this.geoNameOptions = [];
+      this.ntSubServiceIdOptions = [];
+      this.ntRateChartEditIndex = null;
+    }
+  }
+
+  cancelNtRateChartEdit() {
+    this.ntRateChartInputForm.reset();
+    this.geoNameOptions = [];
+    this.ntSubServiceIdOptions = [];
+    this.ntRateChartEditIndex = null;
+  }
+
+  // Update Liability
 
   editLiability(index: number) {
     this.tabularVisibility['liabilities']= true;
@@ -899,6 +1150,8 @@ export class ContractFormComponent implements OnInit {
     this.rateChartInputForm.reset();
     this.liabilitiesInputForm.reset();
     this.rateCharts.clear();
+    this.ntRateChartInputForm.reset();
+    this.ntRateCharts.clear();
     this.liabilities.clear();
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
@@ -915,6 +1168,7 @@ export class ContractFormComponent implements OnInit {
   getVehicleLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
   getRateBasisLabel(id: number): string { return this.getLabel(this.rateBasisCodeOptions, id); }
   getChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
+  getIncludingChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
   getServiceLabel(id: number): string { return this.getLabel(this.serviceIdOptions, id); }
   getSubServiceLabel(id: number): string {
     let item = this.subServiceIdOptions.find(m => m.value === id);
@@ -927,6 +1181,7 @@ export class ContractFormComponent implements OnInit {
   getVehicleTypeLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
   getGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
   getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
+  getGeoNameLabel(val: string): string { return this.getLabel(this.geoNameOptions, val); }
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
   getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
   getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
