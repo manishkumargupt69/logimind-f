@@ -8,8 +8,8 @@ import { SupportTicketFormComponent } from "./support-ticket/support-ticket-form
 import { ProcessMasterComponent } from "./process-master/process-master.component";
 import { ProcessFormComponent } from "./process-master/process-form/process-form.component";
 import { SubProcessFormComponent } from "./process-master/sub-process-form/sub-process-form.component";
-import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
-import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
+// import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
+// import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
 export const PROCESS_ROUTES: Routes = [
     {
@@ -59,14 +59,14 @@ export const PROCESS_ROUTES: Routes = [
         data: { breadcrumb: 'Process/Sub Process Form' },
         component: SubProcessFormComponent
     },
-    {
-        path: 'bulk-upload',
-        data: { breadcrumb: 'Bulk Upload' },
-        component: BulkUploadComponent
-    },
-    {
-        path: 'bulk-upload/bulkupload-form',
-        data: { breadcrumb: 'Bulk Upload Form' },
-        component: BulkuploadFormComponent
-    }
+    // {
+    //     path: 'bulk-upload',
+    //     data: { breadcrumb: 'Bulk Upload' },
+    //     component: BulkUploadComponent
+    // },
+    // {
+    //     path: 'bulk-upload/bulkupload-form',
+    //     data: { breadcrumb: 'Bulk Upload Form' },
+    //     component: BulkuploadFormComponent
+    // }
 ]
