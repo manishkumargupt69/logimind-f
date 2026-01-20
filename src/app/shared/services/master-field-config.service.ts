@@ -9262,7 +9262,8 @@ export class MasterFieldConfigService {
                 editable: false
               },
               placeholder: 'Latitude',
-              readOnly: true
+              readOnly: true,
+              specialCase: '.'
             },
             {
               name: 'longitude',
@@ -9273,7 +9274,8 @@ export class MasterFieldConfigService {
                 editable: false
               },
               placeholder: 'Longitude',
-              readOnly: true
+              readOnly: true,
+              specialCase: '.'
             },
             {
               name: 'googleLocation',
