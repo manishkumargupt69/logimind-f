@@ -26,7 +26,7 @@ import { CommonModule } from '@angular/common';
   (click)="pageClicked(p)"
   [class.p-button-info]="p === currentPage"
   [class.p-button-secondary]="p !== currentPage"
-  class="p-button-sm"
+  class="p-button-sm pagination-nav-btn"
 ></button>
 
 
@@ -37,7 +37,7 @@ import { CommonModule } from '@angular/common';
         pButton
         label="..."
         disabled
-        class="p-button-sm p-button-text"
+        class="p-button-sm p-button-text pagination-nav-btn"
       ></button>
     </ng-template>
   </ng-container>
@@ -72,9 +72,6 @@ import { CommonModule } from '@angular/common';
   opacity: 0.7;
   cursor: default;
   pointer-events: none;
-    color: var(--topbar-menu-button-text-color);
-    background: var(--topbar-menu-button-bg);
-    border: 1px solid var(--topbar-menu-button-bg);
 }
 
     }
