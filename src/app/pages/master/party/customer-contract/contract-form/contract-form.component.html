@@ -97,175 +97,379 @@
         </div>
     </div>
 
-    <!-- Rate Charts Section -->
-    <div class="tabular-field-container mt-2">
-        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
-            (click)="toggleTabularVisibility('rateCharts')">
-            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
-                <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>Rate Charts</span>
-                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
-            </div>
-        </div>
 
-        <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
-            [formGroup]="rateChartInputForm">
-            <!-- Rate Chart Inputs -->
-            <div class="form-field col-span-3">
-                <label for="serviceId" class="form-label">Service</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="serviceId"
-                    [options]="serviceIdOptions" optionLabel="label" optionValue="value" placeholder="Select Service"
-                    class="form-dropdown"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="subServiceId" class="form-label">Sub Service</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="subServiceId"
-                    [options]="subServiceIdOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Sub Service" class="form-dropdown"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="materialTypeId" class="form-label">Material Type</label>
-                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly"
-                    formControlName="materialTypeId" [options]="materialTypes" optionLabel="label" optionValue="value"
-                    placeholder="Select Material Type" class="form-dropdown"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="vehicleTypeId" class="form-label">Vehicle Type</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vehicleTypeId"
-                    [options]="vehicleTypes" optionLabel="label" optionValue="value" placeholder="Select Vehicle Type"
-                    class="form-dropdown"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="geoType" class="form-label">Geo Type</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="geoType"
-                    [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true"
-                    placeholder="Select Geo Type" class="form-dropdown"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="fromGeoName" class="form-label">From Geo Name</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="fromGeoName"
-                    [options]="fromGeoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
-                    placeholder="Select From Geo Name" class="form-dropdown"
-                    (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="toGeoName" class="form-label">To Geo Name</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="toGeoName"
-                    [options]="toGeoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
-                    placeholder="Select To Geo Name" class="form-dropdown"
-                    (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="km" class="form-label">KMs</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km" type="number"
-                    step="0.01" min="0" class="form-input" placeholder="KMs" />
-            </div>
-            <div class="form-field col-span-3">
-                <label for="transitTime" class="form-label">Transit Time(hrs.)</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="transitTime"
-                    type="number" step="0.01" min="0" class="form-input" placeholder="Transit Time" />
-            </div>
-            <div class="form-field col-span-3">
-                <label for="startDate" class="form-label">Start Date</label>
-                <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
-                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly"
-                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
-                            'width': '100%'
-                            }">
-                </p-datepicker>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="endDate" class="form-label">End Date</label>
-                <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy" placeholder="Select End Date"
-                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
-                    [readonlyInput]="isReadOnly" [style]="{
-                            'width': '100%'
-                            }">
-                </p-datepicker>
-            </div>
-            <div class="form-field col-span-3">
-                <label for="chargeTypeId" class="form-label">Charge Type</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeTypeId"
-                    [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Charge Type" class="form-dropdown"></p-dropdown>
-            </div>
-
-            <div class="form-field col-span-3">
-                <label for="freightRate" class="form-label">Freight Rate</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="freightRate"
-                    type="number" step="0.01" min="0" class="form-input" placeholder="Freight Rate" />
-            </div>
-
-            <div class="form-field col-span-3">
-                <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rateBasisCodeId"
-                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Rate Basis" class="form-dropdown col-span-3"></p-dropdown>
-            </div>
-
-            <div class="form-actions col-span-3">
-                <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
-                    [disabled]="rateChartInputForm.invalid"
-                    (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
-                    {{ rateChartEditIndex !== null ? 'Update' : 'Add' }}
-                </button>
-                <button *ngIf="!isReadOnly && rateChartEditIndex !== null" pButton type="button"
-                    class="p-button p-button-secondary ml-2" (click)="cancelRateChartEdit()">
-                    Cancel
-                </button>
-            </div>
-        </div>
-
-        <div class="tabular-table-container mt-4">
-            <p-table [value]="rateCharts.controls">
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th>Service</th>
-                        <th>Sub Service</th>
-                        <th>Material Type</th>
-                        <th>Vehicle Type</th>
-                        <th>Geo Type</th>
-                        <th>From Geo Name</th>
-                        <th>To Geo Name</th>
-                        <th>KMs</th>
-                        <th>Transit Time (hrs.)</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Rate Basis</th>
-                        <th>Charge Type</th>
-                        <th>Freight Rate</th>
-                        <th>Actions</th>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-rate let-i="rowIndex">
-                    <tr>
-                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
-                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
-                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
-                        <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
-                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
-                        <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
-                        <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
-                        <td>{{ rate.value.km }}</td>
-                        <td>{{ rate.value.transitTime }}</td>
-                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
-                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
-                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
-                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
-                        <td>{{ rate.value.freightRate }}</td>
-                        <td>
-                            <div class="action-btn-group">
-                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-blue"
-                                    (click)="editRateChart(i)"><i class="pi pi-pencil"></i></button>
-                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-red"
-                                    (click)="deleteRateChart(i)"><i class="pi pi-trash"></i></button>
+    <!-- Transport Rate Charts Section -->
+    <ng-container>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
+            <p-tabView>
+                <!-- Transport Rate Charts Tab -->
+                <p-tabPanel header="Transport Rate Charts">
+                    <div class="tabular-field-container">
+                        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+                            (click)="toggleTabularVisibility('rateCharts')">
+                            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                                <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                                <span>Transport Rate Charts</span>
+                                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
-                        </td>
-                    </tr>
-                </ng-template>
-            </p-table>
+                        </div>
+
+                        <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
+                            [formGroup]="rateChartInputForm">
+                            <!-- Rate Chart Inputs -->
+                            <div class="form-field col-span-3">
+                                <label for="serviceId" class="form-label">Service</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="serviceId"
+                                    [options]="serviceIdOptions" optionLabel="label" optionValue="value" placeholder="Select Service"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="subServiceId" class="form-label">Sub Service</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="subServiceId"
+                                    [options]="subServiceIdOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Sub Service" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="materialTypeId" class="form-label">Material Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly"
+                                    formControlName="materialTypeId" [options]="materialTypes" optionLabel="label" optionValue="value"
+                                    placeholder="Select Material Type" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="vehicleTypeId" class="form-label">Vehicle Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="vehicleTypeId"
+                                    [options]="vehicleTypes" optionLabel="label" optionValue="value" placeholder="Select Vehicle Type"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="geoType" class="form-label">Geo Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="geoType"
+                                    [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true"
+                                    placeholder="Select Geo Type" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="fromGeoName" class="form-label">From Geo Name</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="fromGeoName"
+                                    [options]="fromGeoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
+                                    placeholder="Select From Geo Name" class="form-dropdown"
+                                    (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="toGeoName" class="form-label">To Geo Name</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="toGeoName"
+                                    [options]="toGeoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
+                                    placeholder="Select To Geo Name" class="form-dropdown"
+                                    (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="km" class="form-label">KMs</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km" type="number"
+                                    step="0.01" min="0" class="form-input" placeholder="KMs" />
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="transitTime" class="form-label">Transit Time(hrs.)</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="transitTime"
+                                    type="number" step="0.01" min="0" class="form-input" placeholder="Transit Time" />
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
+                                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                                            'width': '100%'
+                                            }">
+                                </p-datepicker>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy" placeholder="Select End Date"
+                                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                                    [readonlyInput]="isReadOnly" [style]="{
+                                            'width': '100%'
+                                            }">
+                                </p-datepicker>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="chargeTypeId" class="form-label">Charge Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeTypeId"
+                                    [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Charge Type" class="form-dropdown"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="freightRate" class="form-label">Freight Rate</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="freightRate"
+                                    type="number" step="0.01" min="0" class="form-input" placeholder="Freight Rate" />
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rateBasisCodeId"
+                                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Rate Basis" class="form-dropdown col-span-3"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="incrementRate" class="form-label">Increment Rate</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="incrementRate"
+                                    type="number" step="0.01" min="0" class="form-input" placeholder="Increment Rate" />
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="baseUomId" class="form-label">Increment Base</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="baseUomId"
+                                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Increment Base" class="form-dropdown"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="includingChargeType" class="form-label">Including Charge Type</label>
+                                <p-multi-select [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="includingChargeType"
+                                    [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Including Charge Type" class="form-dropdown col-span-3"></p-multi-select>
+                            </div>
+
+                            <div class="form-actions col-span-3">
+                                <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+                                    [disabled]="rateChartInputForm.invalid"
+                                    (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
+                                    {{ rateChartEditIndex !== null ? 'Update' : 'Add' }}
+                                </button>
+                                <button *ngIf="!isReadOnly && rateChartEditIndex !== null" pButton type="button"
+                                    class="p-button p-button-secondary ml-2" (click)="cancelRateChartEdit()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tabular-table-container mt-4">
+                            <p-table [value]="rateCharts.controls">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Sub Service</th>
+                                        <th>Material Type</th>
+                                        <th>Vehicle Type</th>
+                                        <th>Geo Type</th>
+                                        <th>From Geo Name</th>
+                                        <th>To Geo Name</th>
+                                        <th>KMs</th>
+                                        <th>Transit Time (hrs.)</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Rate Basis</th>
+                                        <th>Charge Type</th>
+                                        <th>Freight Rate</th>
+                                        <th>Increment Rate</th>
+                                        <th>Increment Base</th>
+                                        <th>Including Charge Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-rate let-i="rowIndex">
+                                    <tr>
+                                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
+                                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
+                                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
+                                        <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
+                                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
+                                        <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
+                                        <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
+                                        <td>{{ rate.value.km }}</td>
+                                        <td>{{ rate.value.transitTime }}</td>
+                                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
+                                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
+                                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
+                                        <td>{{ rate.value.freightRate }}</td>
+                                        <td>{{ rate.value.incrementRate }}</td>
+                                        <td>{{ getRateBasisLabel(rate.value.baseUomId) }}</td>
+                                        <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
+                                        <td>
+                                            <div class="action-btn-group">
+                                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-blue"
+                                                    (click)="editRateChart(i)"><i class="pi pi-pencil"></i></button>
+                                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-red"
+                                                    (click)="deleteRateChart(i)"><i class="pi pi-trash"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </p-tabPanel>
+
+                <!-- Non Transport Rate Charts Tab -->
+                <p-tabPanel header="Non Transport Rate Charts">
+                    <div class="tabular-field-container">
+                        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+                            (click)="toggleTabularVisibility('ntRateCharts')">
+                            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                                <i class="pi" [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                                <span>Non Transport Rate Charts</span>
+                                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+                            </div>
+                        </div>
+
+                        <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']" class="tabular-input-form"
+                            [formGroup]="ntRateChartInputForm">
+                            <!-- Rate Chart Inputs -->
+                            <div class="form-field col-span-3">
+                                <label for="serviceId" class="form-label">Service</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="serviceId"
+                                    [options]="serviceIdOptions" optionLabel="label" optionValue="value" placeholder="Select Service"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="subServiceId" class="form-label">Sub Service</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="subServiceId"
+                                    [options]="subServiceIdOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Sub Service" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="materialTypeId" class="form-label">Material Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [showClear]="true" [readonly]="isReadOnly"
+                                    formControlName="materialTypeId" [options]="materialTypes" optionLabel="label" optionValue="value"
+                                    placeholder="Select Material Type" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="geoType" class="form-label">Geo Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="geoType"
+                                    [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true"
+                                    placeholder="Select Geo Type" class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="GeoName" class="form-label">Geo Name</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="GeoName"
+                                    [options]="geoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
+                                    placeholder="Select Geo Name" class="form-dropdown"
+                                    (onFilter)="onGeoNameDropdownTypeahead($event)"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
+                                    placeholder="Select Start Date" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                                            'width': '100%'
+                                            }">
+                                </p-datepicker>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy" placeholder="Select End Date"
+                                    class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                                    [readonlyInput]="isReadOnly" [style]="{
+                                            'width': '100%'
+                                            }">
+                                </p-datepicker>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="chargeTypeId" class="form-label">Charge Type</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeTypeId"
+                                    [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Charge Type" class="form-dropdown"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="freightRate" class="form-label">Freight Rate</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="freightRate"
+                                    type="number" step="0.01" min="0" class="form-input" placeholder="Freight Rate" />
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rateBasisCodeId"
+                                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Rate Basis" class="form-dropdown col-span-3"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="incrementRate" class="form-label">Increment Rate</label>
+                                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="incrementRate"
+                                    type="number" step="0.01" min="0" class="form-input" placeholder="Increment Rate" />
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="baseUomId" class="form-label">Increment Base</label>
+                                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="baseUomId"
+                                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Increment Base" class="form-dropdown"></p-dropdown>
+                            </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="includingChargeType" class="form-label">Including Charge Type</label>
+                                <p-multi-select [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="includingChargeType"
+                                    [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                    placeholder="Select Including Charge Type" class="form-dropdown col-span-3"></p-multi-select>
+                            </div>
+
+                            <div class="form-actions col-span-3">
+                                <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+                                    [disabled]="ntRateChartInputForm.invalid"
+                                    (click)="ntRateChartEditIndex !== null ? updateNtRateChart() : addNtRateChart()">
+                                    {{ ntRateChartEditIndex !== null ? 'Update' : 'Add' }}
+                                </button>
+                                <button *ngIf="!isReadOnly && ntRateChartEditIndex !== null" pButton type="button"
+                                    class="p-button p-button-secondary ml-2" (click)="cancelNtRateChartEdit()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tabular-table-container mt-4">
+                            <p-table [value]="ntRateCharts.controls">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Sub Service</th>
+                                        <th>Material Type</th>
+                                        <th>Geo Type</th>
+                                        <th>Geo Name</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Rate Basis</th>
+                                        <th>Charge Type</th>
+                                        <th>Freight Rate</th>
+                                        <th>Increment Rate</th>
+                                        <th>Increment Base</th>
+                                        <th>Including Charge Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-rate let-i="rowIndex">
+                                    <tr>
+                                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
+                                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
+                                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
+                                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
+                                        <td>{{ getGeoNameLabel(rate.value.geoName) }}</td>
+                                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
+                                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
+                                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                                        <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
+                                        <td>{{ rate.value.freightRate }}</td>
+                                        <td>{{ rate.value.incrementRate }}</td>
+                                        <td>{{ getRateBasisLabel(rate.value.baseUomId) }}</td>
+                                        <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
+                                        <td>
+                                            <div class="action-btn-group">
+                                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-blue"
+                                                    (click)="editNtRateChart(i)"><i class="pi pi-pencil"></i></button>
+                                                <button *ngIf="!isReadOnly" pButton type="button" class="action-btn action-btn-red"
+                                                    (click)="deleteNtRateChart(i)"><i class="pi pi-trash"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </p-tabPanel>
+            </p-tabView>
         </div>
-    </div>
+    </ng-container>
+
 
     <!-- Liabilities Section -->
     <div class="tabular-field-container mt-8">
