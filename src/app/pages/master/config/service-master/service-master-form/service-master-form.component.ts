@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
@@ -15,22 +15,27 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
   selector: 'app-service-master-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, primeNgModules],
   templateUrl: './service-master-form.component.html',
   styleUrl: './service-master-form.component.scss'
 })
 export class ServiceMasterFormComponent implements OnInit {
   public isEditMode = false;
   viewOnly = false;
+  subServiceNameOptions: any[] = [];
+
+  constructor(private cdr: ChangeDetectorRef, private utilityService: UtilityService) {}
 
   private commonFunctionService = inject(CommonFunctionService);
   // Centralized API endpoints
   endpoints = {
     searchService: 'service/search-service',
+    searchItems: 'item/search-item',
     quickCode: 'quick/search-generalCode',
     addSubService: 'subService/add-subService',
     updateSubService: 'subService/update-subService',
@@ -98,7 +103,6 @@ export class ServiceMasterFormComponent implements OnInit {
     this.router.navigate(['/master/config/service']);
   }
   errorMessage: string = '';
-  private utilityService = inject(UtilityService);
   selectedServiceSubServices: any[] = [];
   editingSubService: any = null;
   private http = inject(HttpClient);
@@ -134,6 +138,7 @@ export class ServiceMasterFormComponent implements OnInit {
 
   ngOnInit(): void {
     // Detect viewOnly mode from navigation state
+    this.loadSubServiceOptions();
     const nav = window.history.state;
     if (nav && nav.viewOnly) {
       this.viewOnly = true;
@@ -145,6 +150,7 @@ export class ServiceMasterFormComponent implements OnInit {
       // Set the dropdown selection if serviceMasterId is present
       if (formData.serviceMasterId) {
         this.model.serviceId = formData.serviceMasterId;
+        this.model.serviceNameId= nav?.row?.serviceNameId;
         this.isEditMode = true;
       }
       // If subServices is present in formData, use it
@@ -182,6 +188,18 @@ export class ServiceMasterFormComponent implements OnInit {
     });
   }
 
+  loadSubServiceOptions() {
+    const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
+        this.http.post(`${environment.baseUrl}${this.endpoints.searchItems}`, payload).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.subServiceNameOptions = arr.map((s: any) => ({
+                id: s.id,
+                codeValue: s.nameCode,
+                description: s.description
+            }));
+        });
+  }
+
   onServiceChange() {
     // Find selected service and set its subservices
     const selected = this.optionsMap['serviceId'].find((s: any) => s.id === this.model.serviceId);
@@ -198,13 +216,53 @@ export class ServiceMasterFormComponent implements OnInit {
     // Validation: Only add new row if previous row is filled
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
-      if (!last.name || !last.description) {
+      if (!last.subServiceNameId || !last.description) {
         this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
         return;
       }
     }
-    this.selectedServiceSubServices.push({ name: '', description: '', editing: true });
+    this.selectedServiceSubServices.push({ subServiceNameId: '', name:'', description: '', editing: true });
     this.editingSubService = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
+  }
+
+  onSubServiceNameChange(sub: any) {
+    //check model.serviceId and subServiceNameId cant be same 
+    if (this.model.serviceNameId === sub.subServiceNameId) {
+      this.utilityService.openSnackBar('Service and subservice cannot be the same.');
+      setTimeout(() => {
+        sub.subServiceNameId = '';
+        sub.name = '';
+        sub.description = '';
+        this.cdr.detectChanges();
+      }, 1);
+      return;
+    }
+    // Check for duplicate in other rows
+    const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subServiceNameId && s.subServiceNameId === sub.subServiceNameId);
+    if (isDuplicate) {
+      this.utilityService.openSnackBar('Duplicate subservice not allowed.');
+      setTimeout(() => {
+        sub.subServiceNameId = '';
+        sub.name = '';
+        sub.description = '';
+        this.cdr.detectChanges();
+      }, 1);
+      return;
+    }else{
+      //set description based on subServiceNameId
+      const found = this.subServiceNameOptions.find((s: any) => s.id === sub.subServiceNameId);
+      if(found){
+        sub.description = found.description || '';
+        sub.name = found.codeValue || '';
+        this.cdr.detectChanges();
+      }else{
+        setTimeout(() => {
+        sub.name = '';
+        sub.description = '';
+        this.cdr.detectChanges();
+      }, 1);
+      }
+    }
   }
 
   editSubServiceRow(sub: any) {
@@ -213,23 +271,24 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   saveSubServiceEdit(sub: any) {
-    if (!sub.name || sub.name.trim() === '') {
-      this.utilityService.openSnackBar('Please enter a name for the subservice.');
+    if (!sub.subServiceNameId) {
+      this.utilityService.openSnackBar('Please Select subservice.');
       return;
     }
-    // Check for duplicate name (case-insensitive, trimmed) in other rows
-    const nameToCheck = sub.name.trim().toLowerCase();
-    const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
+    // Check for duplicate in other rows
+    const nameToCheck = sub.subServiceNameId;
+    const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subServiceNameId && s.subServiceNameId === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.openSnackBar('Duplicate subservice name is not allowed.');
+      this.utilityService.openSnackBar('Duplicate subservice not allowed.');
       return;
     }
     if (!sub.id) {
       // New subservice, call API
       const url = environment.baseUrl + this.endpoints.addSubService;
       const payload = {
-        name: sub.name,
+        subServiceNameId: sub.subServiceNameId,
         description: sub.description,
+        name: sub.name,
         serviceMasterId: this.model.serviceId
       };
       this.http.post(url, payload).subscribe((response: any) => {
@@ -244,8 +303,9 @@ export class ServiceMasterFormComponent implements OnInit {
       // Existing subservice, call update API
       const url = environment.baseUrl + `${this.endpoints.updateSubService}/${sub.id}`;
       const payload = {
-        name: sub.name,
+        subServiceNameId: sub.subServiceNameId,
         description: sub.description,
+        name: sub.name,
         serviceMasterId: this.model.serviceId
       };
       this.http.put(url, payload).subscribe(() => {

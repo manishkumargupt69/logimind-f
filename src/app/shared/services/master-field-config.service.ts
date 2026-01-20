@@ -6356,7 +6356,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 12 Main St, Apt 4C',
               specialCase: "-./#&, ()'"
             },
-                        {
+            {
               name: 'locationName',
               label: 'Location Name',
               colClass: 'col-span-3',
@@ -17323,7 +17323,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
                   required: 'Development URL is required',
@@ -17341,7 +17341,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
                   required: 'Staging URL is required',
@@ -17359,7 +17359,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
                   required: 'Production URL is required',
@@ -17377,7 +17377,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
                   required: 'Frontend technology is required',
@@ -17395,7 +17395,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
                   required: 'Backend technology is required',
@@ -17413,10 +17413,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Database technology is required',
+                  required: false,
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -17431,10 +17428,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Contact person is required',
+                  required: false,
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -17477,11 +17471,11 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'process',
+              name: 'processId',
               label: 'Process',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
@@ -17490,16 +17484,24 @@ export class MasterFieldConfigService {
                   required: 'Process is required',
                 }
               },
-              specialCase: '-_/ .',
-              transformType: 'capitalizeWithNumbers',
-              placeholder: 'e.g. Onboarding'
+              options: {
+                type: 'dynamic',
+                endpoint: 'process/search-process',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select process'
             },
             {
-              name: 'subProcess',
+              name: 'subProcessId',
               label: 'Sub Process',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
@@ -17508,62 +17510,101 @@ export class MasterFieldConfigService {
                   required: 'Sub process is required',
                 }
               },
-              specialCase: '-_/ .',
-              transformType: 'capitalizeWithNumbers',
+              options: {
+                type: 'dependent',
+                endpoint: 'sub-Process/search-sub-Process',
+                parentField: 'processId',
+                optionLabel: 'name',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                }
+              },
               placeholder: 'e.g. User Creation'
             },
             {
               name: 'L1SupportPerson',
               label: 'L1 Support Person',
               colClass: 'col-span-3',
+              cantSame: ['L2SupportPerson', 'L3SupportPerson'],
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
                   required: 'L1 support person is required',
+                  cantSame: 'L1 Support Person cannot be the same as L2 or L3 Support Person'
                 }
               },
-              specialCase: '-_/ .',
-              transformType: 'capitalizeWithNumbers',
-              placeholder: 'e.g. Support1'
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select L1 Support Person',
             },
             {
               name: 'L2SupportPerson',
               label: 'L2 Support Person',
               colClass: 'col-span-3',
+              cantSame: ['L1SupportPerson', 'L3SupportPerson'],
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
                   required: 'L2 support person is required',
+                  cantSame: 'L2 Support Person cannot be the same as L1 or L3 Support Person'
                 }
               },
-              specialCase: '-_/ .',
-              transformType: 'capitalizeWithNumbers',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
               placeholder: 'e.g. Support2'
             },
             {
               name: 'L3SupportPerson',
               label: 'L3 Support Person',
+              cantSame: ['L2SupportPerson', 'L1SupportPerson'],
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
                   required: 'L3 support person is required',
+                  cantSame: 'L3 Support Person cannot be the same as L1 or L2 Support Person'
                 }
               },
-              specialCase: '-_/ .',
-              transformType: 'capitalizeWithNumbers',
+              options: {
+                type: 'dynamic',
+                endpoint: 'user/search-user',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
               placeholder: 'e.g. Support3'
             },
             {
@@ -17573,6 +17614,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
+                step: 'any',
                 validations: {
                   required: true,
                   min: 0,
@@ -17583,6 +17625,7 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'numbers-only',
+              specialCase: '.',
               placeholder: 'e.g. 2'
             },
             {
@@ -17591,18 +17634,18 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                step: 'any',
                 editable: true,
                 validations: {
                   required: true,
                   min: 0,
-                  pattern: '^\\d+$'
                 },
                 errorMessages: {
                   required: 'L2 resolution time is required',
                   min: 'L2 resolution time must be at least 0',
-                  pattern: 'L2 resolution time must be a valid number'
                 }
               },
+              specialCasse: '.',
               transformType: 'numbers-only',
               placeholder: 'e.g. 4'
             },
@@ -17612,6 +17655,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                step: 'any',
                 editable: true,
                 validations: {
                   required: true,
