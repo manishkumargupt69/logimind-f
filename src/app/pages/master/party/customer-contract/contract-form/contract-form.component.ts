@@ -864,7 +864,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) {
         this.subServiceIdOptions = [];
-        this.rateChartInputForm.patchValue({ subServiceId: null });
+        // this.rateChartInputForm.patchValue({ subServiceId: null });
         resolve();
         return;
       }
@@ -888,7 +888,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) {
         this.ntSubServiceIdOptions = [];
-        this.ntRateChartInputForm.patchValue({ subServiceId: null });
+        // this.ntRateChartInputForm.patchValue({ subServiceId: null });
         resolve();
         return;
       }
@@ -912,14 +912,16 @@ export class ContractFormComponent implements OnInit {
     this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
       this.loadSubServiceIdOptions(serviceId).then(() => {
         this.rateChartInputForm.patchValue({ subServiceId: null });
+        this.cdr.markForCheck();
       });
     });
   }
 
   ntServiceChangeListener() {
     this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      this.loadSubServiceIdOptions(serviceId).then(() => {
+      this.ntLoadSubServiceIdOptions(serviceId).then(() => {
         this.ntRateChartInputForm.patchValue({ subServiceId: null });
+        this.cdr.markForCheck();
       });
     });
   }
@@ -997,6 +999,7 @@ export class ContractFormComponent implements OnInit {
     if (rc.serviceId) {
       this.loadSubServiceIdOptions(rc.serviceId).then(() => {
         this.rateChartInputForm.patchValue({ subServiceId: rc.subServiceId });
+        this.cdr.markForCheck();
       });
     }
   }
@@ -1078,6 +1081,7 @@ export class ContractFormComponent implements OnInit {
     if (rc.serviceId) {
       this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
         this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId });
+        this.cdr.markForCheck();
       });
     }
   }
