@@ -1,3 +1,70 @@
+<!-- View Mode Information (only shown in view mode) -->
+<div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-4">
+  <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket Information</h3>
+  <div class="grid grid-cols-12 gap-4">
+    
+    <!-- Ticket Number -->
+    <div class="col-span-3">
+      <label class="form-label font-semibold text-gray-600">Ticket Number</label>
+      <p class="mt-1 text-gray-900">{{ ticketNumber || 'N/A' }}</p>
+    </div>
+
+    <!-- Status -->
+    <div class="col-span-3">
+      <label class="form-label font-semibold text-gray-600">Status</label>
+      <p class="mt-1">
+        <span class="px-3 py-1 rounded-full text-sm font-medium"
+              [ngClass]="{
+                'bg-green-100 text-green-800': statusName === 'Assigned',
+                'bg-yellow-100 text-yellow-800': statusName === 'Open',
+                'bg-blue-100 text-blue-800': statusName === 'In Progress',
+                'bg-gray-100 text-gray-800': statusName === 'Closed',
+                'bg-purple-100 text-purple-800': statusName === 'Resolved'
+              }">
+          {{ statusName }}
+        </span>
+      </p>
+    </div>
+
+    <!-- Assigned To -->
+    <div class="col-span-3">
+      <label class="form-label font-semibold text-gray-600">Assigned To</label>
+      <p class="mt-1 text-gray-900">{{ assignedToName }}</p>
+    </div>
+
+    <!-- Due Date -->
+    <div class="col-span-3" *ngIf="ticketDetails?.dueDate">
+      <label class="form-label font-semibold text-gray-600">Due Date</label>
+      <p class="mt-1 text-gray-900">{{ formatDate(ticketDetails.dueDate) }}</p>
+    </div>
+
+    <!-- Created By -->
+    <div class="col-span-3" *ngIf="ticketDetails?.createdBy">
+      <label class="form-label font-semibold text-gray-600">Created By</label>
+      <p class="mt-1 text-gray-900">{{ ticketDetails.createdBy }}</p>
+    </div>
+
+    <!-- Created At -->
+    <div class="col-span-3" *ngIf="ticketDetails?.createdAt">
+      <label class="form-label font-semibold text-gray-600">Created At</label>
+      <p class="mt-1 text-gray-900">{{ formatDate(ticketDetails.createdAt) }}</p>
+    </div>
+
+    <!-- Resolved By -->
+    <div class="col-span-3" *ngIf="ticketDetails?.resolvedById">
+      <label class="form-label font-semibold text-gray-600">Resolved By</label>
+      <p class="mt-1 text-gray-900">{{ ticketDetails.resolvedById }}</p>
+    </div>
+
+    <!-- Resolved At -->
+    <div class="col-span-3" *ngIf="ticketDetails?.resolvedAt">
+      <label class="form-label font-semibold text-gray-600">Resolved At</label>
+      <p class="mt-1 text-gray-900">{{ formatDate(ticketDetails.resolvedAt) }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Main Form -->
 <form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
@@ -87,6 +154,7 @@
       </div>
     </div>
   </div>
+
   <!-- File Upload Section -->
   <div *ngIf="true" class="mt-8">
     <app-simple-document-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
@@ -95,6 +163,104 @@
     </app-simple-document-upload>
   </div>
 </form>
+
+<!-- History Section (only shown in view mode) -->
+<div *ngIf="isReadOnly && ticketHistory && ticketHistory.length > 0" class="card w-full mt-4 p-8">
+  <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket History</h3>
+  <div class="overflow-x-auto">
+    <table class="min-w-full bg-white border border-gray-200">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm border-b">Changed By</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Changed At</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Changes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let historyItem of ticketHistory; let i = index" 
+            [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}"
+            class="hover:bg-blue-50 transition-colors">
+          <td class="px-4 py-3 text-sm text-gray-900 border-b">
+            {{ historyItem.changedByUser?.nameCode || historyItem.changedByName || 'Unknown User' }}
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-600 border-b whitespace-nowrap">
+            {{ formatDate(historyItem.changedAt) }}
+          </td>
+          <td class="px-2 py-2 text-sm border-b">
+            <button pButton type="button" 
+                    label="View Changes" 
+                    icon="pi pi-eye"
+                    class="p-button-"
+                    (click)="openHistoryDialog(historyItem.changes)">
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- History Changes Dialog -->
+<div *ngIf="showHistoryDialog" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[80vh] overflow-hidden">
+    <!-- Dialog Header -->
+    <div class="flex justify-between items-center p-6 border-b">
+      <h3 class="text-xl font-semibold text-gray-900">Change Details</h3>
+      <button (click)="closeHistoryDialog()" 
+              class="text-gray-400 hover:text-gray-600 transition-colors">
+        <i class="pi pi-times text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Dialog Content -->
+    <div class="p-6 overflow-y-auto max-h-[60vh]">
+      <div *ngIf="selectedHistoryChanges.length > 0" class="overflow-x-auto">
+        <table class="min-w-full bg-white border border-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-4 py-3 text-left text-sm font-semibold border-b">Field</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold border-b">From</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold border-b">To</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let change of selectedHistoryChanges; let i = index"
+                [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}">
+              <td class="px-4 py-3 text-sm font-medium border-b">
+                {{ change.field }}
+              </td>
+              <td class="px-4 py-3 text-sm border-b">
+                <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">
+                  {{ change.from }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">
+                <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">
+                  {{ change.to }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="selectedHistoryChanges.length === 0" class="text-center py-8 text-gray-500">
+        No changes to display
+      </div>
+    </div>
+
+    <!-- Dialog Footer -->
+    <div class="flex justify-end p-6 border-t bg-gray-50">
+      <button pButton type="button" 
+              label="Close" 
+              icon="pi pi-times"
+              class="p-button-secondary"
+              (click)="closeHistoryDialog()">
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Action Buttons -->
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
   <div class="flex gap-2">
     <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"

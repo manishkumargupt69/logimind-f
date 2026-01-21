@@ -383,6 +383,7 @@ body .p-button.p-button-icon-only {
     .p-datatable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
       color: var(--topbar-item-text-color)!important;
+      white-space: nowrap!important;
     }
     
     // Frozen columns header
@@ -543,6 +544,7 @@ table {
     .p-datatable-responsive .p-datatable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
       color: var(--topbar-item-text-color)!important;
+      white-space: nowrap!important;
     }
   }
   
