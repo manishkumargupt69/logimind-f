@@ -778,3 +778,6 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
     DELETE: `sub-Process/delete-sub-Process`,
     GET_DETAIL: `sub-Process/details-sub-Process`
 }
+export const BULK_UPLOAD_ENDPOINTS ={
+    UPLOAD: `bulkUpload/upload-excel`
+}
