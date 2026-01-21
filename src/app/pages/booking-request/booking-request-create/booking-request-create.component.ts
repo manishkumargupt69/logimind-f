@@ -1053,7 +1053,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingBranch:{select: { nameCode: true, id:true, city:{select: { name: true }} }},
         servingBranch:{select: { nameCode: true, id:true }},
         deliveryBranch:{select: { nameCode: true, id:true }},
-        customerContract:{include:{rateCharts:true}},
+        customerContract:{include:{rateCharts:true, ntRateCharts:true }},
         consignor:{
           include: {city:true}
         },
@@ -1082,8 +1082,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const {gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId} = mockBookingData;
+        const {gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract} = mockBookingData;
         this.bookingJobs = bookingJobs || [];
+        this.contractRateChartList = customerContract?.rateCharts || [];
+        this.ntContractRateChartList = customerContract?.ntRateCharts || [];
         this.selectedServiceId=transportServiceTypeId;
         this.selectedSubServiceId=mockBookingData.transportSubService= structuredClone(mockBookingData.transportSubService.map((ts: any) => ts?.subService?.id) || []);
         this.consignorCity= mockBookingData?.consignor?.name || mockBookingData?.consignor?.city?.name || '';
