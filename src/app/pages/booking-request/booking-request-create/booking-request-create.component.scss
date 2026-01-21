@@ -96,8 +96,6 @@
   }
   
   .create-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
     padding: 0.5rem 0;
     // position: fixed;
     
@@ -496,15 +494,14 @@
                 background: #f8f9fa;
                 border: 1px solid #e9ecef;
                 border-bottom: none;
-                padding: 1rem;
+                white-space: nowrap !important;
+                padding: 0rem 0.5rem !important;
               }
               
               .p-datatable-thead > tr > th {
-                background: #e9ecef;
-                border: 1px solid #dee2e6;
-                color: #2c3e50;
                 font-weight: 600;
-                padding: 1rem;
+                white-space: nowrap !important;
+                padding: 0rem 0.5rem !important;
                 text-align: left;
                 font-size: 0.9rem;
                 text-transform: uppercase;
@@ -524,7 +521,8 @@
                 
                 > td {
                   border: 1px solid #dee2e6;
-                  padding: 1rem;
+                  white-space: nowrap;
+                  padding: 0rem 0.5rem;
                   vertical-align: middle;
                   font-size: 0.9rem;
                   
@@ -651,11 +649,9 @@
               box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
               
               .p-datatable-thead > tr > th {
-                background: #e9ecef;
-                border: 1px solid #dee2e6;
-                color: #2c3e50;
                 font-weight: 600;
-                padding: 1rem;
+                white-space: nowrap !important;
+                padding: 0rem 0.5rem !important;
                 text-align: left;
                 font-size: 0.9rem;
                 text-transform: uppercase;
@@ -675,7 +671,8 @@
                 
                 > td {
                   border: 1px solid #dee2e6;
-                  padding: 1rem;
+                  white-space: nowrap;
+                  padding: 0rem 0.5rem;
                   vertical-align: middle;
                   
                   .action-buttons {
@@ -753,18 +750,14 @@
               box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
               
               .p-datatable-header {
-                background: #f8f9fa;
-                border: 1px solid #e9ecef;
-                border-bottom: none;
-                padding: 1rem;
+                white-space: nowrap !important;
+                padding: 0rem 0.5rem !important;
               }
               
               .p-datatable-thead > tr > th {
-                background: #e9ecef;
-                border: 1px solid #dee2e6;
-                color: #2c3e50;
                 font-weight: 600;
-                padding: 1rem;
+                white-space: nowrap !important;
+                padding: 0rem 0.5rem !important;
                 text-align: left;
                 font-size: 0.9rem;
                 text-transform: uppercase;
@@ -784,7 +777,8 @@
                 
                 > td {
                   border: 1px solid #dee2e6;
-                  padding: 1rem;
+                  white-space: nowrap !important;
+                  padding: 0rem 0.5rem !important;
                   vertical-align: middle;
                   font-size: 0.9rem;
                   
@@ -1079,83 +1073,19 @@
       }
     }
   }
+}
 
+.p-datatable-thead > tr > th, .p-datatable-sort-icon, .p-datatable-sort-badge {
+    vertical-align: middle;
+    white-space: nowrap !important;
+    padding: 0rem 0.5rem !important;
+}
 
-  .navigation-footer {
-    position: sticky;     /* Footer stays visible */
-    bottom: 0;
-    background: #f1f5f9;
-    // border-top: 1px solid #e9ecef;
-    padding: 0.8rem 0;    /* Smaller height */
-    z-index: 999;
-    // box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-
-    .footer-content {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 0 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-
-      .footer-left {
-        display: flex;
-        gap: 0.5rem;
-        align-self: flex-start;
-        flex-wrap: wrap;
-      }
-
-      .footer-center {
-        display: flex;
-        gap: 0.5rem;
-        align-self: center;
-        flex-wrap: wrap;
-      }
-
-      .footer-right {
-        display: flex;
-        gap: 0.5rem;
-        align-self: flex-end;
-        flex-wrap: wrap;
-      }
-
-      .p-button {
-        min-width: 50px;
-        height: 30px;
-        font-size: 0.9rem;
-        border-radius: 6px;
-        font-weight: 600;
-        transition: all 0.2s ease;
-
-        &:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-
-        &:disabled {
-          opacity: 0.5;
-          transform: none;
-          box-shadow: none;
-        }
-      }
-    }
-  }
-
-  .footer-left,
-    .footer-center,
-    .footer-right {
-      flex: 1;        /* Ensures all 3 areas keep their positions */
-      display: flex;
-      justify-content: center; /* Keep buttons centered inside each section */
-    }
-
-    .footer-left { justify-content: flex-start; }
-    .footer-center { justify-content: center; }
-    .footer-right { justify-content: flex-end; }
-
-  }
+.p-datatable-thead > tr > th {
+    vertical-align: middle;
+    white-space: nowrap !important;
+    padding: 0rem 0.5rem !important;
+}
 
 .custom-steps {
   display: flex;
@@ -1688,11 +1618,9 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       
       .p-datatable-thead > tr > th {
-        background: #e9ecef;
-        border: 1px solid #dee2e6;
-        color: #2c3e50;
+        white-space: nowrap;
+        padding: 0rem 0.5rem;
         font-weight: 600;
-        padding: 1rem;
         text-align: left;
         font-size: 0.9rem;
         text-transform: uppercase;
@@ -1712,7 +1640,8 @@
         
         > td {
           border: 1px solid #dee2e6;
-          padding: 1rem;
+          white-space: nowrap;
+          padding: 0rem 0.5rem;
           vertical-align: middle;
           
           .action-buttons {
@@ -2065,4 +1994,25 @@
 /* Optional: Add a visual indicator when dragging */
 .table-service-row[draggable="true"]:active {
   cursor: grabbing;
+}
+
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: var(--topbar-bg);
+  padding: 0.3rem 0.7rem;
+
+  button,
+  p-button {
+    color: var(--topbar-menu-button-text-color);
+    background: var(--topbar-menu-button-bg);
+    border: 1px solid var(--topbar-menu-button-bg);
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+
+    &:hover {
+      background: var(--topbar-menu-button-hover-bg);
+    }
+  }
 }
