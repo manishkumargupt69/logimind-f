@@ -349,14 +349,14 @@
                 </div>
               </div>
               
-              <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
-                <label for="transportSubServiceId">
-                  Sub Service <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
+              <div class="form-field" *ngIf="isFieldVisible('transportSubService')">
+                <label for="transportSubService">
+                  Sub Service <span class="required" *ngIf="isFieldRequired('transportSubService')">*</span>
                 </label>
                 <p-multi-select 
-                  id="transportSubServiceId" 
+                  id="transportSubService" 
                   [options]="transportSubServiceIdOptions" 
-                  formControlName="transportSubServiceId"
+                  formControlName="transportSubService"
                   placeholder="Select Sub Service"
                   class="w-full"
                   optionLabel="label"
@@ -367,7 +367,7 @@
                   [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"
                 ></p-multi-select>
-                <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
+                <div class="error-message" *ngIf="bookingForm.get('transportSubService')?.invalid && bookingForm.get('transportSubService')?.touched">
                   Sub Service is required
                 </div>
               </div>
@@ -677,8 +677,8 @@
                   *ngIf="!isReadOnly" 
                   pButton 
                   type="button"
-                  [disabled]="!bookingForm.get('transportSubServiceId')?.value"
-                  label="Add Additional Service" 
+                  [disabled]="!bookingForm.get('transportSubService')?.value?.length"
+                  label="Add Additional Service"
                   icon="pi pi-plus"
                   class="p-button-primary p-button-sm"
                   (click)="addBookingService({})">

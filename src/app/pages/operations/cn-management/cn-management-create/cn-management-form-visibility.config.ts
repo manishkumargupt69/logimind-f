@@ -26,7 +26,7 @@ export const CN_MANAGEMENT_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'customerId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
  {
-    key: 'transportSubServiceId',
+    key: 'transportSubService',
     visible: true,
     // // Nested AND/OR condition as per user request
     // condition: {
