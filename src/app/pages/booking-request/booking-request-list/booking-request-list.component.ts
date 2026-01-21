@@ -167,11 +167,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
           }
         }
       },
-      "transportSubService": {
-        "select": {
-          "name": true
-        }
-      }
+      "transportSubService": {select : {subService:{select: {name: true, id: true}}}}
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
