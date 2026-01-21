@@ -62,24 +62,71 @@ export class SupportTicketComponent {
   };
 
   buildPayload(extra = {}) {
-    return {
+    // Base payload structure
+    const basePayload = {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
+      ...extra
+    };
+
+    // Handle "Ticket Assigned" component
+    if (sessionStorage.getItem('currentComponent') === 'Tickets Assigned') {
+      // Get user data from localStorage
+      const userDataStr = localStorage.getItem('userData');
+      const userData = userDataStr?JSON.parse(userDataStr) : null;
+      const userId = userData?.id;
+      return {
+        ...basePayload,
+        filters: {
+          ...basePayload.filters,
+          assignedToId: {
+            equals: userId
+          }
+        },
+        include: {
+          attachments: true,
+          application: { select: { applicationName: true } },
+          process: { select: { nameCode: true } },
+          subProcess: { select: { nameCode: true } },
+          reportedBy: { select: { nameCode: true } },
+          resolvedBy: { select: { nameCode: true } },
+          assignedTo: { select: { nameCode: true } },
+          severity: { select: { codeValue: true } },
+          priority: { select: { codeValue: true } },
+          statusQuick: { select: { codeValue: true } },
+          appEnvironment: { select: { codeValue: true } },
+          history: {
+            include: {
+              changedByUser: { select: { nameCode: true } }
+            }
+          }
+        }
+      };
+    }
+
+    return {
+      ...basePayload,
       include: {
         attachments: true,
         application: { select: { applicationName: true } },
-        subProcess: { select: { process: true } },
+        process: { select: { nameCode: true } },
+        subProcess: { select: { nameCode: true } },
         reportedBy: { select: { nameCode: true } },
         resolvedBy: { select: { nameCode: true } },
         assignedTo: { select: { nameCode: true } },
         severity: { select: { codeValue: true } },
         priority: { select: { codeValue: true } },
-        statusQuick: { select: { codeValue: true } }
+        statusQuick: { select: { codeValue: true } },
+        appEnvironment: { select: { codeValue: true } },
+        history: {
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
       }
     };
   }
@@ -160,9 +207,8 @@ export class SupportTicketComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
       state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+        row: selected,
+        viewOnly: true
       }
     });
   }

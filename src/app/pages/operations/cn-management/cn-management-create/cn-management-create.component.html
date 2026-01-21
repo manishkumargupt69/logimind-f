@@ -202,17 +202,17 @@
                 </div>
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('transportSubServiceId')">
-                <label for="transportSubServiceId">
+              <div class="form-field" *ngIf="isFieldVisible('transportSubService')">
+                <label for="transportSubService">
                   Transportation Sub Service <span class="required"
-                    *ngIf="isFieldRequired('transportSubServiceId')">*</span>
+                    *ngIf="isFieldRequired('transportSubService')">*</span>
                 </label>
-                <p-select id="transportSubServiceId" [options]="transportSubServiceIdOptions"
-                  formControlName="transportSubServiceId" placeholder="Select Sub Service" class="w-full"
+                <p-select id="transportSubService" [options]="transportSubServiceIdOptions"
+                  formControlName="transportSubService" placeholder="Select Sub Service" class="w-full"
                   optionLabel="label" (onChange)="addChargetable()" optionValue="value" [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"></p-select>
                 <div class="error-message"
-                  *ngIf="cnForm.get('transportSubServiceId')?.invalid && cnForm.get('transportSubServiceId')?.touched">
+                  *ngIf="cnForm.get('transportSubService')?.invalid && cnForm.get('transportSubService')?.touched">
                   Transportation Sub Service is required
                 </div>
               </div>

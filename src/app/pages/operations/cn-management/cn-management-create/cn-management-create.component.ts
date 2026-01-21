@@ -482,7 +482,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       switch (field) {
         case 'transportServiceTypeId':
           return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
-        case 'transportSubServiceId':
+        case 'transportSubService':
           return this.getLabelFromOptions(value, this.transportSubServiceIdOptions);
         case 'customerId':
           return this.getLabelFromOptions(value, this.customerOptions);
@@ -820,7 +820,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
             // Patch dropdowns with full object from options if id is present
             const dropdownFields = [
               { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
-              { key: 'transportSubServiceId', options: this.transportSubServiceIdOptions },
+              { key: 'transportSubService', options: this.transportSubServiceIdOptions },
               { key: 'BookingService', options: this.BookingServiceOptions },
               { key: 'riskCoverId', options: this.riskCoverOptions },
               { key: 'gcTypeId', options: this.gcTypeOptions },
@@ -862,7 +862,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                     if (field.key === 'transportServiceTypeId') {
                       patchedFields['transportServiceTypeLabel'] = match.label;
                     }
-                    if (field.key === 'transportSubServiceId') {
+                    if (field.key === 'transportSubService') {
                       patchedFields['transportSubServiceLabel'] = match.label;
                     }
                   } else {
@@ -1238,7 +1238,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
         customerName: [''], // Customer Code/Name
         customerId: ['',], // Customer Code/Name
         transportServiceTypeId: ['',], // Transportation Service Type
-        transportSubServiceId: ['',], // Transportation Sub Service Type
+        transportSubService: ['',], // Transportation Sub Service Type
         BookingService: [[],], // Additional Services - Multiple Selection
         consignorId: ['',], // Consignor ID (for API)
         consignorCode: ['',], // Consignor Code (for API)
@@ -2116,7 +2116,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubServiceId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId','remarks', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'rdd', 'riskCoverId', 'gcStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'BookingService', 'servingBranchId', 'deliveryBranchId','remarks', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -2530,7 +2530,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const selectedId = event?.value || event;
     this.selectedTransportServiceTypeId = selectedId;
     if (this.cnForm) {
-      this.cnForm.get('transportSubServiceId')?.setValue(null);
+      this.cnForm.get('transportSubService')?.setValue(null);
     }
     this.transportSubServiceIdOptions = [];
     if (selectedId) {
@@ -2621,7 +2621,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   addChargetable(): void {
     const serviceId = this.cnForm.get('transportServiceTypeId')?.value;
-    const subServiceId = this.cnForm.get('transportSubServiceId')?.value;
+    const subServiceId = this.cnForm.get('transportSubService')?.value;
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
 

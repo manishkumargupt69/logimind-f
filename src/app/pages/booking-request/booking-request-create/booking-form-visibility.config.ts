@@ -39,9 +39,9 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'brStatusId', visible: true },
   { key: 'customerContractId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
-  // Updated: transportSubServiceId visibility depends on complex AND/OR logic
+  // Updated: transportSubService visibility depends on complex AND/OR logic
   {
-    key: 'transportSubServiceId',
+    key: 'transportSubService',
     visible: true,
     // // Nested AND/OR condition as per user request
     // condition: {

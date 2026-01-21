@@ -16,8 +16,9 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '../../process.service';
-import { DatePicker } from 'primeng/datepicker';
-import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
+import { combineLatest } from 'rxjs';
+import { distinctUntilChanged, debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-support-ticket-form',
@@ -25,8 +26,7 @@ import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    DatePicker,
-    FileUploadComponent,
+    SimpleDocumentUploadComponent,
     InputTextModule,
     ButtonModule,
     DropdownModule,
@@ -41,11 +41,11 @@ export class SupportTicketFormComponent implements OnInit {
   editForm!: FormGroup;
   priorityOptions: any[] = [];
   severityOptions: any[] = [];
-  statusOptions: any[] = [];
   envOptions: any[] = [];
   userOptions: any[] = [];
   applicationOptions: any[] = [];
   subProcessOptions: any[] = [];
+  processOptions: any[] = [];
   typeOptions: any[] = [
     { label: 'Bug', value: 'BUG' },
     { label: 'Enhancement', value: 'ENHANCEMENT' }
@@ -57,12 +57,14 @@ export class SupportTicketFormComponent implements OnInit {
   ticketId: string | null = null;
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
+  selectedApplicationData: any = null; // Store selected application full data
 
   endpoints = {
     quickCode: 'quick/search-generalCode',
     user: 'user/search-user',
     application: 'applicationMaster/search-applicationMaster',
-    subProcess: 'sub-process/search-subProcess'
+    subProcess: 'sub-process/search-sub-Process',
+    process: 'process/search-process'
   };
 
   fileUploadConfig: FileUploadConfig = {
@@ -104,11 +106,25 @@ export class SupportTicketFormComponent implements OnInit {
     this.initForm();
     this.loadPriorityOptions();
     this.loadSeverityOptions();
-    this.loadStatusOptions();
     this.loadEnvOptions();
     this.loadUserOptions();
     this.loadApplicationOptions();
-    this.loadSubProcessOptions();
+    this.loadProcessOptions();
+    
+    // Listen to processId changes
+    this.editForm.get('processId')?.valueChanges.subscribe((processId) => {
+      if (processId) {
+        this.loadSubProcessOptions(processId);
+        this.editForm.get('subProcessId')?.setValue(null);
+      } else {
+        this.subProcessOptions = [];
+        this.editForm.get('subProcessId')?.setValue(null);
+      }
+    });
+
+    // Listen to both appEnvironmentId and applicationId changes to auto-populate appUrl
+    this.setupAppUrlAutoPopulation();
+
     const state = window.history.state;
     if (state && state.row && state.row.id) {
       this.isEditMode = true;
@@ -133,13 +149,85 @@ export class SupportTicketFormComponent implements OnInit {
       type: ['', Validators.required],
       typeSummary: ['', Validators.required],
       typeDetails: ['', Validators.required],
+      processId: [''],
       subProcessId: [''],
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
-      statusId: ['', Validators.required],
-      assignedToId: [''],
-      dueDate: ['', Validators.required],
       remarks: ['']
+    });
+  }
+
+  setupAppUrlAutoPopulation(): void {
+    // Listen to applicationId changes
+    this.editForm.get('applicationId')?.valueChanges.subscribe((appId) => {
+      const envId = this.editForm.get('appEnvironmentId')?.value;
+      if (appId && envId) {
+        this.populateAppUrl(envId, appId);
+      } else if (!appId) {
+        this.editForm.patchValue({ appUrl: '' }, { emitEvent: false });
+      }
+    });
+
+    // Listen to appEnvironmentId changes
+    this.editForm.get('appEnvironmentId')?.valueChanges.subscribe((envId) => {
+      const appId = this.editForm.get('applicationId')?.value;
+      if (envId && appId) {
+        this.populateAppUrl(envId, appId);
+      } else if (!envId) {
+        this.editForm.patchValue({ appUrl: '' }, { emitEvent: false });
+      }
+    });
+  }
+
+  populateAppUrl(envId: string, appId: string): void {
+    // First, get the environment codeValue
+    const selectedEnv = this.envOptions.find(env => env.value === envId);
+    
+    if (!selectedEnv) {
+      console.warn('Environment not found in options');
+      return;
+    }
+
+    // Fetch application details to get URLs
+    this.processService.getApplication({
+      filters: { id: { equals: appId } },
+      page: 1,
+      limit: 1
+    }).subscribe({
+      next: (res: any) => {
+        const appData = res?.data?.data?.[0];
+        
+        if (!appData) {
+          console.warn('Application data not found');
+          return;
+        }
+
+        this.selectedApplicationData = appData;
+
+        let urlToSet = '';
+
+        // Map environment codeValue to corresponding URL field
+        const envCodeValue = selectedEnv.label?.toLowerCase().trim();
+        
+        console.log('Environment selected:', envCodeValue);
+        console.log('Application data:', appData);
+        
+        if (envCodeValue === 'dev' || envCodeValue === 'development') {
+          urlToSet = appData.applicationDevURL || '';
+        } else if (envCodeValue === 'prod' || envCodeValue === 'production') {
+          urlToSet = appData.applicationProdURL || '';
+        } else if (envCodeValue === 'test' || envCodeValue === 'staging' || envCodeValue === 'uat') {
+          urlToSet = appData.applicationStagingURL || '';
+        }
+
+        console.log('URL to set:', urlToSet);
+
+        // Set the appUrl field
+        this.editForm.patchValue({ appUrl: urlToSet }, { emitEvent: false });
+      },
+      error: (err) => {
+        console.error('Error fetching application:', err);
+      }
     });
   }
 
@@ -160,7 +248,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Use detailSupportTicket API from service
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
-      const ticketData = res?.data?.data || null;
+      const ticketData = res?.data;
       this.patchFormWithInitialValue(ticketData);
     });
   }
@@ -175,12 +263,10 @@ export class SupportTicketFormComponent implements OnInit {
       type: initialValue.type || '',
       typeSummary: initialValue.typeSummary || '',
       typeDetails: initialValue.typeDetails || '',
+      processId: initialValue.processId || '',
       subProcessId: initialValue.subProcessId || '',
       priorityId: initialValue.priorityId || null,
       severityId: initialValue.severityId || null,
-      statusId: initialValue.statusId || null,
-      assignedToId: initialValue.assignedToId || null,
-      dueDate: initialValue.dueDate ? this.convertToDate(initialValue.dueDate) : '',
       remarks: initialValue.remarks || ''
     });
 
@@ -201,13 +287,19 @@ export class SupportTicketFormComponent implements OnInit {
     return null;
   }
 
+  // In your support-ticket-form.component.ts
   onFilesChange(files: any[]): void {
     const newFiles = files.filter(f => f && f.originalFile);
     if (newFiles && newFiles.length) {
-      this.uploadedFiles = newFiles;
+      // Add metadata from parent form if needed
+      this.uploadedFiles = newFiles.map(file => ({
+        ...file,
+        documentType: 'SUPPORT_TICKET',
+        documentNumber: 'TKT101',
+        description: 'Support ticket attachment'
+      }));
     }
   }
-
   onFilePreview(file: any): void {
     // Implement preview logic if needed
   }
@@ -228,30 +320,12 @@ export class SupportTicketFormComponent implements OnInit {
     );
   }
 
-  convertDates(obj: any): any {
-    if (obj instanceof File || obj instanceof Blob) return obj;
-    if (obj && typeof obj === 'object' && obj.fileUpload) return obj;
-    if (Array.isArray(obj)) return obj.map(item => this.convertDates(item));
-
-    if (obj && typeof obj === 'object') {
-      return Object.fromEntries(
-        Object.entries(obj).map(([key, val]) => {
-          if (val instanceof Date) return [key, val.toISOString()];
-          if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-            return [key, new Date(val).toISOString()];
-          }
-          return [key, this.convertDates(val)];
-        })
-      );
-    }
-    return obj;
-  }
 
   onSubmit(): void {
     if (!this.editForm.valid) return;
 
     const formValue = this.editForm.value;
-    let payload = this.convertDates(this.cleanPayload(formValue));
+    let payload = this.cleanPayload(formValue);
 
     // Prepare FormData
     const formData = new FormData();
@@ -322,22 +396,9 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
-  loadStatusOptions(): void {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'SupportTicketStatus' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.statusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
   loadEnvOptions(): void {
     this.quickService.getQuickCode({
-      filters: { codeType: 'SupportTicketStatus' },
+      filters: { codeType: 'AppEnv' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
@@ -366,11 +427,27 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
-  loadSubProcessOptions(): void {
-    this.processService.getSubProcess({}).subscribe((res: any) => {
-      this.subProcessOptions = (res?.data?.data || []).map((subProcess: any) => ({
-        label: subProcess.process,
-        value: subProcess.id
+  loadProcessOptions(): void {
+    this.processService.getProcess({}).subscribe((res: any) => {
+      this.processOptions = (res?.data?.data || []).map((process: any) => ({
+        label: process.nameCode,
+        value: process.id
+      }));
+    });
+  }
+
+  loadSubProcessOptions(processId?: string) {
+    const params: any = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (processId) {
+      params.filters = { processId: { equals: processId } };
+    }
+    this.processService.getSubProcessForm(params).subscribe((res: any) => {
+      this.subProcessOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
+        value: item.id
       }));
     });
   }
@@ -408,23 +485,6 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
-  onStatusDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'SupportTicketStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.statusOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue,
-      }));
-    });
-  }
-
   onEnvDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -432,7 +492,7 @@ export class SupportTicketFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'SupportTicketStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.envOptions = arr.map((s: any) => ({
@@ -482,15 +542,30 @@ export class SupportTicketFormComponent implements OnInit {
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'process',
-      { sortBy: 'process', sortOrder: 'asc' }
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.subProcessOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.process,
+        label: s.nameCode,
       }));
     });
   }
-
+  onProcessDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.process}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.processOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
+      }));
+    });
+  }
 }
