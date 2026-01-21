@@ -36,7 +36,7 @@
   <!-- Multi-Step Form -->
   <div class="form-container">
     <p-card styleClass="form-card">
-      <div class="custom-steps">
+      <div *ngIf="false" class="custom-steps">
         <div 
           *ngFor="let step of steps; let i = index" 
           class="step-item"
@@ -49,16 +49,41 @@
         </div>
       </div>
 
-      <div class="step-content">
-         <!-- Progress Bar -->
-          <div class="progress-section">
-            <p-progressBar 
-              [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')"
-              [showValue]="true"
-              [style]="{ height: '1rem' }"
-            ></p-progressBar>
+      <div class="stepper-container">
+        <div class="stepper">
+          <button 
+            *ngFor="let step of steps; let i = index" 
+            type="button"
+            class="stepper__step"
+            [class.stepper__step--active]="i === currentStep - 1"
+            [class.stepper__step--completed]="i < currentStep - 1"
+            [attr.aria-current]="i === currentStep - 1 ? 'step' : null"
+            [attr.aria-label]="'Step ' + (i + 1) + ': ' + step.label"
+            (click)="goToStep(i + 1)"
+          >
+            <span class="stepper__number" aria-hidden="true">
+              <ng-container *ngIf="i < currentStep - 1; else stepNumber">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8L6.5 11.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </ng-container>
+              <ng-template #stepNumber>{{ i + 1 }}</ng-template>
+            </span>
+            <span class="stepper__label">{{ step.label }}</span>
+            </button>
           </div>
+      </div>
 
+       <!-- Progress Bar -->
+      <div class="progress-section">
+        <p-progressBar 
+          [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')"
+          [showValue]="true"
+          [style]="{ height: '1rem' }"
+        ></p-progressBar>
+      </div>
+
+      <div class="step-content">
         <form *ngIf="bookingForm" [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
           <!-- <hr class="custom-line"/> -->
 
@@ -328,7 +353,7 @@
                 <label for="transportSubServiceId">
                   Sub Service <span class="required" *ngIf="isFieldRequired('transportSubServiceId')">*</span>
                 </label>
-                <p-select 
+                <p-multi-select 
                   id="transportSubServiceId" 
                   [options]="transportSubServiceIdOptions" 
                   formControlName="transportSubServiceId"
@@ -341,7 +366,7 @@
                   optionValue="value"
                   [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"
-                ></p-select>
+                ></p-multi-select>
                 <div class="error-message" *ngIf="bookingForm.get('transportSubServiceId')?.invalid && bookingForm.get('transportSubServiceId')?.touched">
                   Sub Service is required
                 </div>
