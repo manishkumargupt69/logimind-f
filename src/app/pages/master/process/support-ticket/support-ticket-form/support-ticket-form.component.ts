@@ -57,7 +57,16 @@ export class SupportTicketFormComponent implements OnInit {
   ticketId: string | null = null;
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
-  selectedApplicationData: any = null; // Store selected application full data
+  selectedApplicationData: any = null;
+  
+  // New properties for view mode
+  ticketDetails: any = null;
+  assignedToName: string = '';
+  statusName: string = '';
+  ticketHistory: any[] = [];
+  ticketNumber: string = '';
+  showHistoryDialog: boolean = false;
+  selectedHistoryChanges: any[] = [];
 
   endpoints = {
     quickCode: 'quick/search-generalCode',
@@ -209,9 +218,6 @@ export class SupportTicketFormComponent implements OnInit {
         // Map environment codeValue to corresponding URL field
         const envCodeValue = selectedEnv.label?.toLowerCase().trim();
         
-        console.log('Environment selected:', envCodeValue);
-        console.log('Application data:', appData);
-        
         if (envCodeValue === 'dev' || envCodeValue === 'development') {
           urlToSet = appData.applicationDevURL || '';
         } else if (envCodeValue === 'prod' || envCodeValue === 'production') {
@@ -220,9 +226,6 @@ export class SupportTicketFormComponent implements OnInit {
           urlToSet = appData.applicationStagingURL || '';
         }
 
-        console.log('URL to set:', urlToSet);
-
-        // Set the appUrl field
         this.editForm.patchValue({ appUrl: urlToSet }, { emitEvent: false });
       },
       error: (err) => {
@@ -242,13 +245,26 @@ export class SupportTicketFormComponent implements OnInit {
         priority: { select: { codeValue: true } },
         severity: { select: { codeValue: true } },
         statusQuick: { select: { codeValue: true } },
-        assignedTo: { select: { nameCode: true } }
+        assignedTo: { select: { nameCode: true } },
+        history: {
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          },
+        }
       }
     };
 
     // Use detailSupportTicket API from service
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
       const ticketData = res?.data;
+      this.ticketDetails = ticketData;
+      
+      // Extract view-only information
+      this.ticketNumber = ticketData?.ticketNumber || '';
+      this.assignedToName = ticketData?.assignedTo?.nameCode || 'Not Assigned';
+      this.statusName = ticketData?.statusQuick?.codeValue || 'No Status';
+      this.ticketHistory = ticketData?.history || [];
+      
       this.patchFormWithInitialValue(ticketData);
     });
   }
@@ -300,6 +316,7 @@ export class SupportTicketFormComponent implements OnInit {
       }));
     }
   }
+
   onFilePreview(file: any): void {
     // Implement preview logic if needed
   }
@@ -368,6 +385,60 @@ export class SupportTicketFormComponent implements OnInit {
     this.editForm.reset();
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  parseHistoryChanges(changes: string): any {
+    try {
+      return JSON.parse(changes);
+    } catch (e) {
+      return { action: changes };
+    }
+  }
+
+  openHistoryDialog(changes: string): void {
+    const parsedChanges = this.parseHistoryChanges(changes);
+    this.selectedHistoryChanges = [];
+
+    // Convert changes object to array format for table display
+    Object.keys(parsedChanges).forEach(key => {
+      if (key !== 'action' && key !== 'ticketNumber') {
+        const change = parsedChanges[key];
+        if (typeof change === 'object' && change.from !== undefined && change.to !== undefined) {
+          this.selectedHistoryChanges.push({
+            field: this.formatFieldName(key),
+            from: change.from || 'N/A',
+            to: change.to || 'N/A'
+          });
+        }
+      }
+    });
+
+    this.showHistoryDialog = true;
+  }
+
+  formatFieldName(fieldName: string): string {
+    // Convert camelCase to Title Case with spaces
+    return fieldName
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, str => str.toUpperCase())
+      .trim();
+  }
+
+  closeHistoryDialog(): void {
+    this.showHistoryDialog = false;
+    this.selectedHistoryChanges = [];
   }
 
   loadPriorityOptions(): void {
@@ -451,6 +522,7 @@ export class SupportTicketFormComponent implements OnInit {
       }));
     });
   }
+
   onPriorityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -552,6 +624,7 @@ export class SupportTicketFormComponent implements OnInit {
       }));
     });
   }
+
   onProcessDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.process}`;
