@@ -17514,20 +17514,20 @@ export class MasterFieldConfigService {
                 type: 'dependent',
                 endpoint: 'sub-Process/search-sub-Process',
                 parentField: 'processId',
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'name',
+                  sortBy: 'nameCode',
                   sortOrder: 'asc'
                 }
               },
               placeholder: 'e.g. User Creation'
             },
             {
-              name: 'L1SupportPerson',
+              name: 'L1SupportPersonId',
               label: 'L1 Support Person',
               colClass: 'col-span-3',
-              cantSame: ['L2SupportPerson', 'L3SupportPerson'],
+              cantSame: ['L2SupportPersonId', 'L3SupportPersonId'],
               config: {
                 type: 'select',
                 editable: true,
@@ -17552,10 +17552,10 @@ export class MasterFieldConfigService {
               placeholder: 'select L1 Support Person',
             },
             {
-              name: 'L2SupportPerson',
+              name: 'L2SupportPersonId',
               label: 'L2 Support Person',
               colClass: 'col-span-3',
-              cantSame: ['L1SupportPerson', 'L3SupportPerson'],
+              cantSame: ['L1SupportPersonId', 'L3SupportPersonId'],
               config: {
                 type: 'select',
                 editable: true,
@@ -17580,9 +17580,9 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. Support2'
             },
             {
-              name: 'L3SupportPerson',
+              name: 'L3SupportPersonId',
               label: 'L3 Support Person',
-              cantSame: ['L2SupportPerson', 'L1SupportPerson'],
+              cantSame: ['L2SupportPersonId', 'L1SupportPersonId'],
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -17660,14 +17660,13 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   min: 0,
-                  pattern: '^\\d+$'
                 },
                 errorMessages: {
                   required: 'L3 resolution time is required',
                   min: 'L3 resolution time must be at least 0',
-                  pattern: 'L3 resolution time must be a valid number'
                 }
               },
+              specialCase:'.',
               transformType: 'numbers-only',
               placeholder: 'e.g. 8'
             },

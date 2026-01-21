@@ -1,0 +1,37 @@
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  <div class="card w-full mt-1.5 p-8">
+    <div class="grid grid-cols-12 gap-4">
+
+      <!-- Severity Dropdown -->
+      <div class="form-field col-span-6">
+        <label for="processType" class="form-label">Severity <span style="color: black">*</span></label>
+        <p-dropdown formControlName="processType" [options]="severityOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select Severity" class="form-dropdown"
+          (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- File Upload Section -->
+  <div *ngIf="true" class="mt-8">
+    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
+      [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+      [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
+      (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
+    </app-file-upload>
+  </div>
+</form>
+
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="reset" (click)="editForm.reset()" label="Reset" icon="pi pi-refresh"
+      class="p-button-primary"></button>
+  </div>
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+      [disabled]="!editForm.valid"></button>
+  </div>
+</div>
