@@ -30,8 +30,16 @@
       <div class="form-field col-span-3">
         <label for="appUrl" class="form-label">App URL</label>
         <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter app URL" />
+          readonly placeholder="Auto-populated from application" />
       </div>
+
+      <!-- Process -->
+      <div class="form-field col-span-3">
+        <label for="processId" class="form-label">Process</label>
+        <p-dropdown formControlName="processId" [options]="processOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Process" class="form-dropdown col-span-3"
+          (onFilter)="onProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>        
 
       <!-- Sub Process -->
       <div class="form-field col-span-3">
@@ -69,36 +77,7 @@
         <p-dropdown formControlName="severityId" [options]="severityOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select Severity" class="form-dropdown col-span-3"
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Assigned To Dropdown -->
-      <div class="form-field col-span-3">
-        <label for="assignedToId" class="form-label">Assigned To</label>
-        <p-dropdown formControlName="assignedToId" [options]="userOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Assigned To" class="form-dropdown col-span-3"
-          (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-            
-      <!-- Status Dropdown -->
-      <div class="form-field col-span-3">
-        <label for="statusId" class="form-label">Status <span style="color: black">*</span></label>
-        <p-dropdown formControlName="statusId" [options]="statusOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Status" class="form-dropdown col-span-3"
-          (onFilter)="onStatusDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Due Date -->
-      <div class="form-field col-span-3">
-        <label for="dueDate" class="form-label">Due Date <span style="color: black">*</span></label>
-        <p-datepicker id="dueDate" formControlName="dueDate" dateFormat="dd-M-yy" placeholder="Select due date"
-          class="form-datepicker col-span-3" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-          [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" [style]="{
-                            'minHeight': '2.5rem',
-                            'maxWidth': '24.5rem',
-                            'width': '100%'
-                            }">
-        </p-datepicker>
-      </div>
+      </div>          
 
       <!-- Remarks -->
       <div class="form-field col-span-3">
@@ -110,11 +89,10 @@
   </div>
   <!-- File Upload Section -->
   <div *ngIf="true" class="mt-8">
-    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
-      [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+    <app-simple-document-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
       [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
       (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
-    </app-file-upload>
+    </app-simple-document-upload>
   </div>
 </form>
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">

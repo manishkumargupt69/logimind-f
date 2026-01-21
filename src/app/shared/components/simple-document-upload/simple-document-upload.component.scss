@@ -1,0 +1,239 @@
+/* ============================= */
+/*  SIMPLE FILE UPLOAD – RESPONSIVE */
+/* ============================= */
+
+.file-input-area-simple {
+  border: 2px dashed #d1d5db;
+  width: 15rem;
+  min-height: 5rem;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+  overflow: hidden;
+}
+
+.file-input-area-simple:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+  box-shadow: 0 6px 14px rgba(59, 130, 246, 0.15);
+}
+
+.file-input-area-simple.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================= */
+/*  CONTENT WRAPPER */
+/* ============================= */
+
+.file-input-content-simple {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  justify-content: center;
+}
+
+/* ============================= */
+/*  ICON */
+/* ============================= */
+
+.file-input-icon-simple {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.2rem;
+  }
+}
+
+/* ============================= */
+/*  TEXT */
+/* ============================= */
+
+.file-input-text-simple {
+  text-align: left;
+  overflow: hidden;
+
+  h6 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1f2937;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  p,
+  .file-info-text {
+    display: none; /* compact height ke liye */
+  }
+}
+
+/* ============================= */
+/*  FILE GRID */
+/* ============================= */
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+/* ============================= */
+/*  FILE CARD */
+/* ============================= */
+
+.file-preview-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.file-preview-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================= */
+/*  PREVIEW AREA */
+/* ============================= */
+
+.file-preview {
+  height: 120px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================= */
+/*  FILE INFO */
+/* ============================= */
+
+.file-info {
+  padding: 0.75rem;
+}
+
+.file-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-size {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+/* ============================= */
+/*  DELETE BUTTON */
+/* ============================= */
+
+.delete-file-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.file-preview-card:hover .delete-file-btn {
+  opacity: 1;
+}
+
+/* ============================= */
+/*  MOBILE RESPONSIVE */
+/* ============================= */
+
+@media (max-width: 768px) {
+  .file-input-area-simple {
+    width: 100%;
+    min-height: 4.5rem;
+  }
+
+  .file-input-content-simple {
+    justify-content: center;
+  }
+
+  .file-input-text-simple h6 {
+    font-size: 0.8rem;
+  }
+}
+
+/* ============================= */
+/*  EXTRA SMALL DEVICES */
+/* ============================= */
+
+@media (max-width: 480px) {
+  .file-input-icon-simple {
+    width: 32px;
+    height: 32px;
+
+    i {
+      font-size: 1rem;
+    }
+  }
+
+  .file-input-text-simple h6 {
+    font-size: 0.75rem;
+  }
+}
+
+/* ============================= */
+/*  DARK MODE */
+/* ============================= */
+
+.dark {
+  .file-input-area-simple {
+    background: #1f2937;
+    border-color: #374151;
+  }
+
+  .file-input-text-simple h6 {
+    color: #f9fafb;
+  }
+
+  .file-preview-card {
+    background: #1f2937;
+    border-color: #374151;
+  }
+
+  .file-name {
+    color: #f9fafb;
+  }
+
+  .file-size {
+    color: #9ca3af;
+  }
+}
