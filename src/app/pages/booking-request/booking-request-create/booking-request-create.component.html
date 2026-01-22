@@ -388,22 +388,20 @@
                 </div>
               </div>
 
-              <div class="form-field" *ngIf="false && isFieldVisible('brStatusId')">
+              <div class="form-field" *ngIf="isFieldVisible('brStatusId') && fromPage==='BR'">
                 <label for="brStatusId">
                   BR Status
                 </label>
-                <ng-container *ngIf="!isEditMode">
-                  <p-select id="brStatusId" [options]="bookingStatusOptions" formControlName="brStatusId"
-                    optionLabel="label" optionValue="value" class="w-full" [disabled]="true"
-                    [readonly]="true"></p-select>
+                <input id="brStatusId" pInputText formControlName="brStatusId" [disabled]="true" [readonly]="true"
+                 placeholder="Enter Status" class="w-full" />
+              </div>
 
-                </ng-container>
-                <ng-container *ngIf="isEditMode">
-                  <p-select id="brStatusId" [options]="bookingStatusOptions" formControlName="brStatusId" class="w-full"
-                    [disabled]="isReadOnly" [readonly]="isReadOnly" optionLabel="label" optionValue="value"
-                    [showClear]="!isReadOnly"></p-select>
-
-                </ng-container>
+              <div class="form-field" *ngIf="isFieldVisible('gcStatusId') && fromPage==='CN'">
+                <label for="gcStatusId">
+                  GC Status
+                </label>
+                <input id="gcStatusId" pInputText formControlName="gcStatusId" [disabled]="true" [readonly]="true"
+                 placeholder="Enter Status" class="w-full" />
               </div>
 
 
@@ -1753,6 +1751,8 @@
 
   <!-- Navigation Footer -->
   <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <pre>{{ isBookingSubmitted | json }}</pre>
+    <pre>{{ bookingForm.invalid | json }}</pre>
     <div class="flex gap-2 flex-grow justify-start">
       <button pButton *ngIf="!isBookingSubmitted" type="button" [disabled]="bookingForm.invalid" label="Save"
         icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>

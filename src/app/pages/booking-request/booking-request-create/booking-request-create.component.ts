@@ -1068,9 +1068,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       },
     }
     if(this.fromPage === 'CN'){
-      payload.brStatus={select: { codeValue: true }}
+      payload.include.gcStatus={select: { codeValue: true }}
     }else{
-      payload.gcStatus={select: { codeValue: true }}
+      payload.include.brStatus={select: { codeValue: true }}
     }
     const bookingObservable = this.fromPage==='CN' 
     ? this.cnManagementService.getBookingById(this.bookingId, payload)
@@ -1087,6 +1087,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.contractRateChartList = customerContract?.rateCharts || [];
         this.ntContractRateChartList = customerContract?.ntRateCharts || [];
         this.selectedServiceId=transportServiceTypeId;
+        mockBookingData.gcStatusId= mockBookingData.gcStatus?.codeValue || null;
+        mockBookingData.brStatusId= mockBookingData.brStatus?.codeValue || null;
         this.selectedSubServiceId=mockBookingData.transportSubService= structuredClone(mockBookingData.transportSubService.map((ts: any) => ts?.subService?.id) || []);
         this.consignorCity= mockBookingData?.consignor?.name || mockBookingData?.consignor?.city?.name || '';
         this.consigneeCity=mockBookingData?.consignee?.name || mockBookingData?.consignee?.city?.name || '';
@@ -1651,7 +1653,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingBranchId: ['',Validators.required], // Will be updated by updateBookingLocation 
         rdd: ['',Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['',Validators.required], // Risk Cover (Carrier or Customer)
-        brStatusId: [this.isEditMode ? null : 'bd658fb5-8880-493c-a6d5-eb4717f32c39', Validators.required],
+        brStatusId: [''], // Booking Request Status
+        gcStatusId: [''], // GC Status for CN page
         // Arrays
         BookingService: this.fb.array([]), // Additional Services 
         Charge: this.fb.array([]),
@@ -1741,7 +1744,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadArticleLocationOptions();
     this.loadUOMIdOptions();
     this.loadRiskCoverOptions();
-    this.loadBookingStatusOptions();
+    // this.loadBookingStatusOptions();
     // this.loadConsignorConsigneeOptions();
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
@@ -1756,10 +1759,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ];
     this.servingBranchOptions = [
       { label: 'Select Consignee First', value: '', disabled: true }
-    ];
-
-    this.bookingStatusOptions = [
-      { label: 'DRAFT', value: 'bd658fb5-8880-493c-a6d5-eb4717f32c39' }
     ];
 
     // Hazardous options
@@ -2536,7 +2535,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate','gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'brStatusId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate','gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
