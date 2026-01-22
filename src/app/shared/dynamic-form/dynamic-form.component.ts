@@ -646,7 +646,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   onSubmitDialogYes() {
     this.isSubmitDialogVisible = false;
     const payload = { ...this.getFormValueForSubmit(), submit: true };
-    console.log('Submitting with payload:', payload);
     this.submitConfirmed.emit(payload);
   }
   onSubmitDialogNo() {
@@ -1413,7 +1412,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
     // ✅ Patch initial values again to be sure all controls get correct value
     const preparedValue = this.prepareInitialValueForPatch(this.initialValue || {});
-    console.log('Prepared Value for Patch:', preparedValue, this.initialValue);
 
     // Special handling for multiselect fields before patch
     const multiSelectFields = fieldsToProcess.filter(f => f?.config?.type === 'multi-select');
@@ -2032,6 +2030,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       // Convert to array for unified processing
       const fieldsToCompare = Array.isArray(cantSameField) ? cantSameField : [cantSameField];
 
+      // Normalize current value to array for comparison
+      const currentValues = Array.isArray(currentValue) ? currentValue : [currentValue];
       // Check if current value matches any of the comparison fields
       for (const field of fieldsToCompare) {
         const compareControl = this.form.get(field);
@@ -2040,10 +2040,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         }
 
         const compareValue = compareControl.value;
-        if (compareValue && currentValue === compareValue) {
+        if (!compareValue) {
+          continue;
+        }
+        // Normalize compare value to array
+        const compareValues = Array.isArray(compareValue) ? compareValue : [compareValue];
+        // Check for any overlapping values
+        const hasOverlap = currentValues.some(cv => compareValues.includes(cv));
+        if (hasOverlap) {
+          // Find which values overlap for detailed error message
+          const overlappingValues = currentValues.filter(cv => compareValues.includes(cv));
           return {
             cantSame: true,
-            matchedField: field // Optional: identifies which field matched
+            matchedField: field,
+            overlappingValues: overlappingValues
           };
         }
       }
@@ -2945,9 +2955,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     };
 
     // 👇 Logic for old Location Master
-    if ( locationNameControl) {
+    if (locationNameControl) {
       const sub2 = locationNameControl.valueChanges.pipe(debounceTime(1000)).subscribe(val => {
-          fillFromLocationName(val, 'latitude', 'longitude', 'googleLocation');
+        fillFromLocationName(val, 'latitude', 'longitude', 'googleLocation');
       });
 
       this.subscriptions.push(sub2);

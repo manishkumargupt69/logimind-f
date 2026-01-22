@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS } from '@/apiEndPoint';
+import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -156,4 +156,34 @@ export class ProcessService {
             `${environment.baseUrl}${BULK_UPLOAD_ENDPOINTS['UPLOAD']}`, data
         );
     }
+
+    //  Status Management API
+    getStatus(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${STATUS_MANAGEMENT_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteStatus(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${STATUS_MANAGEMENT_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateStatus(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${STATUS_MANAGEMENT_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addStatus(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${STATUS_MANAGEMENT_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailStatus(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${STATUS_MANAGEMENT_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
 }

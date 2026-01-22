@@ -90,7 +90,7 @@ export class MasterFormComponent implements OnInit {
 
       const masterIndex = urlSegments.findIndex(segment =>
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch',
-          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap',
+          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap','status',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process',
           'language', 'financialYear','activityMaster', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule',
@@ -483,7 +483,8 @@ export class MasterFormComponent implements OnInit {
       'carrier': '/master/config/carrier',
       'schedule': '/master/config/schedule',
       'application': '/master/process/application',
-      'sub-process': '/master/process/sub-process'
+      'sub-process': '/master/process/sub-process',
+      'status': '/master/process/status-management',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

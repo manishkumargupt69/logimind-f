@@ -21,6 +21,11 @@ export const REGION_ENDPOINTS = {
     GET_DETAIL: `region/details-region`
 };
 
+export const UTILITIES_ENDPOINTS = {
+    IMAGE_TO_BANKDETAILS: `bank/extract-bank-details`,
+    IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`
+};
+
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
     GET_ALL: `country/search-country`,
@@ -664,9 +669,9 @@ export const ACCESS_MANAGEMENT_TABLE_ENDPOINTS = {
     DELETE: 'accessManagementTable/delete-accessManagementTable'
 }
 export const ACCESS_MANAGEMENT_ENDPOINTS = {
-    ADD: 'accessManagement/add-accessManagement',
-    UPDATE: 'accessManagement/update-accessManagement',
-    DELETE: 'accessManagement/delete-accessManagement'
+    ADD: `accessManagement/add-accessManagement`,
+    UPDATE: `accessManagement/update-accessManagement`,
+    DELETE: `accessManagement/delete-accessManagement`
 }
 export const HSN_CODE_ENDPOINTS = {
     ADD: `hsnCode/add-hsnCode`,
@@ -780,4 +785,11 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
 }
 export const BULK_UPLOAD_ENDPOINTS ={
     UPLOAD: `bulkUpload/upload-excel`
+}
+export const STATUS_MANAGEMENT_ENDPOINTS = {
+    ADD: `statusHandler/add-status-handler`,
+    GET_ALL: `statusHandler/search-status-handler`,
+    UPDATE: `statusHandler/update-status-handler`,
+    DELETE: `statusHandler/delete-status-handler`,
+    GET_DETAIL: `statusHandler/details-status-handler`
 }
