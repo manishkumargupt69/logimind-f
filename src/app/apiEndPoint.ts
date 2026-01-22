@@ -21,6 +21,11 @@ export const REGION_ENDPOINTS = {
     GET_DETAIL: `region/details-region`
 };
 
+export const UTILITIES_ENDPOINTS = {
+    IMAGE_TO_BANKDETAILS: `bank/extract-bank-details`,
+    IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`
+};
+
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
     GET_ALL: `country/search-country`,
