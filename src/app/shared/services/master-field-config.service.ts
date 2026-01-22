@@ -17692,6 +17692,86 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'status') {
+      return [
+        {
+          group: 'Status Information',
+          fields: [
+            {
+              name: 'docTypeId',
+              label: 'Document Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Document Type is required'
+                }
+              },
+              placeholder: 'e.g. APPL',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'currStatusId',
+              label: 'Current Status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Current Status is required'
+                }
+              },
+              placeholder: 'e.g. APPL',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'nextStatusId',
+              label: 'Next Status',
+              colClass: 'col-span-3',
+              cantSame: ['docTypeId','currStatusId'],
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Next Status is required',
+                  cantSame: 'Next Status cannot be the same as Current Status'
+                }
+              },
+              placeholder: 'e.g. APPL',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+          ]
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
 
