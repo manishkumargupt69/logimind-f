@@ -22,7 +22,12 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('@/pages/uikit/uikit.routes'),
                 canLoad: [AuthGuard]
             },
-            
+            {
+                path: 'utility',
+                data: { breadcrumb: 'Utility' },
+                loadChildren: () => import('@/pages/utility/utility.routes').then(m => m.UTILITY_ROUTES),
+                canLoad: [AuthGuard]
+            },
             {
                 path: 'pages',
                 data: { breadcrumb: 'Pages' },

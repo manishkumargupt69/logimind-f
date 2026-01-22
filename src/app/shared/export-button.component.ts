@@ -177,11 +177,11 @@ export class ExportButtonsComponent {
   downloadTop = 0;
   downloadLeft = 0;
 
-  selectedLimit: number | 'all' = 10;
-  selectedLabel = '10';
+  selectedLimit: number | 'all' = 25;
+  selectedLabel = '25';
 
   options = [
-    { label: '10', value: 10 },
+    { label: '25', value: 25 },
     { label: '30', value: 30 },
     { label: '50', value: 50 },
     { label: 'All', value: 'all' as const }
