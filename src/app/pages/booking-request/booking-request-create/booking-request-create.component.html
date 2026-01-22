@@ -1751,8 +1751,6 @@
 
   <!-- Navigation Footer -->
   <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-    <pre>{{ isBookingSubmitted | json }}</pre>
-    <pre>{{ bookingForm.invalid | json }}</pre>
     <div class="flex gap-2 flex-grow justify-start">
       <button pButton *ngIf="!isBookingSubmitted" type="button" [disabled]="bookingForm.invalid" label="Save"
         icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
