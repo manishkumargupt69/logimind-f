@@ -458,33 +458,35 @@
         </div>
       </div>
     </div>
-
-    <div class="navigation-footer">
-      <div class="footer-content">
-        <div class="footer-left">
-
-        </div>
-        
-        <div class="footer-center">
-        
-        </div>
-
-        <div class="footer-right">
-          <button
-            pButton
-            type="button"
-            [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
-            (click)="onFormSubmit()"
-            label="Save planning"
-            icon="pi pi-save"
-            class="p-button-primary"
-        ></button>
-        </div>
-      </div>
-    </div>
-
   </form>
 </div>
+
+
+<!-- Navigation Footer -->
+  <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start">
+     
+    </div>
+
+    <div class="flex gap-2 justify-center flex-grow">
+      
+    </div>
+
+    <div class="flex gap-2 justify-end flex-grow">
+
+      <button
+        pButton
+        type="button"
+        [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
+        (click)="onFormSubmit()"
+        label="Save planning"
+        icon="pi pi-save"
+        class="p-button-primary"
+    ></button>
+      
+    </div>
+
+  </div>
 
 
 <!-- PrimeNG Dialog -->

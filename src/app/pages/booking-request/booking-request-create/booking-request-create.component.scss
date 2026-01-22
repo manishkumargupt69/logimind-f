@@ -176,7 +176,7 @@ p-progressBar {
 // ----------------------------------------------------------------------------
 .form-container {
   margin: 0.4rem 0;
-  padding: 0 $spacing-xl;
+  padding: 0 $spacing-xs;
   width: 100%;
 
   .form-card .p-card {
@@ -243,12 +243,12 @@ p-progressBar {
 }
 
 .stepper {
-  display: inline-flex;
-  gap: 0;
+  display: flex; /* Changed from inline-flex */
+  justify-content: space-between; /* Distribute items evenly */
+  gap: 0.5rem; /* Minimum gap between items */
   border-radius: $border-radius-md;
   padding: 0;
-  min-width: 100%;
-  width: fit-content;
+  width: 100%; /* Changed from min-width: 100%; width: fit-content; */
 }
 
 .stepper__step {
@@ -264,6 +264,8 @@ p-progressBar {
   font-family: inherit;
   white-space: nowrap;
   flex-shrink: 0;
+  flex-grow: 1; /* Allow items to grow */
+  justify-content: center; /* Center content within each step */
 
   &:hover {
     color: var(--topbar-menu-button-text-color);
