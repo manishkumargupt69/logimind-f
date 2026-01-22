@@ -782,9 +782,9 @@ export const BULK_UPLOAD_ENDPOINTS ={
     UPLOAD: `bulkUpload/upload-excel`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
-    ADD: `statusManagement/add-statusManagement`,
-    GET_ALL: `statusManagement/search-statusManagement`,
-    UPDATE: `statusManagement/update-statusManagement`,
-    DELETE: `statusManagement/delete-statusManagement`,
-    GET_DETAIL: `statusManagement/details-statusManagement`
+    ADD: `statusHandler/add-status-handler`,
+    GET_ALL: `statusHandler/search-status-handler`,
+    UPDATE: `statusHandler/update-status-handler`,
+    DELETE: `statusHandler/delete-status-handler`,
+    GET_DETAIL: `statusHandler/details-status-handler`
 }

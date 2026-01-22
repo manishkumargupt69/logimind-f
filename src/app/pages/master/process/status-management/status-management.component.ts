@@ -4,11 +4,13 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ProcessService } from '../process.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { ProcessService } from '../process.service';
 
 @Component({
   selector: 'app-status-management',
@@ -24,10 +26,13 @@ export class StatusManagementComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
+  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -47,7 +52,6 @@ export class StatusManagementComponent {
     flex: 1,
     minWidth: 150
   };
-
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -67,7 +71,15 @@ export class StatusManagementComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
+      include: {
+        docType: { select: { codeValue: true } },
+        currentStatus: { select: { codeValue: true } },
+        nextStatus: {
+          include:{nextStatus: { select: { codeValue: true, id: true } }}
+        }
+      }
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -89,13 +101,13 @@ export class StatusManagementComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -103,7 +115,6 @@ export class StatusManagementComponent {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
-
   getData(payload: any) {
     this.processService.getStatus(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -127,6 +138,10 @@ export class StatusManagementComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/process/status-management/status-management-form'], {
       info: {
         master: 'status',
@@ -153,41 +168,38 @@ export class StatusManagementComponent {
       }
     });
   }
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
+
+  confirmDelete(ids: string[] | string) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one status to delete.');
+      this.utilityService.openSnackBar('Please select at least one row to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} status(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} status(es)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Status(s) deleted successfully');
             this.getData(this.lastPayload);
+            this.utilityService.openSnackBar('Status(es) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar('Error deleting status(es).');
           }
         });
-      },
+      }
     });
   }
+
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

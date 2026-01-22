@@ -17715,13 +17715,13 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
             },
             {
-              name: 'currStatusId',
+              name: 'currentStatusId',
               label: 'Current Status',
               colClass: 'col-span-3',
               config: {
@@ -17738,18 +17738,19 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
             },
             {
-              name: 'nextStatusId',
+              name: 'nextStatusIds',
               label: 'Next Status',
               colClass: 'col-span-3',
-              cantSame: ['docTypeId','currStatusId'],
+              cantSame: 'currentStatusId',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'nextStatusId',
                 editable: true,
                 validations: {
                   required: true
@@ -17759,14 +17760,14 @@ export class MasterFieldConfigService {
                   cantSame: 'Next Status cannot be the same as Current Status'
                 }
               },
-              placeholder: 'e.g. APPL',
+              placeholder: 'Select next status',
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
-              },
+              }
             },
           ]
         }
