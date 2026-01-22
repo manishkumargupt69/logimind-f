@@ -579,7 +579,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
-    this.isFilterVisible.update(value => value=false);
+    // this.isFilterVisible.update(value => value=false);
     const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
