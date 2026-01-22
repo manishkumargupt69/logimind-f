@@ -156,11 +156,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
               }
             }
           },
-          "transportSubService": {
-            "select": {
-              "name": true
-            }
-          }
+        "transportSubService": {select : {subService:{select: {name: true, id: true}}}}
       },
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
