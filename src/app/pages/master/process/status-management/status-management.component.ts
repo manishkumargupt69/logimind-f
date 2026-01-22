@@ -76,7 +76,7 @@ export class StatusManagementComponent {
       include: {
         docType: { select: { codeValue: true } },
         currentStatus: { select: { codeValue: true } },
-        nextStatus: {
+        nextStatusIds: {
           include:{nextStatus: { select: { codeValue: true, id: true } }}
         }
       }
