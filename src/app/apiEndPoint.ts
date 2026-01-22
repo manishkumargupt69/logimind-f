@@ -664,9 +664,9 @@ export const ACCESS_MANAGEMENT_TABLE_ENDPOINTS = {
     DELETE: 'accessManagementTable/delete-accessManagementTable'
 }
 export const ACCESS_MANAGEMENT_ENDPOINTS = {
-    ADD: 'accessManagement/add-accessManagement',
-    UPDATE: 'accessManagement/update-accessManagement',
-    DELETE: 'accessManagement/delete-accessManagement'
+    ADD: `accessManagement/add-accessManagement`,
+    UPDATE: `accessManagement/update-accessManagement`,
+    DELETE: `accessManagement/delete-accessManagement`
 }
 export const HSN_CODE_ENDPOINTS = {
     ADD: `hsnCode/add-hsnCode`,
@@ -780,4 +780,11 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
 }
 export const BULK_UPLOAD_ENDPOINTS ={
     UPLOAD: `bulkUpload/upload-excel`
+}
+export const STATUS_MANAGEMENT_ENDPOINTS = {
+    ADD: `statusHandler/add-status-handler`,
+    GET_ALL: `statusHandler/search-status-handler`,
+    UPDATE: `statusHandler/update-status-handler`,
+    DELETE: `statusHandler/delete-status-handler`,
+    GET_DETAIL: `statusHandler/details-status-handler`
 }

@@ -1,0 +1,50 @@
+<p-dialog 
+      [(visible)]="visible" 
+      [modal]="true" 
+      [style]="{width: '450px'}"
+      [draggable]="false"
+      [resizable]="false"
+      position="right"
+      (onHide)="onClose.emit()">
+      
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-comments text-primary"></i>
+          <span class="font-semibold">Chat Support</span>
+        </div>
+      </ng-template>
+
+      <div class="chat-container">
+        <div class="messages" #messagesContainer>
+          <div *ngFor="let message of messages" 
+               [class]="'message ' + message.sender">
+            <div class="message-content">
+              {{ message.text }}
+            </div>
+            <small class="message-time">
+              {{ message.timestamp | date:'short' }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <ng-template pTemplate="footer">
+        <div class="flex gap-2">
+          <textarea 
+            pInputTextarea 
+            [(ngModel)]="userMessage" 
+            placeholder="Type your message..."
+            (keydown.enter)="onKeyDown($event)"
+            [rows]="2"
+            class="inputAreaField">
+          </textarea>
+          <button 
+            pButton 
+            class="sendButton"
+            icon="pi pi-send" 
+            (click)="sendMessage()"
+            [disabled]="!userMessage.trim()">
+          </button>
+        </div>
+      </ng-template>
+    </p-dialog>

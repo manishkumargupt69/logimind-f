@@ -8,6 +8,7 @@ import { SupportTicketFormComponent } from "./support-ticket/support-ticket-form
 import { ProcessMasterComponent } from "./process-master/process-master.component";
 import { ProcessFormComponent } from "./process-master/process-form/process-form.component";
 import { SubProcessFormComponent } from "./process-master/sub-process-form/sub-process-form.component";
+import { StatusManagementComponent } from "./status-management/status-management.component";
 // import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
 // import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
@@ -69,4 +70,15 @@ export const PROCESS_ROUTES: Routes = [
     //     data: { breadcrumb: 'Bulk Upload Form' },
     //     component: BulkuploadFormComponent
     // }
+    {
+        path: 'status-management',
+        data: { breadcrumb: 'Status Management' },
+        component: StatusManagementComponent
+    },
+    {
+        path: 'status-management/status-management-form',
+        data: { breadcrumb: 'Status Management Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    }
 ]
