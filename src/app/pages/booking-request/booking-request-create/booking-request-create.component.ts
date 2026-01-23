@@ -2573,8 +2573,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           item !== null &&
           item !== undefined &&
           !(typeof item === 'string' && item.trim() === '') &&
-          !(Array.isArray(item) && item.length === 0) &&
-          (typeof item !== 'object' || Object.keys(item).length > 0)
+          (typeof item !== 'object' || Array.isArray(item) || Object.keys(item).length > 0)
         );
     } else if (obj && typeof obj === 'object') {
       return Object.keys(obj).reduce((acc, key) => {
@@ -2583,8 +2582,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           value !== null &&
           value !== undefined &&
           !(typeof value === 'string' && value.trim() === '') &&
-          !(Array.isArray(value) && value.length === 0) &&
-          (typeof value !== 'object' || Object.keys(value).length > 0) &&
+          (typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length > 0) &&
           isFieldVisible(key)
         ) {
           acc[key] = value;
