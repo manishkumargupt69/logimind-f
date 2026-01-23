@@ -1,0 +1,288 @@
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { Subject, takeUntil } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { ProcessService } from '../process.service';
+import { QuickCodeService } from '../../quickCode/quick-code.service';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'; // Add this import
+import { DialogModule } from 'primeng/dialog'; // Add this import
+import { DropdownModule } from 'primeng/dropdown'; // Add this import
+import { ButtonModule } from 'primeng/button'; // Add this import
+import { CommonModule } from '@angular/common'; // Add this import
+import { Textarea } from 'primeng/inputtextarea';
+import { environment } from 'src/environment/environment';
+
+@Component({
+  selector: 'app-assigned-ticket',
+  standalone: true,
+  providers: [ConfirmationService],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    DropdownModule,
+    Textarea,
+    ButtonModule,
+    ReactiveFormsModule,
+    CommonModule
+  ],
+  templateUrl: './assigned-ticket.component.html',
+  styleUrl: './assigned-ticket.component.scss',
+  encapsulation: ViewEncapsulation.None
+})
+export class AssignedTicketComponent {
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private processService = inject(ProcessService);
+  private formEvents = inject(MasterFormEventsService);
+  private fieldConfigService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
+  private route = inject(ActivatedRoute);
+  private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService);
+  private quickService = inject(QuickCodeService); // Add this
+  private fb = inject(FormBuilder); // Add this
+
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  showView = false;
+  updateStatus = true;
+  moduleName = '';
+  componentName = '';
+  columnDefs = []
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+  showStatusDialog = false;
+  statusOptions: any[] = [];
+  statusForm: FormGroup;
+  selectedTicket: any = null;
+  endpoints = {
+    quickCode: 'quick/search-generalCode'
+  }
+
+  constructor() {
+    // Initialize the form
+    this.statusForm = this.fb.group({
+      statusId: [null, Validators.required],
+      remarks: ['', Validators.required]
+    });
+  }
+
+  buildPayload(extra = {}) {
+    // Base payload structure
+    const userDataStr = localStorage.getItem('userData');
+    const userData = userDataStr ? JSON.parse(userDataStr) : null;
+    const userId = userData?.id;
+    const basePayload = {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        attachments: true,
+        application: { select: { applicationName: true } },
+        process: { select: { nameCode: true } },
+        subProcess: { select: { nameCode: true } },
+        reportedBy: { select: { nameCode: true } },
+        resolvedBy: { select: { nameCode: true } },
+        assignedTo: { select: { nameCode: true } },
+        severity: { select: { codeValue: true } },
+        priority: { select: { codeValue: true } },
+        statusQuick: { select: { codeValue: true } },
+        appEnvironment: { select: { codeValue: true } },
+        history: {
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
+      },
+      filters: {
+        assignedToId: {
+          equals: userId
+        }
+      },
+    };
+    return basePayload;
+  }
+
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.processService.getSupportTicket(finalPayload);
+  };
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+    this.loadStatusOptions(); // Load status options on init
+  }
+
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.updateStatus = permissions.includes('write')
+  }
+
+  getData(payload: any) {
+    this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
+      state: {
+        row: selected,
+        viewOnly: true
+      }
+    });
+  }
+
+  // New function to load status options
+  loadStatusOptions(): void {
+    this.quickService.getQuickCode({
+      filters: { codeType: 'Status' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.statusOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+  onStatusDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    this.commonfunctionservice.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.statusOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.codeValue,
+      }));
+    });
+  }
+
+  // New function to open status update dialog
+  openStatusUpdateDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to update status.');
+      return;
+    }
+
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to update this record.');
+      return;
+    }
+
+    this.selectedTicket = selected;
+
+    // Pre-fill the status from selected row
+    this.statusForm.patchValue({
+      statusId: selected.statusId || null,
+      remarks: ''
+    });
+
+    this.showStatusDialog = true;
+  }
+
+  // Update the submitStatusUpdate function
+  submitStatusUpdate(): void {
+    if (this.statusForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields.');
+      return;
+    }
+    const formValue = this.statusForm.value;
+    const formData = new FormData();
+    const ticketId = this.selectedTicket.id;
+    const dataObject = {
+      statusId: formValue.statusId,
+      remarks: formValue.remarks
+    }
+    formData.append('data', JSON.stringify(dataObject));
+
+    this.processService.updateStatus(ticketId, formData).subscribe({
+      next: (response) => {
+        this.utilityService.openSnackBar('Status updated successfully');
+        this.closeStatusDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+        this.utilityService.openSnackBar('Failed to update status');
+        console.error('Error updating status:', error);
+      }
+    });
+  }
+
+  // New function to close dialog
+  closeStatusDialog(): void {
+    this.showStatusDialog = false;
+    this.statusForm.reset();
+    this.selectedTicket = null;
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}
