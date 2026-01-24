@@ -153,7 +153,6 @@ export class AssignedTicketComponent {
 
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.loadStatusOptions(); // Load status options on init
   }
 
   onTablePayload(payload: any) {
@@ -236,7 +235,7 @@ export class AssignedTicketComponent {
     }
 
     this.selectedTicket = selected;
-
+    this.loadStatusOptions();
     // Pre-fill the status from selected row
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
@@ -261,7 +260,7 @@ export class AssignedTicketComponent {
     }
     formData.append('data', JSON.stringify(dataObject));
 
-    this.processService.updateStatus(ticketId, formData).subscribe({
+    this.processService.updateSupportTicket(ticketId, formData).subscribe({
       next: (response) => {
         this.utilityService.openSnackBar('Status updated successfully');
         this.closeStatusDialog();
