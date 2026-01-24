@@ -2471,7 +2471,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   goToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
-      if(!(this.currentStep===step) && this.bookingForm.valid && !this.isBookingSubmitted && !this.isViewMode){
+      if(!(this.currentStep===step) && !this.isBookingSubmitted && !this.isViewMode){
         this.confirmationService.confirm({
           message: 'Do you want to Save Changes?',
           header: `Save ${this.fromPage}`,
