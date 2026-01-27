@@ -6,8 +6,16 @@ export class AuthGuard implements CanActivate, CanLoad {
   constructor(private router: Router) {}
   
   isLoggedIn(): boolean {
-     const loginInfo = JSON.parse(localStorage.getItem('loginInfo')!!);// Replace with your real authentication check
-    return loginInfo?.token!!
+    try {
+      const loginInfo = localStorage.getItem('loginInfo');
+      if (!loginInfo) return false;
+      
+      const parsedInfo = JSON.parse(loginInfo);
+      return !!parsedInfo?.token; // Better null check
+    } catch (error) {
+      console.error('Error parsing login info:', error);
+      return false;
+    }
   }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
@@ -21,4 +29,4 @@ export class AuthGuard implements CanActivate, CanLoad {
     this.router.navigate(['/auth/login']);
     return false;
   }
-} 
+}

@@ -24,7 +24,7 @@ export const appRoutes: Routes = [
             },
             {
                 path: 'utility',
-                data: { breadcrumb: 'Utility' },
+                data: { breadcrumb: 'AI Utility' },
                 loadChildren: () => import('@/pages/utility/utility.routes').then(m => m.UTILITY_ROUTES),
                 canLoad: [AuthGuard]
             },
