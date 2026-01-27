@@ -84,7 +84,7 @@
                 <label for="gcTypeId">
                   CN Type <span class="required">*</span>
                 </label>
-                <p-dropdown id="gcTypeId" [options]="gcTypeOptions" formControlName="gcTypeId"
+                <p-dropdown id="gcTypeId" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcTypeId"
                   placeholder="Select CN Type (Commercial, HHG)" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
                 <div class="error-message"
@@ -137,7 +137,7 @@
                 <label for="customerId">
                   Customer Name <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
-                <p-dropdown id="customerId" [options]="customerOptions" formControlName="customerId"
+                <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
                   placeholder="Select Customer Name" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
                   (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
@@ -151,7 +151,7 @@
                 <label for="customerContractId">
                   Customer Contract <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
                 </label>
-                <p-dropdown id="customerContractId" [options]="customerContractOptions" [readonly]="true"
+                <p-dropdown id="customerContractId" [appendTo]="'body'" [options]="customerContractOptions" [readonly]="true"
                   [disabled]="true" formControlName="customerContractId" placeholder="Select Customer Contract"
                   class="w-full readonly-field" [showClear]="false" optionLabel="label" optionValue="value"></p-dropdown>
                 <div class="error-message"
@@ -212,7 +212,7 @@
                   </button>
                 </label>
                 <p-dropdown id="consigneeId" [options]="consigneeOptions" formControlName="consigneeId"
-                  placeholder="Select Consignee" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                  placeholder="Select Consignee" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   [showClear]="!isReadOnly" class="w-full" (onChange)="onConsigneeChange($event)" optionLabel="label"
                   optionValue="value" [filter]="true" (onFilter)="onConsigneeDropdownTypeahead($event, 'consignee')">
                 </p-dropdown>
@@ -241,7 +241,7 @@
                   Service <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
                 <p-dropdown id="transportServiceTypeId" [options]="transportServiceTypeOptions"
-                  formControlName="transportServiceTypeId" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                  formControlName="transportServiceTypeId" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   placeholder="Select Service (FTL, PTL etc.)" class="w-full" optionLabel="label"
                   (onChange)="onServiceChange($event);" optionValue="value" [filter]="'true'"
                   (onFilter)="onTransportServiceTypeTypeahead($event)"></p-dropdown>
@@ -272,7 +272,7 @@
                 </label>
                 <p-dropdown id="riskCoverId" [options]="riskCoverOptions" formControlName="riskCoverId"
                   placeholder="Select Risk Cover (Carrier or Customer)" class="w-full" optionLabel="label"
-                  [disabled]="isReadOnly" [readonly]="isReadOnly" optionValue="value" [filter]="'true'"
+                  [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" optionValue="value" [filter]="'true'"
                   (onFilter)="onRiskCoverTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
@@ -354,7 +354,7 @@
                   Serving/Origin Branch <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
                 </label>
                 <p-dropdown id="servingBranchId" [disabled]="true" [readonly]="true" [options]="servingBranchOptions"
-                  formControlName="servingBranchId" placeholder="Select Serving/Origin Branch"
+                  formControlName="servingBranchId" [appendTo]="'body'" placeholder="Select Serving/Origin Branch"
                   class="w-full readonly-field" [showClear]="false" optionLabel="label" optionValue="value"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('servingBranchId')?.invalid && bookingForm.get('servingBranchId')?.touched">
@@ -379,7 +379,7 @@
                 <label for="deliveryBranchId">
                   Delivery Branch <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
                 </label>
-                <p-dropdown id="deliveryBranchId" [disabled]="true" [readonly]="true" [options]="deliveryBranchOptions"
+                <p-dropdown id="deliveryBranchId" [appendTo]="'body'" [disabled]="true" [readonly]="true" [options]="deliveryBranchOptions"
                   formControlName="deliveryBranchId" placeholder="Select Delivery Branch" class="w-full readonly-field"
                   optionLabel="label" optionValue="value" [showClear]="false"></p-dropdown>
                 <div class="error-message"
@@ -407,7 +407,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('needPickup')">
                 <label for="needPickup">
-                  Pickup
+                  Pickup from Consignor
                 </label>
                 <p-checkbox id="needPickup" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="needPickup"
                   (onChange)="onCheckboxNeedPickupChange()" binary="true"></p-checkbox>
@@ -415,7 +415,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
                 <label for="pickupByConsignee">
-                  Consignee Pickup
+                  Drop At Consignee
                 </label>
                 <p-checkbox id="pickupByConsignee" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   formControlName="pickupByConsignee" (onChange)="onCheckboxPickupByConsigneeChange()"
@@ -538,7 +538,7 @@
                       <!-- Sub Service Dropdown -->
                       <td class="px-4 py-3 border-r border-gray-200">
                         <p-dropdown [options]="getSubServiceOptions(idx)" formControlName="subServiceId"
-                          optionLabel="label" optionValue="value" [readonly]="isReadOnly || disableServiceRow(idx)"
+                          optionLabel="label" [appendTo]="'body'" optionValue="value" [readonly]="isReadOnly || disableServiceRow(idx)"
                           [disabled]="isReadOnly || !serviceForm.get('serviceId')?.value || disableServiceRow(idx)"
                           placeholder="Select Sub Service" [appendTo]="'body'" [style]="{ width: '100%' }"
                           [filter]="true" [showClear]="!isReadOnly && !disableServiceRow(idx)"
@@ -553,11 +553,11 @@
                       <!-- Jobs Multi-Select -->
                       <td class="px-4 py-3 border-r border-gray-200">
                         <p-multiSelect [options]="getJobOptions(idx)" formControlName="bookingServiceJob"
-                          optionLabel="label" optionValue="value" [readonly]="isReadOnly||disableServiceRow(idx)"
+                          optionLabel="label" optionValue="value" [readonly]="isReadOnly"
                           (onChange)="onAdditionalJobsChange()"
-                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value || disableServiceRow(idx)"
+                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value"
                           placeholder="Select Jobs" [appendTo]="'body'" [style]="{ width: '100%' }" [filter]="true"
-                          [showClear]="!isReadOnly && !disableServiceRow(idx)" display="chip" class="w-full">
+                          [showClear]="!isReadOnly" display="chip" class="w-full">
                         </p-multiSelect>
                         <div class="text-xs text-red-500 mt-1"
                           *ngIf="serviceForm.get('bookingServiceJob')?.invalid && serviceForm.get('bookingServiceJob')?.touched">
@@ -594,8 +594,172 @@
 
           </div>
 
-          <!-- Step 2: Goods Information -->
+          <!-- Step 2: Article List -->
           <div *ngIf="currentStep === 2" class="step-panel">
+            <!-- <h5 class="step-title">Article List</h5> -->
+            <div class="charges-section">
+              <div class="charges-header">
+                <h4>Article Details</h4>
+                <button pButton type="button" label="Add Article" *ngIf="!isReadOnly" icon="pi pi-plus"
+                  class="p-button-outlined p-button-success" (click)="addArticle()"></button>
+              </div>
+
+
+              <!-- Article Form for Adding/Editing -->
+              <div *ngIf="editingArticleIndex !== null" class="charge-form">
+                <h5>{{ editingArticleIndex >= 0 ? 'Edit Article' : 'Add New Article' }}</h5>
+                <form [formGroup]="tempArticleForm">
+                  <div class="form-grid">
+                    <div class="form-field" *ngIf="isFieldVisible('articleCategoryId')">
+                      <label>
+                        Article Category <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleCategoryId')">*</span>
+                      </label>
+                      <p-dropdown [options]="articleCategoryOptions" [appendTo]="'body'" formControlName="articleCategoryId"
+                        placeholder="Select Article Category" class="w-full" optionLabel="label" optionValue="value"
+                        (onChange)="onArticleCategorySelect($event)" [filter]="true"
+                        (onFilter)="onArticleCategoryChange($event)"></p-dropdown>
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('articleCategoryId')?.invalid && tempArticleForm.get('articleCategoryId')?.touched">
+                        Article Category is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('articleId')">
+                      <label>
+                        Article <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
+                      </label>
+                      <p-dropdown [options]="articleTypeOptions" [appendTo]="'body'" formControlName="articleId" placeholder="Select Article"
+                        class="w-full" optionLabel="label" optionValue="value" (onChange)="onArticleSelect($event)"
+                        [filter]="true" (onFilter)="onArticleChange($event)"></p-dropdown>
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('articleId')?.invalid && tempArticleForm.get('articleId')?.touched">
+                        Article Type is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('articleLocationId')">
+                      <label>
+                        Article Location <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleLocationId')">*</span>
+                      </label>
+                      <p-dropdown [options]="articleLocationOptions" [appendTo]="'body'" formControlName="articleLocationId"
+                        placeholder="Select Article Location" class="w-full" optionLabel="label" optionValue="value"
+                        [filter]="true" (onFilter)="onArticleLocationChange($event)"></p-dropdown>
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('articleLocationId')?.invalid && tempArticleForm.get('articleLocationId')?.touched">
+                        Article Location is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('quantity')">
+                      <label>
+                        Quantity <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
+                      </label>
+                      <input pInputText type="number" formControlName="quantity" placeholder="Enter Quantity"
+                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3);calculateTotal();" />
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('quantity')?.invalid && tempArticleForm.get('quantity')?.touched">
+                        Quantity is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('unitPrice')">
+                      <label>
+                        Unit Price <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'unitPrice')">*</span>
+                      </label>
+                      <input pInputText type="number" formControlName="unitPrice" placeholder="Enter Unit Price"
+                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); calculateTotal();" />
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('unitPrice')?.invalid && tempArticleForm.get('unitPrice')?.touched">
+                        Unit Price is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('totalPrice')">
+                      <label>
+                        Total Amount <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'totalPrice')">*</span>
+                      </label>
+                      <input pInputText type="number" formControlName="totalPrice" placeholder="Total Price"
+                        class="w-full" readonly step="0.001" />
+                      <div class="error-message"
+                        *ngIf="tempArticleForm.get('totalPrice')?.invalid && tempArticleForm.get('totalPrice')?.touched">
+                        Total Price is required
+                      </div>
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('packingRequired')">
+                      <label for="packingRequired">
+                        Packing Required <span class="required"
+                          *ngIf="isTempFieldRequired(tempArticleForm, 'packingRequired')">*</span>
+                      </label>
+                      <p-checkbox id="packingRequired" formControlName="packingRequired" binary="true"></p-checkbox>
+                    </div>
+
+                    <div class="form-field">
+                      <button pButton type="button" *ngIf="!isReadOnly" label="Add" icon="pi pi-check"
+                        class="p-button-success" (click)="saveArticle()"></button>
+                      <button pButton type="button" *ngIf="!isReadOnly" label="Cancel" icon="pi pi-times"
+                        class="p-button-outlined p-button-secondary" (click)="cancelArticleEdit()"></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Charge Table -->
+              <div *ngIf="ArticleArray.length > 0" class="charge-table">
+                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Sl. No.</th>
+                      <th>Article Category</th>
+                      <th>Article Name</th>
+                      <th>Article Location</th>
+                      <th>Packing Required</th>
+                      <th>Article Qty.</th>
+                      <th>Unit Price</th>
+                      <th>Total Price</th>
+                      <th>Actions</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-article let-i="rowIndex">
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <!-- <td>{{ getArticleTypeLabel(article.get('articleId')?.value) }}</td> -->
+                      <td>{{ article.get('categoryName')?.value}}</td>
+                      <td>{{ article.get('articleName')?.value}}</td>
+                      <td>{{ article.get('locationName')?.value}}</td>
+                      <td>{{ article.get('packingRequired')?.value?"Yes":"No"}}</td>
+                      <td>{{ article.get('quantity')?.value }}</td>
+                      <td>{{ article.get('unitPrice')?.value }}</td>
+                      <td>{{ article.get('totalPrice')?.value }}</td>
+                      <td>
+                        <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
+                          class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"
+                          pTooltip="Edit Article"></button>
+                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                          class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"
+                          pTooltip="Delete Article"></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+
+              <!-- Empty State -->
+              <div *ngIf="ArticleArray.length === 0 && editingArticleIndex === null" class="empty-state">
+                <p>No Article List added yet. Click "Add Article" to get started.</p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Step 3: Goods Information -->
+          <div *ngIf="currentStep === 3" class="step-panel">
             <!-- <h5 class="step-title">Goods Information</h5> -->
             <div class="charges-section">
               <div class="charges-header">
@@ -616,7 +780,7 @@
                         GHU Name/Code <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuid')">*</span>
                       </label>
-                      <p-dropdown [options]="ghuOptions" formControlName="ghuid" placeholder="Select GHU"
+                      <p-dropdown [options]="ghuOptions" [appendTo]="'body'" formControlName="ghuid" placeholder="Select GHU"
                         (onChange)="onGHUChange($event)" class="w-full" optionLabel="label" optionValue="value"
                         [filter]="'true'" (onFilter)="onGHUTypeahead($event)"></p-dropdown>
                       <div class="error-message"
@@ -716,7 +880,7 @@
                         Contains <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'materialId')">*</span>
                       </label>
-                      <p-dropdown [options]="containsOptions" formControlName="materialId" placeholder="Select Contains"
+                      <p-dropdown [options]="containsOptions" [appendTo]="'body'" formControlName="materialId" placeholder="Select Contains"
                         class="w-full" (onChange)="onContainsChange($event)" optionLabel="label" optionValue="value"
                         filter="'true'" (onFilter)="onMaterialMasterDropdownTypeahead($event)"></p-dropdown>
                       <div class="error-message"
@@ -748,7 +912,7 @@
                         Hazardous <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'isHazardous')">*</span>
                       </label>
-                      <p-dropdown [options]="hazardousOptions" formControlName="isHazardous" placeholder="Select Y/N"
+                      <p-dropdown [options]="hazardousOptions" [appendTo]="'body'" formControlName="isHazardous" placeholder="Select Y/N"
                         class="w-full" optionLabel="label" optionValue="value" [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
                         *ngIf="tempShipmentForm.get('isHazardous')?.invalid && tempShipmentForm.get('isHazardous')?.touched">
@@ -818,8 +982,8 @@
             </div>
           </div>
 
-          <!-- Step 3: Charges -->
-          <div *ngIf="currentStep === 3" class="step-panel">
+          <!-- Step 4: Charges -->
+          <div *ngIf="currentStep === 4" class="step-panel">
             <!-- <h5 class="step-title">Charges</h5> -->
             <div class="charges-section">
               <div class="charges-header">
@@ -839,7 +1003,7 @@
                         Charge Type <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
                       </label>
-                      <p-dropdown [options]="chargeTypeOptions" formControlName="chargeTypeId"
+                      <p-dropdown [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="chargeTypeId"
                         placeholder="Select Charge Type" class="w-full" optionLabel="label" optionValue="value"
                         [filter]="true" (onFilter)="onChargeTypeTypeahead($event)"></p-dropdown>
                       <div class="error-message"
@@ -866,7 +1030,7 @@
                         Chargeable <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
-                      <p-dropdown id="chargeable" [options]="hazardousOptions" formControlName="chargeable"
+                      <p-dropdown id="chargeable" [appendTo]="'body'" [options]="hazardousOptions" formControlName="chargeable"
                         placeholder="Select chargeable" class="w-full" optionLabel="label" optionValue="value"
                         [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
@@ -880,7 +1044,7 @@
                         Rate Basis <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCodeId')">*</span>
                       </label>
-                      <p-dropdown [options]="rateBasisCodeIdOptions" formControlName="rateBasisCodeId"
+                      <p-dropdown [options]="rateBasisCodeIdOptions" [appendTo]="'body'" formControlName="rateBasisCodeId"
                         placeholder="Select Rate Basis" class="w-full" optionLabel="label" optionValue="value"
                         [filter]="true" (onFilter)="onRateBasisCodeIdTypeahead($event)"></p-dropdown>
                       <div class="error-message"
@@ -906,7 +1070,7 @@
                       <label>
                         Tax Rate <span class="required" *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
                       </label>
-                      <p-dropdown [options]="taxRateOptions" formControlName="taxRate" placeholder="Select Tax Rate"
+                      <p-dropdown [options]="taxRateOptions" [appendTo]="'body'" formControlName="taxRate" placeholder="Select Tax Rate"
                         class="w-full" (onChange)="onTaxRateChange($event)" optionLabel="label" optionValue="value"
                         [filter]="true" (onFilter)="onTaxRateTypeahead($event)"></p-dropdown>
                       <div class="error-message"
@@ -1021,170 +1185,6 @@
             </div>
           </div>
 
-          <!-- Step 4: Article List -->
-          <div *ngIf="currentStep === 4" class="step-panel">
-            <!-- <h5 class="step-title">Article List</h5> -->
-            <div class="charges-section">
-              <div class="charges-header">
-                <h4>Article Details</h4>
-                <button pButton type="button" label="Add Article" *ngIf="!isReadOnly" icon="pi pi-plus"
-                  class="p-button-outlined p-button-success" (click)="addArticle()"></button>
-              </div>
-
-
-              <!-- Article Form for Adding/Editing -->
-              <div *ngIf="editingArticleIndex !== null" class="charge-form">
-                <h5>{{ editingArticleIndex >= 0 ? 'Edit Article' : 'Add New Article' }}</h5>
-                <form [formGroup]="tempArticleForm">
-                  <div class="form-grid">
-                    <div class="form-field" *ngIf="isFieldVisible('articleCategoryId')">
-                      <label>
-                        Article Category <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleCategoryId')">*</span>
-                      </label>
-                      <p-dropdown [options]="articleCategoryOptions" formControlName="articleCategoryId"
-                        placeholder="Select Article Category" class="w-full" optionLabel="label" optionValue="value"
-                        (onChange)="onArticleCategorySelect($event)" [filter]="true"
-                        (onFilter)="onArticleCategoryChange($event)"></p-dropdown>
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('articleCategoryId')?.invalid && tempArticleForm.get('articleCategoryId')?.touched">
-                        Article Category is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('articleId')">
-                      <label>
-                        Article <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
-                      </label>
-                      <p-dropdown [options]="articleTypeOptions" formControlName="articleId" placeholder="Select Article"
-                        class="w-full" optionLabel="label" optionValue="value" (onChange)="onArticleSelect($event)"
-                        [filter]="true" (onFilter)="onArticleChange($event)"></p-dropdown>
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('articleId')?.invalid && tempArticleForm.get('articleId')?.touched">
-                        Article Type is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('articleLocationId')">
-                      <label>
-                        Article Location <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'articleLocationId')">*</span>
-                      </label>
-                      <p-dropdown [options]="articleLocationOptions" formControlName="articleLocationId"
-                        placeholder="Select Article Location" class="w-full" optionLabel="label" optionValue="value"
-                        [filter]="true" (onFilter)="onArticleLocationChange($event)"></p-dropdown>
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('articleLocationId')?.invalid && tempArticleForm.get('articleLocationId')?.touched">
-                        Article Location is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('quantity')">
-                      <label>
-                        Quantity <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
-                      </label>
-                      <input pInputText type="number" formControlName="quantity" placeholder="Enter Quantity"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3);calculateTotal();" />
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('quantity')?.invalid && tempArticleForm.get('quantity')?.touched">
-                        Quantity is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('unitPrice')">
-                      <label>
-                        Unit Price <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'unitPrice')">*</span>
-                      </label>
-                      <input pInputText type="number" formControlName="unitPrice" placeholder="Enter Unit Price"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); calculateTotal();" />
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('unitPrice')?.invalid && tempArticleForm.get('unitPrice')?.touched">
-                        Unit Price is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('totalPrice')">
-                      <label>
-                        Total Amount <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'totalPrice')">*</span>
-                      </label>
-                      <input pInputText type="number" formControlName="totalPrice" placeholder="Total Price"
-                        class="w-full" readonly step="0.001" />
-                      <div class="error-message"
-                        *ngIf="tempArticleForm.get('totalPrice')?.invalid && tempArticleForm.get('totalPrice')?.touched">
-                        Total Price is required
-                      </div>
-                    </div>
-
-                    <div class="form-field" *ngIf="isFieldVisible('packingRequired')">
-                      <label for="packingRequired">
-                        Packing Required <span class="required"
-                          *ngIf="isTempFieldRequired(tempArticleForm, 'packingRequired')">*</span>
-                      </label>
-                      <p-checkbox id="packingRequired" formControlName="packingRequired" binary="true"></p-checkbox>
-                    </div>
-
-                    <div class="form-field">
-                      <button pButton type="button" *ngIf="!isReadOnly" label="Add" icon="pi pi-check"
-                        class="p-button-success" (click)="saveArticle()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" label="Cancel" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelArticleEdit()"></button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Charge Table -->
-              <div *ngIf="ArticleArray.length > 0" class="charge-table">
-                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th>Sl. No.</th>
-                      <th>Article Category</th>
-                      <th>Article Name</th>
-                      <th>Article Location</th>
-                      <th>Packing Required</th>
-                      <th>Article Qty.</th>
-                      <th>Unit Price</th>
-                      <th>Total Price</th>
-                      <th>Actions</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-article let-i="rowIndex">
-                    <tr>
-                      <td>{{ i + 1 }}</td>
-                      <!-- <td>{{ getArticleTypeLabel(article.get('articleId')?.value) }}</td> -->
-                      <td>{{ article.get('categoryName')?.value}}</td>
-                      <td>{{ article.get('articleName')?.value}}</td>
-                      <td>{{ article.get('locationName')?.value}}</td>
-                      <td>{{ article.get('packingRequired')?.value?"Yes":"No"}}</td>
-                      <td>{{ article.get('quantity')?.value }}</td>
-                      <td>{{ article.get('unitPrice')?.value }}</td>
-                      <td>{{ article.get('totalPrice')?.value }}</td>
-                      <td>
-                        <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
-                          class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"
-                          pTooltip="Edit Article"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
-                          class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"
-                          pTooltip="Delete Article"></button>
-                      </td>
-                    </tr>
-                  </ng-template>
-                </p-table>
-              </div>
-
-              <!-- Empty State -->
-              <div *ngIf="ArticleArray.length === 0 && editingArticleIndex === null" class="empty-state">
-                <p>No Article List added yet. Click "Add Article" to get started.</p>
-              </div>
-
-            </div>
-          </div>
-
           <!-- Step 5: Instructions -->
           <div *ngIf="currentStep === 5" class="step-panel">
             <!-- <h5 class="step-title">Instructions</h5> -->
@@ -1205,7 +1205,7 @@
                         Instruction Type <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
                       </label>
-                      <p-dropdown [options]="instructionOptions" formControlName="instructionType"
+                      <p-dropdown [options]="instructionOptions" [appendTo]="'body'" formControlName="instructionType"
                         placeholder="Select Instruction Type" class="w-full" optionLabel="label" optionValue="value"
                         [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
@@ -1346,7 +1346,7 @@
                         e-Waybill <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'eWaybill')">*</span>
                       </label>
-                      <p-dropdown formControlName="eWaybill" [options]="eWaybillOptions" placeholder="Select e-Waybill"
+                      <p-dropdown formControlName="eWaybill" [appendTo]="'body'" [options]="eWaybillOptions" placeholder="Select e-Waybill"
                         class="w-full" [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
                         *ngIf="tempInvoiceForm.get('eWaybill')?.invalid && tempInvoiceForm.get('eWaybill')?.touched">
