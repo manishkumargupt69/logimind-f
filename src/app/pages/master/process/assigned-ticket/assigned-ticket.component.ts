@@ -10,7 +10,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
-import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'; // Add this import
 import { DialogModule } from 'primeng/dialog'; // Add this import
 import { DropdownModule } from 'primeng/dropdown'; // Add this import
@@ -48,7 +47,6 @@ export class AssignedTicketComponent {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private quickService = inject(QuickCodeService); // Add this
   private fb = inject(FormBuilder); // Add this
 
   rowData: any[] = [];
@@ -192,15 +190,23 @@ export class AssignedTicketComponent {
 
   // New function to load status options
   loadStatusOptions(): void {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'Status' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
+    this.processService.getStatus({
+      include: {
+        nextStatusIds: {
+          include: { nextStatus: { select: { codeValue: true, id: true } } }
+        }
+      }
     }).subscribe((res: any) => {
-      this.statusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
+      // Flatten all nextStatusIds from all items
+      const allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
+        Array.isArray(item.nextStatusIds)
+          ? item.nextStatusIds.map((statusObj: any) => ({
+              label: statusObj.nextStatus?.codeValue,
+              value: statusObj.nextStatusId
+            }))
+          : []
+      );
+      this.statusOptions = allStatusOptions;
     });
   }
   onStatusDropdownTypeahead(event: any): void {
