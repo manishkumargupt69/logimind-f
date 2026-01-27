@@ -54,7 +54,7 @@
               </div>
             </div>
 
-            <!-- FAQ List (Accordion Style) -->
+            <!-- FAQ List (Clickable Questions) -->
             <div *ngIf="message.type === 'faq-list'" class="faq-container">
               <div class="faq-header">
                 <div class="faq-title">FAQ</div>
@@ -75,15 +75,11 @@
               <div class="faq-list">
                 <div *ngFor="let faq of message.data" 
                      class="faq-item"
-                     [class.expanded]="expandedFaqId === faq.id">
+                     (click)="selectFaq(faq)">
                   
-                  <div class="faq-question" (click)="toggleFaq(faq)">
+                  <div class="faq-question">
                     <span>{{ currentLanguage === 'en' ? faq.question : faq.questionHindi }}</span>
-                    <i [class]="expandedFaqId === faq.id ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
-                  </div>
-                  
-                  <div class="faq-answer" *ngIf="expandedFaqId === faq.id">
-                    {{ currentLanguage === 'en' ? faq.answer : faq.answerHindi }}
+                    <i class="pi pi-chevron-right"></i>
                   </div>
                 </div>
               </div>

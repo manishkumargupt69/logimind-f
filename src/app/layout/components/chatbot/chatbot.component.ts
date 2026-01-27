@@ -41,7 +41,6 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
   messages: Message[] = [];
   isLoading: boolean = false;
   currentLanguage: 'en' | 'hi' = 'en';
-  expandedFaqId: string | null = null;
 
   ngOnInit() {
     // Default welcome message
@@ -65,8 +64,8 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
 
   loadCategories() {
     this.isLoading = true;
-    // Load only categories (without FAQs)
-    this.chatbotService.getFaqCategories({}).subscribe({
+    // Load categories with FAQs
+    this.chatbotService.getFaqCategories({ include: { faqs: true } }).subscribe({
       next: (categories) => {
         this.isLoading = false;
         this.shouldScrollToBottom = true;
@@ -97,42 +96,45 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
     });
     this.shouldScrollToBottom = true;
 
-    this.isLoading = true;
+    // Category ke FAQs already available hain, seedha dikha do
+    const faqs = category.faqs || [];
 
-    // Fetch FAQs for selected category by categoryId
-    this.chatbotService.getFaqsByCategory(category.id).subscribe({
-      next: (faqs) => {
-        this.isLoading = false;
-        this.shouldScrollToBottom = true;
-
-        if (faqs.length > 0) {
-          // Show FAQ list for this category
-          this.messages.push({
-            text: '',
-            sender: 'bot',
-            timestamp: new Date(),
-            type: 'faq-list',
-            data: faqs
-          });
-        } else {
-          this.addBotMessage(`${category.name} is empty. Please select another category.`);
-        }
-      },
-      error: (error) => {
-        this.isLoading = false;
-        console.error('Error loading FAQs:', error);
-        this.addBotMessage(error?.message);
-      }
-    });
+    if (faqs.length > 0) {
+      // Sort FAQs by sortOrder
+      const sortedFaqs = faqs.sort((a, b) => a.sortOrder - b.sortOrder);
+      
+      // Show FAQ list for this category
+      this.messages.push({
+        text: '',
+        sender: 'bot',
+        timestamp: new Date(),
+        type: 'faq-list',
+        data: sortedFaqs
+      });
+      this.shouldScrollToBottom = true;
+    } else {
+      this.addBotMessage(`${category.name} is empty. Please select another category.`);
+    }
   }
 
-  toggleFaq(faq: Faq) {
-    // Toggle accordion
-    if (this.expandedFaqId === faq.id) {
-      this.expandedFaqId = null;
-    } else {
-      this.expandedFaqId = faq.id;
-    }
+  selectFaq(faq: Faq) {
+    // Show user's selected question
+    this.messages.push({
+      text: this.currentLanguage === 'en' ? faq.question : faq.questionHindi,
+      sender: 'user',
+      timestamp: new Date(),
+      type: 'text'
+    });
+    this.shouldScrollToBottom = true;
+
+    // Show loading
+    this.isLoading = true;
+
+    // Simulate bot thinking and then show answer
+    setTimeout(() => {
+      this.isLoading = false;
+      this.addBotMessage(this.currentLanguage === 'en' ? faq.answer : faq.answerHindi);
+    }, 500);
   }
 
   onKeyDown(event: Event) {
@@ -146,8 +148,6 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
   sendMessage() {
     if (!this.userMessage.trim() || this.isLoading) return;
 
-    const messageText = this.userMessage.trim().toLowerCase();
-
     // User ka message add karo
     this.messages.push({
       text: this.userMessage.trim(),
@@ -157,6 +157,7 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
     });
     this.shouldScrollToBottom = true;
     this.userMessage = '';
+    
     setTimeout(() => {
       this.addBotMessage('Sure! Please select a category to see FAQs.');
       this.loadCategories();
