@@ -234,9 +234,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Steps configuration
   steps: StepItem[] = [
     { label: 'Basic Info', command: () => this.goToStep(1) },
-    { label: 'Goods Info', command: () => this.goToStep(2) },
-    { label: 'Charges', command: () => this.goToStep(3) },
-    { label: 'Article List', command: () => this.goToStep(4) },
+    { label: 'Article List', command: () => this.goToStep(2) },
+    { label: 'Goods Info', command: () => this.goToStep(3) },
+    { label: 'Charges', command: () => this.goToStep(4) },
     { label: 'Instructions', command: () => this.goToStep(5) },
     { label: 'Invoice', command: () => this.goToStep(6) },
     { label: 'Documents', command: () => this.goToStep(7) },
