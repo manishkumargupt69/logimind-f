@@ -407,7 +407,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('needPickup')">
                 <label for="needPickup">
-                  Pickup from Consignor
+                  Drop By Consignor
                 </label>
                 <p-checkbox id="needPickup" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="needPickup"
                   (onChange)="onCheckboxNeedPickupChange()" binary="true"></p-checkbox>
@@ -415,7 +415,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
                 <label for="pickupByConsignee">
-                  Drop At Consignee
+                  Consignee Pickup
                 </label>
                 <p-checkbox id="pickupByConsignee" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   formControlName="pickupByConsignee" (onChange)="onCheckboxPickupByConsigneeChange()"

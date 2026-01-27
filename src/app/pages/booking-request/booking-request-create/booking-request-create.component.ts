@@ -3159,14 +3159,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       let deliveryJob = structuredClone(this.transportServiceNetwork.network[this.transportServiceNetwork.network.length -1]);
       const needPickup = this.bookingForm.get('needPickup')?.value;
       const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
-      if(needPickup && this.consignorCity){
+      if(!needPickup && this.consignorCity){
         pickupJob.jobName = 'Pickup';
         pickupJob.legBehavior = 'Pickup';
         pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.from = this.consignorCity;
         pickupJob.transitTime = 0;
       }
-      if(pickupByConsignee && this.consigneeCity){
+      if(!pickupByConsignee && this.consigneeCity){
         deliveryJob.jobName = 'Delivery';
         deliveryJob.legBehavior = 'Delivery';
         deliveryJob.from = structuredClone(deliveryJob.to);
@@ -3177,10 +3177,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         s.SubService.forEach((sub: any) => {
           if (this.selectedSubServiceId.includes(sub.id) && this.transportServiceNetwork.subServiceId===sub.id && s.id === this.selectedServiceId) {
             sub.legMaster = this.transportServiceNetwork.network || [];
-            if (needPickup && this.consignorCity) {
+            if (!needPickup && this.consignorCity) {
               sub.legMaster = [pickupJob, ...sub.legMaster];
             }
-            if (pickupByConsignee && this.consigneeCity) {
+            if (!pickupByConsignee && this.consigneeCity) {
               sub.legMaster.push(deliveryJob);
             }
           }
@@ -3227,7 +3227,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     let sequence = 1;
     rows.forEach(b => {
       b.sequence = sequence++;
-      b.status = 'No due';
+      b.status = 'Not due';
       if (b.sequence === 1) {
         b.status = 'Pending';
       }
