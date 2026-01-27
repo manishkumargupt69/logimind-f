@@ -553,11 +553,11 @@
                       <!-- Jobs Multi-Select -->
                       <td class="px-4 py-3 border-r border-gray-200">
                         <p-multiSelect [options]="getJobOptions(idx)" formControlName="bookingServiceJob"
-                          optionLabel="label" optionValue="value" [readonly]="isReadOnly||disableServiceRow(idx)"
+                          optionLabel="label" optionValue="value" [readonly]="isReadOnly"
                           (onChange)="onAdditionalJobsChange()"
-                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value || disableServiceRow(idx)"
+                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value"
                           placeholder="Select Jobs" [appendTo]="'body'" [style]="{ width: '100%' }" [filter]="true"
-                          [showClear]="!isReadOnly && !disableServiceRow(idx)" display="chip" class="w-full">
+                          [showClear]="!isReadOnly" display="chip" class="w-full">
                         </p-multiSelect>
                         <div class="text-xs text-red-500 mt-1"
                           *ngIf="serviceForm.get('bookingServiceJob')?.invalid && serviceForm.get('bookingServiceJob')?.touched">
