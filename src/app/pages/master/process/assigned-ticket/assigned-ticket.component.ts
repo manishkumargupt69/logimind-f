@@ -17,6 +17,7 @@ import { ButtonModule } from 'primeng/button'; // Add this import
 import { CommonModule } from '@angular/common'; // Add this import
 import { Textarea } from 'primeng/inputtextarea';
 import { environment } from 'src/environment/environment';
+import { OrgService } from '../../org/org.service';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -41,6 +42,7 @@ export class AssignedTicketComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
+  private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private fieldConfigService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -77,6 +79,7 @@ export class AssignedTicketComponent {
   };
   showStatusDialog = false;
   statusOptions: any[] = [];
+  userOptions: any[] = [];
   statusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
@@ -87,6 +90,7 @@ export class AssignedTicketComponent {
     // Initialize the form
     this.statusForm = this.fb.group({
       statusId: [null, Validators.required],
+      assignedToId: [null],
       remarks: ['', Validators.required]
     });
   }
@@ -209,6 +213,16 @@ export class AssignedTicketComponent {
       this.statusOptions = allStatusOptions;
     });
   }
+
+    loadUserOptions(): void {
+    this.orgService.getUser({}).subscribe((res: any) => {
+      this.userOptions = (res?.data?.data || []).map((user: any) => ({
+        label: user.nameCode,
+        value: user.id
+      }));
+    });
+  }
+
   onStatusDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -242,9 +256,11 @@ export class AssignedTicketComponent {
 
     this.selectedTicket = selected;
     this.loadStatusOptions();
+    this.loadUserOptions();
     // Pre-fill the status from selected row
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
+      assignedToId: selected.assignedToId || null,
       remarks: ''
     });
 
@@ -262,6 +278,7 @@ export class AssignedTicketComponent {
     const ticketId = this.selectedTicket.id;
     const dataObject = {
       statusId: formValue.statusId,
+      assignedToId: formValue.assignedToId,
       remarks: formValue.remarks
     }
     formData.append('data', JSON.stringify(dataObject));
