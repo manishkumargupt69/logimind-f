@@ -21,11 +21,11 @@ import { Subject } from 'rxjs';
   standalone: true,
   providers: [ConfirmationService],
   imports: [
-    MasterListComponent, 
-    ConfirmDialogModule, 
-    DialogModule, 
-    TabViewModule, 
-    TableModule, 
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    TabViewModule,
+    TableModule,
     CardModule,
     CommonModule
   ],
@@ -53,6 +53,7 @@ export class OnHandComponent implements OnDestroy {
   showDelete = false;
   showView = false;
   showItemCoInventory = false;
+  showDownloadReport = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -113,6 +114,7 @@ export class OnHandComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showItemCoInventory = permissions.includes('write');
+    this.showDownloadReport = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -226,6 +228,25 @@ export class OnHandComponent implements OnDestroy {
           }
         });
       }
+    });
+  }
+
+  downloadReport(payload: any) {
+    this.itemService.downloadReport({ download: true }).subscribe(response => {
+      // If the API returns a file URL, trigger download
+      const url = response?.fileUrl;
+      if (url) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        this.utilityService.openSnackBar('Download URL not found.');
+      }
+    }, error => {
+      this.utilityService.openSnackBar(error?.message);
     });
   }
 
