@@ -9,6 +9,8 @@ import { ProcessMasterComponent } from "./process-master/process-master.componen
 import { ProcessFormComponent } from "./process-master/process-form/process-form.component";
 import { SubProcessFormComponent } from "./process-master/sub-process-form/sub-process-form.component";
 import { StatusManagementComponent } from "./status-management/status-management.component";
+import { Breadcrumb } from "primeng/breadcrumb";
+import { AssignedTicketComponent } from "./assigned-ticket/assigned-ticket.component";
 // import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
 // import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
@@ -80,5 +82,10 @@ export const PROCESS_ROUTES: Routes = [
         data: { breadcrumb: 'Status Management Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'tickets-assigned',
+        data: { breadcrumb: 'Tickets Assigned'},
+        component: AssignedTicketComponent
     }
 ]
