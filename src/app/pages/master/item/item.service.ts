@@ -249,6 +249,11 @@ export class ItemService {
   getInventoryDayWise(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+  // dornload report in onhand inventory
+  downloadReport(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['DOWN_REPORT']}`, payload);
+  }
 }
 
 
