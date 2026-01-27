@@ -793,3 +793,6 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
     DELETE: `statusHandler/delete-status-handler`,
     GET_DETAIL: `statusHandler/details-status-handler`
 }
+export const CHATBOT_ADMIN_ENDPOINTS = {
+    FAQS: `chatbot/admin/faqs`
+}

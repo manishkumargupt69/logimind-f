@@ -2,7 +2,7 @@
 <div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-4">
   <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket Information</h3>
   <div class="grid grid-cols-12 gap-4">
-    
+
     <!-- Ticket Number -->
     <div class="col-span-3">
       <label class="form-label font-semibold text-gray-600">Ticket Number</label>
@@ -13,8 +13,7 @@
     <div class="col-span-3">
       <label class="form-label font-semibold text-gray-600">Status</label>
       <p class="mt-1">
-        <span class="px-3 py-1 rounded-full text-sm font-medium"
-              [ngClass]="{
+        <span class="px-3 py-1 rounded-full text-sm font-medium" [ngClass]="{
                 'bg-green-100 text-green-800': statusName === 'Assigned',
                 'bg-yellow-100 text-yellow-800': statusName === 'Open',
                 'bg-blue-100 text-blue-800': statusName === 'In Progress',
@@ -88,25 +87,25 @@
       <!-- App Environment -->
       <div class="form-field col-span-3">
         <label for="appEnvironmentId" class="form-label">App Environment <span style="color: black">*</span></label>
-        <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
+        <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
           (onFilter)="onEnvDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
       <!-- App URL -->
       <div class="form-field col-span-3">
         <label for="appUrl" class="form-label">App URL</label>
-        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md"
-          readonly placeholder="Auto-populated from application" />
+        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md" readonly
+          placeholder="Auto-populated from application" />
       </div>
 
       <!-- Process -->
       <div class="form-field col-span-3">
         <label for="processId" class="form-label">Process</label>
-        <p-dropdown formControlName="processId" [options]="processOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" placeholder="Select Process" class="form-dropdown col-span-3"
+        <p-dropdown formControlName="processId" [options]="processOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select Process" class="form-dropdown col-span-3"
           (onFilter)="onProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>        
+      </div>
 
       <!-- Sub Process -->
       <div class="form-field col-span-3">
@@ -114,7 +113,7 @@
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>      
+      </div>
 
       <!-- Type Details -->
       <div class="form-field col-span-3">
@@ -144,7 +143,7 @@
         <p-dropdown formControlName="severityId" [options]="severityOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select Severity" class="form-dropdown col-span-3"
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>          
+      </div>
 
       <!-- Remarks -->
       <div class="form-field col-span-3">
@@ -166,33 +165,41 @@
 
 <!-- History Section (only shown in view mode) -->
 <div *ngIf="isReadOnly && ticketHistory && ticketHistory.length > 0" class="card w-full mt-4 p-8">
-  <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket History</h3>
+  <h3 class="text-xl font-semibold mb-4 border-b pb-2">Support Ticket History</h3>
   <div class="overflow-x-auto">
     <table class="min-w-full bg-white border border-gray-200">
       <thead class="bg-gray-100">
         <tr>
-          <th class="px-4 py-3 text-left text-sm border-b">Changed By</th>
-          <th class="px-4 py-3 text-left text-sm border-b">Changed At</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Updated By</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Updated At</th>
           <th class="px-4 py-3 text-left text-sm border-b">Changes</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Remarks</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Status</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Assigned To</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let historyItem of ticketHistory; let i = index" 
-            [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}"
-            class="hover:bg-blue-50 transition-colors">
+        <tr *ngFor="let historyItem of ticketHistory; let i = index"
+          [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}" class="hover:bg-blue-50 transition-colors">
           <td class="px-4 py-3 text-sm text-gray-900 border-b">
-            {{ historyItem.changedByUser?.nameCode || historyItem.changedByName || 'Unknown User' }}
+            {{ historyItem.changedByUser?.nameCode || historyItem.changedByName }}
           </td>
           <td class="px-4 py-3 text-sm text-gray-600 border-b whitespace-nowrap">
             {{ formatDate(historyItem.changedAt) }}
           </td>
           <td class="px-2 py-2 text-sm border-b">
-            <button pButton type="button" 
-                    label="View Changes" 
-                    icon="pi pi-eye"
-                    class="p-button-"
-                    (click)="openHistoryDialog(historyItem.changes)">
+            <button pButton type="button" label="View Changes" icon="pi pi-eye" class="p-button-"
+              (click)="openHistoryDialog(historyItem.changes)">
             </button>
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-900 border-b">
+            {{ historyItem.remarks }}
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-900 border-b">
+            {{ historyItem.status }}
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-900 border-b">
+            {{ historyItem.assignedTo }}
           </td>
         </tr>
       </tbody>
@@ -206,8 +213,7 @@
     <!-- Dialog Header -->
     <div class="flex justify-between items-center p-6 border-b">
       <h3 class="text-xl font-semibold text-gray-900">Change Details</h3>
-      <button (click)="closeHistoryDialog()" 
-              class="text-gray-400 hover:text-gray-600 transition-colors">
+      <button (click)="closeHistoryDialog()" class="text-gray-400 hover:text-gray-600 transition-colors">
         <i class="pi pi-times text-xl"></i>
       </button>
     </div>
@@ -225,7 +231,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let change of selectedHistoryChanges; let i = index"
-                [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}">
+              [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}">
               <td class="px-4 py-3 text-sm font-medium border-b">
                 {{ change.field }}
               </td>
@@ -248,15 +254,6 @@
       </div>
     </div>
 
-    <!-- Dialog Footer -->
-    <div class="flex justify-end p-6 border-t bg-gray-50">
-      <button pButton type="button" 
-              label="Close" 
-              icon="pi pi-times"
-              class="p-button-secondary"
-              (click)="closeHistoryDialog()">
-      </button>
-    </div>
   </div>
 </div>
 
