@@ -910,10 +910,12 @@ export class ContractFormComponent implements OnInit {
 
   serviceChangeListener() {
     this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      if(this.rateChartEditIndex!=null && serviceId){
+      if(serviceId){
         this.loadSubServiceIdOptions(serviceId).then(() => {
-          this.rateChartInputForm.patchValue({ subServiceId: null });
-          this.cdr.markForCheck();
+          if(this.ntRateChartEditIndex!=null){
+            this.rateChartInputForm.patchValue({ subServiceId: null });
+            this.cdr.markForCheck();
+          }
         });
       }
     });
@@ -921,10 +923,12 @@ export class ContractFormComponent implements OnInit {
 
   ntServiceChangeListener() {
     this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      if(this.ntRateChartEditIndex!=null && serviceId){
+      if(serviceId){
         this.ntLoadSubServiceIdOptions(serviceId).then(() => {
-          this.ntRateChartInputForm.patchValue({ subServiceId: null });
-          this.cdr.markForCheck();
+          if(this.ntRateChartEditIndex!=null){
+            this.ntRateChartInputForm.patchValue({ subServiceId: null });
+            this.cdr.markForCheck();
+          }
         });
       }
     });
