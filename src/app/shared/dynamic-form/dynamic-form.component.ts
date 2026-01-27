@@ -1736,6 +1736,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             return newRow;
           });
           finalPayload[fieldName] = normalizedTabular;
+        }else if(Array.isArray(tabularValue) && tabularValue.length === 0){
+          finalPayload[fieldName] = [];
         }
       });
     }

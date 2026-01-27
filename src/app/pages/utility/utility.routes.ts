@@ -12,7 +12,6 @@ export const UTILITY_ROUTES: Routes = [
       },
       {
         path: 'image-to-text',
-        data: {breadcrumb: 'Image to Text Form'},
         component: ImageToTextComponent
       }
     ]

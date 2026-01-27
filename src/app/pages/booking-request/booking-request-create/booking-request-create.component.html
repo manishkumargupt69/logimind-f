@@ -388,7 +388,7 @@
                 </div>
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('brStatusId') && fromPage==='BR'">
+              <div class="form-field" *ngIf="isFieldVisible('brStatusId') && fromPage==='BR' && isEditMode">
                 <label for="brStatusId">
                   BR Status
                 </label>
@@ -396,7 +396,7 @@
                  placeholder="Enter Status" class="w-full" />
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('gcStatusId') && fromPage==='CN'">
+              <div class="form-field" *ngIf="isFieldVisible('gcStatusId') && fromPage==='CN' && isEditMode">
                 <label for="gcStatusId">
                   GC Status
                 </label>
