@@ -56,13 +56,31 @@
           class="w-full"
           [showClear]="true"
           filter="true"
-          (onFilter)="onStatusDropdownTypeahead($event)">
+          >
         </p-dropdown>
         <small class="text-red-500" *ngIf="statusForm.get('statusId')?.invalid && statusForm.get('statusId')?.touched">
           Status is required
         </small>
       </div>
 
+      <!-- Assigned To Dropdown -->
+      <div class="form-field">
+        <label for="assignedToId" class="form-label">
+          Assigned To
+        </label>
+        <p-dropdown 
+          formControlName="assignedToId" 
+          [options]="userOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Assigned To" 
+          class="w-full"
+          [showClear]="true"
+          filter="true"
+          >
+        </p-dropdown>
+      </div>
+      
       <!-- Remarks Field -->
       <div class="form-field">
         <label for="remarks" class="form-label">
