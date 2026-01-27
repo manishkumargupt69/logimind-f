@@ -596,7 +596,8 @@ export const ON_HAND_INVENTORY_ENDPOINTS = {
     UPDATE: 'onHandInventory/update-OnHandInventory',
     DELETE: 'onHandInventory/delete-OnHandInventory',
     GET_DETAIL: 'onHandInventory/details-OnHandInventory',
-    GET_CO_ITEM: 'onHandInventory/item-inventory-by-company'
+    GET_CO_ITEM: 'onHandInventory/item-inventory-by-company',
+    DOWN_REPORT: 'onHandInventory/qty-match-report'
 };
 export const WORK_ENGINE_ENDPOINTS = {
     GET_ALL: 'WorkEngine/search-WorkEngine',

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
@@ -184,6 +184,42 @@ export class ContractFormComponent implements OnInit {
    
   }
 
+  conditionalRequiredValidator(dependentField: string, controlNames: string[]): ValidatorFn {
+    return (formGroup: AbstractControl): ValidationErrors | null => {
+      const dependentControl = formGroup.get(dependentField);
+      const dependentValue = dependentControl?.value;
+
+      // Check if incrementRate has a valid value (not null, not zero, not empty)
+      const hasValue = dependentValue !== null && 
+                      dependentValue !== '' && 
+                      dependentValue !== 0 && 
+                      dependentValue !== '0';
+
+      const errors: ValidationErrors = {};
+
+      controlNames.forEach(controlName => {
+        const control = formGroup.get(controlName);
+        
+        if (control) {
+          if (hasValue) {
+            // incrementRate has value, so these fields are required
+            if (!control.value || (Array.isArray(control.value) && control.value.length === 0)) {
+              errors[controlName] = { conditionalRequired: true };
+            }
+          } else {
+            // incrementRate is empty/null/zero, so clear any errors
+            if (control.errors?.['conditionalRequired']) {
+              delete control.errors['conditionalRequired'];
+              control.updateValueAndValidity({ emitEvent: false });
+            }
+          }
+        }
+      });
+
+      return Object.keys(errors).length > 0 ? errors : null;
+    };
+  }
+
   constructor(
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
@@ -209,8 +245,10 @@ export class ContractFormComponent implements OnInit {
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      baseUomId: [null, Validators.required],
-      includingChargeType: [[], Validators.required],
+      baseUomId: [null],
+      includingChargeType: [[]]
+    },{
+      validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
     });
     this.ntRateChartInputForm = this.fb.group({
       materialTypeId: [null,],
@@ -224,8 +262,11 @@ export class ContractFormComponent implements OnInit {
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      baseUomId: [null, Validators.required],
-      includingChargeType: [[], Validators.required],
+      baseUomId: [null],
+      includingChargeType: [[]]
+    }, 
+    {
+      validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
     });
     this.liabilitiesInputForm = this.fb.group({
       mainClauseCodeId: [null, Validators.required],
