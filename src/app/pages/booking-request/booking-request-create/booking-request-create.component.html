@@ -99,7 +99,7 @@
                 </label>
                 <p-datepicker id="gcDate" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [disabled]="isReadOnly"
                   [readonlyInput]="isReadOnly" formControlName="gcDate" required dateFormat="dd-M-yy"
-                  placeholder="System Date" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
+                  placeholder="System Date" appendTo="body" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('gcDate')?.invalid && bookingForm.get('gcDate')?.touched">
                   CN Date is required
@@ -124,7 +124,7 @@
                   Booking Request Date <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
                 </label>
                 <p-datepicker id="brDateTime" formControlName="brDateTime" [disabled]="isReadOnly"
-                  [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" required
+                  [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" required
                   dateFormat="dd-M-yy" placeholder="System Date" class="w-full"
                   [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
@@ -308,7 +308,7 @@
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
                   placeholder="PickUp Date" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                  [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" class="w-full"
+                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
                   [minDate]="isEditMode ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
@@ -320,7 +320,7 @@
                   EDD (Expected Delivery Date)<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
                 <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
-                  [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                  [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                   [showIcon]="!isReadOnly" [minDate]="isEditMode ? null : today" placeholder="System Calculated"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
@@ -331,7 +331,7 @@
                 </label>
                 <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)" class="w-full" [disabled]="isReadOnly"
-                  [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
+                  [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
                   [minDate]="isEditMode ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                   RDD is required and cannot be earlier than EDD
@@ -1321,7 +1321,7 @@
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
                       <p-datepicker formControlName="invoiceDate" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
-                        class="w-full" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
+                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
                         [readonlyInput]="isReadOnly" [style]="{'width':'100%'}"></p-datepicker>
                       <div class="error-message"
                         *ngIf="tempInvoiceForm.get('invoiceDate')?.invalid && tempInvoiceForm.get('invoiceDate')?.touched">
@@ -1360,7 +1360,7 @@
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
                       <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
-                        class="w-full" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
+                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
                         [style]="{'width':'100%'}"></p-datepicker>
                       <div class="error-message"
                         *ngIf="tempInvoiceForm.get('expiryDate')?.invalid && tempInvoiceForm.get('expiryDate')?.touched">
