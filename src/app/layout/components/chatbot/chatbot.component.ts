@@ -1,37 +1,139 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, OnInit, inject, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
-import { InputTextarea } from 'primeng/inputtextarea'; // Changed this line
+import { InputTextarea } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
 import { FormsModule } from '@angular/forms';
-
+import { ChatbotService, FaqCategory, Faq } from './chatbot.service';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 interface Message {
   text: string;
   sender: 'user' | 'bot';
   timestamp: Date;
+  type?: 'text' | 'category-list' | 'faq-list';
+  data?: any;
 }
 
 @Component({
   selector: 'app-chatbot',
   standalone: true,
-  imports: [CommonModule, DialogModule, InputTextarea, ButtonModule, FormsModule],
+  imports: [
+    CommonModule,
+    DialogModule,
+    InputTextarea,
+    ButtonModule,
+    FormsModule,
+    ProgressSpinnerModule
+  ],
   templateUrl: './chatbot.component.html',
-  styleUrl: './chatbot.component.scss'
-
+  styleUrl: './chatbot.component.scss',
 })
-export class ChatbotComponent {
+export class ChatbotComponent implements OnInit, AfterViewChecked {
   @Output() onClose = new EventEmitter<void>();
-  
+  @ViewChild('chatContainer') private chatContainer!: ElementRef;
+
+  private chatbotService = inject(ChatbotService);
+  private shouldScrollToBottom = false;
+
   visible: boolean = true;
   userMessage: string = '';
-  messages: Message[] = [
-    {
-      text: 'Hello! How can I help you today?',
-      sender: 'bot',
-      timestamp: new Date()
+  messages: Message[] = [];
+  isLoading: boolean = false;
+  currentLanguage: 'en' | 'hi' = 'en';
+  expandedFaqId: string | null = null;
+
+  ngOnInit() {
+    // Default welcome message
+    this.addBotMessage('Hello!<br>How can I assist you today?');
+  }
+
+  ngAfterViewChecked() {
+    if (this.shouldScrollToBottom) {
+      this.scrollToBottom();
+      this.shouldScrollToBottom = false;
     }
-  ];
+  }
+
+  private scrollToBottom(): void {
+    try {
+      if (this.chatContainer) {
+        this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+      }
+    } catch (err) { }
+  }
+
+  loadCategories() {
+    this.isLoading = true;
+    // Load only categories (without FAQs)
+    this.chatbotService.getFaqCategories({}).subscribe({
+      next: (categories) => {
+        this.isLoading = false;
+        this.shouldScrollToBottom = true;
+        // Show category list
+        this.messages.push({
+          text: '',
+          sender: 'bot',
+          timestamp: new Date(),
+          type: 'category-list',
+          data: categories
+        });
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error loading categories:', error);
+        this.addBotMessage(error?.message);
+      }
+    });
+  }
+
+  selectCategory(category: FaqCategory) {
+    // User ka selection show karo
+    this.messages.push({
+      text: category.name,
+      sender: 'user',
+      timestamp: new Date(),
+      type: 'text'
+    });
+    this.shouldScrollToBottom = true;
+
+    this.isLoading = true;
+
+    // Fetch FAQs for selected category by categoryId
+    this.chatbotService.getFaqsByCategory(category.id).subscribe({
+      next: (faqs) => {
+        this.isLoading = false;
+        this.shouldScrollToBottom = true;
+
+        if (faqs.length > 0) {
+          // Show FAQ list for this category
+          this.messages.push({
+            text: '',
+            sender: 'bot',
+            timestamp: new Date(),
+            type: 'faq-list',
+            data: faqs
+          });
+        } else {
+          this.addBotMessage(`${category.name} is empty. Please select another category.`);
+        }
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error loading FAQs:', error);
+        this.addBotMessage(error?.message);
+      }
+    });
+  }
+
+  toggleFaq(faq: Faq) {
+    // Toggle accordion
+    if (this.expandedFaqId === faq.id) {
+      this.expandedFaqId = null;
+    } else {
+      this.expandedFaqId = faq.id;
+    }
+  }
 
   onKeyDown(event: Event) {
     const keyboardEvent = event as KeyboardEvent;
@@ -42,40 +144,32 @@ export class ChatbotComponent {
   }
 
   sendMessage() {
-    if (!this.userMessage.trim()) return;
+    if (!this.userMessage.trim() || this.isLoading) return;
 
-    // Add user message
+    const messageText = this.userMessage.trim().toLowerCase();
+
+    // User ka message add karo
     this.messages.push({
-      text: this.userMessage,
+      text: this.userMessage.trim(),
       sender: 'user',
-      timestamp: new Date()
+      timestamp: new Date(),
+      type: 'text'
     });
-
-    // Simulate bot response
-    setTimeout(() => {
-      this.messages.push({
-        text: this.getBotResponse(this.userMessage),
-        sender: 'bot',
-        timestamp: new Date()
-      });
-    }, 500);
-
+    this.shouldScrollToBottom = true;
     this.userMessage = '';
+    setTimeout(() => {
+      this.addBotMessage('Sure! Please select a category to see FAQs.');
+      this.loadCategories();
+    }, 500);
   }
 
-  getBotResponse(message: string): string {
-    // Simple bot logic - you can replace this with actual AI/API calls
-    const lowerMessage = message.toLowerCase();
-    
-    if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
-      return 'Hello! How can I assist you today?';
-    } else if (lowerMessage.includes('help')) {
-      return 'I\'m here to help! What do you need assistance with?';
-    } else if (lowerMessage.includes('contact')) {
-      return 'You can reach Mr. Manish Gupta at manish.gupta@agarwalpackers.com';
-    } else {
-      return 'Thank you for your message. Our team will get back to you shortly.';
-    }
+  private addBotMessage(text: string) {
+    this.messages.push({
+      text: text,
+      sender: 'bot',
+      timestamp: new Date(),
+      type: 'text'
+    });
+    this.shouldScrollToBottom = true;
   }
-
 }

@@ -71,6 +71,7 @@ export class ContractFormComponent implements OnInit {
   subServiceIdOptions: any[] = [];
   ntSubServiceIdOptions: any[] = [];
   allSubServices: any[] = []; // Master list for all subservices
+  allGeoNames: any[] = []; // Master list for all geo names
   contractForm: FormGroup;
   rateChartInputForm: FormGroup;
   ntRateChartInputForm: FormGroup;
@@ -502,6 +503,7 @@ export class ContractFormComponent implements OnInit {
             label: config.optionLabel(item),
             value: item[config.optionValue]
           })) || [];
+          this.allGeoNames = [...this.geoNameOptions];
         });
       } else {
         this.geoNameOptions = [];
@@ -552,6 +554,7 @@ export class ContractFormComponent implements OnInit {
         label: config.optionLabel(item),
         value: item[config.optionValue]
       }));
+      this.allGeoNames = [...this.geoNameOptions];
       this.cdr.markForCheck();
     });
   }
@@ -950,6 +953,21 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
+  loadAllGeoNames() {
+    const payload = {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {}
+    };
+    this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+      .subscribe((res: any) => {
+        this.allSubServices = (res?.data?.data || []).map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }));
+      });
+  }
+
   // Rate Chart Methods
 
   addRateChart() {
@@ -1193,7 +1211,7 @@ export class ContractFormComponent implements OnInit {
   getVehicleTypeLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
   getGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
   getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
-  getGeoNameLabel(val: string): string { return this.getLabel(this.geoNameOptions, val); }
+  getGeoNameLabel(val: string): string { return this.getLabel(this.allGeoNames, val); }
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
   getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
   getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
