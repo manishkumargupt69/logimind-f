@@ -3540,7 +3540,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'dimensionLength',
-              label: 'Length (cm)',
+              label: 'Length',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3560,7 +3560,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dimensionWidth',
-              label: 'Width (cm)',
+              label: 'Width',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3582,7 +3582,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dimensionHeight',
-              label: 'Height (cm)',
+              label: 'Height',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3598,25 +3598,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 35'
-            }
-          ]
-        },
-        {
-          group: 'Volume & Units',
-          fields: [
-            {
-              name: 'volumeCalculated',
-              label: 'Volume',
-              colClass: 'col-span-3',
-              placeholder: 'Volume will be calculated automatically',
-              config: {
-                step: 'any',
-                type: 'number',
-                editable: false,
-                defaultValue: 0
-              },
-              defaultValue: 0,
-              disabled: true
             },
             {
               name: 'dimensionUomId',
@@ -3644,31 +3625,11 @@ export class MasterFieldConfigService {
               }
 
             },
-            {
-              name: 'volumeUomId',
-              label: 'Volume Unit',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Volume unit is required'
-                }
-              },
-              syncKey: 'unitUom', // ✅ move here
-              placeholder: 'Select volume unit',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id',
-              }
-
-            },
+          ]
+        },
+        {
+          group: 'Volume & Units',
+          fields: [
             {
               name: 'volumeWithoutPacking',
               label: 'Volume Without Packing',
@@ -3708,6 +3669,31 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 0.1'
+            },
+            {
+              name: 'volumeUomId',
+              label: 'Volume Unit',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Volume unit is required'
+                }
+              },
+              syncKey: 'unitUom', // ✅ move here
+              placeholder: 'Select volume unit',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+              }
+
             }
           ]
         },
@@ -17666,7 +17652,7 @@ export class MasterFieldConfigService {
                   min: 'L3 resolution time must be at least 0',
                 }
               },
-              specialCase:'.',
+              specialCase: '.',
               transformType: 'numbers-only',
               placeholder: 'e.g. 8'
             },
