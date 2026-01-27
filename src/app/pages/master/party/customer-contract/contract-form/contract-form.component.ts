@@ -244,6 +244,7 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
+      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       baseUomId: [null],
       includingChargeType: [[]]
@@ -261,6 +262,7 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
+      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       baseUomId: [null],
       includingChargeType: [[]]
@@ -416,6 +418,7 @@ export class ContractFormComponent implements OnInit {
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
+          baseValue: [rc.baseValue || 0],
           incrementRate: [rc.incrementRate || 0],
           baseUomId: [rc.baseUomId || null],
           includingChargeType: [includingChargeTypeIds],
@@ -440,6 +443,7 @@ export class ContractFormComponent implements OnInit {
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
+          baseValue: [rc.baseValue || 0],
           incrementRate: [rc.incrementRate || 0],
           baseUomId: [rc.baseUomId || null],
           includingChargeType: [includingChargeTypeIds],
@@ -1029,6 +1033,7 @@ export class ContractFormComponent implements OnInit {
         chargeTypeId: [formValue.chargeTypeId],
         serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId],
+        baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate],
         baseUomId: [formValue.baseUomId],
         includingChargeType: [formValue.includingChargeType || []], // Ensure array
@@ -1058,6 +1063,7 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: rc.chargeTypeId,
       serviceId: rc.serviceId,
       subServiceId: null,
+      baseValue: rc.baseValue,
       incrementRate: rc.incrementRate,
       baseUomId: rc.baseUomId,
       includingChargeType: rc.includingChargeType,
@@ -1116,6 +1122,7 @@ export class ContractFormComponent implements OnInit {
         chargeTypeId: [formValue.chargeTypeId],
         serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId],
+        baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate],
         baseUomId: [formValue.baseUomId],
         includingChargeType: [formValue.includingChargeType || []], // Ensure array
@@ -1140,6 +1147,7 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: rc.chargeTypeId,
       serviceId: rc.serviceId,
       subServiceId: null,
+      baseValue: rc.baseValue,
       incrementRate: rc.incrementRate,
       baseUomId: rc.baseUomId,
       includingChargeType: rc.includingChargeType,
