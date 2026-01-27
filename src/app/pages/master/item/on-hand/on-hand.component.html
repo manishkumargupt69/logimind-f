@@ -29,7 +29,13 @@
   [button1Label]="'Co. Inventory'"
   [button1Icon]="'pi pi-calendar-times'"
   [button1Tooltip]="'Item Company Inventory'"
-  (button1Function)="onShowItemCoInventory($event)">
+  (button1Function)="onShowItemCoInventory($event)"
+  [button2Show]="showDownloadReport"
+  [button2Label]="'Download Report'"
+  [button2Icon]="'pi pi-upload'"
+  [button2Tooltip]="'Download Report'"
+  (button2Function)="downloadReport($event)"  
+  >
 </app-master-list>
 
 <!-- Inventory Details Dialog -->
